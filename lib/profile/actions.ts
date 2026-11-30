@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/supabase/config";
 import { revalidatePath } from "next/cache";
 
 const profileSchema = z.object({
@@ -148,7 +149,10 @@ export async function changeEmail(input: unknown): Promise<EmailUpdateResult> {
     return { ok: false, error: "validation", message: issue?.message ?? "Données invalides." };
   }
 
-  const { error } = await supabase.auth.updateUser({ email: parsed.data.newEmail });
+  const { error } = await supabase.auth.updateUser(
+    { email: parsed.data.newEmail },
+    { emailRedirectTo: `${getSiteUrl()}/auth/callback?next=/profil` },
+  );
   if (error) {
     console.error("[profile] change email:", error);
     return { ok: false, error: "database", message: error.message };

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AuthModalProvider } from "@/components/auth/auth-modal-provider";
@@ -58,7 +58,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a className="skip-link" href="#app">
           Aller au contenu
         </a>
-        <TopLoader />
+        <Suspense fallback={null}>
+          <TopLoader />
+        </Suspense>
         <AuthModalProvider>
           <SiteHeader />
           <main id="app" tabIndex={-1}>

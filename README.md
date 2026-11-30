@@ -89,8 +89,9 @@ In **Authentication → Providers**:
 
 - Enable **Email**.
 - Optionally enable **Google** and **GitHub** for parity with the old site.
-- For OAuth, the Supabase callback is
-  `https://<project-ref>.supabase.co/auth/v1/callback`.
+- In the Google / GitHub developer console, register
+  `https://<project-ref>.supabase.co/auth/v1/callback` as the authorized
+  redirect URI. Supabase then forwards to the app's `/auth/callback` route.
 
 In **Authentication → URL Configuration**:
 
@@ -103,8 +104,14 @@ In **Authentication → URL Configuration**:
   - `https://medil.io/**`
   - any Cloudflare preview URL you use
 
-Email confirmation can stay enabled in production. If you want instant local
-signups, disable **Confirm email** in the local project only.
+Email confirmation can stay enabled in production; the local config leaves it
+off so local signups are instant. Enable **Confirm email** only where needed.
+
+Branded email templates live in `supabase/templates/` and are wired for local
+development through `supabase/config.toml` (`[auth.email.template.*]`). For the
+hosted project, paste the same HTML into **Authentication → Email Templates**.
+Keep the Supabase **Site URL** and **Redirect URLs** in sync with
+`NEXT_PUBLIC_SITE_URL`.
 
 ## 4. Seed the editorial content
 
@@ -188,8 +195,12 @@ npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 npm run deploy
 ```
 
-If you use a custom domain, attach it to the Worker in the Cloudflare dashboard
-and update the Supabase **Site URL** / **Redirect URLs** to match.
+`wrangler.jsonc` already attaches `medil.io` as a custom domain (`routes` with
+`custom_domain: true`), so `npm run deploy` provisions it as long as the zone
+lives on the same Cloudflare account. If the old Pages project still owns the
+`medil.io` custom domain, detach it there first (or keep Pages as the rollback
+target and attach the Worker domain when you switch). If you use another
+hostname, add it to `routes` and to the Supabase **Redirect URLs**.
 
 ### Optional R2 incremental cache
 
@@ -238,7 +249,10 @@ content/             Legacy per-item JSON exports (reference)
 data/                Editorial seed source (medil-editorial.js)
 public/assets/       Fonts, KaTeX and images
 scripts/seed.mjs     Editorial content importer
-supabase/migrations/ Schema, indexes, RLS and storage policies
+supabase/
+  migrations/        Schema, indexes, RLS and storage policies
+  templates/         Branded auth email templates
+  config.toml        Local Supabase auth and template config
 proxy.ts             Next.js 16 session refresh (replaces middleware.ts)
 wrangler.jsonc       Cloudflare Workers configuration
 ```

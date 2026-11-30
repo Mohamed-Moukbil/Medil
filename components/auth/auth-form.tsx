@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useSyncExternalStore, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { getSiteUrl } from "@/lib/supabase/config";
@@ -14,11 +14,39 @@ type AuthFormProps = {
   onSuccess?: () => void;
 };
 
+/** Read a query param without breaking hydration (server snapshot is null). */
+function useSearchParam(name: string): string | null {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("popstate", onChange);
+      return () => window.removeEventListener("popstate", onChange);
+    },
+    () => new URLSearchParams(window.location.search).get(name),
+    () => null,
+  );
+}
+
+/** Keep post-auth redirects on this origin. */
+function safeNext(value: string | null, fallback = "/profil"): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
+    return fallback;
+  }
+  return value;
+}
+
 export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
   const router = useRouter();
   const isLogin = mode === "login";
+  const queryError = useSearchParam("error");
+  const nextParam = useSearchParam("next");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  const notice =
+    useSearchParam("registered") === "1"
+      ? "Compte créé. Vérifie ta boîte mail pour confirmer ton adresse e-mail."
+      : null;
+  const displayError = error ?? queryError;
 
   const siteUrl = getSiteUrl();
 
@@ -38,6 +66,7 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
     const email = String(formData.get("email") ?? "").trim();
     const password = String(formData.get("password") ?? "");
     const name = String(formData.get("name") ?? "").trim();
+    const next = safeNext(nextParam);
 
     try {
       if (isLogin) {
@@ -49,7 +78,7 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
           password,
           options: {
             data: { full_name: name },
-            emailRedirectTo: `${siteUrl}/auth/callback?next=/profil`,
+            emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(next)}`,
           },
         });
         if (signUpError) throw signUpError;
@@ -57,8 +86,10 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
 
       if (onSuccess) {
         onSuccess();
+      } else if (isLogin) {
+        router.push(next);
       } else {
-        router.push(isLogin ? "/profil" : "/connexion?registered=1");
+        router.push(`/connexion?registered=1&next=${encodeURIComponent(next)}`);
       }
       router.refresh();
     } catch (caught) {
@@ -78,7 +109,9 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
 
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${siteUrl}/auth/callback?next=/profil` },
+      options: {
+        redirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(safeNext(nextParam))}`,
+      },
     });
 
     if (oauthError) setError(oauthError.message);
@@ -179,7 +212,8 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
             autoComplete={isLogin ? "current-password" : "new-password"}
             required
           />
-          {error ? <p style={{ color: "var(--peach)", fontSize: 13, marginTop: 12 }}>{error}</p> : null}
+          {notice ? <p style={{ color: "var(--ink-muted)", fontSize: 13, marginTop: 12 }}>{notice}</p> : null}
+          {displayError ? <p style={{ color: "var(--peach)", fontSize: 13, marginTop: 12 }}>{displayError}</p> : null}
           <button className="btn btn--lime btn--full btn--lg" type="submit" disabled={pending} style={{ marginTop: 16 }}>
             {isLogin ? "Entrer dans mon espace" : "Rejoindre MEDIL"} <Icon name="arrowRight" />
           </button>
