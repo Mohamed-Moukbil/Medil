@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { getCourses, getExercises, getPapers, getThreads, getSiteStats, getDailyChallenge } from "@/lib/content/public";
 import { createClient } from "@/lib/supabase/server";
 import { Icon } from "@/components/icons";
@@ -7,6 +8,11 @@ import { CourseCard } from "@/components/content/course-card";
 import { ThreadRow } from "@/components/content/thread-row";
 import { AvatarStack } from "@/components/content/avatar-stack";
 import { formatRating } from "@/lib/format";
+
+const MARQUEE_NAMES = ["X/ENS", "MINES-PONTS", "CENTRALE", "CCINP", "E3A"];
+// One copy is ~475px; 12 copies keep the track wider than the viewport at
+// every frame, so the loop is seamless on wide screens.
+const MARQUEE_COPIES = 12;
 
 export default async function HomePage() {
   const [courses, exercises, papers, threads, stats, daily] = await Promise.all([
@@ -223,14 +229,21 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="school-marquee" aria-label="Concours couverts">
-        <div className="marquee-track">
-          {["X/ENS", "MINES-PONTS", "CENTRALE", "CCINP", "E3A", "X/ENS", "MINES-PONTS", "CENTRALE", "CCINP", "E3A"].map((name, index) => (
-            <span key={`${name}-${index}`}>
-              <span className={`marquee-item ${(index % 5) % 2 ? "marquee-item--serif" : ""}`}>{name}</span>
-              <span className="marquee-star">✦</span>
-            </span>
-          ))}
+      <div className="school-marquee">
+        <span className="sr-only">Concours couverts : {MARQUEE_NAMES.join(", ")}.</span>
+        <div
+          className="marquee-track"
+          style={{ "--marquee-shift": `${-100 / MARQUEE_COPIES}%` } as CSSProperties}
+          aria-hidden="true"
+        >
+          {Array.from({ length: MARQUEE_COPIES }, (_, copy) =>
+            MARQUEE_NAMES.map((name, index) => (
+              <span key={`${copy}-${name}`}>
+                <span className={`marquee-item ${index % 2 ? "marquee-item--serif" : ""}`}>{name}</span>
+                <span className="marquee-star">✦</span>
+              </span>
+            )),
+          )}
         </div>
       </div>
 
