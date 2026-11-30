@@ -195,12 +195,14 @@ npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 npm run deploy
 ```
 
-`wrangler.jsonc` already attaches `medil.io` as a custom domain (`routes` with
-`custom_domain: true`), so `npm run deploy` provisions it as long as the zone
-lives on the same Cloudflare account. If the old Pages project still owns the
-`medil.io` custom domain, detach it there first (or keep Pages as the rollback
-target and attach the Worker domain when you switch). If you use another
-hostname, add it to `routes` and to the Supabase **Redirect URLs**.
+`wrangler.jsonc` already attaches `medil.io` and `www.medil.io` as custom
+domains (`routes` with `custom_domain: true`), so `npm run deploy` provisions
+them as long as the zone lives on the same Cloudflare account. `www.medil.io`
+308-redirects to `https://medil.io` via `next.config.ts`. If the old Pages
+project still owns the `medil.io` custom domain, detach it there first (or keep
+Pages as the rollback target and attach the Worker domain when you switch). If
+you use another hostname, add it to `routes` and to the Supabase **Redirect
+URLs**.
 
 ### Optional R2 incremental cache
 
