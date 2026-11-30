@@ -113,6 +113,31 @@ hosted project, paste the same HTML into **Authentication → Email Templates**.
 Keep the Supabase **Site URL** and **Redirect URLs** in sync with
 `NEXT_PUBLIC_SITE_URL`.
 
+### Custom SMTP (required for real users)
+
+Supabase's built-in email service only delivers to project team members and is
+rate-limited, so production signups need a custom SMTP provider in
+**Authentication → Emails → SMTP Settings**. Resend is the simplest option here
+because the domain already lives on Cloudflare:
+
+1. In Resend → **Domains**, add `medil.io` and create the DNS records it shows
+   in Cloudflare. Keep them **DNS only** (proxy off):
+   - MX `send` → `feedback-smtp.<region>.amazonses.com`, priority 10
+   - TXT `send` → `v=spf1 include:amazonses.com ~all`
+   - TXT `resend._domainkey` → the DKIM value Resend gives you
+   - optional TXT `_dmarc` → `v=DMARC1; p=none;`
+2. In Supabase SMTP settings:
+   - Host `smtp.resend.com`, port `465` (SSL) or `587` (STARTTLS)
+   - Username `resend`, password = the Resend API key
+   - Sender `no-reply@medil.io`, name `MEDIL`
+3. Sign up with a real address and check inbox/spam, then raise
+   **Authentication → Rate Limits → Emails per hour** if needed.
+
+Other providers use the same fields: Brevo `smtp-relay.brevo.com:587`, SendGrid
+`smtp.sendgrid.net:587` (username `apikey`), Mailgun `smtp.mailgun.org:587`,
+Amazon SES `email-smtp.<region>.amazonaws.com:587`. The sender address must be
+on a domain verified by the provider.
+
 ## 4. Seed the editorial content
 
 The seed reads `data/medil-editorial.js` and upserts courses, exercises, concours papers,
