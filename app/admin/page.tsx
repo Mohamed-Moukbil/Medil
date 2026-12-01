@@ -1,20 +1,21 @@
 import Link from "next/link";
-import { getCourses, getExercises, getPapers, getThreads } from "@/lib/content/public";
+import { getCourses, getExercises, getPapers } from "@/lib/content/public";
+import { getAdminForumThreadCount } from "@/lib/admin/forum";
 import { Icon } from "@/components/icons";
 
 export default async function AdminDashboard() {
-  const [courses, exercises, papers, threads] = await Promise.all([
+  const [courses, exercises, papers, threadCount] = await Promise.all([
     getCourses(),
     getExercises(),
     getPapers(),
-    getThreads(),
+    getAdminForumThreadCount(),
   ]);
 
   const cards = [
     { label: "Cours", count: courses.length, href: "/admin/courses", icon: "book" as const },
     { label: "Exercices", count: exercises.length, href: "/admin/exercises", icon: "target" as const },
     { label: "Concours", count: papers.length, href: "/admin/papers", icon: "trophy" as const },
-    { label: "Discussions", count: threads.length, href: "/admin/forum", icon: "forum" as const },
+    { label: "Discussions", count: threadCount, href: "/admin/forum", icon: "forum" as const },
   ];
 
   return (

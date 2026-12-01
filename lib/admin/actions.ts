@@ -440,3 +440,19 @@ export async function setReplyStatus(id: string, status: "published" | "hidden" 
   try { updateTag("forum"); } catch {}
   return { ok: true as const };
 }
+
+export async function deleteReply(id: string) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth;
+
+  const { error } = await auth.supabase.from("forum_replies").delete().eq("id", id);
+  if (error) {
+    console.error("[admin] deleteReply:", error);
+    return { ok: false as const, error: "database" as const, message: error.message };
+  }
+
+  try { revalidatePath("/admin/forum"); } catch {}
+  try { revalidatePath("/forum"); } catch {}
+  try { updateTag("forum"); } catch {}
+  return { ok: true as const };
+}
