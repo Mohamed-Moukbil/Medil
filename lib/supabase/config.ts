@@ -33,3 +33,19 @@ export function getSiteUrl(): string {
 
   return "http://localhost:3000";
 }
+
+/**
+ * Origin for browser-initiated auth flows (OAuth, signup confirmation links).
+ *
+ * PKCE stores its verifier in a cookie scoped to the current origin, so the
+ * callback must return to that same origin. `NEXT_PUBLIC_SITE_URL` is the
+ * canonical public URL and can point at production while the app runs on a
+ * local port or preview host.
+ */
+export function getAuthRedirectOrigin(): string {
+  if (typeof window !== "undefined" && window.location?.origin) {
+    return window.location.origin.replace(/\/$/, "");
+  }
+
+  return getSiteUrl();
+}

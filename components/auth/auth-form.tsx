@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { getSiteUrl } from "@/lib/supabase/config";
+import { getAuthRedirectOrigin } from "@/lib/supabase/config";
 import { GoogleIcon, GithubIcon } from "@/components/icons";
 import { Icon } from "@/components/icons";
 
@@ -48,8 +48,6 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
       : null;
   const displayError = error ?? queryError;
 
-  const siteUrl = getSiteUrl();
-
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
@@ -67,6 +65,7 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
     const password = String(formData.get("password") ?? "");
     const name = String(formData.get("name") ?? "").trim();
     const next = safeNext(nextParam);
+    const origin = getAuthRedirectOrigin();
 
     try {
       if (isLogin) {
@@ -78,7 +77,7 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
           password,
           options: {
             data: { full_name: name },
-            emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(next)}`,
+            emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
           },
         });
         if (signUpError) throw signUpError;
@@ -110,7 +109,7 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent(safeNext(nextParam))}`,
+        redirectTo: `${getAuthRedirectOrigin()}/auth/callback?next=${encodeURIComponent(safeNext(nextParam))}`,
       },
     });
 
