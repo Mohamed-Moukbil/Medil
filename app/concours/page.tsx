@@ -2,14 +2,21 @@ import Link from "next/link";
 import { getPapers } from "@/lib/content/public";
 import { Icon } from "@/components/icons";
 import { PaperCard } from "@/components/content/paper-card";
+import { isSpeLevel, PAPER_TRACKS, SUBJECTS, type Subject, type SpeLevel } from "@/lib/content/taxonomy";
 
 const SCHOOLS = ["X/ENS", "Mines-Ponts", "Centrale", "CCINP", "e3a"];
-const SUBJECTS = ["Maths", "Physique", "Informatique"] as const;
 
-function buildHref(params: { school?: string; subject?: string; year?: number; q?: string }) {
+function buildHref(params: {
+  school?: string;
+  subject?: string;
+  track?: string;
+  year?: number;
+  q?: string;
+}) {
   const search = new URLSearchParams();
   if (params.school) search.set("school", params.school);
   if (params.subject) search.set("subject", params.subject);
+  if (params.track) search.set("track", params.track);
   if (params.year) search.set("year", String(params.year));
   if (params.q) search.set("q", params.q);
   const query = search.toString();
@@ -26,19 +33,18 @@ function normalize(value: string) {
 export default async function PapersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ school?: string; subject?: string; year?: string; q?: string }>;
+  searchParams: Promise<{ school?: string; subject?: string; track?: string; year?: string; q?: string }>;
 }) {
   const params = await searchParams;
   const school = SCHOOLS.includes(params.school ?? "") ? params.school : undefined;
-  const subject = SUBJECTS.includes(params.subject as (typeof SUBJECTS)[number])
-    ? (params.subject as (typeof SUBJECTS)[number])
-    : undefined;
+  const subject = SUBJECTS.includes(params.subject as Subject) ? (params.subject as Subject) : undefined;
+  const track = isSpeLevel(params.track) ? (params.track as SpeLevel) : undefined;
   const parsedYear = params.year ? Number(params.year) : undefined;
   const year = parsedYear && !Number.isNaN(parsedYear) ? parsedYear : undefined;
   const rawQuery = params.q?.trim() ?? "";
   const query = normalize(rawQuery);
 
-  const papers = await getPapers({ school, subject, year });
+  const papers = await getPapers({ school, subject, track, year });
   const filteredPapers = query
     ? papers.filter((paper) =>
         normalize(
@@ -83,6 +89,7 @@ export default async function PapersPage({
             <form className="page-hero-search" action="/concours" method="get" role="search">
               {school ? <input type="hidden" name="school" value={school} /> : null}
               {subject ? <input type="hidden" name="subject" value={subject} /> : null}
+              {track ? <input type="hidden" name="track" value={track} /> : null}
               {year ? <input type="hidden" name="year" value={year} /> : null}
               <span>
                 <Icon name="search" />
@@ -98,7 +105,7 @@ export default async function PapersPage({
             <div className="page-hero-deco page-hero-deco--exam" aria-hidden="true">
               <span>X</span>
               <span>CC</span>
-              <span>MP</span>
+              <span>MPI</span>
             </div>
           </div>
         </div>
@@ -109,14 +116,17 @@ export default async function PapersPage({
           <div className="paper-toolbar-wrap sticky-toolbar">
             <div className="paper-toolbar">
               <div className="filter-groups paper-schools">
-                <Link className={`filter-pill ${!school ? "is-active" : ""}`} href={buildHref({ subject, year, q: rawQuery })}>
+                <Link
+                  className={`filter-pill ${!school ? "is-active" : ""}`}
+                  href={buildHref({ subject, track, year, q: rawQuery })}
+                >
                   Tous
                 </Link>
                 {SCHOOLS.map((item) => (
                   <Link
                     key={item}
                     className={`filter-pill ${school === item ? "is-active" : ""}`}
-                    href={buildHref({ school: item, subject, year, q: rawQuery })}
+                    href={buildHref({ school: item, subject, track, year, q: rawQuery })}
                   >
                     {item}
                   </Link>
@@ -126,7 +136,7 @@ export default async function PapersPage({
                 <div className="filter-group">
                   <Link
                     className={`filter-pill filter-pill--sm ${!subject ? "is-active" : ""}`}
-                    href={buildHref({ school, year, q: rawQuery })}
+                    href={buildHref({ school, track, year, q: rawQuery })}
                   >
                     Tous
                   </Link>
@@ -134,7 +144,7 @@ export default async function PapersPage({
                     <Link
                       key={item}
                       className={`filter-pill filter-pill--sm ${subject === item ? "is-active" : ""}`}
-                      href={buildHref({ school, subject: item, year, q: rawQuery })}
+                      href={buildHref({ school, subject: item, track, year, q: rawQuery })}
                     >
                       {item}
                     </Link>
@@ -143,6 +153,26 @@ export default async function PapersPage({
                 <span className="library-count">
                   <strong>{filteredPapers.length}</strong> sujets
                 </span>
+              </div>
+              <div className="paper-tracks">
+                <span className="paper-tracks-label">Filière</span>
+                <div className="filter-group">
+                  <Link
+                    className={`filter-pill filter-pill--sm ${!track ? "is-active" : ""}`}
+                    href={buildHref({ school, subject, year, q: rawQuery })}
+                  >
+                    Toutes
+                  </Link>
+                  {PAPER_TRACKS.map((item) => (
+                    <Link
+                      key={item}
+                      className={`filter-pill filter-pill--sm ${track === item ? "is-active" : ""}`}
+                      href={buildHref({ school, subject, track: item, year, q: rawQuery })}
+                    >
+                      {item}
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

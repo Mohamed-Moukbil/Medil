@@ -2,18 +2,8 @@ import Link from "next/link";
 import { getExercises } from "@/lib/content/public";
 import { Icon } from "@/components/icons";
 import { ExerciseCard } from "@/components/content/exercise-card";
-import type { Level, Subject } from "@/lib/content/types";
-
-const SUBJECTS: Subject[] = ["Maths", "Physique", "Informatique"];
-const LEVELS: Level[] = ["MPSI", "MP", "MP*"];
-
-function buildHref(subject?: string, level?: string) {
-  const params = new URLSearchParams();
-  if (subject) params.set("subject", subject);
-  if (level) params.set("level", level);
-  const query = params.toString();
-  return query ? `/exercices?${query}` : "/exercices";
-}
+import { LibraryFilters } from "@/components/content/library-filters";
+import { isLevel, SUBJECTS, type Subject } from "@/lib/content/taxonomy";
 
 export default async function ExercisesPage({
   searchParams,
@@ -22,7 +12,7 @@ export default async function ExercisesPage({
 }) {
   const params = await searchParams;
   const subject = SUBJECTS.includes(params.subject as Subject) ? (params.subject as Subject) : undefined;
-  const level = LEVELS.includes(params.level as Level) ? (params.level as Level) : undefined;
+  const level = isLevel(params.level) ? params.level : undefined;
 
   const exercises = await getExercises({ subject, level });
 
@@ -66,37 +56,7 @@ export default async function ExercisesPage({
       <section className="section exercises-library">
         <div className="container">
           <div className="library-toolbar sticky-toolbar">
-            <div className="filter-groups">
-              <div className="filter-group">
-                <Link className={`filter-pill ${!subject ? "is-active" : ""}`} href={buildHref(undefined, level)}>
-                  Tous
-                </Link>
-                {SUBJECTS.map((item) => (
-                  <Link
-                    key={item}
-                    className={`filter-pill ${subject === item ? "is-active" : ""}`}
-                    href={buildHref(item, level)}
-                  >
-                    {item}
-                  </Link>
-                ))}
-              </div>
-              <span className="filter-separator" />
-              <div className="filter-group">
-                <Link className={`filter-pill ${!level ? "is-active" : ""}`} href={buildHref(subject)}>
-                  Tous niveaux
-                </Link>
-                {LEVELS.map((item) => (
-                  <Link
-                    key={item}
-                    className={`filter-pill ${level === item ? "is-active" : ""}`}
-                    href={buildHref(subject, item)}
-                  >
-                    {item}
-                  </Link>
-                ))}
-              </div>
-            </div>
+            <LibraryFilters basePath="/exercices" subject={subject} level={level} />
             <div className="library-count">
               <strong>{exercises.length}</strong> exercices <span className="count-dot" /> corrigés vérifiés
             </div>

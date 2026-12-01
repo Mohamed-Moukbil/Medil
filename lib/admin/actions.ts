@@ -2,7 +2,18 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { isLevel } from "@/lib/content/taxonomy";
 import { revalidatePath, updateTag } from "next/cache";
+
+const levelSchema = z
+  .string()
+  .trim()
+  .refine(isLevel, { message: "Niveau CPGE inconnu." });
+
+// `papers.track` is free text in Postgres for backward compatibility. The
+// admin select only offers the official spe tracks, but legacy values must
+// remain editable.
+const trackSchema = z.string().trim().max(30);
 
 async function requireAdmin() {
   let supabase;
@@ -31,7 +42,7 @@ const courseSchema = z.object({
   title: z.string().trim().min(1).max(200),
   tag: z.string().trim().max(60).optional().or(z.literal("")),
   subject: z.enum(["Maths", "Physique", "Informatique"]),
-  level: z.enum(["MPSI", "MP", "MP*"]),
+  level: levelSchema,
   color: z.string().trim().max(30).optional().or(z.literal("")),
   coverType: z.string().trim().max(30).optional().or(z.literal("")),
   coverEq: z.string().trim().max(200).optional().or(z.literal("")),
@@ -167,7 +178,7 @@ const exerciseSchema = z.object({
   subject: z.enum(["Maths", "Physique", "Informatique"]),
   tag: z.string().trim().max(60).optional().or(z.literal("")),
   source: z.string().trim().max(120).optional().or(z.literal("")),
-  level: z.enum(["MPSI", "MP", "MP*"]).optional().or(z.literal("")),
+  level: levelSchema.optional().or(z.literal("")),
   stars: z.coerce.number().int().min(1).max(5).default(1),
   minutes: z.coerce.number().int().min(0).optional().or(z.nan()),
   equation: z.string().trim().max(300).optional().or(z.literal("")),
@@ -285,7 +296,7 @@ const paperSchema = z.object({
   year: z.coerce.number().int().min(1900).max(2100),
   subject: z.enum(["Maths", "Physique", "Informatique"]),
   title: z.string().trim().min(1).max(200),
-  track: z.string().trim().max(30).optional().or(z.literal("")),
+  track: trackSchema.optional().or(z.literal("")),
   duration: z.string().trim().max(30).optional().or(z.literal("")),
   difficulty: z.coerce.number().int().min(1).max(5).optional().or(z.nan()),
   parts: z.string().trim().max(60).optional().or(z.literal("")),

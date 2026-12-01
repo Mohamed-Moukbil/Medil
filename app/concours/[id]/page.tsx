@@ -25,7 +25,7 @@ export default async function PaperDetailPage({ params }: { params: Promise<{ id
             </p>
             <h1>{paper.title}</h1>
             <p className="page-hero-description">
-              {paper.track ?? "MP"} · {paper.subject} · {paper.duration ?? "—"} · {paper.parts ?? "—"}
+              {paper.track ?? "Toutes filières"} · {paper.subject} · {paper.duration ?? "—"} · {paper.parts ?? "—"}
             </p>
           </div>
         </div>

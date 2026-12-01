@@ -34,7 +34,7 @@ export function ExerciseCard({ exercise, index = 0 }: { exercise: Exercise; inde
         <div>
           <div className="exercise-tags">
             <span>{exercise.tag ?? exercise.subject}</span>
-            <span>{exercise.level ?? "MP"}</span>
+            <span>{exercise.level ?? "Tous niveaux"}</span>
           </div>
           <h3>{exercise.title}</h3>
         </div>

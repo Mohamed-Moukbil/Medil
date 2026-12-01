@@ -104,7 +104,7 @@ export function SiteFooter() {
 
         <div className="footer-bottom">
           <p>© {new Date().getFullYear()} MEDIL. Fait avec rigueur, café et beaucoup de LaTeX.</p>
-          <p className="footer-friendly">MPSI · MP · X/ENS · Mines-Ponts · Centrale · CCINP · e3a</p>
+          <p className="footer-friendly">MPSI · MP2I · PCSI · MP · MP* · MPI · MPI* · PC · PC* · PSI · PSI*</p>
           <BackToTop />
         </div>
       </div>

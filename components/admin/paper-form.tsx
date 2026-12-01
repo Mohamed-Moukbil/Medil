@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { upsertPaper } from "@/lib/admin/actions";
+import { PAPER_TRACKS } from "@/lib/content/taxonomy";
 
 type Props = { initial?: Record<string, unknown> };
 
@@ -49,6 +50,11 @@ export function PaperForm({ initial }: Props) {
   }
 
   const i = (initial ?? {}) as Record<string, unknown>;
+  const initialTrack = String(i.track ?? "");
+  const trackOptions =
+    initialTrack && !(PAPER_TRACKS as readonly string[]).includes(initialTrack)
+      ? [initialTrack, ...PAPER_TRACKS]
+      : PAPER_TRACKS;
 
   return (
     <form onSubmit={handleSubmit} style={{ display: "grid", gap: 16, maxWidth: 800 }}>
@@ -80,7 +86,17 @@ export function PaperForm({ initial }: Props) {
             <option value="Informatique">Informatique</option>
           </select>
         </div>
-        <div><label className="field-label">Filière</label><input className="input" name="track" defaultValue={String(i.track ?? "")} /></div>
+        <div>
+          <label className="field-label">Filière</label>
+          <select className="input" name="track" defaultValue={initialTrack}>
+            <option value="">—</option>
+            {trackOptions.map((track) => (
+              <option key={track} value={track}>
+                {track}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16 }}>
         <div><label className="field-label">Durée</label><input className="input" name="duration" defaultValue={String(i.duration ?? "")} /></div>

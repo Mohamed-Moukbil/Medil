@@ -202,7 +202,7 @@ export function ProfileSettings({
               type="text"
               value={grade}
               onChange={(event) => setGrade(event.target.value)}
-              placeholder="Ex. MP* à Ginette"
+              placeholder="Ex. MP2I à Hoche, PC* à Ginette"
             />
           </div>
 

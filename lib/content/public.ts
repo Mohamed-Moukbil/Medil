@@ -229,6 +229,7 @@ export type PaperFilters = {
   school?: string;
   subject?: Subject;
   year?: number;
+  track?: string;
 };
 
 async function fetchPapers(filters: PaperFilters = {}): Promise<Paper[]> {
@@ -239,6 +240,7 @@ async function fetchPapers(filters: PaperFilters = {}): Promise<Paper[]> {
       .filter((paper) => !filters.school || paper.school === filters.school)
       .filter((paper) => !filters.subject || paper.subject === filters.subject)
       .filter((paper) => !filters.year || paper.year === filters.year)
+      .filter((paper) => !filters.track || paper.track === filters.track)
       .sort((a, b) => b.year - a.year || a.school.localeCompare(b.school, "fr"));
   }
 
@@ -249,6 +251,7 @@ async function fetchPapers(filters: PaperFilters = {}): Promise<Paper[]> {
   if (filters.school) query = query.eq("school", filters.school);
   if (filters.subject) query = query.eq("subject", filters.subject);
   if (filters.year) query = query.eq("year", filters.year);
+  if (filters.track) query = query.eq("track", filters.track);
 
   const { data, error } = await query
     .order("year", { ascending: false })

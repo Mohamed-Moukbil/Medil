@@ -19,10 +19,9 @@ import type {
   PaperRow,
   Subject,
 } from "./types";
+import { isLevel, SUBJECTS } from "./taxonomy";
 import { asBoolean, asNumber, asString, asStringArray } from "../format";
 
-const SUBJECTS: Subject[] = ["Maths", "Physique", "Informatique"];
-const LEVELS: Level[] = ["MPSI", "MP", "MP*"];
 const CATEGORIES: ForumCategory[] = ["Maths", "Physique", "Informatique", "Concours", "Méthode"];
 
 export function normalizeSubject(value: unknown): Subject {
@@ -30,7 +29,7 @@ export function normalizeSubject(value: unknown): Subject {
 }
 
 export function normalizeLevel(value: unknown): Level | null {
-  return LEVELS.includes(value as Level) ? (value as Level) : null;
+  return isLevel(value) ? value : null;
 }
 
 export function normalizeCategory(value: unknown): ForumCategory {

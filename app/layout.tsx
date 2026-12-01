@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s · MEDIL",
   },
   description:
-    "MEDIL, la plateforme de ressources pour les prépas MPSI et MP : cours en LaTeX, exercices durs corrigés, banque de concours de CCINP à X/ENS et forum d’entraide.",
+    "MEDIL, la plateforme de ressources pour les prépas MPSI, MP2I, PCSI, MP, MPI, PC et PSI, classes étoile incluses : cours en LaTeX, exercices durs corrigés, banque de concours de CCINP à X/ENS et forum d’entraide.",
   applicationName: "MEDIL",
   authors: [{ name: "MEDIL" }],
   openGraph: {
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     siteName: "MEDIL",
     title: "MEDIL — La prépa, sans angles morts",
     description:
-      "Cours en LaTeX, exercices exigeants corrigés et banque de concours. De MPSI à MP, de CCINP à l’X.",
+      "Cours en LaTeX, exercices exigeants corrigés et banque de concours. De la MPSI à la MP*, de la MP2I à la MPI, de la PCSI à la PC/PSI.",
     url: siteUrl,
   },
   icons: {

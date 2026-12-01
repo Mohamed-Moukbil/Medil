@@ -22,7 +22,7 @@ export default async function ExerciseDetailPage({ params }: { params: Promise<{
             </Link>
             <p className="eyebrow eyebrow--light">
               <span className="eyebrow-dot" />
-              {exercise.subject} · {exercise.level ?? "MP"}
+              {exercise.subject} · {exercise.level ?? "Tous niveaux"}
             </p>
             <h1>{exercise.title}</h1>
             <p className="page-hero-description">{exercise.teaser}</p>

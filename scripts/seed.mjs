@@ -2,7 +2,7 @@
 /**
  * MEDIL — seed editorial content into Supabase.
  *
- * Source of truth: legacy/data.js (the last static export).
+ * Source of truth: data/medil-editorial.js.
  * Safe to re-run: every row is upserted on its primary key.
  *
  * Usage:
@@ -45,7 +45,7 @@ async function loadEditorial() {
   try {
     return JSON.parse(source.slice(start, end + 1));
   } catch (error) {
-    fail(`Could not parse legacy/data.js: ${error.message}`);
+    fail(`Could not parse data/medil-editorial.js: ${error.message}`);
   }
 }
 
@@ -287,7 +287,7 @@ async function main() {
     fail(`dailyChallenge references unknown exercise "${daily[0].exercise_id}".`);
   }
 
-  info("\nMEDIL seed — source: legacy/data.js");
+  info("\nMEDIL seed — source: data/medil-editorial.js");
   info(`  courses: ${courses.length}`);
   info(`  exercises: ${exercises.length}`);
   info(`  papers: ${papers.length}`);

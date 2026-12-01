@@ -1,7 +1,9 @@
 # MEDIL — Next.js + Supabase
 
-MEDIL is a French CPGE (MPSI / MP) resource platform: courses, corrected exercises,
-concours papers, a daily challenge and a community forum.
+MEDIL is a French CPGE resource platform: courses, corrected exercises,
+concours papers, a daily challenge and a community forum. It covers the
+MPSI → MP / PSI, MP2I → MPI and PCSI → PC / PSI pathways, including the
+classes étoile (MP*, MPI*, PC*, PSI*).
 
 This repository is the migration of the original static SPA to a server-rendered
 Next.js app with a real database, real authentication and a secure admin area.
@@ -19,6 +21,22 @@ the Workers deployment is validated.
 - **Cloudflare Workers** via `@opennextjs/cloudflare`
 - **KaTeX** rendered on the server, `sanitize-html` for editorial HTML
 - No Tailwind, no component-library redesign
+
+## Filières couvertes
+
+| Voie | Première année (sup) | Seconde année (spé) |
+| --- | --- | --- |
+| Maths et physique | MPSI | MP, MP*, PSI, PSI* |
+| Maths, physique et informatique | MP2I | MPI, MPI* |
+| Physique, chimie et maths | PCSI | PC, PC*, PSI, PSI* |
+
+The canonical list lives in `lib/content/taxonomy.ts`. It drives the public
+filters, the admin forms and the `search_content` metadata. The database check
+constraints are updated by `supabase/migrations/0009_expand_filieres.sql`.
+
+Classes étoile only exist in seconde année in the French CPGE system, so there
+is intentionally no `MPSI*`, `MP2I*` or `PCSI*`. On an existing database, apply
+migration `0009` and re-run `npm run seed` to import the new filières content.
 
 ## Requirements
 
@@ -67,6 +85,8 @@ Run the files in `supabase/migrations/` **in numeric order**:
 5. `0005_indexes_and_search.sql`
 6. `0006_rls_policies.sql`
 7. `0007_storage.sql`
+8. `0008_forum_likes_triggers.sql`
+9. `0009_expand_filieres.sql`
 
 ### Option A — SQL Editor
 
@@ -137,6 +157,46 @@ Other providers use the same fields: Brevo `smtp-relay.brevo.com:587`, SendGrid
 `smtp.sendgrid.net:587` (username `apikey`), Mailgun `smtp.mailgun.org:587`,
 Amazon SES `email-smtp.<region>.amazonaws.com:587`. The sender address must be
 on a domain verified by the provider.
+
+### Sender avatar (logo in the inbox)
+
+The picture next to `no-reply@medil.io` in Gmail, Apple Mail, etc. is **not**
+part of the email HTML and cannot be set by Resend or Supabase. The receiving
+inbox chooses it. The logo assets for the supported mechanisms live in
+`public/brand/`:
+
+- `medil-avatar-1024.png` — for Gravatar, a Google/Microsoft account, or Apple
+  Branded Mail (1024×1024).
+- `medil-bimi.svg` — square, solid-background SVG Tiny PS logo for BIMI.
+
+Quickest free options:
+
+1. **Gravatar** (Thunderbird, Airmail, Postbox, and some others): create a
+   Gravatar account for the sender address and upload `medil-avatar-1024.png`.
+   Gravatar sends a verification e-mail, so the address must be able to receive
+   mail (`medil.io` currently has no MX record; route `no-reply@` temporarily
+   or use a sender address that can receive mail).
+2. **Google/Microsoft profile**: add a profile picture to the Google or
+   Microsoft account that owns the sender address. Per Resend, Gmail and
+   Outlook only use it in their mobile apps and inside opened emails.
+3. **Apple Branded Mail** (Apple Mail on iOS 18.2+): create an Apple Business
+   Connect account, verify `medil.io`, and upload `medil-avatar-1024.png`.
+
+For a logo in every supporting inbox, use **BIMI**. It requires an enforced
+DMARC policy, the hosted SVG, and (for Gmail and Apple Mail) a paid Common Mark
+or Verified Mark Certificate:
+
+- DMARC: `_dmarc.medil.io TXT` →
+  `v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@medil.io`
+  Start with `p=none` while checking reports, then tighten to `quarantine`
+  once all legitimate mail passes. Create `dmarc@medil.io` (or point `rua` at
+  a mailbox you actually read) so reports are deliverable.
+- BIMI: `default._bimi.medil.io TXT` →
+  `v=BIMI1; l=https://medil.io/brand/medil-bimi.svg;`
+  After a certificate is issued, append `a=https://medil.io/brand/<name>.pem`.
+  Yahoo and Fastmail display the logo without a certificate; Gmail and Apple
+  Mail require a CMC/VMC. Resend's **Domains → BIMI** section checks the
+  record.
 
 ## 4. Seed the editorial content
 

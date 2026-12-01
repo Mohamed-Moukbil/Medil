@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { getCourses, getExercises, getPapers, getThreads, getSiteStats, getDailyChallenge } from "@/lib/content/public";
 import { createClient } from "@/lib/supabase/server";
+import { FILIERE_COUNT, FILIERE_PATHS, isStarLevel, STAR_LEVELS } from "@/lib/content/taxonomy";
 import { Icon } from "@/components/icons";
 import { Tex } from "@/components/tex";
 import { CourseCard } from "@/components/content/course-card";
@@ -110,7 +111,7 @@ export default async function HomePage() {
               </span>
             </h1>
             <p className="hero-description">
-              Cours en LaTeX, exercices exigeants corrigés et banque de concours. De MPSI à MP, de CCINP à l’X — tout ce qu’il te faut, sans le bruit.
+              Cours en LaTeX, exercices exigeants corrigés et banque de concours. De la MPSI à la MP*, de la MP2I à la MPI, de la PCSI à la PC/PSI — tout ce qu’il te faut, sans le bruit.
             </p>
             <div className="hero-actions">
               <Link className="btn btn--lime btn--lg" href="/cours">
@@ -222,8 +223,8 @@ export default async function HomePage() {
             <span>concours couverts</span>
           </div>
           <div className="hero-stat">
-            <strong>7 j/7</strong>
-            <span>forum actif</span>
+            <strong>{FILIERE_COUNT}</strong>
+            <span>filières couvertes</span>
           </div>
           <span className="hero-stats-note">Fait par des taupins, pour des taupins.</span>
         </div>
@@ -247,6 +248,55 @@ export default async function HomePage() {
         </div>
       </div>
 
+      <section className="section filieres-section">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">
+                <span className="eyebrow-dot" />
+                Les filières
+              </p>
+              <h2>
+                Trois entrées.
+                <br />
+                <span className="serif-italic">Toutes les sorties.</span>
+              </h2>
+            </div>
+            <p className="section-intro">
+              MPSI, MP2I ou PCSI : chaque parcours a ses cours, ses exercices et ses annales. Les classes étoile sont couvertes de la même façon, sans angle mort.
+            </p>
+          </div>
+          <div className="filiere-grid">
+            {FILIERE_PATHS.map((path, index) => (
+              <Link key={path.id} className="filiere-card reveal" href={`/cours?level=${path.sup}`}>
+                <div className="filiere-card-top">
+                  <span className="filiere-number">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="filiere-chip">{path.sup}</span>
+                  <span className="filiere-arrow">
+                    <Icon name="arrowUpRight" />
+                  </span>
+                </div>
+                <h3>{path.label}</h3>
+                <p>{path.description}</p>
+                <div className="filiere-levels">
+                  {path.spe.map((level) => (
+                    <span key={level} className={isStarLevel(level) ? "is-star" : undefined}>
+                      {level}
+                    </span>
+                  ))}
+                </div>
+                <span className="filiere-footer">
+                  Explorer la filière <Icon name="arrowRight" />
+                </span>
+              </Link>
+            ))}
+          </div>
+          <p className="filieres-note">
+            <Icon name="sparkles" /> Classes étoile couvertes : {STAR_LEVELS.join(", ")}.
+          </p>
+        </div>
+      </section>
+
       <section className="section subjects-section">
         <div className="container">
           <div className="section-heading">
@@ -262,7 +312,7 @@ export default async function HomePage() {
               </h2>
             </div>
             <p className="section-intro">
-              Des parcours pensés pour les programmes MPSI et MP, avec des prérequis clairs, des démonstrations complètes et de quoi s’entraîner sérieusement.
+              Des parcours pensés pour toutes les filières — MPSI, MP2I, PCSI, MP, MPI, PC, PSI et classes étoile — avec des prérequis clairs, des démonstrations complètes et de quoi s’entraîner sérieusement.
             </p>
           </div>
           <div className="subject-grid">
@@ -333,7 +383,7 @@ export default async function HomePage() {
                     <h3>{labels[subject]}</h3>
                     <p>{subtitles[subject]}</p>
                     <span className="subject-footer">
-                      MPSI + MP <Icon name="arrowRight" />
+                      {FILIERE_COUNT} filières <Icon name="arrowRight" />
                     </span>
                   </div>
                 </Link>

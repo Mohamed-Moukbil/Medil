@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { upsertCourse } from "@/lib/admin/actions";
+import { LEVEL_GROUPS } from "@/lib/content/taxonomy";
 
 type CourseFormProps = {
   initial?: Record<string, unknown>;
@@ -85,9 +86,15 @@ export function CourseForm({ initial }: CourseFormProps) {
         <div>
           <label className="field-label">Niveau</label>
           <select className="input" name="level" defaultValue={String(i.level ?? "MP")}>
-            <option value="MPSI">MPSI</option>
-            <option value="MP">MP</option>
-            <option value="MP*">MP*</option>
+            {LEVEL_GROUPS.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.levels.map((level) => (
+                  <option key={level} value={level}>
+                    {level}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
           </select>
         </div>
         <div>

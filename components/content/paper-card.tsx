@@ -17,7 +17,7 @@ export function PaperCard({ paper }: { paper: Paper }) {
           </span>
           <span className="paper-title">{paper.title}</span>
           <span className="paper-details">
-            {paper.track ?? "MP"} <span className="dot-sep" /> {paper.subject} <span className="dot-sep" /> {paper.duration ?? "—"} <span className="dot-sep" /> {paper.parts ?? "—"}
+            {paper.track ?? "Toutes filières"} <span className="dot-sep" /> {paper.subject} <span className="dot-sep" /> {paper.duration ?? "—"} <span className="dot-sep" /> {paper.parts ?? "—"}
           </span>
         </span>
         <span className="paper-side">

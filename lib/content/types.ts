@@ -1,5 +1,6 @@
-export type Subject = "Maths" | "Physique" | "Informatique";
-export type Level = "MPSI" | "MP" | "MP*";
+import type { Level, Subject } from "./taxonomy";
+
+export type { Level, Subject };
 export type ContentStatus = "draft" | "published" | "archived";
 export type ForumStatus = "published" | "hidden" | "deleted";
 export type ForumCategory = Subject | "Concours" | "Méthode";

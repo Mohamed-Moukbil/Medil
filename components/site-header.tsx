@@ -113,7 +113,7 @@ export function SiteHeader() {
         <div className="mobile-auth">
           <AuthNav mobile />
         </div>
-        <p className="mobile-panel-note">Fait par des taupins, pour des taupins. MPSI · MP.</p>
+        <p className="mobile-panel-note">Fait par des taupins, pour des taupins. MPSI · MP2I · PCSI · MP · MPI · PC · PSI.</p>
       </div>
       <SearchModal />
     </header>

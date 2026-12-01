@@ -7,7 +7,7 @@ import type { SearchResult } from "@/lib/content/types";
 import { Icon } from "@/components/icons";
 import { searchAction, getSearchMeta } from "@/lib/search/actions";
 
-const POPULAR = ["nilpotente", "CCINP 2025", "Maxwell", "dichotomie", "réduction"];
+const POPULAR = ["MP2I", "PCSI", "MPI", "nilpotente", "CCINP 2025", "réduction"];
 
 const TYPE_HREF: Record<SearchResult["type"], (id: string) => string> = {
   course: (id) => `/cours/${id}`,

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { upsertExercise } from "@/lib/admin/actions";
+import { LEVEL_GROUPS } from "@/lib/content/taxonomy";
 
 type Props = { initial?: Record<string, unknown> };
 
@@ -72,9 +73,15 @@ export function ExerciseForm({ initial }: Props) {
           <label className="field-label">Niveau</label>
           <select className="input" name="level" defaultValue={String(i.level ?? "")}>
             <option value="">—</option>
-            <option value="MPSI">MPSI</option>
-            <option value="MP">MP</option>
-            <option value="MP*">MP*</option>
+            {LEVEL_GROUPS.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.levels.map((level) => (
+                  <option key={level} value={level}>
+                    {level}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
           </select>
         </div>
         <div><label className="field-label">Tag</label><input className="input" name="tag" defaultValue={String(i.tag ?? "")} /></div>
