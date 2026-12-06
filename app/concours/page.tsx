@@ -3,24 +3,30 @@ import { getPapers } from "@/lib/content/public";
 import { Icon } from "@/components/icons";
 import { PaperCard } from "@/components/content/paper-card";
 import { isSpeLevel, PAPER_TRACKS, SUBJECTS, type Subject, type SpeLevel } from "@/lib/content/taxonomy";
+import { PAPER_PAGE_SIZE, clampPage, pageCount, paginationRange } from "@/lib/content/pagination";
 
 const SCHOOLS = ["X/ENS", "Mines-Ponts", "Centrale", "CCINP", "e3a"];
 
-function buildHref(params: {
-  school?: string;
-  subject?: string;
-  track?: string;
-  year?: number;
-  q?: string;
-}) {
+function buildHref(
+  params: {
+    school?: string;
+    subject?: string;
+    track?: string;
+    year?: number;
+    q?: string;
+    page?: number;
+  },
+  hash = "",
+) {
   const search = new URLSearchParams();
   if (params.school) search.set("school", params.school);
   if (params.subject) search.set("subject", params.subject);
   if (params.track) search.set("track", params.track);
   if (params.year) search.set("year", String(params.year));
   if (params.q) search.set("q", params.q);
+  if (params.page && params.page > 1) search.set("page", String(params.page));
   const query = search.toString();
-  return query ? `/concours?${query}` : "/concours";
+  return `${query ? `/concours?${query}` : "/concours"}${hash}`;
 }
 
 function normalize(value: string) {
@@ -33,7 +39,14 @@ function normalize(value: string) {
 export default async function PapersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ school?: string; subject?: string; track?: string; year?: string; q?: string }>;
+  searchParams: Promise<{
+    school?: string;
+    subject?: string;
+    track?: string;
+    year?: string;
+    q?: string;
+    page?: string;
+  }>;
 }) {
   const params = await searchParams;
   const school = SCHOOLS.includes(params.school ?? "") ? params.school : undefined;
@@ -44,18 +57,34 @@ export default async function PapersPage({
   const rawQuery = params.q?.trim() ?? "";
   const query = normalize(rawQuery);
 
-  const papers = await getPapers({ school, subject, track, year });
+  // On garde l'année hors du périmètre pour proposer toutes les sessions
+  // disponibles avec les autres filtres actifs.
+  const scopePapers = await getPapers({ school, subject, track });
+  const yearPapers = year ? scopePapers.filter((paper) => paper.year === year) : scopePapers;
   const filteredPapers = query
-    ? papers.filter((paper) =>
+    ? yearPapers.filter((paper) =>
         normalize(
           [paper.title, paper.school, paper.short ?? "", paper.subject, paper.track ?? "", String(paper.year)].join(" "),
         ).includes(query),
       )
-    : papers;
+    : yearPapers;
 
-  const years = papers.map((paper) => paper.year).filter(Boolean);
-  const yearRange = years.length ? `${Math.min(...years)} — ${Math.max(...years)}` : "toutes sessions";
-  const correctionCount = papers.filter((paper) => paper.correction).length;
+  const years = [...new Set(scopePapers.map((paper) => paper.year).filter(Boolean))].sort((a, b) => b - a);
+  const yearRange = year
+    ? String(year)
+    : years.length
+      ? `${Math.min(...years)} — ${Math.max(...years)}`
+      : "toutes sessions";
+  const correctionCount = filteredPapers.filter((paper) => paper.correction).length;
+  const hasFilters = Boolean(school || subject || track || year || rawQuery);
+
+  const totalPages = pageCount(filteredPapers.length, PAPER_PAGE_SIZE);
+  const currentPage = clampPage(params.page, totalPages);
+  const pageStart = (currentPage - 1) * PAPER_PAGE_SIZE;
+  const pagePapers = filteredPapers.slice(pageStart, pageStart + PAPER_PAGE_SIZE);
+  const filterState = { school, subject, track, year, q: rawQuery };
+  const filterHref = (next: Partial<typeof filterState> & { page?: number } = {}) =>
+    buildHref({ ...filterState, ...next }, "#sujets");
 
   return (
     <>
@@ -77,7 +106,7 @@ export default async function PapersPage({
             </p>
             <div className="page-hero-meta">
               <span className="hero-meta-pill">
-                <Icon name="file" /> {papers.length} sujets
+                <Icon name="file" /> {filteredPapers.length} sujets
               </span>
               <span className="hero-meta-pill">
                 <Icon name="checkCircle" /> {correctionCount} corrigés
@@ -86,7 +115,7 @@ export default async function PapersPage({
                 <Icon name="calendar" /> Sessions {yearRange}
               </span>
             </div>
-            <form className="page-hero-search" action="/concours" method="get" role="search">
+            <form className="page-hero-search" action="/concours#sujets" method="get" role="search">
               {school ? <input type="hidden" name="school" value={school} /> : null}
               {subject ? <input type="hidden" name="subject" value={subject} /> : null}
               {track ? <input type="hidden" name="track" value={track} /> : null}
@@ -111,55 +140,65 @@ export default async function PapersPage({
         </div>
       </section>
 
-      <section className="section papers-section">
+      <section className="section papers-section" id="sujets">
         <div className="container">
           <div className="paper-toolbar-wrap sticky-toolbar">
             <div className="paper-toolbar">
-              <div className="filter-groups paper-schools">
-                <Link
-                  className={`filter-pill ${!school ? "is-active" : ""}`}
-                  href={buildHref({ subject, track, year, q: rawQuery })}
-                >
-                  Tous
-                </Link>
-                {SCHOOLS.map((item) => (
-                  <Link
-                    key={item}
-                    className={`filter-pill ${school === item ? "is-active" : ""}`}
-                    href={buildHref({ school: item, subject, track, year, q: rawQuery })}
-                  >
-                    {item}
-                  </Link>
-                ))}
-              </div>
-              <div className="paper-secondary-filters">
-                <div className="filter-group">
-                  <Link
-                    className={`filter-pill filter-pill--sm ${!subject ? "is-active" : ""}`}
-                    href={buildHref({ school, track, year, q: rawQuery })}
-                  >
+              <div className="paper-filter-row">
+                <span className="paper-filter-label">Concours</span>
+                <div className="paper-filter-scroll paper-schools" role="group" aria-label="Filtrer par concours">
+                  <Link className={`filter-pill ${!school ? "is-active" : ""}`} href={filterHref()}>
                     Tous
                   </Link>
-                  {SUBJECTS.map((item) => (
+                  {SCHOOLS.map((item) => (
                     <Link
                       key={item}
-                      className={`filter-pill filter-pill--sm ${subject === item ? "is-active" : ""}`}
-                      href={buildHref({ school, subject: item, track, year, q: rawQuery })}
+                      className={`filter-pill ${school === item ? "is-active" : ""}`}
+                      href={filterHref({ school: item })}
                     >
                       {item}
                     </Link>
                   ))}
                 </div>
-                <span className="library-count">
-                  <strong>{filteredPapers.length}</strong> sujets
-                </span>
               </div>
-              <div className="paper-tracks">
-                <span className="paper-tracks-label">Filière</span>
-                <div className="filter-group">
+
+              <div className="paper-filter-row">
+                <span className="paper-filter-label">Matière</span>
+                <div className="paper-filter-scroll" role="group" aria-label="Filtrer par matière">
+                  <Link
+                    className={`filter-pill filter-pill--sm ${!subject ? "is-active" : ""}`}
+                    href={filterHref({ subject: undefined })}
+                  >
+                    Toutes
+                  </Link>
+                  {SUBJECTS.map((item) => (
+                    <Link
+                      key={item}
+                      className={`filter-pill filter-pill--sm ${subject === item ? "is-active" : ""}`}
+                      href={filterHref({ subject: item })}
+                    >
+                      {item}
+                    </Link>
+                  ))}
+                </div>
+                <div className="paper-filter-meta">
+                  {hasFilters ? (
+                    <Link className="filter-reset" href="/concours#sujets">
+                      Effacer
+                    </Link>
+                  ) : null}
+                  <span className="library-count">
+                    <strong>{filteredPapers.length}</strong> sujets
+                  </span>
+                </div>
+              </div>
+
+              <div className="paper-filter-row">
+                <span className="paper-filter-label">Filière</span>
+                <div className="paper-filter-scroll" role="group" aria-label="Filtrer par filière">
                   <Link
                     className={`filter-pill filter-pill--sm ${!track ? "is-active" : ""}`}
-                    href={buildHref({ school, subject, year, q: rawQuery })}
+                    href={filterHref({ track: undefined })}
                   >
                     Toutes
                   </Link>
@@ -167,7 +206,28 @@ export default async function PapersPage({
                     <Link
                       key={item}
                       className={`filter-pill filter-pill--sm ${track === item ? "is-active" : ""}`}
-                      href={buildHref({ school, subject, track: item, year, q: rawQuery })}
+                      href={filterHref({ track: item })}
+                    >
+                      {item}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div className="paper-filter-row">
+                <span className="paper-filter-label">Année</span>
+                <div className="paper-filter-scroll paper-years" role="group" aria-label="Filtrer par année">
+                  <Link
+                    className={`filter-pill filter-pill--sm ${!year ? "is-active" : ""}`}
+                    href={filterHref({ year: undefined })}
+                  >
+                    Toutes
+                  </Link>
+                  {years.map((item) => (
+                    <Link
+                      key={item}
+                      className={`filter-pill filter-pill--sm ${year === item ? "is-active" : ""}`}
+                      href={filterHref({ year: item })}
                     >
                       {item}
                     </Link>
@@ -184,16 +244,74 @@ export default async function PapersPage({
               </span>
               <h3>Rien dans cette étagère.</h3>
               <p>Essaie une autre école, une autre année, ou efface ta recherche.</p>
-              <Link className="btn btn--dark" href="/concours">
+              <Link className="btn btn--dark" href="/concours#sujets">
                 Réinitialiser les filtres
               </Link>
             </div>
           ) : (
-            <div className="paper-grid">
-              {filteredPapers.map((paper) => (
-                <PaperCard key={paper.id} paper={paper} />
-              ))}
-            </div>
+            <>
+              <div className="paper-grid">
+                {pagePapers.map((paper) => (
+                  <PaperCard key={paper.id} paper={paper} />
+                ))}
+              </div>
+
+              {totalPages > 1 ? (
+                <div className="pagination-block">
+                  <nav className="pagination" aria-label="Pagination des sujets">
+                    {currentPage > 1 ? (
+                      <Link
+                        className="pagination-arrow"
+                        href={filterHref({ page: currentPage - 1 })}
+                        aria-label="Page précédente"
+                        rel="prev"
+                      >
+                        <Icon name="arrowLeft" />
+                      </Link>
+                    ) : (
+                      <span className="pagination-arrow is-disabled" aria-hidden="true">
+                        <Icon name="arrowLeft" />
+                      </span>
+                    )}
+
+                    {paginationRange(currentPage, totalPages).map((item, index) =>
+                      item === "gap" ? (
+                        <span className="pagination-gap" key={`gap-${index}`}>
+                          …
+                        </span>
+                      ) : (
+                        <Link
+                          key={item}
+                          className={`pagination-link ${item === currentPage ? "is-active" : ""}`}
+                          href={filterHref({ page: item })}
+                          aria-current={item === currentPage ? "page" : undefined}
+                        >
+                          {item}
+                        </Link>
+                      ),
+                    )}
+
+                    {currentPage < totalPages ? (
+                      <Link
+                        className="pagination-arrow"
+                        href={filterHref({ page: currentPage + 1 })}
+                        aria-label="Page suivante"
+                        rel="next"
+                      >
+                        <Icon name="arrowRight" />
+                      </Link>
+                    ) : (
+                      <span className="pagination-arrow is-disabled" aria-hidden="true">
+                        <Icon name="arrowRight" />
+                      </span>
+                    )}
+                  </nav>
+                  <p className="pagination-summary">
+                    Page {currentPage} sur {totalPages} · {filteredPapers.length} sujets
+                  </p>
+                </div>
+              ) : null}
+            </>
           )}
 
           <div className="papers-aside reveal">

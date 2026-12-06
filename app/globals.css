@@ -822,21 +822,33 @@ kbd { font-family: var(--sans); font-size: 9px; font-weight: 700; color: rgba(25
 /* ==========================================================================
    Concours
    ========================================================================== */
-.papers-section { padding-top: 0; padding-bottom: 104px; }
+.papers-section { padding-top: 0; padding-bottom: 104px; scroll-margin-top: calc(var(--header-height) + 16px); }
 .paper-toolbar-wrap { padding-top: 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(11,14,12,0.11); margin-bottom: 28px; }
-.paper-toolbar { display: flex; flex-direction: column; gap: 11px; }
+.paper-toolbar { display: flex; flex-direction: column; gap: 9px; }
+.paper-filter-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.paper-filter-label { flex: 0 0 auto; min-width: 55px; font-size: 8px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #8a8e83; white-space: nowrap; }
+.paper-filter-scroll { display: flex; align-items: center; gap: 3px; flex: 1 1 auto; min-width: 0; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+.paper-filter-scroll::-webkit-scrollbar { display: none; }
+.paper-filter-scroll .filter-pill { flex: 0 0 auto; }
+.paper-filter-meta { display: flex; align-items: center; gap: 12px; margin-left: auto; flex: 0 0 auto; }
+.filter-reset { font-size: 9px; font-weight: 700; color: #7b8075; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.filter-reset:hover { color: var(--ink); }
 .paper-schools { gap: 4px; }
 .paper-schools .filter-pill { min-height: 33px; padding: 0 14px; font-size: 10.5px; }
-.paper-secondary-filters { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; }
-.paper-secondary-filters .filter-group { gap: 3px; }
-.paper-tracks { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.paper-tracks-label { font-size: 8px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #8a8e83; white-space: nowrap; }
-.paper-tracks .filter-group { gap: 3px; }
 .select-wrap { position: relative; display: inline-flex; align-items: center; color: #5e635a; }
 .select-wrap select { appearance: none; border: 1px solid #d9d4c7; background: transparent; border-radius: 100px; height: 29px; padding: 0 29px 0 12px; font-size: 9.5px; font-weight: 650; color: #5e635a; outline: none; cursor: pointer; }
 .select-wrap > .icon { position: absolute; pointer-events: none; right: 9px; width: 12px; height: 12px; }
-.paper-secondary-filters .library-count { margin-left: auto; }
 .paper-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pagination-block { margin-top: 28px; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; }
+.pagination-link, .pagination-arrow { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 9px; border: 1px solid #d9d4c7; border-radius: 100px; font-size: 10px; font-weight: 750; color: #61665d; background: transparent; transition: background .2s, color .2s, border-color .2s; }
+.pagination-link:hover, .pagination-arrow:hover { border-color: var(--ink); color: var(--ink); }
+.pagination-link.is-active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+.pagination-arrow .icon { width: 13px; height: 13px; }
+.pagination-arrow.is-disabled { color: #b7b3a7; border-color: #e4dfd2; cursor: default; }
+.pagination-arrow.is-disabled:hover { color: #b7b3a7; border-color: #e4dfd2; }
+.pagination-gap { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 34px; color: #8a8e83; font-size: 11px; }
+.pagination-summary { margin-top: 11px; text-align: center; font-size: 9px; font-weight: 600; color: #898d82; }
 .paper-card { background: var(--paper); border: 1px solid #dfdacd; border-radius: 17px; transition: transform .3s var(--ease), box-shadow .3s, border-color .3s; }
 .paper-card:hover { transform: translateY(-3px); box-shadow: 0 15px 32px rgba(31, 33, 24, 0.07); border-color: #cbc4b4; }
 .paper-open { width: 100%; display: flex; align-items: flex-start; gap: 15px; padding: 18px; text-align: left; }
@@ -1578,7 +1590,6 @@ kbd { font-family: var(--sans); font-size: 9px; font-weight: 700; color: rgba(25
   .footer-top { grid-template-columns: 1.1fr .8fr 1.4fr; gap: 24px; }
   .library-toolbar { flex-direction: column; align-items: flex-start; gap: 11px; padding: 15px 0; }
   .library-toolbar .library-count { align-self: flex-end; }
-  .paper-secondary-filters .library-count { margin-left: 0; }
   .paper-toolbar-wrap { padding-top: 12px; }
   .paper-grid { grid-template-columns: 1fr 1fr; }
   .footer-brand-column { grid-column: span 1; }
@@ -1762,16 +1773,13 @@ kbd { font-family: var(--sans); font-size: 9px; font-weight: 700; color: rgba(25
   .paper-grid { grid-template-columns: 1fr; }
   .paper-toolbar-wrap { position: relative; top: 0; }
   .paper-toolbar-wrap.sticky-toolbar { position: sticky; top: var(--header-height); }
-  .paper-schools { width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding-bottom: 2px; }
-  .paper-schools::-webkit-scrollbar { display: none; }
-  .paper-schools .filter-pill { flex: 0 0 auto; }
-  .paper-secondary-filters { gap: 8px; }
-  .paper-secondary-filters .filter-group { overflow-x: auto; flex: 1 1 100%; scrollbar-width: none; }
-  .paper-secondary-filters .filter-group::-webkit-scrollbar { display: none; }
-  .paper-tracks { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-  .paper-tracks::-webkit-scrollbar { display: none; }
-  .paper-tracks .filter-group { flex-wrap: nowrap; }
-  .paper-tracks .filter-pill { flex: 0 0 auto; }
+  .paper-filter-row { gap: 8px; }
+  .paper-filter-label { min-width: 44px; font-size: 7px; }
+  .paper-filter-scroll .filter-pill { min-height: 27px; padding: 0 9px; font-size: 8.5px; }
+  .paper-filter-meta { gap: 8px; }
+  .pagination-block { margin-top: 22px; }
+  .pagination-link, .pagination-arrow { min-width: 31px; height: 31px; }
+  .pagination-gap { min-width: 16px; height: 31px; }
   .paper-open { padding: 14px; gap: 11px; }
   .paper-logo { width: 40px; height: 46px; font-size: 21px; }
   .paper-title { font-size: 14px; }
