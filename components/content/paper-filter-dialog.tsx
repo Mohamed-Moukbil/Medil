@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
 import type { Subject } from "@/lib/content/taxonomy";
-import { PAPER_SCHOOL_TONE } from "@/lib/content/schools";
+import { PAPER_SCHOOL_TONE, getPaperSchoolLogo } from "@/lib/content/schools";
 import {
   EMPTY_PAPER_FILTERS,
   countActivePaperFilters,
@@ -37,6 +37,7 @@ type QuickFilter = {
   label: string;
   icon: IconName;
   tone: string;
+  logo?: string;
   active: boolean;
   onClick: () => void;
 };
@@ -257,6 +258,7 @@ export function PaperFilterDialog({
       label: "X/ENS",
       icon: "trophy",
       tone: PAPER_SCHOOL_TONE["X/ENS"],
+      logo: getPaperSchoolLogo("X/ENS") ?? undefined,
       active: draft.schools.includes("X/ENS"),
       onClick: () =>
         setDraft((current) => ({ ...current, schools: toggleValue(current.schools, "X/ENS", schools) })),
@@ -269,6 +271,7 @@ export function PaperFilterDialog({
       label: "CCINP",
       icon: "file",
       tone: PAPER_SCHOOL_TONE.CCINP,
+      logo: getPaperSchoolLogo("CCINP") ?? undefined,
       active: draft.schools.includes("CCINP"),
       onClick: () =>
         setDraft((current) => ({ ...current, schools: toggleValue(current.schools, "CCINP", schools) })),
@@ -436,8 +439,24 @@ export function PaperFilterDialog({
                             aria-pressed={quickFilter.active}
                             onClick={quickFilter.onClick}
                           >
-                            <span className={`quick-filter-icon quick-filter-icon--${quickFilter.tone}`}>
-                              <Icon name={quickFilter.icon} />
+                            <span
+                              className={`quick-filter-icon quick-filter-icon--${quickFilter.tone} ${
+                                quickFilter.logo ? "quick-filter-icon--logo" : ""
+                              }`}
+                            >
+                              {quickFilter.logo ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  className="quick-filter-logo"
+                                  src={quickFilter.logo}
+                                  alt=""
+                                  width={64}
+                                  height={64}
+                                  decoding="async"
+                                />
+                              ) : (
+                                <Icon name={quickFilter.icon} />
+                              )}
                             </span>
                             <span className="quick-filter-label">{quickFilter.label}</span>
                             {quickFilter.active ? (
