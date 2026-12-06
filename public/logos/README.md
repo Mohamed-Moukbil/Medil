@@ -6,7 +6,7 @@ servent uniquement à désigner les sujets concernés.
 
 | Concours | Fichier | Source |
 | --- | --- | --- |
-| X/ENS | `x-ens.png` | Emblème extrait du logo officiel de l’École polytechnique, [polytechnique.edu](https://www.polytechnique.edu) |
+| X/ENS | `x-ens.png` | X officiel extrait du [kit logo de l’École polytechnique](https://www.polytechnique.edu/presse/kit-media) |
 | Mines-Ponts | `mines-ponts.png` | [Concours commun Mines-Ponts](https://www.concoursminesponts.fr) |
 | Centrale | `centrale.png` | [CentraleSupélec](https://www.centralesupelec.fr) |
 | CCINP | `ccinp.png` | Logo couleur officiel du [Concours commun INP](https://www.concours-commun-inp.fr), diffusé par [CPE Lyon](https://www.cpe.fr/ecole-cpe-lyon/reseaux-enseignement-superieur/attachment/2022-logo-ccinp-couleur/) |
