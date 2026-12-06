@@ -17,6 +17,7 @@ import type {
   Level,
   Paper,
   PaperRow,
+  PaperSource,
   Subject,
 } from "./types";
 import { isLevel, SUBJECTS } from "./taxonomy";
@@ -182,6 +183,38 @@ export function mapLocalExercise(input: Record<string, unknown>): Exercise {
   };
 }
 
+export function normalizePaperSource(content: unknown): PaperSource | null {
+  let record: Record<string, unknown> | null = null;
+
+  if (content && typeof content === "object" && !Array.isArray(content)) {
+    record = content as Record<string, unknown>;
+  } else if (typeof content === "string") {
+    try {
+      const parsed = JSON.parse(content);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        record = parsed as Record<string, unknown>;
+      }
+    } catch {
+      record = null;
+    }
+  }
+
+  const source = record?.source;
+  if (!source || typeof source !== "object" || Array.isArray(source)) return null;
+  const data = source as Record<string, unknown>;
+
+  return {
+    school: asString(data.school),
+    provider: asString(data.provider),
+    pageUrl: asString(data.pageUrl),
+    fileUrl: asString(data.fileUrl),
+    license: asString(data.license),
+    licenseUrl: asString(data.licenseUrl),
+    attribution: asString(data.attribution),
+    importedAt: asString(data.importedAt),
+  };
+}
+
 export function mapPaperRow(row: PaperRow): Paper {
   return {
     id: row.id,
@@ -200,6 +233,7 @@ export function mapPaperRow(row: PaperRow): Paper {
     pdfUrl: row.pdf_url,
     content: row.content,
     correctionContent: row.correction_content,
+    source: normalizePaperSource(row.content),
     status: normalizeStatus(row.status),
     publishedAt: row.published_at,
   };
@@ -223,6 +257,7 @@ export function mapLocalPaper(input: Record<string, unknown>): Paper {
     pdfUrl: asString(input.pdf) ?? asString(input.pdfUrl),
     content: input.content ?? null,
     correctionContent: input.correctionContent ?? null,
+    source: normalizePaperSource(input.content),
     status: "published",
     publishedAt: null,
   };

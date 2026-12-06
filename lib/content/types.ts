@@ -70,6 +70,17 @@ export type Exercise = {
   publishedAt: string | null;
 };
 
+export type PaperSource = {
+  school: string | null;
+  provider: string | null;
+  pageUrl: string | null;
+  fileUrl: string | null;
+  license: string | null;
+  licenseUrl: string | null;
+  attribution: string | null;
+  importedAt: string | null;
+};
+
 export type Paper = {
   id: string;
   school: string;
@@ -87,6 +98,7 @@ export type Paper = {
   pdfUrl: string | null;
   content: unknown;
   correctionContent: unknown;
+  source: PaperSource | null;
   status: ContentStatus;
   publishedAt: string | null;
 };

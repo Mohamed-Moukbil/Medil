@@ -185,6 +185,7 @@ export function paperRow(paper) {
     hot: Boolean(paper.hot),
     correction: Boolean(paper.correction),
     color: paper.color ?? null,
+    ...(paper.pdf_url ? { pdf_url: paper.pdf_url } : {}),
     status: "published",
     published_at: PUBLISHED_AT,
   };

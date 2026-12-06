@@ -22,6 +22,17 @@ export function asStringArray(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === "string");
 }
 
+/** Retourne une URL http(s) sûre, ou null pour tout autre schéma. */
+export function safeHttpUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function initials(name: string | null | undefined): string {
   const parts = String(name ?? "")
     .trim()

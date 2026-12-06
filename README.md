@@ -215,6 +215,43 @@ in a trusted CI job. It is safe to re-run: rows are upserted on their stable IDs
 Forum replies use IDs of the form `<thread-id>--<reply-id>` because the original
 `r1`, `r2`, … IDs are only unique inside a thread.
 
+### Importer les annales officielles
+
+`npm run import:annales` découvre les sujets écrits publiés par CCINP,
+Mines-Ponts, Centrale-Supélec, X/ENS et e3a pour les filières MP, MPI, PC et
+PSI. Il conserve Maths, Physique (chimie et modélisation incluses) et
+Informatique, télécharge chaque PDF, le miroir dans le bucket public Supabase
+`papers` sous une clé SHA-256, puis crée ou complète la ligne `papers`
+correspondante.
+
+```bash
+npm run import:annales -- --dry-run
+npm run import:annales -- --school=ccinp --year=2025
+npm run import:annales -- --track=MP --subject=Maths
+npm run import:annales
+```
+
+Options : `--school=ccinp,mines,centrale,xens,e3a`, `--track=MP,MPI,PC,PSI`,
+`--subject=Maths,Physique,Informatique`, `--year=2024` ou `--year=2022-2026`,
+`--limit=N`, `--concurrency=N`, `--refresh` et `--report=chemin.json`.
+
+Le script utilise la clé service-role et écrit donc directement dans Supabase.
+Il est idempotent : les lignes sont dédupliquées par
+`(école, année, filière, matière, titre normalisé)`, les fiches éditoriales
+existantes ne reçoivent que `pdf_url` et `content.source`, et les fiches
+étoilées (`MP*`, `MPI*`, `PC*`, `PSI*`) ne sont jamais modifiées. Les pages
+HTML, archives ZIP et PDF sont mis en cache dans `.cache/annales/`. La source,
+la licence et l’attribution sont conservées dans `papers.content.source` et
+affichées sur la page du sujet.
+
+**Licences.** Les sujets restent la propriété de leurs concours. Mines-Ponts
+publie ses annales sous licence Creative Commons BY-NC-ND 4.0 ; CCINP,
+Centrale-Supélec, X/ENS et e3a réservent expressément leurs droits de
+reproduction. Le miroir Supabase est prévu pour un usage pédagogique ; avant
+une ouverture publique, vérifie les conditions de chaque concours et obtiens
+les autorisations nécessaires. L’attribution et le lien vers les mentions
+légales sont enregistrés dans `papers.content.source` et affichés avec le PDF.
+
 ## 5. Create the admin account
 
 1. Sign up normally through the app (or create the user in
@@ -314,6 +351,7 @@ back, point the domain back to Pages.
 | `npm run build` | Production build |
 | `npm run start` | Start the production Node server |
 | `npm run seed` | Upsert editorial content into Supabase |
+| `npm run import:annales` | Discover and mirror official concours papers |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint |
 | `npm test` | Vitest |
@@ -336,6 +374,8 @@ content/             Legacy per-item JSON exports (reference)
 data/                Editorial seed source (medil-editorial.js)
 public/assets/       Fonts, KaTeX and images
 scripts/seed.mjs     Editorial content importer
+scripts/import-annales.mjs  Official concours papers importer
+scripts/annales/     Per-school source adapters and normalization
 supabase/
   migrations/        Schema, indexes, RLS and storage policies
   templates/         Branded auth email templates

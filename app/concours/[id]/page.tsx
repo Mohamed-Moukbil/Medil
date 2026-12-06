@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { getPaper } from "@/lib/content/public";
+import { safeHttpUrl } from "@/lib/format";
 import { notFound } from "next/navigation";
 
 export default async function PaperDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -9,6 +10,10 @@ export default async function PaperDetailPage({ params }: { params: Promise<{ id
   if (!paper) notFound();
 
   const pdfUrl = paper.pdfUrl;
+  const source = paper.source;
+  const sourcePageUrl = safeHttpUrl(source?.pageUrl);
+  const sourceLicenseUrl = safeHttpUrl(source?.licenseUrl);
+  const sourceLabel = source?.provider ?? source?.school ?? paper.school;
 
   return (
     <>
@@ -62,6 +67,33 @@ export default async function PaperDetailPage({ params }: { params: Promise<{ id
                 </a>
                 .
               </p>
+              {source ? (
+                <div className="paper-pdf-source">
+                  <span>
+                    <strong>Source :</strong>{" "}
+                    {sourcePageUrl ? (
+                      <a href={sourcePageUrl} target="_blank" rel="noopener noreferrer">
+                        {sourceLabel}
+                      </a>
+                    ) : (
+                      sourceLabel
+                    )}
+                  </span>
+                  {source.license ? (
+                    <span>
+                      <strong>Licence :</strong>{" "}
+                      {sourceLicenseUrl ? (
+                        <a href={sourceLicenseUrl} target="_blank" rel="noopener noreferrer">
+                          {source.license}
+                        </a>
+                      ) : (
+                        source.license
+                      )}
+                    </span>
+                  ) : null}
+                  {source.attribution ? <span>{source.attribution}</span> : null}
+                </div>
+              ) : null}
             </div>
           ) : (
             <div className="paper-pdf-empty">
