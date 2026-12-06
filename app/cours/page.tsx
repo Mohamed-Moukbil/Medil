@@ -1,20 +1,66 @@
 import Link from "next/link";
-import { getCourses } from "@/lib/content/public";
+import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
-import { CourseCard } from "@/components/content/course-card";
-import { LibraryFilters } from "@/components/content/library-filters";
-import { isLevel, SUBJECTS, type Subject } from "@/lib/content/taxonomy";
+import { CourseCatalog } from "@/components/content/course-catalog";
+import { CourseFiltersBar } from "@/components/content/course-filters";
+import { CourseSourceCard } from "@/components/content/course-source-card";
+import {
+  COURSE_PUBLISHED_SOURCES,
+  COURSE_SOURCES,
+  COURSE_TOTAL_CHAPTERS,
+  COURSE_TOTAL_DOCUMENTS,
+  countFilteredChapters,
+  getCourseCatalogs,
+  parseCourseFilters,
+} from "@/lib/content/course-library";
+
+export const metadata: Metadata = {
+  title: "Cours",
+  description:
+    "Les cours de maths et de physique du sup, chapitre par chapitre : les polycopiés de Louis-le-Grand et Henri-IV, avec exercices et indications.",
+};
+
+const EMPTY_STATES = {
+  medil: {
+    title: "Les cours Medil arrivent bientôt.",
+    text: "Nos propres polycopiés sont en préparation. En attendant, ouvre les cours de Louis-le-Grand ou d’Henri-IV.",
+    action: { label: "Voir les cours disponibles", href: "/cours" },
+  },
+  physique: {
+    title: "La physique arrive bientôt.",
+    text: "Les cours de maths du sup sont déjà en ligne. La physique sera ajoutée dans un second temps.",
+    action: { label: "Voir les cours de maths", href: "/cours?subject=Maths" },
+  },
+  mismatch: {
+    title: "Cette source ne couvre pas ces filtres.",
+    text: "Louis-le-Grand propose les maths en MP2I, Henri-IV les maths en MPSI. Change de matière, de niveau ou de source.",
+    action: { label: "Réinitialiser les filtres", href: "/cours" },
+  },
+  generic: {
+    title: "Aucun cours ne correspond.",
+    text: "Change de matière, de niveau ou de source pour retrouver les polycopiés disponibles.",
+    action: { label: "Réinitialiser les filtres", href: "/cours" },
+  },
+} as const;
 
 export default async function CoursesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ subject?: string; level?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const subject = SUBJECTS.includes(params.subject as Subject) ? (params.subject as Subject) : undefined;
-  const level = isLevel(params.level) ? params.level : undefined;
+  const filters = parseCourseFilters(params);
+  const catalogs = getCourseCatalogs(filters);
+  const chapterCount = countFilteredChapters(filters);
 
-  const courses = await getCourses({ subject, level });
+  const emptyState =
+    filters.source === "medil"
+      ? EMPTY_STATES.medil
+      : filters.subject === "Physique"
+        ? EMPTY_STATES.physique
+        : filters.source
+          ? EMPTY_STATES.mismatch
+          : EMPTY_STATES.generic;
 
   return (
     <>
@@ -24,28 +70,34 @@ export default async function CoursesPage({
           <div className="page-hero-inner reveal">
             <p className="eyebrow eyebrow--light">
               <span className="eyebrow-dot" />
-              Bibliothèque de cours
+              Cours · Sup
             </p>
             <h1>
-              Des cours qui vont
+              Les cours des meilleures
               <br />
-              <span className="serif-italic">au fond.</span>
+              <span className="serif-italic">prépas.</span>
             </h1>
             <p className="page-hero-description">
-              Rédigés en LaTeX, relus par des élèves de l’X et de l’ENS. Pas de résumé flou : des définitions nettes, des preuves complètes et des pièges signalés.
+              Les polycopiés de Louis-le-Grand et Henri-IV, chapitre par chapitre. Cours, exercices et
+              indications : tout est là, sans résumé qui passe à côté de l’essentiel.
             </p>
             <div className="page-hero-meta">
               <span className="hero-meta-pill">
-                <Icon name="book" /> {courses.length} cours
+                <Icon name="book" /> {COURSE_TOTAL_CHAPTERS} chapitres
               </span>
               <span className="hero-meta-pill">
-                <Icon name="layers" /> {courses.reduce((sum, course) => sum + course.chaptersCount, 0)} chapitres
+                <Icon name="file" /> {COURSE_TOTAL_DOCUMENTS} PDF
               </span>
               <span className="hero-meta-pill">
-                <Icon name="checkCircle" /> Relus par l’équipe
+                <Icon name="users" /> {COURSE_PUBLISHED_SOURCES.length} prépas
+              </span>
+              <span className="hero-meta-pill">
+                <Icon name="clock" /> Spé bientôt
               </span>
             </div>
-            <div className="page-hero-deco page-hero-deco--book" aria-hidden="true">∑</div>
+            <div className="page-hero-deco page-hero-deco--book" aria-hidden="true">
+              ∑
+            </div>
             <div className="page-hero-deco page-hero-deco--atom" aria-hidden="true">
               <span />
             </div>
@@ -53,43 +105,73 @@ export default async function CoursesPage({
         </div>
       </section>
 
-      <section className="section library-section">
+      <section className="course-sources-section">
         <div className="container">
-          <div className="library-toolbar sticky-toolbar">
-            <LibraryFilters basePath="/cours" subject={subject} level={level} />
-            <div className="library-count">
-              <strong>{courses.length}</strong> cours <span className="count-dot" /> mis à jour cette semaine
+          <div className="course-sources-head">
+            <div>
+              <p className="eyebrow">
+                <span className="eyebrow-dot" />
+                Les sources
+              </p>
+              <h2>Choisis ton cours.</h2>
             </div>
+            <p>
+              Trois bibliothèques, un même niveau d’exigence. Clique sur une source pour filtrer,
+              reclique dessus pour tout afficher.
+            </p>
           </div>
+          <div className="course-source-grid">
+            {COURSE_SOURCES.map((source) => (
+              <CourseSourceCard key={source.id} source={source} filters={filters} />
+            ))}
+          </div>
+        </div>
+      </section>
 
-          {courses.length === 0 ? (
-            <div className="empty-state">
-              <span className="empty-icon">
-                <Icon name="search" />
-              </span>
-              <h3>Aucun cours ne correspond.</h3>
-              <p>Essaie un autre filtre, ou reviens à tous les cours.</p>
-              <Link className="btn btn--dark" href="/cours">
-                Réinitialiser les filtres
-              </Link>
-            </div>
-          ) : (
-            <div className="course-grid library-grid">
-              {courses.map((course) => (
-                <CourseCard key={course.id} course={course} />
+      <section className="section course-library-section">
+        <div className="container">
+          <CourseFiltersBar filters={filters} chapterCount={chapterCount} />
+
+          {catalogs.length > 0 ? (
+            <div className="course-catalog-list">
+              {catalogs.map((source) => (
+                <CourseCatalog key={source.id} source={source} />
               ))}
             </div>
+          ) : (
+            <div className="empty-state course-empty">
+              <span className="empty-icon">
+                <Icon name="book" />
+              </span>
+              <h3>{emptyState.title}</h3>
+              <p>{emptyState.text}</p>
+              <Link className="btn btn--dark" href={emptyState.action.href}>
+                {emptyState.action.label}
+              </Link>
+            </div>
           )}
+
+          <div className="course-next-note">
+            <span className="course-next-icon">
+              <Icon name="clock" />
+            </span>
+            <div>
+              <strong>La spé arrive après.</strong>
+              <span>MP, MPI, PC et PSI seront ajoutés dans un second temps.</span>
+            </div>
+            <span className="course-next-pill">Bientôt</span>
+          </div>
+
           <div className="library-footer reveal">
             <div className="library-footer-icon">
               <Icon name="sparkles" />
             </div>
             <div>
-              <h3>Un chapitre te manque ?</h3>
-              <p>Dis-nous ce qui bloque. Les prochains cours sont choisis avec la communauté.</p>
+              <h3>Un cours te manque ?</h3>
+              <p>Dis-nous ce qui bloque. Les prochains chapitres sont choisis avec la communauté.</p>
             </div>
             <Link className="btn btn--outline" href="/forum">
-              Proposer un sujet <Icon name="arrowUpRight" />
+              Proposer un cours <Icon name="arrowUpRight" />
             </Link>
           </div>
         </div>

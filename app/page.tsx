@@ -1,12 +1,19 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { getCourses, getExercises, getPapers, getThreads, getSiteStats, getDailyChallenge } from "@/lib/content/public";
-import { createClient } from "@/lib/supabase/server";
 import { FILIERE_COUNT, FILIERE_PATHS, isStarLevel, STAR_LEVELS } from "@/lib/content/taxonomy";
 import { Icon } from "@/components/icons";
 import { Tex } from "@/components/tex";
-import { CourseCard } from "@/components/content/course-card";
+import { CourseSourceCard } from "@/components/content/course-source-card";
 import { ThreadRow } from "@/components/content/thread-row";
+import {
+  COURSE_SOURCES,
+  COURSE_TOTAL_CHAPTERS,
+  COURSE_TOTAL_DOCUMENTS,
+  EMPTY_COURSE_FILTERS,
+  countSourceContent,
+  getCourseSource,
+} from "@/lib/content/course-library";
 import { AvatarStack } from "@/components/content/avatar-stack";
 import { formatRating } from "@/lib/format";
 
@@ -25,30 +32,8 @@ export default async function HomePage() {
     getDailyChallenge(),
   ]);
 
-  const featuredPool = courses.filter((course) => course.featured);
-  const featured = (featuredPool.length ? featuredPool : courses).slice(0, 4);
-  const heroCourse = courses.find((course) => course.featured) ?? courses[0] ?? null;
-
-  let heroCompleted = false;
-  if (heroCourse) {
-    try {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (user) {
-        const { data: row } = await supabase
-          .from("user_completed")
-          .select("item_id")
-          .eq("user_id", user.id)
-          .eq("item_id", heroCourse.id)
-          .maybeSingle();
-        heroCompleted = Boolean(row);
-      }
-    } catch {
-      heroCompleted = false;
-    }
-  }
+  const heroSource = getCourseSource("henri-iv");
+  const heroSourceCounts = heroSource ? countSourceContent(heroSource) : { chapters: 0, documents: 0 };
   const heroPaper = papers.find((paper) => paper.hot) ?? papers[0] ?? null;
   const latestPaper = [...papers].sort((a, b) => b.year - a.year)[0] ?? null;
   const heroPaperLetter = heroPaper ? /([A-Z])\s*$/.exec(heroPaper.title)?.[1] : undefined;
@@ -132,7 +117,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="hero-stage" aria-label="Aperçu d’un cours MEDIL">
+          <div className="hero-stage" aria-label="Aperçu d’un cours de prépa">
             <div className="hero-orbit hero-orbit--outer" aria-hidden="true" />
             <div className="hero-orbit hero-orbit--inner" aria-hidden="true" />
             <Link
@@ -156,31 +141,29 @@ export default async function HomePage() {
                   <span className="study-brand-mark">M</span> MEDIL / COURS
                 </span>
                 <span className="live-pill">
-                  <span /> EN COURS
+                  <span /> EN LIGNE
                 </span>
               </div>
               <div className="study-card-heading">
-                <span className="study-kicker">
-                  {heroCourse ? `${heroCourse.tag ?? "Cours"} · ${heroCourse.level}` : "La bibliothèque MEDIL"}
-                </span>
-                <h2>{heroCourse ? heroCourse.title : "Tous les cours, au même endroit"}</h2>
+                <span className="study-kicker">Henri-IV · MPSI · Maths</span>
+                <h2>Le cours de maths, chapitre par chapitre.</h2>
               </div>
               <div className="study-equation">
-                <Tex expression={heroCourse?.coverEq ?? "\\text{MEDIL}"} display />
+                <Tex expression="\sum_{k=0}^{n}\binom{n}{k}=2^n" display />
               </div>
               <div className="study-progress-head">
-                <span>Progression</span>
-                <strong>{heroCompleted ? "100%" : "0%"}</strong>
+                <span>{heroSourceCounts.chapters} chapitres disponibles</span>
+                <strong>{heroSourceCounts.documents} PDF</strong>
               </div>
               <div className="progress-track">
-                <span style={{ width: heroCompleted ? "100%" : "0%" }} />
+                <span style={{ width: "100%" }} />
               </div>
               <div className="study-footer">
                 <span>
-                  <Icon name="clock" /> {heroCourse ? `${heroCourse.duration ?? "—"} de lecture` : "Bibliothèque complète"}
+                  <Icon name="book" /> Cours, exercices, indications
                 </span>
-                <Link href={heroCourse ? `/cours/${heroCourse.id}` : "/cours"}>
-                  {heroCourse ? "Reprendre" : "Explorer"} <Icon name="arrowRight" />
+                <Link href="/cours?source=henri-iv">
+                  Ouvrir <Icon name="arrowRight" />
                 </Link>
               </div>
             </div>
@@ -402,35 +385,35 @@ export default async function HomePage() {
                 La bibliothèque
               </p>
               <h2>
-                Des cours qui vont
+                Les cours des prépas,
                 <br />
-                <span className="serif-italic">au fond.</span>
+                <span className="serif-italic">au même endroit.</span>
               </h2>
             </div>
             <div className="section-heading-side">
               <p className="section-intro">
-                Rédigés en LaTeX, relus par des élèves de l’X et de l’ENS. Pas de résumé flou : des définitions nettes, des preuves complètes et des pièges signalés.
+                Louis-le-Grand, Henri-IV et les cours Medil à venir. Les polycopiés des professeurs, chapitre par chapitre, avec exercices et indications.
               </p>
               <Link className="text-link" href="/cours">
-                Voir les {courses.length} cours <Icon name="arrowUpRight" />
+                Voir les {COURSE_TOTAL_CHAPTERS} chapitres <Icon name="arrowUpRight" />
               </Link>
             </div>
           </div>
-          <div className="course-grid course-grid--home">
-            {featured.map((course) => (
-              <CourseCard key={course.id} course={course} />
+          <div className="course-source-grid course-source-grid--home">
+            {COURSE_SOURCES.map((source) => (
+              <CourseSourceCard key={source.id} source={source} filters={EMPTY_COURSE_FILTERS} />
             ))}
           </div>
           <div className="bento-resources">
-            <Link className="bento bento--latex reveal" href="/cours/reduction-endomorphismes">
+            <Link className="bento bento--latex reveal" href="/cours?source=henri-iv">
               <div className="bento-copy">
                 <span className="bento-tag">
-                  <Icon name="file" /> Polycopiés soignés
+                  <Icon name="file" /> {COURSE_TOTAL_DOCUMENTS} PDF de cours
                 </span>
-                <h3>Le LaTeX qui donne envie de réviser.</h3>
-                <p>Des fiches structurées, des formules lisibles et des démonstrations qui tiennent debout le jour J.</p>
+                <h3>Les polycopiés des prépas, sans détour.</h3>
+                <p>Cours, exercices et indications : les chapitres de MPSI et MP2I sont déjà en ligne, prêts à être ouverts.</p>
                 <span className="text-link text-link--dark">
-                  Ouvrir un cours <Icon name="arrowUpRight" />
+                  Ouvrir la bibliothèque <Icon name="arrowUpRight" />
                 </span>
               </div>
               <div className="latex-page" aria-hidden="true">
