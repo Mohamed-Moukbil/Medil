@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Icon, type IconName } from "@/components/icons";
+import { Icon } from "@/components/icons";
 import type { Subject } from "@/lib/content/taxonomy";
-import { PAPER_SCHOOL_TONE, getPaperSchoolLogo } from "@/lib/content/schools";
+import { getPaperSchoolLogo } from "@/lib/content/schools";
 import {
   EMPTY_PAPER_FILTERS,
   countActivePaperFilters,
@@ -28,19 +28,10 @@ type Choice = {
   value: string;
   label: string;
   count: number;
+  logo?: string;
 };
 
 type Facet = "schools" | "subjects" | "tracks" | "years";
-
-type QuickFilter = {
-  key: string;
-  label: string;
-  icon: IconName;
-  tone: string;
-  logo?: string;
-  active: boolean;
-  onClick: () => void;
-};
 
 function toggleValue<T extends string | number>(values: T[], value: T, order: readonly T[]) {
   const next = new Set(values);
@@ -99,7 +90,15 @@ function ChoiceGroup({
             aria-pressed={active}
             onClick={() => onToggle(choice.value)}
           >
-            <span>{choice.label}</span>
+            <span className="paper-filter-choice-main">
+              {choice.logo ? (
+                <span className="paper-filter-choice-logo" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={choice.logo} alt="" decoding="async" />
+                </span>
+              ) : null}
+              <span>{choice.label}</span>
+            </span>
             {years ? null : <span className="paper-filter-choice-count">{choice.count}</span>}
           </button>
         );
@@ -136,9 +135,6 @@ export function PaperFilterDialog({
     const unique = new Set(items.map((item) => item.year));
     return [...unique].sort((a, b) => b - a);
   }, [items]);
-
-  const recentYears = years.slice(0, 2);
-  const recentActive = recentYears.length > 0 && recentYears.every((year) => draft.years.includes(year));
 
   const resultCount = useMemo(
     () => items.filter((item) => matchesPaperFilters(item, draft)).length,
@@ -200,6 +196,7 @@ export function PaperFilterDialog({
     value: school,
     label: school,
     count: facetCounts.schools.counts.get(school) ?? 0,
+    logo: getPaperSchoolLogo(school) ?? undefined,
   }));
 
   const subjectChoices: Choice[] = subjects.map((subject) => ({
@@ -238,65 +235,6 @@ export function PaperFilterDialog({
     visibleTracks.length === 0 &&
     visibleYears.length === 0 &&
     !showCorrectedSection;
-
-  const quickFilters: QuickFilter[] = [];
-
-  if (hasCorrections) {
-    quickFilters.push({
-      key: "corrected",
-      label: "Avec corrigé",
-      icon: "checkCircle",
-      tone: "lime",
-      active: draft.corrected,
-      onClick: () => setDraft((current) => ({ ...current, corrected: !current.corrected })),
-    });
-  }
-
-  if (schools.includes("X/ENS")) {
-    quickFilters.push({
-      key: "school-x-ens",
-      label: "X/ENS",
-      icon: "trophy",
-      tone: PAPER_SCHOOL_TONE["X/ENS"],
-      logo: getPaperSchoolLogo("X/ENS") ?? undefined,
-      active: draft.schools.includes("X/ENS"),
-      onClick: () =>
-        setDraft((current) => ({ ...current, schools: toggleValue(current.schools, "X/ENS", schools) })),
-    });
-  }
-
-  if (schools.includes("CCINP")) {
-    quickFilters.push({
-      key: "school-ccinp",
-      label: "CCINP",
-      icon: "file",
-      tone: PAPER_SCHOOL_TONE.CCINP,
-      logo: getPaperSchoolLogo("CCINP") ?? undefined,
-      active: draft.schools.includes("CCINP"),
-      onClick: () =>
-        setDraft((current) => ({ ...current, schools: toggleValue(current.schools, "CCINP", schools) })),
-    });
-  }
-
-  if (recentYears.length > 0) {
-    quickFilters.push({
-      key: "recent",
-      label: "Sessions récentes",
-      icon: "calendar",
-      tone: "peach",
-      active: recentActive,
-      onClick: () =>
-        setDraft((current) => {
-          const allRecent = recentYears.every((year) => current.years.includes(year));
-          const next = new Set(current.years);
-          for (const year of recentYears) {
-            if (allRecent) next.delete(year);
-            else next.add(year);
-          }
-          return { ...current, years: years.filter((year) => next.has(year)) };
-        }),
-    });
-  }
 
   const openPanel = () => {
     setDraft(initialFilters);
@@ -426,49 +364,6 @@ export function PaperFilterDialog({
                       </button>
                     ) : null}
                   </div>
-
-                  {!normalizedQuery && quickFilters.length > 0 ? (
-                    <section className="paper-filter-section">
-                      <h3>Recommandés pour toi</h3>
-                      <div className="paper-filter-quick">
-                        {quickFilters.map((quickFilter) => (
-                          <button
-                            key={quickFilter.key}
-                            type="button"
-                            className={`paper-filter-quick-card ${quickFilter.active ? "is-active" : ""}`}
-                            aria-pressed={quickFilter.active}
-                            onClick={quickFilter.onClick}
-                          >
-                            <span
-                              className={`quick-filter-icon quick-filter-icon--${quickFilter.tone} ${
-                                quickFilter.logo ? "quick-filter-icon--logo" : ""
-                              }`}
-                            >
-                              {quickFilter.logo ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  className="quick-filter-logo"
-                                  src={quickFilter.logo}
-                                  alt=""
-                                  width={64}
-                                  height={64}
-                                  decoding="async"
-                                />
-                              ) : (
-                                <Icon name={quickFilter.icon} />
-                              )}
-                            </span>
-                            <span className="quick-filter-label">{quickFilter.label}</span>
-                            {quickFilter.active ? (
-                              <span className="quick-filter-check" aria-hidden="true">
-                                <Icon name="check" />
-                              </span>
-                            ) : null}
-                          </button>
-                        ))}
-                      </div>
-                    </section>
-                  ) : null}
 
                   {visibleSchools.length > 0 ? (
                     <section className="paper-filter-section">
