@@ -1,15 +1,38 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
 import { Tex } from "@/components/tex";
 import { SaveButton } from "@/components/save-button";
 import { CompleteButton } from "@/components/complete-button";
 import { ReadingProgress } from "@/components/reading-progress";
 import { CoverArt } from "@/components/content/cover-art";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getCourse } from "@/lib/content/public";
 import { createClient } from "@/lib/supabase/server";
 import { renderRichText } from "@/lib/content/rich-text";
 import { formatRating } from "@/lib/format";
+import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
 import { notFound } from "next/navigation";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const course = await getCourse(id);
+  if (!course) return {};
+
+  return buildMetadata({
+    title: `${course.title} — ${course.subject} ${course.level}`,
+    description: toPlainText(
+      course.description ??
+        `Cours de ${course.subject} ${course.level} : ${course.objectives[0] ?? course.title}.`,
+    ),
+    path: `/cours/${encodeURIComponent(id)}`,
+    type: "article",
+  });
+}
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -37,6 +60,24 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Accueil", path: "/" },
+            { name: "Cours", path: "/cours" },
+            { name: course.title, path: `/cours/${encodeURIComponent(id)}` },
+          ]),
+          learningResourceJsonLd({
+            name: course.title,
+            description: toPlainText(course.description, 300),
+            path: `/cours/${encodeURIComponent(id)}`,
+            resourceType: "Cours",
+            subject: course.subject,
+            level: course.level,
+            datePublished: course.publishedAt,
+          }),
+        ]}
+      />
       <ReadingProgress />
       <section className="reader-hero">
         <div className="reader-hero-glow" aria-hidden="true" />

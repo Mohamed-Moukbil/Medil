@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import type { Metadata } from "next";
 import { getCourses, getExercises, getPapers, getThreads, getSiteStats, getDailyChallenge } from "@/lib/content/public";
 import { FILIERE_COUNT, FILIERE_PATHS, isStarLevel, STAR_LEVELS } from "@/lib/content/taxonomy";
 import { Icon } from "@/components/icons";
@@ -16,6 +17,14 @@ import {
 } from "@/lib/content/course-library";
 import { AvatarStack } from "@/components/content/avatar-stack";
 import { formatRating } from "@/lib/format";
+import { buildMetadata, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  path: "/",
+  titleAbsolute: true,
+});
 
 const MARQUEE_NAMES = ["X/ENS", "MINES-PONTS", "CENTRALE", "CCINP", "E3A"];
 // One copy is ~475px; 12 copies keep the track wider than the viewport at

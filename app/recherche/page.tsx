@@ -1,7 +1,17 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { searchContent } from "@/lib/content/public";
 import { Icon } from "@/components/icons";
+import { buildMetadata } from "@/lib/seo";
 import type { SearchResult } from "@/lib/content/types";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Recherche",
+  description:
+    "Cherche un cours, un exercice corrigé, un sujet de concours ou une discussion dans la bibliothèque MEDIL.",
+  path: "/recherche",
+  noindex: true,
+});
 
 const TYPE_LABELS: Record<SearchResult["type"], string> = {
   course: "Cours",

@@ -1,12 +1,32 @@
 import { after } from "next/server";
+import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getThread, getReplies, incrementThreadViews } from "@/lib/content/public";
 import { createClient } from "@/lib/supabase/server";
 import { LikeButton } from "@/components/forum/like-button";
 import { renderPlainText } from "@/lib/content/rich-text";
 import { timeAgo, initials } from "@/lib/format";
 import { ReplyForm } from "@/components/forum/reply-form";
+import { breadcrumbJsonLd, buildMetadata, discussionJsonLd, toPlainText } from "@/lib/seo";
 import { notFound } from "next/navigation";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const thread = await getThread(id);
+  if (!thread) return {};
+
+  return buildMetadata({
+    title: thread.title,
+    description: toPlainText(thread.excerpt ?? thread.body),
+    path: `/forum/${encodeURIComponent(id)}`,
+    type: "article",
+  });
+}
 
 export default async function ThreadDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -48,6 +68,23 @@ export default async function ThreadDetailPage({ params }: { params: Promise<{ i
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Accueil", path: "/" },
+            { name: "Forum", path: "/forum" },
+            { name: thread.title, path: `/forum/${encodeURIComponent(id)}` },
+          ]),
+          discussionJsonLd({
+            name: thread.title,
+            description: toPlainText(thread.excerpt ?? thread.body, 300),
+            path: `/forum/${encodeURIComponent(id)}`,
+            datePublished: thread.createdAt,
+            authorName: thread.authorName ?? "Membre MEDIL",
+            replyCount: thread.replyCount,
+          }),
+        ]}
+      />
       <section className="thread-hero">
         <div className="thread-hero-glow" aria-hidden="true" />
         <div className="container">

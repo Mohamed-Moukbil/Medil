@@ -1,11 +1,33 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { getThreads, getThreadViewsMap } from "@/lib/content/public";
 import { Icon } from "@/components/icons";
 import { ThreadRow } from "@/components/content/thread-row";
 import { AvatarStack } from "@/components/content/avatar-stack";
+import { buildMetadata } from "@/lib/seo";
 import type { ForumCategory } from "@/lib/content/types";
 
 const CATEGORIES: ForumCategory[] = ["Maths", "Physique", "Informatique", "Concours", "Méthode"];
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; q?: string }>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const category = CATEGORIES.includes(params.category as ForumCategory)
+    ? (params.category as ForumCategory)
+    : undefined;
+  const query = params.q?.trim() ?? "";
+
+  return buildMetadata({
+    title: "Forum de prépa : entraide en maths, physique et informatique",
+    description:
+      "Pose tes questions, débloque une démonstration et aide les autres taupins. Un forum de prépa sans jugement, pour les maths, la physique, l’informatique et les concours.",
+    path: "/forum",
+    noindex: Boolean(category || query),
+  });
+}
 
 function buildHref(params: { category?: string; q?: string }) {
   const search = new URLSearchParams();

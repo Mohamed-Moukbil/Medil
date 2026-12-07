@@ -1,10 +1,36 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
 import { Tex } from "@/components/tex";
 import { StarRow } from "@/components/content/stars";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getExercise } from "@/lib/content/public";
 import { renderRichText } from "@/lib/content/rich-text";
+import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
 import { notFound } from "next/navigation";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const exercise = await getExercise(id);
+  if (!exercise) return {};
+
+  return buildMetadata({
+    title: `${exercise.title} — Exercice ${exercise.subject}${
+      exercise.level ? ` ${exercise.level}` : ""
+    }`,
+    description: toPlainText(
+      exercise.teaser ??
+        exercise.statement ??
+        `Exercice de ${exercise.subject} corrigé pas à pas, avec méthode et rédaction.`,
+    ),
+    path: `/exercices/${encodeURIComponent(id)}`,
+    type: "article",
+  });
+}
 
 export default async function ExerciseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -13,6 +39,23 @@ export default async function ExerciseDetailPage({ params }: { params: Promise<{
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Accueil", path: "/" },
+            { name: "Exercices", path: "/exercices" },
+            { name: exercise.title, path: `/exercices/${encodeURIComponent(id)}` },
+          ]),
+          learningResourceJsonLd({
+            name: exercise.title,
+            description: toPlainText(exercise.teaser ?? exercise.statement, 300),
+            path: `/exercices/${encodeURIComponent(id)}`,
+            resourceType: "Exercice corrigé",
+            subject: exercise.subject,
+            level: exercise.level,
+          }),
+        ]}
+      />
       <section className="page-hero">
         <div className="page-hero-glow" aria-hidden="true" />
         <div className="container">

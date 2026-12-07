@@ -1,9 +1,29 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { getExercises } from "@/lib/content/public";
 import { Icon } from "@/components/icons";
 import { ExerciseCard } from "@/components/content/exercise-card";
 import { LibraryFilters } from "@/components/content/library-filters";
 import { isLevel, SUBJECTS, type Subject } from "@/lib/content/taxonomy";
+import { buildMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ subject?: string; level?: string }>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const subject = SUBJECTS.includes(params.subject as Subject) ? (params.subject as Subject) : undefined;
+  const level = isLevel(params.level) ? params.level : undefined;
+
+  return buildMetadata({
+    title: "Exercices corrigés de prépa : maths, physique et informatique",
+    description:
+      "Des exercices exigeants, classés par difficulté et corrigés pas à pas : méthodes, pièges et rédaction pour les concours de prépa scientifique.",
+    path: "/exercices",
+    noindex: Boolean(subject || level),
+  });
+}
 
 export default async function ExercisesPage({
   searchParams,

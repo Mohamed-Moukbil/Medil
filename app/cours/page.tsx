@@ -9,16 +9,30 @@ import {
   COURSE_SOURCES,
   COURSE_TOTAL_CHAPTERS,
   COURSE_TOTAL_DOCUMENTS,
+  countActiveCourseFilters,
   countFilteredChapters,
   getCourseCatalogs,
   parseCourseFilters,
 } from "@/lib/content/course-library";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Cours",
-  description:
-    "Les cours de maths, de physique et d’informatique du sup, chapitre par chapitre : les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes les filières.",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const filters = parseCourseFilters(params);
+  const noindex = countActiveCourseFilters(filters) > 0;
+
+  return buildMetadata({
+    title: "Cours de prépa : maths, physique et informatique",
+    description:
+      "Les cours de maths, de physique et d’informatique du sup, chapitre par chapitre : les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes les filières.",
+    path: "/cours",
+    noindex,
+  });
+}
 
 const EMPTY_COURSE_STATE = {
   title: "Aucun cours ne correspond.",

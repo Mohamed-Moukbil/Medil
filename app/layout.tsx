@@ -4,6 +4,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AuthModalProvider } from "@/components/auth/auth-modal-provider";
 import { TopLoader } from "@/components/top-loader";
+import { JsonLd } from "@/components/seo/json-ld";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_TITLE, siteJsonLd } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/supabase/config";
 import "./globals.css";
 
@@ -12,21 +14,26 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "MEDIL — La prépa, sans angles morts",
+    default: SITE_TITLE,
     template: "%s · MEDIL",
   },
-  description:
-    "MEDIL, la plateforme de ressources pour les prépas MPSI, MP2I, PCSI, MP, MPI, PC et PSI, classes étoile incluses : cours en LaTeX, exercices durs corrigés, banque de concours de CCINP à X/ENS et forum d’entraide.",
+  description: SITE_DESCRIPTION,
   applicationName: "MEDIL",
   authors: [{ name: "MEDIL" }],
   openGraph: {
     type: "website",
     locale: "fr_FR",
     siteName: "MEDIL",
-    title: "MEDIL — La prépa, sans angles morts",
-    description:
-      "Cours en LaTeX, exercices exigeants corrigés et banque de concours. De la MPSI à la MP*, de la MP2I à la MPI, de la PCSI à la PC/PSI.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: siteUrl,
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [OG_IMAGE.url],
   },
   icons: {
     icon: "/favicon.svg",
@@ -55,6 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="stylesheet" href="/assets/katex/katex.min.css" />
       </head>
       <body>
+        <JsonLd data={siteJsonLd()} />
         <a className="skip-link" href="#app">
           Aller au contenu
         </a>

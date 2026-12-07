@@ -1,8 +1,32 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getPaper } from "@/lib/content/public";
 import { safeHttpUrl } from "@/lib/format";
+import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
 import { notFound } from "next/navigation";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const paper = await getPaper(id);
+  if (!paper) return {};
+
+  return buildMetadata({
+    title: `${paper.title} — ${paper.school} ${paper.year}`,
+    description: toPlainText(
+      `Sujet officiel ${paper.subject} ${paper.school} ${paper.year}${
+        paper.track ? ` (${paper.track})` : ""
+      }${paper.correction ? ", avec corrigé MEDIL" : ""}. ${paper.duration ?? ""} ${paper.parts ?? ""}`,
+    ),
+    path: `/concours/${encodeURIComponent(id)}`,
+    type: "article",
+  });
+}
 
 export default async function PaperDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,6 +41,28 @@ export default async function PaperDetailPage({ params }: { params: Promise<{ id
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Accueil", path: "/" },
+            { name: "Concours", path: "/concours" },
+            { name: paper.title, path: `/concours/${encodeURIComponent(id)}` },
+          ]),
+          learningResourceJsonLd({
+            name: paper.title,
+            description: toPlainText(
+              `${paper.title} — ${paper.school}, session ${paper.year}, ${paper.subject}${
+                paper.track ? `, filière ${paper.track}` : ""
+              }.`,
+              300,
+            ),
+            path: `/concours/${encodeURIComponent(id)}`,
+            resourceType: "Sujet de concours",
+            subject: paper.subject,
+            level: paper.track,
+          }),
+        ]}
+      />
       <section className="page-hero">
         <div className="page-hero-glow" aria-hidden="true" />
         <div className="container">

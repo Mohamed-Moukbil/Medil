@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { getPapers } from "@/lib/content/public";
 import { Icon } from "@/components/icons";
 import { PaperCard } from "@/components/content/paper-card";
@@ -9,15 +10,40 @@ import { PAPER_PAGE_SIZE, clampPage, pageCount, paginationRange } from "@/lib/co
 import {
   countActivePaperFilters,
   filterPaperItems,
+  hasActivePaperFilters,
   paperFilterHref,
   parsePaperFilters,
   toPaperFilterItem,
 } from "@/lib/content/paper-filters";
+import { buildMetadata } from "@/lib/seo";
 
 type PageSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 function firstValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: PageSearchParams;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const filters = parsePaperFilters(params, {
+    schools: PAPER_SCHOOLS,
+    subjects: SUBJECTS,
+    tracks: PAPER_TRACKS,
+  });
+  const pageNumber = Number.parseInt(firstValue(params.page) ?? "1", 10) || 1;
+  const noindex = hasActivePaperFilters(filters) || pageNumber > 1;
+
+  return buildMetadata({
+    title: "Annales de concours : CCINP, Centrale, Mines-Ponts, X/ENS",
+    description:
+      "Les sujets officiels des concours MP, MPI, PC et PSI, classés par école, matière, filière et session. Sujets et corrigés à télécharger.",
+    path: "/concours",
+    noindex,
+  });
 }
 
 export default async function PapersPage({ searchParams }: { searchParams: PageSearchParams }) {

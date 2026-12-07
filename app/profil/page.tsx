@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -6,6 +7,14 @@ import { Icon } from "@/components/icons";
 import { getCourses } from "@/lib/content/public";
 import { CourseCard } from "@/components/content/course-card";
 import { ProfileSettings } from "@/components/profile/profile-settings";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Mon profil",
+  description: "Ton espace personnel MEDIL : progression, cours sauvegardés et préférences.",
+  path: "/profil",
+  noindex: true,
+});
 
 export default async function ProfilePage() {
   if (!isSupabaseConfigured()) {
