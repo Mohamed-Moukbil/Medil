@@ -140,6 +140,30 @@ export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>) {
   };
 }
 
+type EducationalOrganizationInput = {
+  name: string;
+  description: string;
+  path: string;
+  city?: string;
+};
+
+export function educationalOrganizationJsonLd({
+  name,
+  description,
+  path,
+  city,
+}: EducationalOrganizationInput) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollegeOrUniversity",
+    name,
+    description,
+    url: absoluteUrl(path),
+    ...(city ? { address: { "@type": "PostalAddress", addressLocality: city, addressCountry: "FR" } } : {}),
+    isPartOf: { "@id": `${SITE_URL}/#organization` },
+  };
+}
+
 type LearningResourceInput = {
   name: string;
   description: string;

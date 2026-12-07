@@ -8,6 +8,7 @@ const RESOURCE_LINKS = [
   { href: "/cours", label: "Bibliothèque de cours" },
   { href: "/exercices", label: "Exercices corrigés" },
   { href: "/concours", label: "Banque de concours" },
+  { href: "/ecoles", label: "Écoles d’ingénieurs" },
   { href: "#", label: "Fiches de méthode", soon: "Les fiches de méthode arrivent bientôt." },
 ];
 

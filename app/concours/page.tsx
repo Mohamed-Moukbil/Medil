@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 import { PaperCard } from "@/components/content/paper-card";
 import { PaperFilterDialog } from "@/components/content/paper-filter-dialog";
 import { PAPER_SCHOOLS } from "@/lib/content/schools";
+import { CONCOURS_PAGES } from "@/lib/content/concours-pages";
 import { PAPER_TRACKS, SUBJECTS } from "@/lib/content/taxonomy";
 import { PAPER_PAGE_SIZE, clampPage, pageCount, paginationRange } from "@/lib/content/pagination";
 import {
@@ -191,6 +192,17 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
 
       <section className="section papers-section" id="sujets">
         <div className="container">
+          <nav className="course-filiere-nav" aria-label="Annales par concours">
+            <span className="course-filiere-nav-label">Par concours</span>
+            {CONCOURS_PAGES.map((concours) => (
+              <Link className="filter-pill" href={`/concours/${concours.slug}`} key={concours.slug}>
+                {concours.shortName}
+              </Link>
+            ))}
+            <Link className="filter-pill" href="/ecoles">
+              Écoles
+            </Link>
+          </nav>
           <div className="paper-toolbar-wrap sticky-toolbar">
             <div className="paper-toolbar">
               <div className="paper-toolbar-main">
