@@ -127,17 +127,17 @@ describe("course library", () => {
     expect(
       parseCourseFilters({
         source: "henri-iv,medil",
-        subject: "Physique,Maths",
+        subject: "Physique,Maths,Informatique",
         level: "MP,MPSI",
       }),
     ).toEqual({
       sources: ["medil", "henri-iv"],
-      subjects: ["Maths", "Physique"],
+      subjects: ["Maths", "Physique", "Informatique"],
       levels: ["MPSI", "MP"],
     });
     expect(parseCourseFilters({ provider: "louis-le-grand" }).sources).toEqual(["louis-le-grand"]);
     expect(
-      parseCourseFilters({ source: "henri-iv,inconnu", subject: "Informatique", level: "BCPST" }),
+      parseCourseFilters({ source: "henri-iv,inconnu", subject: "Chimie", level: "BCPST" }),
     ).toEqual({
       sources: ["henri-iv"],
       subjects: [],
@@ -145,9 +145,10 @@ describe("course library", () => {
     });
     expect(parseCourseFilters({ level: "MP*,PSI*,MP" }).levels).toEqual(["MP", "PSI"]);
     expect(parseCourseFilters({ level: ["MPI*", "PC"] }).levels).toEqual(["MPI", "PC"]);
-    expect(parseCourseFilters({ subject: ["Physique", "Maths"] }).subjects).toEqual([
+    expect(parseCourseFilters({ subject: ["Informatique", "Physique", "Maths"] }).subjects).toEqual([
       "Maths",
       "Physique",
+      "Informatique",
     ]);
   });
 
@@ -156,10 +157,12 @@ describe("course library", () => {
     expect(
       courseFilterHref({
         sources: ["henri-iv", "medil"],
-        subjects: ["Physique", "Maths"],
+        subjects: ["Informatique", "Physique", "Maths"],
         levels: ["MP", "MPSI"],
       }),
-    ).toBe("/cours?source=medil%2Chenri-iv&subject=Maths%2CPhysique&level=MPSI%2CMP");
+    ).toBe(
+      "/cours?source=medil%2Chenri-iv&subject=Maths%2CPhysique%2CInformatique&level=MPSI%2CMP",
+    );
   });
 
   it("filters catalogues at chapter level", () => {
@@ -184,6 +187,13 @@ describe("course library", () => {
     expect(physique.map((entry) => entry.source.id)).toEqual(["medil"]);
     expect(countFilteredChapters({ ...EMPTY_COURSE_FILTERS, subjects: ["Physique"] })).toBe(7);
 
+    const informatique = getCourseCatalogs({
+      ...EMPTY_COURSE_FILTERS,
+      subjects: ["Informatique"],
+    });
+    expect(informatique.map((entry) => entry.source.id)).toEqual(["medil"]);
+    expect(countFilteredChapters({ ...EMPTY_COURSE_FILTERS, subjects: ["Informatique"] })).toBe(7);
+
     expect(
       getCourseCatalogs({
         ...EMPTY_COURSE_FILTERS,
@@ -203,6 +213,7 @@ describe("course library", () => {
     expect(facets.bySubject).toEqual([
       { subject: "Maths", count: 42 },
       { subject: "Physique", count: 7 },
+      { subject: "Informatique", count: 7 },
     ]);
     expect(facets.byLevel).toEqual([
       { level: "MPSI", count: 31 },
@@ -224,6 +235,7 @@ describe("course library", () => {
     expect(filtered.bySubject).toEqual([
       { subject: "Maths", count: 31 },
       { subject: "Physique", count: 1 },
+      { subject: "Informatique", count: 1 },
     ]);
     expect(filtered.byLevel).toEqual(facets.byLevel);
     expect(filtered.totals).toEqual({ sources: 31, subjects: 31, levels: 42 });

@@ -16,7 +16,7 @@ export const COURSE_SOURCE_IDS = ["medil", "louis-le-grand", "henri-iv"] as cons
 export type CourseSourceId = (typeof COURSE_SOURCE_IDS)[number];
 
 /** Matières ouvertes dans la bibliothèque de cours du sup. */
-export const COURSE_SUBJECTS = ["Maths", "Physique"] as const;
+export const COURSE_SUBJECTS = ["Maths", "Physique", "Informatique"] as const;
 export type CourseSubject = (typeof COURSE_SUBJECTS)[number];
 
 /**

@@ -200,7 +200,7 @@ const MEDIL_PROGRAMME_CHAPTERS: CourseChapter[] = [
     title: "MPSI",
     subtitle: "Maths, physique et sciences de l’ingénieur",
     levels: ["MPSI"],
-    subjects: ["Maths", "Physique"],
+    subjects: ["Maths", "Physique", "Informatique"],
     documents: [
       {
         kind: "programme",
@@ -241,7 +241,7 @@ const MEDIL_PROGRAMME_CHAPTERS: CourseChapter[] = [
     title: "MP2I",
     subtitle: "Maths, physique, ingénierie et informatique",
     levels: ["MP2I"],
-    subjects: ["Maths", "Physique"],
+    subjects: ["Maths", "Physique", "Informatique"],
     documents: [
       {
         kind: "programme",
@@ -276,7 +276,7 @@ const MEDIL_PROGRAMME_CHAPTERS: CourseChapter[] = [
     title: "PCSI",
     subtitle: "Physique, chimie et sciences de l’ingénieur",
     levels: ["PCSI"],
-    subjects: ["Maths", "Physique"],
+    subjects: ["Maths", "Physique", "Informatique"],
     documents: [
       {
         kind: "programme",
@@ -317,7 +317,7 @@ const MEDIL_PROGRAMME_CHAPTERS: CourseChapter[] = [
     title: "MP",
     subtitle: "Mathématiques et physique",
     levels: ["MP"],
-    subjects: ["Maths", "Physique"],
+    subjects: ["Maths", "Physique", "Informatique"],
     documents: [
       {
         kind: "programme",
@@ -358,7 +358,7 @@ const MEDIL_PROGRAMME_CHAPTERS: CourseChapter[] = [
     title: "MPI",
     subtitle: "Mathématiques, physique et informatique",
     levels: ["MPI"],
-    subjects: ["Maths", "Physique"],
+    subjects: ["Maths", "Physique", "Informatique"],
     documents: [
       {
         kind: "programme",
@@ -387,7 +387,7 @@ const MEDIL_PROGRAMME_CHAPTERS: CourseChapter[] = [
     title: "PC",
     subtitle: "Physique et chimie",
     levels: ["PC"],
-    subjects: ["Maths", "Physique"],
+    subjects: ["Maths", "Physique", "Informatique"],
     documents: [
       {
         kind: "programme",
@@ -422,7 +422,7 @@ const MEDIL_PROGRAMME_CHAPTERS: CourseChapter[] = [
     title: "PSI",
     subtitle: "Physique et sciences de l’ingénieur",
     levels: ["PSI"],
-    subjects: ["Maths", "Physique"],
+    subjects: ["Maths", "Physique", "Informatique"],
     documents: [
       {
         kind: "programme",

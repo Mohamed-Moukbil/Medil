@@ -17,7 +17,7 @@ import {
 export const metadata: Metadata = {
   title: "Cours",
   description:
-    "Les cours de maths et de physique du sup, chapitre par chapitre : les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes les filières.",
+    "Les cours de maths, de physique et d’informatique du sup, chapitre par chapitre : les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes les filières.",
 };
 
 const EMPTY_COURSE_STATE = {
