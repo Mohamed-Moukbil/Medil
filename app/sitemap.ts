@@ -1,0 +1,135 @@
+import type { MetadataRoute } from "next";
+import { getCourses, getExercises, getPapers, getThreads } from "@/lib/content/public";
+import { getSiteUrl } from "@/lib/supabase/config";
+
+/**
+ * Le sitemap est régénéré au plus une fois par heure. Les données publiques
+ * sont elles-mêmes mises en cache par `lib/content/public`, ce qui évite de
+ * solliciter Supabase à chaque passage d’un crawler.
+ */
+export const revalidate = 3600;
+
+type SitemapEntry = MetadataRoute.Sitemap[number];
+
+function parseDate(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function newestDate(dates: Array<Date | null>): Date | undefined {
+  const timestamps = dates
+    .filter((date): date is Date => date !== null)
+    .map((date) => date.getTime());
+
+  if (timestamps.length === 0) return undefined;
+  return new Date(Math.max(...timestamps));
+}
+
+function page(
+  url: string,
+  options: {
+    lastModified?: Date;
+    changeFrequency: NonNullable<SitemapEntry["changeFrequency"]>;
+    priority: number;
+  },
+): SitemapEntry {
+  return {
+    url,
+    ...(options.lastModified ? { lastModified: options.lastModified } : {}),
+    changeFrequency: options.changeFrequency,
+    priority: options.priority,
+  };
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [courses, exercises, papers, threads] = await Promise.all([
+    getCourses(),
+    getExercises(),
+    getPapers(),
+    getThreads(),
+  ]);
+
+  const baseUrl = getSiteUrl();
+  const courseDates = courses.map((course) => parseDate(course.publishedAt));
+  const exerciseDates = exercises.map((exercise) => parseDate(exercise.publishedAt));
+  const paperDates = papers.map((paper) => parseDate(paper.publishedAt));
+  const threadDates = threads.map((thread) => parseDate(thread.updatedAt));
+
+  const latestContentDate = newestDate([
+    ...courseDates,
+    ...exerciseDates,
+    ...paperDates,
+    ...threadDates,
+  ]);
+
+  const entries: MetadataRoute.Sitemap = [
+    page(baseUrl, {
+      lastModified: latestContentDate,
+      changeFrequency: "daily",
+      priority: 1,
+    }),
+    page(`${baseUrl}/cours`, {
+      lastModified: newestDate(courseDates),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    }),
+    page(`${baseUrl}/concours`, {
+      lastModified: newestDate(paperDates),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    }),
+    page(`${baseUrl}/exercices`, {
+      lastModified: newestDate(exerciseDates),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    }),
+    page(`${baseUrl}/forum`, {
+      lastModified: newestDate(threadDates),
+      changeFrequency: "daily",
+      priority: 0.8,
+    }),
+  ];
+
+  for (const course of courses) {
+    entries.push(
+      page(`${baseUrl}/cours/${encodeURIComponent(course.id)}`, {
+        lastModified: parseDate(course.publishedAt) ?? undefined,
+        changeFrequency: "monthly",
+        priority: 0.6,
+      }),
+    );
+  }
+
+  for (const exercise of exercises) {
+    entries.push(
+      page(`${baseUrl}/exercices/${encodeURIComponent(exercise.id)}`, {
+        lastModified: parseDate(exercise.publishedAt) ?? undefined,
+        changeFrequency: "monthly",
+        priority: 0.6,
+      }),
+    );
+  }
+
+  for (const paper of papers) {
+    entries.push(
+      page(`${baseUrl}/concours/${encodeURIComponent(paper.id)}`, {
+        lastModified: parseDate(paper.publishedAt) ?? undefined,
+        changeFrequency: "monthly",
+        priority: 0.6,
+      }),
+    );
+  }
+
+  for (const thread of threads) {
+    entries.push(
+      page(`${baseUrl}/forum/${encodeURIComponent(thread.id)}`, {
+        lastModified: parseDate(thread.updatedAt) ?? undefined,
+        changeFrequency: "weekly",
+        priority: 0.5,
+      }),
+    );
+  }
+
+  return entries;
+}
