@@ -17,30 +17,13 @@ import {
 export const metadata: Metadata = {
   title: "Cours",
   description:
-    "Les cours de maths et de physique du sup, chapitre par chapitre : les polycopiés de Louis-le-Grand et Henri-IV, avec exercices et indications.",
+    "Les cours de maths et de physique du sup, chapitre par chapitre : les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes les filières.",
 };
 
-const EMPTY_STATES = {
-  medil: {
-    title: "Les cours Medil arrivent bientôt.",
-    text: "Nos propres polycopiés sont en préparation. En attendant, ouvre les cours de Louis-le-Grand ou d’Henri-IV.",
-    action: { label: "Voir les cours disponibles", href: "/cours" },
-  },
-  physique: {
-    title: "La physique arrive bientôt.",
-    text: "Les cours de maths du sup sont déjà en ligne. La physique sera ajoutée dans un second temps.",
-    action: { label: "Voir les cours de maths", href: "/cours?subject=Maths" },
-  },
-  mismatch: {
-    title: "Cette source ne couvre pas ces filtres.",
-    text: "Louis-le-Grand propose les maths en MP2I, Henri-IV les maths en MPSI. Change de matière, de niveau ou de source.",
-    action: { label: "Réinitialiser les filtres", href: "/cours" },
-  },
-  generic: {
-    title: "Aucun cours ne correspond.",
-    text: "Change de matière, de niveau ou de source pour retrouver les polycopiés disponibles.",
-    action: { label: "Réinitialiser les filtres", href: "/cours" },
-  },
+const EMPTY_COURSE_STATE = {
+  title: "Aucun cours ne correspond.",
+  text: "Change de source, de matière ou de niveau pour retrouver les polycopiés et les programmes officiels.",
+  action: { label: "Réinitialiser les filtres", href: "/cours" },
 } as const;
 
 export default async function CoursesPage({
@@ -52,15 +35,6 @@ export default async function CoursesPage({
   const filters = parseCourseFilters(params);
   const catalogs = getCourseCatalogs(filters);
   const chapterCount = countFilteredChapters(filters);
-
-  const emptyState =
-    filters.source === "medil"
-      ? EMPTY_STATES.medil
-      : filters.subject === "Physique"
-        ? EMPTY_STATES.physique
-        : filters.source
-          ? EMPTY_STATES.mismatch
-          : EMPTY_STATES.generic;
 
   return (
     <>
@@ -78,8 +52,9 @@ export default async function CoursesPage({
               <span className="serif-italic">prépas.</span>
             </h1>
             <p className="page-hero-description">
-              Les polycopiés de Louis-le-Grand et Henri-IV, chapitre par chapitre. Cours, exercices et
-              indications : tout est là, sans résumé qui passe à côté de l’essentiel.
+              Les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes
+              les filières scientifiques, du sup à la spé. Des documents complets, sans résumé qui
+              passe à côté de l’essentiel.
             </p>
             <div className="page-hero-meta">
               <span className="hero-meta-pill">
@@ -89,10 +64,10 @@ export default async function CoursesPage({
                 <Icon name="file" /> {COURSE_TOTAL_DOCUMENTS} PDF
               </span>
               <span className="hero-meta-pill">
-                <Icon name="users" /> {COURSE_PUBLISHED_SOURCES.length} prépas
+                <Icon name="users" /> {COURSE_PUBLISHED_SOURCES.length} sources
               </span>
               <span className="hero-meta-pill">
-                <Icon name="clock" /> Spé bientôt
+                <Icon name="layers" /> Sup → Spé
               </span>
             </div>
             <div className="page-hero-deco page-hero-deco--book" aria-hidden="true">
@@ -116,8 +91,8 @@ export default async function CoursesPage({
               <h2>Choisis ton cours.</h2>
             </div>
             <p>
-              Trois bibliothèques, un même niveau d’exigence. Clique sur une source pour filtrer,
-              reclique dessus pour tout afficher.
+              Trois bibliothèques, un même niveau d’exigence. Clique sur une source pour la filtrer,
+              ou combine les filtres dans le panneau.
             </p>
           </div>
           <div className="course-source-grid">
@@ -134,8 +109,8 @@ export default async function CoursesPage({
 
           {catalogs.length > 0 ? (
             <div className="course-catalog-list">
-              {catalogs.map((source) => (
-                <CourseCatalog key={source.id} source={source} />
+              {catalogs.map(({ source, collections }) => (
+                <CourseCatalog key={source.id} source={source} collections={collections} />
               ))}
             </div>
           ) : (
@@ -143,23 +118,26 @@ export default async function CoursesPage({
               <span className="empty-icon">
                 <Icon name="book" />
               </span>
-              <h3>{emptyState.title}</h3>
-              <p>{emptyState.text}</p>
-              <Link className="btn btn--dark" href={emptyState.action.href}>
-                {emptyState.action.label}
+              <h3>{EMPTY_COURSE_STATE.title}</h3>
+              <p>{EMPTY_COURSE_STATE.text}</p>
+              <Link className="btn btn--dark" href={EMPTY_COURSE_STATE.action.href}>
+                {EMPTY_COURSE_STATE.action.label}
               </Link>
             </div>
           )}
 
           <div className="course-next-note">
             <span className="course-next-icon">
-              <Icon name="clock" />
+              <Icon name="layers" />
             </span>
             <div>
-              <strong>La spé arrive après.</strong>
-              <span>MP, MPI, PC et PSI seront ajoutés dans un second temps.</span>
+              <strong>Les cours de spé arrivent.</strong>
+              <span>
+                Les programmes officiels de MP, MPI, PC et PSI sont déjà en ligne ; les polycopiés
+                suivront.
+              </span>
             </div>
-            <span className="course-next-pill">Bientôt</span>
+            <span className="course-next-pill">Programmes</span>
           </div>
 
           <div className="library-footer reveal">

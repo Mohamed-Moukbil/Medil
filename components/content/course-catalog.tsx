@@ -1,7 +1,7 @@
 import { Icon } from "@/components/icons";
 import {
-  countSourceContent,
   type CourseChapter,
+  type CourseCollection,
   type CourseDocument,
   type CourseSource,
 } from "@/lib/content/course-library";
@@ -12,7 +12,14 @@ function documentClass(document: CourseDocument) {
 
 function ChapterRow({ chapter }: { chapter: CourseChapter }) {
   const course = chapter.documents.find((document) => document.kind === "course");
-  const pageLabel = course?.pages ? `${course.pages} pages` : `${chapter.documents.length} documents`;
+  const isProgramme = chapter.documents.some((document) => document.kind === "programme");
+  const pageLabel =
+    course?.pages != null
+      ? `${course.pages} pages`
+      : `${chapter.documents.length} document${chapter.documents.length === 1 ? "" : "s"}`;
+  const countLabel = isProgramme
+    ? `${chapter.documents.length} matière${chapter.documents.length === 1 ? "" : "s"}`
+    : pageLabel;
 
   return (
     <li className="course-chapter">
@@ -32,25 +39,26 @@ function ChapterRow({ chapter }: { chapter: CourseChapter }) {
         </h4>
         <p className="course-chapter-meta">
           <span>{chapter.eyebrow}</span>
-          <span className="dot-sep" />
-          <span>{pageLabel}</span>
-          {chapter.documents.length > 1 ? (
+          {chapter.subtitle ? (
             <>
               <span className="dot-sep" />
-              <span>{chapter.documents.length} documents</span>
+              <span>{chapter.subtitle}</span>
             </>
           ) : null}
+          <span className="dot-sep" />
+          <span>{countLabel}</span>
         </p>
       </div>
 
       <div className="course-chapter-actions">
         {chapter.documents.map((document) => (
           <a
-            key={document.kind}
+            key={`${document.kind}-${document.label}`}
             className={documentClass(document)}
             href={document.url}
             target="_blank"
             rel="noopener noreferrer"
+            title={document.pages != null ? `${document.label} · ${document.pages} pages` : undefined}
           >
             <span className="course-doc-square" aria-hidden="true" />
             {document.label}
@@ -62,20 +70,46 @@ function ChapterRow({ chapter }: { chapter: CourseChapter }) {
   );
 }
 
-export function CourseCatalog({ source }: { source: CourseSource }) {
-  const { chapters, documents } = countSourceContent(source);
+type CourseCatalogProps = {
+  source: CourseSource;
+  collections: CourseCollection[];
+};
+
+export function CourseCatalog({ source, collections }: CourseCatalogProps) {
+  const chapters = collections.reduce(
+    (total, collection) => total + collection.chapters.length,
+    0,
+  );
+  const documents = collections.reduce(
+    (total, collection) =>
+      total + collection.chapters.reduce((sum, chapter) => sum + chapter.documents.length, 0),
+    0,
+  );
   const sourceUrl = source.sourceUrl;
 
   return (
-    <article className={`course-catalog course-catalog--${source.tone}`} aria-labelledby={`course-source-${source.id}`}>
+    <article
+      className={`course-catalog course-catalog--${source.tone}`}
+      aria-labelledby={`course-source-${source.id}`}
+    >
       <header className="course-catalog-head">
-        <span className={`course-source-mark course-source-mark--${source.tone}`} aria-hidden="true">
-          {source.mark}
+        <span
+          className={`course-source-mark course-source-mark--${source.tone}${
+            source.logo ? " course-source-mark--logo" : ""
+          }`}
+          aria-hidden="true"
+        >
+          {source.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={source.logo} alt="" decoding="async" />
+          ) : (
+            source.mark
+          )}
         </span>
 
         <div className="course-catalog-copy">
           <p className="course-catalog-kicker">
-            {source.school} <span aria-hidden="true">·</span> {source.levels.join(" · ")}{" "}
+            {source.school} <span aria-hidden="true">·</span> {source.levelLabel}{" "}
             <span aria-hidden="true">·</span> {source.subjects.join(" · ")}
           </p>
           <h2 id={`course-source-${source.id}`}>{source.name}</h2>
@@ -84,10 +118,10 @@ export function CourseCatalog({ source }: { source: CourseSource }) {
 
         <div className="course-catalog-side">
           <span>
-            <strong>{chapters}</strong> chapitres
+            <strong>{chapters}</strong> chapitre{chapters === 1 ? "" : "s"}
           </span>
           <span>
-            <strong>{documents}</strong> documents
+            <strong>{documents}</strong> document{documents === 1 ? "" : "s"}
           </span>
           {sourceUrl ? (
             <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
@@ -97,12 +131,38 @@ export function CourseCatalog({ source }: { source: CourseSource }) {
         </div>
       </header>
 
+      {source.attribution ? (
+        <div className="course-attribution">
+          <span className="course-attribution-icon" aria-hidden="true">
+            <Icon name="user" />
+          </span>
+          <p>
+            {source.attribution.prefix}{" "}
+            <a href={source.attribution.url} target="_blank" rel="noopener noreferrer">
+              {source.attribution.name}
+            </a>{" "}
+            {source.attribution.suffix}
+          </p>
+          <a
+            className="course-attribution-site"
+            href={source.attribution.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {source.attribution.siteLabel} <Icon name="arrowUpRight" />
+          </a>
+        </div>
+      ) : null}
+
       <div className="course-catalog-body">
-        {source.collections.map((collection) => (
+        {collections.map((collection) => (
           <section className="course-collection" key={collection.id}>
             <div className="course-collection-head">
               <h3>{collection.title}</h3>
-              <span>{collection.chapters.length} chapitres</span>
+              <span>
+                {collection.chapters.length} chapitre
+                {collection.chapters.length === 1 ? "" : "s"}
+              </span>
             </div>
             <ol className="course-chapter-list">
               {collection.chapters.map((chapter) => (
@@ -115,7 +175,9 @@ export function CourseCatalog({ source }: { source: CourseSource }) {
 
       <footer className="course-catalog-foot">
         <span>
-          PDF hébergés par {source.sourceLabel}. Les droits restent ceux de l’auteur.
+          {source.id === "medil"
+            ? "Programmes officiels publiés par le ministère, relayés par prepas.org."
+            : `PDF hébergés par ${source.sourceLabel}. Les droits restent ceux de l’auteur.`}
         </span>
         {sourceUrl ? (
           <a href={sourceUrl} target="_blank" rel="noopener noreferrer">

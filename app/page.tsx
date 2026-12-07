@@ -160,7 +160,7 @@ export default async function HomePage() {
               </div>
               <div className="study-footer">
                 <span>
-                  <Icon name="book" /> Cours, exercices, indications
+                  <Icon name="book" /> Cours MPSI, chapitre par chapitre
                 </span>
                 <Link href="/cours?source=henri-iv">
                   Ouvrir <Icon name="arrowRight" />
@@ -392,7 +392,7 @@ export default async function HomePage() {
             </div>
             <div className="section-heading-side">
               <p className="section-intro">
-                Louis-le-Grand, Henri-IV et les cours Medil à venir. Les polycopiés des professeurs, chapitre par chapitre, avec exercices et indications.
+                Louis-le-Grand, Henri-IV et les programmes officiels Medil. Les polycopiés des professeurs et les textes officiels, chapitre par chapitre.
               </p>
               <Link className="text-link" href="/cours">
                 Voir les {COURSE_TOTAL_CHAPTERS} chapitres <Icon name="arrowUpRight" />
@@ -408,10 +408,10 @@ export default async function HomePage() {
             <Link className="bento bento--latex reveal" href="/cours?source=henri-iv">
               <div className="bento-copy">
                 <span className="bento-tag">
-                  <Icon name="file" /> {COURSE_TOTAL_DOCUMENTS} PDF de cours
+                  <Icon name="file" /> {COURSE_TOTAL_DOCUMENTS} PDF
                 </span>
                 <h3>Les polycopiés des prépas, sans détour.</h3>
-                <p>Cours, exercices et indications : les chapitres de MPSI et MP2I sont déjà en ligne, prêts à être ouverts.</p>
+                <p>Les chapitres de MPSI et MP2I et les programmes officiels de toutes les filières sont déjà en ligne, prêts à être ouverts.</p>
                 <span className="text-link text-link--dark">
                   Ouvrir la bibliothèque <Icon name="arrowUpRight" />
                 </span>

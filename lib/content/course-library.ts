@@ -1,31 +1,53 @@
 import bertaulData from "./bertault-courses.json";
-import { isSupLevel, SUP_LEVELS, type SupLevel } from "./taxonomy";
+import {
+  COURSE_LEVELS,
+  COURSE_SUBJECTS,
+  computeCourseFacetCounts,
+  courseFilterHref,
+  matchesCourseFilterItem,
+  type CourseFilterItem,
+  type CourseFilters,
+  type CourseLevel,
+  type CourseSourceId,
+  type CourseSubject,
+} from "./course-filter-state";
 
 /**
  * Bibliothèque de cours du sup.
  *
- * Les cours Medil seront ajoutés au fil de l'eau. En attendant, la page
- * agrège les polycopiés de deux professeurs de première année :
+ * La page agrège trois sources complémentaires :
  *
+ * - Medil, qui rassemble les programmes officiels de toutes les filières
+ *   scientifiques, du sup à la spé ;
  * - Alain Troesch (Louis-le-Grand, MP2I), en cinq grandes parties ;
- * - Christophe Bertault (Henri-IV, MPSI), chapitre par chapitre, avec les
- *   exercices et les indications.
+ * - Christophe Bertault (Henri-IV, MPSI), chapitre par chapitre.
  *
- * Les PDF restent hébergés par leurs auteurs : on ne conserve ici que le
- * sommaire, les liens et les métadonnées utiles à l'affichage.
+ * Les PDF restent hébergés par leurs auteurs ou par prepas.org : on ne
+ * conserve ici que les sommaires, les liens et les métadonnées utiles à
+ * l’affichage.
  */
 
-export const COURSE_SOURCE_IDS = ["medil", "louis-le-grand", "henri-iv"] as const;
-export type CourseSourceId = (typeof COURSE_SOURCE_IDS)[number];
+export {
+  COURSE_LEVELS,
+  COURSE_SOURCE_IDS,
+  COURSE_SUBJECTS,
+  EMPTY_COURSE_FILTERS,
+  computeCourseFacetCounts,
+  countActiveCourseFilters,
+  courseFilterHref,
+  matchesCourseFilterItem,
+  parseCourseFilters,
+} from "./course-filter-state";
+export type {
+  CourseFacetCounts,
+  CourseFilterItem,
+  CourseFilters,
+  CourseLevel,
+  CourseSourceId,
+  CourseSubject,
+} from "./course-filter-state";
 
-/** Matières ouvertes dans la bibliothèque de cours du sup. */
-export const COURSE_SUBJECTS = ["Maths", "Physique"] as const;
-export type CourseSubject = (typeof COURSE_SUBJECTS)[number];
-
-export const COURSE_LEVELS = SUP_LEVELS;
-export type CourseLevel = SupLevel;
-
-export type CourseDocumentKind = "course" | "exercises" | "hints";
+export type CourseDocumentKind = "course" | "programme";
 
 export type CourseDocument = {
   kind: CourseDocumentKind;
@@ -39,6 +61,12 @@ export type CourseChapter = {
   number: number | null;
   eyebrow: string;
   title: string;
+  /** Nom complet de la filière pour les programmes officiels. */
+  subtitle?: string;
+  /** Matières couvertes ; par défaut, celles de la source. */
+  subjects?: readonly CourseSubject[];
+  /** Filières couvertes ; par défaut, celles de la source. */
+  levels?: readonly CourseLevel[];
   documents: CourseDocument[];
 };
 
@@ -48,6 +76,14 @@ export type CourseCollection = {
   chapters: CourseChapter[];
 };
 
+export type CourseAttribution = {
+  prefix: string;
+  name: string;
+  url: string;
+  suffix: string;
+  siteLabel: string;
+};
+
 export type CourseSource = {
   id: CourseSourceId;
   name: string;
@@ -55,11 +91,15 @@ export type CourseSource = {
   teacher: string;
   mark: string;
   tone: "lime" | "sky" | "peach";
+  logo: string | null;
+  /** Libellé compact des niveaux, pour les cartes et les en-têtes. */
+  levelLabel: string;
   subjects: readonly CourseSubject[];
   levels: readonly CourseLevel[];
   description: string;
   sourceUrl: string | null;
   sourceLabel: string;
+  attribution: CourseAttribution | null;
   status: "published" | "soon";
   collections: CourseCollection[];
 };
@@ -74,6 +114,10 @@ type BertaulData = {
 const bertaul = bertaulData as unknown as BertaulData;
 
 const TROESCH_SOURCE_URL = "http://alain.troesch.free.fr/2023/";
+const MINISTRY_PROGRAMMES_URL = "https://www.education.gouv.fr/pid285/bulletin_officiel.html?pid_bo=40147";
+const PREPAS_PROGRAMMES_URL = "https://prepas.org/ups.php?rubrique=53";
+
+const programmeUrl = (documentId: number) => `https://prepas.org/ups.php?document=${documentId}`;
 
 const TROESCH_CHAPTERS: CourseChapter[] = [
   {
@@ -148,21 +192,303 @@ const TROESCH_CHAPTERS: CourseChapter[] = [
   },
 ];
 
+const MEDIL_PROGRAMME_CHAPTERS: CourseChapter[] = [
+  {
+    id: "mpsi",
+    number: 1,
+    eyebrow: "Programme officiel 2021",
+    title: "MPSI",
+    subtitle: "Maths, physique et sciences de l’ingénieur",
+    levels: ["MPSI"],
+    subjects: ["Maths", "Physique"],
+    documents: [
+      {
+        kind: "programme",
+        label: "Maths",
+        url: programmeUrl(69),
+        pages: 37,
+      },
+      {
+        kind: "programme",
+        label: "Physique-chimie",
+        url: programmeUrl(71),
+        pages: 43,
+      },
+      {
+        kind: "programme",
+        label: "Informatique",
+        url: programmeUrl(72),
+        pages: 11,
+      },
+      {
+        kind: "programme",
+        label: "Sciences industrielles",
+        url: programmeUrl(11),
+        pages: 18,
+      },
+      {
+        kind: "programme",
+        label: "Option informatique",
+        url: programmeUrl(70),
+        pages: 11,
+      },
+    ],
+  },
+  {
+    id: "mp2i",
+    number: 2,
+    eyebrow: "Programme officiel 2021",
+    title: "MP2I",
+    subtitle: "Maths, physique, ingénierie et informatique",
+    levels: ["MP2I"],
+    subjects: ["Maths", "Physique"],
+    documents: [
+      {
+        kind: "programme",
+        label: "Maths",
+        url: programmeUrl(69),
+        pages: 37,
+      },
+      {
+        kind: "programme",
+        label: "Physique-chimie",
+        url: programmeUrl(74),
+        pages: 38,
+      },
+      {
+        kind: "programme",
+        label: "Informatique",
+        url: programmeUrl(73),
+        pages: 25,
+      },
+      {
+        kind: "programme",
+        label: "Sciences industrielles",
+        url: programmeUrl(84),
+        pages: 19,
+      },
+    ],
+  },
+  {
+    id: "pcsi",
+    number: 3,
+    eyebrow: "Programme officiel 2021",
+    title: "PCSI",
+    subtitle: "Physique, chimie et sciences de l’ingénieur",
+    levels: ["PCSI"],
+    subjects: ["Maths", "Physique"],
+    documents: [
+      {
+        kind: "programme",
+        label: "Maths",
+        url: programmeUrl(14),
+        pages: 33,
+      },
+      {
+        kind: "programme",
+        label: "Physique",
+        url: programmeUrl(15),
+        pages: 37,
+      },
+      {
+        kind: "programme",
+        label: "Chimie",
+        url: programmeUrl(13),
+        pages: 35,
+      },
+      {
+        kind: "programme",
+        label: "Sciences industrielles",
+        url: programmeUrl(16),
+        pages: 20,
+      },
+      {
+        kind: "programme",
+        label: "Informatique",
+        url: programmeUrl(72),
+        pages: 11,
+      },
+    ],
+  },
+  {
+    id: "mp",
+    number: 4,
+    eyebrow: "Programme officiel 2021",
+    title: "MP",
+    subtitle: "Mathématiques et physique",
+    levels: ["MP"],
+    subjects: ["Maths", "Physique"],
+    documents: [
+      {
+        kind: "programme",
+        label: "Maths",
+        url: programmeUrl(85),
+        pages: 29,
+      },
+      {
+        kind: "programme",
+        label: "Physique-chimie",
+        url: programmeUrl(87),
+        pages: 33,
+      },
+      {
+        kind: "programme",
+        label: "Informatique",
+        url: programmeUrl(72),
+        pages: 11,
+      },
+      {
+        kind: "programme",
+        label: "Sciences industrielles",
+        url: programmeUrl(11),
+        pages: 18,
+      },
+      {
+        kind: "programme",
+        label: "Option informatique",
+        url: programmeUrl(86),
+        pages: 11,
+      },
+    ],
+  },
+  {
+    id: "mpi",
+    number: 5,
+    eyebrow: "Programme officiel 2021",
+    title: "MPI",
+    subtitle: "Mathématiques, physique et informatique",
+    levels: ["MPI"],
+    subjects: ["Maths", "Physique"],
+    documents: [
+      {
+        kind: "programme",
+        label: "Maths",
+        url: programmeUrl(85),
+        pages: 29,
+      },
+      {
+        kind: "programme",
+        label: "Physique-chimie",
+        url: programmeUrl(89),
+        pages: 31,
+      },
+      {
+        kind: "programme",
+        label: "Informatique",
+        url: programmeUrl(88),
+        pages: 25,
+      },
+    ],
+  },
+  {
+    id: "pc",
+    number: 6,
+    eyebrow: "Programme officiel 2021",
+    title: "PC",
+    subtitle: "Physique et chimie",
+    levels: ["PC"],
+    subjects: ["Maths", "Physique"],
+    documents: [
+      {
+        kind: "programme",
+        label: "Maths",
+        url: programmeUrl(91),
+        pages: 23,
+      },
+      {
+        kind: "programme",
+        label: "Physique",
+        url: programmeUrl(92),
+        pages: 35,
+      },
+      {
+        kind: "programme",
+        label: "Chimie",
+        url: programmeUrl(90),
+        pages: 32,
+      },
+      {
+        kind: "programme",
+        label: "Informatique",
+        url: programmeUrl(72),
+        pages: 11,
+      },
+    ],
+  },
+  {
+    id: "psi",
+    number: 7,
+    eyebrow: "Programme officiel 2021",
+    title: "PSI",
+    subtitle: "Physique et sciences de l’ingénieur",
+    levels: ["PSI"],
+    subjects: ["Maths", "Physique"],
+    documents: [
+      {
+        kind: "programme",
+        label: "Maths",
+        url: programmeUrl(93),
+        pages: 26,
+      },
+      {
+        kind: "programme",
+        label: "Physique-chimie",
+        url: programmeUrl(94),
+        pages: 44,
+      },
+      {
+        kind: "programme",
+        label: "Sciences industrielles",
+        url: programmeUrl(16),
+        pages: 20,
+      },
+      {
+        kind: "programme",
+        label: "Informatique",
+        url: programmeUrl(72),
+        pages: 11,
+      },
+    ],
+  },
+];
+
 export const COURSE_SOURCES: readonly CourseSource[] = [
   {
     id: "medil",
     name: "Medil",
     school: "Cours Medil",
-    teacher: "L’équipe Medil",
+    teacher: "Programmes officiels",
     mark: "M",
     tone: "lime",
+    logo: null,
+    levelLabel: "Sup → Spé",
     subjects: COURSE_SUBJECTS,
     levels: COURSE_LEVELS,
-    description: "Nos propres polycopiés, en cours de rédaction avec l’équipe.",
-    sourceUrl: null,
-    sourceLabel: "MEDIL",
-    status: "soon",
-    collections: [],
+    description:
+      "Les programmes officiels des filières scientifiques, du sup à la spé, réunis par Medil.",
+    sourceUrl: PREPAS_PROGRAMMES_URL,
+    sourceLabel: "prepas.org",
+    attribution: {
+      prefix: "Les textes sont publiés au Bulletin officiel par le",
+      name: "ministère de l’Enseignement supérieur et de la Recherche",
+      url: MINISTRY_PROGRAMMES_URL,
+      suffix:
+        ", puis rassemblés par prepas.org. Les versions en vigueur restent celles du ministère.",
+      siteLabel: "education.gouv.fr",
+    },
+    status: "published",
+    collections: [
+      {
+        id: "programmes-sup",
+        title: "Programmes officiels · Sup",
+        chapters: MEDIL_PROGRAMME_CHAPTERS.slice(0, 3),
+      },
+      {
+        id: "programmes-spe",
+        title: "Programmes officiels · Spé",
+        chapters: MEDIL_PROGRAMME_CHAPTERS.slice(3),
+      },
+    ],
   },
   {
     id: "louis-le-grand",
@@ -171,11 +497,21 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
     teacher: "Alain Troesch",
     mark: "LLG",
     tone: "sky",
+    logo: "/logos/louis-le-grand.png",
+    levelLabel: "MP2I",
     subjects: ["Maths"],
     levels: ["MP2I"],
     description: "Le cours de mathématiques MP2I, découpé en cinq grandes parties.",
     sourceUrl: TROESCH_SOURCE_URL,
     sourceLabel: "alain.troesch.free.fr",
+    attribution: {
+      prefix: "Les cinq parties du cours MP2I sont rédigées et mises en ligne par",
+      name: "Alain Troesch",
+      url: TROESCH_SOURCE_URL,
+      suffix:
+        ", professeur de mathématiques au lycée Louis-le-Grand. Son site rassemble les polycopiés, les exercices et les corrigés.",
+      siteLabel: "alain.troesch.free.fr",
+    },
     status: "published",
     collections: [
       {
@@ -192,12 +528,21 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
     teacher: "Christophe Bertault",
     mark: "H4",
     tone: "peach",
+    logo: "/logos/henri-iv.png",
+    levelLabel: "MPSI",
     subjects: ["Maths"],
     levels: ["MPSI"],
-    description:
-      "Les chapitres de MPSI, avec le cours, les exercices et les indications pour chaque chapitre.",
+    description: "Les trente chapitres du cours de mathématiques MPSI, chapitre par chapitre.",
     sourceUrl: bertaul.sourceUrl,
     sourceLabel: "christophebertault.fr",
+    attribution: {
+      prefix: "Les trente chapitres MPSI sont rédigés et mis en ligne par",
+      name: "Christophe Bertault",
+      url: bertaul.sourceUrl,
+      suffix:
+        ", professeur de mathématiques au lycée Henri-IV. Tous ses polycopiés sont disponibles sur son site.",
+      siteLabel: "christophebertault.fr",
+    },
     status: "published",
     collections: [
       {
@@ -208,18 +553,6 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
     ],
   },
 ];
-
-export type CourseFilters = {
-  source: CourseSourceId | null;
-  subject: CourseSubject | null;
-  level: CourseLevel | null;
-};
-
-export const EMPTY_COURSE_FILTERS: CourseFilters = {
-  source: null,
-  subject: null,
-  level: null,
-};
 
 /** Nombre de chapitres et de documents d’une source. */
 export function countSourceContent(source: CourseSource) {
@@ -244,66 +577,35 @@ export const COURSE_TOTAL_DOCUMENTS = COURSE_SOURCES.reduce(
   0,
 );
 
-export const COURSE_PUBLISHED_SOURCES = COURSE_SOURCES.filter((source) => source.status === "published");
+export const COURSE_PUBLISHED_SOURCES = COURSE_SOURCES.filter(
+  (source) => source.status === "published",
+);
 
 export function getCourseSource(id: CourseSourceId) {
   return COURSE_SOURCES.find((source) => source.id === id) ?? null;
 }
 
-export function isCourseSubject(value: unknown): value is CourseSubject {
-  return typeof value === "string" && (COURSE_SUBJECTS as readonly string[]).includes(value);
-}
-
-export function parseCourseFilters(
-  params: Record<string, string | string[] | undefined> = {},
-): CourseFilters {
-  const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
-  const sourceValue = first(params.source) ?? first(params.provider);
-  const subjectValue = first(params.subject);
-  const levelValue = first(params.level);
-
+function chapterFilterItem(source: CourseSource, chapter: CourseChapter): CourseFilterItem {
   return {
-    source: (COURSE_SOURCE_IDS as readonly string[]).includes(sourceValue ?? "")
-      ? (sourceValue as CourseSourceId)
-      : null,
-    subject: isCourseSubject(subjectValue) ? subjectValue : null,
-    level: isSupLevel(levelValue) ? levelValue : null,
+    source: source.id,
+    subjects: chapter.subjects ?? source.subjects,
+    levels: chapter.levels ?? source.levels,
   };
 }
 
-/** Sérialise les filtres dans l’ordre source → matière → niveau. */
-export function courseFilterHref(filters: CourseFilters) {
-  const params = new URLSearchParams();
-  if (filters.source) params.set("source", filters.source);
-  if (filters.subject) params.set("subject", filters.subject);
-  if (filters.level) params.set("level", filters.level);
-  const query = params.toString();
-  return query ? `/cours?${query}` : "/cours";
+/** Version compacte de chaque chapitre, envoyée au panneau de filtres. */
+export function getCourseFilterItems(): CourseFilterItem[] {
+  return COURSE_PUBLISHED_SOURCES.flatMap((source) =>
+    source.collections.flatMap((collection) =>
+      collection.chapters.map((chapter) => chapterFilterItem(source, chapter)),
+    ),
+  );
 }
 
-/**
- * Change la matière ou le niveau.
- *
- * Si la source active ne couvre pas le nouveau filtre, on la retire plutôt
- * que d’afficher une combinaison impossible.
- */
-export function courseFacetHref(filters: CourseFilters, updates: Partial<CourseFilters>) {
-  const next = { ...filters, ...updates };
-  let source = next.source;
-
-  if (source) {
-    const selected = getCourseSource(source);
-    if (
-      selected &&
-      ((next.subject && !selected.subjects.includes(next.subject)) ||
-        (next.level && !selected.levels.includes(next.level)))
-    ) {
-      source = null;
-    }
-  }
-
-  return courseFilterHref({ ...next, source });
-}
+export type CourseCatalogEntry = {
+  source: CourseSource;
+  collections: CourseCollection[];
+};
 
 /**
  * Sélectionne une source. On conserve la matière et le niveau seulement s’ils
@@ -313,54 +615,52 @@ export function courseSourceHref(filters: CourseFilters, sourceId: CourseSourceI
   const source = getCourseSource(sourceId);
   if (!source) return courseFilterHref(filters);
 
-  if (filters.source === sourceId) {
-    return courseFilterHref({ ...filters, source: null });
+  if (filters.sources.includes(sourceId)) {
+    return courseFilterHref({
+      ...filters,
+      sources: filters.sources.filter((id) => id !== sourceId),
+    });
   }
 
   return courseFilterHref({
-    source: sourceId,
-    subject: filters.subject && source.subjects.includes(filters.subject) ? filters.subject : null,
-    level: filters.level && source.levels.includes(filters.level) ? filters.level : null,
+    sources: [sourceId],
+    subjects: filters.subjects.filter((subject) => source.subjects.includes(subject)),
+    levels: filters.levels.filter((level) => source.levels.includes(level)),
   });
 }
 
-/** Sources publiées qui répondent aux filtres matière/niveau/source. */
-export function getCourseCatalogs(filters: CourseFilters) {
-  return COURSE_PUBLISHED_SOURCES.filter((source) => {
-    if (filters.source && source.id !== filters.source) return false;
-    if (filters.subject && !source.subjects.includes(filters.subject)) return false;
-    if (filters.level && !source.levels.includes(filters.level)) return false;
-    return true;
-  });
+/** Sources publiées qui répondent aux filtres, avec leurs chapitres filtrés. */
+export function getCourseCatalogs(filters: CourseFilters): CourseCatalogEntry[] {
+  const catalogs: CourseCatalogEntry[] = [];
+
+  for (const source of COURSE_PUBLISHED_SOURCES) {
+    if (filters.sources.length > 0 && !filters.sources.includes(source.id)) continue;
+
+    const collections = source.collections
+      .map((collection) => ({
+        ...collection,
+        chapters: collection.chapters.filter((chapter) =>
+          matchesCourseFilterItem(chapterFilterItem(source, chapter), filters),
+        ),
+      }))
+      .filter((collection) => collection.chapters.length > 0);
+
+    if (collections.length > 0) catalogs.push({ source, collections });
+  }
+
+  return catalogs;
 }
 
 export function countFilteredChapters(filters: CourseFilters) {
   return getCourseCatalogs(filters).reduce(
-    (total, source) => total + countSourceContent(source).chapters,
+    (total, entry) =>
+      total +
+      entry.collections.reduce((sum, collection) => sum + collection.chapters.length, 0),
     0,
   );
 }
 
-/**
- * Comptes par matière et par niveau, calculés sans appliquer le filtre
- * correspondant (comme dans le panneau de filtres des concours).
- */
+/** Comptes par source, matière et niveau, calculés sans la facette comptée. */
 export function courseFacetCounts(filters: CourseFilters) {
-  const bySubject = COURSE_SUBJECTS.map((subject) => ({
-    subject,
-    count: getCourseCatalogs({ ...filters, subject }).reduce(
-      (total, source) => total + countSourceContent(source).chapters,
-      0,
-    ),
-  }));
-
-  const byLevel = COURSE_LEVELS.map((level) => ({
-    level,
-    count: getCourseCatalogs({ ...filters, level }).reduce(
-      (total, source) => total + countSourceContent(source).chapters,
-      0,
-    ),
-  }));
-
-  return { bySubject, byLevel };
+  return computeCourseFacetCounts(getCourseFilterItems(), filters);
 }

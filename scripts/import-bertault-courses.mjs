@@ -3,9 +3,10 @@
  * Importe le sommaire des cours de Christophe Bertault (MPSI, lycée Henri-IV).
  *
  * Le site de l'auteur expose un PDF de cours, un PDF d'exercices et un PDF
- * d'indications par chapitre. On ne recopie pas les fichiers : l'application
- * pointe vers les PDF hébergés par l'auteur, et ce script ne conserve que le
- * sommaire, les URL et le nombre de pages du cours.
+ * d'indications par chapitre. La bibliothèque ne garde que les polycopiés de
+ * cours : on ne recopie pas les fichiers, l'application pointe vers les PDF
+ * hébergés par l'auteur, et ce script ne conserve que le sommaire, les URL et
+ * le nombre de pages du cours.
  *
  * Usage :
  *   node scripts/import-bertault-courses.mjs
@@ -32,18 +33,14 @@ function slugify(value) {
     .replace(/^-+|-+$/g, "");
 }
 
-function documentKind(url) {
+function isCourseDocument(url) {
   const filename = decodeURIComponent(new URL(url).pathname.split("/").pop() ?? "");
-  if (/^Cours\b/i.test(filename)) return "course";
-  if (/^Exercices\s+indications\b/i.test(filename)) return "hints";
-  if (/^Exercices\b/i.test(filename)) return "exercises";
-  return null;
+  return /^Cours\b/i.test(filename);
 }
 
-const DOCUMENT_LABELS = {
-  course: "Cours",
-  exercises: "Exercices",
-  hints: "Indications",
+const COURSE_DOCUMENT = {
+  kind: "course",
+  label: "Cours",
 };
 
 function normalizeDocumentUrl(url) {
@@ -85,23 +82,16 @@ async function main() {
 
     const [, rawNumber, title] = match;
     const documents = [];
-    const seen = new Set();
 
     $(element)
       .find("a[href$='.pdf']")
       .each((__, link) => {
         const url = normalizeDocumentUrl($(link).attr("href"));
-        const kind = documentKind(url);
-        if (!kind || seen.has(kind)) return;
-        seen.add(kind);
-        documents.push({
-          kind,
-          label: DOCUMENT_LABELS[kind],
-          url,
-        });
+        if (!isCourseDocument(url) || documents.length > 0) return;
+        documents.push({ ...COURSE_DOCUMENT, url });
       });
 
-    if (!documents.some((document) => document.kind === "course")) return;
+    if (documents.length === 0) return;
 
     chapters.push({
       id: slugify(title),
@@ -128,7 +118,7 @@ async function main() {
     OUTPUT,
     `${JSON.stringify(
       {
-        version: 1,
+        version: 2,
         generatedAt: new Date().toISOString().slice(0, 10),
         sourceUrl: SOURCE_URL,
         chapters,
