@@ -115,7 +115,8 @@ export async function EcolePageView({ slug }: { slug: string }) {
               <h2>Préparer {ecole.shortName} avec les sujets du concours.</h2>
               <p>
                 {ecole.name} recrute par le concours {ecole.concoursName}. Les sujets
-                officiels et leurs corrigés sont regroupés sur la page du concours.
+                officiels — et leurs corrigés lorsqu’ils existent — sont regroupés sur
+                la page du concours.
               </p>
               <div className="ecole-annales-actions">
                 {concours ? (

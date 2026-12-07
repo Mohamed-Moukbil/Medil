@@ -166,7 +166,7 @@ export async function ConcoursPageView({ slug }: { slug: string }) {
             </div>
             <p>
               Tous les sujets publiés pour ce concours, du plus récent au plus ancien.
-              Les corrigés sont relus par des professeurs de prépa.
+              Un corrigé est ajouté lorsqu’il existe.
             </p>
           </div>
 

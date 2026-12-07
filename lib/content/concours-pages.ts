@@ -58,7 +58,7 @@ export const CONCOURS_PAGES: readonly ConcoursPage[] = [
       {
         question: "Les corrigés sont-ils disponibles ?",
         answer:
-          "La majorité des sujets de la banque MEDIL sont accompagnés d’un corrigé détaillé, relu par des professeurs de prépa.",
+          "Certains sujets disposent d’un corrigé détaillé, relu par des professeurs de prépa. La banque s’enrichit progressivement.",
       },
       {
         question: "Peut-on travailler un sujet d’une autre filière ?",
@@ -107,7 +107,7 @@ export const CONCOURS_PAGES: readonly ConcoursPage[] = [
       {
         question: "Les sujets sont-ils corrigés ?",
         answer:
-          "La plupart des sujets de la banque MEDIL disposent d’un corrigé détaillé, avec la méthode et les pièges à éviter.",
+          "Certains sujets disposent d’un corrigé détaillé, avec la méthode et les pièges à éviter.",
       },
       {
         question: "Quelle différence avec le concours Centrale ?",
@@ -156,7 +156,7 @@ export const CONCOURS_PAGES: readonly ConcoursPage[] = [
       {
         question: "Les corrigés sont-ils détaillés ?",
         answer:
-          "Oui, les corrigés de la banque MEDIL détaillent la méthode, les calculs intermédiaires et les erreurs fréquentes.",
+          "Les corrigés disponibles détaillent la méthode, les calculs intermédiaires et les erreurs fréquentes.",
       },
       {
         question: "Faut-il travailler les sujets d’une autre filière ?",
@@ -210,7 +210,7 @@ export const CONCOURS_PAGES: readonly ConcoursPage[] = [
       {
         question: "Les corrigés sont-ils disponibles ?",
         answer:
-          "La majorité des sujets de la banque MEDIL sont accompagnés d’un corrigé détaillé, avec les méthodes et les pièges à éviter.",
+          "Certains sujets disposent d’un corrigé détaillé, avec les méthodes et les pièges à éviter.",
       },
     ],
     related: ["centrale", "mines-ponts", "e3a"],
@@ -254,7 +254,7 @@ export const CONCOURS_PAGES: readonly ConcoursPage[] = [
       {
         question: "Les sujets sont-ils corrigés ?",
         answer:
-          "La plupart des sujets de la banque MEDIL disposent d’un corrigé détaillé, avec la méthode et les calculs intermédiaires.",
+          "Certains sujets disposent d’un corrigé détaillé, avec la méthode et les calculs intermédiaires.",
       },
       {
         question: "Quel niveau faut-il pour réussir e3a ?",
