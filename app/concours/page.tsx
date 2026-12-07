@@ -192,19 +192,8 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
 
       <section className="section papers-section" id="sujets">
         <div className="container">
-          <nav className="course-filiere-nav" aria-label="Annales par concours">
-            <span className="course-filiere-nav-label">Par concours</span>
-            {CONCOURS_PAGES.map((concours) => (
-              <Link className="filter-pill" href={`/concours/${concours.slug}`} key={concours.slug}>
-                {concours.shortName}
-              </Link>
-            ))}
-            <Link className="filter-pill" href="/ecoles">
-              Écoles
-            </Link>
-          </nav>
           <div className="paper-toolbar-wrap sticky-toolbar">
-            <div className="paper-toolbar">
+            <div className="paper-toolbar paper-toolbar--concours">
               <div className="paper-toolbar-main">
                 <PaperFilterDialog
                   items={allItems}
@@ -213,6 +202,18 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
                   tracks={PAPER_TRACKS}
                   initialFilters={filters}
                 />
+
+                <nav className="course-filiere-nav concours-quick-nav" aria-label="Annales par concours">
+                  <span className="course-filiere-nav-label">Par concours</span>
+                  {CONCOURS_PAGES.map((concours) => (
+                    <Link className="filter-pill" href={`/concours/${concours.slug}`} key={concours.slug}>
+                      {concours.shortName}
+                    </Link>
+                  ))}
+                  <Link className="filter-pill" href="/ecoles">
+                    Écoles
+                  </Link>
+                </nav>
 
                 <div className="paper-active-filters" role="group" aria-label="Filtres actifs">
                   {chips.length === 0 ? (

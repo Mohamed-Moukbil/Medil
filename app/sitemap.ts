@@ -118,6 +118,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.8,
     }),
+    page(`${baseUrl}/terms`, {
+      changeFrequency: "yearly",
+      priority: 0.3,
+    }),
+    page(`${baseUrl}/privacy`, {
+      changeFrequency: "yearly",
+      priority: 0.3,
+    }),
   ];
 
   for (const course of courses) {

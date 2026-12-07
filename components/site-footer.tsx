@@ -24,7 +24,11 @@ const MEDIL_LINKS = [
   { href: "#", label: "Le projet", soon: "Les coulisses du projet arrivent bientôt." },
   { href: "#", label: "Contact", soon: "Le formulaire de contact arrive bientôt." },
   { href: "/admin", label: "Studio admin" },
-  { href: "#", label: "Mentions légales", soon: "Les mentions légales arrivent bientôt." },
+];
+
+const LEGAL_LINKS = [
+  { href: "/terms", label: "Conditions d’utilisation" },
+  { href: "/privacy", label: "Politique de confidentialité" },
 ];
 
 function FooterLink({ href, label, soon }: { href: string; label: string; soon?: string }) {
@@ -89,6 +93,10 @@ export function SiteFooter() {
           <div className="footer-column">
             <p className="footer-heading">MEDIL</p>
             {MEDIL_LINKS.map((link) => (
+              <FooterLink key={link.label} {...link} />
+            ))}
+            <p className="footer-heading footer-heading--spaced">Mentions</p>
+            {LEGAL_LINKS.map((link) => (
               <FooterLink key={link.label} {...link} />
             ))}
           </div>
