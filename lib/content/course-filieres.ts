@@ -1,0 +1,245 @@
+import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
+import type { CourseLevel } from "./course-filter-state";
+
+export type CourseFiliere = {
+  slug: string;
+  level: CourseLevel;
+  tagline: string;
+  heroDescription: string;
+  metaTitle: string;
+  metaDescription: string;
+  intro: string[];
+  focus: Array<{ title: string; text: string }>;
+  related: string[];
+  /** Filière de deuxième année utilisée pour filtrer les annales. */
+  paperTrack: string | null;
+};
+
+export const COURSE_FILIERES: readonly CourseFiliere[] = [
+  {
+    slug: "mpsi",
+    level: "MPSI",
+    tagline: "maths, physique et informatique",
+    heroDescription:
+      "Les polycopiés de maths d’Henri-IV et le programme officiel complet, pour construire des fondations solides dès le premier semestre.",
+    metaTitle: "Cours MPSI : maths, physique et programme officiel",
+    metaDescription:
+      "Les 30 chapitres de maths MPSI d’Henri-IV et le programme officiel MPSI : maths, physique-chimie, informatique et sciences de l’ingénieur.",
+    intro: [
+      "La MPSI est la voie historique des prépas scientifiques. On y approfondit les mathématiques, la physique-chimie et l’informatique, avec une option informatique ou sciences de l’ingénieur. Le rythme est dense dès septembre : le programme officiel sert de boussole, mais ce sont les exercices et les preuves qui font la différence.",
+      "Cette page rassemble les 30 chapitres de mathématiques de Christophe Bertault, professeur au lycée Henri-IV, et les textes officiels de la filière. Tu peux travailler un chapitre isolé, vérifier le programme avant un DS, ou préparer le passage vers MP, MP* ou PSI.",
+    ],
+    focus: [
+      {
+        title: "Le programme officiel",
+        text: "Maths, physique-chimie, informatique, sciences de l’ingénieur et option informatique : les cinq textes officiels sont réunis dans la bibliothèque.",
+      },
+      {
+        title: "Les cours disponibles",
+        text: "30 chapitres de maths rédigés par Christophe Bertault (Henri-IV), téléchargeables en PDF et classés dans l’ordre du programme.",
+      },
+      {
+        title: "La suite",
+        text: "La MPSI débouche sur MP, MP* ou PSI/PSI*. Les annales de ces filières sont disponibles dans la banque de concours.",
+      },
+    ],
+    related: ["mp", "psi", "mp2i"],
+    paperTrack: null,
+  },
+  {
+    slug: "mp2i",
+    level: "MP2I",
+    tagline: "maths, informatique et algorithmique",
+    heroDescription:
+      "Le cours de maths de Louis-le-Grand et le programme officiel, pour maîtriser les maths et l’informatique de la voie MP2I.",
+    metaTitle: "Cours MP2I : maths, informatique et programme officiel",
+    metaDescription:
+      "Le cours de maths MP2I de Louis-le-Grand et le programme officiel MP2I : maths, physique, informatique, algorithmique et sciences de l’ingénieur.",
+    intro: [
+      "La MP2I est la voie informatique des prépas. Les mathématiques restent centrales, mais l’algorithmique, la programmation en C et l’architecture machine prennent une place importante. C’est une filière exigeante, qui demande de savoir passer d’un raisonnement abstrait à un code correct.",
+      "Cette page réunit le cours de mathématiques MP2I d’Alain Troesch, professeur au lycée Louis-le-Grand, et le programme officiel détaillé. Elle sert aussi de point de départ pour préparer MPI ou MP.",
+    ],
+    focus: [
+      {
+        title: "Le programme officiel",
+        text: "Maths, physique-chimie, informatique et sciences de l’ingénieur : le programme MP2I complet, avec les objectifs et les volumes horaires.",
+      },
+      {
+        title: "Les cours disponibles",
+        text: "Le cours de maths d’Alain Troesch (Louis-le-Grand), en cinq parties, pour couvrir l’analyse et l’algèbre de première année.",
+      },
+      {
+        title: "La suite",
+        text: "La MP2I débouche sur MPI/MPI* ou MP/MP*. Le choix dépend de ton goût pour l’informatique et de tes résultats.",
+      },
+    ],
+    related: ["mpi", "mp", "mpsi"],
+    paperTrack: null,
+  },
+  {
+    slug: "pcsi",
+    level: "PCSI",
+    tagline: "physique, chimie et sciences de l’ingénieur",
+    heroDescription:
+      "Le programme officiel PCSI et les ressources disponibles, pour garder une longueur d’avance en physique, chimie et maths.",
+    metaTitle: "Cours PCSI : maths, physique-chimie et programme officiel",
+    metaDescription:
+      "Le programme officiel PCSI et les ressources de cours : maths, physique, chimie, sciences de l’ingénieur et informatique.",
+    intro: [
+      "La PCSI met la physique et la chimie au premier plan, avec des mathématiques solides mais orientées vers les outils. Les sciences de l’ingénieur et l’informatique complètent la formation. Le programme est large : mieux vaut identifier tôt les chapitres qui reviennent à chaque DS.",
+      "Cette page rassemble les programmes officiels de la filière. Les polycopiés de cours seront ajoutés progressivement ; en attendant, les textes officiels permettent de cadrer le travail et de préparer PC, PC* ou PSI.",
+    ],
+    focus: [
+      {
+        title: "Le programme officiel",
+        text: "Maths, physique, chimie, sciences de l’ingénieur et informatique : les textes officiels de la filière PCSI.",
+      },
+      {
+        title: "Les cours disponibles",
+        text: "Les programmes sont en ligne ; les polycopiés de cours seront ajoutés progressivement. En attendant, utilise les textes officiels pour structurer tes révisions.",
+      },
+      {
+        title: "La suite",
+        text: "La PCSI débouche sur PC/PC* ou PSI/PSI*. Les deux voies gardent une forte composante expérimentale.",
+      },
+    ],
+    related: ["pc", "psi", "mpsi"],
+    paperTrack: null,
+  },
+  {
+    slug: "mp",
+    level: "MP",
+    tagline: "maths, physique et concours",
+    heroDescription:
+      "Le programme officiel MP et les annales, pour préparer les concours sans angles morts.",
+    metaTitle: "Cours MP : maths, physique et annales de concours",
+    metaDescription:
+      "Le programme officiel MP, les cours de maths et les annales des concours : CCINP, Centrale, Mines-Ponts, X/ENS.",
+    intro: [
+      "La MP approfondit les mathématiques et la physique de première année. C’est la filière qui ouvre la plupart des concours les plus sélectifs, de CCINP à X/ENS. La réussite tient moins au volume de cours qu’à la capacité à rédiger une preuve propre et à reconnaître les questions classiques.",
+      "Cette page donne le programme officiel MP et les liens vers les annales. Les chapitres de maths de première année restent utiles pour réviser les fondations avant d’attaquer les sujets de concours.",
+    ],
+    focus: [
+      {
+        title: "Le programme officiel",
+        text: "Le programme officiel MP en maths, physique-chimie, informatique, sciences de l’ingénieur et option informatique.",
+      },
+      {
+        title: "Les annales",
+        text: "CCINP, Centrale, Mines-Ponts, X/ENS : les sujets MP sont classés par école, matière et session.",
+      },
+      {
+        title: "La suite",
+        text: "La MP ouvre sur les concours les plus sélectifs. Les chapitres de MPSI restent la base : révise-les avant de te lancer dans les annales.",
+      },
+    ],
+    related: ["mpsi", "psi", "mpi"],
+    paperTrack: "MP",
+  },
+  {
+    slug: "mpi",
+    level: "MPI",
+    tagline: "maths, physique et informatique",
+    heroDescription:
+      "Le programme officiel MPI et les ressources, pour relier maths, physique et informatique.",
+    metaTitle: "Cours MPI : maths, physique et informatique",
+    metaDescription:
+      "Le programme officiel MPI : maths, physique et informatique. Algorithmique, complexité et annales des concours.",
+    intro: [
+      "La MPI est la voie maths-physique-informatique de deuxième année. L’informatique y est traitée comme une discipline à part entière : algorithmique, structures de données, complexité, programmation et architecture. Les maths et la physique restent au même niveau d’exigence qu’en MP.",
+      "Cette page rassemble le programme officiel MPI et les ressources disponibles. Elle permet de relier les trois matières et de préparer les épreuves d’informatique des concours.",
+    ],
+    focus: [
+      {
+        title: "Le programme officiel",
+        text: "Maths, physique-chimie et informatique : le programme MPI complet, avec l’accent sur l’algorithmique et la complexité.",
+      },
+      {
+        title: "Les annales",
+        text: "Les sujets MPI des concours sont disponibles dans la banque, avec les corrigés lorsqu’ils existent.",
+      },
+      {
+        title: "La suite",
+        text: "La MPI mène aux concours informatique et maths-physique. Le lien avec la MP2I est direct : garde les réflexes de programmation.",
+      },
+    ],
+    related: ["mp2i", "mp", "psi"],
+    paperTrack: "MPI",
+  },
+  {
+    slug: "pc",
+    level: "PC",
+    tagline: "physique, chimie et concours",
+    heroDescription:
+      "Le programme officiel PC et les annales, pour préparer physique et chimie.",
+    metaTitle: "Cours PC : physique, chimie et annales",
+    metaDescription:
+      "Le programme officiel PC : maths, physique et chimie. Cours et annales des concours PC.",
+    intro: [
+      "La PC combine physique et chimie, avec des mathématiques appliquées et une place importante aux montages et aux raisonnements expérimentaux. Le programme de chimie est particulièrement dense : il faut le découper et le réviser régulièrement.",
+      "Cette page donne le programme officiel PC et les liens vers les annales. Les cours de première année PCSI restent une bonne base pour reprendre les notions fondamentales.",
+    ],
+    focus: [
+      {
+        title: "Le programme officiel",
+        text: "Maths, physique, chimie et informatique : les textes officiels de la filière PC.",
+      },
+      {
+        title: "Les annales",
+        text: "Les sujets PC de CCINP, Centrale, Mines-Ponts et X/ENS sont classés par école et par session.",
+      },
+      {
+        title: "La suite",
+        text: "La PC ouvre sur les concours physique-chimie. Les montages et les calculs d’incertitude reviennent souvent : entraîne-toi tôt.",
+      },
+    ],
+    related: ["pcsi", "psi", "mp"],
+    paperTrack: "PC",
+  },
+  {
+    slug: "psi",
+    level: "PSI",
+    tagline: "physique, SI et concours",
+    heroDescription:
+      "Le programme officiel PSI et les annales, pour préparer physique, SI et maths.",
+    metaTitle: "Cours PSI : physique, SI et annales",
+    metaDescription:
+      "Le programme officiel PSI : maths, physique-chimie, sciences de l’ingénieur et informatique. Annales des concours PSI.",
+    intro: [
+      "La PSI prolonge la PCSI avec une forte composante de physique et de sciences de l’ingénieur. Les mathématiques y sont des outils au service des autres disciplines. Le programme insiste sur les systèmes, l’automatique et la modélisation.",
+      "Cette page rassemble le programme officiel PSI et les annales. Elle aide à faire le lien entre le cours, les TP et les épreuves de concours.",
+    ],
+    focus: [
+      {
+        title: "Le programme officiel",
+        text: "Maths, physique-chimie, sciences de l’ingénieur et informatique : le programme PSI complet.",
+      },
+      {
+        title: "Les annales",
+        text: "Les sujets PSI des concours sont disponibles, avec les corrigés lorsqu’ils existent.",
+      },
+      {
+        title: "La suite",
+        text: "La PSI mène aux concours physique-SI. Le programme d’automatique et de modélisation demande une pratique régulière.",
+      },
+    ],
+    related: ["pcsi", "mpsi", "mp", "pc"],
+    paperTrack: "PSI",
+  },
+];
+
+export function getCourseFiliere(slug: string) {
+  return COURSE_FILIERES.find((filiere) => filiere.slug === slug) ?? null;
+}
+
+export function filiereMetadata(slug: string): Metadata {
+  const filiere = getCourseFiliere(slug);
+  if (!filiere) throw new Error(`Filière inconnue : ${slug}`);
+
+  return buildMetadata({
+    title: filiere.metaTitle,
+    description: filiere.metaDescription,
+    path: `/cours/${filiere.slug}`,
+  });
+}

@@ -14,6 +14,7 @@ import {
   getCourseCatalogs,
   parseCourseFilters,
 } from "@/lib/content/course-library";
+import { COURSE_FILIERES } from "@/lib/content/course-filieres";
 import { buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -96,6 +97,14 @@ export default async function CoursesPage({
 
       <section className="course-sources-section">
         <div className="container">
+          <nav className="course-filiere-nav" aria-label="Cours par filière">
+            <span className="course-filiere-nav-label">Par filière</span>
+            {COURSE_FILIERES.map((filiere) => (
+              <Link className="filter-pill" href={`/cours/${filiere.slug}`} key={filiere.slug}>
+                {filiere.level}
+              </Link>
+            ))}
+          </nav>
           <div className="course-sources-head">
             <div>
               <p className="eyebrow">

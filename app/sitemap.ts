@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCourses, getExercises, getPapers, getThreads } from "@/lib/content/public";
+import { COURSE_FILIERES } from "@/lib/content/course-filieres";
 import { getSiteUrl } from "@/lib/supabase/config";
 
 /**
@@ -74,6 +75,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.9,
     }),
+    ...COURSE_FILIERES.map((filiere) =>
+      page(`${baseUrl}/cours/${filiere.slug}`, {
+        lastModified: newestDate(courseDates),
+        changeFrequency: "weekly",
+        priority: 0.85,
+      }),
+    ),
     page(`${baseUrl}/concours`, {
       lastModified: newestDate(paperDates),
       changeFrequency: "weekly",

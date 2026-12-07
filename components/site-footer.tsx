@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BackToTop } from "@/components/back-to-top";
 import { Icon } from "@/components/icons";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { COURSE_FILIERES } from "@/lib/content/course-filieres";
 
 const RESOURCE_LINKS = [
   { href: "/cours", label: "Bibliothèque de cours" },
@@ -104,7 +105,14 @@ export function SiteFooter() {
 
         <div className="footer-bottom">
           <p>© {new Date().getFullYear()} MEDIL. Fait avec rigueur, café et beaucoup de LaTeX.</p>
-          <p className="footer-friendly">MPSI · MP2I · PCSI · MP · MP* · MPI · MPI* · PC · PC* · PSI · PSI*</p>
+          <p className="footer-friendly footer-friendly--filieres">
+            {COURSE_FILIERES.map((filiere, index) => (
+              <span key={filiere.slug}>
+                {index > 0 ? " · " : ""}
+                <Link href={`/cours/${filiere.slug}`}>{filiere.level}</Link>
+              </span>
+            ))}
+          </p>
           <BackToTop />
         </div>
       </div>
