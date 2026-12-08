@@ -10,12 +10,17 @@ function documentClass(document: CourseDocument) {
   return `course-doc course-doc--${document.kind}`;
 }
 
+function isInternalUrl(url: string) {
+  return url.startsWith("/");
+}
+
 function ChapterRow({ chapter }: { chapter: CourseChapter }) {
   const course = chapter.documents.find((document) => document.kind === "course");
   const isProgramme = chapter.documents.some((document) => document.kind === "programme");
+  const pagedCourse = chapter.documents.find((document) => document.pages != null);
   const pageLabel =
-    course?.pages != null
-      ? `${course.pages} pages`
+    pagedCourse?.pages != null
+      ? `${pagedCourse.pages} pages`
       : `${chapter.documents.length} document${chapter.documents.length === 1 ? "" : "s"}`;
   const countLabel = isProgramme
     ? `${chapter.documents.length} matière${chapter.documents.length === 1 ? "" : "s"}`
@@ -30,7 +35,12 @@ function ChapterRow({ chapter }: { chapter: CourseChapter }) {
       <div className="course-chapter-main">
         <h4>
           {course ? (
-            <a href={course.url} target="_blank" rel="noopener noreferrer">
+            <a
+              href={course.url}
+              {...(isInternalUrl(course.url)
+                ? {}
+                : { target: "_blank", rel: "noopener noreferrer" })}
+            >
               {chapter.title}
             </a>
           ) : (
@@ -56,13 +66,14 @@ function ChapterRow({ chapter }: { chapter: CourseChapter }) {
             key={`${document.kind}-${document.label}`}
             className={documentClass(document)}
             href={document.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...(isInternalUrl(document.url)
+              ? {}
+              : { target: "_blank", rel: "noopener noreferrer" })}
             title={document.pages != null ? `${document.label} · ${document.pages} pages` : undefined}
           >
             <span className="course-doc-square" aria-hidden="true" />
             {document.label}
-            <Icon name="arrowUpRight" />
+            <Icon name={isInternalUrl(document.url) ? "arrowRight" : "arrowUpRight"} />
           </a>
         ))}
       </div>
@@ -176,7 +187,7 @@ export function CourseCatalog({ source, collections }: CourseCatalogProps) {
       <footer className="course-catalog-foot">
         <span>
           {source.id === "medil"
-            ? "Programmes officiels publiés par le ministère, relayés par prepas.org."
+            ? "Cours Medil et programmes officiels relayés par prepas.org. Les droits des PDF restent ceux de leurs auteurs."
             : `PDF hébergés par ${source.sourceLabel}. Les droits restent ceux de l’auteur.`}
         </span>
         {sourceUrl ? (

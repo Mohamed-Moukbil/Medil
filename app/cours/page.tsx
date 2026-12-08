@@ -29,7 +29,7 @@ export async function generateMetadata({
   return buildMetadata({
     title: "Cours de prépa : maths, physique et informatique",
     description:
-      "Les cours de maths, de physique et d’informatique du sup, chapitre par chapitre : les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes les filières.",
+      "Le cours Medil de maths MPSI / MP2I, les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes les filières scientifiques.",
     path: "/cours",
     noindex,
   });
@@ -67,16 +67,16 @@ export default async function CoursesPage({
               <span className="serif-italic">prépas.</span>
             </h1>
             <p className="page-hero-description">
-              Les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes
-              les filières scientifiques, du sup à la spé. Des documents complets, sans résumé qui
-              passe à côté de l’essentiel.
+              Le cours Medil de maths MPSI / MP2I, les polycopiés de Louis-le-Grand et Henri-IV, et
+              les programmes officiels de toutes les filières scientifiques, du sup à la spé. Des
+              documents complets, sans résumé qui passe à côté de l’essentiel.
             </p>
             <div className="page-hero-meta">
               <span className="hero-meta-pill">
                 <Icon name="book" /> {COURSE_TOTAL_CHAPTERS} chapitres
               </span>
               <span className="hero-meta-pill">
-                <Icon name="file" /> {COURSE_TOTAL_DOCUMENTS} PDF
+                <Icon name="file" /> {COURSE_TOTAL_DOCUMENTS} documents
               </span>
               <span className="hero-meta-pill">
                 <Icon name="users" /> {COURSE_PUBLISHED_SOURCES.length} sources
@@ -123,6 +123,24 @@ export default async function CoursesPage({
               <CourseSourceCard key={source.id} source={source} filters={filters} />
             ))}
           </div>
+
+          <Link className="course-maths-feature" href="/cours/maths-mpsi-mp2i">
+            <span className="course-maths-feature-tag">Nouveau · Cours Medil</span>
+            <div className="course-maths-feature-copy">
+              <h2>Maths MPSI / MP2I : le cours complet, vingt chapitres.</h2>
+              <p>
+                Définitions, théorèmes, démonstrations, figures et exercices corrigés. Le programme
+                commun de première année, dans l’ordre, avec les polycopiés de Christophe Bertault
+                en complément.
+              </p>
+            </div>
+            <span className="course-maths-feature-cta">
+              Ouvrir le cours <Icon name="arrowRight" />
+            </span>
+            <span className="course-maths-feature-formula" aria-hidden="true">
+              ∑
+            </span>
+          </Link>
         </div>
       </section>
 

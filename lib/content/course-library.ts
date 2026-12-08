@@ -1,4 +1,5 @@
 import bertaulData from "./bertault-courses.json";
+import { MATHS_LIBRARY_CHAPTERS } from "./maths-commun-library";
 import {
   COURSE_LEVELS,
   COURSE_SUBJECTS,
@@ -47,7 +48,7 @@ export type {
   CourseSubject,
 } from "./course-filter-state";
 
-export type CourseDocumentKind = "course" | "programme";
+export type CourseDocumentKind = "course" | "programme" | "exercices";
 
 export type CourseDocument = {
   kind: CourseDocumentKind;
@@ -452,12 +453,31 @@ const MEDIL_PROGRAMME_CHAPTERS: CourseChapter[] = [
   },
 ];
 
+const MEDIL_MATHS_CHAPTERS: CourseChapter[] = MATHS_LIBRARY_CHAPTERS.map((entry) => {
+  return {
+    id: `maths-${entry.id}`,
+    number: entry.number,
+    eyebrow: `Semestre ${entry.semester} · Chapitre ${entry.number}`,
+    title: entry.title,
+    subtitle: entry.subtitle,
+    levels: ["MPSI", "MP2I"],
+    subjects: ["Maths"],
+    documents: [
+      {
+        kind: "course",
+        label: "Cours Medil",
+        url: `/cours/maths-mpsi-mp2i#chapitre-${entry.number}`,
+      },
+    ],
+  };
+});
+
 export const COURSE_SOURCES: readonly CourseSource[] = [
   {
     id: "medil",
     name: "Medil",
     school: "Cours Medil",
-    teacher: "Programmes officiels",
+    teacher: "Cours Medil & programmes officiels",
     mark: "M",
     tone: "lime",
     logo: null,
@@ -465,7 +485,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
     subjects: COURSE_SUBJECTS,
     levels: COURSE_LEVELS,
     description:
-      "Les programmes officiels des filières scientifiques, du sup à la spé, réunis par Medil.",
+      "Le cours de maths MPSI / MP2I et les programmes officiels des filières scientifiques, du sup à la spé, réunis par Medil.",
     sourceUrl: PREPAS_PROGRAMMES_URL,
     sourceLabel: "prepas.org",
     attribution: {
@@ -473,7 +493,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
       name: "ministère de l’Enseignement supérieur et de la Recherche",
       url: MINISTRY_PROGRAMMES_URL,
       suffix:
-        ", puis rassemblés par prepas.org. Les versions en vigueur restent celles du ministère.",
+        ", puis rassemblés par prepas.org. Le cours de maths MPSI / MP2I est une rédaction Medil. Les versions en vigueur des programmes restent celles du ministère.",
       siteLabel: "education.gouv.fr",
     },
     status: "published",
@@ -487,6 +507,11 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
         id: "programmes-spe",
         title: "Programmes officiels · Spé",
         chapters: MEDIL_PROGRAMME_CHAPTERS.slice(3),
+      },
+      {
+        id: "maths-mpsi-mp2i",
+        title: "Maths · programme commun MPSI / MP2I",
+        chapters: MEDIL_MATHS_CHAPTERS,
       },
     ],
   },

@@ -77,6 +77,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.9,
     }),
+    page(`${baseUrl}/cours/maths-mpsi-mp2i`, {
+      lastModified: new Date("2026-12-08"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
     ...COURSE_FILIERES.map((filiere) =>
       page(`${baseUrl}/cours/${filiere.slug}`, {
         lastModified: newestDate(courseDates),

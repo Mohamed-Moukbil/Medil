@@ -10,7 +10,6 @@ import { ThreadRow } from "@/components/content/thread-row";
 import {
   COURSE_SOURCES,
   COURSE_TOTAL_CHAPTERS,
-  COURSE_TOTAL_DOCUMENTS,
   EMPTY_COURSE_FILTERS,
   countSourceContent,
   getCourseSource,
@@ -401,7 +400,7 @@ export default async function HomePage() {
             </div>
             <div className="section-heading-side">
               <p className="section-intro">
-                Louis-le-Grand, Henri-IV et les programmes officiels Medil. Les polycopiés des professeurs et les textes officiels, chapitre par chapitre.
+                Louis-le-Grand, Henri-IV et le cours Medil de maths MPSI / MP2I. Les polycopiés des professeurs, un cours complet et les textes officiels, chapitre par chapitre.
               </p>
               <Link className="text-link" href="/cours">
                 Voir les {COURSE_TOTAL_CHAPTERS} chapitres <Icon name="arrowUpRight" />
@@ -414,26 +413,26 @@ export default async function HomePage() {
             ))}
           </div>
           <div className="bento-resources">
-            <Link className="bento bento--latex reveal" href="/cours?source=henri-iv">
+            <Link className="bento bento--latex reveal" href="/cours/maths-mpsi-mp2i">
               <div className="bento-copy">
                 <span className="bento-tag">
-                  <Icon name="file" /> {COURSE_TOTAL_DOCUMENTS} PDF
+                  <Icon name="book" /> Cours Medil
                 </span>
-                <h3>Les polycopiés des prépas, sans détour.</h3>
-                <p>Les chapitres de MPSI et MP2I et les programmes officiels de toutes les filières sont déjà en ligne, prêts à être ouverts.</p>
+                <h3>Les maths MPSI / MP2I, vingt chapitres détaillés.</h3>
+                <p>Définitions, preuves, figures et exercices corrigés. Les polycopiés des prépas restent disponibles en complément.</p>
                 <span className="text-link text-link--dark">
-                  Ouvrir la bibliothèque <Icon name="arrowUpRight" />
+                  Ouvrir le cours <Icon name="arrowUpRight" />
                 </span>
               </div>
               <div className="latex-page" aria-hidden="true">
                 <div className="latex-page-top">
-                  <span>MEDIL — MP</span>
-                  <span>Chapitre 14</span>
+                  <span>MEDIL — MPSI / MP2I</span>
+                  <span>Chapitre 03</span>
                 </div>
                 <div className="latex-page-title">
-                  Réduction
+                  Nombres
                   <br />
-                  des endomorphismes
+                  complexes
                 </div>
                 <div className="latex-rule" />
                 <div className="latex-lines">
@@ -442,8 +441,8 @@ export default async function HomePage() {
                   <span />
                   <span />
                 </div>
-                <Tex expression="\\chi_u(u)=0" display />
-                <div className="latex-page-stamp">PDF</div>
+                <Tex expression="z^n=r e^{i\\theta}" display />
+                <div className="latex-page-stamp">COURS</div>
               </div>
             </Link>
             <Link className="bento bento--exos reveal" href="/exercices">
