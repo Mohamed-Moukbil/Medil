@@ -69,7 +69,7 @@ export function CompleteButton({ itemId }: { itemId: string }) {
 
   return (
     <button
-      className="reader-pager-link reader-pager-link--next"
+      className={`btn btn--lime ${completed ? "is-active" : ""}`}
       type="button"
       onClick={onClick}
       disabled={pending || !ready}

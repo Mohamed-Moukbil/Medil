@@ -79,7 +79,7 @@ export function SaveButton({ itemType, itemId, title, className = "icon-button" 
 
   return (
     <button
-      className={`${className} ${saved ? "is-saved" : ""}`.trim()}
+      className={`btn btn--outline ${saved ? "is-saved" : ""}`}
       type="button"
       aria-label={`${saved ? "Retirer" : "Enregistrer"} ${itemType === "course" ? "le cours" : "l’exercice"} ${title}`}
       aria-pressed={saved}

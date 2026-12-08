@@ -16,9 +16,8 @@ export function DeleteButton({ action, label = "Supprimer" }: DeleteButtonProps)
   return (
     <div style={{ display: "inline-flex", flexDirection: "column", gap: 4 }}>
       <button
-        className="btn btn--sm btn--outline"
+        className="btn btn--sm btn--outline btn--coral"
         type="button"
-        style={{ color: "var(--coral)" }}
         disabled={pending}
         onClick={() => {
           if (!confirm("Confirmer la suppression ?")) return;

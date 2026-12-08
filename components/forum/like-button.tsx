@@ -38,7 +38,7 @@ export function LikeButton({ targetType, targetId, initialCount, initialLiked }:
 
   return (
     <button
-      className={`post-action ${liked ? "is-active" : ""}`}
+      className={`btn btn--outline ${liked ? "is-active" : ""}`}
       type="button"
       onClick={onClick}
       disabled={pending}
