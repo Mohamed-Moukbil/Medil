@@ -4,7 +4,7 @@ import type { MathsCourseChapter } from "./maths-commun-types";
  * Programme commun MPSI / MP2I — second semestre.
  *
  * Même structure que le premier semestre : trois sections par chapitre,
- * une formule centrale, un point de vigilance et un exercice corrigé.
+ * une formule centrale et un point de vigilance.
  */
 export const MATHS_SEMESTER_2: MathsCourseChapter[] = [
   {

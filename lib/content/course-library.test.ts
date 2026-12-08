@@ -14,6 +14,7 @@ import {
   getCourseCatalogs,
   getCourseFilterItems,
   getCourseSource,
+  getCourseSourceCoursePath,
   parseCourseFilters,
 } from "./course-library";
 import { MATHS_COMMUN_CHAPTERS } from "./maths-commun-mpsi-mp2i";
@@ -34,6 +35,12 @@ describe("course library", () => {
     expect(getCourseSource("louis-le-grand")?.logo).toBe("/logos/louis-le-grand.png");
     expect(getCourseSource("henri-iv")?.logo).toBe("/logos/henri-iv.png");
     expect(getCourseSource("medil")?.levelLabel).toBe("Sup → Spé");
+  });
+
+  it("gives every course its own dedicated page", () => {
+    expect(getCourseSourceCoursePath("medil")).toBe("/cours/maths-mpsi-mp2i");
+    expect(getCourseSourceCoursePath("louis-le-grand")).toBe("/cours/louis-le-grand");
+    expect(getCourseSourceCoursePath("henri-iv")).toBe("/cours/henri-iv");
   });
 
   it("counts the Troesch parts, the Bertault chapters and the Medil programmes", () => {

@@ -32,7 +32,7 @@ export const MATHS_COMMUN_COURSE = {
   title: "Mathématiques — programme commun MPSI / MP2I",
   shortTitle: "Maths MPSI / MP2I",
   description:
-    "Le cours complet de mathématiques du programme commun MPSI / MP2I : vingt chapitres détaillés, des définitions aux preuves, avec figures, méthodes et exercices corrigés.",
+    "Le cours complet de mathématiques du programme commun MPSI / MP2I : vingt chapitres détaillés, des définitions aux preuves, avec figures, méthodes et points de vigilance.",
   path: "/cours/maths-mpsi-mp2i",
   levelLabel: "MPSI · MP2I",
   chapterCount: MATHS_COMMUN_CHAPTERS.length,
@@ -41,7 +41,7 @@ export const MATHS_COMMUN_COURSE = {
   sources: [
     {
       name: "Exo7",
-      label: "Cours et exercices de mathématiques",
+      label: "Cours de mathématiques",
       url: "https://exo7.emath.fr/",
     },
     {

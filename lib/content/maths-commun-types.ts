@@ -33,10 +33,4 @@ export type MathsCourseChapter = {
   tag: "Fondements" | "Algèbre" | "Analyse" | "Probabilités";
   objectives: string[];
   sections: MathsCourseSection[];
-  /** Exercice corrigé de la section « En pratique » (optionnel). */
-  exercise?: {
-    prompt: string;
-    answer: string;
-    solution: string[];
-  };
 };

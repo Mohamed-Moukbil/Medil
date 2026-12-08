@@ -419,7 +419,7 @@ export default async function HomePage() {
                   <Icon name="book" /> Cours Medil
                 </span>
                 <h3>Les maths MPSI / MP2I, vingt chapitres détaillés.</h3>
-                <p>Définitions, preuves, figures et exercices corrigés. Les polycopiés des prépas restent disponibles en complément.</p>
+                <p>Définitions, preuves, figures et méthodes. Les polycopiés des professeurs restent disponibles en complément.</p>
                 <span className="text-link text-link--dark">
                   Ouvrir le cours <Icon name="arrowUpRight" />
                 </span>

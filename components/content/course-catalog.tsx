@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { Icon } from "@/components/icons";
 import {
+  getCourseSourceCoursePath,
   type CourseChapter,
   type CourseCollection,
   type CourseDocument,
@@ -190,6 +192,9 @@ export function CourseCatalog({ source, collections }: CourseCatalogProps) {
             ? "Cours Medil et programmes officiels relayés par prepas.org. Les droits des PDF restent ceux de leurs auteurs."
             : `PDF hébergés par ${source.sourceLabel}. Les droits restent ceux de l’auteur.`}
         </span>
+        <Link href={getCourseSourceCoursePath(source.id)}>
+          Voir le cours <Icon name="arrowRight" />
+        </Link>
         {sourceUrl ? (
           <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
             Ouvrir le site <Icon name="arrowUpRight" />

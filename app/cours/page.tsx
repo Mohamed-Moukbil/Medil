@@ -129,9 +129,8 @@ export default async function CoursesPage({
             <div className="course-maths-feature-copy">
               <h2>Maths MPSI / MP2I : le cours complet, vingt chapitres.</h2>
               <p>
-                Définitions, théorèmes, démonstrations, figures et exercices corrigés. Le programme
-                commun de première année, dans l’ordre, avec les polycopiés de Christophe Bertault
-                en complément.
+                Définitions, théorèmes, démonstrations, figures et méthodes. Le programme commun de
+                première année, dans l’ordre, sans résumé qui passe à côté de l’essentiel.
               </p>
             </div>
             <span className="course-maths-feature-cta">

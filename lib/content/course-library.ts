@@ -1,5 +1,7 @@
 import bertaulData from "./bertault-courses.json";
 import { MATHS_LIBRARY_CHAPTERS } from "./maths-commun-library";
+import { buildMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 import {
   COURSE_LEVELS,
   COURSE_SUBJECTS,
@@ -534,7 +536,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
       name: "Alain Troesch",
       url: TROESCH_SOURCE_URL,
       suffix:
-        ", professeur de mathématiques au lycée Louis-le-Grand. Son site rassemble les polycopiés, les exercices et les corrigés.",
+        ", professeur de mathématiques au lycée Louis-le-Grand. Son site rassemble les polycopiés.",
       siteLabel: "alain.troesch.free.fr",
     },
     status: "published",
@@ -608,6 +610,37 @@ export const COURSE_PUBLISHED_SOURCES = COURSE_SOURCES.filter(
 
 export function getCourseSource(id: CourseSourceId) {
   return COURSE_SOURCES.find((source) => source.id === id) ?? null;
+}
+
+/**
+ * Chemin de la page de cours dédiée à une source.
+ *
+ * Le cours Medil de maths MPSI / MP2I vit sur sa propre page riche (`/cours/maths-mpsi-mp2i`) ;
+ * les sources de professeurs (Louis-le-Grand, Henri-IV) ont leur propre page dédiée.
+ */
+export function getCourseSourceCoursePath(sourceId: CourseSourceId) {
+  if (sourceId === "medil") return "/cours/maths-mpsi-mp2i";
+  return `/cours/${sourceId}`;
+}
+
+/** Métadonnées de la page de cours unique d’une source de la bibliothèque. */
+export function getCourseSourceMetadata(sourceId: CourseSourceId): Metadata {
+  const source = getCourseSource(sourceId);
+  if (!source) return {};
+
+  const path = getCourseSourceCoursePath(sourceId);
+  const isMedilMaths = sourceId === "medil";
+
+  return buildMetadata({
+    title: isMedilMaths
+      ? "Maths MPSI / MP2I — programme commun"
+      : `Cours de maths ${source.levelLabel} ${source.name}`,
+    description: isMedilMaths
+      ? "Vingt chapitres de mathématiques pour le programme commun MPSI / MP2I : socle, théorèmes, démonstrations, figures et méthodes."
+      : source.description,
+    path,
+    type: "article",
+  });
 }
 
 function chapterFilterItem(source: CourseSource, chapter: CourseChapter): CourseFilterItem {
