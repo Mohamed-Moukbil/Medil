@@ -26,21 +26,15 @@ function chapterAnchor(number: number) {
 }
 
 function MathsTocList({ semesters }: { semesters: typeof MATHS_COMMUN_SEMESTERS }) {
+  const chapters = semesters.flatMap((semester) => semester.chapters);
+
   return (
     <>
-      {semesters.map((semester) => (
-        <div className="maths-toc-group" key={semester.number}>
-          <p className="maths-toc-semester">
-            {semester.title}
-            <span>{semester.eyebrow}</span>
-          </p>
-          {semester.chapters.map((chapter) => (
-            <a className="maths-toc-link" href={`#${chapterAnchor(chapter.number)}`} key={chapter.id}>
-              <span>{String(chapter.number).padStart(2, "0")}</span>
-              {chapter.title}
-            </a>
-          ))}
-        </div>
+      {chapters.map((chapter) => (
+        <a className="maths-toc-link" href={`#${chapterAnchor(chapter.number)}`} key={chapter.id}>
+          <span>{String(chapter.number).padStart(2, "0")}</span>
+          {chapter.title}
+        </a>
       ))}
     </>
   );

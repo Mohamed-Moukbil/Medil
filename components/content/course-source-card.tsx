@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import {
   countSourceContent,
-  courseSourceHref,
+  getCourseSourceCoursePath,
   type CourseFilters,
   type CourseSource,
 } from "@/lib/content/course-library";
@@ -13,27 +13,24 @@ type CourseSourceCardProps = {
 };
 
 /**
- * Carte de sélection d’une source de cours.
+ * Carte de lien vers le cours d’une source.
  *
- * Cliquer sur une carte active la source ; recliquer dessus la retire. La
- * matière et le niveau sont conservés lorsqu’ils sont couverts par la source
- * choisie.
+ * Chaque source de cours est une page dédiée (`/cours/louis-le-grand`,
+ * `/cours/henri-iv`, `/cours/maths-mpsi-mp2i`) : la carte mène donc directement
+ * au cours, tout en signalant la source déjà sélectionnée dans les filtres.
  */
 export function CourseSourceCard({ source, filters }: CourseSourceCardProps) {
+  const courseHref = getCourseSourceCoursePath(source.id);
   const active = filters.sources.includes(source.id);
   const { chapters } = countSourceContent(source);
   const status = source.status === "soon" ? "Bientôt" : active ? "Sélectionné" : "Disponible";
 
   return (
     <Link
-      href={courseSourceHref(filters, source.id)}
+      href={courseHref}
       className={`course-source-card course-source-card--${source.tone}${active ? " is-active" : ""}`}
       aria-current={active ? "true" : undefined}
-      aria-label={
-        active
-          ? `Retirer le filtre ${source.name}`
-          : `Afficher les cours de ${source.name}`
-      }
+      aria-label={`Voir le cours de ${source.name}`}
     >
       <span className="course-source-card-top">
         <span
