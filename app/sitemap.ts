@@ -2,6 +2,10 @@ import type { MetadataRoute } from "next";
 import { getCourses, getExercises, getPapers, getThreads } from "@/lib/content/public";
 import { COURSE_FILIERES } from "@/lib/content/course-filieres";
 import { MATHS_COMMUN_CHAPTERS, mathsChapterPath } from "@/lib/content/maths-commun-mpsi-mp2i";
+import {
+  PHYSIQUE_CHIMIE_MPSI_THEMES,
+  physiqueChimieThemePath,
+} from "@/lib/content/physique-chimie-mpsi";
 import { CONCOURS_PAGES } from "@/lib/content/concours-pages";
 import { ECOLE_PAGES } from "@/lib/content/ecoles";
 import { getSiteUrl } from "@/lib/supabase/config";
@@ -86,6 +90,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...MATHS_COMMUN_CHAPTERS.map((chapter) =>
       page(`${baseUrl}${mathsChapterPath(chapter)}`, {
         lastModified: new Date("2026-12-08"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}/cours/physique-chimie-mpsi`, {
+      lastModified: new Date("2026-12-09"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...PHYSIQUE_CHIMIE_MPSI_THEMES.map((theme) =>
+      page(`${baseUrl}${physiqueChimieThemePath(theme)}`, {
+        lastModified: new Date("2026-12-09"),
         changeFrequency: "monthly",
         priority: 0.7,
       }),

@@ -1,5 +1,9 @@
 import bertaulData from "./bertault-courses.json";
 import { MATHS_LIBRARY_CHAPTERS } from "./maths-commun-library";
+import {
+  PHYSIQUE_CHIMIE_MPSI_COURSE,
+  PHYSIQUE_CHIMIE_MPSI_THEMES,
+} from "./physique-chimie-mpsi";
 import { buildMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import {
@@ -474,6 +478,25 @@ const MEDIL_MATHS_CHAPTERS: CourseChapter[] = MATHS_LIBRARY_CHAPTERS.map((entry)
   };
 });
 
+const MEDIL_PHYSIQUE_CHIMIE_CHAPTERS: CourseChapter[] = PHYSIQUE_CHIMIE_MPSI_THEMES.map(
+  (theme) => ({
+    id: `physique-${theme.id}`,
+    number: theme.number,
+    eyebrow: `Semestre ${theme.semester} · Thème ${theme.theme}`,
+    title: theme.title,
+    subtitle: theme.sections.map((section) => section.title).join(" · "),
+    levels: ["MPSI"],
+    subjects: ["Physique"],
+    documents: [
+      {
+        kind: "course",
+        label: "Cours Medil",
+        url: `${PHYSIQUE_CHIMIE_MPSI_COURSE.path}/${theme.id}`,
+      },
+    ],
+  }),
+);
+
 export const COURSE_SOURCES: readonly CourseSource[] = [
   {
     id: "medil",
@@ -514,6 +537,11 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
         id: "maths-mpsi-mp2i",
         title: "Maths · programme commun MPSI / MP2I",
         chapters: MEDIL_MATHS_CHAPTERS,
+      },
+      {
+        id: "physique-chimie-mpsi",
+        title: "Physique-chimie · programme MPSI",
+        chapters: MEDIL_PHYSIQUE_CHIMIE_CHAPTERS,
       },
     ],
   },
