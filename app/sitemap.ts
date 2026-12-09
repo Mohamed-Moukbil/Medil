@@ -2,6 +2,11 @@ import type { MetadataRoute } from "next";
 import { getCourses, getExercises, getPapers, getThreads } from "@/lib/content/public";
 import { COURSE_FILIERES } from "@/lib/content/course-filieres";
 import {
+  INFORMATIQUE_MP2I_CHAPTERS,
+  INFORMATIQUE_MP2I_COURSE,
+  informatiqueMp2iChapterPath,
+} from "@/lib/content/informatique-mp2i";
+import {
   INFORMATIQUE_MPSI_PCSI_CHAPTERS,
   INFORMATIQUE_MPSI_PCSI_COURSE,
   informatiqueChapterPath,
@@ -118,6 +123,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
     ...INFORMATIQUE_MPSI_PCSI_CHAPTERS.map((chapter) =>
       page(`${baseUrl}${informatiqueChapterPath(chapter)}`, {
+        lastModified: new Date("2026-12-09"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${INFORMATIQUE_MP2I_COURSE.path}`, {
+      lastModified: new Date("2026-12-09"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...INFORMATIQUE_MP2I_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${informatiqueMp2iChapterPath(chapter)}`, {
         lastModified: new Date("2026-12-09"),
         changeFrequency: "monthly",
         priority: 0.7,
