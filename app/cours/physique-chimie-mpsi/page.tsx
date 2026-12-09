@@ -4,9 +4,10 @@ import { Icon } from "@/components/icons";
 import { ReadingProgress } from "@/components/reading-progress";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
+  PHYSIQUE_CHIMIE_MPSI_CHAPTERS,
   PHYSIQUE_CHIMIE_MPSI_COURSE,
   PHYSIQUE_CHIMIE_MPSI_SEMESTERS,
-  physiqueChimieThemePath,
+  physiqueChimieChapterPath,
 } from "@/lib/content/physique-chimie-mpsi";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
 
@@ -20,7 +21,7 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function PhysiqueChimieMpsiPage() {
-  const firstTheme = PHYSIQUE_CHIMIE_MPSI_SEMESTERS[0].themes[0];
+  const firstChapter = PHYSIQUE_CHIMIE_MPSI_CHAPTERS[0];
 
   return (
     <>
@@ -58,16 +59,16 @@ export default function PhysiqueChimieMpsiPage() {
             <p className="maths-course-lead">{PHYSIQUE_CHIMIE_MPSI_COURSE.description}</p>
             <div className="maths-course-facts">
               <span>
-                <strong>{PHYSIQUE_CHIMIE_MPSI_COURSE.themeCount}</strong>
-                <small>thèmes</small>
+                <strong>{PHYSIQUE_CHIMIE_MPSI_COURSE.chapterCount}</strong>
+                <small>chapitres</small>
               </span>
               <span>
                 <strong>2</strong>
                 <small>semestres</small>
               </span>
               <span>
-                <strong>{PHYSIQUE_CHIMIE_MPSI_COURSE.sectionCount}</strong>
-                <small>sections</small>
+                <strong>{PHYSIQUE_CHIMIE_MPSI_COURSE.themeCount}</strong>
+                <small>thèmes</small>
               </span>
               <span>
                 <strong>Programme officiel</strong>
@@ -75,7 +76,7 @@ export default function PhysiqueChimieMpsiPage() {
               </span>
             </div>
             <div className="maths-course-actions">
-              <Link className="btn btn--dark" href={physiqueChimieThemePath(firstTheme)}>
+              <Link className="btn btn--dark" href={physiqueChimieChapterPath(firstChapter)}>
                 Commencer le programme <Icon name="arrowRight" />
               </Link>
             </div>
@@ -83,9 +84,9 @@ export default function PhysiqueChimieMpsiPage() {
 
           <div className="maths-course-intro">
             <p>
-              Ce parcours suit l’ordre du programme officiel de physique-chimie MPSI. Chaque thème
-              rassemble les sections du Bulletin officiel, semestre par semestre, pour retrouver
-              rapidement où se situe chaque notion.
+              Ce parcours suit l’ordre du programme officiel de physique-chimie MPSI. Chaque
+              section numérotée du Bulletin officiel a son chapitre : ondes et signaux, mouvements
+              et interactions, énergie, constitution et transformations de la matière.
             </p>
           </div>
 
@@ -97,25 +98,29 @@ export default function PhysiqueChimieMpsiPage() {
                   <h2>{semester.title}</h2>
                 </div>
                 <span>
-                  {semester.themes.length} thème{semester.themes.length === 1 ? "" : "s"}
+                  {semester.chapters.length} chapitre{semester.chapters.length === 1 ? "" : "s"}
                 </span>
               </header>
 
               <ol className="maths-course-list">
-                {semester.themes.map((theme) => (
-                  <li key={theme.id}>
-                    <Link className="maths-course-row" href={physiqueChimieThemePath(theme)}>
+                {semester.chapters.map((chapter) => (
+                  <li key={chapter.id}>
+                    <Link className="maths-course-row" href={physiqueChimieChapterPath(chapter)}>
                       <span className="maths-course-row-num">
-                        {String(theme.number).padStart(2, "0")}
+                        {String(
+                          PHYSIQUE_CHIMIE_MPSI_CHAPTERS.indexOf(chapter) + 1,
+                        ).padStart(2, "0")}
                       </span>
                       <span className="maths-course-row-body">
                         <span className="maths-course-row-kicker">
-                          Semestre {theme.semester} · Thème {theme.theme}
+                          Section {chapter.number} · Thème {chapter.theme} · {chapter.themeTitle}
                         </span>
-                        <span className="maths-course-row-title">{theme.title}</span>
+                        <span className="maths-course-row-title">{chapter.title}</span>
                       </span>
                       <span className="maths-course-row-meta">
-                        {theme.sections.length} section{theme.sections.length === 1 ? "" : "s"}
+                        {chapter.parts
+                          ? `${chapter.parts.length} section${chapter.parts.length === 1 ? "" : "s"}`
+                          : `${chapter.sections.length} partie${chapter.sections.length === 1 ? "" : "s"}`}
                       </span>
                       <Icon name="arrowRight" />
                     </Link>
@@ -168,11 +173,11 @@ export default function PhysiqueChimieMpsiPage() {
             </Link>
             <Link
               className="maths-course-pager-link maths-course-pager-link--next"
-              href={physiqueChimieThemePath(firstTheme)}
+              href={physiqueChimieChapterPath(firstChapter)}
             >
               <span>
                 <small>Commencer</small>
-                Thème 1
+                {firstChapter.title}
               </span>
               <Icon name="arrowRight" />
             </Link>

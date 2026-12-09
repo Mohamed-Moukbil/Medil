@@ -18,6 +18,7 @@ import {
   parseCourseFilters,
 } from "./course-library";
 import { MATHS_COMMUN_CHAPTERS } from "./maths-commun-mpsi-mp2i";
+import { PHYSIQUE_CHIMIE_MPSI_CHAPTERS } from "./physique-chimie-mpsi";
 
 describe("course library", () => {
   it("exposes three published sources with their logos", () => {
@@ -48,11 +49,11 @@ describe("course library", () => {
     const llg = getCourseSource("louis-le-grand")!;
     const h4 = getCourseSource("henri-iv")!;
 
-    expect(countSourceContent(medil)).toEqual({ chapters: 34, documents: 57 });
+    expect(countSourceContent(medil)).toEqual({ chapters: 62, documents: 85 });
     expect(countSourceContent(llg)).toEqual({ chapters: 5, documents: 5 });
     expect(countSourceContent(h4)).toEqual({ chapters: 30, documents: 30 });
-    expect(COURSE_TOTAL_CHAPTERS).toBe(69);
-    expect(COURSE_TOTAL_DOCUMENTS).toBe(92);
+    expect(COURSE_TOTAL_CHAPTERS).toBe(97);
+    expect(COURSE_TOTAL_DOCUMENTS).toBe(120);
 
     expect(llg.collections[0].chapters.map((chapter) => chapter.title)).toEqual([
       "Fondements",
@@ -110,6 +111,22 @@ describe("course library", () => {
     );
     expect(maths.chapters.map((chapter) => chapter.number)).toEqual(
       MATHS_COMMUN_CHAPTERS.map((chapter) => chapter.number),
+    );
+  });
+
+  it("keeps the Medil physique-chimie library aligned with the programme", () => {
+    const physique = getCourseSource("medil")!.collections.find(
+      (collection) => collection.id === "physique-chimie-mpsi",
+    )!;
+
+    expect(physique.chapters).toHaveLength(PHYSIQUE_CHIMIE_MPSI_CHAPTERS.length);
+    expect(physique.chapters.map((chapter) => chapter.title)).toEqual(
+      PHYSIQUE_CHIMIE_MPSI_CHAPTERS.map((chapter) => chapter.title),
+    );
+    expect(physique.chapters.map((chapter) => chapter.documents[0]?.url)).toEqual(
+      PHYSIQUE_CHIMIE_MPSI_CHAPTERS.map(
+        (chapter) => `/cours/physique-chimie-mpsi/${chapter.id}`,
+      ),
     );
   });
 
@@ -221,7 +238,7 @@ describe("course library", () => {
       "louis-le-grand",
       "henri-iv",
     ]);
-    expect(countFilteredChapters(EMPTY_COURSE_FILTERS)).toBe(69);
+    expect(countFilteredChapters(EMPTY_COURSE_FILTERS)).toBe(97);
 
     const mpsi = getCourseCatalogs({ ...EMPTY_COURSE_FILTERS, levels: ["MPSI"] });
     expect(mpsi.map((entry) => entry.source.id)).toEqual(["medil", "henri-iv"]);
@@ -232,8 +249,8 @@ describe("course library", () => {
     ]);
     expect(mpsi[0].collections[0].chapters.map((chapter) => chapter.title)).toEqual(["MPSI"]);
     expect(mpsi[0].collections[1].chapters).toHaveLength(20);
-    expect(mpsi[0].collections[2].chapters).toHaveLength(7);
-    expect(countFilteredChapters({ ...EMPTY_COURSE_FILTERS, levels: ["MPSI"] })).toBe(58);
+    expect(mpsi[0].collections[2].chapters).toHaveLength(35);
+    expect(countFilteredChapters({ ...EMPTY_COURSE_FILTERS, levels: ["MPSI"] })).toBe(86);
 
     const mp = getCourseCatalogs({ ...EMPTY_COURSE_FILTERS, levels: ["MP"] });
     expect(mp.map((entry) => entry.source.id)).toEqual(["medil"]);
@@ -241,7 +258,7 @@ describe("course library", () => {
 
     const physique = getCourseCatalogs({ ...EMPTY_COURSE_FILTERS, subjects: ["Physique"] });
     expect(physique.map((entry) => entry.source.id)).toEqual(["medil"]);
-    expect(countFilteredChapters({ ...EMPTY_COURSE_FILTERS, subjects: ["Physique"] })).toBe(14);
+    expect(countFilteredChapters({ ...EMPTY_COURSE_FILTERS, subjects: ["Physique"] })).toBe(42);
 
     const informatique = getCourseCatalogs({
       ...EMPTY_COURSE_FILTERS,
@@ -262,17 +279,17 @@ describe("course library", () => {
   it("computes facet counts without applying the counted facet", () => {
     const facets = courseFacetCounts(EMPTY_COURSE_FILTERS);
     expect(facets.bySource).toEqual([
-      { source: "medil", count: 34 },
+      { source: "medil", count: 62 },
       { source: "louis-le-grand", count: 5 },
       { source: "henri-iv", count: 30 },
     ]);
     expect(facets.bySubject).toEqual([
       { subject: "Maths", count: 62 },
-      { subject: "Physique", count: 14 },
+      { subject: "Physique", count: 42 },
       { subject: "Informatique", count: 7 },
     ]);
     expect(facets.byLevel).toEqual([
-      { level: "MPSI", count: 58 },
+      { level: "MPSI", count: 86 },
       { level: "MP2I", count: 26 },
       { level: "PCSI", count: 1 },
       { level: "MP", count: 1 },
@@ -280,27 +297,27 @@ describe("course library", () => {
       { level: "PC", count: 1 },
       { level: "PSI", count: 1 },
     ]);
-    expect(facets.totals).toEqual({ sources: 69, subjects: 69, levels: 69 });
+    expect(facets.totals).toEqual({ sources: 97, subjects: 97, levels: 97 });
 
     const filtered = courseFacetCounts({ ...EMPTY_COURSE_FILTERS, levels: ["MPSI"] });
     expect(filtered.bySource).toEqual([
-      { source: "medil", count: 28 },
+      { source: "medil", count: 56 },
       { source: "louis-le-grand", count: 0 },
       { source: "henri-iv", count: 30 },
     ]);
     expect(filtered.bySubject).toEqual([
       { subject: "Maths", count: 51 },
-      { subject: "Physique", count: 8 },
+      { subject: "Physique", count: 36 },
       { subject: "Informatique", count: 1 },
     ]);
     expect(filtered.byLevel).toEqual(facets.byLevel);
-    expect(filtered.totals).toEqual({ sources: 58, subjects: 58, levels: 69 });
+    expect(filtered.totals).toEqual({ sources: 86, subjects: 86, levels: 97 });
   });
 
   it("exposes one compact filter item per chapter", () => {
     const items = getCourseFilterItems();
-    expect(items).toHaveLength(69);
-    expect(items.filter((item) => item.source === "medil")).toHaveLength(34);
+    expect(items).toHaveLength(97);
+    expect(items.filter((item) => item.source === "medil")).toHaveLength(62);
     expect(items.filter((item) => item.source === "henri-iv")).toHaveLength(30);
   });
 

@@ -3,8 +3,8 @@ import { getCourses, getExercises, getPapers, getThreads } from "@/lib/content/p
 import { COURSE_FILIERES } from "@/lib/content/course-filieres";
 import { MATHS_COMMUN_CHAPTERS, mathsChapterPath } from "@/lib/content/maths-commun-mpsi-mp2i";
 import {
-  PHYSIQUE_CHIMIE_MPSI_THEMES,
-  physiqueChimieThemePath,
+  PHYSIQUE_CHIMIE_MPSI_CHAPTERS,
+  physiqueChimieChapterPath,
 } from "@/lib/content/physique-chimie-mpsi";
 import { CONCOURS_PAGES } from "@/lib/content/concours-pages";
 import { ECOLE_PAGES } from "@/lib/content/ecoles";
@@ -99,8 +99,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.9,
     }),
-    ...PHYSIQUE_CHIMIE_MPSI_THEMES.map((theme) =>
-      page(`${baseUrl}${physiqueChimieThemePath(theme)}`, {
+    ...PHYSIQUE_CHIMIE_MPSI_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${physiqueChimieChapterPath(chapter)}`, {
         lastModified: new Date("2026-12-09"),
         changeFrequency: "monthly",
         priority: 0.7,

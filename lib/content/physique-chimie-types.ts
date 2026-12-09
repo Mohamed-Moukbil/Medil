@@ -1,0 +1,26 @@
+/** Types du cours de physique-chimie MPSI. */
+
+export type PhysicsCourseSection = {
+  id: string;
+  kicker: string;
+  title: string;
+  paragraphs: string[];
+  /** Formule affichée en display ; absente pour les sections purement descriptives. */
+  formula?: string;
+  note: string;
+};
+
+export type PhysicsCourseChapter = {
+  id: string;
+  /** Numéro officiel du programme, par exemple « 1.1 » ou « 4.1.1 ». */
+  number: string;
+  semester: 1 | 2;
+  /** Numéro officiel du thème, de 1 à 4. */
+  theme: number;
+  themeTitle: string;
+  title: string;
+  objectives: string[];
+  sections: PhysicsCourseSection[];
+  /** Identifiants des sections officielles rattachées (4.1.1, 1.7.2…). */
+  parts?: string[];
+};
