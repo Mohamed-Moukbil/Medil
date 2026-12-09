@@ -468,7 +468,7 @@ const MEDIL_MATHS_CHAPTERS: CourseChapter[] = MATHS_LIBRARY_CHAPTERS.map((entry)
       {
         kind: "course",
         label: "Cours Medil",
-        url: `/cours/maths-mpsi-mp2i#chapitre-${entry.number}`,
+        url: `/cours/maths-mpsi-mp2i/${entry.id}`,
       },
     ],
   };

@@ -92,7 +92,7 @@ describe("course library", () => {
       expect(chapter.documents[0]).toMatchObject({
         kind: "course",
         label: "Cours Medil",
-        url: `/cours/maths-mpsi-mp2i#chapitre-${chapter.number}`,
+        url: `/cours/maths-mpsi-mp2i/${chapter.id.replace(/^maths-/, "")}`,
       });
     }
   });

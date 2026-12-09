@@ -16,6 +16,16 @@ function isInternalUrl(url: string) {
   return url.startsWith("/");
 }
 
+function documentIcon(document: CourseDocument) {
+  if (document.kind === "programme") return "file" as const;
+  if (document.kind === "exercices") return "target" as const;
+  return isInternalUrl(document.url) ? ("book" as const) : ("file" as const);
+}
+
+function documentAriaLabel(document: CourseDocument) {
+  return document.pages != null ? `${document.label} · ${document.pages} pages` : document.label;
+}
+
 function ChapterRow({ chapter }: { chapter: CourseChapter }) {
   const course = chapter.documents.find((document) => document.kind === "course");
   const isProgramme = chapter.documents.some((document) => document.kind === "programme");
@@ -71,11 +81,10 @@ function ChapterRow({ chapter }: { chapter: CourseChapter }) {
             {...(isInternalUrl(document.url)
               ? {}
               : { target: "_blank", rel: "noopener noreferrer" })}
-            title={document.pages != null ? `${document.label} · ${document.pages} pages` : undefined}
+            aria-label={documentAriaLabel(document)}
+            title={documentAriaLabel(document)}
           >
-            <span className="course-doc-square" aria-hidden="true" />
-            {document.label}
-            <Icon name={isInternalUrl(document.url) ? "arrowRight" : "arrowUpRight"} />
+            <Icon name={documentIcon(document)} />
           </a>
         ))}
       </div>

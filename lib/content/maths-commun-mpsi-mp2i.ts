@@ -55,3 +55,18 @@ export const MATHS_COMMUN_COURSE = {
 export function getMathsChapter(id: string) {
   return MATHS_COMMUN_CHAPTERS.find((chapter) => chapter.id === id) ?? null;
 }
+
+export function getMathsChapterNeighbours(id: string) {
+  const index = MATHS_COMMUN_CHAPTERS.findIndex((chapter) => chapter.id === id);
+  if (index === -1) return { previous: null, next: null };
+
+  return {
+    previous: index > 0 ? MATHS_COMMUN_CHAPTERS[index - 1] : null,
+    next: index < MATHS_COMMUN_CHAPTERS.length - 1 ? MATHS_COMMUN_CHAPTERS[index + 1] : null,
+  };
+}
+
+/** URL de la page dédiée à un chapitre. */
+export function mathsChapterPath(chapter: { id: string }) {
+  return `${MATHS_COMMUN_COURSE.path}/${chapter.id}`;
+}
