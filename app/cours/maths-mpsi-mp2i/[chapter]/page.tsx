@@ -72,88 +72,64 @@ export default async function MathsChapterPage({ params }: ChapterPageProps) {
       />
       <ReadingProgress />
 
-      <section className="reader-hero maths-hero">
-        <div className="reader-hero-glow" aria-hidden="true" />
-        <div className="container">
+      <article className="maths-course maths-chapter">
+        <div className="container maths-course-shell">
           <Link className="back-link" href={MATHS_COMMUN_COURSE.path}>
             <Icon name="arrowLeft" /> Tous les chapitres
           </Link>
-          <div className="reader-hero-grid">
-            <div className="reader-hero-copy">
-              <div className="reader-badges">
-                <span className="reader-badge reader-badge--lime">Maths</span>
-                <span className="reader-badge">MPSI · MP2I</span>
-                <span className="reader-badge">Chapitre {String(chapter.number).padStart(2, "0")}</span>
-              </div>
-              <h1>{chapter.title}</h1>
-              {chapter.subtitle ? <p>{chapter.subtitle}</p> : null}
-              <div className="reader-meta">
-                <span>
-                  <Icon name="book" /> {chapter.tag}
-                </span>
-                <span>
-                  <Icon name="layers" /> {chapter.sections.length} sections
-                </span>
-                <span>
-                  <Icon name="target" /> Semestre {chapter.semester}
-                </span>
-              </div>
-            </div>
 
-            <div className="reader-cover cover--lime">
-              <span className="reader-cover-label">MEDIL COURS · ÉDITION 2026</span>
-              <div className="reader-cover-equation">
-                <span className="maths-chapter-cover-number">
-                  {String(chapter.number).padStart(2, "0")}
-                </span>
-              </div>
-              <span className="reader-cover-footer">{chapter.tag} · MPSI · MP2I</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="maths-section">
-        <div className="container">
-          <div className="reader-paper maths-paper">
-            <div className="reader-paper-head">
-              <span className="reader-paper-brand">
-                <span className="study-brand-mark">M</span> MEDIL COURS
+          <header className="maths-course-head">
+            <p className="maths-course-kicker">
+              Chapitre {String(chapter.number).padStart(2, "0")} · {chapter.tag} · Semestre{" "}
+              {chapter.semester}
+            </p>
+            <h1>{chapter.title}</h1>
+            {chapter.subtitle ? <p className="maths-course-lead">{chapter.subtitle}</p> : null}
+            <div className="maths-course-facts">
+              <span>
+                <strong>{chapter.sections.length}</strong>
+                <small>sections</small>
               </span>
               <span>
-                Chapitre {String(chapter.number).padStart(2, "0")} · {chapter.tag}
+                <strong>{chapter.objectives.length}</strong>
+                <small>objectifs</small>
+              </span>
+              <span>
+                <strong>{chapter.tag}</strong>
+                <small>thème</small>
+              </span>
+              <span>
+                <strong>S{chapter.semester}</strong>
+                <small>semestre</small>
               </span>
             </div>
+          </header>
 
-            <div className="reader-intro maths-intro">
-              <p className="eyebrow">
-                <span className="eyebrow-dot" />
-                Chapitre {String(chapter.number).padStart(2, "0")} · {chapter.tag}
-              </p>
-              <h2>{chapter.title}</h2>
-              {chapter.subtitle ? <p className="maths-chapter-subtitle">{chapter.subtitle}</p> : null}
-              <div className="objectives maths-objectives">
-                <p>
-                  <Icon name="target" /> Objectifs du chapitre
-                </p>
-                <ul>
-                  {chapter.objectives.map((objective) => (
-                    <li key={objective}>
-                      <Icon name="check" /> {objective}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+          <div className="maths-chapter-objectives">
+            <p>
+              <Icon name="target" /> Objectifs du chapitre
+            </p>
+            <ul>
+              {chapter.objectives.map((objective) => (
+                <li key={objective}>
+                  <Icon name="check" /> {objective}
+                </li>
+              ))}
+            </ul>
+          </div>
 
-            {chapter.sections.map((section) => (
-              <section
-                className="reader-block maths-block"
-                id={`${chapter.id}-${section.id}`}
-                key={section.id}
-              >
-                <div className="reader-block-kicker">{section.kicker}</div>
-                <h3>{section.title}</h3>
+          {chapter.sections.map((section) => (
+            <section
+              className="maths-section-block"
+              id={`${chapter.id}-${section.id}`}
+              key={section.id}
+            >
+              <header className="maths-section-side">
+                <span className="maths-section-kicker">{section.kicker}</span>
+                <h2>{section.title}</h2>
+              </header>
+
+              <div className="maths-section-main">
                 {section.paragraphs.map((paragraph, index) => (
                   <p key={index} dangerouslySetInnerHTML={{ __html: renderRichText(paragraph) }} />
                 ))}
@@ -170,49 +146,52 @@ export default async function MathsChapterPage({ params }: ChapterPageProps) {
                     <span dangerouslySetInnerHTML={{ __html: renderRichText(section.note) }} />
                   </p>
                 </div>
-              </section>
-            ))}
+              </div>
+            </section>
+          ))}
 
-            <div className="reader-pager">
-              {previous ? (
-                <Link className="reader-pager-link" href={mathsChapterPath(previous)}>
-                  <Icon name="arrowLeft" />
-                  <span>
-                    <small>Chapitre {String(previous.number).padStart(2, "0")}</small>
-                    {previous.title}
-                  </span>
-                </Link>
-              ) : (
-                <Link className="reader-pager-link" href={MATHS_COMMUN_COURSE.path}>
-                  <Icon name="arrowLeft" />
-                  <span>
-                    <small>Maths MPSI / MP2I</small>
-                    Tous les chapitres
-                  </span>
-                </Link>
-              )}
+          <nav className="maths-course-pager" aria-label="Navigation entre les chapitres">
+            {previous ? (
+              <Link className="maths-course-pager-link" href={mathsChapterPath(previous)}>
+                <Icon name="arrowLeft" />
+                <span>
+                  <small>Chapitre {String(previous.number).padStart(2, "0")}</small>
+                  {previous.title}
+                </span>
+              </Link>
+            ) : (
+              <Link className="maths-course-pager-link" href={MATHS_COMMUN_COURSE.path}>
+                <Icon name="arrowLeft" />
+                <span>
+                  <small>Maths MPSI / MP2I</small>
+                  Tous les chapitres
+                </span>
+              </Link>
+            )}
 
-              {next ? (
-                <Link className="reader-pager-link reader-pager-link--next" href={mathsChapterPath(next)}>
-                  <Icon name="arrowRight" />
-                  <span>
-                    <small>Chapitre {String(next.number).padStart(2, "0")}</small>
-                    {next.title}
-                  </span>
-                </Link>
-              ) : (
-                <Link className="reader-pager-link reader-pager-link--next" href={MATHS_COMMUN_COURSE.path}>
-                  <Icon name="arrowRight" />
-                  <span>
-                    <small>Fin du cours</small>
-                    Tous les chapitres
-                  </span>
-                </Link>
-              )}
-            </div>
-          </div>
+            {next ? (
+              <Link className="maths-course-pager-link maths-course-pager-link--next" href={mathsChapterPath(next)}>
+                <span>
+                  <small>Chapitre {String(next.number).padStart(2, "0")}</small>
+                  {next.title}
+                </span>
+                <Icon name="arrowRight" />
+              </Link>
+            ) : (
+              <Link
+                className="maths-course-pager-link maths-course-pager-link--next"
+                href={MATHS_COMMUN_COURSE.path}
+              >
+                <span>
+                  <small>Fin du cours</small>
+                  Tous les chapitres
+                </span>
+                <Icon name="arrowRight" />
+              </Link>
+            )}
+          </nav>
         </div>
-      </section>
+      </article>
     </>
   );
 }
