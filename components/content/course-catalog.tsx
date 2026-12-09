@@ -73,20 +73,24 @@ function ChapterRow({ chapter }: { chapter: CourseChapter }) {
       </div>
 
       <div className="course-chapter-actions">
-        {chapter.documents.map((document) => (
-          <a
-            key={`${document.kind}-${document.label}`}
-            className={documentClass(document)}
-            href={document.url}
-            {...(isInternalUrl(document.url)
-              ? {}
-              : { target: "_blank", rel: "noopener noreferrer" })}
-            aria-label={documentAriaLabel(document)}
-            title={documentAriaLabel(document)}
-          >
-            <Icon name={documentIcon(document)} />
-          </a>
-        ))}
+        {chapter.documents.map((document) => {
+          const showLabel = document.kind === "programme";
+          return (
+            <a
+              key={`${document.kind}-${document.label}`}
+              className={`${documentClass(document)}${showLabel ? " course-doc--labelled" : ""}`}
+              href={document.url}
+              {...(isInternalUrl(document.url)
+                ? {}
+                : { target: "_blank", rel: "noopener noreferrer" })}
+              aria-label={documentAriaLabel(document)}
+              title={documentAriaLabel(document)}
+            >
+              <Icon name={documentIcon(document)} />
+              {showLabel ? <span className="course-doc-label">{document.label}</span> : null}
+            </a>
+          );
+        })}
       </div>
     </li>
   );

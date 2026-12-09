@@ -95,7 +95,7 @@ export default async function CoursesPage({
         </div>
       </section>
 
-      <section className="course-sources-section">
+      <section className="course-sources-section courses-index">
         <div className="container">
           <nav className="course-filiere-nav" aria-label="Cours par filière">
             <span className="course-filiere-nav-label">Par filière</span>
@@ -143,7 +143,7 @@ export default async function CoursesPage({
         </div>
       </section>
 
-      <section className="section course-library-section">
+      <section className="section course-library-section courses-index">
         <div className="container">
           <CourseFiltersBar filters={filters} chapterCount={chapterCount} />
 
