@@ -1,6 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getCourses, getExercises, getPapers, getThreads } from "@/lib/content/public";
 import { COURSE_FILIERES } from "@/lib/content/course-filieres";
+import {
+  INFORMATIQUE_MPSI_PCSI_CHAPTERS,
+  INFORMATIQUE_MPSI_PCSI_COURSE,
+  informatiqueChapterPath,
+} from "@/lib/content/informatique-mpsi-pcsi";
 import { MATHS_COMMUN_CHAPTERS, mathsChapterPath } from "@/lib/content/maths-commun-mpsi-mp2i";
 import {
   PHYSIQUE_CHIMIE_MPSI_CHAPTERS,
@@ -101,6 +106,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
     ...PHYSIQUE_CHIMIE_MPSI_CHAPTERS.map((chapter) =>
       page(`${baseUrl}${physiqueChimieChapterPath(chapter)}`, {
+        lastModified: new Date("2026-12-09"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${INFORMATIQUE_MPSI_PCSI_COURSE.path}`, {
+      lastModified: new Date("2026-12-09"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...INFORMATIQUE_MPSI_PCSI_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${informatiqueChapterPath(chapter)}`, {
         lastModified: new Date("2026-12-09"),
         changeFrequency: "monthly",
         priority: 0.7,
