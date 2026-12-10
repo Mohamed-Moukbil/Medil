@@ -1,13 +1,9 @@
+import Link from "next/link";
 import type { Metadata } from "next";
-import { getExercises } from "@/lib/content/public";
 import { Icon } from "@/components/icons";
-import { ExerciseFiltersBar } from "@/components/content/exercise-filters";
-import {
-  countActiveExerciseFilters,
-  matchesExerciseFilterItem,
-  parseExerciseFilters,
-  type ExerciseFilterItem,
-} from "@/lib/content/exercise-filter-state";
+import { ExerciseSourceTabs, type ExerciseSource } from "@/components/content/exercise-source-tabs";
+import { HenriIvExerciseLibrary } from "@/components/content/henri-iv-exercise-library";
+import { HENRI_IV_EXERCISE_SHEETS } from "@/lib/content/henri-iv-exercises";
 import { buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -16,14 +12,14 @@ export async function generateMetadata({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const params = await searchParams;
-  const filters = parseExerciseFilters(params);
+  const source = params.source === "medil" ? "medil" : "henri-iv";
 
   return buildMetadata({
-    title: "Exercices corrigés de prépa : maths, physique et informatique",
+    title: "Exercices de prépa : fiches Henri-IV et exercices Medil",
     description:
-      "Des exercices exigeants, classés par difficulté et corrigés pas à pas : méthodes, pièges et rédaction pour les concours de prépa scientifique.",
-    path: "/exercices",
-    noindex: countActiveExerciseFilters(filters) > 0,
+      "Les fiches d’exercices de Christophe Bertault (Henri-IV) rattachées aux chapitres du cours Medil de maths MPSI / MP2I, avec énoncés et indications en PDF. Les exercices corrigés Medil arrivent bientôt.",
+    path: source === "medil" ? "/exercices?source=medil" : "/exercices",
+    noindex: source === "medil",
   });
 }
 
@@ -33,16 +29,8 @@ export default async function ExercisesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const filters = parseExerciseFilters(params);
-  const exercises = await getExercises();
-
-  const items: ExerciseFilterItem[] = exercises.map((exercise) => ({
-    subject: exercise.subject,
-    level: exercise.level,
-  }));
-  const filteredCount = items.filter((item) =>
-    matchesExerciseFilterItem(item, filters),
-  ).length;
+  const source: ExerciseSource = params.source === "medil" ? "medil" : "henri-iv";
+  const isMedil = source === "medil";
 
   return (
     <>
@@ -52,7 +40,7 @@ export default async function ExercisesPage({
           <div className="page-hero-inner reveal">
             <p className="eyebrow eyebrow--light">
               <span className="eyebrow-dot" />
-              Exercices corrigés
+              Exercices · {isMedil ? "Medil" : "Henri-IV"}
             </p>
             <h1>
               Les exercices
@@ -60,18 +48,39 @@ export default async function ExercisesPage({
               <span className="serif-italic">qui font mal.</span>
             </h1>
             <p className="page-hero-description">
-              Classés par difficulté, tous corrigés pas à pas. Cherche d’abord, vérifie ensuite.
+              {isMedil
+                ? "Les exercices corrigés Medil, écrits pour le programme de maths MPSI / MP2I : méthodes, pièges et rédaction. La bibliothèque est en préparation."
+                : "Les fiches d’Henri-IV, chapitre par chapitre du cours Medil de maths MPSI / MP2I, avec énoncés et indications officiels en PDF."}
             </p>
             <div className="page-hero-meta">
-              <span className="hero-meta-pill">
-                <Icon name="target" /> {exercises.length} exercices
-              </span>
-              <span className="hero-meta-pill">
-                <Icon name="checkCircle" /> 100% corrigés
-              </span>
-              <span className="hero-meta-pill">
-                <Icon name="layers" /> Classés par difficulté
-              </span>
+              {isMedil ? (
+                <>
+                  <span className="hero-meta-pill">
+                    <Icon name="clock" /> Bientôt
+                  </span>
+                  <span className="hero-meta-pill">
+                    <Icon name="checkCircle" /> Corrigés pas à pas
+                  </span>
+                  <span className="hero-meta-pill">
+                    <Icon name="layers" /> Maths MPSI · MP2I
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="hero-meta-pill">
+                    <Icon name="file" /> {HENRI_IV_EXERCISE_SHEETS.length} fiches Henri-IV
+                  </span>
+                  <span className="hero-meta-pill">
+                    <Icon name="target" /> 2 sources
+                  </span>
+                  <span className="hero-meta-pill">
+                    <Icon name="layers" /> Maths MPSI · MP2I
+                  </span>
+                  <span className="hero-meta-pill">
+                    <Icon name="lightbulb" /> Énoncés + indications
+                  </span>
+                </>
+              )}
             </div>
             <div className="page-hero-deco page-hero-deco--sigma" aria-hidden="true">∫</div>
             <div className="page-hero-deco page-hero-deco--stars" aria-hidden="true">
@@ -83,9 +92,25 @@ export default async function ExercisesPage({
 
       <section className="section exercises-library">
         <div className="container">
-          <ExerciseFiltersBar filters={filters} items={items} exerciseCount={filteredCount} />
+          <ExerciseSourceTabs active={source} />
 
-          {/* La nouvelle structure de la page exercices sera ajoutée ici. */}
+          {source === "henri-iv" ? (
+            <HenriIvExerciseLibrary />
+          ) : (
+            <div className="empty-state exercise-medil-empty">
+              <span className="empty-icon">
+                <Icon name="target" />
+              </span>
+              <h3>Les exercices Medil arrivent bientôt.</h3>
+              <p>
+                Des exercices corrigés pas à pas, écrits pour le programme Medil de maths MPSI /
+                MP2I, avec méthodes, pièges et rédaction. La bibliothèque est en préparation.
+              </p>
+              <Link className="btn btn--dark" href="/cours/maths-mpsi-mp2i">
+                Réviser le cours en attendant <Icon name="arrowRight" />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
     </>

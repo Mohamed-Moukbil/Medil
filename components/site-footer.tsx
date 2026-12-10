@@ -6,10 +6,11 @@ import { COURSE_FILIERES } from "@/lib/content/course-filieres";
 
 const RESOURCE_LINKS = [
   { href: "/cours", label: "Bibliothèque de cours" },
-  { href: "/exercices", label: "Exercices corrigés" },
+  { href: "/exercices", label: "Exercices & fiches" },
+  { href: "/problemes", label: "Problèmes" },
   { href: "/concours", label: "Banque de concours" },
+  { href: "/ressources", label: "Ressources" },
   { href: "/ecoles", label: "Écoles d’ingénieurs" },
-  { href: "#", label: "Fiches de méthode", soon: "Les fiches de méthode arrivent bientôt." },
 ];
 
 const COMMUNITY_LINKS = [

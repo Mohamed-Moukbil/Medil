@@ -229,9 +229,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     ),
     page(`${baseUrl}/exercices`, {
-      lastModified: newestDate(exerciseDates),
+      lastModified: new Date("2026-12-11"),
       changeFrequency: "weekly",
       priority: 0.8,
+    }),
+    page(`${baseUrl}/problemes`, {
+      changeFrequency: "monthly",
+      priority: 0.6,
+    }),
+    page(`${baseUrl}/ressources`, {
+      changeFrequency: "monthly",
+      priority: 0.6,
     }),
     page(`${baseUrl}/forum`, {
       lastModified: newestDate(threadDates),

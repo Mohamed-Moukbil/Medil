@@ -10,7 +10,9 @@ import { Icon } from "@/components/icons";
 const NAV_ITEMS = [
   { href: "/cours", label: "Cours", match: "/cours" },
   { href: "/exercices", label: "Exercices", match: "/exercices" },
+  { href: "/problemes", label: "Problèmes", match: "/problemes" },
   { href: "/concours", label: "Concours", match: "/concours", badge: "new" },
+  { href: "/ressources", label: "Ressources", match: "/ressources" },
   { href: "/forum", label: "Forum", match: "/forum" },
 ];
 

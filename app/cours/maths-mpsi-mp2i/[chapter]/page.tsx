@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { Tex } from "@/components/tex";
 import { MathsFigure } from "@/components/content/maths-figures";
+import { ChapterExercises } from "@/components/content/chapter-exercises";
 import { ReadingProgress } from "@/components/reading-progress";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
@@ -149,6 +150,8 @@ export default async function MathsChapterPage({ params }: ChapterPageProps) {
               </div>
             </section>
           ))}
+
+          <ChapterExercises chapterId={chapter.id} />
 
           <nav className="maths-course-pager" aria-label="Navigation entre les chapitres">
             {previous ? (
