@@ -28,7 +28,7 @@ export async function generateMetadata({
   return buildMetadata({
     title: "Cours de prépa : maths, physique et informatique",
     description:
-      "Le cours Medil de maths MPSI / MP2I, les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes les filières scientifiques.",
+      "Le cours Medil de maths MPSI / MP2I et PCSI, les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes les filières scientifiques.",
     path: "/cours",
     noindex,
   });
@@ -66,10 +66,10 @@ export default async function CoursesPage({
               <span className="serif-italic">prépas.</span>
             </h1>
             <p className="page-hero-description">
-              Les cours Medil de maths MPSI / MP2I, de physique-chimie MPSI et d’informatique
-              MPSI / PCSI, les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels
-              de toutes les filières scientifiques, du sup à la spé. Des documents complets, sans
-              résumé qui passe à côté de l’essentiel.
+              Les cours Medil de maths MPSI / MP2I et PCSI, de physique-chimie MPSI et
+              d’informatique MPSI / PCSI, les polycopiés de Louis-le-Grand et Henri-IV, et les
+              programmes officiels de toutes les filières scientifiques, du sup à la spé. Des
+              documents complets, sans résumé qui passe à côté de l’essentiel.
             </p>
             <div className="page-hero-meta">
               <span className="hero-meta-pill">
@@ -130,6 +130,23 @@ export default async function CoursesPage({
             </span>
             <span className="course-maths-feature-formula" aria-hidden="true">
               ∑
+            </span>
+          </Link>
+
+          <Link className="course-maths-feature" href="/cours/maths-pcsi">
+            <span className="course-maths-feature-tag">Nouveau · Cours Medil</span>
+            <div className="course-maths-feature-copy">
+              <h2>Maths PCSI : le programme complet, dix-sept chapitres.</h2>
+              <p>
+                Analyse, algèbre, probabilités et séries. Le programme PCSI dans l’ordre, avec les
+                définitions, les théorèmes, les démonstrations et les méthodes de calcul.
+              </p>
+            </div>
+            <span className="course-maths-feature-cta">
+              Ouvrir le cours <Icon name="arrowRight" />
+            </span>
+            <span className="course-maths-feature-formula" aria-hidden="true">
+              ∫
             </span>
           </Link>
 

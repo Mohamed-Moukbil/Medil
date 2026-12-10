@@ -12,6 +12,7 @@ import {
   informatiqueChapterPath,
 } from "@/lib/content/informatique-mpsi-pcsi";
 import { MATHS_COMMUN_CHAPTERS, mathsChapterPath } from "@/lib/content/maths-commun-mpsi-mp2i";
+import { MATHS_PCSI_CHAPTERS, mathsPcsiChapterPath } from "@/lib/content/maths-pcsi";
 import {
   PHYSIQUE_CHIMIE_MPSI_CHAPTERS,
   physiqueChimieChapterPath,
@@ -100,6 +101,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...MATHS_COMMUN_CHAPTERS.map((chapter) =>
       page(`${baseUrl}${mathsChapterPath(chapter)}`, {
         lastModified: new Date("2026-12-08"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}/cours/maths-pcsi`, {
+      lastModified: new Date("2026-12-10"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...MATHS_PCSI_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${mathsPcsiChapterPath(chapter)}`, {
+        lastModified: new Date("2026-12-10"),
         changeFrequency: "monthly",
         priority: 0.7,
       }),
