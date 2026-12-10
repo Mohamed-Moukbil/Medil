@@ -99,9 +99,14 @@ function ChapterRow({ chapter }: { chapter: CourseChapter }) {
 type CourseCatalogProps = {
   source: CourseSource;
   collections: CourseCollection[];
+  /** Sur l’index, chaque collection montre un aperçu et renvoie vers sa page complète. */
+  compact?: boolean;
 };
 
-export function CourseCatalog({ source, collections }: CourseCatalogProps) {
+/** Nombre de chapitres visibles dans l’aperçu d’une collection sur l’index. */
+const COLLECTION_PREVIEW_LIMIT = 4;
+
+export function CourseCatalog({ source, collections, compact = false }: CourseCatalogProps) {
   const chapters = collections.reduce(
     (total, collection) => total + collection.chapters.length,
     0,
@@ -181,22 +186,38 @@ export function CourseCatalog({ source, collections }: CourseCatalogProps) {
       ) : null}
 
       <div className="course-catalog-body">
-        {collections.map((collection) => (
-          <section className="course-collection" key={collection.id}>
-            <div className="course-collection-head">
-              <h3>{collection.title}</h3>
-              <span>
-                {collection.chapters.length} chapitre
-                {collection.chapters.length === 1 ? "" : "s"}
-              </span>
-            </div>
-            <ol className="course-chapter-list">
-              {collection.chapters.map((chapter) => (
-                <ChapterRow key={chapter.id} chapter={chapter} />
-              ))}
-            </ol>
-          </section>
-        ))}
+        {collections.map((collection) => {
+          const preview = Boolean(
+            compact &&
+              collection.href &&
+              collection.chapters.length > COLLECTION_PREVIEW_LIMIT,
+          );
+          const visibleChapters = preview
+            ? collection.chapters.slice(0, COLLECTION_PREVIEW_LIMIT)
+            : collection.chapters;
+
+          return (
+            <section className="course-collection" key={collection.id}>
+              <div className="course-collection-head">
+                <h3>{collection.title}</h3>
+                <span>
+                  {collection.chapters.length} chapitre
+                  {collection.chapters.length === 1 ? "" : "s"}
+                </span>
+              </div>
+              <ol className="course-chapter-list">
+                {visibleChapters.map((chapter) => (
+                  <ChapterRow key={chapter.id} chapter={chapter} />
+                ))}
+              </ol>
+              {preview && collection.href ? (
+                <Link className="course-collection-more" href={collection.href}>
+                  Voir les {collection.chapters.length} chapitres <Icon name="arrowRight" />
+                </Link>
+              ) : null}
+            </section>
+          );
+        })}
       </div>
 
       <footer className="course-catalog-foot">

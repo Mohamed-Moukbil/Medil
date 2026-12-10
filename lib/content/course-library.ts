@@ -91,6 +91,8 @@ export type CourseChapter = {
 export type CourseCollection = {
   id: string;
   title: string;
+  /** Page qui présente la collection en entier, quand elle existe. */
+  href?: string;
   chapters: CourseChapter[];
 };
 
@@ -640,36 +642,43 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
       {
         id: "maths-mpsi-mp2i",
         title: "Maths · programme commun MPSI / MP2I",
+        href: "/cours/maths-mpsi-mp2i",
         chapters: MEDIL_MATHS_CHAPTERS,
       },
       {
         id: "maths-pcsi",
         title: "Maths · programme PCSI",
+        href: "/cours/maths-pcsi",
         chapters: MEDIL_MATHS_PCSI_CHAPTERS,
       },
       {
         id: "physique-chimie-mpsi",
         title: "Physique-chimie · programme MPSI",
+        href: "/cours/physique-chimie-mpsi",
         chapters: MEDIL_PHYSIQUE_CHIMIE_CHAPTERS,
       },
       {
         id: "physique-chimie-pcsi",
         title: "Physique-chimie · programme PCSI",
+        href: "/cours/physique-chimie-pcsi",
         chapters: MEDIL_PHYSIQUE_CHIMIE_PCSI_CHAPTERS,
       },
       {
         id: "physique-chimie-mp2i",
         title: "Physique-chimie · programme MP2I",
+        href: "/cours/physique-chimie-mp2i",
         chapters: MEDIL_PHYSIQUE_CHIMIE_MP2I_CHAPTERS,
       },
       {
         id: "informatique-mpsi-pcsi",
         title: "Informatique · tronc commun MPSI / PCSI",
+        href: "/cours/informatique-mpsi-pcsi",
         chapters: MEDIL_INFORMATIQUE_CHAPTERS,
       },
       {
         id: "informatique-mp2i",
         title: "Informatique · programme MP2I",
+        href: "/cours/informatique-mp2i",
         chapters: MEDIL_INFORMATIQUE_MP2I_CHAPTERS,
       },
     ],
@@ -701,6 +710,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
       {
         id: "mp2i",
         title: "Cours MP2I",
+        href: "/cours/louis-le-grand",
         chapters: TROESCH_CHAPTERS,
       },
     ],
@@ -732,6 +742,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
       {
         id: "mpsi",
         title: "Cours MPSI",
+        href: "/cours/henri-iv",
         chapters: bertaul.chapters,
       },
     ],

@@ -210,7 +210,7 @@ export default async function CoursesPage({
           {catalogs.length > 0 ? (
             <div className="course-catalog-list">
               {catalogs.map(({ source, collections }) => (
-                <CourseCatalog key={source.id} source={source} collections={collections} />
+                <CourseCatalog key={source.id} source={source} collections={collections} compact />
               ))}
             </div>
           ) : (
