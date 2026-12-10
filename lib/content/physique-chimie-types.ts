@@ -1,4 +1,4 @@
-/** Types du cours de physique-chimie MPSI. */
+/** Types du cours de physique-chimie. */
 
 export type PhysicsCourseSection = {
   id: string;
@@ -23,4 +23,10 @@ export type PhysicsCourseChapter = {
   sections: PhysicsCourseSection[];
   /** Identifiants des sections officielles rattachées (4.1.1, 1.7.2…). */
   parts?: string[];
+  /** Matière de la fiche, pour distinguer physique et chimie en PCSI. */
+  subject?: "Physique" | "Chimie";
+  /** Option(s) de deuxième année concernée(s) pour la chimie PCSI. */
+  option?: "PC" | "PSI" | "PC et PSI";
+  /** Numéro du même chapitre dans l'autre option de deuxième année. */
+  alternateNumber?: string;
 };

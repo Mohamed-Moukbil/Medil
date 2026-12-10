@@ -17,6 +17,11 @@ import {
   PHYSIQUE_CHIMIE_MPSI_CHAPTERS,
   physiqueChimieChapterPath,
 } from "@/lib/content/physique-chimie-mpsi";
+import {
+  PHYSIQUE_CHIMIE_PCSI_CHAPTERS,
+  PHYSIQUE_CHIMIE_PCSI_COURSE,
+  physiqueChimiePcsiChapterPath,
+} from "@/lib/content/physique-chimie-pcsi";
 import { CONCOURS_PAGES } from "@/lib/content/concours-pages";
 import { ECOLE_PAGES } from "@/lib/content/ecoles";
 import { getSiteUrl } from "@/lib/supabase/config";
@@ -125,6 +130,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...PHYSIQUE_CHIMIE_MPSI_CHAPTERS.map((chapter) =>
       page(`${baseUrl}${physiqueChimieChapterPath(chapter)}`, {
         lastModified: new Date("2026-12-09"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${PHYSIQUE_CHIMIE_PCSI_COURSE.path}`, {
+      lastModified: new Date("2026-12-10"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...PHYSIQUE_CHIMIE_PCSI_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${physiqueChimiePcsiChapterPath(chapter)}`, {
+        lastModified: new Date("2026-12-10"),
         changeFrequency: "monthly",
         priority: 0.7,
       }),
