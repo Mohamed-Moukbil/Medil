@@ -42,7 +42,17 @@ export default async function HomePage() {
 
   const heroSource = getCourseSource("henri-iv");
   const heroSourceCounts = heroSource ? countSourceContent(heroSource) : { chapters: 0, documents: 0 };
-  const heroPaper = papers.find((paper) => paper.hot) ?? papers[0] ?? null;
+  const heroPaper =
+    papers.find((paper) => paper.hot && paper.school === "X/ENS") ??
+    papers.find((paper) => paper.school === "X/ENS") ??
+    papers.find((paper) => paper.hot) ??
+    papers[0] ??
+    null;
+  const heroPaperSchool = heroPaper
+    ? heroPaper.school === "X/ENS"
+      ? "l’X"
+      : heroPaper.school
+    : "Banque de concours";
   const latestPaper = [...papers].sort((a, b) => b.year - a.year)[0] ?? null;
   const heroPaperLetter = heroPaper ? /([A-Z])\s*$/.exec(heroPaper.title)?.[1] : undefined;
   const heroPaperSubject = heroPaper
@@ -133,7 +143,7 @@ export default async function HomePage() {
               href={heroPaper ? `/concours/${heroPaper.id}` : "/concours"}
             >
               <span className="mini-card-label">
-                {heroPaper ? `${heroPaper.school} · ${heroPaper.year}` : "Banque de concours"}
+                {heroPaper ? `${heroPaperSchool} · ${heroPaper.year}` : "Banque de concours"}
               </span>
               <span className="mini-card-title">{heroPaperTitle}</span>
               <span className="mini-card-meta">
@@ -157,7 +167,7 @@ export default async function HomePage() {
                 <h2>Le cours de maths, chapitre par chapitre.</h2>
               </div>
               <div className="study-equation">
-                <Tex expression="\sum_{k=0}^{n}\binom{n}{k}=2^n" display />
+                <Tex expression="\sum_{n=1}^{+\infty}\frac{1}{n^2}=\frac{\pi^2}{6}" display />
               </div>
               <div className="study-progress-head">
                 <span>{heroSourceCounts.chapters} chapitres disponibles</span>
