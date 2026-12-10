@@ -5,6 +5,12 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
 import {
+  FilterChoiceGroup,
+  normalizeFilterText,
+  toggleFilterValue,
+  type FilterChoice,
+} from "./filter-choice-group";
+import {
   COURSE_LEVELS,
   COURSE_SOURCE_IDS,
   COURSE_SUBJECTS,
@@ -33,98 +39,6 @@ type CourseFilterDialogProps = {
   sources: readonly CourseFilterSource[];
   initialFilters: CourseFilters;
 };
-
-type Choice = {
-  value: string;
-  label: string;
-  count: number;
-  logo?: string;
-  mark?: string;
-  tone?: "lime" | "sky" | "peach";
-};
-
-function normalizeFilterText(value: string) {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
-
-function toggleValue<T extends string>(values: T[], value: T, order: readonly T[]) {
-  const next = new Set(values);
-  if (next.has(value)) next.delete(value);
-  else next.add(value);
-  return order.filter((item) => next.has(item));
-}
-
-function ChoiceGroup({
-  choices,
-  selected,
-  allLabel,
-  allCount,
-  showAll = true,
-  onToggle,
-  onClear,
-  groupLabel,
-}: {
-  choices: Choice[];
-  selected: string[];
-  allLabel: string;
-  allCount: number;
-  showAll?: boolean;
-  onToggle: (value: string) => void;
-  onClear: () => void;
-  groupLabel: string;
-}) {
-  return (
-    <div className="paper-filter-choices" role="group" aria-label={groupLabel}>
-      {showAll ? (
-        <button
-          type="button"
-          className={`paper-filter-choice ${selected.length === 0 ? "is-active" : ""}`}
-          aria-pressed={selected.length === 0}
-          onClick={onClear}
-        >
-          <span>{allLabel}</span>
-          <span className="paper-filter-choice-count">{allCount}</span>
-        </button>
-      ) : null}
-      {choices.map((choice) => {
-        const active = selected.includes(choice.value);
-        return (
-          <button
-            key={choice.value}
-            type="button"
-            className={`paper-filter-choice ${active ? "is-active" : ""} ${
-              choice.count === 0 && !active ? "is-zero" : ""
-            }`}
-            aria-pressed={active}
-            onClick={() => onToggle(choice.value)}
-          >
-            <span className="paper-filter-choice-main">
-              {choice.logo ? (
-                <span className="paper-filter-choice-logo" aria-hidden="true">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={choice.logo} alt="" decoding="async" />
-                </span>
-              ) : choice.mark ? (
-                <span
-                  className={`paper-filter-choice-mark paper-filter-choice-mark--${choice.tone}`}
-                  aria-hidden="true"
-                >
-                  {choice.mark}
-                </span>
-              ) : null}
-              <span>{choice.label}</span>
-            </span>
-            <span className="paper-filter-choice-count">{choice.count}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 /**
  * Panneau de filtres de la bibliothèque de cours.
@@ -160,13 +74,13 @@ export function CourseFilterDialog({
   const matchesChoice = (label: string) =>
     !normalizedQuery || normalizeFilterText(label).includes(normalizedQuery);
 
-  const visibleChoices = (title: string, choices: Choice[]) => {
+  const visibleChoices = (title: string, choices: FilterChoice[]) => {
     if (!normalizedQuery) return choices;
     if (normalizeFilterText(title).includes(normalizedQuery)) return choices;
     return choices.filter((choice) => matchesChoice(choice.label));
   };
 
-  const sourceChoices: Choice[] = sources.map((source) => ({
+  const sourceChoices: FilterChoice[] = sources.map((source) => ({
     value: source.id,
     label: source.name,
     count: facetCounts.bySource.find((entry) => entry.source === source.id)?.count ?? 0,
@@ -175,13 +89,13 @@ export function CourseFilterDialog({
     tone: source.tone,
   }));
 
-  const subjectChoices: Choice[] = COURSE_SUBJECTS.map((subject) => ({
+  const subjectChoices: FilterChoice[] = COURSE_SUBJECTS.map((subject) => ({
     value: subject,
     label: subject,
     count: facetCounts.bySubject.find((entry) => entry.subject === subject)?.count ?? 0,
   }));
 
-  const levelChoices: Choice[] = COURSE_LEVELS.map((level) => ({
+  const levelChoices: FilterChoice[] = COURSE_LEVELS.map((level) => ({
     value: level,
     label: level,
     count: facetCounts.byLevel.find((entry) => entry.level === level)?.count ?? 0,
@@ -329,7 +243,7 @@ export function CourseFilterDialog({
                   {visibleSources.length > 0 ? (
                     <section className="paper-filter-section">
                       <h3>Source</h3>
-                      <ChoiceGroup
+                      <FilterChoiceGroup
                         groupLabel="Filtrer par source"
                         choices={visibleSources}
                         selected={draft.sources}
@@ -339,7 +253,7 @@ export function CourseFilterDialog({
                         onToggle={(value) =>
                           setDraft((current) => ({
                             ...current,
-                            sources: toggleValue(
+                            sources: toggleFilterValue(
                               current.sources,
                               value as CourseSourceId,
                               COURSE_SOURCE_IDS,
@@ -354,7 +268,7 @@ export function CourseFilterDialog({
                   {visibleSubjects.length > 0 ? (
                     <section className="paper-filter-section">
                       <h3>Matière</h3>
-                      <ChoiceGroup
+                      <FilterChoiceGroup
                         groupLabel="Filtrer par matière"
                         choices={visibleSubjects}
                         selected={draft.subjects}
@@ -364,7 +278,7 @@ export function CourseFilterDialog({
                         onToggle={(value) =>
                           setDraft((current) => ({
                             ...current,
-                            subjects: toggleValue(
+                            subjects: toggleFilterValue(
                               current.subjects,
                               value as CourseSubject,
                               COURSE_SUBJECTS,
@@ -379,7 +293,7 @@ export function CourseFilterDialog({
                   {visibleLevels.length > 0 ? (
                     <section className="paper-filter-section">
                       <h3>Niveau</h3>
-                      <ChoiceGroup
+                      <FilterChoiceGroup
                         groupLabel="Filtrer par niveau"
                         choices={visibleLevels}
                         selected={draft.levels}
@@ -389,7 +303,7 @@ export function CourseFilterDialog({
                         onToggle={(value) =>
                           setDraft((current) => ({
                             ...current,
-                            levels: toggleValue(
+                            levels: toggleFilterValue(
                               current.levels,
                               value as CourseLevel,
                               COURSE_LEVELS,

@@ -1,0 +1,83 @@
+import Link from "next/link";
+import { Icon } from "@/components/icons";
+import { ExerciseFilterDialog } from "./exercise-filter-dialog";
+import {
+  countActiveExerciseFilters,
+  exerciseFilterHref,
+  type ExerciseFilterItem,
+  type ExerciseFilters,
+} from "@/lib/content/exercise-filter-state";
+
+type ExerciseFiltersProps = {
+  filters: ExerciseFilters;
+  items: ExerciseFilterItem[];
+  exerciseCount: number;
+};
+
+/**
+ * Barre de filtres de la bibliothèque d’exercices.
+ *
+ * Même disposition que les bibliothèques de cours et de concours : un bouton
+ * qui ouvre le panneau, les filtres actifs en pastilles, un lien de
+ * réinitialisation et le compte de résultats.
+ */
+export function ExerciseFiltersBar({ filters, items, exerciseCount }: ExerciseFiltersProps) {
+  const chips = [
+    ...filters.subjects.map((subject) => ({
+      key: `subject-${subject}`,
+      label: subject,
+      href: exerciseFilterHref({
+        ...filters,
+        subjects: filters.subjects.filter((item) => item !== subject),
+      }),
+    })),
+    ...filters.levels.map((level) => ({
+      key: `level-${level}`,
+      label: level,
+      href: exerciseFilterHref({
+        ...filters,
+        levels: filters.levels.filter((item) => item !== level),
+      }),
+    })),
+  ];
+
+  const hasFilters = countActiveExerciseFilters(filters) > 0;
+
+  return (
+    <div className="paper-toolbar-wrap sticky-toolbar">
+      <div className="paper-toolbar">
+        <div className="paper-toolbar-main">
+          <ExerciseFilterDialog items={items} initialFilters={filters} />
+
+          <div className="paper-active-filters" role="group" aria-label="Filtres actifs">
+            {chips.length === 0 ? (
+              <span className="paper-toolbar-hint">Tous les exercices</span>
+            ) : (
+              chips.map((chip) => (
+                <Link
+                  key={chip.key}
+                  className="filter-chip"
+                  href={chip.href}
+                  aria-label={`Retirer le filtre ${chip.label}`}
+                >
+                  <span>{chip.label}</span>
+                  <Icon name="close" />
+                </Link>
+              ))
+            )}
+          </div>
+
+          {hasFilters ? (
+            <Link className="filter-reset" href="/exercices">
+              Tout effacer
+            </Link>
+          ) : null}
+
+          <span className="library-count">
+            <strong>{exerciseCount}</strong> exercice{exerciseCount === 1 ? "" : "s"}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,40 +1,48 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { getExercises } from "@/lib/content/public";
 import { Icon } from "@/components/icons";
-import { ExerciseCard } from "@/components/content/exercise-card";
-import { LibraryFilters } from "@/components/content/library-filters";
-import { isLevel, SUBJECTS, type Subject } from "@/lib/content/taxonomy";
+import { ExerciseFiltersBar } from "@/components/content/exercise-filters";
+import {
+  countActiveExerciseFilters,
+  matchesExerciseFilterItem,
+  parseExerciseFilters,
+  type ExerciseFilterItem,
+} from "@/lib/content/exercise-filter-state";
 import { buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ subject?: string; level?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const params = await searchParams;
-  const subject = SUBJECTS.includes(params.subject as Subject) ? (params.subject as Subject) : undefined;
-  const level = isLevel(params.level) ? params.level : undefined;
+  const filters = parseExerciseFilters(params);
 
   return buildMetadata({
     title: "Exercices corrigés de prépa : maths, physique et informatique",
     description:
       "Des exercices exigeants, classés par difficulté et corrigés pas à pas : méthodes, pièges et rédaction pour les concours de prépa scientifique.",
     path: "/exercices",
-    noindex: Boolean(subject || level),
+    noindex: countActiveExerciseFilters(filters) > 0,
   });
 }
 
 export default async function ExercisesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ subject?: string; level?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const subject = SUBJECTS.includes(params.subject as Subject) ? (params.subject as Subject) : undefined;
-  const level = isLevel(params.level) ? params.level : undefined;
+  const filters = parseExerciseFilters(params);
+  const exercises = await getExercises();
 
-  const exercises = await getExercises({ subject, level });
+  const items: ExerciseFilterItem[] = exercises.map((exercise) => ({
+    subject: exercise.subject,
+    level: exercise.level,
+  }));
+  const filteredCount = items.filter((item) =>
+    matchesExerciseFilterItem(item, filters),
+  ).length;
 
   return (
     <>
@@ -75,41 +83,9 @@ export default async function ExercisesPage({
 
       <section className="section exercises-library">
         <div className="container">
-          <div className="library-toolbar sticky-toolbar">
-            <LibraryFilters basePath="/exercices" subject={subject} level={level} />
-            <div className="library-count">
-              <strong>{exercises.length}</strong> exercices <span className="count-dot" /> corrigés vérifiés
-            </div>
-          </div>
+          <ExerciseFiltersBar filters={filters} items={items} exerciseCount={filteredCount} />
 
-          {exercises.length === 0 ? (
-            <div className="empty-state">
-              <span className="empty-icon">
-                <Icon name="search" />
-              </span>
-              <h3>Aucun exercice sur ce radar.</h3>
-              <p>Change de filtre ou tente un autre niveau de difficulté.</p>
-              <Link className="btn btn--dark" href="/exercices">
-                Réinitialiser les filtres
-              </Link>
-            </div>
-          ) : (
-            <div className="exercise-grid">
-              {exercises.map((exercise, index) => (
-                <ExerciseCard key={exercise.id} exercise={exercise} index={index} />
-              ))}
-            </div>
-          )}
-          <div className="exercises-note reveal">
-            <div className="exercises-note-icon">
-              <Icon name="lightbulb" />
-            </div>
-            <div>
-              <strong>Notre philosophie du corrigé.</strong>
-              <p>On ne donne pas seulement la réponse. On explique comment trouver l’idée, pourquoi elle marche, et ce qu’il faut retenir pour la prochaine fois.</p>
-            </div>
-            <span className="note-signature">— L’équipe MEDIL</span>
-          </div>
+          {/* La nouvelle structure de la page exercices sera ajoutée ici. */}
         </div>
       </section>
     </>
