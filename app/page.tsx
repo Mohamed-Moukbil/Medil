@@ -42,10 +42,14 @@ export default async function HomePage() {
 
   const heroSource = getCourseSource("henri-iv");
   const heroSourceCounts = heroSource ? countSourceContent(heroSource) : { chapters: 0, documents: 0 };
+  // Sujet mis en avant : une annale X/ENS complète (PDF + corrigé), jamais un
+  // sujet sans PDF. La session 2025 en MPI sert de choix éditorial par défaut.
   const heroPaper =
-    papers.find((paper) => paper.hot && paper.school === "X/ENS") ??
-    papers.find((paper) => paper.school === "X/ENS") ??
-    papers.find((paper) => paper.hot) ??
+    papers.find((paper) => paper.id === "x-ens-2025-info-a-mpi" && paper.pdfUrl) ??
+    papers.find((paper) => paper.school === "X/ENS" && paper.hot && paper.pdfUrl) ??
+    papers.find((paper) => paper.school === "X/ENS" && paper.pdfUrl) ??
+    papers.find((paper) => paper.hot && paper.pdfUrl) ??
+    papers.find((paper) => paper.pdfUrl) ??
     papers[0] ??
     null;
   const heroPaperSchool = heroPaper
@@ -167,7 +171,7 @@ export default async function HomePage() {
                 <h2>Le cours de maths, chapitre par chapitre.</h2>
               </div>
               <div className="study-equation">
-                <Tex expression="\sum_{n=1}^{+\infty}\frac{1}{n^2}=\frac{\pi^2}{6}" display />
+                <Tex expression="\int_0^{+\infty}\frac{\sin t}{t}\,dt=\frac{\pi}{2}" display />
               </div>
               <div className="study-progress-head">
                 <span>{heroSourceCounts.chapters} chapitres disponibles</span>
@@ -202,11 +206,6 @@ export default async function HomePage() {
             </span>
             <span className="floating-note floating-note--verified">
               <Icon name="checkCircle" /> Corrigés vérifiés
-            </span>
-            <span className="hero-sticker">
-              100%
-              <br />
-              <small>LaTeX</small>
             </span>
           </div>
         </div>
