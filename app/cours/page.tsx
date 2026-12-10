@@ -28,7 +28,7 @@ export async function generateMetadata({
   return buildMetadata({
     title: "Cours de prépa : maths, physique et informatique",
     description:
-      "Le cours Medil de maths MPSI / MP2I et PCSI, de physique-chimie MPSI et PCSI, les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes les filières scientifiques.",
+      "Le cours Medil de maths MPSI / MP2I et PCSI, de physique-chimie MPSI, MP2I et PCSI, les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes les filières scientifiques.",
     path: "/cours",
     noindex,
   });
@@ -66,7 +66,7 @@ export default async function CoursesPage({
               <span className="serif-italic">prépas.</span>
             </h1>
             <p className="page-hero-description">
-              Les cours Medil de maths MPSI / MP2I et PCSI, de physique-chimie MPSI et PCSI,
+              Les cours Medil de maths MPSI / MP2I et PCSI, de physique-chimie MPSI, MP2I et PCSI,
               d’informatique MPSI / PCSI et MP2I, les polycopiés de Louis-le-Grand et Henri-IV, et
               les programmes officiels de toutes les filières scientifiques, du sup à la spé. Des
               documents complets, sans résumé qui passe à côté de l’essentiel.
@@ -164,6 +164,23 @@ export default async function CoursesPage({
             </span>
             <span className="course-maths-feature-formula" aria-hidden="true">
               φ
+            </span>
+          </Link>
+
+          <Link className="course-maths-feature" href="/cours/physique-chimie-mp2i">
+            <span className="course-maths-feature-tag">Nouveau · Cours Medil</span>
+            <div className="course-maths-feature-copy">
+              <h2>Physique-chimie MP2I : le programme complet, trente et un chapitres.</h2>
+              <p>
+                Ondes, mécanique, énergie et chimie de l’option sciences de l’ingénieur. Le
+                programme MP2I dans l’ordre, avec la physique commune et la chimie SI repérées.
+              </p>
+            </div>
+            <span className="course-maths-feature-cta">
+              Ouvrir le cours <Icon name="arrowRight" />
+            </span>
+            <span className="course-maths-feature-formula" aria-hidden="true">
+              ψ
             </span>
           </Link>
 

@@ -25,8 +25,8 @@ export type PhysicsCourseChapter = {
   parts?: string[];
   /** Matière de la fiche, pour distinguer physique et chimie en PCSI. */
   subject?: "Physique" | "Chimie";
-  /** Option(s) de deuxième année concernée(s) pour la chimie PCSI. */
-  option?: "PC" | "PSI" | "PC et PSI";
+  /** Option(s) de deuxième année concernée(s) pour la chimie. */
+  option?: "PC" | "PSI" | "PC et PSI" | "SI";
   /** Numéro du même chapitre dans l'autre option de deuxième année. */
   alternateNumber?: string;
 };

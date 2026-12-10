@@ -8,6 +8,10 @@ import {
   PHYSIQUE_CHIMIE_MPSI_COURSE,
 } from "./physique-chimie-mpsi";
 import {
+  PHYSIQUE_CHIMIE_MP2I_CHAPTERS,
+  PHYSIQUE_CHIMIE_MP2I_COURSE,
+} from "./physique-chimie-mp2i";
+import {
   PHYSIQUE_CHIMIE_PCSI_CHAPTERS,
   PHYSIQUE_CHIMIE_PCSI_COURSE,
 } from "./physique-chimie-pcsi";
@@ -541,6 +545,24 @@ const MEDIL_PHYSIQUE_CHIMIE_PCSI_CHAPTERS: CourseChapter[] =
     ],
   }));
 
+const MEDIL_PHYSIQUE_CHIMIE_MP2I_CHAPTERS: CourseChapter[] =
+  PHYSIQUE_CHIMIE_MP2I_CHAPTERS.map((chapter, index) => ({
+    id: `physique-mp2i-${chapter.id}`,
+    number: index + 1,
+    eyebrow: `Semestre ${chapter.semester} · ${chapter.subject ?? "Physique"}`,
+    title: chapter.title,
+    subtitle: `Section ${chapter.number}${chapter.option ? ` · option ${chapter.option}` : ` · ${chapter.themeTitle}`}`,
+    levels: ["MP2I"],
+    subjects: ["Physique"],
+    documents: [
+      {
+        kind: "course",
+        label: "Cours Medil",
+        url: `${PHYSIQUE_CHIMIE_MP2I_COURSE.path}/${chapter.id}`,
+      },
+    ],
+  }));
+
 const MEDIL_INFORMATIQUE_CHAPTERS: CourseChapter[] = INFORMATIQUE_MPSI_PCSI_CHAPTERS.map(
   (chapter, index) => ({
     id: `informatique-${chapter.id}`,
@@ -592,7 +614,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
     subjects: COURSE_SUBJECTS,
     levels: COURSE_LEVELS,
     description:
-      "Les cours Medil de maths MPSI / MP2I et PCSI, de physique-chimie MPSI et PCSI et d’informatique MPSI / PCSI et MP2I, avec les programmes officiels des filières scientifiques, du sup à la spé.",
+      "Les cours Medil de maths MPSI / MP2I et PCSI, de physique-chimie MPSI, MP2I et PCSI et d’informatique MPSI / PCSI et MP2I, avec les programmes officiels des filières scientifiques, du sup à la spé.",
     sourceUrl: PREPAS_PROGRAMMES_URL,
     sourceLabel: "prepas.org",
     attribution: {
@@ -600,7 +622,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
       name: "ministère de l’Enseignement supérieur et de la Recherche",
       url: MINISTRY_PROGRAMMES_URL,
       suffix:
-        ", puis rassemblés par prepas.org. Les cours de maths MPSI / MP2I et PCSI, de physique-chimie MPSI et PCSI et d’informatique MPSI / PCSI et MP2I sont des rédactions Medil. Les versions en vigueur des programmes restent celles du ministère.",
+        ", puis rassemblés par prepas.org. Les cours de maths MPSI / MP2I et PCSI, de physique-chimie MPSI, MP2I et PCSI et d’informatique MPSI / PCSI et MP2I sont des rédactions Medil. Les versions en vigueur des programmes restent celles du ministère.",
       siteLabel: "education.gouv.fr",
     },
     status: "published",
@@ -634,6 +656,11 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
         id: "physique-chimie-pcsi",
         title: "Physique-chimie · programme PCSI",
         chapters: MEDIL_PHYSIQUE_CHIMIE_PCSI_CHAPTERS,
+      },
+      {
+        id: "physique-chimie-mp2i",
+        title: "Physique-chimie · programme MP2I",
+        chapters: MEDIL_PHYSIQUE_CHIMIE_MP2I_CHAPTERS,
       },
       {
         id: "informatique-mpsi-pcsi",
