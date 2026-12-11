@@ -6,14 +6,20 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
 import {
   EMPTY_EXERCISE_FILTERS,
+  EXERCISE_LEVELS,
+  EXERCISE_SOURCE_IDS,
+  EXERCISE_SOURCES,
+  EXERCISE_SUBJECTS,
   computeExerciseFacetCounts,
   countActiveExerciseFilters,
   exerciseFilterHref,
   matchesExerciseFilterItem,
   type ExerciseFilterItem,
   type ExerciseFilters,
+  type ExerciseLevel,
+  type ExerciseSourceId,
+  type ExerciseSubject,
 } from "@/lib/content/exercise-filter-state";
-import { LEVELS, SUBJECTS, type Level, type Subject } from "@/lib/content/taxonomy";
 import {
   FilterChoiceGroup,
   normalizeFilterText,
@@ -61,23 +67,35 @@ export function ExerciseFilterDialog({ items, initialFilters }: ExerciseFilterDi
     return choices.filter((choice) => matchesChoice(choice.label));
   };
 
-  const subjectChoices: FilterChoice[] = SUBJECTS.map((subject) => ({
+  const sourceChoices: FilterChoice[] = EXERCISE_SOURCES.map((source) => ({
+    value: source.id,
+    label: source.name,
+    count: facetCounts.bySource.find((entry) => entry.source === source.id)?.count ?? 0,
+    mark: source.mark,
+    tone: source.tone,
+  }));
+
+  const subjectChoices: FilterChoice[] = EXERCISE_SUBJECTS.map((subject) => ({
     value: subject,
     label: subject,
     count: facetCounts.bySubject.find((entry) => entry.subject === subject)?.count ?? 0,
   }));
 
-  const levelChoices: FilterChoice[] = LEVELS.map((level) => ({
+  const levelChoices: FilterChoice[] = EXERCISE_LEVELS.map((level) => ({
     value: level,
     label: level,
     count: facetCounts.byLevel.find((entry) => entry.level === level)?.count ?? 0,
   }));
 
+  const visibleSources = visibleChoices("Source", sourceChoices);
   const visibleSubjects = visibleChoices("Matière", subjectChoices);
-  const visibleLevels = visibleChoices("Niveau", levelChoices);
+  const visibleLevels = visibleChoices("Filière", levelChoices);
 
   const noFilterMatch =
-    Boolean(normalizedQuery) && visibleSubjects.length === 0 && visibleLevels.length === 0;
+    Boolean(normalizedQuery) &&
+    visibleSources.length === 0 &&
+    visibleSubjects.length === 0 &&
+    visibleLevels.length === 0;
 
   const openPanel = () => {
     setDraft(initialFilters);
@@ -208,6 +226,31 @@ export function ExerciseFilterDialog({ items, initialFilters }: ExerciseFilterDi
                     ) : null}
                   </div>
 
+                  {visibleSources.length > 0 ? (
+                    <section className="paper-filter-section">
+                      <h3>Source</h3>
+                      <FilterChoiceGroup
+                        groupLabel="Filtrer par source"
+                        choices={visibleSources}
+                        selected={draft.sources}
+                        allLabel="Toutes"
+                        allCount={facetCounts.totals.sources}
+                        showAll={!normalizedQuery}
+                        onToggle={(value) =>
+                          setDraft((current) => ({
+                            ...current,
+                            sources: toggleFilterValue(
+                              current.sources,
+                              value as ExerciseSourceId,
+                              EXERCISE_SOURCE_IDS,
+                            ),
+                          }))
+                        }
+                        onClear={() => setDraft((current) => ({ ...current, sources: [] }))}
+                      />
+                    </section>
+                  ) : null}
+
                   {visibleSubjects.length > 0 ? (
                     <section className="paper-filter-section">
                       <h3>Matière</h3>
@@ -223,8 +266,8 @@ export function ExerciseFilterDialog({ items, initialFilters }: ExerciseFilterDi
                             ...current,
                             subjects: toggleFilterValue(
                               current.subjects,
-                              value as Subject,
-                              SUBJECTS,
+                              value as ExerciseSubject,
+                              EXERCISE_SUBJECTS,
                             ),
                           }))
                         }
@@ -235,18 +278,22 @@ export function ExerciseFilterDialog({ items, initialFilters }: ExerciseFilterDi
 
                   {visibleLevels.length > 0 ? (
                     <section className="paper-filter-section">
-                      <h3>Niveau</h3>
+                      <h3>Filière</h3>
                       <FilterChoiceGroup
-                        groupLabel="Filtrer par niveau"
+                        groupLabel="Filtrer par filière"
                         choices={visibleLevels}
                         selected={draft.levels}
-                        allLabel="Tous"
+                        allLabel="Toutes"
                         allCount={facetCounts.totals.levels}
                         showAll={!normalizedQuery}
                         onToggle={(value) =>
                           setDraft((current) => ({
                             ...current,
-                            levels: toggleFilterValue(current.levels, value as Level, LEVELS),
+                            levels: toggleFilterValue(
+                              current.levels,
+                              value as ExerciseLevel,
+                              EXERCISE_LEVELS,
+                            ),
                           }))
                         }
                         onClear={() => setDraft((current) => ({ ...current, levels: [] }))}
@@ -271,15 +318,10 @@ export function ExerciseFilterDialog({ items, initialFilters }: ExerciseFilterDi
                   >
                     Tout effacer
                   </button>
-                  <button
-                    type="button"
-                    className="paper-filter-apply"
-                    onClick={applyFilters}
-                    disabled={resultCount === 0}
-                  >
+                  <button type="button" className="paper-filter-apply" onClick={applyFilters}>
                     {resultCount === 0
-                      ? "Aucun exercice"
-                      : `Afficher ${formattedCount} exercice${resultCount > 1 ? "s" : ""}`}
+                      ? "Voir les résultats"
+                      : `Afficher ${formattedCount} fiche${resultCount > 1 ? "s" : ""}`}
                   </button>
                 </div>
               </div>

@@ -3,7 +3,7 @@ import { Icon } from "@/components/icons";
 import {
   HENRI_IV_SOURCE_URL,
   getHenriIvSheetChapters,
-  getHenriIvSheetsBySemester,
+  type HenriIvExerciseSheet,
 } from "@/lib/content/henri-iv-exercises";
 import { mathsChapterPath } from "@/lib/content/maths-commun-mpsi-mp2i";
 
@@ -17,35 +17,18 @@ const SEMESTER_LABELS = {
  *
  * Chaque fiche est reliée aux chapitres du cours Medil de maths MPSI / MP2I
  * qu’elle traite, pour que l’élève puisse passer du cours aux exercices sans
- * chercher le bon PDF.
+ * chercher le bon PDF. Les fiches reçues sont déjà filtrées par la page.
  */
-export function HenriIvExerciseLibrary() {
-  const groups = getHenriIvSheetsBySemester();
+export function HenriIvExerciseLibrary({ sheets }: { sheets: readonly HenriIvExerciseSheet[] }) {
+  const groups = ([1, 2] as const)
+    .map((semester) => ({
+      semester,
+      sheets: sheets.filter((sheet) => sheet.semester === semester),
+    }))
+    .filter((group) => group.sheets.length > 0);
 
   return (
     <div className="sheet-library">
-      <div className="sheet-attribution">
-        <span className="sheet-attribution-mark" aria-hidden="true">
-          H-IV
-        </span>
-        <div className="sheet-attribution-copy">
-          <p className="sheet-attribution-kicker">Fiches de Christophe Bertault · MPSI</p>
-          <p>
-            Les énoncés et les indications sont les PDF officiels de Christophe Bertault,
-            professeur de mathématiques en MPSI au lycée Henri-IV. Chaque fiche est rattachée aux
-            chapitres du cours Medil qu’elle traite, pour les élèves de MPSI et de MP2I.
-          </p>
-        </div>
-        <a
-          className="sheet-attribution-link"
-          href={HENRI_IV_SOURCE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          christophebertault.fr <Icon name="arrowUpRight" />
-        </a>
-      </div>
-
       {groups.map((group) => (
         <section className="sheet-group" key={group.semester}>
           <header className="sheet-group-head">
@@ -123,8 +106,12 @@ export function HenriIvExerciseLibrary() {
           <Icon name="lightbulb" />
         </span>
         <p>
-          Les PDF sont hébergés par christophebertault.fr. Les droits restent ceux de leur auteur.
-          Une fiche peut couvrir plusieurs chapitres : elle apparaît à la fin de chacun d’eux.
+          Les PDF sont hébergés par{" "}
+          <a href={HENRI_IV_SOURCE_URL} target="_blank" rel="noopener noreferrer">
+            christophebertault.fr
+          </a>
+          . Les droits restent ceux de leur auteur. Une fiche peut couvrir plusieurs chapitres :
+          elle apparaît à la fin de chacun d’eux.
         </p>
       </div>
     </div>

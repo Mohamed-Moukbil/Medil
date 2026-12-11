@@ -4,6 +4,7 @@ import { ExerciseFilterDialog } from "./exercise-filter-dialog";
 import {
   countActiveExerciseFilters,
   exerciseFilterHref,
+  getExerciseSource,
   type ExerciseFilterItem,
   type ExerciseFilters,
 } from "@/lib/content/exercise-filter-state";
@@ -23,6 +24,14 @@ type ExerciseFiltersProps = {
  */
 export function ExerciseFiltersBar({ filters, items, exerciseCount }: ExerciseFiltersProps) {
   const chips = [
+    ...filters.sources.map((sourceId) => ({
+      key: `source-${sourceId}`,
+      label: getExerciseSource(sourceId)?.name ?? sourceId,
+      href: exerciseFilterHref({
+        ...filters,
+        sources: filters.sources.filter((id) => id !== sourceId),
+      }),
+    })),
     ...filters.subjects.map((subject) => ({
       key: `subject-${subject}`,
       label: subject,
@@ -51,7 +60,7 @@ export function ExerciseFiltersBar({ filters, items, exerciseCount }: ExerciseFi
 
           <div className="paper-active-filters" role="group" aria-label="Filtres actifs">
             {chips.length === 0 ? (
-              <span className="paper-toolbar-hint">Tous les exercices</span>
+              <span className="paper-toolbar-hint">Toutes les sources</span>
             ) : (
               chips.map((chip) => (
                 <Link
@@ -74,7 +83,7 @@ export function ExerciseFiltersBar({ filters, items, exerciseCount }: ExerciseFi
           ) : null}
 
           <span className="library-count">
-            <strong>{exerciseCount}</strong> exercice{exerciseCount === 1 ? "" : "s"}
+            <strong>{exerciseCount}</strong> fiche{exerciseCount === 1 ? "" : "s"}
           </span>
         </div>
       </div>
