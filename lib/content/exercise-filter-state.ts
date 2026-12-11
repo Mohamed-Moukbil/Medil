@@ -2,18 +2,20 @@ import {
   COURSE_LEVELS,
   type CourseLevel,
 } from "./course-filter-state";
+import { EXERCISE_CHAPTER_IDS } from "./exercise-chapters";
 import { SUBJECTS, type Subject } from "./taxonomy";
 
 /**
  * État des filtres de la bibliothèque d’exercices.
  *
- * Trois facettes : la source (Medil, Henri-IV…), la matière et la filière.
- * Comme pour les cours et les concours, les valeurs d’une même facette sont
- * combinées avec un OU, les facettes entre elles avec un ET.
+ * Quatre facettes : la source (Medil, Henri-IV…), la matière, la filière et
+ * le chapitre du cours. Comme pour les cours et les concours, les valeurs
+ * d’une même facette sont combinées avec un OU, les facettes entre elles avec
+ * un ET.
  *
  * Le filtrage se fait « par cours » : une fiche n’apparaît que si le chapitre
  * Medil auquel elle est rattachée correspond à la matière et à la filière
- * choisies.
+ * choisies, puis au chapitre sélectionné au deuxième étage.
  */
 
 export const EXERCISE_SOURCE_IDS = ["medil", "henri-iv"] as const;
@@ -50,18 +52,22 @@ export type ExerciseFilterItem = {
   source: ExerciseSourceId;
   subjects: readonly ExerciseSubject[];
   levels: readonly ExerciseLevel[];
+  /** Chapitres Medil traités par l’exercice (deuxième étage du filtre). */
+  chapters: readonly string[];
 };
 
 export type ExerciseFilters = {
   sources: ExerciseSourceId[];
   subjects: ExerciseSubject[];
   levels: ExerciseLevel[];
+  chapters: string[];
 };
 
 export const EMPTY_EXERCISE_FILTERS: ExerciseFilters = {
   sources: [],
   subjects: [],
   levels: [],
+  chapters: [],
 };
 
 export function matchesExerciseFilterItem(
@@ -76,6 +82,12 @@ export function matchesExerciseFilterItem(
     return false;
   }
   if (filters.levels.length > 0 && !filters.levels.some((level) => item.levels.includes(level))) {
+    return false;
+  }
+  if (
+    filters.chapters.length > 0 &&
+    !filters.chapters.some((chapter) => item.chapters.includes(chapter))
+  ) {
     return false;
   }
   return true;
@@ -100,6 +112,7 @@ export function parseExerciseFilters(
   const sources = paramValues(params.source);
   const subjects = paramValues(params.subject);
   const levels = paramValues(params.level);
+  const chapters = paramValues(params.chapter);
 
   return {
     sources: EXERCISE_SOURCE_IDS.filter((source) => sources.includes(source)),
@@ -107,10 +120,11 @@ export function parseExerciseFilters(
     levels: EXERCISE_LEVELS.filter((level) =>
       levels.some((value) => foldExerciseLevel(value) === level),
     ),
+    chapters: EXERCISE_CHAPTER_IDS.filter((chapter) => chapters.includes(chapter)),
   };
 }
 
-/** Sérialise les filtres dans l’ordre source → matière → filière. */
+/** Sérialise les filtres dans l’ordre source → matière → filière → chapitre. */
 export function exerciseFilterHref(filters: ExerciseFilters) {
   const params = new URLSearchParams();
 
@@ -123,6 +137,11 @@ export function exerciseFilterHref(filters: ExerciseFilters) {
   const levels = EXERCISE_LEVELS.filter((level) => filters.levels.includes(level));
   if (levels.length > 0) params.set("level", levels.join(","));
 
+  const chapters = EXERCISE_CHAPTER_IDS.filter((chapter) =>
+    filters.chapters.includes(chapter),
+  );
+  if (chapters.length > 0) params.set("chapter", chapters.join(","));
+
   const query = params.toString();
   return query ? `/exercices?${query}` : "/exercices";
 }
@@ -131,7 +150,8 @@ export function countActiveExerciseFilters(filters: ExerciseFilters) {
   return (
     new Set(filters.sources).size +
     new Set(filters.subjects).size +
-    new Set(filters.levels).size
+    new Set(filters.levels).size +
+    new Set(filters.chapters).size
   );
 }
 
@@ -139,7 +159,8 @@ export type ExerciseFacetCounts = {
   bySource: { source: ExerciseSourceId; count: number }[];
   bySubject: { subject: ExerciseSubject; count: number }[];
   byLevel: { level: ExerciseLevel; count: number }[];
-  totals: { sources: number; subjects: number; levels: number };
+  byChapter: { chapter: string; count: number }[];
+  totals: { sources: number; subjects: number; levels: number; chapters: number };
 };
 
 function countFacet<T extends string>(
@@ -169,6 +190,7 @@ export function computeExerciseFacetCounts(
   const bySource = countFacet(items, { ...filters, sources: [] }, (item) => [item.source]);
   const bySubject = countFacet(items, { ...filters, subjects: [] }, (item) => item.subjects);
   const byLevel = countFacet(items, { ...filters, levels: [] }, (item) => item.levels);
+  const byChapter = countFacet(items, { ...filters, chapters: [] }, (item) => item.chapters);
 
   return {
     bySource: EXERCISE_SOURCE_IDS.map((source) => ({
@@ -183,10 +205,15 @@ export function computeExerciseFacetCounts(
       level,
       count: byLevel.counts.get(level) ?? 0,
     })),
+    byChapter: EXERCISE_CHAPTER_IDS.map((chapter) => ({
+      chapter,
+      count: byChapter.counts.get(chapter) ?? 0,
+    })),
     totals: {
       sources: bySource.total,
       subjects: bySubject.total,
       levels: byLevel.total,
+      chapters: byChapter.total,
     },
   };
 }

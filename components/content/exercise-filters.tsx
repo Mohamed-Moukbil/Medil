@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { getExerciseChapter } from "@/lib/content/exercise-chapters";
 import { ExerciseFilterDialog } from "./exercise-filter-dialog";
 import {
   countActiveExerciseFilters,
@@ -46,6 +47,14 @@ export function ExerciseFiltersBar({ filters, items, exerciseCount }: ExerciseFi
       href: exerciseFilterHref({
         ...filters,
         levels: filters.levels.filter((item) => item !== level),
+      }),
+    })),
+    ...filters.chapters.map((chapterId) => ({
+      key: `chapter-${chapterId}`,
+      label: getExerciseChapter(chapterId)?.shortLabel ?? chapterId,
+      href: exerciseFilterHref({
+        ...filters,
+        chapters: filters.chapters.filter((item) => item !== chapterId),
       }),
     })),
   ];

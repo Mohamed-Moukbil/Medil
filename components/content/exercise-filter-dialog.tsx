@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
+import { EXERCISE_CHAPTERS } from "@/lib/content/exercise-chapters";
 import {
   EMPTY_EXERCISE_FILTERS,
   EXERCISE_LEVELS,
@@ -87,15 +88,27 @@ export function ExerciseFilterDialog({ items, initialFilters }: ExerciseFilterDi
     count: facetCounts.byLevel.find((entry) => entry.level === level)?.count ?? 0,
   }));
 
+  const chapterChoices: FilterChoice[] = EXERCISE_CHAPTERS.map((chapter) => ({
+    value: chapter.id,
+    label: chapter.label,
+    count: facetCounts.byChapter.find((entry) => entry.chapter === chapter.id)?.count ?? 0,
+  }));
+
   const visibleSources = visibleChoices("Source", sourceChoices);
   const visibleSubjects = visibleChoices("Matière", subjectChoices);
   const visibleLevels = visibleChoices("Filière", levelChoices);
+  const visibleChapters = visibleChoices("Chapitre", chapterChoices).filter(
+    (choice) => choice.count > 0 || draft.chapters.includes(choice.value),
+  );
+  const showChapters =
+    (draft.subjects.length > 0 || draft.chapters.length > 0) && visibleChapters.length > 0;
 
   const noFilterMatch =
     Boolean(normalizedQuery) &&
     visibleSources.length === 0 &&
     visibleSubjects.length === 0 &&
-    visibleLevels.length === 0;
+    visibleLevels.length === 0 &&
+    visibleChapters.length === 0;
 
   const openPanel = () => {
     setDraft(initialFilters);
@@ -297,6 +310,35 @@ export function ExerciseFilterDialog({ items, initialFilters }: ExerciseFilterDi
                           }))
                         }
                         onClear={() => setDraft((current) => ({ ...current, levels: [] }))}
+                      />
+                    </section>
+                  ) : null}
+
+                  {showChapters ? (
+                    <section className="paper-filter-section paper-filter-section--nested">
+                      <h3>Chapitre du cours</h3>
+                      <p className="paper-filter-section-hint">
+                        Deuxième étage : choisis un chapitre pour ne garder que les fiches qui le
+                        traitent.
+                      </p>
+                      <FilterChoiceGroup
+                        groupLabel="Filtrer par chapitre"
+                        choices={visibleChapters}
+                        selected={draft.chapters}
+                        allLabel="Tous les chapitres"
+                        allCount={facetCounts.totals.chapters}
+                        showAll={!normalizedQuery}
+                        onToggle={(value) =>
+                          setDraft((current) => ({
+                            ...current,
+                            chapters: toggleFilterValue(
+                              current.chapters,
+                              value,
+                              EXERCISE_CHAPTERS.map((chapter) => chapter.id),
+                            ),
+                          }))
+                        }
+                        onClear={() => setDraft((current) => ({ ...current, chapters: [] }))}
                       />
                     </section>
                   ) : null}

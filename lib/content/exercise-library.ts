@@ -33,15 +33,17 @@ export const HENRI_IV_LIBRARY_ENTRIES: readonly ExerciseLibraryEntry[] =
     source: "henri-iv",
     subjects: HENRI_IV_SUBJECTS,
     levels: HENRI_IV_LEVELS,
+    chapters: sheet.chapterIds,
     sheet,
   }));
 
 /** Toutes les entrées filtrables de la bibliothèque. */
 export function getExerciseFilterItems(): ExerciseFilterItem[] {
-  return HENRI_IV_LIBRARY_ENTRIES.map(({ source, subjects, levels }) => ({
+  return HENRI_IV_LIBRARY_ENTRIES.map(({ source, subjects, levels, chapters }) => ({
     source,
     subjects,
     levels,
+    chapters,
   }));
 }
 
