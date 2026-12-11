@@ -2,7 +2,7 @@ import bertaulData from "./bertault-courses.json";
 import { INFORMATIQUE_MP2I_CHAPTERS, INFORMATIQUE_MP2I_COURSE } from "./informatique-mp2i";
 import { INFORMATIQUE_MPSI_PCSI_CHAPTERS, INFORMATIQUE_MPSI_PCSI_COURSE } from "./informatique-mpsi-pcsi";
 import { MATHS_LIBRARY_CHAPTERS } from "./maths-commun-library";
-import { MATHS_PCSI_CHAPTERS, MATHS_PCSI_COURSE } from "./maths-pcsi";
+import { MATHS_PCSI_COURSE_PATH, MATHS_PCSI_LIBRARY_CHAPTERS } from "./maths-pcsi-library";
 import {
   PHYSIQUE_CHIMIE_MPSI_CHAPTERS,
   PHYSIQUE_CHIMIE_MPSI_COURSE,
@@ -492,7 +492,7 @@ const MEDIL_MATHS_CHAPTERS: CourseChapter[] = MATHS_LIBRARY_CHAPTERS.map((entry)
   };
 });
 
-const MEDIL_MATHS_PCSI_CHAPTERS: CourseChapter[] = MATHS_PCSI_CHAPTERS.map((chapter, index) => ({
+const MEDIL_MATHS_PCSI_CHAPTERS: CourseChapter[] = MATHS_PCSI_LIBRARY_CHAPTERS.map((chapter, index) => ({
   id: `maths-pcsi-${chapter.id}`,
   number: index + 1,
   eyebrow: `Semestre ${chapter.semester} · Chapitre ${chapter.number}`,
@@ -504,7 +504,7 @@ const MEDIL_MATHS_PCSI_CHAPTERS: CourseChapter[] = MATHS_PCSI_CHAPTERS.map((chap
     {
       kind: "course",
       label: "Cours Medil",
-      url: `${MATHS_PCSI_COURSE.path}/${chapter.id}`,
+      url: `${MATHS_PCSI_COURSE_PATH}/${chapter.id}`,
     },
   ],
 }));
