@@ -1,3 +1,4 @@
+import { MATHS_CALCUL_ALGEBRIQUE_CONTENT } from "./maths-calcul-algebrique-trigonometrie";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
 import type { MathsCourseChapter } from "./maths-commun-types";
 
@@ -5,8 +6,8 @@ import type { MathsCourseChapter } from "./maths-commun-types";
  * Programme commun MPSI / MP2I — premier semestre.
  *
  * Les chapitres suivent l'ordre officiel du programme de mathématiques.
- * La plupart gardent la structure compacte (socle, résultat central, méthode) ;
- * le chapitre 1 utilise le format riche (parties, sous-parties, blocs typés).
+ * Les chapitres 1 et 2 utilisent le format riche (parties, sous-parties,
+ * blocs typés) ; les autres gardent la structure compacte.
  */
 export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
   {
@@ -34,45 +35,8 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Factoriser les expressions algébriques classiques.",
       "Linéariser et résoudre les équations trigonométriques sans perdre de solutions.",
     ],
-    sections: [
-      {
-        id: "sommes-binome",
-        kicker: "01 · Le socle",
-        title: "Sommes, produits et coefficients binomiaux",
-        paragraphs: [
-          String.raw`La notation <span class="inline-tex" data-tex="\sum"></span> compacte une somme ; l’indice est muet. Avant de calculer, on cherche une structure : terme constant, suite géométrique, télescopage ou coefficient binomial.`,
-          String.raw`Le binôme de Newton et la formule de Pascal sont les deux outils qui reviennent partout. Une bonne réindexation transforme souvent une somme inconnue en une somme classique.`,
-        ],
-        formula: String.raw`(a+b)^n=\sum_{k=0}^{n}\binom{n}{k}a^k b^{n-k}`,
-        note: String.raw`Ne confonds pas <span class="inline-tex" data-tex="\binom{n}{k}"></span> et <span class="inline-tex" data-tex="n^k"></span>. Le coefficient binomial compte les choix, la puissance compte les listes.`,
-      },
-      {
-        id: "factorisations",
-        kicker: "02 · Les identités",
-        title: "Factoriser sans hésiter",
-        paragraphs: [
-          String.raw`Les identités <span class="inline-tex" data-tex="a^n-b^n"></span> et les sommes de puissances permettent de factoriser par <span class="inline-tex" data-tex="a-b"></span>. La formule de la somme géométrique est le cas particulier le plus utilisé.`,
-          String.raw`Pour factoriser un polynôme, on cherche d’abord une racine évidente, puis on divise. Les identités trigonométriques se traitent souvent mieux avec les exponentielles complexes qu’avec des manipulations de cosinus.`,
-          String.raw`<strong>Théorème.</strong> Pour tous <span class="inline-tex" data-tex="a,b\in\mathbb{C}"></span> et tout entier <span class="inline-tex" data-tex="n\ge1"></span>, <span class="inline-tex" data-tex="a^n-b^n=(a-b)\sum_{k=0}^{n-1}a^{n-1-k}b^k"></span>. En particulier, si <span class="inline-tex" data-tex="q\neq1"></span>, <span class="inline-tex" data-tex="1+q+\cdots+q^{n-1}=\frac{1-q^n}{1-q}"></span>.`,
-          String.raw`<strong>Démonstration.</strong> On développe le membre de droite : <span class="inline-tex" data-tex="(a-b)\sum_{k=0}^{n-1}a^{n-1-k}b^k=\sum_{k=0}^{n-1}a^{n-k}b^k-\sum_{k=0}^{n-1}a^{n-1-k}b^{k+1}"></span>. Les termes intermédiaires se compensent deux à deux ; il reste <span class="inline-tex" data-tex="a^n-b^n"></span>. La somme géométrique s'obtient en prenant <span class="inline-tex" data-tex="a=1"></span> et <span class="inline-tex" data-tex="b=q"></span>.`,
-        ],
-        formula: String.raw`a^n-b^n=(a-b)\sum_{k=0}^{n-1}a^{n-1-k}b^k`,
-        note: String.raw`<span class="inline-tex" data-tex="a^2+b^2"></span> ne se factorise pas sur <span class="inline-tex" data-tex="\mathbb{R}"></span>, mais <span class="inline-tex" data-tex="a^4+4b^4"></span> se factorise par l’identité de Sophie Germain.`,
-      },
-      {
-        id: "trigonometrie",
-        kicker: "03 · En pratique",
-        title: "Le cercle trigonométrique comme dictionnaire",
-        paragraphs: [
-          String.raw`Le cercle trigonométrique relie angles, coordonnées et exponentielles complexes. Les formules d’addition se retrouvent en développant <span class="inline-tex" data-tex="e^{i(a+b)}"></span>.`,
-          String.raw`Pour linéariser ou factoriser, on passe en complexes ; pour résoudre une équation trigonométrique, on revient au cercle et on discute les congruences modulo <span class="inline-tex" data-tex="2\pi"></span>.`,
-          String.raw`<strong>Exemple.</strong> Les formules <span class="inline-tex" data-tex="\cos^2 x=\frac{1+\cos 2x}{2}"></span> et <span class="inline-tex" data-tex="\sin^2 x=\frac{1-\cos 2x}{2}"></span> linéarisent les carrés et permettent d'intégrer sans effort. Pour résoudre <span class="inline-tex" data-tex="\cos x=\frac12"></span> sur <span class="inline-tex" data-tex="[0,2\pi]"></span>, on écrit <span class="inline-tex" data-tex="x\equiv\frac{\pi}{3}\ [2\pi]"></span> ou <span class="inline-tex" data-tex="x\equiv-\frac{\pi}{3}\ [2\pi]"></span> : les deux solutions sont <span class="inline-tex" data-tex="\frac{\pi}{3}"></span> et <span class="inline-tex" data-tex="\frac{5\pi}{3}"></span>.`,
-        ],
-        formula: String.raw`\cos p+\cos q=2\cos\frac{p+q}{2}\cos\frac{p-q}{2}`,
-        note: String.raw`Une équation trigonométrique se résout sur un intervalle précisé, puis on conclut modulo la période. Ne perds pas de solutions en divisant par <span class="inline-tex" data-tex="\cos x"></span>.`,
-        figure: "unit-circle",
-      },
-    ],
+    sections: [],
+    richContent: MATHS_CALCUL_ALGEBRIQUE_CONTENT,
   },
   {
     id: "nombres-complexes",

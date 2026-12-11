@@ -33,25 +33,31 @@ export type MathsRichBlockType =
   | "warning"
   | "writing_tip"
   | "proposition"
+  | "corollary"
   | "proof"
   | "remark"
   | "method"
   | "text"
   | "example"
+  | "exercise"
   | "theorem"
   | "illustration"
   | "counterexample";
 
 export type MathsRichBlock = {
   type: MathsRichBlockType;
-  number?: number;
+  /** Numéro du résultat, ou libellé d’exercice (« Exercice 1 »). */
+  number?: number | string;
   title?: string;
   /** Bloc visé par une démonstration, par exemple « Proposition 1 ». */
   target?: string;
   content?: string;
   intro?: string;
+  /** Libellé libre d’un bloc (par exemple « Exercice 1 »). */
+  label?: string;
   statement?: string;
   solution?: string;
+  analysis?: string;
   negation?: string;
   items?: (string | MathsRichItem)[];
   steps?: (string | MathsRichItem)[];
@@ -60,6 +66,7 @@ export type MathsRichBlock = {
   caption?: string;
   description?: string;
   format?: string;
+  page?: string;
   svg?: string;
   example?: MathsRichExample;
 };
@@ -73,6 +80,8 @@ export type MathsRichSubsection = {
 export type MathsRichSection = {
   id: string;
   title: string;
+  /** Introduction pédagogique propre à la partie. */
+  intro?: string;
   subsections: MathsRichSubsection[];
 };
 

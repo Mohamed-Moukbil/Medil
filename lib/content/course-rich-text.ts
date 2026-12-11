@@ -68,11 +68,23 @@ function applyInlineMarkdown(input: string) {
     .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>");
 }
 
+type ListState = {
+  ordered: boolean;
+  items: string[];
+};
+
+function renderList(list: ListState) {
+  const tag = list.ordered ? "ol" : "ul";
+  const className = list.ordered ? "rich-list rich-list--ordered" : "rich-list";
+  const items = list.items.map((item) => `<li>${item}</li>`).join("");
+  return `<${tag} class="${className}">${items}</${tag}>`;
+}
+
 function renderLines(input: string) {
   const lines = input.split("\n");
   const blocks: string[] = [];
   let paragraph: string[] = [];
-  let list: string[] = [];
+  let list: ListState | null = null;
 
   const flushParagraph = () => {
     if (paragraph.length === 0) return;
@@ -81,9 +93,31 @@ function renderLines(input: string) {
   };
 
   const flushList = () => {
-    if (list.length === 0) return;
-    blocks.push(`<ul class="rich-list">${list.map((item) => `<li>${item}</li>`).join("")}</ul>`);
-    list = [];
+    if (!list || list.items.length === 0) return;
+    blocks.push(renderList(list));
+    list = null;
+  };
+
+  const startList = (ordered: boolean) => {
+    if (list?.ordered === ordered) return;
+    flushList();
+    list = { ordered, items: [] };
+  };
+
+  const startItem = (ordered: boolean, html: string) => {
+    flushParagraph();
+    startList(ordered);
+    list?.items.push(html);
+  };
+
+  const appendToList = (html: string) => {
+    if (!list) return false;
+    if (list.items.length === 0) {
+      list.items.push(html);
+    } else {
+      list.items[list.items.length - 1] += html;
+    }
+    return true;
   };
 
   for (const rawLine of lines) {
@@ -96,20 +130,27 @@ function renderLines(input: string) {
     }
 
     if (/^\u0000medil-math-\d+\u0000$/.test(line)) {
-      flushParagraph();
-      flushList();
-      blocks.push(line);
+      if (!appendToList(`<br>${line}`)) {
+        flushParagraph();
+        blocks.push(line);
+      }
       continue;
     }
 
     const bullet = line.match(/^-\s+(.*)$/);
     if (bullet) {
-      flushParagraph();
-      list.push(bullet[1]);
+      startItem(false, bullet[1]);
       continue;
     }
 
-    flushList();
+    const ordered = line.match(/^\d+\.\s+(.*)$/);
+    if (ordered) {
+      startItem(true, ordered[1]);
+      continue;
+    }
+
+    if (appendToList(`<br>${line}`)) continue;
+
     paragraph.push(line);
   }
 

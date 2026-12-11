@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { renderCourseFormula, renderCourseText } from "./course-rich-text";
+import { MATHS_CALCUL_ALGEBRIQUE_CONTENT } from "./maths-calcul-algebrique-trigonometrie";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
 import { MATHS_SEMESTER_1 } from "./maths-commun-semestre-1";
 import type { MathsRichBlock } from "./maths-rich-types";
@@ -14,11 +15,13 @@ const KNOWN_BLOCK_TYPES: MathsRichBlock["type"][] = [
   "warning",
   "writing_tip",
   "proposition",
+  "corollary",
   "proof",
   "remark",
   "method",
   "text",
   "example",
+  "exercise",
   "theorem",
   "illustration",
   "counterexample",
@@ -79,10 +82,73 @@ describe("chapitre riche « Raisonnement et vocabulaire ensembliste »", () => {
     expect(output).toContain("¬");
   });
 
+  it("rend les listes numérotées des cours éditoriaux", () => {
+    const output = renderCourseText(
+      "1. **Premier point** : avec $x$.\n$$x=1$$\n2. **Second point** : fin.",
+    );
+
+    expect(output).toContain('<ol class="rich-list rich-list--ordered">');
+    expect(output).toContain("<strong>Premier point</strong>");
+    expect(output).toContain("<strong>Second point</strong>");
+    expect(output.match(/<li>/g)).toHaveLength(2);
+  });
+
   it("ne laisse aucune syntaxe brute dans les textes éditoriaux", () => {
     const texts = collectText({
       introduction: MATHS_RAISONNEMENT_CONTENT.introduction,
       sections: MATHS_RAISONNEMENT_CONTENT.sections,
+    });
+
+    for (const text of texts) {
+      const output = renderCourseText(text);
+      expect(output).not.toContain("$");
+      expect(output).not.toContain("**");
+    }
+  });
+});
+
+describe("chapitre riche « Compléments de calcul algébrique et de trigonométrie »", () => {
+  const chapter = MATHS_SEMESTER_1.find(
+    (entry) => entry.id === "calcul-algebrique-trigonometrie",
+  );
+
+  it("remplace les sections compactes du chapitre 2", () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBe(MATHS_CALCUL_ALGEBRIQUE_CONTENT);
+    expect(chapter?.richContent?.sections).toHaveLength(5);
+    expect(chapter?.richContent?.introduction).toContain("\\mathbb{K}");
+  });
+
+  it("normalise les parties, sous-parties et exercices", () => {
+    const sections = MATHS_CALCUL_ALGEBRIQUE_CONTENT.sections;
+    const subsections = sections.flatMap((section) => section.subsections);
+    const blocks = subsections.flatMap((subsection) => subsection.blocks);
+
+    expect(subsections).toHaveLength(12);
+    expect(blocks).toHaveLength(54);
+    expect(blocks.every((block) => KNOWN_BLOCK_TYPES.includes(block.type))).toBe(true);
+    expect(sections[4].id).toBe("V");
+    expect(sections[4].subsections[0].blocks).toHaveLength(5);
+    expect(sections[4].subsections[0].blocks[0].type).toBe("exercise");
+  });
+
+  it("conserve les intitulés et les figures du JSON", () => {
+    const sections = MATHS_CALCUL_ALGEBRIQUE_CONTENT.sections;
+    const blocks = sections.flatMap((section) =>
+      section.subsections.flatMap((subsection) => subsection.blocks),
+    );
+    const illustrations = blocks.filter((block) => block.type === "illustration");
+
+    expect(sections[1].title).toBe("Coefficients binomiaux et formule du binôme de Newton");
+    expect(illustrations).toHaveLength(6);
+    expect(illustrations.every((block) => Boolean(block.svg))).toBe(true);
+    expect(illustrations.every((block) => Boolean(block.caption))).toBe(true);
+  });
+
+  it("ne laisse aucune syntaxe brute dans les textes éditoriaux", () => {
+    const texts = collectText({
+      introduction: MATHS_CALCUL_ALGEBRIQUE_CONTENT.introduction,
+      sections: MATHS_CALCUL_ALGEBRIQUE_CONTENT.sections,
     });
 
     for (const text of texts) {

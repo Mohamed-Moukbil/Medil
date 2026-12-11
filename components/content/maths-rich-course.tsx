@@ -11,12 +11,14 @@ type BlockTone =
   | "definition"
   | "proposition"
   | "theorem"
+  | "corollary"
   | "proof"
   | "warning"
   | "tip"
   | "remark"
   | "method"
   | "example"
+  | "exercise"
   | "counterexample"
   | "text";
 
@@ -48,7 +50,7 @@ function RichItem({ item }: { item: string | MathsRichItem }) {
           {item.name ? (
             <span
               className="rich-item-name"
-              dangerouslySetInnerHTML={{ __html: renderCourseText(item.name) }}
+              dangerouslySetInnerHTML={{ __html: renderCourseInline(item.name) }}
             />
           ) : null}
           {item.latex ? (
@@ -60,7 +62,7 @@ function RichItem({ item }: { item: string | MathsRichItem }) {
           {item.reading ? (
             <span
               className="rich-item-reading"
-              dangerouslySetInnerHTML={{ __html: renderCourseText(item.reading) }}
+              dangerouslySetInnerHTML={{ __html: renderCourseInline(item.reading) }}
             />
           ) : null}
         </div>
@@ -110,7 +112,7 @@ function BlockHeader({
   icon,
 }: {
   label: string;
-  number?: number;
+  number?: number | string;
   title?: string;
   icon: IconName;
 }) {
@@ -124,12 +126,12 @@ function BlockHeader({
           className="rich-block-label"
           dangerouslySetInnerHTML={{
             __html: renderCourseInline(
-              `${label}${typeof number === "number" ? ` ${number}` : ""}`,
+              `${label}${number !== undefined && number !== "" ? ` ${number}` : ""}`,
             ),
           }}
         />
         {title ? (
-          <h4 dangerouslySetInnerHTML={{ __html: renderCourseText(title) }} />
+          <h4 dangerouslySetInnerHTML={{ __html: renderCourseInline(title) }} />
         ) : null}
       </div>
     </header>
@@ -165,7 +167,7 @@ function MethodExample({ block }: { block: MathsRichBlock }) {
     <div className="rich-example rich-example--nested">
       <p className="rich-example-label">Exemple</p>
       {example.title ? (
-        <h5 dangerouslySetInnerHTML={{ __html: renderCourseText(example.title) }} />
+        <h5 dangerouslySetInnerHTML={{ __html: renderCourseInline(example.title) }} />
       ) : null}
       <RichText value={example.statement} />
       {example.solution ? (
@@ -196,7 +198,7 @@ function TruthTable({ block }: { block: MathsRichBlock }) {
               <th
                 scope="col"
                 key={index}
-                dangerouslySetInnerHTML={{ __html: renderCourseText(header) }}
+                dangerouslySetInnerHTML={{ __html: renderCourseInline(header) }}
               />
             ))}
           </tr>
@@ -207,7 +209,7 @@ function TruthTable({ block }: { block: MathsRichBlock }) {
               {row.map((cell, cellIndex) => (
                 <td
                   key={cellIndex}
-                  dangerouslySetInnerHTML={{ __html: renderCourseText(cell) }}
+                  dangerouslySetInnerHTML={{ __html: renderCourseInline(cell) }}
                 />
               ))}
             </tr>
@@ -230,7 +232,14 @@ function Illustration({ block }: { block: MathsRichBlock }) {
         />
       ) : null}
       {block.caption ? (
-        <figcaption dangerouslySetInnerHTML={{ __html: renderCourseText(block.caption) }} />
+        <figcaption>
+          <span dangerouslySetInnerHTML={{ __html: renderCourseInline(block.caption) }} />
+          {block.page ? <span className="rich-figure-page">{block.page}</span> : null}
+        </figcaption>
+      ) : block.page ? (
+        <figcaption>
+          <span className="rich-figure-page">{block.page}</span>
+        </figcaption>
       ) : null}
     </figure>
   );
@@ -259,6 +268,15 @@ function RichBlockView({ block }: { block: MathsRichBlock }) {
     case "theorem":
       return (
         <BlockCard block={block} tone="theorem" label="Théorème" icon="target">
+          <RichText value={block.intro} />
+          <RichText value={block.content} />
+          <RichItems items={block.items} />
+        </BlockCard>
+      );
+
+    case "corollary":
+      return (
+        <BlockCard block={block} tone="corollary" label="Corollaire" icon="checkCircle">
           <RichText value={block.intro} />
           <RichText value={block.content} />
           <RichItems items={block.items} />
@@ -315,18 +333,49 @@ function RichBlockView({ block }: { block: MathsRichBlock }) {
       return (
         <BlockCard block={block} tone="example" label="Exemple" icon="book">
           <RichText value={block.intro} />
+          {block.content ? (
+            <RichText value={block.content} />
+          ) : (
+            <>
+              <p className="rich-example-part">Énoncé</p>
+              <RichText value={block.statement} />
+              {block.solution ? (
+                <>
+                  <p className="rich-example-part">Solution</p>
+                  <RichText value={block.solution} />
+                </>
+              ) : null}
+              {block.negation ? (
+                <>
+                  <p className="rich-example-part">Négation</p>
+                  <RichText value={block.negation} />
+                </>
+              ) : null}
+            </>
+          )}
+        </BlockCard>
+      );
+
+    case "exercise":
+      return (
+        <BlockCard
+          block={block}
+          tone="exercise"
+          label={block.label ?? "Exercice"}
+          icon="book"
+        >
           <p className="rich-example-part">Énoncé</p>
           <RichText value={block.statement} />
-          {block.solution ? (
+          {block.analysis ? (
             <>
-              <p className="rich-example-part">Solution</p>
-              <RichText value={block.solution} />
+              <p className="rich-example-part">Analyse méthodologique</p>
+              <RichText value={block.analysis} />
             </>
           ) : null}
-          {block.negation ? (
+          {block.solution ? (
             <>
-              <p className="rich-example-part">Négation</p>
-              <RichText value={block.negation} />
+              <p className="rich-example-part">Correction</p>
+              <RichText value={block.solution} />
             </>
           ) : null}
         </BlockCard>
@@ -358,7 +407,7 @@ function RichBlockView({ block }: { block: MathsRichBlock }) {
     case "illustration":
       return (
         <article className="rich-block rich-block--illustration">
-          <BlockHeader label="Illustration" icon="eye" />
+          <BlockHeader label="Illustration" icon="eye" title={block.title} />
           <Illustration block={block} />
         </article>
       );
@@ -420,8 +469,15 @@ export function MathsRichCourse({ content }: { content: MathsRichChapterContent 
             >
               <header className="rich-course-section-head">
                 <span className="maths-section-kicker">Partie {section.id}</span>
-                <h2 dangerouslySetInnerHTML={{ __html: renderCourseText(section.title) }} />
+                <h2 dangerouslySetInnerHTML={{ __html: renderCourseInline(section.title) }} />
               </header>
+
+              {section.intro ? (
+                <div
+                  className="rich-course-section-intro"
+                  dangerouslySetInnerHTML={{ __html: renderCourseText(section.intro) }}
+                />
+              ) : null}
 
               {section.subsections.map((subsection) => (
                 <div
@@ -431,7 +487,7 @@ export function MathsRichCourse({ content }: { content: MathsRichChapterContent 
                 >
                   <header className="rich-subsection-head">
                     <span className="rich-subsection-id">{subsection.id}</span>
-                    <h3 dangerouslySetInnerHTML={{ __html: renderCourseText(subsection.title) }} />
+                    <h3 dangerouslySetInnerHTML={{ __html: renderCourseInline(subsection.title) }} />
                   </header>
 
                   {subsection.blocks.map((block, index) => (
@@ -454,7 +510,7 @@ function RichTocList({ sections }: { sections: MathsRichSection[] }) {
         <li className="rich-toc-part" key={section.id}>
           <a className="rich-toc-part-link" href={`#part-${section.id.toLowerCase()}`}>
             <span className="rich-toc-part-id">{section.id}</span>
-            <span dangerouslySetInnerHTML={{ __html: renderCourseText(section.title) }} />
+            <span dangerouslySetInnerHTML={{ __html: renderCourseInline(section.title) }} />
           </a>
 
           <ol className="rich-toc-subsections">
@@ -463,7 +519,7 @@ function RichTocList({ sections }: { sections: MathsRichSection[] }) {
                 <a href={`#section-${subsection.id.replace(/\./g, "-").toLowerCase()}`}>
                   <span className="rich-toc-sub-id">{subsection.id}</span>
                   <span
-                    dangerouslySetInnerHTML={{ __html: renderCourseText(subsection.title) }}
+                    dangerouslySetInnerHTML={{ __html: renderCourseInline(subsection.title) }}
                   />
                 </a>
               </li>
