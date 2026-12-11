@@ -6,6 +6,7 @@ import { renderCourseFormula, renderCourseText } from "./course-rich-text";
 import { MATHS_CALCUL_ALGEBRIQUE_CONTENT } from "./maths-calcul-algebrique-trigonometrie";
 import { MATHS_CALCUL_DIFF_INTEGRAL_CONTENT } from "./maths-calcul-differentiel-integral";
 import { MATHS_NOMBRES_COMPLEXES_CONTENT } from "./maths-nombres-complexes";
+import { MATHS_NOMBRES_REELS_SUITES_CONTENT } from "./maths-nombres-reels-suites";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
 import { MATHS_SEMESTER_1 } from "./maths-commun-semestre-1";
 import type { MathsRichBlock } from "./maths-rich-types";
@@ -284,6 +285,67 @@ describe("chapitre riche « Techniques fondamentales de calcul différentiel et 
     const texts = collectText({
       introduction: MATHS_CALCUL_DIFF_INTEGRAL_CONTENT.introduction,
       sections: MATHS_CALCUL_DIFF_INTEGRAL_CONTENT.sections,
+    });
+
+    for (const text of texts) {
+      const output = renderCourseText(text);
+      expect(output).not.toContain("$");
+      expect(output).not.toContain("**");
+      expect(output).not.toContain("\\begin{itemize}");
+      expect(output).not.toContain("\\begin{enumerate}");
+      expect(output).not.toContain("\\textbf");
+      expect(output).not.toContain("katex-error");
+    }
+  });
+});
+
+describe("chapitre riche « Nombres réels et suites numériques »", () => {
+  const chapter = MATHS_SEMESTER_1.find(
+    (entry) => entry.id === "nombres-reels-suites",
+  );
+
+  it("remplace les sections compactes du chapitre 5", () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBe(MATHS_NOMBRES_REELS_SUITES_CONTENT);
+    expect(chapter?.richContent?.sections).toHaveLength(6);
+    expect(chapter?.richContent?.sections[5].title).toBe("Formulaire récapitulatif");
+  });
+
+  it("regroupe les pages par chapitre et normalise les blocs", () => {
+    const sections = MATHS_NOMBRES_REELS_SUITES_CONTENT.sections;
+    const subsections = sections.flatMap((section) => section.subsections);
+    const blocks = subsections.flatMap((subsection) => subsection.blocks);
+
+    expect(sections.map((section) => section.id)).toEqual(["I", "II", "III", "IV", "V", "6"]);
+    expect(subsections).toHaveLength(19);
+    expect(blocks).toHaveLength(106);
+    expect(blocks.every((block) => KNOWN_BLOCK_TYPES.includes(block.type))).toBe(true);
+    expect(blocks.filter((block) => block.type === "proof")).toHaveLength(24);
+    expect(blocks.filter((block) => block.type === "exercise")).toHaveLength(5);
+  });
+
+  it("conserve les intitulés et les figures du JSON", () => {
+    const sections = MATHS_NOMBRES_REELS_SUITES_CONTENT.sections;
+    const blocks = sections.flatMap((section) =>
+      section.subsections.flatMap((subsection) => subsection.blocks),
+    );
+    const illustrations = blocks.filter((block) => block.type === "illustration");
+
+    expect(sections[0].title).toBe("L'ensemble ℝ des nombres réels");
+    expect(sections[0].subsections[0].id).toBe("I.1");
+    expect(sections[0].subsections[0].title).toBe(
+      "Insuffisance de ℚ et caractérisation axiomatique de ℝ",
+    );
+    expect(sections[0].subsections[0].blocks[0].type).toBe("text");
+    expect(illustrations).toHaveLength(7);
+    expect(illustrations.every((block) => Boolean(block.svg))).toBe(true);
+    expect(illustrations.every((block) => Boolean(block.caption))).toBe(true);
+  });
+
+  it("convertit le LaTeX prose sans fuite de syntaxe dans le rendu", () => {
+    const texts = collectText({
+      introduction: MATHS_NOMBRES_REELS_SUITES_CONTENT.introduction,
+      sections: MATHS_NOMBRES_REELS_SUITES_CONTENT.sections,
     });
 
     for (const text of texts) {

@@ -1,6 +1,7 @@
 import { MATHS_CALCUL_ALGEBRIQUE_CONTENT } from "./maths-calcul-algebrique-trigonometrie";
 import { MATHS_CALCUL_DIFF_INTEGRAL_CONTENT } from "./maths-calcul-differentiel-integral";
 import { MATHS_NOMBRES_COMPLEXES_CONTENT } from "./maths-nombres-complexes";
+import { MATHS_NOMBRES_REELS_SUITES_CONTENT } from "./maths-nombres-reels-suites";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
 import type { MathsCourseChapter } from "./maths-commun-types";
 
@@ -8,7 +9,7 @@ import type { MathsCourseChapter } from "./maths-commun-types";
  * Programme commun MPSI / MP2I — premier semestre.
  *
  * Les chapitres suivent l'ordre officiel du programme de mathématiques.
- * Les chapitres 1 à 4 utilisent le format riche (parties, sous-parties,
+ * Les chapitres 1 à 5 utilisent le format riche (parties, sous-parties,
  * blocs typés) ; les autres gardent la structure compacte.
  */
 export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
@@ -80,45 +81,8 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Démontrer la convergence d’une suite par majoration ou monotonie.",
       "Résoudre les récurrences classiques et étudier u_{n+1} = f(u_n).",
     ],
-    sections: [
-      {
-        id: "corps-reels",
-        kicker: "01 · Le socle",
-        title: "Le corps des réels et la borne supérieure",
-        paragraphs: [
-          String.raw`<span class="inline-tex" data-tex="\mathbb{R}"></span> est un corps totalement ordonné et complet : toute partie non vide majorée admet une borne supérieure. C’est cette propriété qui distingue <span class="inline-tex" data-tex="\mathbb{R}"></span> de <span class="inline-tex" data-tex="\mathbb{Q}"></span>.`,
-          String.raw`La densité de <span class="inline-tex" data-tex="\mathbb{Q}"></span> et la propriété d’Archimède permettent d’encadrer tout réel par des rationnels et de faire tendre des pas vers <span class="inline-tex" data-tex="0"></span>.`,
-        ],
-        formula: String.raw`\sup A=s\iff (\forall a\in A,\ a\le s)\ \wedge\ (\forall\varepsilon>0,\ \exists a\in A,\ a>s-\varepsilon)`,
-        note: String.raw`La borne supérieure n’appartient pas nécessairement à l’ensemble. Ne l’appelle pas maximum sans le justifier.`,
-      },
-      {
-        id: "convergence-suites",
-        kicker: "02 · La convergence",
-        title: "Suites : définition, monotonie et extractions",
-        paragraphs: [
-          String.raw`Une suite converge si ses termes se rapprochent définitivement de <span class="inline-tex" data-tex="\ell"></span>. La définition par <span class="inline-tex" data-tex="\varepsilon"></span> quantifie cette idée et sert de base à toutes les majorations.`,
-          String.raw`Les théorèmes de convergence monotone, des suites adjacentes et de Bolzano-Weierstrass évitent souvent une étude explicite. Encore faut-il vérifier leurs hypothèses : monotonie, bornes, encadrements.`,
-          String.raw`<strong>Théorème.</strong> Toute suite réelle croissante et majorée converge vers sa borne supérieure ; toute suite décroissante et minorée converge vers sa borne inférieure. Si deux suites <span class="inline-tex" data-tex="(u_n)"></span> et <span class="inline-tex" data-tex="(v_n)"></span> sont adjacentes, elles convergent vers la même limite.`,
-          String.raw`<strong>Démonstration.</strong> Soit <span class="inline-tex" data-tex="(u_n)"></span> croissante et majorée, et <span class="inline-tex" data-tex="s=\sup\{u_n\}"></span>. Pour <span class="inline-tex" data-tex="\varepsilon>0"></span>, <span class="inline-tex" data-tex="s-\varepsilon"></span> n'est pas un majorant : il existe <span class="inline-tex" data-tex="N"></span> tel que <span class="inline-tex" data-tex="u_N>s-\varepsilon"></span>. La croissance donne, pour tout <span class="inline-tex" data-tex="n\ge N"></span>, <span class="inline-tex" data-tex="s-\varepsilon<u_n\le s"></span>. Donc <span class="inline-tex" data-tex="u_n\to s"></span>.`,
-        ],
-        formula: String.raw`u_n\to\ell\iff \forall\varepsilon>0,\ \exists N\in\mathbb{N},\ \forall n\ge N,\ |u_n-\ell|<\varepsilon`,
-        note: String.raw`Une suite extraite converge vers la même limite que la suite. Utilise-le pour prouver qu’une suite diverge : deux sous-suites qui donnent deux limites différentes suffisent.`,
-        figure: "epsilon-band",
-      },
-      {
-        id: "methodes-suites",
-        kicker: "03 · En pratique",
-        title: "Récurrences, télescopage et points fixes",
-        paragraphs: [
-          String.raw`Suites arithmétiques, géométriques et récurrentes linéaires d’ordre 1 se mettent sous forme explicite. Pour <span class="inline-tex" data-tex="u_{n+1}=f(u_n)"></span>, on étudie d’abord <span class="inline-tex" data-tex="f"></span>, puis les points fixes.`,
-          String.raw`Le télescopage s’écrit <span class="inline-tex" data-tex="u_n=u_0+\sum_{k=0}^{n-1}(u_{k+1}-u_k)"></span>. Beaucoup de sommes se calculent en reconnaissant cette forme.`,
-          String.raw`<strong>Exemple.</strong> Soit <span class="inline-tex" data-tex="u_0=0"></span> et <span class="inline-tex" data-tex="u_{n+1}=\sqrt{2+u_n}"></span>. On montre par récurrence que <span class="inline-tex" data-tex="0\le u_n\le2"></span>, puis que <span class="inline-tex" data-tex="(u_n)"></span> est croissante : <span class="inline-tex" data-tex="u_1=\sqrt2>u_0"></span> et la fonction <span class="inline-tex" data-tex="x\mapsto\sqrt{2+x}"></span> est croissante. La suite converge donc vers <span class="inline-tex" data-tex="\ell\in[0,2]"></span> vérifiant <span class="inline-tex" data-tex="\ell=\sqrt{2+\ell}"></span>, c'est-à-dire <span class="inline-tex" data-tex="\ell=2"></span>.`,
-        ],
-        formula: String.raw`u_{n+1}=a u_n+b\ \Rightarrow\ u_n=a^n(u_0-\ell)+\ell,\quad \ell=\frac{b}{1-a}\ (a\neq1)`,
-        note: String.raw`Une suite récurrente n’est pas toujours monotone. Étudie le signe de <span class="inline-tex" data-tex="u_{n+1}-u_n"></span> avant de conclure.`,
-      },
-    ],
+    sections: [],
+    richContent: MATHS_NOMBRES_REELS_SUITES_CONTENT,
   },
   {
     id: "fonctions-limites-continuite-derivabilite-convexite",
