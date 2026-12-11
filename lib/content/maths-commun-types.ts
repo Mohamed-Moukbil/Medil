@@ -1,3 +1,5 @@
+import type { MathsRichChapterContent } from "./maths-rich-types";
+
 /** Identifiants des figures affichées dans le cours de maths MPSI / MP2I. */
 export type MathsFigureId =
   | "venn"
@@ -32,5 +34,11 @@ export type MathsCourseChapter = {
   subtitle?: string;
   tag: "Fondements" | "Algèbre" | "Analyse" | "Probabilités";
   objectives: string[];
+  /** Format compact historique. Vide quand le chapitre utilise `richContent`. */
   sections: MathsCourseSection[];
+  /**
+   * Contenu éditorial riche (définitions, théorèmes, preuves, méthodes…).
+   * Quand il est présent, il remplace les sections compactes à l’affichage.
+   */
+  richContent?: MathsRichChapterContent;
 };

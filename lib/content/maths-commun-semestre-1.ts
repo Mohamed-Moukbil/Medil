@@ -1,10 +1,12 @@
+import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
 import type { MathsCourseChapter } from "./maths-commun-types";
 
 /**
  * Programme commun MPSI / MP2I — premier semestre.
  *
  * Les chapitres suivent l'ordre officiel du programme de mathématiques.
- * Chaque chapitre garde la même structure : socle, résultat central, méthode.
+ * La plupart gardent la structure compacte (socle, résultat central, méthode) ;
+ * le chapitre 1 utilise le format riche (parties, sous-parties, blocs typés).
  */
 export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
   {
@@ -18,45 +20,8 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Manipuler les opérations sur les ensembles et les applications.",
       "Choisir le schéma de preuve adapté : direct, contraposée, absurde ou récurrence.",
     ],
-    sections: [
-      {
-        id: "quantificateurs",
-        kicker: "01 · Le socle",
-        title: "Propositions, quantificateurs et négation",
-        paragraphs: [
-          String.raw`Un énoncé mathématique se manipule comme un objet : on identifie les objets, les hypothèses et la conclusion avant d’écrire la moindre formule. Les quantificateurs <span class="inline-tex" data-tex="\forall"></span> et <span class="inline-tex" data-tex="\exists"></span> fixent l’ordre des dépendances ; les inverser change le sens de la phrase.`,
-          String.raw`La négation s’obtient mécaniquement en poussant le « non » jusqu’aux prédicats. C’est le premier réflexe à acquérir : une preuve par l’absurde ou par contraposée commence souvent par une négation correcte.`,
-        ],
-        formula: String.raw`\neg\bigl(\forall x\in E,\ P(x)\bigr)\iff \exists x\in E,\ \neg P(x)`,
-        note: String.raw`« Pour tout <span class="inline-tex" data-tex="\varepsilon>0"></span>, il existe <span class="inline-tex" data-tex="N"></span> tel que… » n’est pas « il existe <span class="inline-tex" data-tex="N"></span> tel que pour tout <span class="inline-tex" data-tex="\varepsilon>0"></span>… ». Écris toujours les dépendances dans l’ordre.`,
-        figure: "venn",
-      },
-      {
-        id: "ensembles-applications",
-        kicker: "02 · Le langage",
-        title: "Ensembles, applications et familles",
-        paragraphs: [
-          String.raw`Un ensemble se décrit en compréhension ou en extension. Les opérations <span class="inline-tex" data-tex="\cup"></span>, <span class="inline-tex" data-tex="\cap"></span>, <span class="inline-tex" data-tex="\setminus"></span> et le complémentaire obéissent aux lois de De Morgan. Une application <span class="inline-tex" data-tex="f:E\to F"></span> associe à chaque <span class="inline-tex" data-tex="x"></span> un unique <span class="inline-tex" data-tex="f(x)"></span>.`,
-          String.raw`L’image directe ne commute pas avec l’intersection en général ; l’image réciproque, elle, commute avec toutes les opérations. Cette asymétrie explique beaucoup de démonstrations d’injectivité et de continuité.`,
-          String.raw`<strong>Théorème.</strong> Soit <span class="inline-tex" data-tex="f:E\to F"></span>. Pour toutes parties <span class="inline-tex" data-tex="A,B\subset E"></span> et <span class="inline-tex" data-tex="B_1,B_2\subset F"></span>, on a <span class="inline-tex" data-tex="f(A\cup B)=f(A)\cup f(B)"></span>, <span class="inline-tex" data-tex="f^{-1}(B_1\cup B_2)=f^{-1}(B_1)\cup f^{-1}(B_2)"></span>, <span class="inline-tex" data-tex="f^{-1}(B_1\cap B_2)=f^{-1}(B_1)\cap f^{-1}(B_2)"></span> et <span class="inline-tex" data-tex="f^{-1}(F\setminus B_1)=E\setminus f^{-1}(B_1)"></span>.`,
-          String.raw`<strong>Démonstration.</strong> Pour la première égalité, on procède par double inclusion : si <span class="inline-tex" data-tex="y\in f(A\cup B)"></span>, il existe <span class="inline-tex" data-tex="x\in A\cup B"></span> tel que <span class="inline-tex" data-tex="y=f(x)"></span> ; alors <span class="inline-tex" data-tex="x\in A"></span> ou <span class="inline-tex" data-tex="x\in B"></span>, donc <span class="inline-tex" data-tex="y\in f(A)\cup f(B)"></span>. La réciproque est immédiate. Pour les images réciproques, on raisonne par équivalence : <span class="inline-tex" data-tex="x\in f^{-1}(B_1\cap B_2)"></span> si et seulement si <span class="inline-tex" data-tex="f(x)\in B_1\cap B_2"></span>, c'est-à-dire <span class="inline-tex" data-tex="f(x)\in B_1"></span> et <span class="inline-tex" data-tex="f(x)\in B_2"></span>. Le complémentaire se traite de la même façon.`,
-        ],
-        formula: String.raw`f^{-1}(B)=\{x\in E\mid f(x)\in B\}`,
-        note: String.raw`Pour montrer qu’une application est bijective, prouve l’existence d’une réciproque plutôt que de vérifier injectivité et surjectivité séparément quand c’est possible.`,
-      },
-      {
-        id: "schemas-preuve",
-        kicker: "03 · En pratique",
-        title: "Trois schémas de preuve et la récurrence",
-        paragraphs: [
-          String.raw`Preuve directe : on part des hypothèses et on avance par implications. Contraposée : on prouve <span class="inline-tex" data-tex="\neg Q\Rightarrow\neg P"></span>. Absurde : on suppose <span class="inline-tex" data-tex="P"></span> et <span class="inline-tex" data-tex="\neg Q"></span> et on cherche une contradiction. Récurrence : on isole un premier cas et un pas.`,
-          String.raw`Pour montrer que <span class="inline-tex" data-tex="\sqrt{2}"></span> est irrationnel, on suppose <span class="inline-tex" data-tex="\sqrt{2}=p/q"></span> avec <span class="inline-tex" data-tex="p\wedge q=1"></span>. On élève au carré : <span class="inline-tex" data-tex="p^2=2q^2"></span>, donc <span class="inline-tex" data-tex="p"></span> est pair, puis <span class="inline-tex" data-tex="q"></span> aussi. Contradiction avec la coprimalité.`,
-          String.raw`<strong>Exemple.</strong> Montrons par récurrence que, pour tout <span class="inline-tex" data-tex="n\ge1"></span>, <span class="inline-tex" data-tex="\sum_{k=1}^{n}k=\frac{n(n+1)}{2}"></span>. Pour <span class="inline-tex" data-tex="n=1"></span>, les deux membres valent <span class="inline-tex" data-tex="1"></span>. Si la formule est vraie au rang <span class="inline-tex" data-tex="n"></span>, alors <span class="inline-tex" data-tex="\sum_{k=1}^{n+1}k=\frac{n(n+1)}{2}+(n+1)=\frac{(n+1)(n+2)}{2}"></span> : la propriété est vraie au rang <span class="inline-tex" data-tex="n+1"></span>.`,
-        ],
-        formula: String.raw`\bigl(P(0)\ \wedge\ \forall n\in\mathbb{N},\ (P(n)\Rightarrow P(n+1))\bigr)\Rightarrow \forall n\in\mathbb{N},\ P(n)`,
-        note: String.raw`Une récurrence mal initialisée ne prouve rien. Vérifie le rang de départ et écris explicitement l’hypothèse de récurrence avant de l’utiliser.`,
-      },
-    ],
+    sections: [],
+    richContent: MATHS_RAISONNEMENT_CONTENT,
   },
   {
     id: "calcul-algebrique-trigonometrie",

@@ -1,0 +1,851 @@
+{
+  "metadata": {
+    "title": "Cours de Mathématiques — MPSI : Raisonnement et vocabulaire ensembliste",
+    "level": "MPSI (Classes Préparatoires aux Grandes Écoles)",
+    "style": "Rigueur et précision Louis-le-Grand (Denis Bertault & Alain Troesch), architecture progressive type BibMath",
+    "language": "fr",
+    "latex_conventions": {
+      "inline_math": "$...$",
+      "display_math": "$$...$$",
+      "escaping": "Les antislashs LaTeX sont échappés au format JSON standard (\\\\) afin de restituer exactement le code LaTeX après désérialisation."
+    }
+  },
+  "introduction": "Ce chapitre constitue le socle grammatical et logique de toute l'année de MPSI. En classes préparatoires, on ne se contente plus d'appliquer des recettes de calcul : chaque assertion doit être parfaitement quantifiée, chaque objet introduit avant d'être manipulé, et chaque implication justifiée sans ambiguïté.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Logique propositionnelle et calcul des prédicats",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Assertions et connecteurs logiques",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Assertion / Proposition",
+              "content": "Une **assertion** (ou proposition logique) est un énoncé mathématique syntaxiquement correct auquel on peut attribuer sans ambiguïté une et une seule valeur de vérité : **Vrai** ($V$ ou $1$) ou **Faux** ($F$ ou $0$)."
+            },
+            {
+              "type": "examples",
+              "items": [
+                "« $2 + 2 = 4$ » est une assertion vraie.",
+                "« Tout entier pair supérieur ou égal à $4$ est somme de deux nombres premiers » (conjecture de Goldbach) est une assertion : bien que nous ne sachions pas encore la démontrer, elle est soit vraie, soit fausse.",
+                "« $x^2 - 1 = 0$ » n'est **pas** une assertion tant que $x$ n'est pas quantifié : c'est un **prédicat** (ou forme propositionnelle) dépendant d'une variable libre $x$."
+              ]
+            },
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Connecteurs logiques fondamentaux",
+              "intro": "Soient $P$ et $Q$ deux assertions. On définit cinq nouvelles assertions à partir de $P$ et $Q$ :",
+              "items": [
+                {
+                  "name": "La négation",
+                  "latex": "\\neg P",
+                  "reading": "$\\text{non } P$",
+                  "description": "Vraie lorsque $P$ est fausse, fausse lorsque $P$ est vraie."
+                },
+                {
+                  "name": "La conjonction",
+                  "latex": "P \\wedge Q",
+                  "reading": "$P \\text{ et } Q$",
+                  "description": "Vraie si et seulement si $P$ et $Q$ sont toutes les deux vraies."
+                },
+                {
+                  "name": "La disjonction",
+                  "latex": "P \\vee Q",
+                  "reading": "$P \\text{ ou } Q$",
+                  "description": "Vraie si et seulement si au moins l'une des deux assertions $P$, $Q$ est vraie (le « ou » mathématique est **inclusif**)."
+                },
+                {
+                  "name": "L'implication",
+                  "latex": "P \\implies Q",
+                  "reading": "$P \\text{ implique } Q$",
+                  "description": "Fausse uniquement lorsque $P$ est vraie et $Q$ est fausse ; vraie dans les trois autres cas."
+                },
+                {
+                  "name": "L'équivalence",
+                  "latex": "P \\iff Q",
+                  "reading": "$P \\text{ équivaut à } Q$",
+                  "description": "Vraie lorsque $P$ et $Q$ ont la même valeur de vérité."
+                }
+              ]
+            },
+            {
+              "type": "truth_table",
+              "title": "Table de vérité des connecteurs logiques",
+              "headers": [
+                "$P$",
+                "$Q$",
+                "$\\neg P$",
+                "$P \\wedge Q$",
+                "$P \\vee Q$",
+                "$P \\implies Q$",
+                "$P \\iff Q$"
+              ],
+              "rows": [
+                [
+                  "$V$",
+                  "$V$",
+                  "$F$",
+                  "$V$",
+                  "$V$",
+                  "$V$",
+                  "$V$"
+                ],
+                [
+                  "$V$",
+                  "$F$",
+                  "$F$",
+                  "$F$",
+                  "$V$",
+                  "$F$",
+                  "$F$"
+                ],
+                [
+                  "$F$",
+                  "$V$",
+                  "$V$",
+                  "$F$",
+                  "$V$",
+                  "$V$",
+                  "$F$"
+                ],
+                [
+                  "$F$",
+                  "$F$",
+                  "$V$",
+                  "$F$",
+                  "$F$",
+                  "$V$",
+                  "$V$"
+                ]
+              ]
+            },
+            {
+              "type": "warning",
+              "title": "Le piège de l'implication quand l'hypothèse est fausse",
+              "content": "La ligne $P = F, Q = V$ et la ligne $P = F, Q = F$ donnent toutes deux $P \\implies Q$ vraie (*ex falso quodlibet* : du faux découle n'importe quoi). Par exemple, l'assertion « $0 = 1 \\implies 2 = 3$ » est **vraie** ! Voyez l'implication comme une promesse contractuelle : *« Si tu obtiens $18$ au prochain DS, je t'offre un livre »*. Si tu n'as pas $18$ ($P$ est fausse), la promesse n'est jamais trahie, que j'offre un livre ou non. En revanche, écrire $P \\implies Q$ sur une copie ne prouve en rien que $Q$ est vraie : il faut **en plus** avoir établi que $P$ est vraie (règle du *modus ponens*)."
+            },
+            {
+              "type": "writing_tip",
+              "title": "Ne confondez pas $\\implies$ et « donc »",
+              "content": "Le symbole $\\implies$ est un connecteur logique qui fabrique une assertion composée ; ce n'est pas une abréviation sténographique pour « donc ». Écrivez en français : « Comme $x = 2$, on en déduit que $x^2 = 4$ », et réservez les symboles $\\implies$ et $\\iff$ à l'intérieur des énoncés formels ou des chaînes d'équivalences rigoureusement justifiées."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Équivalences propositionnelles remarquables",
+              "intro": "Soient $P, Q, R$ trois assertions. On dispose des équivalences logiques suivantes :",
+              "items": [
+                {
+                  "name": "Double négation",
+                  "latex": "$$\\neg(\\neg P) \\iff P$$"
+                },
+                {
+                  "name": "Commutativité et associativité",
+                  "content": "$\\wedge$ et $\\vee$ sont commutatifs et associatifs."
+                },
+                {
+                  "name": "Distributivité mutuelle",
+                  "latex": "$$P \\wedge (Q \\vee R) \\iff (P \\wedge Q) \\vee (P \\wedge R) \\qquad \\text{et} \\qquad P \\vee (Q \\wedge R) \\iff (P \\vee Q) \\wedge (P \\vee R)$$"
+                },
+                {
+                  "name": "Lois de De Morgan",
+                  "latex": "$$\\neg(P \\wedge Q) \\iff (\\neg P) \\vee (\\neg Q) \\qquad \\text{et} \\qquad \\neg(P \\vee Q) \\iff (\\neg P) \\wedge (\\neg Q)$$"
+                },
+                {
+                  "name": "Définition alternative et négation de l'implication",
+                  "latex": "$$(P \\implies Q) \\iff (\\neg P \\vee Q) \\qquad \\text{et} \\qquad \\neg(P \\implies Q) \\iff (P \\wedge \\neg Q)$$"
+                },
+                {
+                  "name": "Contraposition",
+                  "latex": "$$(P \\implies Q) \\iff (\\neg Q \\implies \\neg P)$$"
+                },
+                {
+                  "name": "Double implication",
+                  "latex": "$$(P \\iff Q) \\iff \\big((P \\implies Q) \\wedge (Q \\implies P)\\big)$$"
+                }
+              ]
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Tous ces résultats se démontrent rigoureusement en dressant les tables de vérité des membres de gauche et de droite et en constatant l'identité colonne par colonne. Par exemple, pour la négation de l'implication, $P \\implies Q$ est équivalente à $\\neg P \\vee Q$, donc par De Morgan et double négation :\n$$\\neg(P \\implies Q) \\iff \\neg(\\neg P \\vee Q) \\iff \\neg(\\neg P) \\wedge \\neg Q \\iff P \\wedge \\neg Q.$$\nC'est exactement ce qui explique comment on réfute une implication : pour montrer que « $P \\implies Q$ » est fausse, on exhibe un contre-exemple où $P$ est vraie **et** $Q$ est fausse."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Quantificateurs universel et existentiel",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Quantificateurs $\\forall$, $\\exists$, $\\exists!$",
+              "intro": "Soient $E$ un ensemble et $P(x)$ un prédicat portant sur une variable $x \\in E$.",
+              "items": [
+                {
+                  "name": "Quantificateur universel",
+                  "latex": "\\forall x \\in E,\\; P(x)",
+                  "description": "L'assertion « $\\forall x \\in E,\\; P(x)$ » (*pour tout $x$ appartenant à $E$, $P(x)$ est vraie*) est vraie lorsque $P(x)$ est vraie pour **chaque** élément $x$ de $E$."
+                },
+                {
+                  "name": "Quantificateur existentiel",
+                  "latex": "\\exists x \\in E,\\; P(x)",
+                  "description": "L'assertion « $\\exists x \\in E,\\; P(x)$ » (*il existe au moins un $x$ appartenant à $E$ tel que $P(x)$ est vraie*) est vraie lorsqu'il existe **au moins un** élément $x_0 \\in E$ tel que $P(x_0)$ est vraie."
+                },
+                {
+                  "name": "Existence et unicité",
+                  "latex": "\\exists! x \\in E,\\; P(x)",
+                  "description": "L'assertion « $\\exists! x \\in E,\\; P(x)$ » (*il existe un unique $x$ dans $E$ tel que $P(x)$*) signifie :\n$$\\big(\\exists x \\in E,\\; P(x)\\big) \\;\\wedge\\; \\big(\\forall (x, y) \\in E^2,\\; (P(x) \\wedge P(y)) \\implies x = y\\big).$$"
+                }
+              ]
+            },
+            {
+              "type": "remark",
+              "title": "Cas de l'ensemble vide",
+              "content": "Par convention logique universelle, l'assertion « $\\forall x \\in \\emptyset,\\; P(x)$ » est **toujours vraie** (vérité par vacuité : on ne peut trouver aucun $x \\in \\emptyset$ qui la mette en défaut), tandis que « $\\exists x \\in \\emptyset,\\; P(x)$ » est **toujours fausse**."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Négation des quantificateurs",
+              "content": "Soient $E$ un ensemble et $P(x)$ un prédicat sur $E$. Alors :\n$$\\neg\\big(\\forall x \\in E,\\; P(x)\\big) \\iff \\big(\\exists x \\in E,\\; \\neg P(x)\\big)$$\n$$\\neg\\big(\\exists x \\in E,\\; P(x)\\big) \\iff \\big(\\forall x \\in E,\\; \\neg P(x)\\big).$$"
+            },
+            {
+              "type": "method",
+              "title": "Nier une phrase complexe à plusieurs quantificateurs",
+              "content": "Pour nier une assertion comportant plusieurs quantificateurs emboîtés, on lit la phrase de gauche à droite en remplaçant chaque $\\forall$ par $\\exists$, chaque $\\exists$ par $\\forall$, **sans jamais toucher aux domaines d'appartenance** ($\\in E$), puis on nie le prédicat final.",
+              "example": {
+                "title": "Continuité et discontinuité d'une fonction $f : \\mathbb{R} \\to \\mathbb{R}$ en $a$",
+                "statement": "$$f \\text{ continue en } a \\iff \\forall \\varepsilon > 0,\\; \\exists \\eta > 0,\\; \\forall x \\in \\mathbb{R},\\; |x - a| \\leqslant \\eta \\implies |f(x) - f(a)| \\leqslant \\varepsilon.$$",
+                "negation": "$$f \\text{ discontinue en } a \\iff \\exists \\varepsilon > 0,\\; \\forall \\eta > 0,\\; \\exists x \\in \\mathbb{R},\\; \\big(|x - a| \\leqslant \\eta \\;\\wedge\\; |f(x) - f(a)| > \\varepsilon\\big).$$"
+              }
+            },
+            {
+              "type": "warning",
+              "title": "Piège classique de l'ordre des quantificateurs",
+              "content": "On peut permuter deux quantificateurs de **même nature** :\n$$(\\forall x \\in E,\\; \\forall y \\in F,\\; P(x,y)) \\iff (\\forall y \\in F,\\; \\forall x \\in E,\\; P(x,y))$$\n$$(\\exists x \\in E,\\; \\exists y \\in F,\\; P(x,y)) \\iff (\\exists y \\in F,\\; \\exists x \\in E,\\; P(x,y)).$$\nEn revanche, on ne peut **jamais** permuter sans précaution un $\\forall$ et un $\\exists$ ! Dans « $\\forall x \\in E,\\; \\exists y \\in F,\\; P(x,y)$ », l'élément $y$ peut **dépendre** de $x$ (on le note parfois $y_x$). Dans « $\\exists y \\in F,\\; \\forall x \\in E,\\; P(x,y)$ », il existe un **même** $y$ universel qui convient simultanément pour tous les $x \\in E$.\n*Exemple :* « $\\forall x \\in \\mathbb{R},\\; \\exists y \\in \\mathbb{R},\\; x < y$ » est vraie ($y = x + 1$), alors que « $\\exists y \\in \\mathbb{R},\\; \\forall x \\in \\mathbb{R},\\; x < y$ » est fausse ($\\mathbb{R}$ n'est pas majoré). En général, on a seulement l'implication unidirectionnelle :\n$$\\big(\\exists y \\in F,\\; \\forall x \\in E,\\; P(x,y)\\big) \\implies \\big(\\forall x \\in E,\\; \\exists y \\in F,\\; P(x,y)\\big).$$"
+            },
+            {
+              "type": "warning",
+              "title": "Variables muettes et portée d'un quantificateur",
+              "content": "Dans « $\\forall x \\in E,\\; P(x)$ », la lettre $x$ est **muette** : la remplacer partout par $t$ ne change pas le sens de l'assertion. De plus, la portée de $x$ s'arrête à la fin de l'assertion quantifiée. Écrire « $\\forall x \\in \\mathbb{R},\\; x^2 \\geqslant 0$, donc $x$ est quelconque » est un non-sens syntaxique : hors du champ du $\\forall$, la variable $x$ n'existe plus !"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Modes de raisonnement en mathématiques",
+      "intro": "En MPSI, la structure d'une démonstration est dictée par la forme logique de l'énoncé à prouver.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Raisonnement direct (et règles de rédaction des quantificateurs)",
+          "blocks": [
+            {
+              "type": "writing_tip",
+              "title": "Les quatre réflexes de survie sur copie",
+              "items": [
+                "**Pour démontrer « $\\forall x \\in E,\\; P(x)$ » :** On écrit en première ligne : **« Soit $x \\in E$. »** Dès cet instant, $x$ désigne un élément **fixé** (mais arbitraire) de $E$. On démontre alors $P(x)$ pour cet élément fixé, sans jamais faire d'hypothèse supplémentaire sur $x$.",
+                "**Pour démontrer « $\\exists x \\in E,\\; P(x)$ » :** On doit **exhiber** un candidat précis $x_0$ (souvent trouvé au brouillon), puis vérifier deux choses : d'une part que $x_0 \\in E$, d'autre part que $P(x_0)$ est vraie. On rédige : **« Posons $x_0 = \\dots$. Alors $x_0 \\in E$ et $\\dots$ »**.",
+                "**Pour utiliser une hypothèse « $\\forall x \\in E,\\; P(x)$ » :** On a le droit de l'appliquer à n'importe quel élément $a \\in E$ déjà introduit dans la preuve (« En appliquant l'hypothèse à $a = \\dots \\in E$, on obtient $P(a)$ »).",
+                "**Pour utiliser une hypothèse « $\\exists x \\in E,\\; P(x)$ » :** On introduit un témoin fixe en écrivant : **« Il existe $x_0 \\in E$ tel que $P(x_0)$. Fixons un tel $x_0$. »** (Attention à ne pas réutiliser le nom d'une variable déjà prise !)."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Raisonnement par disjonction de cas",
+          "blocks": [
+            {
+              "type": "text",
+              "content": "Il repose sur l'équivalence logique :\n$$\\big((P \\vee Q) \\implies R\\big) \\iff \\big((P \\implies R) \\;\\wedge\\; (Q \\implies R)\\big).$$\nPlus généralement, si $E = A_1 \\cup A_2 \\cup \\dots \\cup A_n$, pour montrer $\\forall x \\in E,\\; R(x)$, il suffit de montrer séparément $R(x)$ pour $x \\in A_1$, puis pour $x \\in A_2$, etc., en veillant à ce que les cas couvrent **la totalité** de $E$."
+            },
+            {
+              "type": "example",
+              "title": "Parité de $n(n+1)$",
+              "statement": "Montrer que pour tout $n \\in \\mathbb{N}$, l'entier $n(n+1)$ est pair.",
+              "solution": "*Cas 1 : $n$ est pair.* Il existe $k \\in \\mathbb{N}$ tel que $n = 2k$, d'où $n(n+1) = 2\\big(k(2k+1)\\big)$, qui est pair.\n*Cas 2 : $n$ est impair.* Il existe $k \\in \\mathbb{N}$ tel que $n = 2k+1$, d'où $n(n+1) = (2k+1)(2k+2) = 2\\big((2k+1)(k+1)\\big)$, qui est pair.\nDans tous les cas, $n(n+1)$ est pair."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Raisonnement par contraposée",
+          "blocks": [
+            {
+              "type": "text",
+              "content": "Pour démontrer l'implication $P \\implies Q$, il est souvent plus simple de démontrer sa contraposée $\\neg Q \\implies \\neg P$. On commence alors la preuve par : **« Supposons $\\neg Q$ et montrons $\\neg P$. »**"
+            },
+            {
+              "type": "example",
+              "title": "Si $n^2$ est pair, alors $n$ est pair",
+              "statement": "Soit $n \\in \\mathbb{N}$. Montrons que si $n^2$ est pair, alors $n$ est pair.",
+              "solution": "*Par contraposée*, supposons que $n$ ne soit pas pair, c'est-à-dire que $n$ soit impair. Il existe alors $k \\in \\mathbb{N}$ tel que $n = 2k+1$. On calcule :\n$$n^2 = (2k+1)^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1.$$\nAinsi $n^2$ est impair, donc $n^2$ n'est pas pair. Par contraposition, si $n^2$ est pair, alors $n$ est pair."
+            }
+          ]
+        },
+        {
+          "id": "II.4",
+          "title": "Raisonnement par l'absurde",
+          "blocks": [
+            {
+              "type": "text",
+              "content": "Le raisonnement par l'absurde repose sur le principe du tiers exclu : pour démontrer une assertion $R$, on suppose $\\neg R$ et on déduit une contradiction logique (une assertion de la forme $C \\wedge \\neg C$, comme $0 = 1$ ou $x \\in A \\wedge x \\notin A$). En particulier, pour démontrer $P \\implies Q$ par l'absurde, on suppose sa négation $P \\wedge \\neg Q$ et on cherche une contradiction."
+            },
+            {
+              "type": "remark",
+              "title": "Nuance subtile : Absurde vs Contraposée",
+              "content": "Dans un raisonnement par contraposée pour prouver $P \\implies Q$, on part de $\\neg Q$ et on vise spécifiquement $\\neg P$. Dans un raisonnement par l'absurde, on part de $P$ **et** $\\neg Q$ simultanément, et l'on peut aboutir à n'importe quelle contradiction (pas nécessairement $\\neg P$). Dès qu'une preuve par contraposée suffit, préférez-la : elle est plus directe et plus lisible."
+            },
+            {
+              "type": "example",
+              "title": "Irrationalité de $\\sqrt{2}$",
+              "statement": "Démontrer que $\\sqrt{2} \\notin \\mathbb{Q}$.",
+              "solution": "Supposons par l'absurde que $\\sqrt{2} \\in \\mathbb{Q}$. Il existe alors $(p, q) \\in \\mathbb{N} \\times \\mathbb{N}^*$ tel que $\\sqrt{2} = \\frac{p}{q}$ avec $\\mathrm{pgcd}(p, q) = 1$ (fraction irréductible). En élevant au carré, $p^2 = 2q^2$, donc $p^2$ est pair. D'après l'exemple précédent, $p$ est pair : il existe $k \\in \\mathbb{N}$ tel que $p = 2k$. En substituant, $4k^2 = 2q^2$, soit $q^2 = 2k^2$, d'où $q^2$ est pair, et donc $q$ est pair. Ainsi $2$ divise à la fois $p$ et $q$, ce qui contredit $\\mathrm{pgcd}(p,q) = 1$. Absurde. Donc $\\sqrt{2} \\notin \\mathbb{Q}$."
+            }
+          ]
+        },
+        {
+          "id": "II.5",
+          "title": "Raisonnement par analyse-synthèse",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Schéma de l'analyse-synthèse",
+              "intro": "C'est la méthode reine en MPSI pour résoudre les problèmes d'existence et d'unicité (équations fonctionnelles, décomposition en somme directe, etc.). Pour déterminer l'ensemble $\\mathcal{S}$ des objets $x \\in E$ vérifiant une propriété $P(x)$ :",
+              "steps": [
+                "**Analyse (conditions nécessaires / unicité) :** On suppose qu'il existe $x \\in E$ vérifiant $P(x)$. Par déductions successives, on restreint les candidats possibles jusqu'à isoler une forme explicite nécessaire pour $x$. À l'issue de l'analyse, on a prouvé une implication : *« Si $x$ est solution, alors $x$ appartient à un ensemble restreint $\\mathcal{C}$ »*.",
+                "**Synthèse (conditions suffisantes / existence) :** On prend chacun des candidats $x \\in \\mathcal{C}$ trouvés lors de l'analyse et on **vérifie directement** qu'il appartient bien à $E$ et qu'il satisfait effectivement $P(x)$."
+              ]
+            },
+            {
+              "type": "warning",
+              "title": "L'étape de synthèse est indispensable",
+              "content": "L'analyse seule ne prouve jamais l'existence d'une solution : si vous partez de l'hypothèse qu'un éléphant rose existe dans la salle et déduisez qu'il pèse au moins une tonne, vous n'avez pas prouvé qu'il y a un éléphant rose dans la salle."
+            },
+            {
+              "type": "example",
+              "title": "Décomposition d'une fonction en partie paire et partie impaire",
+              "statement": "Montrer que toute fonction $f : \\mathbb{R} \\to \\mathbb{R}$ s'écrit de manière unique comme la somme d'une fonction paire et d'une fonction impaire.",
+              "solution": "**Analyse :** Soient $p, i : \\mathbb{R} \\to \\mathbb{R}$ respectivement paire et impaire telles que $f = p + i$. Alors pour tout $x \\in \\mathbb{R}$ :\n$$\\begin{cases} f(x) = p(x) + i(x) \\\\ f(-x) = p(-x) + i(-x) = p(x) - i(x). \\end{cases}$$\nPar demi-somme et demi-différence, on obtient nécessairement pour tout $x \\in \\mathbb{R}$ :\n$$p(x) = \\frac{f(x) + f(-x)}{2} \\qquad \\text{et} \\qquad i(x) = \\frac{f(x) - f(-x)}{2}.$$\nCela prouve l'**unicité** du couple $(p, i)$.\n\n**Synthèse :** Définissons $p$ et $i$ sur $\\mathbb{R}$ par les formules ci-dessus.\n- Pour tout $x \\in \\mathbb{R}$, $p(-x) = \\frac{f(-x) + f(x)}{2} = p(x)$ et $i(-x) = \\frac{f(-x) - f(x)}{2} = -i(x)$, donc $p$ est paire et $i$ est impaire.\n- De plus, pour tout $x \\in \\mathbb{R}$, $p(x) + i(x) = \\frac{2f(x)}{2} = f(x)$, soit $f = p + i$.\nCela prouve l'**existence**."
+            }
+          ]
+        },
+        {
+          "id": "II.6",
+          "title": "Raisonnements par récurrence",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Principes de récurrence sur $\\mathbb{N}$",
+              "intro": "Le principe de récurrence est un axiome fondamental de l'ensemble $\\mathbb{N}$ des entiers naturels (équivalent au fait que toute partie non vide de $\\mathbb{N}$ admet un plus petit élément). Soient $n_0 \\in \\mathbb{N}$ et $P(n)$ un prédicat portant sur $n \\in \\mathbb{N}$.",
+              "items": [
+                {
+                  "name": "Récurrence simple",
+                  "content": "Si $P(n_0)$ est vraie et si $\\forall n \\geqslant n_0,\\; \\big(P(n) \\implies P(n+1)\\big)$, alors $\\forall n \\geqslant n_0,\\; P(n)$."
+                },
+                {
+                  "name": "Récurrence à $k$ pas (ex. double pour $k=2$)",
+                  "content": "Si $P(n_0)$ et $P(n_0+1)$ sont vraies et si $\\forall n \\geqslant n_0,\\; \\big((P(n) \\wedge P(n+1)) \\implies P(n+2)\\big)$, alors $\\forall n \\geqslant n_0,\\; P(n)$."
+                },
+                {
+                  "name": "Récurrence forte",
+                  "content": "Si $P(n_0)$ est vraie et si $\\forall n \\geqslant n_0,\\; \\Big(\\big(\\forall m \\in \\llbracket n_0, n \\rrbracket,\\; P(m)\\big) \\implies P(n+1)\\Big)$, alors $\\forall n \\geqslant n_0,\\; P(n)$."
+                }
+              ]
+            },
+            {
+              "type": "writing_tip",
+              "title": "Les trois erreurs fatales en récurrence",
+              "items": [
+                "**Oublier de nommer le prédicat $P(n)$ :** Définissez explicitement $P(n)$ avant l'initialisation ! Ne mettez jamais le quantificateur « $\\forall n \\in \\mathbb{N}$ » à l'intérieur de $P(n)$.",
+                "**Supposer $P(n)$ pour tout $n$ dans l'hérédité :** On écrit : *« Soit $n \\geqslant n_0$ fixé. Supposons $P(n)$ vraie et montrons $P(n+1)$. »*",
+                "**Oublier le décalage d'indice à l'initialisation** dans une récurrence à $2$ pas (il faut vérifier **deux** rangs initiaux : $P(n_0)$ et $P(n_0+1)$)."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Récurrence forte : Existence de la décomposition en facteurs premiers",
+              "statement": "Montrer que tout entier $n \\geqslant 2$ s'écrit comme un produit fini de nombres premiers.",
+              "solution": "Pour tout $n \\geqslant 2$, notons $P(n)$ : « $n$ est un produit fini de nombres premiers ».\n- *Initialisation ($n=2$) :* $2$ est premier, donc produit d'un seul nombre premier. $P(2)$ est vraie.\n- *Hérédité :* Soit $n \\geqslant 2$ fixé. Supposons $P(m)$ vraie pour tout entier $m \\in \\llbracket 2, n \\rrbracket$, et montrons $P(n+1)$.\n  - Si $n+1$ est premier, $P(n+1)$ est immédiatement vraie.\n  - Si $n+1$ est composé, il existe deux entiers $a, b \\in \\llbracket 2, n \\rrbracket$ tels que $n+1 = ab$. Par hypothèse de récurrence forte appliquée à $a$ et à $b$ (qui sont bien compris entre $2$ et $n$), $a$ et $b$ sont des produits finis de nombres premiers ; leur produit $n+1 = ab$ l'est donc également.\nPar principe de récurrence forte, $\\forall n \\geqslant 2,\\; P(n)$ est vraie."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Vocabulaire et opérations sur les ensembles",
+      "intro": "En MPSI, on adopte le point de vue naïf de la théorie des ensembles (suffisant pour éviter les paradoxes comme le paradoxe de Russell : « il n'existe pas d'ensemble de tous les ensembles »).",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Appartenance, inclusion, ensemble des parties",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Appartenance, inclusion, égalité",
+              "items": [
+                "La relation $x \\in E$ signifie que $x$ est un **élément** de l'ensemble $E$ ; sa négation est $x \\notin E$.",
+                "L'**ensemble vide**, noté $\\emptyset$, est l'unique ensemble ne contenant aucun élément : $\\forall x,\\; x \\notin \\emptyset$.",
+                "Soient $A$ et $B$ deux ensembles. On dit que $A$ est **inclus** dans $B$ (ou que $A$ est une **partie** ou un **sous-ensemble** de $B$), et l'on note $A \\subset B$, lorsque :\n$$\\forall x,\\; (x \\in A \\implies x \\in B).$$",
+                "**Axiome d'extensionnalité (Égalité d'ensembles) :** Deux ensembles $A$ et $B$ sont égaux si et seulement s'ils ont exactement les mêmes éléments, ce qui équivaut à la double inclusion :\n$$A = B \\iff (A \\subset B \\;\\wedge\\; B \\subset A).$$"
+              ]
+            },
+            {
+              "type": "warning",
+              "title": "Ne confondez jamais $\\in$ et $\\subset$",
+              "content": "Le symbole $\\in$ relie un **élément** à un **ensemble** ($2 \\in \\mathbb{N}$), tandis que le symbole $\\subset$ relie deux **ensembles** ($\\{2\\} \\subset \\mathbb{N}$). Écrire $2 \\subset \\mathbb{N}$ ou $\\{2\\} \\in \\mathbb{N}$ est une faute de typage grave. En revanche, on a $\\{2\\} \\in \\mathcal{P}(\\mathbb{N})$ !"
+            },
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Ensemble des parties $\\mathcal{P}(E)$",
+              "content": "Soit $E$ un ensemble. L'ensemble dont les éléments sont toutes les parties de $E$ est appelé **ensemble des parties** de $E$ et noté $\\mathcal{P}(E)$. Par définition :\n$$\\forall A,\\quad A \\in \\mathcal{P}(E) \\iff A \\subset E.$$"
+            },
+            {
+              "type": "remark",
+              "title": "Remarques cruciales sur $\\mathcal{P}(E)$ (style Troesch)",
+              "items": [
+                "Pour tout ensemble $E$, $\\mathcal{P}(E)$ n'est **jamais vide**, car $\\emptyset \\subset E$ et $E \\subset E$, donc $\\emptyset \\in \\mathcal{P}(E)$ et $E \\in \\mathcal{P}(E)$. En particulier, $\\mathcal{P}(\\emptyset) = \\{\\emptyset\\}$ possède $1$ élément (et non $0$ !).",
+                "Ne pas confondre $\\emptyset$ (ensemble à $0$ élément) et $\\{\\emptyset\\}$ (singleton dont l'unique élément est $\\emptyset$). On a $\\emptyset \\in \\{\\emptyset\\}$ et $\\emptyset \\subset \\{\\emptyset\\}$, mais $\\emptyset \\neq \\{\\emptyset\\}$.",
+                "Si $E$ est fini de cardinal $n \\in \\mathbb{N}$, alors $\\mathcal{P}(E)$ est fini de cardinal $2^n$."
+              ]
+            },
+            {
+              "type": "writing_tip",
+              "title": "Comment rédiger une inclusion ou une égalité d'ensembles",
+              "items": [
+                "Pour montrer $A \\subset B$, on écrit systématiquement : **« Soit $x \\in A$. Montrons que $x \\in B$. »**",
+                "Pour montrer $A = B$, on procède en général par **double inclusion** : on montre $A \\subset B$, puis $B \\subset A$. Lorsque les équivalences sont licites et propres, on peut aussi raisonner directement par équivalence sur $x \\in A \\iff \\dots \\iff x \\in B$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Opérations ensemblistes : réunion, intersection, complémentaire, différence symétrique",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Opérations sur les parties de $E$",
+              "intro": "Soit $E$ un ensemble référentiel, et soient $A, B \\in \\mathcal{P}(E)$.",
+              "items": [
+                "**Réunion :** $A \\cup B = \\{x \\in E \\mid x \\in A \\vee x \\in B\\}$.",
+                "**Intersection :** $A \\cap B = \\{x \\in E \\mid x \\in A \\wedge x \\in B\\}$. On dit que $A$ et $B$ sont **disjoints** lorsque $A \\cap B = \\emptyset$.",
+                "**Complémentaire de $A$ dans $E$ :** $\\complement_E A = \\overline{A} = E \\setminus A = \\{x \\in E \\mid x \\notin A\\}$.",
+                "**Différence (ensembliste) :** $A \\setminus B = \\{x \\in E \\mid x \\in A \\wedge x \\notin B\\} = A \\cap \\overline{B}$.",
+                "**Différence symétrique :**\n$$A \\Delta B = (A \\setminus B) \\cup (B \\setminus A) = (A \\cup B) \\setminus (A \\cap B).$$"
+              ]
+            },
+            {
+              "type": "illustration",
+              "caption": "Opérations ensemblistes sur diagrammes de Venn ($A \\cap B$, $A \\setminus B$, $A \\cup B$, $A \\Delta B$)",
+              "description": "Diagrammes de Venn illustrant l'intersection, la différence, la réunion et la différence symétrique de deux ensembles A et B.",
+              "format": "image/svg+xml",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 460\" width=\"760\" height=\"460\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <defs>\n    <clipPath id=\"clipA1\"><circle cx=\"155\" cy=\"115\" r=\"52\"/></clipPath>\n    <mask id=\"maskAminusB\">\n      <rect x=\"400\" y=\"20\" width=\"340\" height=\"190\" fill=\"white\"/>\n      <circle cx=\"595\" cy=\"115\" r=\"52\" fill=\"black\"/>\n    </mask>\n    <clipPath id=\"clipA4\"><circle cx=\"535\" cy=\"335\" r=\"52\"/></clipPath>\n    <mask id=\"maskDelta\">\n      <rect x=\"400\" y=\"240\" width=\"340\" height=\"190\" fill=\"black\"/>\n      <circle cx=\"535\" cy=\"335\" r=\"52\" fill=\"white\"/>\n      <circle cx=\"595\" cy=\"335\" r=\"52\" fill=\"white\"/>\n      <g clip-path=\"url(#clipA4)\">\n        <circle cx=\"595\" cy=\"335\" r=\"52\" fill=\"black\"/>\n      </g>\n    </mask>\n  </defs>\n  <rect width=\"760\" height=\"460\" fill=\"#ffffff\"/>\n  <g>\n    <rect x=\"20\" y=\"20\" width=\"340\" height=\"190\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n    <text x=\"34\" y=\"42\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">E</text>\n    <g clip-path=\"url(#clipA1)\">\n      <circle cx=\"215\" cy=\"115\" r=\"52\" fill=\"#3b82f6\" fill-opacity=\"0.45\"/>\n    </g>\n    <circle cx=\"155\" cy=\"115\" r=\"52\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n    <circle cx=\"215\" cy=\"115\" r=\"52\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n    <text x=\"122\" y=\"75\" font-size=\"15\" font-style=\"italic\" fill=\"#1d4ed8\">A</text>\n    <text x=\"242\" y=\"75\" font-size=\"15\" font-style=\"italic\" fill=\"#0f766e\">B</text>\n    <text x=\"190\" y=\"196\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Intersection : A ∩ B</text>\n  </g>\n  <g>\n    <rect x=\"400\" y=\"20\" width=\"340\" height=\"190\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n    <text x=\"414\" y=\"42\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">E</text>\n    <circle cx=\"535\" cy=\"115\" r=\"52\" fill=\"#3b82f6\" fill-opacity=\"0.45\" mask=\"url(#maskAminusB)\"/>\n    <circle cx=\"535\" cy=\"115\" r=\"52\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n    <circle cx=\"595\" cy=\"115\" r=\"52\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n    <text x=\"502\" y=\"75\" font-size=\"15\" font-style=\"italic\" fill=\"#1d4ed8\">A</text>\n    <text x=\"622\" y=\"75\" font-size=\"15\" font-style=\"italic\" fill=\"#0f766e\">B</text>\n    <text x=\"570\" y=\"196\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Différence : A \\ B</text>\n  </g>\n  <g>\n    <rect x=\"20\" y=\"240\" width=\"340\" height=\"190\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n    <text x=\"34\" y=\"262\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">E</text>\n    <circle cx=\"155\" cy=\"335\" r=\"52\" fill=\"#3b82f6\" fill-opacity=\"0.45\"/>\n    <circle cx=\"215\" cy=\"335\" r=\"52\" fill=\"#3b82f6\" fill-opacity=\"0.45\"/>\n    <circle cx=\"155\" cy=\"335\" r=\"52\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n    <circle cx=\"215\" cy=\"335\" r=\"52\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n    <text x=\"122\" y=\"295\" font-size=\"15\" font-style=\"italic\" fill=\"#1d4ed8\">A</text>\n    <text x=\"242\" y=\"295\" font-size=\"15\" font-style=\"italic\" fill=\"#0f766e\">B</text>\n    <text x=\"190\" y=\"416\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Réunion : A ∪ B</text>\n  </g>\n  <g>\n    <rect x=\"400\" y=\"240\" width=\"340\" height=\"190\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n    <text x=\"414\" y=\"262\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">E</text>\n    <rect x=\"450\" y=\"270\" width=\"230\" height=\"130\" fill=\"#3b82f6\" fill-opacity=\"0.45\" mask=\"url(#maskDelta)\"/>\n    <circle cx=\"535\" cy=\"335\" r=\"52\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n    <circle cx=\"595\" cy=\"335\" r=\"52\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n    <text x=\"502\" y=\"295\" font-size=\"15\" font-style=\"italic\" fill=\"#1d4ed8\">A</text>\n    <text x=\"622\" y=\"295\" font-size=\"15\" font-style=\"italic\" fill=\"#0f766e\">B</text>\n    <text x=\"570\" y=\"416\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Différence symétrique : A Δ B</text>\n  </g>\n</svg>"
+            },
+            {
+              "type": "warning",
+              "title": "Statut des diagrammes de Venn",
+              "content": "Un diagramme de Venn est un excellent outil heuristique au brouillon pour deviner un résultat ou trouver un contre-exemple, mais il ne constitue **jamais** une démonstration valide sur copie !"
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Propriétés algébriques des opérations ensemblistes",
+              "intro": "Soient $A, B, C \\in \\mathcal{P}(E)$.",
+              "items": [
+                "**Commutativité et associativité :** $\\cup$ et $\\cap$ sont commutatives et associatives.",
+                "**Éléments neutres et absorbants :**\n$$A \\cup \\emptyset = A, \\quad A \\cap E = A, \\quad A \\cup E = E, \\quad A \\cap \\emptyset = \\emptyset.$$",
+                "**Distributivités mutuelles :**\n$$A \\cap (B \\cup C) = (A \\cap B) \\cup (A \\cap C) \\qquad \\text{et} \\qquad A \\cup (B \\cap C) = (A \\cup B) \\cap (A \\cup C).$$",
+                "**Complémentaire et lois de De Morgan :**\n$$\\overline{\\overline{A}} = A, \\quad A \\cup \\overline{A} = E, \\quad A \\cap \\overline{A} = \\emptyset, \\quad \\overline{A \\cup B} = \\overline{A} \\cap \\overline{B}, \\quad \\overline{A \\cap B} = \\overline{A} \\cup \\overline{B}.$$",
+                "**Caractérisations de l'inclusion :**\n$$A \\subset B \\iff A \\cap B = A \\iff A \\cup B = B \\iff \\overline{B} \\subset \\overline{A} \\iff A \\setminus B = \\emptyset.$$",
+                "**Structure d'anneau booléen pour $(\\mathcal{P}(E), \\Delta, \\cap)$ :** La différence symétrique $\\Delta$ est commutative, associative, admet $\\emptyset$ pour élément neutre ($A \\Delta \\emptyset = A$), chaque partie est son propre symétrique ($A \\Delta A = \\emptyset$), et $\\cap$ est distributive par rapport à $\\Delta$ : $A \\cap (B \\Delta C) = (A \\cap B) \\Delta (A \\cap C)$."
+              ]
+            },
+            {
+              "type": "proof",
+              "target": "Associativité de la différence symétrique $\\Delta$ (Proposition 3, point 6)",
+              "content": "Pour tout $x \\in E$, $x \\in A \\Delta B$ signifie que $x$ appartient à un nombre **impair** (ici $1$) d'ensembles parmi $A$ et $B$. Par conséquent, $x \\in (A \\Delta B) \\Delta C$ signifie que $x$ appartient à un nombre impair d'ensembles parmi $A, B, C$ (soit $1$ seul, soit les $3$). Cette condition étant symétrique en $A, B, C$, on a $(A \\Delta B) \\Delta C = A \\Delta (B \\Delta C)$. (Une preuve alternative encore plus rapide utilise la fonction indicatrice $\\mathbf{1}_{A \\Delta B} \\equiv \\mathbf{1}_A + \\mathbf{1}_B \\pmod 2$, voir section IV.1)."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Produit cartésien et familles indexées d'ensembles",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Couple et produit cartésien",
+              "items": [
+                "Étant donnés deux éléments $x$ et $y$, on définit le **couple** $(x, y)$ caractérisé par la propriété fondamentale :\n$$\\forall (x, y, x', y'),\\quad (x, y) = (x', y') \\iff (x = x' \\;\\wedge\\; y = y').$$\n*(Note : dans la construction formelle de Kuratowski, on pose $(x, y) = \\{\\{x\\}, \\{x, y\\}\\}$).*",
+                "Soient $E$ et $F$ deux ensembles. Le **produit cartésien** de $E$ et $F$, noté $E \\times F$, est l'ensemble des couples $(x, y)$ où $x \\in E$ et $y \\in F$ :\n$$E \\times F = \\{(x, y) \\mid x \\in E \\;\\wedge\\; y \\in F\\}.$$",
+                "Plus généralement, pour $n \\in \\mathbb{N}^*$ ensembles $E_1, \\dots, E_n$, le produit $E_1 \\times \\dots \\times E_n = \\prod_{k=1}^n E_k$ est l'ensemble des $n$-uplets $(x_1, \\dots, x_n)$ avec $\\forall k \\in \\llbracket 1, n \\rrbracket,\\; x_k \\in E_k$. Lorsque $E_1 = \\dots = E_n = E$, on le note $E^n$."
+              ]
+            },
+            {
+              "type": "warning",
+              "title": "Paire vs Couple",
+              "content": "Ne pas confondre la **paire** $\\{x, y\\}$ (ensemble non ordonné à au plus $2$ éléments : $\\{x, y\\} = \\{y, x\\}$ et $\\{x, x\\} = \\{x\\}$) et le **couple** $(x, y)$ (objet ordonné : $(1, 2) \\neq (2, 1)$). Par ailleurs, $E \\times F = \\emptyset \\iff (E = \\emptyset \\vee F = \\emptyset)$."
+            },
+            {
+              "type": "definition",
+              "number": 8,
+              "title": "Famille d'ensembles, réunion et intersection généralisées",
+              "content": "Soient $I$ un ensemble (dit **ensemble d'indices**) et $(A_i)_{i \\in I}$ une famille de parties d'un ensemble $E$. On définit :\n$$\\bigcup_{i \\in I} A_i = \\{x \\in E \\mid \\exists i \\in I,\\; x \\in A_i\\} \\qquad \\text{et} \\qquad \\bigcap_{i \\in I} A_i = \\{x \\in E \\mid \\forall i \\in I,\\; x \\in A_i\\}.$$"
+            },
+            {
+              "type": "remark",
+              "title": "Convention pour $I = \\emptyset$",
+              "content": "Dans le référentiel $E$, la définition donne $\\bigcup_{i \\in \\emptyset} A_i = \\emptyset$ (car $\\exists i \\in \\emptyset$ est fausse) et $\\bigcap_{i \\in \\emptyset} A_i = E$ (car $\\forall i \\in \\emptyset,\\; x \\in A_i$ est vraie pour tout $x \\in E$)."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Lois de De Morgan généralisées",
+              "content": "Pour toute famille $(A_i)_{i \\in I}$ de parties de $E$ :\n$$\\overline{\\bigcup_{i \\in I} A_i} = \\bigcap_{i \\in I} \\overline{A_i} \\qquad \\text{et} \\qquad \\overline{\\bigcap_{i \\in I} A_i} = \\bigcup_{i \\in I} \\overline{A_i}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Pour tout $x \\in E$ :\n$$x \\in \\overline{\\bigcup_{i \\in I} A_i} \\iff \\neg\\big(\\exists i \\in I,\\; x \\in A_i\\big) \\iff \\forall i \\in I,\\; x \\notin A_i \\iff \\forall i \\in I,\\; x \\in \\overline{A_i} \\iff x \\in \\bigcap_{i \\in I} \\overline{A_i}.$$\nLa seconde égalité s'obtient de même (ou en appliquant la première à la famille $(\\overline{A_i})_{i \\in I}$ puis en prenant le complémentaire)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Applications et fonctions",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Définitions fondamentales",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 9,
+              "title": "Application",
+              "content": "Soient $E$ et $F$ deux ensembles. Une **application** $f$ de $E$ dans $F$ est la donnée d'un triplet $(E, F, \\Gamma)$ où $\\Gamma \\subset E \\times F$ (appelé **graphe** de $f$) vérifie la propriété fonctionnelle :\n$$\\forall x \\in E,\\; \\exists! y \\in F,\\quad (x, y) \\in \\Gamma.$$\nL'unique élément $y \\in F$ associé à $x \\in E$ est noté $f(x)$ et appelé **image** de $x$ par $f$. Si $y \\in F$, tout élément $x \\in E$ tel que $f(x) = y$ est appelé **antécédent** de $y$ par $f$.\nOn note $F^E$ ou $\\mathcal{F}(E, F)$ l'ensemble de toutes les applications de $E$ dans $F$, et l'on écrit :\n$$f : \\begin{array}{ccc} E & \\to & F \\\\ x & \\longmapsto & f(x) \\end{array}.$$"
+            },
+            {
+              "type": "remark",
+              "title": "Vocabulaire MPSI : Fonction vs Application et égalité d'applications",
+              "items": [
+                "Une **fonction** de $E$ dans $F$ associe à chaque $x \\in E$ **au plus** un élément de $F$ ; l'ensemble des $x \\in E$ qui admettent effectivement une image s'appelle son domaine de définition $\\mathcal{D}_f \\subset E$.",
+                "Une **application** de $E$ dans $F$ est une fonction dont le domaine de définition est **tout entier** $E$ ($\\mathcal{D}_f = E$) : chaque élément de $E$ admet **exactement** une image dans $F$.",
+                "**Égalité d'applications :** Deux applications $f : E \\to F$ et $g : E' \\to F'$ sont égales si et seulement si elles ont même ensemble de départ ($E = E'$), même ensemble d'arrivée ($F = F'$), et même valeur en tout point ($\\forall x \\in E,\\; f(x) = g(x)$)."
+              ]
+            },
+            {
+              "type": "definition",
+              "number": 10,
+              "title": "Applications remarquables et opérations locales",
+              "items": [
+                "**Application identité :** Pour tout ensemble $E$, l'application $\\mathrm{id}_E : E \\to E$ est définie par $\\forall x \\in E,\\; \\mathrm{id}_E(x) = x$.",
+                "**Restriction et corestriction :** Soient $f : E \\to F$, $A \\subset E$ et $B \\subset F$. La **restriction** de $f$ à $A$, notée $f_{|A}$, est l'application $f_{|A} : A \\to F$ définie par $\\forall x \\in A,\\; f_{|A}(x) = f(x)$. Si $\\forall x \\in E,\\; f(x) \\in B$, la **corestriction** de $f$ à $B$, notée $f^{|B}$, est l'application $f^{|B} : E \\to B$ définie par $\\forall x \\in E,\\; f^{|B}(x) = f(x)$. Inversement, si $g : A \\to F$ avec $A \\subset E$, toute application $f : E \\to F$ telle que $f_{|A} = g$ est appelée un **prolongement** de $g$ à $E$.",
+                "**Fonction indicatrice (ou caractéristique) :** Soit $A \\in \\mathcal{P}(E)$. On appelle fonction indicatrice de $A$ l'application $\\mathbf{1}_A : E \\to \\{0, 1\\}$ définie par :\n$$\\forall x \\in E,\\quad \\mathbf{1}_A(x) = \\begin{cases} 1 & \\text{si } x \\in A, \\\\ 0 & \\text{si } x \\notin A. \\end{cases}$$"
+              ]
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Calcul algébrique avec les fonctions indicatrices",
+              "intro": "Soient $A, B \\in \\mathcal{P}(E)$.",
+              "items": [
+                "$A = B \\iff \\mathbf{1}_A = \\mathbf{1}_B$, et $A \\subset B \\iff \\mathbf{1}_A \\leqslant \\mathbf{1}_B$.",
+                "$\\mathbf{1}_{\\overline{A}} = 1 - \\mathbf{1}_A$.",
+                "$\\mathbf{1}_{A \\cap B} = \\mathbf{1}_A \\mathbf{1}_B$.",
+                "$\\mathbf{1}_{A \\cup B} = \\mathbf{1}_A + \\mathbf{1}_B - \\mathbf{1}_A \\mathbf{1}_B$.",
+                "$\\mathbf{1}_{A \\Delta B} = \\mathbf{1}_A + \\mathbf{1}_B - 2\\mathbf{1}_A \\mathbf{1}_B = (\\mathbf{1}_A - \\mathbf{1}_B)^2$."
+              ]
+            },
+            {
+              "type": "remark",
+              "title": "Dénombrement d'applications",
+              "content": "Si $E$ est fini de cardinal $p \\in \\mathbb{N}$ et $F$ est fini de cardinal $n \\in \\mathbb{N}$, alors $\\mathrm{Card}(F^E) = n^p$ (avec la convention $0^0 = 1$ : il existe exactement $1$ application de $\\emptyset$ dans $\\emptyset$, à savoir l'application de graphe vide ; si $E \\neq \\emptyset$, $\\emptyset^E = \\emptyset$)."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Composition d'applications",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 11,
+              "title": "Composée de deux applications",
+              "content": "Soient $f : E \\to F$ et $g : F \\to G$ deux applications (l'ensemble d'arrivée de $f$ coïncide avec l'ensemble de départ de $g$). On définit l'application **composée** $g \\circ f : E \\to G$ (lire « $g$ rond $f$ ») par :\n$$\\forall x \\in E,\\quad (g \\circ f)(x) = g\\big(f(x)\\big).$$"
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Propriétés de la composition",
+              "items": [
+                "**Associativité :** Si $f : E \\to F$, $g : F \\to G$ et $h : G \\to H$, alors $h \\circ (g \\circ f) = (h \\circ g) \\circ f$.",
+                "**Élément neutre :** Pour toute application $f : E \\to F$, on a $f \\circ \\mathrm{id}_E = f$ et $\\mathrm{id}_F \\circ f = f$.",
+                "**Non-commutativité :** Même lorsque $f, g : E \\to E$, on a en général $g \\circ f \\neq f \\circ g$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Image directe et image réciproque d'une partie",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 12,
+              "title": "Image directe et image réciproque",
+              "intro": "Soit $f : E \\to F$ une application.",
+              "items": [
+                "Pour toute partie $A \\in \\mathcal{P}(E)$, on appelle **image directe** de $A$ par $f$ la partie de $F$ définie par :\n$$f(A) = \\{f(x) \\mid x \\in A\\} = \\{y \\in F \\mid \\exists x \\in A,\\; y = f(x)\\}.$$\nEn particulier, $f(E)$ est appelé **ensemble image** de $f$ (noté $\\mathrm{Im}(f)$).",
+                "Pour toute partie $B \\in \\mathcal{P}(F)$, on appelle **image réciproque** de $B$ par $f$ la partie de $E$ définie par :\n$$f^{-1}(B) = \\{x \\in E \\mid f(x) \\in B\\}.$$"
+              ]
+            },
+            {
+              "type": "warning",
+              "title": "Piège fondamental sur la notation $f^{-1}(B)$",
+              "content": "La notation $f^{-1}(B)$ (où $B \\subset F$) est définie **pour toute application $f : E \\to F$**, sans aucune hypothèse de bijectivité sur $f$ ! Par exemple, pour $f : \\mathbb{R} \\to \\mathbb{R},\\; x \\mapsto x^2$, $f$ n'est pas bijective, mais on a $f^{-1}([0, 4]) = [-2, 2]$ et $f^{-1}([-5, -1]) = \\emptyset$. Ne confondez pas l'application « image réciproque » $f^{-1} : \\mathcal{P}(F) \\to \\mathcal{P}(E)$ avec l'application réciproque $f^{-1} : F \\to E$ (qui n'existe que si $f$ est bijective)."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Compatibilité de $f(\\cdot)$ et $f^{-1}(\\cdot)$ avec les opérations ensemblistes",
+              "intro": "Soient $f : E \\to F$ une application, $A, A' \\in \\mathcal{P}(E)$ et $B, B' \\in \\mathcal{P}(F)$ (et plus généralement des familles $(A_i)_{i \\in I}$ et $(B_i)_{i \\in I}$).",
+              "items": [
+                "**Croissance pour l'inclusion :**\n$$A \\subset A' \\implies f(A) \\subset f(A') \\qquad \\text{et} \\qquad B \\subset B' \\implies f^{-1}(B) \\subset f^{-1}(B').$$",
+                "**Action sur les réunions (conservation totale) :**\n$$f\\left(\\bigcup_{i \\in I} A_i\\right) = \\bigcup_{i \\in I} f(A_i) \\qquad \\text{et} \\qquad f^{-1}\\left(\\bigcup_{i \\in I} B_i\\right) = \\bigcup_{i \\in I} f^{-1}(B_i).$$",
+                "**Action sur les intersections (piège sur l'image directe !) :**\n$$f\\left(\\bigcap_{i \\in I} A_i\\right) \\subset \\bigcap_{i \\in I} f(A_i) \\qquad \\text{et} \\qquad f^{-1}\\left(\\bigcap_{i \\in I} B_i\\right) = \\bigcap_{i \\in I} f^{-1}(B_i).$$\n*(L'inclusion $f(A \\cap A') \\subset f(A) \\cap f(A')$ peut être **stricte** ! On a égalité pour tout $(A, A')$ si et seulement si $f$ est injective).*",
+                "**Action sur le complémentaire (conservation pour $f^{-1}$ uniquement) :**\n$$f^{-1}(\\overline{B}) = \\overline{f^{-1}(B)} \\qquad \\text{(aucune inclusion générale entre } f(\\overline{A}) \\text{ et } \\overline{f(A)}\\text{)}.$$",
+                "**Compositions de $f$ et $f^{-1}$ sur les parties :**\n$$A \\subset f^{-1}\\big(f(A)\\big) \\qquad \\text{et} \\qquad f\\big(f^{-1}(B)\\big) = B \\cap f(E) \\subset B.$$"
+              ]
+            },
+            {
+              "type": "proof",
+              "target": "Points 3 et 5 du Théorème 2",
+              "content": "- Soit $y \\in f(A \\cap A')$. Il existe $x \\in A \\cap A'$ tel que $y = f(x)$. Comme $x \\in A$, $y \\in f(A)$ ; comme $x \\in A'$, $y \\in f(A')$. Donc $y \\in f(A) \\cap f(A')$. Contre-exemple à l'égalité : prendre $f : \\mathbb{R} \\to \\mathbb{R},\\; x \\mapsto x^2$, $A = ]-\\infty, 0]$ et $A' = [0, +\\infty[$. Alors $f(A \\cap A') = f(\\{0\\}) = \\{0\\}$, tandis que $f(A) \\cap f(A') = \\mathbb{R}_+ \\cap \\mathbb{R}_+ = \\mathbb{R}_+$.\n- Pour tout $x \\in E$, $x \\in f^{-1}(B \\cap B') \\iff f(x) \\in B \\cap B' \\iff (f(x) \\in B \\wedge f(x) \\in B') \\iff x \\in f^{-1}(B) \\cap f^{-1}(B')$.\n- Si $x \\in A$, alors $f(x) \\in f(A)$, donc par définition $x \\in f^{-1}(f(A))$. Si $y \\in f(f^{-1}(B))$, il existe $x \\in f^{-1}(B)$ tel que $y = f(x)$ ; comme $x \\in f^{-1}(B)$, $y = f(x) \\in B$, et comme $x \\in E$, $y \\in f(E)$. Réciproquement, si $y \\in B \\cap f(E)$, il existe $x \\in E$ tel que $y = f(x) \\in B$, d'où $x \\in f^{-1}(B)$ et $y \\in f(f^{-1}(B))$."
+            }
+          ]
+        },
+        {
+          "id": "IV.4",
+          "title": "Injectivité, surjectivité, bijectivité",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 13,
+              "title": "Application injective, surjective, bijective",
+              "intro": "Soit $f : E \\to F$ une application.",
+              "items": [
+                "On dit que $f$ est **injective** (ou est une **injection**) si tout élément de $F$ admet **au plus un** antécédent dans $E$ par $f$, c'est-à-dire :\n$$\\forall (x, x') \\in E^2,\\quad f(x) = f(x') \\implies x = x'$$\nou, par contraposition :\n$$\\forall (x, x') \\in E^2,\\quad x \\neq x' \\implies f(x) \\neq f(x').$$",
+                "On dit que $f$ est **surjective** (ou est une **surjection**) si tout élément de $F$ admet **au moins un** antécédent dans $E$ par $f$, c'est-à-dire :\n$$\\forall y \\in F,\\; \\exists x \\in E,\\quad y = f(x) \\qquad \\big(\\text{équivalent à } f(E) = F\\big).$$",
+                "On dit que $f$ est **bijective** (ou est une **bijection**) si $f$ est à la fois injective et surjective, ce qui équivaut à : tout élément de $F$ admet **un unique** antécédent dans $E$ par $f$ :\n$$\\forall y \\in F,\\; \\exists! x \\in E,\\quad y = f(x).$$"
+              ]
+            },
+            {
+              "type": "illustration",
+              "caption": "Diagrammes sagittaux : surjection, injection et bijection",
+              "description": "Diagrammes sagittaux comparant une surjection (au moins une flèche arrivant sur chaque élément de Y), une injection (au plus une flèche) et une bijection (exactement une flèche).",
+              "format": "image/svg+xml",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 310\" width=\"820\" height=\"310\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <defs>\n    <marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1.5 L 10 5 L 0 8.5 z\" fill=\"#2563eb\"/>\n    </marker>\n  </defs>\n  <rect width=\"820\" height=\"310\" fill=\"#ffffff\"/>\n  <g transform=\"translate(20, 15)\">\n    <text x=\"120\" y=\"20\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Surjection</text>\n    <text x=\"120\" y=\"38\" text-anchor=\"middle\" font-size=\"12\" fill=\"#475569\">(au moins 1 antécédent dans E)</text>\n    <ellipse cx=\"55\" cy=\"155\" rx=\"34\" ry=\"92\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n    <ellipse cx=\"185\" cy=\"155\" rx=\"34\" ry=\"92\" fill=\"#f0fdf4\" stroke=\"#0f766e\" stroke-width=\"1.8\"/>\n    <text x=\"55\" y=\"55\" text-anchor=\"middle\" font-size=\"14\" font-style=\"italic\" fill=\"#1d4ed8\">E</text>\n    <text x=\"185\" y=\"55\" text-anchor=\"middle\" font-size=\"14\" font-style=\"italic\" fill=\"#0f766e\">F</text>\n    <circle cx=\"55\" cy=\"95\" r=\"4\" fill=\"#1e293b\"/><text x=\"41\" y=\"99\" font-size=\"12\">1</text>\n    <circle cx=\"55\" cy=\"135\" r=\"4\" fill=\"#1e293b\"/><text x=\"41\" y=\"139\" font-size=\"12\">2</text>\n    <circle cx=\"55\" cy=\"175\" r=\"4\" fill=\"#1e293b\"/><text x=\"41\" y=\"179\" font-size=\"12\">3</text>\n    <circle cx=\"55\" cy=\"215\" r=\"4\" fill=\"#1e293b\"/><text x=\"41\" y=\"219\" font-size=\"12\">4</text>\n    <circle cx=\"185\" cy=\"105\" r=\"4\" fill=\"#1e293b\"/><text x=\"195\" y=\"109\" font-size=\"12\">a</text>\n    <circle cx=\"185\" cy=\"155\" r=\"4\" fill=\"#1e293b\"/><text x=\"195\" y=\"159\" font-size=\"12\">b</text>\n    <circle cx=\"185\" cy=\"205\" r=\"4\" fill=\"#1e293b\"/><text x=\"195\" y=\"209\" font-size=\"12\">c</text>\n    <line x1=\"60\" y1=\"95\" x2=\"178\" y2=\"105\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#arrow)\"/>\n    <line x1=\"60\" y1=\"135\" x2=\"178\" y2=\"108\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#arrow)\"/>\n    <line x1=\"60\" y1=\"175\" x2=\"178\" y2=\"155\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#arrow)\"/>\n    <line x1=\"60\" y1=\"215\" x2=\"178\" y2=\"205\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#arrow)\"/>\n    <text x=\"120\" y=\"272\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1e293b\">f(E) = F</text>\n  </g>\n  <g transform=\"translate(290, 15)\">\n    <text x=\"120\" y=\"20\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Injection</text>\n    <text x=\"120\" y=\"38\" text-anchor=\"middle\" font-size=\"12\" fill=\"#475569\">(au plus 1 antécédent dans E)</text>\n    <ellipse cx=\"55\" cy=\"155\" rx=\"34\" ry=\"92\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n    <ellipse cx=\"185\" cy=\"155\" rx=\"34\" ry=\"92\" fill=\"#f0fdf4\" stroke=\"#0f766e\" stroke-width=\"1.8\"/>\n    <text x=\"55\" y=\"55\" text-anchor=\"middle\" font-size=\"14\" font-style=\"italic\" fill=\"#1d4ed8\">E</text>\n    <text x=\"185\" y=\"55\" text-anchor=\"middle\" font-size=\"14\" font-style=\"italic\" fill=\"#0f766e\">F</text>\n    <circle cx=\"55\" cy=\"105\" r=\"4\" fill=\"#1e293b\"/><text x=\"41\" y=\"109\" font-size=\"12\">1</text>\n    <circle cx=\"55\" cy=\"155\" r=\"4\" fill=\"#1e293b\"/><text x=\"41\" y=\"159\" font-size=\"12\">2</text>\n    <circle cx=\"55\" cy=\"205\" r=\"4\" fill=\"#1e293b\"/><text x=\"41\" y=\"209\" font-size=\"12\">3</text>\n    <circle cx=\"185\" cy=\"95\" r=\"4\" fill=\"#1e293b\"/><text x=\"195\" y=\"99\" font-size=\"12\">a</text>\n    <circle cx=\"185\" cy=\"135\" r=\"4\" fill=\"#1e293b\"/><text x=\"195\" y=\"139\" font-size=\"12\">b</text>\n    <circle cx=\"185\" cy=\"175\" r=\"4\" fill=\"#1e293b\"/><text x=\"195\" y=\"179\" font-size=\"12\">c</text>\n    <circle cx=\"185\" cy=\"215\" r=\"4\" fill=\"#1e293b\"/><text x=\"195\" y=\"219\" font-size=\"12\">d</text>\n    <line x1=\"60\" y1=\"105\" x2=\"178\" y2=\"95\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#arrow)\"/>\n    <line x1=\"60\" y1=\"155\" x2=\"178\" y2=\"175\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#arrow)\"/>\n    <line x1=\"60\" y1=\"205\" x2=\"178\" y2=\"215\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#arrow)\"/>\n    <text x=\"120\" y=\"272\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1e293b\">f(x) = f(x') ⇒ x = x'</text>\n  </g>\n  <g transform=\"translate(560, 15)\">\n    <text x=\"120\" y=\"20\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Bijection</text>\n    <text x=\"120\" y=\"38\" text-anchor=\"middle\" font-size=\"12\" fill=\"#475569\">(un unique antécédent dans E)</text>\n    <ellipse cx=\"55\" cy=\"155\" rx=\"34\" ry=\"92\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n    <ellipse cx=\"185\" cy=\"155\" rx=\"34\" ry=\"92\" fill=\"#f0fdf4\" stroke=\"#0f766e\" stroke-width=\"1.8\"/>\n    <text x=\"55\" y=\"55\" text-anchor=\"middle\" font-size=\"14\" font-style=\"italic\" fill=\"#1d4ed8\">E</text>\n    <text x=\"185\" y=\"55\" text-anchor=\"middle\" font-size=\"14\" font-style=\"italic\" fill=\"#0f766e\">F</text>\n    <circle cx=\"55\" cy=\"105\" r=\"4\" fill=\"#1e293b\"/><text x=\"41\" y=\"109\" font-size=\"12\">1</text>\n    <circle cx=\"55\" cy=\"155\" r=\"4\" fill=\"#1e293b\"/><text x=\"41\" y=\"159\" font-size=\"12\">2</text>\n    <circle cx=\"55\" cy=\"205\" r=\"4\" fill=\"#1e293b\"/><text x=\"41\" y=\"209\" font-size=\"12\">3</text>\n    <circle cx=\"185\" cy=\"105\" r=\"4\" fill=\"#1e293b\"/><text x=\"195\" y=\"109\" font-size=\"12\">a</text>\n    <circle cx=\"185\" cy=\"155\" r=\"4\" fill=\"#1e293b\"/><text x=\"195\" y=\"159\" font-size=\"12\">b</text>\n    <circle cx=\"185\" cy=\"205\" r=\"4\" fill=\"#1e293b\"/><text x=\"195\" y=\"209\" font-size=\"12\">c</text>\n    <line x1=\"60\" y1=\"105\" x2=\"178\" y2=\"153\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#arrow)\"/>\n    <line x1=\"60\" y1=\"155\" x2=\"178\" y2=\"107\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#arrow)\"/>\n    <line x1=\"60\" y1=\"205\" x2=\"178\" y2=\"205\" stroke=\"#2563eb\" stroke-width=\"1.6\" marker-end=\"url(#arrow)\"/>\n    <text x=\"120\" y=\"272\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1e293b\">∀y ∈ F, ∃!x ∈ E, y = f(x)</text>\n  </g>\n</svg>"
+            },
+            {
+              "type": "writing_tip",
+              "title": "Les deux modèles incontournables pour l'injectivité et la surjectivité",
+              "items": [
+                "**Montrer que $f : E \\to F$ est injective :** *« Soient $(x, x') \\in E^2$ tels que $f(x) = f(x')$. Montrons que $x = x'$. »* (On ne part **jamais** de $x \\neq x'$ sauf cas très particuliers : manipuler des égalités est infiniment plus efficace que manipuler des non-égalités).",
+                "**Montrer que $f : E \\to F$ est surjective :** *« Soit $y \\in F$. Cherchons $x \\in E$ tel que $f(x) = y$. »* On résout l'équation $f(x) = y$ d'inconnue $x$ au brouillon, puis sur copie on pose directement $x = \\dots$ et l'on vérifie **impérativement** deux points : $x \\in E$ **et** $f(x) = y$."
+              ]
+            },
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Caractérisation de la bijectivité et application réciproque",
+              "intro": "Soit $f : E \\to F$ une application.",
+              "items": [
+                "$f$ est bijective si et seulement s'il existe une application $g : F \\to E$ telle que :\n$$g \\circ f = \\mathrm{id}_E \\qquad \\text{et} \\qquad f \\circ g = \\mathrm{id}_F.$$",
+                "Dans ce cas, l'application $g$ est **unique**, appelée **application réciproque** de $f$ et notée $f^{-1} : F \\to E$. Elle est elle-même bijective et vérifie $(f^{-1})^{-1} = f$, ainsi que :\n$$\\forall (x, y) \\in E \\times F,\\quad y = f(x) \\iff x = f^{-1}(y).$$"
+              ]
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "- ($\\implies$) Supposons $f$ bijective. Pour chaque $y \\in F$, il existe un unique $x \\in E$ tel que $f(x) = y$ ; notons $g(y)$ cet unique élément. On définit ainsi une application $g : F \\to E$. Par construction, pour tout $y \\in F$, $f(g(y)) = y$, soit $f \\circ g = \\mathrm{id}_F$. De plus, pour tout $x \\in E$, $x$ est l'unique antécédent de $f(x)$, donc $g(f(x)) = x$, soit $g \\circ f = \\mathrm{id}_E$.\n- ($\\Longleftarrow$) Supposons qu'il existe $g : F \\to E$ telle que $g \\circ f = \\mathrm{id}_E$ et $f \\circ g = \\mathrm{id}_F$.\n  - *Injectivité :* Si $f(x) = f(x')$, alors $x = g(f(x)) = g(f(x')) = x'$.\n  - *Surjectivité :* Pour tout $y \\in F$, posons $x = g(y) \\in E$ ; alors $f(x) = f(g(y)) = y$.\n  - *Unicité de $g$ :* Si $g_1$ et $g_2$ conviennent, alors $g_1 = g_1 \\circ \\mathrm{id}_F = g_1 \\circ (f \\circ g_2) = (g_1 \\circ f) \\circ g_2 = \\mathrm{id}_E \\circ g_2 = g_2$."
+            },
+            {
+              "type": "proposition",
+              "number": 7,
+              "title": "Composition et injectivité / surjectivité / bijectivité",
+              "intro": "Soient $f : E \\to F$ et $g : F \\to G$ deux applications.",
+              "items": [
+                "Si $f$ et $g$ sont injectives (resp. surjectives, resp. bijectives), alors $g \\circ f$ est injective (resp. surjective, resp. bijective). Dans le cas bijectif, on a (attention à l'inversion d'ordre !) :\n$$(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}.$$",
+                "**Réciproques partielles :**\n- Si $g \\circ f$ est injective, alors **$f$** est injective (mais $g$ n'est pas nécessairement injective).\n- Si $g \\circ f$ est surjective, alors **$g$** est surjective (mais $f$ n'est pas nécessairement surjective)."
+              ]
+            },
+            {
+              "type": "proof",
+              "target": "Point 2 de la Proposition 7",
+              "content": "- Supposons $g \\circ f$ injective. Soient $(x, x') \\in E^2$ tels que $f(x) = f(x')$. En appliquant $g$, on obtient $(g \\circ f)(x) = (g \\circ f)(x')$, d'où $x = x'$ par injectivité de $g \\circ f$. Donc $f$ est injective.\n- Supposons $g \\circ f$ surjective. Soit $z \\in G$. Il existe $x \\in E$ tel que $(g \\circ f)(x) = z$. En posant $y = f(x) \\in F$, on a bien $g(y) = z$. Donc $g$ est surjective."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Relations binaires",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Généralités et propriétés élémentaires",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 14,
+              "title": "Relation binaire sur un ensemble $E$",
+              "intro": "Une **relation binaire** $\\mathcal{R}$ sur un ensemble $E$ est la donnée d'un sous-ensemble $\\Gamma_{\\mathcal{R}} \\subset E \\times E$ (appelé graphe de $\\mathcal{R}$). Lorsque $(x, y) \\in \\Gamma_{\\mathcal{R}}$, on écrit $x \\mathcal{R} y$ et l'on dit que $x$ est en relation avec $y$. On dit que $\\mathcal{R}$ est :",
+              "items": [
+                "**réflexive** si $\\forall x \\in E,\\; x \\mathcal{R} x$ ;",
+                "**symétrique** si $\\forall (x, y) \\in E^2,\\; (x \\mathcal{R} y \\implies y \\mathcal{R} x)$ ;",
+                "**antisymétrique** si $\\forall (x, y) \\in E^2,\\; \\big((x \\mathcal{R} y \\wedge y \\mathcal{R} x) \\implies x = y\\big)$ ;",
+                "**transitive** si $\\forall (x, y, z) \\in E^3,\\; \\big((x \\mathcal{R} y \\wedge y \\mathcal{R} z) \\implies x \\mathcal{R} z\\big)$."
+              ]
+            },
+            {
+              "type": "warning",
+              "title": "Symétrie et antisymétrie ne sont pas des notions contraires",
+              "items": [
+                "La relation d'égalité $=$ sur $E$ est **à la fois** symétrique et antisymétrique.",
+                "La relation strictement inférieur $<$ sur $\\mathbb{R}$ est antisymétrique (l'hypothèse $x < y \\wedge y < x$ est toujours fausse, donc l'implication est vraie par vacuité !), mais n'est pas réflexive.",
+                "La relation « être perpendiculaire à » sur l'ensemble des droites du plan est symétrique, mais ni réflexive ni transitive."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Relations d'équivalence, classes d'équivalence et partitions",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 15,
+              "title": "Relation d'équivalence et classe d'équivalence",
+              "items": [
+                "Une relation binaire $\\mathcal{R}$ sur $E$ est une **relation d'équivalence** si elle est **réflexive, symétrique et transitive**.",
+                "Pour tout $x \\in E$, on appelle **classe d'équivalence** de $x$ modulo $\\mathcal{R}$, notée $\\mathrm{Cl}(x)$, $\\dot{x}$ ou $\\overline{x}$, l'ensemble des éléments de $E$ en relation avec $x$ :\n$$\\mathrm{Cl}(x) = \\{y \\in E \\mid x \\mathcal{R} y\\}.$$",
+                "L'ensemble de toutes les classes d'équivalence modulo $\\mathcal{R}$ est appelé **ensemble quotient** de $E$ par $\\mathcal{R}$ et noté $E/\\mathcal{R} \\subset \\mathcal{P}(E)$."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Congruence modulo $n$",
+              "content": "Fixons $n \\in \\mathbb{N}^*$. Sur $\\mathbb{Z}$, la relation définie par $a \\equiv b \\pmod n \\iff n \\mid (b - a)$ est une relation d'équivalence. L'ensemble quotient $\\mathbb{Z}/n\\mathbb{Z}$ comporte exactement $n$ classes d'équivalence : $\\overline{0}, \\overline{1}, \\dots, \\overline{n-1}$."
+            },
+            {
+              "type": "definition",
+              "number": 16,
+              "title": "Partition d'un ensemble",
+              "intro": "Soit $E$ un ensemble non vide. Une famille $(A_i)_{i \\in I}$ de parties de $E$ est une **partition** de $E$ si elle vérifie les trois conditions :",
+              "items": [
+                "**Parties non vides :** $\\forall i \\in I,\\; A_i \\neq \\emptyset$ ;",
+                "**Deux à deux disjointes :** $\\forall (i, j) \\in I^2,\\; i \\neq j \\implies A_i \\cap A_j = \\emptyset$ ;",
+                "**Recouvrement de $E$ :** $\\bigcup_{i \\in I} A_i = E$."
+              ]
+            },
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Correspondance fondamentale entre relations d'équivalence et partitions",
+              "intro": "Soit $\\mathcal{R}$ une relation d'équivalence sur un ensemble non vide $E$.",
+              "items": [
+                "Pour tout $(x, y) \\in E^2$ :\n$$x \\mathcal{R} y \\iff \\mathrm{Cl}(x) = \\mathrm{Cl}(y) \\qquad \\text{et} \\qquad \\neg(x \\mathcal{R} y) \\iff \\mathrm{Cl}(x) \\cap \\mathrm{Cl}(y) = \\emptyset.$$",
+                "L'ensemble quotient $E/\\mathcal{R}$ forme une **partition** de $E$.",
+                "Réciproquement, si $\\Pi = (A_i)_{i \\in I}$ est une partition de $E$, la relation définie par « $x \\mathcal{R}_{\\Pi} y \\iff \\exists i \\in I,\\; (x \\in A_i \\wedge y \\in A_i)$ » est une relation d'équivalence sur $E$ dont l'ensemble quotient est précisément $\\Pi$."
+              ]
+            },
+            {
+              "type": "illustration",
+              "caption": "Partition d'un ensemble en classes d'équivalence",
+              "description": "Partition d'un ensemble S en classes d'équivalence deux à deux disjointes et de réunion égale à S.",
+              "format": "image/svg+xml",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <defs>\n    <clipPath id=\"setE\">\n      <rect x=\"60\" y=\"45\" width=\"520\" height=\"210\" rx=\"95\" ry=\"95\"/>\n    </clipPath>\n  </defs>\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\"/>\n  <g clip-path=\"url(#setE)\">\n    <rect x=\"60\" y=\"45\" width=\"520\" height=\"210\" fill=\"#eff6ff\"/>\n    <path d=\"M 60 45 L 220 45 L 195 155 L 60 140 Z\" fill=\"#dbeafe\"/>\n    <path d=\"M 220 45 L 395 45 L 370 150 L 195 155 Z\" fill=\"#e0f2fe\"/>\n    <path d=\"M 395 45 L 580 45 L 580 165 L 370 150 Z\" fill=\"#f0fdf4\"/>\n    <path d=\"M 60 140 L 195 155 L 285 255 L 60 255 Z\" fill=\"#fef3c7\" fill-opacity=\"0.65\"/>\n    <path d=\"M 195 155 L 370 150 L 580 165 L 580 255 L 285 255 Z\" fill=\"#ede9fe\" fill-opacity=\"0.7\"/>\n    <line x1=\"220\" y1=\"45\" x2=\"195\" y2=\"155\" stroke=\"#1e3a8a\" stroke-width=\"2\"/>\n    <line x1=\"395\" y1=\"45\" x2=\"370\" y2=\"150\" stroke=\"#1e3a8a\" stroke-width=\"2\"/>\n    <line x1=\"60\" y1=\"140\" x2=\"195\" y2=\"155\" stroke=\"#1e3a8a\" stroke-width=\"2\"/>\n    <line x1=\"195\" y1=\"155\" x2=\"370\" y2=\"150\" stroke=\"#1e3a8a\" stroke-width=\"2\"/>\n    <line x1=\"370\" y1=\"150\" x2=\"580\" y2=\"165\" stroke=\"#1e3a8a\" stroke-width=\"2\"/>\n    <line x1=\"195\" y1=\"155\" x2=\"285\" y2=\"255\" stroke=\"#1e3a8a\" stroke-width=\"2\"/>\n  </g>\n  <rect x=\"60\" y=\"45\" width=\"520\" height=\"210\" rx=\"95\" ry=\"95\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.5\"/>\n  <text x=\"72\" y=\"42\" font-size=\"18\" font-weight=\"bold\" font-style=\"italic\" fill=\"#0f172a\">E</text>\n  <circle cx=\"135\" cy=\"95\" r=\"3.5\" fill=\"#1e3a8a\"/><text x=\"144\" y=\"99\" font-size=\"14\" fill=\"#0f172a\">Cl(x₁)</text>\n  <circle cx=\"280\" cy=\"95\" r=\"3.5\" fill=\"#1e3a8a\"/><text x=\"289\" y=\"99\" font-size=\"14\" fill=\"#0f172a\">Cl(x₂)</text>\n  <circle cx=\"445\" cy=\"98\" r=\"3.5\" fill=\"#1e3a8a\"/><text x=\"454\" y=\"102\" font-size=\"14\" fill=\"#0f172a\">Cl(x₃)</text>\n  <circle cx=\"150\" cy=\"198\" r=\"3.5\" fill=\"#1e3a8a\"/><text x=\"159\" y=\"202\" font-size=\"14\" fill=\"#0f172a\">Cl(x₄)</text>\n  <circle cx=\"385\" cy=\"202\" r=\"3.5\" fill=\"#1e3a8a\"/><text x=\"394\" y=\"206\" font-size=\"14\" fill=\"#0f172a\">Cl(x₅)</text>\n  <text x=\"320\" y=\"288\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e293b\">Partition de E par E/R : classes non vides, deux à deux disjointes et de réunion égale à E</text>\n</svg>"
+            },
+            {
+              "type": "proof",
+              "target": "Points 1 et 2 du Théorème 4",
+              "content": "- Pour tout $x \\in E$, par réflexivité $x \\mathcal{R} x$, donc $x \\in \\mathrm{Cl}(x)$, ce qui prouve que $\\mathrm{Cl}(x) \\neq \\emptyset$ et que $\\bigcup_{C \\in E/\\mathcal{R}} C = E$.\n- Supposons $x \\mathcal{R} y$. Soit $z \\in \\mathrm{Cl}(y)$ ; alors $y \\mathcal{R} z$, d'où par transitivité $x \\mathcal{R} z$, soit $z \\in \\mathrm{Cl}(x)$. Ainsi $\\mathrm{Cl}(y) \\subset \\mathrm{Cl}(x)$. Par symétrie, $y \\mathcal{R} x$, donc $\\mathrm{Cl}(x) \\subset \\mathrm{Cl}(y)$, d'où $\\mathrm{Cl}(x) = \\mathrm{Cl}(y)$.\n- Réciproquement, si $\\mathrm{Cl}(x) \\cap \\mathrm{Cl}(y) \\neq \\emptyset$, fixons $z \\in \\mathrm{Cl}(x) \\cap \\mathrm{Cl}(y)$. On a $x \\mathcal{R} z$ et $y \\mathcal{R} z$, donc $z \\mathcal{R} y$ par symétrie, puis $x \\mathcal{R} y$ par transitivité (et donc $\\mathrm{Cl}(x) = \\mathrm{Cl}(y)$). Par contraposition, deux classes distinctes sont nécessairement disjointes."
+            }
+          ]
+        },
+        {
+          "id": "V.3",
+          "title": "Relations d'ordre",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 17,
+              "title": "Relation d'ordre, ordre total / partiel",
+              "items": [
+                "Une relation binaire $\\preccurlyeq$ sur $E$ est une **relation d'ordre** si elle est **réflexive, antisymétrique et transitive**. Le couple $(E, \\preccurlyeq)$ est alors appelé **ensemble ordonné**.",
+                "L'ordre $\\preccurlyeq$ est dit **total** si tous les éléments sont deux à deux comparables :\n$$\\forall (x, y) \\in E^2,\\quad (x \\preccurlyeq y) \\;\\vee\\; (y \\preccurlyeq x).$$\nDans le cas contraire, on dit que l'ordre est **partiel**."
+              ]
+            },
+            {
+              "type": "examples",
+              "title": "Ordres totaux et partiels classiques",
+              "items": [
+                "$(\\mathbb{R}, \\leqslant)$ est totalement ordonné.",
+                "Sur $\\mathcal{P}(E)$ (dès que $\\mathrm{Card}(E) \\geqslant 2$), l'inclusion $\\subset$ est une relation d'ordre **partiel** (si $x \\neq y$, $\\{x\\} \\not\\subset \\{y\\}$ et $\\{y\\} \\not\\subset \\{x\\}$).",
+                "Sur $\\mathbb{N}^*$, la relation de divisibilité $a \\mid b$ est une relation d'ordre **partiel** ($2 \\nmid 3$ et $3 \\nmid 2$). Attention : sur $\\mathbb{Z}$, la divisibilité n'est **pas** antisymétrique ($2 \\mid -2$ et $-2 \\mid 2$, pourtant $2 \\neq -2$) !"
+              ]
+            },
+            {
+              "type": "definition",
+              "number": 18,
+              "title": "Éléments remarquables dans un ensemble ordonné",
+              "intro": "Soient $(E, \\preccurlyeq)$ un ensemble ordonné et $A \\in \\mathcal{P}(E)$ une partie de $E$.",
+              "items": [
+                "**Majorant / Minorant :** Un élément $M \\in E$ est un **majorant** de $A$ si $\\forall a \\in A,\\; a \\preccurlyeq M$. (Symétriquement, $m \\in E$ est un **minorant** de $A$ si $\\forall a \\in A,\\; m \\preccurlyeq a$).",
+                "**Plus grand élément / Plus petit élément :** Un élément $M \\in E$ est le **plus grand élément** (ou maximum) de $A$, noté $\\max(A)$, si $M \\in A$ **et** $M$ est un majorant de $A$. (Symétriquement, $m = \\min(A)$ si $m \\in A$ et $m$ minore $A$).",
+                "**Élément maximal / Élément minimal :** Un élément $M \\in A$ est dit **maximal** dans $A$ si aucun élément de $A$ ne lui est strictement supérieur :\n$$\\forall a \\in A,\\quad M \\preccurlyeq a \\implies a = M.$$",
+                "**Borne supérieure / Borne inférieure :** Si l'ensemble des majorants de $A$ dans $E$ est non vide et admet un plus petit élément, celui-ci est appelé **borne supérieure** de $A$ dans $E$ et noté $\\sup(A)$. Symétriquement, le plus grand des minorants (s'il existe) est appelé **borne inférieure** de $A$ et noté $\\inf(A)$."
+              ]
+            },
+            {
+              "type": "proposition",
+              "number": 8,
+              "title": "Unicité et comparaison",
+              "items": [
+                "S'il existe, le plus grand élément $\\max(A)$ (resp. $\\min(A)$, $\\sup(A)$, $\\inf(A)$) est **unique**.",
+                "Tout plus grand élément de $A$ est maximal dans $A$. La réciproque est **vraie si l'ordre est total**, mais **fausse en général pour un ordre partiel**."
+              ]
+            },
+            {
+              "type": "proof",
+              "target": "Unicité de $\\max(A)$ (Proposition 8)",
+              "content": "Soient $M_1, M_2 \\in A$ deux plus grands éléments de $A$. Comme $M_1 \\in A$ et $M_2$ majore $A$, on a $M_1 \\preccurlyeq M_2$. Symétriquement, comme $M_2 \\in A$ et $M_1$ majore $A$, on a $M_2 \\preccurlyeq M_1$. Par antisymétrie de $\\preccurlyeq$, on conclut $M_1 = M_2$."
+            },
+            {
+              "type": "counterexample",
+              "title": "Plus grand élément vs Élément maximal",
+              "content": "Considérons l'ensemble $A = \\llbracket 2, 10 \\rrbracket$ muni de l'ordre partiel de divisibilité $|$ sur $\\mathbb{N}^*$.\n- $A$ n'admet **pas de plus grand élément** (il faudrait un entier dans $\\llbracket 2, 10 \\rrbracket$ divisible simultanément par $7$, $8$, $9$, $10$, or $\\mathrm{ppcm}(7,8,9,10) = 2520 > 10$).\n- En revanche, $A$ possède plusieurs **éléments maximaux** : $6, 7, 8, 9, 10$ (aucun entier de $\\llbracket 2, 10 \\rrbracket$ n'est un multiple strict de l'un d'entre eux). De même, les éléments minimaux de $A$ sont les nombres premiers de $A$, à savoir $2, 3, 5, 7$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

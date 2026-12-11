@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { Tex } from "@/components/tex";
 import { MathsFigure } from "@/components/content/maths-figures";
+import { MathsRichCourse } from "@/components/content/maths-rich-course";
 import { ChapterExercises } from "@/components/content/chapter-exercises";
 import { ReadingProgress } from "@/components/reading-progress";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -46,6 +47,7 @@ export default async function MathsChapterPage({ params }: ChapterPageProps) {
   if (!chapter) notFound();
 
   const { previous, next } = getMathsChapterNeighbours(chapter.id);
+  const sectionCount = chapter.richContent?.sections.length ?? chapter.sections.length;
 
   return (
     <>
@@ -88,7 +90,7 @@ export default async function MathsChapterPage({ params }: ChapterPageProps) {
             {chapter.subtitle ? <p className="maths-course-lead">{chapter.subtitle}</p> : null}
             <div className="maths-course-facts">
               <span>
-                <strong>{chapter.sections.length}</strong>
+                <strong>{sectionCount}</strong>
                 <small>sections</small>
               </span>
               <span>
@@ -119,37 +121,41 @@ export default async function MathsChapterPage({ params }: ChapterPageProps) {
             </ul>
           </div>
 
-          {chapter.sections.map((section) => (
-            <section
-              className="maths-section-block"
-              id={`${chapter.id}-${section.id}`}
-              key={section.id}
-            >
-              <header className="maths-section-side">
-                <span className="maths-section-kicker">{section.kicker}</span>
-                <h2>{section.title}</h2>
-              </header>
+          {chapter.richContent ? (
+            <MathsRichCourse content={chapter.richContent} />
+          ) : (
+            chapter.sections.map((section) => (
+              <section
+                className="maths-section-block"
+                id={`${chapter.id}-${section.id}`}
+                key={section.id}
+              >
+                <header className="maths-section-side">
+                  <span className="maths-section-kicker">{section.kicker}</span>
+                  <h2>{section.title}</h2>
+                </header>
 
-              <div className="maths-section-main">
-                {section.paragraphs.map((paragraph, index) => (
-                  <p key={index} dangerouslySetInnerHTML={{ __html: renderRichText(paragraph) }} />
-                ))}
-                {section.figure ? <MathsFigure kind={section.figure} /> : null}
-                <div className="reader-formula">
-                  <Tex expression={section.formula} display />
+                <div className="maths-section-main">
+                  {section.paragraphs.map((paragraph, index) => (
+                    <p key={index} dangerouslySetInnerHTML={{ __html: renderRichText(paragraph) }} />
+                  ))}
+                  {section.figure ? <MathsFigure kind={section.figure} /> : null}
+                  <div className="reader-formula">
+                    <Tex expression={section.formula} display />
+                  </div>
+                  <div className="reader-note">
+                    <span className="reader-note-icon">
+                      <Icon name="lightbulb" />
+                    </span>
+                    <p>
+                      <strong>À retenir.</strong>{" "}
+                      <span dangerouslySetInnerHTML={{ __html: renderRichText(section.note) }} />
+                    </p>
+                  </div>
                 </div>
-                <div className="reader-note">
-                  <span className="reader-note-icon">
-                    <Icon name="lightbulb" />
-                  </span>
-                  <p>
-                    <strong>À retenir.</strong>{" "}
-                    <span dangerouslySetInnerHTML={{ __html: renderRichText(section.note) }} />
-                  </p>
-                </div>
-              </div>
-            </section>
-          ))}
+              </section>
+            ))
+          )}
 
           <ChapterExercises chapterId={chapter.id} />
 
