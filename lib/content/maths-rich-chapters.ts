@@ -5,7 +5,7 @@ import type { MathsRichChapterContent } from "./maths-rich-types";
  *
  * Chaque loader importe dynamiquement l’adaptateur du chapitre concerné :
  * une page de chapitre ne paie alors que le JSON et la normalisation de son
- * propre chapitre, au lieu des cinq (~560 Ko de JSON éditorial et leurs
+ * propre chapitre, au lieu de tous (~700 Ko de JSON éditorial et leurs
  * copies normalisées) à chaque démarrage d’isolate Cloudflare.
  */
 
@@ -34,7 +34,10 @@ const RICH_CHAPTER_LOADERS: Record<
     content: (await import("./maths-fonctions-variable-reelle"))
       .MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT,
   }),
-  // Variante PCSI du chapitre précédent : même contenu sans la convexité (partie IV).
+  "arithmetique-entiers-relatifs": async () => ({
+    content: (await import("./maths-arithmetique-z")).MATHS_ARITHMETIQUE_Z_CONTENT,
+  }),
+  // Variante PCSI du chapitre « Fonctions » : même contenu sans la convexité (partie IV).
   "fonctions-limites-continuite-derivabilite": async () => {
     const content = (await import("./maths-fonctions-variable-reelle"))
       .MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT;

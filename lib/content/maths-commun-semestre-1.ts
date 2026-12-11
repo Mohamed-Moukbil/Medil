@@ -4,7 +4,7 @@ import type { MathsCourseChapter } from "./maths-commun-types";
  * Programme commun MPSI / MP2I — premier semestre.
  *
  * Les chapitres suivent l'ordre officiel du programme de mathématiques.
- * Les chapitres 1 à 6 utilisent le format riche (parties, sous-parties,
+ * Les chapitres 1 à 7 utilisent le format riche (parties, sous-parties,
  * blocs typés) chargé à la demande via `loadMathsRichChapter` — ici on ne
  * stocke que `richSectionCount` ; les autres gardent la structure compacte.
  */
@@ -106,44 +106,8 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Utiliser les valuations p-adiques et le théorème de Gauss.",
       "Résoudre un système de congruences par le théorème chinois.",
     ],
-    sections: [
-      {
-        id: "division-congruences",
-        kicker: "01 · Le socle",
-        title: "Division euclidienne et congruences",
-        paragraphs: [
-          String.raw`La division euclidienne est le squelette de l’arithmétique : elle fournit quotient, reste et algorithme d’Euclide. Le pgcd se calcule sans factoriser, par soustractions successives.`,
-          String.raw`Les congruences permettent de ne garder que le reste. Une équation de congruence se résout en discutant modulo le module, puis en relevant les solutions.`,
-        ],
-        formula: String.raw`a=bq+r,\qquad 0\le r<|b|`,
-        note: String.raw`Un entier est congru à son reste, pas à son quotient. Simplifier une congruence par un facteur non premier avec le module est interdit.`,
-      },
-      {
-        id: "premiers-valuations",
-        kicker: "02 · La structure",
-        title: "Nombres premiers et valuations",
-        paragraphs: [
-          String.raw`Tout entier s’écrit de façon unique comme produit de nombres premiers. La valuation <span class="inline-tex" data-tex="p"></span>-adique transforme les questions de divisibilité en questions d’exposants.`,
-          String.raw`Le pgcd est le minimum des valuations, le ppcm le maximum. Cette lecture rend les preuves de divisibilité immédiates et évite les factorisations lourdes.`,
-          String.raw`<strong>Théorème.</strong> Tout entier <span class="inline-tex" data-tex="n\ge2"></span> s'écrit de façon unique, à l'ordre des facteurs près, comme produit de nombres premiers. Autrement dit, <span class="inline-tex" data-tex="n=\prod_p p^{v_p(n)}"></span>, où les <span class="inline-tex" data-tex="v_p(n)"></span> sont des entiers presque tous nuls.`,
-          String.raw`<strong>Démonstration.</strong> L'existence se prouve par récurrence forte : si <span class="inline-tex" data-tex="n"></span> est premier, c'est fini ; sinon <span class="inline-tex" data-tex="n=ab"></span> avec <span class="inline-tex" data-tex="1<a,b<n"></span>, et l'hypothèse de récurrence s'applique à <span class="inline-tex" data-tex="a"></span> et <span class="inline-tex" data-tex="b"></span>. Pour l'unicité, on utilise le lemme d'Euclide : si <span class="inline-tex" data-tex="p"></span> est premier et divise <span class="inline-tex" data-tex="ab"></span>, alors <span class="inline-tex" data-tex="p\mid a"></span> ou <span class="inline-tex" data-tex="p\mid b"></span>. On compare alors les valuations <span class="inline-tex" data-tex="p"></span>-adiques des deux décompositions.`,
-        ],
-        formula: String.raw`a=\prod_p p^{v_p(a)},\qquad v_p(ab)=v_p(a)+v_p(b)`,
-        note: String.raw`L’infinité des nombres premiers se prouve par l’absurde en considérant le produit des premiers plus un. C’est un classique à savoir rédiger proprement.`,
-      },
-      {
-        id: "fermat-chinois",
-        kicker: "03 · En pratique",
-        title: "Fermat, Wilson et théorème chinois",
-        paragraphs: [
-          String.raw`Fermat, Wilson et le théorème chinois sont les trois résultats qui reviennent le plus souvent en MPSI. Ils permettent de calculer des puissances et de résoudre des systèmes.`,
-          String.raw`Le théorème chinois transforme un système de congruences en une congruence modulo le produit lorsque les modules sont premiers entre eux. C’est un isomorphisme d’anneaux.`,
-          String.raw`<strong>Exemple.</strong> Pour <span class="inline-tex" data-tex="84=2^2\cdot3\cdot7"></span> et <span class="inline-tex" data-tex="126=2\cdot3^2\cdot7"></span>, on lit <span class="inline-tex" data-tex="\gcd(84,126)=2\cdot3\cdot7=42"></span> et <span class="inline-tex" data-tex="\operatorname{lcm}(84,126)=2^2\cdot3^2\cdot7=252"></span>. L'algorithme d'Euclide retrouve le pgcd sans factoriser : <span class="inline-tex" data-tex="126=1\cdot84+42"></span>, puis <span class="inline-tex" data-tex="84=2\cdot42+0"></span>.`,
-        ],
-        formula: String.raw`a^{p-1}\equiv1\pmod p\quad\text{pour }p\text{ premier et }p\nmid a`,
-        note: String.raw`Le petit théorème de Fermat exige <span class="inline-tex" data-tex="p"></span> premier et <span class="inline-tex" data-tex="a"></span> non divisible par <span class="inline-tex" data-tex="p"></span>. Sans cette hypothèse, l’énoncé est faux.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 5,
   },
   {
     id: "structures-algebriques-usuelles",

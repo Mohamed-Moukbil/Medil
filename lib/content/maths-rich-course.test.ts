@@ -6,6 +6,7 @@ import { renderCourseFormula, renderCourseText } from "./course-rich-text";
 import { MATHS_CALCUL_ALGEBRIQUE_CONTENT } from "./maths-calcul-algebrique-trigonometrie";
 import { MATHS_CALCUL_DIFF_INTEGRAL_CONTENT } from "./maths-calcul-differentiel-integral";
 import { MATHS_NOMBRES_COMPLEXES_CONTENT } from "./maths-nombres-complexes";
+import { MATHS_ARITHMETIQUE_Z_CONTENT } from "./maths-arithmetique-z";
 import { MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT } from "./maths-fonctions-variable-reelle";
 import { MATHS_NOMBRES_REELS_SUITES_CONTENT } from "./maths-nombres-reels-suites";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
@@ -423,6 +424,67 @@ describe("chapitre riche « Fonctions d’une variable réelle »", () => {
     const texts = collectText({
       introduction: MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT.introduction,
       sections: MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT.sections,
+    });
+
+    for (const text of texts) {
+      const output = renderCourseText(text);
+      expect(output).not.toContain("$");
+      expect(output).not.toContain("**");
+      expect(output).not.toContain("\\begin{itemize}");
+      expect(output).not.toContain("\\begin{enumerate}");
+      expect(output).not.toContain("\\textbf");
+      expect(output).not.toContain("katex-error");
+    }
+  });
+});
+
+describe("chapitre riche « Arithmétique dans l’ensemble des entiers relatifs »", () => {
+  const chapter = MATHS_SEMESTER_1.find(
+    (entry) => entry.id === "arithmetique-entiers-relatifs",
+  );
+
+  it("remplace les sections compactes du chapitre 7", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(5);
+    expect(MATHS_ARITHMETIQUE_Z_CONTENT.introduction).toContain("division euclidienne");
+    await expect(loadMathsRichChapter("arithmetique-entiers-relatifs")).resolves.toBe(
+      MATHS_ARITHMETIQUE_Z_CONTENT,
+    );
+  });
+
+  it("normalise les chapitres, démonstrations et exercices", () => {
+    const sections = MATHS_ARITHMETIQUE_Z_CONTENT.sections;
+    const subsections = sections.flatMap((section) => section.subsections);
+    const blocks = subsections.flatMap((subsection) => subsection.blocks);
+
+    expect(sections.map((section) => section.id)).toEqual(["I", "II", "III", "IV", "5"]);
+    expect(sections[4].title).toBe("Formulaire récapitulatif");
+    expect(subsections).toHaveLength(15);
+    expect(blocks).toHaveLength(62);
+    expect(blocks.every((block) => KNOWN_BLOCK_TYPES.includes(block.type))).toBe(true);
+    expect(blocks.filter((block) => block.type === "proof")).toHaveLength(19);
+    expect(blocks.filter((block) => block.type === "exercise")).toHaveLength(1);
+  });
+
+  it("conserve les intitulés et les figures du JSON", () => {
+    const sections = MATHS_ARITHMETIQUE_Z_CONTENT.sections;
+    const blocks = sections.flatMap((section) =>
+      section.subsections.flatMap((subsection) => subsection.blocks),
+    );
+    const illustrations = blocks.filter((block) => block.type === "illustration");
+
+    expect(sections[0].subsections[0].id).toBe("I.1");
+    expect(sections[0].subsections[0].title).toBe("Relation de divisibilité dans $\\mathbb{Z}$");
+    expect(illustrations).toHaveLength(6);
+    expect(illustrations.every((block) => Boolean(block.svg))).toBe(true);
+    expect(illustrations.every((block) => Boolean(block.caption))).toBe(true);
+  });
+
+  it("convertit le LaTeX prose sans fuite de syntaxe dans le rendu", () => {
+    const texts = collectText({
+      introduction: MATHS_ARITHMETIQUE_Z_CONTENT.introduction,
+      sections: MATHS_ARITHMETIQUE_Z_CONTENT.sections,
     });
 
     for (const text of texts) {
