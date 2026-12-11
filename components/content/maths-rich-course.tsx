@@ -4,6 +4,7 @@ import type {
   MathsRichBlock,
   MathsRichChapterContent,
   MathsRichItem,
+  MathsRichSection,
 } from "@/lib/content/maths-rich-types";
 
 type BlockTone =
@@ -375,9 +376,9 @@ function RichBlockView({ block }: { block: MathsRichBlock }) {
 /**
  * Rendu d’un chapitre de cours au format riche.
  *
- * Les parties reprennent la colonne latérale collante des chapitres Medil ;
- * les sous-parties et leurs blocs typés se déroulent dans la colonne
- * principale.
+ * Une table des matières collante occupe la colonne latérale : elle liste les
+ * parties et leurs sous-parties. Sur mobile, elle se replie dans un sommaire
+ * dépliable placé avant le contenu.
  */
 export function MathsRichCourse({ content }: { content: MathsRichChapterContent }) {
   return (
@@ -387,37 +388,89 @@ export function MathsRichCourse({ content }: { content: MathsRichChapterContent 
         dangerouslySetInnerHTML={{ __html: renderCourseText(content.introduction) }}
       />
 
-      {content.sections.map((section) => (
-        <section
-          className="maths-section-block rich-course-section"
-          id={`section-${section.id.toLowerCase()}`}
-          key={section.id}
-        >
-          <header className="maths-section-side">
-            <span className="maths-section-kicker">Partie {section.id}</span>
-            <h2 dangerouslySetInnerHTML={{ __html: renderCourseText(section.title) }} />
-          </header>
+      <details className="rich-toc-mobile">
+        <summary>
+          <span className="rich-toc-summary-icon" aria-hidden="true">
+            <Icon name="layers" />
+          </span>
+          Table des matières
+          <span className="rich-toc-summary-meta">{content.sections.length} parties</span>
+        </summary>
+        <nav aria-label="Table des matières">
+          <RichTocList sections={content.sections} />
+        </nav>
+      </details>
 
-          <div className="maths-section-main rich-course-main">
-            {section.subsections.map((subsection) => (
-              <div
-                className="rich-subsection"
-                id={`section-${subsection.id.replace(/\./g, "-").toLowerCase()}`}
-                key={subsection.id}
-              >
-                <header className="rich-subsection-head">
-                  <span className="rich-subsection-id">{subsection.id}</span>
-                  <h3 dangerouslySetInnerHTML={{ __html: renderCourseText(subsection.title) }} />
-                </header>
+      <div className="maths-rich-layout">
+        <aside className="maths-rich-aside">
+          <nav className="rich-toc" aria-label="Table des matières">
+            <p className="rich-toc-kicker">
+              <Icon name="layers" /> Table des matières
+            </p>
+            <RichTocList sections={content.sections} />
+          </nav>
+        </aside>
 
-                {subsection.blocks.map((block, index) => (
-                  <RichBlockView block={block} key={`${subsection.id}-${index}`} />
-                ))}
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
+        <div className="maths-rich-content">
+          {content.sections.map((section) => (
+            <section
+              className="rich-course-section"
+              id={`part-${section.id.toLowerCase()}`}
+              key={section.id}
+            >
+              <header className="rich-course-section-head">
+                <span className="maths-section-kicker">Partie {section.id}</span>
+                <h2 dangerouslySetInnerHTML={{ __html: renderCourseText(section.title) }} />
+              </header>
+
+              {section.subsections.map((subsection) => (
+                <div
+                  className="rich-subsection"
+                  id={`section-${subsection.id.replace(/\./g, "-").toLowerCase()}`}
+                  key={subsection.id}
+                >
+                  <header className="rich-subsection-head">
+                    <span className="rich-subsection-id">{subsection.id}</span>
+                    <h3 dangerouslySetInnerHTML={{ __html: renderCourseText(subsection.title) }} />
+                  </header>
+
+                  {subsection.blocks.map((block, index) => (
+                    <RichBlockView block={block} key={`${subsection.id}-${index}`} />
+                  ))}
+                </div>
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
     </div>
+  );
+}
+
+function RichTocList({ sections }: { sections: MathsRichSection[] }) {
+  return (
+    <ol className="rich-toc-list">
+      {sections.map((section) => (
+        <li className="rich-toc-part" key={section.id}>
+          <a className="rich-toc-part-link" href={`#part-${section.id.toLowerCase()}`}>
+            <span className="rich-toc-part-id">{section.id}</span>
+            <span dangerouslySetInnerHTML={{ __html: renderCourseText(section.title) }} />
+          </a>
+
+          <ol className="rich-toc-subsections">
+            {section.subsections.map((subsection) => (
+              <li key={subsection.id}>
+                <a href={`#section-${subsection.id.replace(/\./g, "-").toLowerCase()}`}>
+                  <span className="rich-toc-sub-id">{subsection.id}</span>
+                  <span
+                    dangerouslySetInnerHTML={{ __html: renderCourseText(subsection.title) }}
+                  />
+                </a>
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))}
+    </ol>
   );
 }
