@@ -6,6 +6,7 @@ import { renderCourseFormula, renderCourseText } from "./course-rich-text";
 import { MATHS_CALCUL_ALGEBRIQUE_CONTENT } from "./maths-calcul-algebrique-trigonometrie";
 import { MATHS_CALCUL_DIFF_INTEGRAL_CONTENT } from "./maths-calcul-differentiel-integral";
 import { MATHS_NOMBRES_COMPLEXES_CONTENT } from "./maths-nombres-complexes";
+import { MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT } from "./maths-fonctions-variable-reelle";
 import { MATHS_NOMBRES_REELS_SUITES_CONTENT } from "./maths-nombres-reels-suites";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
 import { loadMathsRichChapter } from "./maths-rich-chapters";
@@ -357,6 +358,71 @@ describe("chapitre riche « Nombres réels et suites numériques »", () => {
     const texts = collectText({
       introduction: MATHS_NOMBRES_REELS_SUITES_CONTENT.introduction,
       sections: MATHS_NOMBRES_REELS_SUITES_CONTENT.sections,
+    });
+
+    for (const text of texts) {
+      const output = renderCourseText(text);
+      expect(output).not.toContain("$");
+      expect(output).not.toContain("**");
+      expect(output).not.toContain("\\begin{itemize}");
+      expect(output).not.toContain("\\begin{enumerate}");
+      expect(output).not.toContain("\\textbf");
+      expect(output).not.toContain("katex-error");
+    }
+  });
+});
+
+describe("chapitre riche « Fonctions d’une variable réelle »", () => {
+  const chapter = MATHS_SEMESTER_1.find(
+    (entry) => entry.id === "fonctions-limites-continuite-derivabilite-convexite",
+  );
+
+  it("remplace les sections compactes du chapitre 6", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(4);
+    await expect(
+      loadMathsRichChapter("fonctions-limites-continuite-derivabilite-convexite"),
+    ).resolves.toBe(MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT);
+
+    const pcsiContent = await loadMathsRichChapter(
+      "fonctions-limites-continuite-derivabilite",
+    );
+    expect(pcsiContent?.sections).toHaveLength(3);
+  });
+
+  it("normalise les chapitres, démonstrations et pièges", () => {
+    const sections = MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT.sections;
+    const subsections = sections.flatMap((section) => section.subsections);
+    const blocks = subsections.flatMap((subsection) => subsection.blocks);
+
+    expect(sections.map((section) => section.id)).toEqual(["I", "II", "III", "IV"]);
+    expect(subsections).toHaveLength(20);
+    expect(blocks).toHaveLength(96);
+    expect(blocks.every((block) => KNOWN_BLOCK_TYPES.includes(block.type))).toBe(true);
+    expect(blocks.filter((block) => block.type === "proof")).toHaveLength(23);
+    expect(blocks.filter((block) => block.type === "warning")).toHaveLength(4);
+  });
+
+  it("conserve les intitulés et les figures du JSON", () => {
+    const sections = MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT.sections;
+    const blocks = sections.flatMap((section) =>
+      section.subsections.flatMap((subsection) => subsection.blocks),
+    );
+    const illustrations = blocks.filter((block) => block.type === "illustration");
+
+    expect(sections[0].title).toBe("Généralités sur les fonctions réelles et Limites");
+    expect(sections[0].subsections[0].id).toBe("I.1");
+    expect(sections[0].subsections[0].blocks[0].number).toBe("I.1.1");
+    expect(illustrations).toHaveLength(10);
+    expect(illustrations.every((block) => Boolean(block.svg))).toBe(true);
+    expect(illustrations.every((block) => Boolean(block.caption))).toBe(true);
+  });
+
+  it("convertit le LaTeX prose sans fuite de syntaxe dans le rendu", () => {
+    const texts = collectText({
+      introduction: MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT.introduction,
+      sections: MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT.sections,
     });
 
     for (const text of texts) {

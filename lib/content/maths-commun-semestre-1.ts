@@ -4,7 +4,7 @@ import type { MathsCourseChapter } from "./maths-commun-types";
  * Programme commun MPSI / MP2I — premier semestre.
  *
  * Les chapitres suivent l'ordre officiel du programme de mathématiques.
- * Les chapitres 1 à 5 utilisent le format riche (parties, sous-parties,
+ * Les chapitres 1 à 6 utilisent le format riche (parties, sous-parties,
  * blocs typés) chargé à la demande via `loadMathsRichChapter` — ici on ne
  * stocke que `richSectionCount` ; les autres gardent la structure compacte.
  */
@@ -92,45 +92,8 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Appliquer Rolle et les accroissements finis avec les bonnes hypothèses.",
       "Exploiter la convexité pour produire des inégalités.",
     ],
-    sections: [
-      {
-        id: "limites-continuite",
-        kicker: "01 · Le socle",
-        title: "Limites et continuité",
-        paragraphs: [
-          String.raw`La limite se définit avec des <span class="inline-tex" data-tex="\varepsilon"></span> et des <span class="inline-tex" data-tex="\delta"></span>, mais se manipule avec les théorèmes d’opérations, de composition et d’encadrement.`,
-          String.raw`Sur un segment, une fonction continue est bornée et atteint ses bornes. Le théorème des valeurs intermédiaires garantit l’existence de solutions, pas l’unicité.`,
-        ],
-        formula: String.raw`\lim_{x\to a}f(x)=\ell\iff \forall\varepsilon>0,\ \exists\delta>0,\ |x-a|<\delta\Rightarrow|f(x)-\ell|<\varepsilon`,
-        note: String.raw`La continuité est une propriété locale. Sur un intervalle qui n’est pas un segment, une fonction continue peut ne pas être bornée : pense à <span class="inline-tex" data-tex="x\mapsto1/x"></span> sur <span class="inline-tex" data-tex="]0,1]"></span>. Le T.V.I. reste vrai, mais l’existence d’un minimum ou d’un maximum n’est plus garantie.`,
-      },
-      {
-        id: "derivabilite",
-        kicker: "02 · La moyenne",
-        title: "Dérivabilité et théorèmes de la moyenne",
-        paragraphs: [
-          String.raw`La dérivabilité est plus forte que la continuité. Elle autorise les théorèmes de Rolle et des accroissements finis, qui relient variation globale et dérivée locale.`,
-          String.raw`Une dérivée positive implique la croissance ; une dérivée qui s’annule seulement en des points isolés aussi. Le signe de <span class="inline-tex" data-tex="f'"></span> se lit sur un tableau, pas au hasard.`,
-          String.raw`<strong>Théorème.</strong> Soit <span class="inline-tex" data-tex="f"></span> continue sur <span class="inline-tex" data-tex="[a,b]"></span>, dérivable sur <span class="inline-tex" data-tex="]a,b["></span>, avec <span class="inline-tex" data-tex="f(a)=f(b)"></span>. Alors il existe <span class="inline-tex" data-tex="c\in]a,b["></span> tel que <span class="inline-tex" data-tex="f'(c)=0"></span>. Si <span class="inline-tex" data-tex="f"></span> n'est pas constante, le théorème des accroissements finis fournit même <span class="inline-tex" data-tex="c"></span> avec <span class="inline-tex" data-tex="f(b)-f(a)=f'(c)(b-a)"></span>.`,
-          String.raw`<strong>Démonstration.</strong> Une fonction continue sur un segment est bornée et atteint ses bornes. Si <span class="inline-tex" data-tex="f"></span> est constante, tout point convient. Sinon, l'une des bornes est atteinte en un point intérieur <span class="inline-tex" data-tex="c"></span> ; en un extremum intérieur, la dérivée s'annule. Pour les accroissements finis, on applique Rolle à <span class="inline-tex" data-tex="g(x)=f(x)-\frac{f(b)-f(a)}{b-a}(x-a)"></span>.`,
-        ],
-        formula: String.raw`\exists c\in]a,b[,\ f(b)-f(a)=f'(c)(b-a)`,
-        note: String.raw`Le théorème des accroissements finis exige la continuité sur <span class="inline-tex" data-tex="[a,b]"></span> et la dérivabilité sur <span class="inline-tex" data-tex="]a,b["></span>. Les deux hypothèses comptent.`,
-      },
-      {
-        id: "convexite",
-        kicker: "03 · Les inégalités",
-        title: "Convexité et inégalités",
-        paragraphs: [
-          String.raw`Une fonction convexe a une corde au-dessus du graphe et une tangente en dessous. C’est la source d’innombrables inégalités de concours.`,
-          String.raw`Pour une fonction deux fois dérivable, la convexité équivaut à <span class="inline-tex" data-tex="f''\ge0"></span>. Les points d’inflexion sont les changements de convexité.`,
-          String.raw`<strong>Exemple.</strong> Pour <span class="inline-tex" data-tex="x,y\in\mathbb{R}"></span>, le théorème des accroissements finis appliqué à <span class="inline-tex" data-tex="\sin"></span> donne <span class="inline-tex" data-tex="|\sin x-\sin y|\le|x-y|"></span>, car <span class="inline-tex" data-tex="|\cos c|\le1"></span>. C'est une inégalité de Lipschitz globale, obtenue sans étudier la fonction sur tout <span class="inline-tex" data-tex="\mathbb{R}"></span>.`,
-        ],
-        formula: String.raw`f(tx+(1-t)y)\le t f(x)+(1-t)f(y),\quad t\in[0,1]`,
-        note: String.raw`Convexité et croissance sont indépendantes. <span class="inline-tex" data-tex="x^2"></span> est convexe, <span class="inline-tex" data-tex="e^{-x}"></span> est convexe et décroissante.`,
-        figure: "convexity",
-      },
-    ],
+    sections: [],
+    richSectionCount: 4,
   },
   {
     id: "arithmetique-entiers-relatifs",

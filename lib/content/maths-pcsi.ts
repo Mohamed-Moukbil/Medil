@@ -46,6 +46,7 @@ const fonctionsPcsi: MathsCourseChapter = {
   ...fonctions,
   id: "fonctions-limites-continuite-derivabilite",
   number: 6,
+  richSectionCount: 3,
   title: "Fonctions d’une variable réelle : limites et continuité, dérivabilité",
   subtitle: "A – Limites et continuité · B – Dérivabilité",
   objectives: [

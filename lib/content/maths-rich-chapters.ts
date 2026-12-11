@@ -30,6 +30,16 @@ const RICH_CHAPTER_LOADERS: Record<
   "nombres-reels-suites": async () => ({
     content: (await import("./maths-nombres-reels-suites")).MATHS_NOMBRES_REELS_SUITES_CONTENT,
   }),
+  "fonctions-limites-continuite-derivabilite-convexite": async () => ({
+    content: (await import("./maths-fonctions-variable-reelle"))
+      .MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT,
+  }),
+  // Variante PCSI du chapitre précédent : même contenu sans la convexité (partie IV).
+  "fonctions-limites-continuite-derivabilite": async () => {
+    const content = (await import("./maths-fonctions-variable-reelle"))
+      .MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT;
+    return { content: { ...content, sections: content.sections.slice(0, 3) } };
+  },
 };
 
 /** Contenu riche du chapitre, ou `null` pour les chapitres au format compact. */
