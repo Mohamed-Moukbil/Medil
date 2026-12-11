@@ -4,6 +4,7 @@ vi.mock("server-only", () => ({}));
 
 import { renderCourseFormula, renderCourseText } from "./course-rich-text";
 import { MATHS_CALCUL_ALGEBRIQUE_CONTENT } from "./maths-calcul-algebrique-trigonometrie";
+import { MATHS_NOMBRES_COMPLEXES_CONTENT } from "./maths-nombres-complexes";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
 import { MATHS_SEMESTER_1 } from "./maths-commun-semestre-1";
 import type { MathsRichBlock } from "./maths-rich-types";
@@ -155,6 +156,73 @@ describe("chapitre riche « Compléments de calcul algébrique et de trigonomét
       const output = renderCourseText(text);
       expect(output).not.toContain("$");
       expect(output).not.toContain("**");
+    }
+  });
+});
+
+describe("chapitre riche « Nombres complexes »", () => {
+  const chapter = MATHS_SEMESTER_1.find(
+    (entry) => entry.id === "nombres-complexes",
+  );
+
+  it("remplace les sections compactes du chapitre 3", () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBe(MATHS_NOMBRES_COMPLEXES_CONTENT);
+    expect(chapter?.richContent?.sections).toHaveLength(8);
+    expect(chapter?.richContent?.introduction).toContain("exponentielle complexe");
+  });
+
+  it("normalise les chapitres, démonstrations et exercices", () => {
+    const sections = MATHS_NOMBRES_COMPLEXES_CONTENT.sections;
+    const subsections = sections.flatMap((section) => section.subsections);
+    const blocks = subsections.flatMap((subsection) => subsection.blocks);
+
+    expect(subsections).toHaveLength(17);
+    expect(blocks).toHaveLength(83);
+    expect(blocks.every((block) => KNOWN_BLOCK_TYPES.includes(block.type))).toBe(true);
+    expect(blocks.filter((block) => block.type === "proof")).toHaveLength(24);
+    expect(sections[7].id).toBe("8");
+    expect(sections[7].title).toBe("Formulaire récapitulatif");
+
+    const exercises = blocks.filter((block) => block.type === "exercise");
+    expect(exercises).toHaveLength(1);
+    expect(exercises[0].number).toBe("7.6");
+    expect(exercises[0].statement).toContain("(1 + i\\sqrt{3})");
+    expect(exercises[0].solution).toBeTruthy();
+  });
+
+  it("conserve les intitulés et les figures du JSON", () => {
+    const sections = MATHS_NOMBRES_COMPLEXES_CONTENT.sections;
+    const blocks = sections.flatMap((section) =>
+      section.subsections.flatMap((subsection) => subsection.blocks),
+    );
+    const illustrations = blocks.filter((block) => block.type === "illustration");
+
+    expect(sections[1].title).toBe(
+      "Conjugaison, module et topologie élémentaire du plan",
+    );
+    expect(sections[0].subsections[0].blocks[0].title).toBe(
+      "Lois d'addition et de multiplication sur $\\mathbb{R}^2$",
+    );
+    expect(illustrations).toHaveLength(7);
+    expect(illustrations.every((block) => Boolean(block.svg))).toBe(true);
+    expect(illustrations.every((block) => Boolean(block.caption))).toBe(true);
+  });
+
+  it("convertit le LaTeX prose sans fuite de syntaxe dans le rendu", () => {
+    const texts = collectText({
+      introduction: MATHS_NOMBRES_COMPLEXES_CONTENT.introduction,
+      sections: MATHS_NOMBRES_COMPLEXES_CONTENT.sections,
+    });
+
+    for (const text of texts) {
+      const output = renderCourseText(text);
+      expect(output).not.toContain("$");
+      expect(output).not.toContain("**");
+      expect(output).not.toContain("\\begin{itemize}");
+      expect(output).not.toContain("\\begin{enumerate}");
+      expect(output).not.toContain("\\textbf");
+      expect(output).not.toContain("katex-error");
     }
   });
 });

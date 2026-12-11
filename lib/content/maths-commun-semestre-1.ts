@@ -1,4 +1,5 @@
 import { MATHS_CALCUL_ALGEBRIQUE_CONTENT } from "./maths-calcul-algebrique-trigonometrie";
+import { MATHS_NOMBRES_COMPLEXES_CONTENT } from "./maths-nombres-complexes";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
 import type { MathsCourseChapter } from "./maths-commun-types";
 
@@ -6,7 +7,7 @@ import type { MathsCourseChapter } from "./maths-commun-types";
  * Programme commun MPSI / MP2I — premier semestre.
  *
  * Les chapitres suivent l'ordre officiel du programme de mathématiques.
- * Les chapitres 1 et 2 utilisent le format riche (parties, sous-parties,
+ * Les chapitres 1 à 3 utilisent le format riche (parties, sous-parties,
  * blocs typés) ; les autres gardent la structure compacte.
  */
 export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
@@ -49,45 +50,8 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Résoudre les équations du second degré et les équations z^n = a.",
       "Traduire une configuration géométrique par une relation complexe.",
     ],
-    sections: [
-      {
-        id: "plan-complexe",
-        kicker: "01 · Le socle",
-        title: "Le plan complexe",
-        paragraphs: [
-          String.raw`Un complexe <span class="inline-tex" data-tex="z=a+ib"></span> se lit comme un point ou un vecteur du plan. Le module est la distance à l’origine, l’argument l’angle avec l’axe réel.`,
-          String.raw`Les opérations algébriques ont une traduction géométrique : l’addition est une translation, la multiplication une rotation composée avec une homothétie, la conjugaison une symétrie par rapport à l’axe réel.`,
-        ],
-        formula: String.raw`z\bar z=|z|^2,\qquad |zz'|=|z|\,|z'|`,
-        note: String.raw`L’argument n’est défini que modulo <span class="inline-tex" data-tex="2\pi"></span> et pas du tout pour <span class="inline-tex" data-tex="z=0"></span>. Écris toujours <span class="inline-tex" data-tex="\arg z\equiv\theta\ [2\pi]"></span>.`,
-        figure: "complex-plane",
-      },
-      {
-        id: "racines-equations",
-        kicker: "02 · Les équations",
-        title: "Racines n-ièmes et équations du second degré",
-        paragraphs: [
-          String.raw`Tout complexe non nul admet <span class="inline-tex" data-tex="n"></span> racines <span class="inline-tex" data-tex="n"></span>-ièmes, régulièrement réparties sur un cercle. L’équation <span class="inline-tex" data-tex="z^n=r e^{i\theta}"></span> se résout en écrivant <span class="inline-tex" data-tex="z=\rho e^{i\varphi}"></span>.`,
-          String.raw`Les équations du second degré à coefficients complexes se résolvent avec le discriminant, y compris lorsque <span class="inline-tex" data-tex="\Delta"></span> est négatif : on choisit une racine carrée complexe de <span class="inline-tex" data-tex="\Delta"></span>.`,
-          String.raw`<strong>Théorème.</strong> Soit <span class="inline-tex" data-tex="n\ge1"></span>, <span class="inline-tex" data-tex="r>0"></span> et <span class="inline-tex" data-tex="\theta\in\mathbb{R}"></span>. L'équation <span class="inline-tex" data-tex="z^n=re^{i\theta}"></span> admet exactement <span class="inline-tex" data-tex="n"></span> solutions complexes, données par <span class="inline-tex" data-tex="z_k=r^{1/n}e^{i(\theta+2k\pi)/n}"></span> pour <span class="inline-tex" data-tex="k\in\{0,\dots,n-1\}"></span>.`,
-          String.raw`<strong>Démonstration.</strong> Écrivons <span class="inline-tex" data-tex="z=\rho e^{i\varphi}"></span> avec <span class="inline-tex" data-tex="\rho>0"></span>. L'égalité <span class="inline-tex" data-tex="z^n=re^{i\theta}"></span> impose <span class="inline-tex" data-tex="\rho^n=r"></span>, donc <span class="inline-tex" data-tex="\rho=r^{1/n}"></span>, et <span class="inline-tex" data-tex="n\varphi\equiv\theta\ [2\pi]"></span>, soit <span class="inline-tex" data-tex="\varphi=\frac{\theta+2k\pi}{n}"></span>. Les entiers <span class="inline-tex" data-tex="k"></span> et <span class="inline-tex" data-tex="k+n"></span> donnent le même argument modulo <span class="inline-tex" data-tex="2\pi"></span> : il y a donc exactement <span class="inline-tex" data-tex="n"></span> solutions distinctes.`,
-        ],
-        formula: String.raw`z^n=r e^{i\theta}\iff z=\sqrt[n]{r}\,e^{i(\theta+2k\pi)/n},\quad k\in\{0,\dots,n-1\}`,
-        note: String.raw`Pour une équation à coefficients réels, les racines non réelles vont par paires conjuguées. C’est un contrôle gratuit de tes calculs.`,
-      },
-      {
-        id: "geometrie-complexe",
-        kicker: "03 · En pratique",
-        title: "Alignements, orthogonalités et rotations",
-        paragraphs: [
-          String.raw`Les complexes excellent pour prouver alignements, orthogonalités et cocyclicités. On traduit chaque propriété par un module ou un argument, puis on calcule.`,
-          String.raw`L’inégalité triangulaire <span class="inline-tex" data-tex="|z+z'|\le|z|+|z'|"></span> a un cas d’égalité très utile : les vecteurs sont positivement colinéaires.`,
-          String.raw`<strong>Exemple.</strong> La rotation de centre <span class="inline-tex" data-tex="a=1"></span> et d'angle <span class="inline-tex" data-tex="\frac{\pi}{2}"></span> envoie <span class="inline-tex" data-tex="z"></span> sur <span class="inline-tex" data-tex="z'=1+i(z-1)"></span>. Pour <span class="inline-tex" data-tex="z=1+i"></span>, on trouve <span class="inline-tex" data-tex="z'=1+i(i)=0"></span> : le point <span class="inline-tex" data-tex="(1,1)"></span> tourne autour de <span class="inline-tex" data-tex="(1,0)"></span> et arrive à l'origine. Le calcul complexe évite ici tout système de coordonnées.`,
-        ],
-        formula: String.raw`\frac{b-a}{c-a}\in i\mathbb{R}\iff (AB)\perp(AC)`,
-        note: String.raw`Une rotation de centre <span class="inline-tex" data-tex="a"></span> et d’angle <span class="inline-tex" data-tex="\theta"></span> s’écrit <span class="inline-tex" data-tex="z'=a+e^{i\theta}(z-a)"></span>. C’est souvent plus rapide qu’un calcul de coordonnées.`,
-      },
-    ],
+    sections: [],
+    richContent: MATHS_NOMBRES_COMPLEXES_CONTENT,
   },
   {
     id: "calcul-differentiel-integral",

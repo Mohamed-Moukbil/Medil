@@ -1,0 +1,596 @@
+{
+  "metadata": {
+    "titre": "Nombres complexes et trigonométrie — Cours complet de MPSI",
+    "sous_titre": "Construction algébrique, trigonométrie, exponentielle complexe, équations algébriques et géométrie plane",
+    "niveau": "CPGE MPSI (1re année)",
+    "inspiration_pedagogique": {
+      "style_et_clarte": "Christophe Bertault (Lycée Louis-le-Grand) — Rédaction limpide, encadrés méthodologiques ('En pratique'), mises en garde ('Attention !'), exemples détaillés.",
+      "rigueur_et_exhaustivite": "Alain Troesch (Lycée Louis-le-Grand) — Construction axiomatique complète sur R^2, démonstrations intégrales de tous les théorèmes et lemmes, discussion fine des cas limites et conventions.",
+      "architecture_chapitres": "Progression thématique structurée selon le standard Bibmath.net pour le programme officiel de MPSI."
+    },
+    "volume_estime_pages": 13,
+    "format_mathematique": "LaTeX ($...$ et $$...$$)",
+    "format_illustrations": "Code vectoriel <svg> autonome et validé XML"
+  },
+  "preambule_latex": "\\usepackage{amsmath, amssymb, amsthm, mathrsfs, stmaryrd}\\newcommand{\\R}{\\mathbb{R}}\\newcommand{\\C}{\\mathbb{C}}\\newcommand{\\U}{\\mathbb{U}}\\newcommand{\\Z}{\\mathbb{Z}}\\newcommand{\\N}{\\mathbb{N}}\\newcommand{\\Re}{\\operatorname{Re}}\\newcommand{\\Im}{\\operatorname{Im}}\\newcommand{\\Arg}{\\operatorname{Arg}}",
+  "table_des_matieres": [
+    {
+      "chapitre": 1,
+      "titre": "Construction et structure algébrique de C",
+      "pages": "1 - 2"
+    },
+    {
+      "chapitre": 2,
+      "titre": "Conjugaison, module et topologie élémentaire du plan",
+      "pages": "3 - 4"
+    },
+    {
+      "chapitre": 3,
+      "titre": "Nombres complexes de module 1 et trigonométrie",
+      "pages": "5 - 6"
+    },
+    {
+      "chapitre": 4,
+      "titre": "Forme trigonométrique et arguments",
+      "pages": "7 - 8"
+    },
+    {
+      "chapitre": 5,
+      "titre": "Exponentielle complexe",
+      "pages": "8 - 9"
+    },
+    {
+      "chapitre": 6,
+      "titre": "Équations algébriques et racines n-ièmes dans C",
+      "pages": "10 - 11"
+    },
+    {
+      "chapitre": 7,
+      "titre": "Applications des nombres complexes à la géométrie plane",
+      "pages": "12 - 13"
+    }
+  ],
+  "chapitres": [
+    {
+      "numero": 1,
+      "titre": "Construction et structure algébrique de $\\mathbb{C}$",
+      "pages_estimees": "1 - 2",
+      "introduction": "L'ensemble $\\mathbb{R}$ des nombres réels présente une limitation algébrique majeure : l'équation $x^2 + 1 = 0$ n'y admet aucune solution, puisque pour tout $x \\in \\mathbb{R}$, $x^2 \\geqslant 0$ et donc $x^2 + 1 \\geqslant 1 > 0$. Plutôt que de postuler de manière informelle l'existence d'un symbole magique $i = \\sqrt{-1}$ — écriture strictement proscrite en mathématiques rigoureuses — nous construisons rigoureusement l'ensemble $\\mathbb{C}$ à partir de $\\mathbb{R}^2$ selon la méthode de Hamilton (1833).",
+      "sections": [
+        {
+          "numero": "1.1",
+          "titre": "Construction axiomatique de $\\mathbb{C}$ sur $\\mathbb{R}^2$ et forme algébrique",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "1.1",
+              "titre": "Lois d'addition et de multiplication sur $\\mathbb{R}^2$",
+              "contenu_latex": "On munit l'ensemble produit $\\mathbb{R}^2$ de deux lois de composition interne, notées $+$ et $\\times$, définies pour tous $(a,b), (a',b') \\in \\mathbb{R}^2$ par :\n$$(a,b) + (a',b') = (a+a', b+b') \\qquad \\text{et} \\qquad (a,b) \\times (a',b') = (aa' - bb', ab' + ba').$$\nL'ensemble $\\mathbb{R}^2$ muni de ces deux lois est appelé l'ensemble des \\textbf{nombres complexes} et est noté $\\mathbb{C}$."
+            },
+            {
+              "type": "theoreme",
+              "numero": "1.2",
+              "titre": "Structure de corps commutatif de $(\\mathbb{C}, +, \\times)$",
+              "contenu_latex": "Muni des lois $+$ et $\\times$ précédentes, $(\\mathbb{C}, +, \\times)$ est un \\textbf{corps commutatif} dont l'élément neutre pour l'addition est $0_{\\mathbb{C}} = (0,0)$ et l'élément neutre pour la multiplication est $1_{\\mathbb{C}} = (1,0)$. De plus, l'inverse de tout élément non nul $(a,b) \\neq (0,0)$ est donné par :\n$$(a,b)^{-1} = \\left(\\frac{a}{a^2+b^2}, \\frac{-b}{a^2+b^2}\\right).$$",
+              "demonstration_latex": "La commutativité et l'associativité de $+$ découlent immédiatement de celles de l'addition dans $\\mathbb{R}$, avec $(0,0)$ comme élément neutre et $(-a,-b)$ comme opposé de $(a,b)$. Pour la multiplication :\n1. \\textbf{Commutativité :} $(a',b')\\times(a,b) = (a'a-b'b, a'b+b'a) = (aa'-bb', ab'+ba') = (a,b)\\times(a',b')$.\n2. \\textbf{Associativité :} Pour tous $(a,b),(a',b'),(a'',b'') \\in \\mathbb{R}^2$ :\n$$((a,b)\\times(a',b'))\\times(a'',b'') = (aa'-bb', ab'+ba')\\times(a'',b'') = ((aa'-bb')a'' - (ab'+ba')b'', (aa'-bb')b'' + (ab'+ba')a'').$$\nEn développant et regroupant les termes, on obtient $(a(a'a''-b'b'') - b(a'b''+b'a''), a(a'b''+b'a'') + b(a'a''-b'b'')) = (a,b)\\times((a',b')\\times(a'',b''))$.\n3. \\textbf{Distributivité :} $(a,b)\\times((a',b')+(a'',b'')) = (a(a'+a'')-b(b'+b''), a(b'+b'')+b(a'+a'')) = (a,b)\\times(a',b') + (a,b)\\times(a'',b'')$.\n4. \\textbf{Élément neutre et inverses :} $(a,b)\\times(1,0) = (a\\cdot 1 - b\\cdot 0, a\\cdot 0 + b\\cdot 1) = (a,b)$, donc $(1,0)$ est neutre (et $(1,0)\\neq(0,0)$). Enfin, si $(a,b)\\neq(0,0)$, alors $a^2+b^2 > 0$ car $a,b \\in \\mathbb{R}$ ne sont pas simultanément nuls. On vérifie directement :\n$$(a,b) \\times \\left(\\frac{a}{a^2+b^2}, \\frac{-b}{a^2+b^2}\\right) = \\left(\\frac{a^2 - b(-b)}{a^2+b^2}, \\frac{a(-b) + ba}{a^2+b^2}\\right) = (1,0).$$"
+            },
+            {
+              "type": "proposition",
+              "numero": "1.3",
+              "titre": "Plongement de $\\mathbb{R}$ dans $\\mathbb{C}$ et forme algébrique",
+              "contenu_latex": "L'application $\\varphi : \\mathbb{R} \\to \\mathbb{C}$ définie par $\\varphi(x) = (x,0)$ est un morphisme injectif de corps, ce qui permet d'identifier tout réel $x$ au complexe $(x,0)$. En posant $i = (0,1)$, on a $i^2 = -1$ et tout nombre complexe $z \\in \\mathbb{C}$ s'écrit de \\textbf{manière unique} sous la forme :\n$$z = a + ib \\qquad \\text{avec } (a,b) \\in \\mathbb{R}^2.$$",
+              "demonstration_latex": "Pour tous $x,y \\in \\mathbb{R}$, $\\varphi(x+y) = (x+y,0) = (x,0)+(y,0) = \\varphi(x)+\\varphi(y)$, $\\varphi(xy) = (xy,0) = (x,0)\\times(y,0) = \\varphi(x)\\varphi(y)$ et $\\varphi(1) = (1,0)$. L'injectivité est immédiate car $(x,0) = (y,0) \\implies x = y$. Par ailleurs, $i^2 = (0,1)\\times(0,1) = (0\\cdot 0 - 1\\cdot 1, 0\\cdot 1 + 1\\cdot 0) = (-1,0) = -1$. Enfin, pour tout $z = (a,b) \\in \\mathbb{C}$ :\n$$(a,b) = (a,0) + (0,b) = (a,0) + (b,0)\\times(0,1) = a + ib.$$\nQuant à l'unicité, si $a + ib = a' + ib'$ avec $a,b,a',b' \\in \\mathbb{R}$, alors $(a,b) = (a',b')$, d'où $a=a'$ et $b=b'$ par définition de l'égalité dans $\\mathbb{R}^2$."
+            },
+            {
+              "type": "definition",
+              "numero": "1.4",
+              "titre": "Parties réelle et imaginaire, imaginaires purs",
+              "contenu_latex": "Soit $z = a + ib \\in \\mathbb{C}$ écrit sous forme algébrique (c'est-à-dire avec $(a,b) \\in \\mathbb{R}^2$).\n\\begin{itemize}\n\\item Le réel $a$ est appelé la \\textbf{partie réelle} de $z$, notée $\\operatorname{Re}(z)$.\n\\item Le réel $b$ est appelé la \\textbf{partie imaginaire} de $z$, notée $\\operatorname{Im}(z)$.\n\\item On dit que $z$ est un \\textbf{imaginaire pur} si $\\operatorname{Re}(z) = 0$, c'est-à-dire s'il existe $b \\in \\mathbb{R}$ tel que $z = ib$. L'ensemble des imaginaires purs est noté $i\\mathbb{R}$.\n\\end{itemize}"
+            },
+            {
+              "type": "attention",
+              "numero": "1.5",
+              "titre": "Pièges classiques sur $\\operatorname{Re}(z)$ et $\\operatorname{Im}(z)$ (Remarque de Bertault)",
+              "contenu_latex": "\\begin{enumerate}\n\\item \\textbf{La partie imaginaire est un nombre réel !} Pour $z = 3 - 4i$, on a $\\operatorname{Im}(z) = -4 \\in \\mathbb{R}$, et \\emph{jamais} $-4i$.\n\\item \\textbf{Unicité valable uniquement si $a, b \\in \\mathbb{R}$ :} L'implication $a + ib = a' + ib' \\implies (a = a' \\text{ et } b = b')$ est fausse si $a,b,a',b'$ ne sont pas supposés réels (par exemple $1 + i\\cdot i = 0 + i\\cdot 0$ avec $1 \\neq 0$).\n\\item \\textbf{Linéarité sur $\\mathbb{R}$ uniquement :} Les applications $\\operatorname{Re} : \\mathbb{C} \\to \\mathbb{R}$ et $\\operatorname{Im} : \\mathbb{C} \\to \\mathbb{R}$ sont $\\mathbb{R}$-linéaires : pour tous $z, z' \\in \\mathbb{C}$ et $\\lambda, \\mu \\in \\mathbb{R}$, $\\operatorname{Re}(\\lambda z + \\mu z') = \\lambda \\operatorname{Re}(z) + \\mu \\operatorname{Re}(z')$ et $\\operatorname{Im}(\\lambda z + \\mu z') = \\lambda \\operatorname{Im}(z) + \\mu \\operatorname{Im}(z')$. Elles ne sont \\emph{pas} $\\mathbb{C}$-linéaires : $\\operatorname{Re}(iz) = -\\operatorname{Im}(z) \\neq i\\operatorname{Re}(z)$.\n\\end{enumerate}"
+            }
+          ]
+        },
+        {
+          "numero": "1.2",
+          "titre": "Calcul algébrique dans $\\mathbb{C}$ et absence de relation d'ordre",
+          "blocs": [
+            {
+              "type": "proposition",
+              "numero": "1.6",
+              "titre": "Formule du binôme de Newton et factorisation de $a^n - b^n$",
+              "contenu_latex": "Comme $(\\mathbb{C}, +, \\times)$ est un anneau commutatif, toutes les identités remarquables classiques s'y appliquent. Pour tous $z, w \\in \\mathbb{C}$ et tout $n \\in \\mathbb{N}^*$ :\n$$(z+w)^n = \\sum_{k=0}^{n} \\binom{n}{k} z^k w^{n-k} \\qquad \\text{et} \\qquad z^n - w^n = (z - w) \\sum_{k=0}^{n-1} z^k w^{n-1-k}.$$\nEn particulier, pour tout $q \\in \\mathbb{C} \\setminus \\{1\\}$ et tout $n \\in \\mathbb{N}$, la somme géométrique vaut :\n$$\\sum_{k=0}^{n} q^k = \\frac{1 - q^{n+1}}{1 - q}.$$"
+            },
+            {
+              "type": "proposition",
+              "numero": "1.7",
+              "titre": "Impossibilité d'ordonner $\\mathbb{C}$ de façon compatible avec sa structure de corps",
+              "contenu_latex": "Il n'existe aucune relation d'ordre totale $\\preccurlyeq$ sur $\\mathbb{C}$ compatible avec l'addition et la multiplication par les éléments positifs (au sens où $z \\preccurlyeq z' \\implies z+w \\preccurlyeq z'+w$ et $0 \\preccurlyeq z, 0 \\preccurlyeq w \\implies 0 \\preccurlyeq zw$).",
+              "demonstration_latex": "Raisonnons par l'absurde en supposant qu'une telle relation d'ordre totale $\\preccurlyeq$ existe sur $\\mathbb{C}$. Dans tout corps ordonné, le carré de tout élément est positif : en effet, si $0 \\preccurlyeq z$, alors $0 \\preccurlyeq z^2$ par compatibilité avec le produit ; si $z \\preccurlyeq 0$, alors en ajoutant $-z$ on a $0 \\preccurlyeq -z$, d'où $0 \\preccurlyeq (-z)^2 = z^2$. Ainsi, d'une part $0 \\preccurlyeq 1^2 = 1$, donc $-1 \\preccurlyeq 0$ (et $-1 \\neq 0$). D'autre part, appliqué à $z = i$, on devrait avoir $0 \\preccurlyeq i^2 = -1$. Par antisymétrie, on obtient $-1 = 0$, ce qui est absurde."
+            },
+            {
+              "type": "attention",
+              "numero": "1.8",
+              "titre": "Règle d'or de rédaction : jamais d'inégalités entre complexes non réels ni de $\\sqrt{z}$",
+              "contenu_latex": "\\begin{itemize}\n\\item \\textbf{Interdiction absolue d'écrire $z \\leqslant z'$ ou $z > 0$} lorsque $z$ et $z'$ ne sont pas préalablement justifiés comme étant des \\emph{nombres réels}. On a en revanche tout à fait le droit d'écrire $|z| \\leqslant |z'|$ ou $\\operatorname{Re}(z) > 0$, car $|z|$ et $\\operatorname{Re}(z)$ sont réels.\n\\item \\textbf{Interdiction absolue de la notation $\\sqrt{z}$ pour $z \\notin \\mathbb{R}_+$ :} Le symbole radical $\\sqrt{\\cdot}$ est réservé à l'unique racine carrée \\emph{positive} d'un réel positif. Écrire $\\sqrt{-1}$ ou $\\sqrt{i}$ conduit immédiatement à des contradictions grossières du type $-1 = i^2 = \\sqrt{-1}\\sqrt{-1} = \\sqrt{(-1)(-1)} = \\sqrt{1} = 1$.\n\\end{enumerate}"
+            }
+          ]
+        },
+        {
+          "numero": "1.3",
+          "titre": "Interprétation géométrique : affixes de points et de vecteurs",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "1.9",
+              "titre": "Plan complexe, affixe d'un point et d'un vecteur",
+              "contenu_latex": "On munit le plan géométrique $\\mathcal{P}$ d'un repère orthonormé direct $(O, \\vec{e}_1, \\vec{e}_2)$.\n\\begin{itemize}\n\\item À tout point $M$ de coordonnées $(a,b) \\in \\mathbb{R}^2$, on associe son \\textbf{affixe} $z_M = a + ib \\in \\mathbb{C}$. Réciproquement, le point $M(a,b)$ est appelé le \\textbf{point image} de $z = a + ib$. L'application $M \\mapsto z_M$ est une bijection de $\\mathcal{P}$ sur $\\mathbb{C}$.\n\\item À tout vecteur $\\vec{u}$ de coordonnées $(a,b)$, on associe son \\textbf{affixe} $z_{\\vec{u}} = a + ib$.\n\\end{itemize}\nL'axe $(O, \\vec{e}_1)$ est appelé \\textbf{axe réel} et l'axe $(O, \\vec{e}_2)$ est appelé \\textbf{axe imaginaire}."
+            },
+            {
+              "type": "proposition",
+              "numero": "1.10",
+              "titre": "Dictionnaire vectoriel élémentaire",
+              "contenu_latex": "Pour tous points $A, B, G$ d'affixes $z_A, z_B, z_G$, tous vecteurs $\\vec{u}, \\vec{v}$ d'affixes $z_{\\vec{u}}, z_{\\vec{v}}$, et tout scalaire $\\lambda \\in \\mathbb{R}$ :\n\\begin{enumerate}\n\\item $z_{\\overrightarrow{AB}} = z_B - z_A$ ;\n\\item $z_{\\vec{u} + \\vec{v}} = z_{\\vec{u}} + z_{\\vec{v}}$ et $z_{\\lambda \\vec{u}} = \\lambda z_{\\vec{u}}$ ;\n\\item Si $I$ est le milieu du segment $[AB]$, alors $z_I = \\frac{z_A + z_B}{2}$ ;\n\\item Plus généralement, si $G$ est le barycentre du système pondéré $((A_1, \\alpha_1), \\dots, (A_n, \\alpha_n))$ avec $\\sum_{k=1}^n \\alpha_k \\neq 0$, alors :\n$$z_G = \\frac{\\sum_{k=1}^n \\alpha_k z_{A_k}}{\\sum_{k=1}^n \\alpha_k}.$$\n\\end{enumerate}"
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_1_plan_complexe",
+              "titre": "Représentation géométrique dans le plan complexe et somme vectorielle",
+              "legende_latex": "Le point $M(z = a+ib)$ a pour coordonnées $(a,b)$ dans le repère orthonormé direct $(O, 1, i)$. La somme $z + z'$ correspond géométriquement à la somme des vecteurs $\\overrightarrow{OM} + \\overrightarrow{ON} = \\overrightarrow{OP}$.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 400\" width=\"640\" height=\"400\">\n  <defs>\n    <marker id=\"arrow1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1e293b\"/>\n    </marker>\n    <marker id=\"arrowBlue1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n    <marker id=\"arrowRed1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n    <marker id=\"arrowGreen1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#059669\"/>\n    </marker>\n  </defs>\n  <rect width=\"640\" height=\"400\" fill=\"#f8fafc\" rx=\"8\"/>\n  <!-- Grille légère -->\n  <g stroke=\"#e2e8f0\" stroke-width=\"1\">\n    <line x1=\"60\" y1=\"60\" x2=\"580\" y2=\"60\"/>\n    <line x1=\"60\" y1=\"120\" x2=\"580\" y2=\"120\"/>\n    <line x1=\"60\" y1=\"180\" x2=\"580\" y2=\"180\"/>\n    <line x1=\"60\" y1=\"240\" x2=\"580\" y2=\"240\"/>\n    <line x1=\"60\" y1=\"360\" x2=\"580\" y2=\"360\"/>\n    <line x1=\"120\" y1=\"30\" x2=\"120\" y2=\"370\"/>\n    <line x1=\"240\" y1=\"30\" x2=\"240\" y2=\"370\"/>\n    <line x1=\"300\" y1=\"30\" x2=\"300\" y2=\"370\"/>\n    <line x1=\"360\" y1=\"30\" x2=\"360\" y2=\"370\"/>\n    <line x1=\"420\" y1=\"30\" x2=\"420\" y2=\"370\"/>\n    <line x1=\"480\" y1=\"30\" x2=\"480\" y2=\"370\"/>\n    <line x1=\"540\" y1=\"30\" x2=\"540\" y2=\"370\"/>\n  </g>\n  <!-- Axes -->\n  <line x1=\"60\" y1=\"300\" x2=\"585\" y2=\"300\" stroke=\"#1e293b\" stroke-width=\"2\" marker-end=\"url(#arrow1)\"/>\n  <line x1=\"180\" y1=\"370\" x2=\"180\" y2=\"30\" stroke=\"#1e293b\" stroke-width=\"2\" marker-end=\"url(#arrow1)\"/>\n  <text x=\"560\" y=\"322\" font-family=\"Georgia, serif\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">Re(z)</text>\n  <text x=\"192\" y=\"45\" font-family=\"Georgia, serif\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">Im(z)</text>\n  <text x=\"162\" y=\"318\" font-family=\"Georgia, serif\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">O</text>\n  <!-- Vecteurs unitaires -->\n  <line x1=\"180\" y1=\"300\" x2=\"240\" y2=\"300\" stroke=\"#0f172a\" stroke-width=\"3\" marker-end=\"url(#arrow1)\"/>\n  <line x1=\"180\" y1=\"300\" x2=\"180\" y2=\"240\" stroke=\"#0f172a\" stroke-width=\"3\" marker-end=\"url(#arrow1)\"/>\n  <text x=\"206\" y=\"318\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#0f172a\">1</text>\n  <text x=\"165\" y=\"272\" font-family=\"Georgia, serif\" font-size=\"14\" font-style=\"italic\" fill=\"#0f172a\">i</text>\n  <!-- Point M(z = a + ib) : a = 3 unités (180 px -> x=360), b = 2 unités (120 px -> y=180) -->\n  <line x1=\"360\" y1=\"300\" x2=\"360\" y2=\"180\" stroke=\"#2563eb\" stroke-width=\"1.5\" stroke-dasharray=\"5,5\"/>\n  <line x1=\"180\" y1=\"180\" x2=\"360\" y2=\"180\" stroke=\"#2563eb\" stroke-width=\"1.5\" stroke-dasharray=\"5,5\"/>\n  <line x1=\"180\" y1=\"300\" x2=\"360\" y2=\"180\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arrowBlue1)\"/>\n  <circle cx=\"360\" cy=\"180\" r=\"4.5\" fill=\"#2563eb\"/>\n  <text x=\"355\" y=\"318\" font-family=\"Georgia, serif\" font-size=\"14\" font-style=\"italic\" fill=\"#2563eb\">a = Re(z)</text>\n  <text x=\"108\" y=\"184\" font-family=\"Georgia, serif\" font-size=\"14\" font-style=\"italic\" fill=\"#2563eb\">b = Im(z)</text>\n  <text x=\"342\" y=\"166\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#2563eb\">M(z = a + ib)</text>\n  <!-- Point N(z') : a' = 2 unités (x=300), b' = 1.5 unités (y=210) -->\n  <line x1=\"180\" y1=\"300\" x2=\"300\" y2=\"210\" stroke=\"#059669\" stroke-width=\"2.2\" marker-end=\"url(#arrowGreen1)\"/>\n  <circle cx=\"300\" cy=\"210\" r=\"4\" fill=\"#059669\"/>\n  <text x=\"296\" y=\"230\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#059669\">N(z')</text>\n  <!-- Somme P(z + z') : x = 360 + 120 = 480, y = 180 - 90 = 90 -->\n  <line x1=\"360\" y1=\"180\" x2=\"480\" y2=\"90\" stroke=\"#059669\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <line x1=\"300\" y1=\"210\" x2=\"480\" y2=\"90\" stroke=\"#2563eb\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <line x1=\"180\" y1=\"300\" x2=\"480\" y2=\"90\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#arrowRed1)\"/>\n  <circle cx=\"480\" cy=\"90\" r=\"4.5\" fill=\"#dc2626\"/>\n  <text x=\"468\" y=\"76\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#dc2626\">P(z + z')</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 2,
+      "titre": "Conjugaison, module et topologie élémentaire du plan",
+      "pages_estimees": "3 - 4",
+      "introduction": "Deux opérations fondamentales structurent l'analyse complexe et la géométrie euclidienne du plan : la conjugaison, qui est un automorphisme involutif du corps $\\mathbb{C}$ fixant $\\mathbb{R}$, et le module, qui prolonge la valeur absolue réelle et munit $\\mathbb{C}$ d'une distance euclidienne.",
+      "sections": [
+        {
+          "numero": "2.1",
+          "titre": "Conjugué d'un nombre complexe",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "2.1",
+              "titre": "Conjugué d'un complexe",
+              "contenu_latex": "Soit $z = a + ib \\in \\mathbb{C}$ avec $(a,b) \\in \\mathbb{R}^2$. On appelle \\textbf{conjugué} de $z$, et l'on note $\\overline{z}$, le nombre complexe :\n$$\\overline{z} = a - ib.$$\nGéométriquement, le point d'affixe $\\overline{z}$ est le symétrique orthogonal du point d'affixe $z$ par rapport à l'axe réel $(O, \\vec{e}_1)$."
+            },
+            {
+              "type": "proposition",
+              "numero": "2.2",
+              "titre": "Propriétés algébriques de la conjugaison",
+              "contenu_latex": "L'application $z \\mapsto \\overline{z}$ est un automorphisme involutif du corps $\\mathbb{C}$. Précisément, pour tous $z, z' \\in \\mathbb{C}$ et tout $n \\in \\mathbb{Z}$ :\n\\begin{enumerate}\n\\item $\\overline{\\overline{z}} = z$ ;\n\\item $\\overline{z + z'} = \\overline{z} + \\overline{z'}$ et $\\overline{z - z'} = \\overline{z} - \\overline{z'}$ ;\n\\item $\\overline{zz'} = \\overline{z}\\,\\overline{z'}$, et si $z' \\neq 0$, $\\overline{\\left(\\frac{1}{z'}\\right)} = \\frac{1}{\\overline{z'}}$ ainsi que $\\overline{\\left(\\frac{z}{z'}\\right)} = \\frac{\\overline{z}}{\\overline{z'}}$ ;\n\\item Si $z \\neq 0$ (ou pour $n \\in \\mathbb{N}$), $\\overline{z^n} = (\\overline{z})^n$.\n\\end{enumerate}",
+              "demonstration_latex": "Soient $z = a + ib$ et $z' = a' + ib'$ avec $a,b,a',b' \\in \\mathbb{R}$.\n1. $\\overline{\\overline{z}} = \\overline{a - ib} = a - (-b)i = a + ib = z$.\n2. $\\overline{z+z'} = \\overline{(a+a') + i(b+b')} = (a+a') - i(b+b') = (a-ib) + (a'-ib') = \\overline{z} + \\overline{z'}$.\n3. $\\overline{zz'} = \\overline{(aa'-bb') + i(ab'+ba')} = (aa'-bb') - i(ab'+ba')$, tandis que $\\overline{z}\\,\\overline{z'} = (a-ib)(a'-ib') = (aa' - (-b)(-b')) + i(a(-b') + (-b)a') = (aa'-bb') - i(ab'+ba')$. Si $z' \\neq 0$, alors $z' \\cdot \\frac{1}{z'} = 1$, d'où en conjuguant $\\overline{z'}\\,\\overline{(1/z')} = \\overline{1} = 1$, soit $\\overline{1/z'} = 1/\\overline{z'}$.\n4. Pour $n \\in \\mathbb{N}$, on procède par récurrence immédiate à partir de $\\overline{zz'} = \\overline{z}\\,\\overline{z'}$ ; pour $n < 0$ et $z \\neq 0$, on écrit $\\overline{z^n} = \\overline{(z^{-1})^{-n}} = (\\overline{z^{-1}})^{-n} = ((\\overline{z})^{-1})^{-n} = (\\overline{z})^n$."
+            },
+            {
+              "type": "proposition",
+              "numero": "2.3",
+              "titre": "Expression des parties réelle et imaginaire et caractérisation de $\\mathbb{R}$ et $i\\mathbb{R}$",
+              "contenu_latex": "Pour tout $z \\in \\mathbb{C}$ :\n\\begin{enumerate}\n\\item $\\operatorname{Re}(z) = \\frac{z + \\overline{z}}{2}$ et $\\operatorname{Im}(z) = \\frac{z - \\overline{z}}{2i}$ ;\n\\item $z \\in \\mathbb{R} \\iff \\overline{z} = z$ ;\n\\item $z \\in i\\mathbb{R} \\iff \\overline{z} = -z$.\n\\end{enumerate}",
+              "demonstration_latex": "En posant $z = a + ib$ avec $(a,b) \\in \\mathbb{R}^2$, on a $z + \\overline{z} = (a+ib) + (a-ib) = 2a = 2\\operatorname{Re}(z)$ et $z - \\overline{z} = (a+ib) - (a-ib) = 2ib = 2i\\operatorname{Im}(z)$. Dès lors, $z \\in \\mathbb{R} \\iff \\operatorname{Im}(z) = 0 \\iff z - \\overline{z} = 0 \\iff \\overline{z} = z$, et $z \\in i\\mathbb{R} \\iff \\operatorname{Re}(z) = 0 \\iff z + \\overline{z} = 0 \\iff \\overline{z} = -z$."
+            },
+            {
+              "type": "methode",
+              "numero": "2.4",
+              "titre": "En pratique : montrer qu'un nombre complexe est réel ou imaginaire pur",
+              "contenu_latex": "Lorsqu'une expression complexe $Z$ dépend de paramètres complexes sans forme algébrique simple, il est souvent maladroit de poser $z = x + iy$. Il est bien plus efficace de calculer $\\overline{Z}$ en utilisant les propriétés de morphisme de la conjugaison et de comparer $\\overline{Z}$ à $Z$ (ou $-Z$)."
+            }
+          ]
+        },
+        {
+          "numero": "2.2",
+          "titre": "Module d'un nombre complexe",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "2.5",
+              "titre": "Module d'un complexe",
+              "contenu_latex": "Pour tout $z = a + ib \\in \\mathbb{C}$ avec $(a,b) \\in \\mathbb{R}^2$, le produit $z\\overline{z} = a^2 + b^2$ est un nombre réel positif. On appelle \\textbf{module} de $z$, et l'on note $|z|$, le réel positif :\n$$|z| = \\sqrt{z\\overline{z}} = \\sqrt{a^2 + b^2}.$$\nGéométriquement, si $M$ est le point d'affixe $z$, alors $|z| = OM$ est la distance euclidienne de l'origine $O$ au point $M$. Si $z \\in \\mathbb{R}$, $|z| = \\sqrt{a^2}$ coïncide avec la valeur absolue usuelle sur $\\mathbb{R}$."
+            },
+            {
+              "type": "proposition",
+              "numero": "2.6",
+              "titre": "Propriétés fondamentales du module",
+              "contenu_latex": "Pour tous $z, z' \\in \\mathbb{C}$ et tout $n \\in \\mathbb{Z}$ :\n\\begin{enumerate}\n\\item $|z| \\geqslant 0$, et $|z| = 0 \\iff z = 0$ \\emph{(séparation)} ;\n\\item $|\\overline{z}| = |-z| = |z|$ ;\n\\item $|zz'| = |z|\\,|z'|$ \\emph{(multiplicativité)} ;\n\\item Si $z' \\neq 0$, $\\left|\\frac{1}{z'}\\right| = \\frac{1}{|z'|}$ et $\\left|\\frac{z}{z'}\\right| = \\frac{|z|}{|z'|}$ ; de plus, $\\frac{1}{z'} = \\frac{\\overline{z'}}{|z'|^2}$ ;\n\\item Si $z \\neq 0$ (ou $n \\in \\mathbb{N}$), $|z^n| = |z|^n$ ;\n\\item $|\\operatorname{Re}(z)| \\leqslant |z|$ et $|\\operatorname{Im}(z)| \\leqslant |z|$, avec égalité $|\\operatorname{Re}(z)| = |z| \\iff z \\in \\mathbb{R}$ et $|\\operatorname{Im}(z)| = |z| \\iff z \\in i\\mathbb{R}$.\n\\end{enumerate}",
+              "demonstration_latex": "1. Si $z = a + ib$ ($a,b \\in \\mathbb{R}$), $|z| = 0 \\iff a^2+b^2 = 0 \\iff a = b = 0 \\iff z = 0$.\n2. $|\\overline{z}|^2 = \\overline{z}\\overline{\\overline{z}} = \\overline{z}z = |z|^2$, et comme $|\\overline{z}|, |z| \\geqslant 0$, on a $|\\overline{z}| = |z|$.\n3. $|zz'|^2 = (zz')\\overline{(zz')} = zz'\\overline{z}\\,\\overline{z'} = (z\\overline{z})(z'\\overline{z'}) = |z|^2 |z'|^2 = (|z||z'|)^2$. Par positivité des modules, $|zz'| = |z||z'|$.\n4. Pour $z' \\neq 0$, $z'\\overline{z'} = |z'|^2 > 0$, donc $z' \\cdot \\frac{\\overline{z'}}{|z'|^2} = 1$, ce qui donne immédiatement l'inverse sous forme algébrique. En appliquant la multiplicativité à $z' \\cdot (1/z') = 1$, on obtient $|z'||1/z'| = 1$.\n6. $|\\operatorname{Re}(z)|^2 = a^2 \\leqslant a^2 + b^2 = |z|^2$, avec égalité si et seulement si $b^2 = 0$, soit $b = 0$, c'est-à-dire $z \\in \\mathbb{R}$. Le raisonnement est identique pour $\\operatorname{Im}(z)$."
+            },
+            {
+              "type": "methode",
+              "numero": "2.7",
+              "titre": "En pratique : mise sous forme algébrique d'un quotient",
+              "contenu_latex": "Pour écrire un quotient $\\frac{z}{z'}$ ($z' \\neq 0$) sous forme algébrique, on multiplie numérateur et dénominateur par $\\overline{z'}$ :\n$$\\frac{z}{z'} = \\frac{z\\overline{z'}}{z'\\overline{z'}} = \\frac{z\\overline{z'}}{|z'|^2}.$$\nPar exemple :\n$$\\frac{3 + 2i}{1 - 4i} = \\frac{(3 + 2i)(1 + 4i)}{1^2 + (-4)^2} = \\frac{3 + 12i + 2i - 8}{17} = -\\frac{5}{17} + \\frac{14}{17}i.$$"
+            }
+          ]
+        },
+        {
+          "numero": "2.3",
+          "titre": "Inégalités triangulaires, cas d'égalité et distance dans le plan",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "numero": "2.8",
+              "titre": "Inégalité triangulaire et caractérisation du cas d'égalité",
+              "contenu_latex": "Pour tous nombres complexes $z, z' \\in \\mathbb{C}$ :\n$$\\bigl||z| - |z'|\\bigr| \\leqslant |z + z'| \\leqslant |z| + |z'|.$$\nDe plus, il y a égalité $|z + z'| = |z| + |z'|$ si et seulement si $z = 0$ ou il existe un réel positif $\\lambda \\in \\mathbb{R}_+$ tel que $z' = \\lambda z$ (c'est-à-dire si les vecteurs d'affixes $z$ et $z'$ sont colinéaires et de même sens).",
+              "demonstration_latex": "Les quantités $|z+z'|$ et $|z|+|z'|$ étant réelles positives, l'inégalité $|z+z'| \\leqslant |z|+|z'|$ équivaut à l'inégalité des carrés :\n$$|z+z'|^2 = (z+z')(\\overline{z}+\\overline{z'}) = z\\overline{z} + z\\overline{z'} + \\overline{z}z' + z'\\overline{z'} = |z|^2 + 2\\operatorname{Re}(z\\overline{z'}) + |z'|^2.$$\nOr $\\operatorname{Re}(z\\overline{z'}) \\leqslant |\\operatorname{Re}(z\\overline{z'})| \\leqslant |z\\overline{z'}| = |z||\\overline{z'}| = |z||z'|$. Par conséquent :\n$$|z+z'|^2 \\leqslant |z|^2 + 2|z||z'| + |z'|^2 = (|z| + |z'|)^2,$$\nd'où $|z+z'| \\leqslant |z| + |z'|$ par croissance de la racine carrée sur $\\mathbb{R}_+$.\n\\medskip\n\\noindent\\textbf{Étude du cas d'égalité :} D'après le calcul précédent, $|z+z'| = |z|+|z'|$ si et seulement si $\\operatorname{Re}(z\\overline{z'}) = |z\\overline{z'}|$. Or, pour un complexe $w = z\\overline{z'}$, on a $\\operatorname{Re}(w) = |w|$ si et seulement si $w \\in \\mathbb{R}_+$ (en effet, $w = u + iv$ vérifie $u = \\sqrt{u^2+v^2} \\iff u \\geqslant 0 \\text{ et } v = 0$). Si $z = 0$, l'égalité est triviale. Si $z \\neq 0$, alors $|z|^2 > 0$ et :\n$$z\\overline{z'} \\in \\mathbb{R}_+ \\iff \\frac{z'}{z} = \\frac{z'\\overline{z}}{|z|^2} = \\frac{\\overline{z\\overline{z'}}}{|z|^2} \\in \\mathbb{R}_+ \\iff \\exists \\lambda \\in \\mathbb{R}_+,\\ z' = \\lambda z.$$\n\\medskip\n\\noindent\\textbf{Minoration (seconde inégalité triangulaire) :} On écrit $|z| = |(z+z') - z'| \\leqslant |z+z'| + |-z'| = |z+z'| + |z'|$, d'où $|z| - |z'| \\leqslant |z+z'|$. En échangeant les rôles de $z$ et $z'$, on a également $|z'| - |z| \\leqslant |z+z'|$, d'où $\\bigl||z| - |z'|\\bigr| \\leqslant |z+z'|$."
+            },
+            {
+              "type": "corollaire",
+              "numero": "2.9",
+              "titre": "Inégalité triangulaire généralisée et identité du parallélogramme",
+              "contenu_latex": "\\begin{enumerate}\n\\item Pour tous $z_1, \\dots, z_n \\in \\mathbb{C}$ ($n \\geqslant 1$), $\\left|\\sum_{k=1}^n z_k\\right| \\leqslant \\sum_{k=1}^n |z_k|$, avec égalité si et seulement si tous les $z_k$ non nuls sont positivement colinéaires entre eux.\n\\item \\textbf{Identité du parallélogramme :} Pour tous $z, z' \\in \\mathbb{C}$,\n$$|z + z'|^2 + |z - z'|^2 = 2\\bigl(|z|^2 + |z'|^2\\bigr).$$\n\\end{enumerate}",
+              "demonstration_latex": "1. Récurrence immédiate sur $n \\geqslant 1$ à partir du théorème 2.8.\n2. En développant les carrés des modules :\n$$|z+z'|^2 + |z-z'|^2 = \\bigl(|z|^2 + 2\\operatorname{Re}(z\\overline{z'}) + |z'|^2\\bigr) + \\bigl(|z|^2 - 2\\operatorname{Re}(z\\overline{z'}) + |z'|^2\\bigr) = 2(|z|^2 + |z'|^2).$$"
+            },
+            {
+              "type": "definition",
+              "numero": "2.10",
+              "titre": "Distance dans le plan complexe, cercles et disques",
+              "contenu_latex": "Pour tous points $A(z_A)$ et $B(z_B)$ du plan complexe, la distance euclidienne vaut $AB = |z_B - z_A|$. Ainsi, pour $a \\in \\mathbb{C}$ (affixe d'un point $\\Omega$) et $r > 0$ :\n\\begin{itemize}\n\\item Le \\textbf{cercle} de centre $\\Omega(a)$ et de rayon $r$ est l'ensemble $\\mathcal{C}(\\Omega, r) = \\{z \\in \\mathbb{C} \\mid |z - a| = r\\}$.\n\\item Le \\textbf{disque ouvert} de centre $\\Omega(a)$ et de rayon $r$ est $D(a,r) = \\{z \\in \\mathbb{C} \\mid |z - a| < r\\}$.\n\\item Le \\textbf{disque fermé} de centre $\\Omega(a)$ et de rayon $r$ est $\\overline{D}(a,r) = \\{z \\in \\mathbb{C} \\mid |z - a| \\leqslant r\\}$.\n\\end{itemize}"
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_2_conjugue_module_triangle",
+              "titre": "Symétrie par conjugaison et illustration de l'inégalité triangulaire",
+              "legende_latex": "À gauche : le point $M'(\\overline{z})$ est le symétrique de $M(z)$ par rapport à l'axe réel, et $|\\overline{z}| = |z|$. À droite : dans le triangle $OAB$, la longueur $OB = |z+z'|$ est majorée par $OA + AB = |z| + |z'|$.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 360\" width=\"660\" height=\"360\">\n  <defs>\n    <marker id=\"arr2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1e293b\"/>\n    </marker>\n    <marker id=\"arrB2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n    <marker id=\"arrP2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#7c3aed\"/>\n    </marker>\n    <marker id=\"arrR2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n  </defs>\n  <rect width=\"660\" height=\"360\" fill=\"#f8fafc\" rx=\"8\"/>\n  <!-- Panneau gauche : Conjugué et module -->\n  <text x=\"45\" y=\"28\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">1. Symétrie du conjugué et module</text>\n  <line x1=\"30\" y1=\"185\" x2=\"300\" y2=\"185\" stroke=\"#1e293b\" stroke-width=\"1.8\" marker-end=\"url(#arr2)\"/>\n  <line x1=\"80\" y1=\"330\" x2=\"80\" y2=\"45\" stroke=\"#1e293b\" stroke-width=\"1.8\" marker-end=\"url(#arr2)\"/>\n  <text x=\"64\" y=\"202\" font-family=\"Georgia, serif\" font-size=\"14\" font-style=\"italic\" fill=\"#1e293b\">O</text>\n  <text x=\"282\" y=\"203\" font-family=\"Georgia, serif\" font-size=\"13\" font-style=\"italic\" fill=\"#1e293b\">Re</text>\n  <text x=\"90\" y=\"55\" font-family=\"Georgia, serif\" font-size=\"13\" font-style=\"italic\" fill=\"#1e293b\">Im</text>\n  <!-- z = (220, 85), z_bar = (220, 285) -->\n  <line x1=\"220\" y1=\"85\" x2=\"220\" y2=\"285\" stroke=\"#64748b\" stroke-width=\"1.4\" stroke-dasharray=\"4,4\"/>\n  <line x1=\"80\" y1=\"85\" x2=\"220\" y2=\"85\" stroke=\"#94a3b8\" stroke-width=\"1.2\" stroke-dasharray=\"3,3\"/>\n  <line x1=\"80\" y1=\"285\" x2=\"220\" y2=\"285\" stroke=\"#94a3b8\" stroke-width=\"1.2\" stroke-dasharray=\"3,3\"/>\n  <line x1=\"80\" y1=\"185\" x2=\"220\" y2=\"85\" stroke=\"#2563eb\" stroke-width=\"2.4\" marker-end=\"url(#arrB2)\"/>\n  <line x1=\"80\" y1=\"185\" x2=\"220\" y2=\"285\" stroke=\"#7c3aed\" stroke-width=\"2.4\" marker-end=\"url(#arrP2)\"/>\n  <circle cx=\"220\" cy=\"85\" r=\"4\" fill=\"#2563eb\"/>\n  <circle cx=\"220\" cy=\"285\" r=\"4\" fill=\"#7c3aed\"/>\n  <text x=\"228\" y=\"84\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#2563eb\">M(z)</text>\n  <text x=\"228\" y=\"292\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#7c3aed\">M'(z̄)</text>\n  <text x=\"125\" y=\"122\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#2563eb\" transform=\"rotate(-35 125,122)\">|z| = |z̄|</text>\n  <text x=\"64\" y=\"89\" font-family=\"Georgia, serif\" font-size=\"13\" font-style=\"italic\" fill=\"#2563eb\">b</text>\n  <text x=\"58\" y=\"289\" font-family=\"Georgia, serif\" font-size=\"13\" font-style=\"italic\" fill=\"#7c3aed\">-b</text>\n  <text x=\"225\" y=\"199\" font-family=\"Georgia, serif\" font-size=\"13\" font-style=\"italic\" fill=\"#1e293b\">a</text>\n\n  <!-- Séparateur vertical -->\n  <line x1=\"330\" y1=\"20\" x2=\"330\" y2=\"340\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n\n  <!-- Panneau droit : Inégalité triangulaire -->\n  <text x=\"360\" y=\"28\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">2. Inégalité triangulaire : |z + z'| ≤ |z| + |z'|</text>\n  <line x1=\"360\" y1=\"280\" x2=\"635\" y2=\"280\" stroke=\"#1e293b\" stroke-width=\"1.8\" marker-end=\"url(#arr2)\"/>\n  <line x1=\"390\" y1=\"320\" x2=\"390\" y2=\"55\" stroke=\"#1e293b\" stroke-width=\"1.8\" marker-end=\"url(#arr2)\"/>\n  <text x=\"374\" y=\"296\" font-family=\"Georgia, serif\" font-size=\"14\" font-style=\"italic\" fill=\"#1e293b\">O</text>\n  <!-- O(390,280), A(510,220) pour z, B(580,100) pour z+z' -->\n  <line x1=\"390\" y1=\"280\" x2=\"510\" y2=\"220\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arrB2)\"/>\n  <line x1=\"510\" y1=\"220\" x2=\"580\" y2=\"100\" stroke=\"#059669\" stroke-width=\"2.5\" marker-end=\"url(#arrB2)\"/>\n  <line x1=\"390\" y1=\"280\" x2=\"580\" y2=\"100\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#arrR2)\"/>\n  <circle cx=\"510\" cy=\"220\" r=\"4\" fill=\"#2563eb\"/>\n  <circle cx=\"580\" cy=\"100\" r=\"4\" fill=\"#dc2626\"/>\n  <text x=\"518\" y=\"226\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#2563eb\">A(z)</text>\n  <text x=\"586\" y=\"98\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#dc2626\">B(z + z')</text>\n  <text x=\"445\" y=\"268\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#2563eb\">|z|</text>\n  <text x=\"552\" y=\"168\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#059669\">|z'|</text>\n  <text x=\"455\" y=\"175\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#dc2626\" transform=\"rotate(-43 455,175)\">|z + z'|</text>\n  <text x=\"395\" y=\"338\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#334155\">Égalité ssi O, A, B alignés avec A ∈ [OB].</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 3,
+      "titre": "Nombres complexes de module $1$ et trigonométrie",
+      "pages_estimees": "5 - 6",
+      "introduction": "L'étude des nombres complexes de module $1$ réalise la fusion entre l'algèbre des nombres complexes et la trigonométrie circulaire. Elle fournit des outils d'une efficacité redoutable pour linéariser, factoriser ou sommer des expressions trigonométriques.",
+      "sections": [
+        {
+          "numero": "3.1",
+          "titre": "Le groupe unitaire $\\mathbb{U}$ et l'application $t \\mapsto e^{it}$",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "3.1",
+              "titre": "Ensemble $\\mathbb{U}$ des nombres complexes de module $1$",
+              "contenu_latex": "On note $\\mathbb{U}$ l'ensemble des nombres complexes de module $1$ :\n$$\\mathbb{U} = \\{z \\in \\mathbb{C} \\mid |z| = 1\\}.$$\nGéométriquement, $\\mathbb{U}$ s'identifie au \\textbf{cercle trigonométrique} (cercle de centre $O$ et de rayon $1$)."
+            },
+            {
+              "type": "proposition",
+              "numero": "3.2",
+              "titre": "Structure de groupe de $(\\mathbb{U}, \\times)$",
+              "contenu_latex": "L'ensemble $(\\mathbb{U}, \\times)$ est un sous-groupe du groupe multiplicatif $(\\mathbb{C}^*, \\times)$. En particulier, pour tout $z \\in \\mathbb{U}$, l'inverse de $z$ est égal à son conjugué :\n$$\\forall z \\in \\mathbb{U}, \\qquad z^{-1} = \\frac{1}{z} = \\overline{z}.$$",
+              "demonstration_latex": "D'abord, $1 \\in \\mathbb{U}$ car $|1| = 1$, et $\\mathbb{U} \\subset \\mathbb{C}^*$ puisque $|z| = 1 \\implies z \\neq 0$. Ensuite, pour tous $z, z' \\in \\mathbb{U}$, $|zz'| = |z||z'| = 1 \\times 1 = 1$, donc $zz' \\in \\mathbb{U}$. Enfin, si $z \\in \\mathbb{U}$, alors $|z|^2 = 1$, soit $z\\overline{z} = 1$, d'où $z^{-1} = \\overline{z}$ et $|z^{-1}| = |\\overline{z}| = |z| = 1$, donc $z^{-1} \\in \\mathbb{U}$."
+            },
+            {
+              "type": "definition",
+              "numero": "3.3",
+              "titre": "Notation $e^{i\\theta}$ pour $\\theta \\in \\mathbb{R}$",
+              "contenu_latex": "Pour tout nombre réel $\\theta \\in \\mathbb{R}$, on pose :\n$$e^{i\\theta} = \\cos\\theta + i\\sin\\theta.$$\nComme $\\cos\\theta, \\sin\\theta \\in \\mathbb{R}$ et $\\cos^2\\theta + \\sin^2\\theta = 1$, on a $|e^{i\\theta}| = \\sqrt{\\cos^2\\theta + \\sin^2\\theta} = 1$, c'est-à-dire $e^{i\\theta} \\in \\mathbb{U}$."
+            },
+            {
+              "type": "theoreme",
+              "numero": "3.4",
+              "titre": "Propriétés fondamentales de l'application $\\theta \\mapsto e^{i\\theta}$",
+              "contenu_latex": "L'application $\\varepsilon : \\theta \\in \\mathbb{R} \\mapsto e^{i\\theta} \\in \\mathbb{U}$ est un \\textbf{morphisme surjectif de groupes} de $(\\mathbb{R}, +)$ sur $(\\mathbb{U}, \\times)$ de noyau $2\\pi\\mathbb{Z}$. Autrement dit :\n\\begin{enumerate}\n\\item $e^{i\\cdot 0} = 1$, $e^{i\\pi/2} = i$, $e^{i\\pi} = -1$, $e^{-i\\pi/2} = -i$ ;\n\\item $\\forall (\\theta, \\theta') \\in \\mathbb{R}^2, \\quad e^{i(\\theta + \\theta')} = e^{i\\theta} e^{i\\theta'}$ ;\n\\item $\\forall \\theta \\in \\mathbb{R}, \\quad \\overline{e^{i\\theta}} = e^{-i\\theta} = \\frac{1}{e^{i\\theta}}$ et $e^{i(\\theta + \\pi)} = -e^{i\\theta}$ ;\n\\item \\textbf{Congruence modulo $2\\pi$ :} $\\forall (\\theta, \\theta') \\in \\mathbb{R}^2, \\quad e^{i\\theta} = e^{i\\theta'} \\iff \\theta \\equiv \\theta' \\pmod{2\\pi} \\iff \\exists k \\in \\mathbb{Z},\\ \\theta = \\theta' + 2k\\pi$ ;\n\\item \\textbf{Surjectivité :} Pour tout $z \\in \\mathbb{U}$, il existe un réel $\\theta \\in \\mathbb{R}$ (unique modulo $2\\pi$) tel que $z = e^{i\\theta}$.\n\\end{enumerate}",
+              "demonstration_latex": "2. Soient $\\theta, \\theta' \\in \\mathbb{R}$. En utilisant les formules d'addition trigonométriques :\n$$e^{i\\theta} e^{i\\theta'} = (\\cos\\theta + i\\sin\\theta)(\\cos\\theta' + i\\sin\\theta') = (\\cos\\theta\\cos\\theta' - \\sin\\theta\\sin\\theta') + i(\\sin\\theta\\cos\\theta' + \\cos\\theta\\sin\\theta') = \\cos(\\theta + \\theta') + i\\sin(\\theta + \\theta') = e^{i(\\theta+\\theta')}.$$\n3. $\\overline{e^{i\\theta}} = \\cos\\theta - i\\sin\\theta = \\cos(-\\theta) + i\\sin(-\\theta) = e^{-i\\theta}$, qui vaut $(e^{i\\theta})^{-1}$ car $e^{i\\theta} e^{-i\\theta} = e^{i(\\theta-\\theta)} = e^0 = 1$. De plus, $e^{i(\\theta+\\pi)} = e^{i\\theta}e^{i\\pi} = -e^{i\\theta}$.\n4. Par propriété de morphisme, $e^{i\\theta} = e^{i\\theta'} \\iff e^{i(\\theta - \\theta')} = 1 \\iff \\cos(\\theta - \\theta') = 1 \\text{ et } \\sin(\\theta - \\theta') = 0 \\iff \\theta - \\theta' \\in 2\\pi\\mathbb{Z}$.\n5. Soit $z = a + ib \\in \\mathbb{U}$ ($a,b \\in \\mathbb{R}$). On a $a^2 + b^2 = 1$, donc $a \\in [-1, 1]$. Il existe un unique $\\alpha \\in [0, \\pi]$ tel que $\\cos\\alpha = a$. Alors $\\sin^2\\alpha = 1 - \\cos^2\\alpha = 1 - a^2 = b^2$, d'où $b = \\sin\\alpha$ ou $b = -\\sin\\alpha = \\sin(-\\alpha)$. En posant $\\theta = \\alpha$ dans le premier cas et $\\theta = -\\alpha$ dans le second, on obtient $z = \\cos\\theta + i\\sin\\theta = e^{i\\theta}$."
+            }
+          ]
+        },
+        {
+          "numero": "3.2",
+          "titre": "Formules d'Euler, formule de De Moivre et techniques trigonométriques",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "numero": "3.5",
+              "titre": "Formules d'Euler et formule de De Moivre",
+              "contenu_latex": "\\begin{enumerate}\n\\item \\textbf{Formules d'Euler :} Pour tout $\\theta \\in \\mathbb{R}$,\n$$\\cos\\theta = \\frac{e^{i\\theta} + e^{-i\\theta}}{2} \\qquad \\text{et} \\qquad \\sin\\theta = \\frac{e^{i\\theta} - e^{-i\\theta}}{2i}.$$\n\\item \\textbf{Formule de De Moivre :} Pour tout $\\theta \\in \\mathbb{R}$ et tout $n \\in \\mathbb{Z}$,\n$$\\bigl(\\cos\\theta + i\\sin\\theta\\bigr)^n = \\cos(n\\theta) + i\\sin(n\\theta), \\qquad \\text{soit} \\qquad \\bigl(e^{i\\theta}\\bigr)^n = e^{in\\theta}.$$\n\\end{enumerate}",
+              "demonstration_latex": "1. Puisque $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$ et $e^{-i\\theta} = \\cos\\theta - i\\sin\\theta$, on obtient par demi-somme et demi-différence $\\frac{e^{i\\theta}+e^{-i\\theta}}{2} = \\cos\\theta$ et $\\frac{e^{i\\theta}-e^{-i\\theta}}{2i} = \\sin\\theta$.\n2. Pour $n \\in \\mathbb{N}$, on montre par récurrence sur $n$ que $(e^{i\\theta})^n = e^{in\\theta}$ grâce à $e^{i(n+1)\\theta} = e^{in\\theta}e^{i\\theta}$. Pour $n < 0$, $(e^{i\\theta})^n = ((e^{i\\theta})^{-1})^{-n} = (e^{-i\\theta})^{-n} = e^{i(-n)(-\\theta)} = e^{in\\theta}$."
+            },
+            {
+              "type": "methode",
+              "numero": "3.6",
+              "titre": "Technique de factorisation par l'angle moitié (incontournable en MPSI)",
+              "contenu_latex": "Pour tous réels $a, b \\in \\mathbb{R}$, on factorise une somme ou différence de deux exponentielles complexes en mettant en facteur l'exponentielle de la \\textbf{demi-somme} des exposants :\n\\begin{align*}\ne^{ia} + e^{ib} &= e^{i\\frac{a+b}{2}}\\left(e^{i\\frac{a-b}{2}} + e^{-i\\frac{a-b}{2}}\\right) = 2\\cos\\left(\\frac{a-b}{2}\\right)e^{i\\frac{a+b}{2}}, \\\\\ne^{ia} - e^{ib} &= e^{i\\frac{a+b}{2}}\\left(e^{i\\frac{a-b}{2}} - e^{-i\\frac{a-b}{2}}\\right) = 2i\\sin\\left(\\frac{a-b}{2}\\right)e^{i\\frac{a+b}{2}}.\n\\end{align*}\nEn particulier, pour $a = \\theta$ et $b = 0$ :\n$$1 + e^{i\\theta} = 2\\cos\\left(\\frac{\\theta}{2}\\right)e^{i\\frac{\\theta}{2}} \\qquad \\text{et} \\qquad 1 - e^{i\\theta} = -2i\\sin\\left(\\frac{\\theta}{2}\\right)e^{i\\frac{\\theta}{2}}.$$\n\\textbf{Attention (remarque de Bertault) :} Cette écriture n'est une forme trigonométrique que lorsque le facteur réel ($2\\cos(\\theta/2)$ ou $-2\\sin(\\theta/2)$) est \\emph{strictement positif} ! Si ce facteur est négatif, il faut absorber le signe moins via $-1 = e^{i\\pi}$."
+            },
+            {
+              "type": "exemple",
+              "numero": "3.7",
+              "titre": "Calcul des sommes trigonométriques classiques $\\sum_{k=0}^n \\cos(k\\theta)$ et $\\sum_{k=0}^n \\sin(k\\theta)$",
+              "contenu_latex": "Soient $n \\in \\mathbb{N}$ et $\\theta \\in \\mathbb{R}$. Calculer $C_n(\\theta) = \\sum_{k=0}^n \\cos(k\\theta)$ et $S_n(\\theta) = \\sum_{k=0}^n \\sin(k\\theta)$.",
+              "solution_latex": "On introduit la somme complexe auxiliaire $Z_n(\\theta) = C_n(\\theta) + i S_n(\\theta) = \\sum_{k=0}^n \\bigl(e^{i\\theta}\\bigr)^k$.\n\\begin{itemize}\n\\item \\textbf{1er cas : $\\theta \\equiv 0 \\pmod{2\\pi}$.} Alors $e^{i\\theta} = 1$, donc $Z_n(\\theta) = n + 1$, d'où $C_n(\\theta) = n + 1$ et $S_n(\\theta) = 0$.\n\\item \\textbf{2e cas : $\\theta \\not\\equiv 0 \\pmod{2\\pi}$.} Alors $e^{i\\theta} \\neq 1$ (et en particulier $\\sin(\\theta/2) \\neq 0$). Par somme géométrique puis factorisation par l'angle moitié :\n$$Z_n(\\theta) = \\frac{1 - e^{i(n+1)\\theta}}{1 - e^{i\\theta}} = \\frac{-2i\\sin\\left(\\frac{(n+1)\\theta}{2}\\right)e^{i\\frac{(n+1)\\theta}{2}}}{-2i\\sin\\left(\\frac{\\theta}{2}\\right)e^{i\\frac{\\theta}{2}}} = \\frac{\\sin\\left(\\frac{(n+1)\\theta}{2}\\right)}{\\sin\\left(\\frac{\\theta}{2}\\right)} e^{i\\frac{n\\theta}{2}}.$$\nEn prenant les parties réelle et imaginaire (tous les facteurs devant l'exponentielle étant réels) :\n$$C_n(\\theta) = \\frac{\\sin\\left(\\frac{(n+1)\\theta}{2}\\right)}{\\sin\\left(\\frac{\\theta}{2}\\right)}\\cos\\left(\\frac{n\\theta}{2}\\right) \\qquad \\text{et} \\qquad S_n(\\theta) = \\frac{\\sin\\left(\\frac{(n+1)\\theta}{2}\\right)}{\\sin\\left(\\frac{\\theta}{2}\\right)}\\sin\\left(\\frac{n\\theta}{2}\\right).$$\n\\end{itemize}"
+            },
+            {
+              "type": "methode",
+              "numero": "3.8",
+              "titre": "Linéarisation et développement trigonométrique",
+              "contenu_latex": "\\begin{enumerate}\n\\item \\textbf{Linéariser} une expression du type $\\cos^p(\\theta)\\sin^q(\\theta)$ consiste à l'écrire comme combinaison linéaire de $\\cos(k\\theta)$ et $\\sin(k\\theta)$. \\emph{Méthode :} remplacer $\\cos\\theta$ et $\\sin\\theta$ par les formules d'Euler, développer par la formule du binôme de Newton, puis regrouper les termes conjugués $e^{ik\\theta}$ et $e^{-ik\\theta}$ pour réappliquer Euler.\n\\item \\textbf{Développer} $\\cos(n\\theta)$ ou $\\sin(n\\theta)$ en polynôme en $\\cos\\theta$ et $\\sin\\theta$. \\emph{Méthode :} écrire $\\cos(n\\theta) + i\\sin(n\\theta) = (\\cos\\theta + i\\sin\\theta)^n$ par la formule de De Moivre, développer par le binôme de Newton, puis isoler les parties réelle et imaginaire.\n\\end{enumerate}"
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_3_cercle_trigo_angle_moitie",
+              "titre": "Cercle trigonométrique $\\mathbb{U}$ et géométrie de l'angle moitié",
+              "legende_latex": "Dans le losange $OIMP$ construit sur $1$ et $e^{i\\theta}$, la diagonale $[OP]$ porte la bissectrice d'angle $\\theta/2$ et a pour longueur $2|\\cos(\\theta/2)|$.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 620 400\" width=\"620\" height=\"400\">\n  <defs>\n    <marker id=\"arr3\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1e293b\"/>\n    </marker>\n    <marker id=\"arrB3\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n    <marker id=\"arrR3\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n  </defs>\n  <rect width=\"620\" height=\"400\" fill=\"#f8fafc\" rx=\"8\"/>\n  <!-- Centre O=(250,200), rayon R=130 -->\n  <circle cx=\"250\" cy=\"200\" r=\"130\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"75\" y1=\"200\" x2=\"545\" y2=\"200\" stroke=\"#1e293b\" stroke-width=\"1.8\" marker-end=\"url(#arr3)\"/>\n  <line x1=\"250\" y1=\"365\" x2=\"250\" y2=\"30\" stroke=\"#1e293b\" stroke-width=\"1.8\" marker-end=\"url(#arr3)\"/>\n  <text x=\"233\" y=\"217\" font-family=\"Georgia, serif\" font-size=\"14\" font-style=\"italic\" fill=\"#1e293b\">O</text>\n  <text x=\"385\" y=\"217\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">I(1)</text>\n  <text x=\"98\" y=\"217\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#64748b\">-1</text>\n  <text x=\"257\" y=\"64\" font-family=\"Georgia, serif\" font-size=\"14\" font-style=\"italic\" fill=\"#64748b\">i</text>\n  <text x=\"255\" y=\"346\" font-family=\"Georgia, serif\" font-size=\"14\" font-style=\"italic\" fill=\"#64748b\">-i</text>\n  <text x=\"128\" y=\"95\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#475569\">𝕌</text>\n\n  <!-- Angle theta = 60 deg : cos(60)=0.5 -> x = 250 + 65 = 315, sin(60)=0.866 -> y = 200 - 112.6 = 87.4 -->\n  <line x1=\"250\" y1=\"200\" x2=\"315\" y2=\"87.4\" stroke=\"#2563eb\" stroke-width=\"2.4\" marker-end=\"url(#arrB3)\"/>\n  <line x1=\"315\" y1=\"200\" x2=\"315\" y2=\"87.4\" stroke=\"#2563eb\" stroke-width=\"1.3\" stroke-dasharray=\"4,4\"/>\n  <line x1=\"250\" y1=\"87.4\" x2=\"315\" y2=\"87.4\" stroke=\"#2563eb\" stroke-width=\"1.3\" stroke-dasharray=\"4,4\"/>\n  <circle cx=\"315\" cy=\"87.4\" r=\"4.5\" fill=\"#2563eb\"/>\n  <text x=\"322\" y=\"82\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#2563eb\">M(e^{iθ})</text>\n  <text x=\"298\" y=\"217\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#2563eb\">cos θ</text>\n  <text x=\"208\" y=\"92\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#2563eb\">sin θ</text>\n\n  <!-- Point P(1 + e^{iθ}) : x = 380 + 65 = 445, y = 87.4 -->\n  <line x1=\"380\" y1=\"200\" x2=\"445\" y2=\"87.4\" stroke=\"#64748b\" stroke-width=\"1.4\" stroke-dasharray=\"4,4\"/>\n  <line x1=\"315\" y1=\"87.4\" x2=\"445\" y2=\"87.4\" stroke=\"#64748b\" stroke-width=\"1.4\" stroke-dasharray=\"4,4\"/>\n  <line x1=\"250\" y1=\"200\" x2=\"445\" y2=\"87.4\" stroke=\"#dc2626\" stroke-width=\"2.4\" marker-end=\"url(#arrR3)\"/>\n  <circle cx=\"380\" cy=\"200\" r=\"4\" fill=\"#0f172a\"/>\n  <circle cx=\"445\" cy=\"87.4\" r=\"4.5\" fill=\"#dc2626\"/>\n  <text x=\"452\" y=\"84\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#dc2626\">P(1 + e^{iθ})</text>\n\n  <!-- Arcs d'angle theta et theta/2 -->\n  <path d=\"M 285 200 A 35 35 0 0 0 267.5 169.7\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <text x=\"288\" y=\"176\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#2563eb\">θ</text>\n  <path d=\"M 305 200 A 55 55 0 0 0 297.6 172.5\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n  <text x=\"311\" y=\"191\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#dc2626\">θ/2</text>\n  <text x=\"365\" y=\"345\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#dc2626\">1 + e^{iθ} = 2 cos(θ/2) e^{iθ/2}</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 4,
+      "titre": "Forme trigonométrique et arguments d'un nombre complexe non nul",
+      "pages_estimees": "7 - 8",
+      "introduction": "Tout nombre complexe non nul peut être repéré soit par ses coordonnées cartésiennes $(a,b)$ (forme algébrique), soit par ses coordonnées polaires $(r, \\theta)$ (forme trigonométrique). Alors que la forme algébrique est adaptée à l'addition, la forme trigonométrique rend la multiplication, l'inversion et l'élévation à une puissance presque instantanées.",
+      "sections": [
+        {
+          "numero": "4.1",
+          "titre": "Existence et unicité de la forme trigonométrique, argument",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "numero": "4.1",
+              "titre": "Existence et unicité de la forme trigonométrique",
+              "contenu_latex": "Pour tout nombre complexe non nul $z \\in \\mathbb{C}^*$, il existe un unique réel strictement positif $r > 0$ (à savoir $r = |z|$) et un réel $\\theta \\in \\mathbb{R}$, unique modulo $2\\pi$, tels que :\n$$z = r e^{i\\theta}.$$\nCette écriture est appelée la \\textbf{forme trigonométrique} (ou forme polaire) de $z$.",
+              "demonstration_latex": "\\textbf{Existence :} Soit $z \\in \\mathbb{C}^*$. Comme $|z| > 0$, le nombre complexe $u = \\frac{z}{|z|}$ vérifie $|u| = \\frac{|z|}{|z|} = 1$, donc $u \\in \\mathbb{U}$. D'après la surjectivité de $\\theta \\mapsto e^{i\\theta}$ sur $\\mathbb{U}$ (théorème 3.4), il existe $\\theta \\in \\mathbb{R}$ tel que $u = e^{i\\theta}$, d'où $z = |z| e^{i\\theta}$.\n\\medskip\n\\noindent\\textbf{Unicité :} Supposons que $z = r e^{i\\theta} = r' e^{i\\theta'}$ avec $r, r' > 0$ et $\\theta, \\theta' \\in \\mathbb{R}$. En prenant le module, $|z| = |r e^{i\\theta}| = r |e^{i\\theta}| = r$ et de même $|z| = r'$, d'où $r = r' = |z|$. En divisant par $r > 0$, il reste $e^{i\\theta} = e^{i\\theta'}$, ce qui équivaut à $\\theta \\equiv \\theta' \\pmod{2\\pi}$."
+            },
+            {
+              "type": "definition",
+              "numero": "4.2",
+              "titre": "Arguments et argument principal d'un complexe non nul",
+              "contenu_latex": "Soit $z \\in \\mathbb{C}^*$.\n\\begin{itemize}\n\\item Tout réel $\\theta \\in \\mathbb{R}$ tel que $z = |z|e^{i\\theta}$ est appelé \\textbf{un argument} de $z$. On note abusivement $\\arg(z) \\equiv \\theta \\pmod{2\\pi}$ (ou $\\arg(z) = \\theta\\ [2\\pi]$).\n\\item Parmi tous les arguments de $z$, il en existe un et un seul appartenant à l'intervalle semi-ouvert $]-\\pi, \\pi]$. On l'appelle l'\\textbf{argument principal} de $z$ et on le note $\\operatorname{Arg}(z)$.\n\\end{itemize}"
+            },
+            {
+              "type": "attention",
+              "numero": "4.3",
+              "titre": "Précisions rigoureuses de Troesch et Bertault sur la notation $\\arg(z)$",
+              "contenu_latex": "\\begin{enumerate}\n\\item \\textbf{$0$ n'a pas d'argument !} Écrire $\\arg(0)$ est un non-sens mathématique : $0 = 0 \\cdot e^{i\\theta}$ pour tout $\\theta \\in \\mathbb{R}$, donc aucun angle privilégié ne peut lui être associé.\n\\item \\textbf{Ne jamais écrire $\\arg(z) = \\theta$ sans $[2\\pi]$ :} $\\arg(z)$ désigne l'ensemble $\\{\\theta + 2k\\pi \\mid k \\in \\mathbb{Z}\\}$ (ou une congruence), alors que $\\operatorname{Arg}(z) \\in ]-\\pi, \\pi]$ est un nombre réel bien défini.\n\\item \\textbf{Piège sur $\\operatorname{Arg}$ d'un produit :} On a $\\arg(zz') \\equiv \\arg(z) + \\arg(z') \\pmod{2\\pi}$, mais en général $\\operatorname{Arg}(zz') \\neq \\operatorname{Arg}(z) + \\operatorname{Arg}(z')$ car la somme de deux réels de $]-\\pi, \\pi]$ peut sortir de $]-\\pi, \\pi]$ (par exemple, pour $z = z' = i$, $\\operatorname{Arg}(i) = \\pi/2$, mais $\\operatorname{Arg}(i^2) = \\operatorname{Arg}(-1) = \\pi$ et pour $z = z' = e^{3i\\pi/4}$, $\\operatorname{Arg}(z^2) = -\\pi/2 \\neq 3\\pi/2$).\n\\end{enumerate}"
+            }
+          ]
+        },
+        {
+          "numero": "4.2",
+          "titre": "Propriétés algébriques des arguments et passage entre formes",
+          "blocs": [
+            {
+              "type": "proposition",
+              "numero": "4.4",
+              "titre": "Règles de calcul sur les arguments",
+              "contenu_latex": "Pour tous $z, z' \\in \\mathbb{C}^*$ et tout $n \\in \\mathbb{Z}$ :\n\\begin{enumerate}\n\\item $\\arg(zz') \\equiv \\arg(z) + \\arg(z') \\pmod{2\\pi}$ ;\n\\item $\\arg\\left(\\frac{1}{z}\\right) \\equiv -\\arg(z) \\pmod{2\\pi}$ et $\\arg\\left(\\frac{z}{z'}\\right) \\equiv \\arg(z) - \\arg(z') \\pmod{2\\pi}$ ;\n\\item $\\arg(\\overline{z}) \\equiv -\\arg(z) \\pmod{2\\pi}$ et $\\arg(-z) \\equiv \\arg(z) + \\pi \\pmod{2\\pi}$ ;\n\\item $\\arg(z^n) \\equiv n\\arg(z) \\pmod{2\\pi}$ ;\n\\item $z \\in \\mathbb{R}_+^* \\iff \\arg(z) \\equiv 0 \\pmod{2\\pi}$, $z \\in \\mathbb{R}_-^* \\iff \\arg(z) \\equiv \\pi \\pmod{2\\pi}$, et $z \\in \\mathbb{R}^* \\iff \\arg(z) \\equiv 0 \\pmod{\\pi}$ ;\n\\item $z \\in i\\mathbb{R}^* \\iff \\arg(z) \\equiv \\frac{\\pi}{2} \\pmod{\\pi}$.\n\\end{enumerate}",
+              "demonstration_latex": "Écrivons $z = |z|e^{i\\theta}$ et $z' = |z'|e^{i\\theta'}$. Alors $zz' = (|z||z'|)e^{i(\\theta+\\theta')}$. Comme $|z||z'| > 0$, par unicité de la forme trigonométrique, $\\theta + \\theta'$ est un argument de $zz'$. De même, $\\frac{1}{z} = \\frac{1}{|z|}e^{-i\\theta}$, $\\overline{z} = |z|e^{-i\\theta}$, $-z = |z|e^{i(\\theta+\\pi)}$ et $z^n = |z|^n e^{in\\theta}$."
+            },
+            {
+              "type": "methode",
+              "numero": "4.5",
+              "titre": "Calcul pratique de l'argument et réduction de $a\\cos t + b\\sin t$",
+              "contenu_latex": "\\begin{enumerate}\n\\item \\textbf{Passage algébrique $\\to$ trigonométrique :} Soit $z = a + ib \\in \\mathbb{C}^*$. On calcule $r = \\sqrt{a^2+b^2} > 0$, puis on cherche $\\theta$ tel que $\\cos\\theta = \\frac{a}{r}$ et $\\sin\\theta = \\frac{b}{r}$. Lorsque les valeurs ne sont pas remarquables, l'argument principal vaut :\n$$\\operatorname{Arg}(z) = \\begin{cases} \\arctan\\left(\\frac{b}{a}\\right) & \\text{si } a > 0, \\\\ \\arctan\\left(\\frac{b}{a}\\right) + \\pi & \\text{si } a < 0 \\text{ et } b \\geqslant 0, \\\\ \\arctan\\left(\\frac{b}{a}\\right) - \\pi & \\text{si } a < 0 \\text{ et } b < 0, \\\\ \\operatorname{sgn}(b)\\frac{\\pi}{2} & \\text{si } a = 0. \\end{cases}$$\n\\item \\textbf{Réduction de $a\\cos t + b\\sin t$ ($(a,b) \\in \\mathbb{R}^2 \\setminus \\{(0,0)\\}$) :} En posant $z = a + ib = R e^{i\\varphi}$ avec $R = \\sqrt{a^2+b^2} > 0$, on observe que :\n$$a\\cos t + b\\sin t = \\operatorname{Re}\\bigl((a - ib)e^{it}\\bigr) = \\operatorname{Re}\\bigl(R e^{i(t - \\varphi)}\\bigr) = R\\cos(t - \\varphi).$$\n\\end{enumerate}"
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_4_forme_trigonometrique",
+              "titre": "Forme trigonométrique et interprétation géométrique de la multiplication",
+              "legende_latex": "Multiplier deux nombres complexes $z_1$ et $z_2$ revient à multiplier leurs modules ($r_1 r_2$) et à additionner leurs arguments ($\\theta_1 + \\theta_2$).",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 380\" width=\"640\" height=\"380\">\n  <defs>\n    <marker id=\"arr4\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1e293b\"/>\n    </marker>\n    <marker id=\"arrB4\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n    <marker id=\"arrG4\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#059669\"/>\n    </marker>\n    <marker id=\"arrR4\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n  </defs>\n  <rect width=\"640\" height=\"380\" fill=\"#f8fafc\" rx=\"8\"/>\n  <!-- Axes : O = (150, 310) -->\n  <line x1=\"60\" y1=\"310\" x2=\"600\" y2=\"310\" stroke=\"#1e293b\" stroke-width=\"2\" marker-end=\"url(#arr4)\"/>\n  <line x1=\"150\" y1=\"355\" x2=\"150\" y2=\"30\" stroke=\"#1e293b\" stroke-width=\"2\" marker-end=\"url(#arr4)\"/>\n  <text x=\"133\" y=\"328\" font-family=\"Georgia, serif\" font-size=\"14\" font-style=\"italic\" fill=\"#1e293b\">O</text>\n  <text x=\"580\" y=\"328\" font-family=\"Georgia, serif\" font-size=\"14\" font-style=\"italic\" fill=\"#1e293b\">Re</text>\n  <text x=\"160\" y=\"45\" font-family=\"Georgia, serif\" font-size=\"14\" font-style=\"italic\" fill=\"#1e293b\">Im</text>\n\n  <!-- Cercle unité r = 100 -->\n  <circle cx=\"150\" cy=\"310\" r=\"100\" fill=\"none\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <circle cx=\"250\" cy=\"310\" r=\"3.5\" fill=\"#1e293b\"/>\n  <text x=\"246\" y=\"328\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#1e293b\">1</text>\n\n  <!-- z1 : r1 = 140, theta1 = 25 deg -> x = 150 + 140*cos(25)=276.9, y = 310 - 140*sin(25)=250.8 -->\n  <line x1=\"150\" y1=\"310\" x2=\"276.9\" y2=\"250.8\" stroke=\"#2563eb\" stroke-width=\"2.4\" marker-end=\"url(#arrB4)\"/>\n  <circle cx=\"276.9\" cy=\"250.8\" r=\"4\" fill=\"#2563eb\"/>\n  <text x=\"285\" y=\"254\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#2563eb\">z₁ = r₁e^{iθ₁}</text>\n\n  <!-- z2 : r2 = 160, theta2 = 42 deg -> x = 150 + 160*cos(42)=268.9, y = 310 - 160*sin(42)=202.9 -->\n  <line x1=\"150\" y1=\"310\" x2=\"268.9\" y2=\"202.9\" stroke=\"#059669\" stroke-width=\"2.4\" marker-end=\"url(#arrG4)\"/>\n  <circle cx=\"268.9\" cy=\"202.9\" r=\"4\" fill=\"#059669\"/>\n  <text x=\"275\" y=\"198\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#059669\">z₂ = r₂e^{iθ₂}</text>\n\n  <!-- z1*z2 : r = 224, theta = 67 deg -> x = 150 + 224*cos(67)=237.5, y = 310 - 224*sin(67)=103.8 -->\n  <line x1=\"150\" y1=\"310\" x2=\"237.5\" y2=\"103.8\" stroke=\"#dc2626\" stroke-width=\"2.6\" marker-end=\"url(#arrR4)\"/>\n  <circle cx=\"237.5\" cy=\"103.8\" r=\"4.5\" fill=\"#dc2626\"/>\n  <text x=\"246\" y=\"98\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#dc2626\">z₁z₂ = (r₁r₂)e^{i(θ₁+θ₂)}</text>\n\n  <!-- Arcs angulaires -->\n  <path d=\"M 195 310 A 45 45 0 0 0 190.8 291.0\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <text x=\"200\" y=\"303\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#2563eb\">θ₁</text>\n  <path d=\"M 215 310 A 65 65 0 0 0 198.3 266.5\" fill=\"none\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n  <text x=\"218\" y=\"280\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#059669\">θ₂</text>\n  <path d=\"M 180 310 A 30 30 0 0 0 161.7 282.4\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"163\" y=\"273\" font-family=\"Georgia, serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#dc2626\">θ₁+θ₂</text>\n\n  <!-- Encadré récapitulatif -->\n  <rect x=\"380\" y=\"55\" width=\"235\" height=\"115\" rx=\"6\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"394\" y=\"80\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">Règles de calcul polaire :</text>\n  <text x=\"394\" y=\"105\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#334155\">• |z₁z₂| = |z₁| · |z₂|</text>\n  <text x=\"394\" y=\"128\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#334155\">• arg(z₁z₂) ≡ arg(z₁) + arg(z₂) [2π]</text>\n  <text x=\"394\" y=\"151\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#334155\">• Arg(z) ∈ ]-π, π] (principal)</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 5,
+      "titre": "Exponentielle complexe",
+      "pages_estimees": "8 - 9",
+      "introduction": "Nous étendons maintenant la fonction exponentielle réelle à tout le plan complexe $\\mathbb{C}$ de façon à préserver son équation fonctionnelle fondamentale $e^{z+z'} = e^z e^{z'}$ tout en prolongeant la notation $e^{iy} = \\cos y + i\\sin y$ introduite pour les imaginaires purs.",
+      "sections": [
+        {
+          "numero": "5.1",
+          "titre": "Définition, morphisme fondamental et périodicité",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "5.1",
+              "titre": "Exponentielle d'un nombre complexe",
+              "contenu_latex": "Pour tout nombre complexe $z = x + iy \\in \\mathbb{C}$ avec $(x,y) \\in \\mathbb{R}^2$, on définit l'\\textbf{exponentielle} de $z$, notée $\\exp(z)$ ou $e^z$, par :\n$$\\exp(z) = e^z = e^x e^{iy} = e^x (\\cos y + i\\sin y).$$\nCette définition prolonge à la fois l'exponentielle réelle (cas $y = 0$) et l'application $y \\mapsto e^{iy}$ (cas $x = 0$)."
+            },
+            {
+              "type": "proposition",
+              "numero": "5.2",
+              "titre": "Module, argument et conjugué de $e^z$",
+              "contenu_latex": "Pour tout $z = x + iy \\in \\mathbb{C}$ ($x,y \\in \\mathbb{R}$) :\n\\begin{enumerate}\n\\item $e^z \\in \\mathbb{C}^*$ (l'exponentielle complexe ne s'annule jamais sur $\\mathbb{C}$) ;\n\\item $|e^z| = e^{\\operatorname{Re}(z)} = e^x$ et $\\arg(e^z) \\equiv \\operatorname{Im}(z) = y \\pmod{2\\pi}$ ;\n\\item $\\overline{e^z} = e^{\\overline{z}}$.\n\\end{enumerate}",
+              "demonstration_latex": "Comme $e^x > 0$ pour tout $x \\in \\mathbb{R}$, l'écriture $e^z = e^x e^{iy}$ est directement la forme trigonométrique de $e^z$. Par unicité de la forme trigonométrique (théorème 4.1), on en déduit $|e^z| = e^x > 0$ (donc $e^z \\neq 0$) et $\\arg(e^z) \\equiv y \\pmod{2\\pi}$. Enfin, $\\overline{e^z} = \\overline{e^x e^{iy}} = e^x e^{-iy} = e^{x - iy} = e^{\\overline{z}}$."
+            },
+            {
+              "type": "theoreme",
+              "numero": "5.3",
+              "titre": "Propriété de morphisme de l'exponentielle complexe",
+              "contenu_latex": "L'application $\\exp : (\\mathbb{C}, +) \\to (\\mathbb{C}^*, \\times)$ est un \\textbf{morphisme surjectif de groupes} de noyau $2i\\pi\\mathbb{Z}$. Précisément :\n\\begin{enumerate}\n\\item $e^0 = 1$ ;\n\\item $\\forall (z, z') \\in \\mathbb{C}^2, \\quad e^{z + z'} = e^z e^{z'}$ ;\n\\item $\\forall z \\in \\mathbb{C}, \\quad e^{-z} = \\frac{1}{e^z}$ et $\\forall n \\in \\mathbb{Z},\\ (e^z)^n = e^{nz}$ ;\n\\item \\textbf{Égalité de deux exponentielles :} $\\forall (z, z') \\in \\mathbb{C}^2, \\quad e^z = e^{z'} \\iff z - z' \\in 2i\\pi\\mathbb{Z} \\iff \\exists k \\in \\mathbb{Z},\\ z = z' + 2ik\\pi$.\n\\end{enumerate}",
+              "demonstration_latex": "2. Soient $z = x + iy$ et $z' = x' + iy'$ avec $x,y,x',y' \\in \\mathbb{R}$. Alors :\n$$e^{z+z'} = e^{(x+x') + i(y+y')} = e^{x+x'} e^{i(y+y')} = (e^x e^{x'})(e^{iy} e^{iy'}) = (e^x e^{iy})(e^{x'} e^{iy'}) = e^z e^{z'}.$$\n3. $e^z e^{-z} = e^{z-z} = e^0 = 1$, d'où $e^{-z} = 1/e^z$, puis $(e^z)^n = e^{nz}$ par récurrence sur $n \\in \\mathbb{N}$ et passage à l'inverse pour $n < 0$.\n4. Par unicité de la forme trigonométrique, avec $z = x+iy$ et $z' = x'+iy'$ :\n$$e^z = e^{z'} \\iff e^x e^{iy} = e^{x'} e^{iy'} \\iff \\begin{cases} e^x = e^{x'} \\\\ y \\equiv y' \\pmod{2\\pi} \\end{cases} \\iff \\begin{cases} x = x' \\\\ \\exists k \\in \\mathbb{Z},\\ y = y' + 2k\\pi \\end{cases} \\iff \\exists k \\in \\mathbb{Z},\\ z = z' + 2ik\\pi.$$"
+            }
+          ]
+        },
+        {
+          "numero": "5.2",
+          "titre": "Résolution de l'équation $e^z = w$ et mise en garde sur le logarithme",
+          "blocs": [
+            {
+              "type": "proposition",
+              "numero": "5.4",
+              "titre": "Résolution de l'équation $e^z = w$ dans $\\mathbb{C}$",
+              "contenu_latex": "Soit $w \\in \\mathbb{C}$.\n\\begin{itemize}\n\\item Si $w = 0$, l'équation $e^z = 0$ n'admet \\textbf{aucune solution} dans $\\mathbb{C}$.\n\\item Si $w \\in \\mathbb{C}^*$, en notant $w = |w|e^{i\\theta}$ une forme trigonométrique de $w$, l'équation $e^z = w$ admet une infinité de solutions dans $\\mathbb{C}$, données par :\n$$\\mathcal{S} = \\bigl\\{\\ln|w| + i(\\theta + 2k\\pi) \\bigm| k \\in \\mathbb{Z}\\bigr\\}.$$\n\\end{itemize}",
+              "demonstration_latex": "Pour $w \\in \\mathbb{C}^*$, comme $|w| > 0$, on peut écrire $|w| = e^{\\ln|w|}$, d'où $w = e^{\\ln|w|} e^{i\\theta} = e^{\\ln|w| + i\\theta}$. Ainsi, d'après le théorème 5.3 :\n$$e^z = w \\iff e^z = e^{\\ln|w| + i\\theta} \\iff \\exists k \\in \\mathbb{Z},\\ z = \\ln|w| + i(\\theta + 2k\\pi).$$"
+            },
+            {
+              "type": "attention",
+              "numero": "5.5",
+              "titre": "Pourquoi les notations $\\ln(z)$ et $z^\\alpha$ ($\\alpha \\notin \\mathbb{Z}$) sont interdites en MPSI",
+              "contenu_latex": "\\begin{enumerate}\n\\item L'exponentielle complexe n'étant pas injective (elle est $2i\\pi$-périodique), elle n'admet pas de bijection réciproque globale sur $\\mathbb{C}^*$. On \\textbf{n'écrit donc jamais $\\ln(z)$} pour un complexe $z \\notin \\mathbb{R}_+^*$.\n\\item De même, la notation $z^\\alpha = e^{\\alpha \\ln z}$ n'a aucun sens en MPSI lorsque $\\alpha \\notin \\mathbb{Z}$ et $z \\notin \\mathbb{R}_+^*$. Par exemple, écrire $(-1)^{1/2}$ est interdit, et l'identité $(e^z)^{z'} = e^{zz'}$ est fausse en général pour des exposants non entiers (pour $z = 2i\\pi$, $(e^{2i\\pi})^{1/2} = 1^{1/2} = 1 \\neq e^{i\\pi} = -1$).\n\\end{enumerate}"
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_5_exponentielle_complexe",
+              "titre": "Action géométrique de l'exponentielle complexe $z \\mapsto \\exp(z)$",
+              "legende_latex": "L'exponentielle complexe applique bijectivement la bande horizontale $\\{z \\in \\mathbb{C} \\mid -\\pi < \\operatorname{Im}(z) \\leqslant \\pi\\}$ sur le plan complexe épointé $\\mathbb{C}^*$, en envoyant les droites verticales $x = x_0$ sur les cercles de rayon $e^{x_0}$.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 350\" width=\"660\" height=\"350\">\n  <defs>\n    <marker id=\"arr5\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1e293b\"/>\n    </marker>\n    <marker id=\"arrBlue5\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n  </defs>\n  <rect width=\"660\" height=\"350\" fill=\"#f8fafc\" rx=\"8\"/>\n  <!-- Plan de départ : bande -pi < Im(z) <= pi -->\n  <text x=\"45\" y=\"28\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Plan de départ : bande ]-π, π]</text>\n  <rect x=\"40\" y=\"105\" width=\"220\" height=\"150\" fill=\"#dbeafe\" opacity=\"0.65\"/>\n  <line x1=\"40\" y1=\"105\" x2=\"260\" y2=\"105\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <line x1=\"40\" y1=\"255\" x2=\"260\" y2=\"255\" stroke=\"#2563eb\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"35\" y1=\"180\" x2=\"270\" y2=\"180\" stroke=\"#1e293b\" stroke-width=\"1.6\" marker-end=\"url(#arr5)\"/>\n  <line x1=\"150\" y1=\"315\" x2=\"150\" y2=\"45\" stroke=\"#1e293b\" stroke-width=\"1.6\" marker-end=\"url(#arr5)\"/>\n  <text x=\"158\" y=\"99\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#2563eb\">y = +π (incluse)</text>\n  <text x=\"158\" y=\"272\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#2563eb\">y = -π (exclue)</text>\n  <!-- Segment vertical x = x0 -->\n  <line x1=\"195\" y1=\"105\" x2=\"195\" y2=\"255\" stroke=\"#dc2626\" stroke-width=\"2.6\"/>\n  <circle cx=\"195\" cy=\"145\" r=\"4\" fill=\"#059669\"/>\n  <text x=\"202\" y=\"143\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#059669\">z = x₀ + iy₀</text>\n  <text x=\"176\" y=\"196\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#dc2626\">x = x₀</text>\n\n  <!-- Flèche centrale exp -->\n  <path d=\"M 285 180 Q 330 155 375 180\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arrBlue5)\"/>\n  <text x=\"292\" y=\"156\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#2563eb\">z ↦ exp(z)</text>\n\n  <!-- Plan d'arrivée : C* -->\n  <text x=\"415\" y=\"28\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Plan d'arrivée : ℂ* = ℂ \\ {0}</text>\n  <line x1=\"395\" y1=\"180\" x2=\"635\" y2=\"180\" stroke=\"#1e293b\" stroke-width=\"1.6\" marker-end=\"url(#arr5)\"/>\n  <line x1=\"515\" y1=\"315\" x2=\"515\" y2=\"45\" stroke=\"#1e293b\" stroke-width=\"1.6\" marker-end=\"url(#arr5)\"/>\n  <!-- Demi-droite ]-inf, 0[ coupure -->\n  <line x1=\"395\" y1=\"180\" x2=\"515\" y2=\"180\" stroke=\"#2563eb\" stroke-width=\"2.2\" stroke-dasharray=\"4,3\"/>\n  <!-- Cercle de rayon e^{x0} -->\n  <circle cx=\"515\" cy=\"180\" r=\"82\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.4\"/>\n  <!-- Origine exclue -->\n  <circle cx=\"515\" cy=\"180\" r=\"4.5\" fill=\"#f8fafc\" stroke=\"#1e293b\" stroke-width=\"2\"/>\n  <text x=\"521\" y=\"196\" font-family=\"Georgia, serif\" font-size=\"13\" font-style=\"italic\" fill=\"#1e293b\">0</text>\n  <!-- Image w = exp(z) -->\n  <circle cx=\"578\" cy=\"127\" r=\"4.5\" fill=\"#059669\"/>\n  <line x1=\"515\" y1=\"180\" x2=\"578\" y2=\"127\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n  <text x=\"565\" y=\"114\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#059669\">w = e^{x₀}e^{iy₀}</text>\n  <text x=\"435\" y=\"285\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#dc2626\">Cercle de rayon R = e^{x₀} &gt; 0</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 6,
+      "titre": "Équations algébriques et racines $n$-ièmes dans $\\mathbb{C}$",
+      "pages_estimees": "10 - 11",
+      "introduction": "Contrairement à $\\mathbb{R}$, le corps $\\mathbb{C}$ est algébriquement clos (théorème de d'Alembert-Gauss, démontré plus tard dans l'année). Nous étudions ici la résolution explicite des équations du second degré à coefficients complexes et la structure géométrique et algébrique des racines $n$-ièmes.",
+      "sections": [
+        {
+          "numero": "6.1",
+          "titre": "Racines carrées d'un nombre complexe et équation du second degré",
+          "blocs": [
+            {
+              "type": "proposition",
+              "numero": "6.1",
+              "titre": "Existence des racines carrées d'un nombre complexe",
+              "contenu_latex": "Tout nombre complexe non nul $Z \\in \\mathbb{C}^*$ admet exactement \\textbf{deux racines carrées} complexes opposées, c'est-à-dire deux complexes $\\delta$ et $-\\delta$ tels que $\\delta^2 = (-\\delta)^2 = Z$. Pour $Z = 0$, l'unique racine carrée est $0$.",
+              "demonstration_latex": "\\textbf{Preuve par forme trigonométrique :} Écrivons $Z = R e^{i\\varphi}$ avec $R = |Z| > 0$ et $\\varphi \\in \\mathbb{R}$. Alors le complexe $\\delta = \\sqrt{R}\\,e^{i\\varphi/2}$ vérifie $\\delta^2 = R e^{i\\varphi} = Z$. Réciproquement, dans le corps intègre $\\mathbb{C}$, $z^2 = Z \\iff z^2 - \\delta^2 = 0 \\iff (z - \\delta)(z + \\delta) = 0 \\iff z = \\delta \\text{ ou } z = -\\delta$. Comme $Z \\neq 0$, $\\delta \\neq 0$, donc $\\delta$ et $-\\delta$ sont distincts."
+            },
+            {
+              "type": "methode",
+              "numero": "6.2",
+              "titre": "Calcul algébrique des racines carrées de $Z = a + ib$ (Méthode des 3 équations)",
+              "contenu_latex": "Lorsque $Z = a + ib$ ($a,b \\in \\mathbb{R}$) n'a pas d'argument remarquable, on cherche $\\delta = x + iy$ ($(x,y) \\in \\mathbb{R}^2$) tel que $\\delta^2 = Z$. Plutôt que de se contenter des parties réelle et imaginaire, on ajoute l'égalité des modules $|\\delta|^2 = |Z|$, ce qui donne le système équivalent :\n$$\\delta^2 = a + ib \\iff \\begin{cases} x^2 - y^2 = a & (L_1) \\\\ x^2 + y^2 = \\sqrt{a^2 + b^2} & (L_2) \\\\ 2xy = b & (L_3) \\end{cases}$$\nPar demi-somme et demi-différence de $(L_1)$ et $(L_2)$, on obtient immédiatement :\n$$x^2 = \\frac{\\sqrt{a^2+b^2} + a}{2} \\geqslant 0 \\qquad \\text{et} \\qquad y^2 = \\frac{\\sqrt{a^2+b^2} - a}{2} \\geqslant 0.$$\nOn extrait alors $|x|$ et $|y|$, et l'équation $(L_3)$ ($2xy = b$) détermine les \\textbf{signes relatifs} de $x$ et $y$ : ils sont de même signe si $b > 0$, et de signes contraires si $b < 0$."
+            },
+            {
+              "type": "theoreme",
+              "numero": "6.3",
+              "titre": "Résolution de l'équation du second degré dans $\\mathbb{C}$ et relations coefficients-racines",
+              "contenu_latex": "Soient $(a, b, c) \\in \\mathbb{C}^* \\times \\mathbb{C}^2$. On considère l'équation $az^2 + bz + c = 0$ de discriminant $\\Delta = b^2 - 4ac \\in \\mathbb{C}$, et on note $\\delta \\in \\mathbb{C}$ une racine carrée de $\\Delta$ (vérifiant $\\delta^2 = \\Delta$).\n\\begin{enumerate}\n\\item Si $\\Delta = 0$, l'équation admet une unique racine (dite \\emph{double}) : $z_0 = -\\frac{b}{2a}$.\n\\item Si $\\Delta \\neq 0$, l'équation admet deux racines complexes distinctes :\n$$z_1 = \\frac{-b - \\delta}{2a} \\qquad \\text{et} \\qquad z_2 = \\frac{-b + \\delta}{2a}.$$\n\\item Dans tous les cas (en comptant les racines avec multiplicité, i.e. $z_1 = z_2 = z_0$ si $\\Delta = 0$), on a la factorisation et les \\textbf{relations de Viète} :\n$$\\forall z \\in \\mathbb{C},\\ az^2 + bz + c = a(z - z_1)(z - z_2), \\qquad z_1 + z_2 = -\\frac{b}{a}, \\qquad z_1 z_2 = \\frac{c}{a}.$$\n\\item \\textbf{Cas particulier des coefficients réels :} Si $a, b, c \\in \\mathbb{R}$ et $\\Delta < 0$, les deux racines sont complexes non réelles et \\textbf{conjuguées l'une de l'autre} : $z_2 = \\overline{z_1}$.\n\\end{enumerate}",
+              "demonstration_latex": "Comme $a \\neq 0$, mettons le trinôme sous forme canonique dans $\\mathbb{C}$ :\n$$az^2 + bz + c = a\\left[\\left(z + \\frac{b}{2a}\\right)^2 - \\frac{b^2 - 4ac}{4a^2}\\right] = a\\left[\\left(z + \\frac{b}{2a}\\right)^2 - \\left(\\frac{\\delta}{2a}\\right)^2\\right] = a\\left(z + \\frac{b - \\delta}{2a}\\right)\\left(z + \\frac{b + \\delta}{2a}\\right).$$\nUn produit dans le corps $\\mathbb{C}$ étant nul si et seulement si l'un de ses facteurs est nul, les solutions sont exactement $z_1 = \\frac{-b-\\delta}{2a}$ et $z_2 = \\frac{-b+\\delta}{2a}$. Le développement de $a(z-z_1)(z-z_2) = az^2 - a(z_1+z_2)z + a z_1 z_2$ fournit par identification $z_1 + z_2 = -b/a$ et $z_1 z_2 = c/a$."
+            }
+          ]
+        },
+        {
+          "numero": "6.2",
+          "titre": "Racines $n$-ièmes de l'unité ($\\mathbb{U}_n$) et racines $n$-ièmes d'un complexe",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "6.4",
+              "titre": "Racines $n$-ièmes de l'unité",
+              "contenu_latex": "Soit $n \\in \\mathbb{N}^*$. On appelle \\textbf{racine $n$-ième de l'unité} tout nombre complexe $z \\in \\mathbb{C}$ tel que $z^n = 1$. On note $\\mathbb{U}_n$ l'ensemble des racines $n$-ièmes de l'unité :\n$$\\mathbb{U}_n = \\{z \\in \\mathbb{C} \\mid z^n = 1\\}.$$"
+            },
+            {
+              "type": "theoreme",
+              "numero": "6.5",
+              "titre": "Description explicite et structure de $\\mathbb{U}_n$",
+              "contenu_latex": "Soit $n \\in \\mathbb{N}^*$.\n\\begin{enumerate}\n\\item $(\\mathbb{U}_n, \\times)$ est un sous-groupe fini d'ordre $n$ de $(\\mathbb{U}, \\times)$.\n\\item Plus précisément, en posant $\\omega = e^{\\frac{2i\\pi}{n}}$, on a :\n$$\\mathbb{U}_n = \\left\\{e^{\\frac{2ik\\pi}{n}} \\biggm| k \\in \\llbracket 0, n-1 \\rrbracket\\right\\} = \\{1, \\omega, \\omega^2, \\dots, \\omega^{n-1}\\}.$$\n\\item Pour tout $n \\geqslant 2$, la somme des racines $n$-ièmes de l'unité est nulle :\n$$\\sum_{z \\in \\mathbb{U}_n} z = \\sum_{k=0}^{n-1} e^{\\frac{2ik\\pi}{n}} = 0.$$\n\\item Pour tout $n \\geqslant 1$, le produit des racines $n$-ièmes de l'unité vaut :\n$$\\prod_{z \\in \\mathbb{U}_n} z = \\prod_{k=0}^{n-1} e^{\\frac{2ik\\pi}{n}} = (-1)^{n-1}.$$\n\\end{enumerate}",
+              "demonstration_latex": "1-2. Si $z^n = 1$, alors $|z|^n = |z^n| = 1$, donc $|z| = 1$ (car $|z| \\in \\mathbb{R}_+$) et $z \\in \\mathbb{U}$. Écrivons donc $z = e^{i\\theta}$ avec $\\theta \\in \\mathbb{R}$. On a alors :\n$$z^n = 1 \\iff e^{in\\theta} = 1 \\iff n\\theta \\equiv 0 \\pmod{2\\pi} \\iff \\exists k \\in \\mathbb{Z},\\ \\theta = \\frac{2k\\pi}{n}.$$\nPar division euclidienne de $k$ par $n$, écrivons $k = nq + r$ avec $q \\in \\mathbb{Z}$ et $r \\in \\llbracket 0, n-1 \\rrbracket$. Alors $e^{2ik\\pi/n} = e^{2iq\\pi + 2ir\\pi/n} = e^{2ir\\pi/n}$. Les $n$ complexes $\\omega^r = e^{2ir\\pi/n}$ ($0 \\leqslant r \\leqslant n-1$) sont deux à deux distincts car pour $0 \\leqslant r < r' \\leqslant n-1$, $0 < \\frac{2(r'-r)\\pi}{n} < 2\\pi$. Ainsi $\\operatorname{Card}(\\mathbb{U}_n) = n$.\n3. Pour $n \\geqslant 2$, $\\omega = e^{2i\\pi/n} \\neq 1$, donc par somme géométrique :\n$$\\sum_{k=0}^{n-1} \\omega^k = \\frac{1 - \\omega^n}{1 - \\omega} = \\frac{1 - 1}{1 - \\omega} = 0.$$\n4. $\\prod_{k=0}^{n-1} \\omega^k = \\omega^{\\sum_{k=0}^{n-1} k} = \\omega^{\\frac{n(n-1)}{2}} = \\left(e^{\\frac{2i\\pi}{n}}\\right)^{\\frac{n(n-1)}{2}} = e^{i(n-1)\\pi} = (-1)^{n-1}$."
+            },
+            {
+              "type": "remarque",
+              "numero": "6.6",
+              "titre": "Cas particulier fondamental $n = 3$ : le nombre $j = e^{2i\\pi/3}$",
+              "contenu_latex": "Pour $n = 3$, on note traditionnellement $j = e^{\\frac{2i\\pi}{3}} = -\\frac{1}{2} + i\\frac{\\sqrt{3}}{2}$. Les racines cubiques de l'unité sont $\\mathbb{U}_3 = \\{1, j, j^2\\}$ et vérifient les relations très fréquentes en exercice :\n$$j^3 = 1, \\qquad 1 + j + j^2 = 0, \\qquad j^2 = \\overline{j} = \\frac{1}{j} = -\\frac{1}{2} - i\\frac{\\sqrt{3}}{2}.$$"
+            },
+            {
+              "type": "proposition",
+              "numero": "6.7",
+              "titre": "Racines $n$-ièmes d'un nombre complexe non nul quelconque",
+              "contenu_latex": "Soient $n \\in \\mathbb{N}^*$ et $Z = R e^{i\\varphi} \\in \\mathbb{C}^*$ ($R > 0$, $\\varphi \\in \\mathbb{R}$). L'équation $z^n = Z$ admet exactement $n$ solutions dans $\\mathbb{C}$, qui s'obtiennent en multipliant une solution particulière $z_0 = R^{1/n} e^{i\\varphi/n}$ par toutes les racines $n$-ièmes de l'unité :\n$$\\mathcal{S} = \\left\\{R^{1/n} e^{i\\left(\\frac{\\varphi}{n} + \\frac{2k\\pi}{n}\\right)} \\biggm| k \\in \\llbracket 0, n-1 \\rrbracket\\right\\}.$$\nGéométriquement, pour $n \\geqslant 3$, les points images des solutions forment un \\textbf{polygone régulier convexe à $n$ côtés} inscrit dans le cercle de centre $O$ et de rayon $R^{1/n}$.",
+              "demonstration_latex": "Posons $z_0 = R^{1/n} e^{i\\varphi/n} \\in \\mathbb{C}^*$. On a $z_0^n = (R^{1/n})^n e^{i\\varphi} = R e^{i\\varphi} = Z$. Dès lors, pour tout $z \\in \\mathbb{C}$ :\n$$z^n = Z \\iff z^n = z_0^n \\iff \\left(\\frac{z}{z_0}\\right)^n = 1 \\iff \\frac{z}{z_0} \\in \\mathbb{U}_n \\iff \\exists k \\in \\llbracket 0, n-1 \\rrbracket,\\ z = z_0 e^{\\frac{2ik\\pi}{n}}.$$"
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_6_racines_niemes_unite",
+              "titre": "Polygones réguliers inscrits dans $\\mathbb{U}$ : $\\mathbb{U}_5$ et $\\mathbb{U}_6$",
+              "legende_latex": "Les racines $n$-ièmes de l'unité forment les sommets d'un polygone régulier à $n$ côtés inscrit dans le cercle unité, dont l'isobarycentre est l'origine $O$ (puisque $\\sum_{k=0}^{n-1} \\omega^k = 0$).",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 370\" width=\"640\" height=\"370\">\n  <defs>\n    <marker id=\"arr6\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1e293b\"/>\n    </marker>\n  </defs>\n  <rect width=\"640\" height=\"370\" fill=\"#f8fafc\" rx=\"8\"/>\n  <text x=\"65\" y=\"30\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Racines 5-ièmes de l'unité : 𝕌₅</text>\n  <circle cx=\"165\" cy=\"200\" r=\"110\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <line x1=\"30\" y1=\"200\" x2=\"305\" y2=\"200\" stroke=\"#1e293b\" stroke-width=\"1.4\" marker-end=\"url(#arr6)\"/>\n  <line x1=\"165\" y1=\"335\" x2=\"165\" y2=\"60\" stroke=\"#1e293b\" stroke-width=\"1.4\" marker-end=\"url(#arr6)\"/>\n  <polygon points=\"275.0,200.0 199.0,95.4 76.0,135.3 76.0,264.7 199.0,304.6\" fill=\"#dbeafe\" fill-opacity=\"0.45\" stroke=\"#2563eb\" stroke-width=\"2.2\"/>\n  <circle cx=\"275.0\" cy=\"200.0\" r=\"4.5\" fill=\"#2563eb\"/>\n<text x=\"285.0\" y=\"192.0\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#2563eb\">1</text>\n<circle cx=\"199.0\" cy=\"95.4\" r=\"4.5\" fill=\"#2563eb\"/>\n<text x=\"209.0\" y=\"87.4\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#2563eb\">ω</text>\n<circle cx=\"76.0\" cy=\"135.3\" r=\"4.5\" fill=\"#2563eb\"/>\n<text x=\"34.0\" y=\"127.3\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#2563eb\">ω^2</text>\n<circle cx=\"76.0\" cy=\"264.7\" r=\"4.5\" fill=\"#2563eb\"/>\n<text x=\"34.0\" y=\"280.7\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#2563eb\">ω^3</text>\n<circle cx=\"199.0\" cy=\"304.6\" r=\"4.5\" fill=\"#2563eb\"/>\n<text x=\"209.0\" y=\"320.6\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#2563eb\">ω^4</text>\n\n  <text x=\"72\" y=\"352\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#334155\">ω = e^{2iπ/5}, somme des affixes = 0</text>\n\n  <line x1=\"325\" y1=\"20\" x2=\"325\" y2=\"350\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n\n  <text x=\"365\" y=\"30\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Racines 6-ièmes de l'unité : 𝕌₆</text>\n  <circle cx=\"465\" cy=\"200\" r=\"110\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <line x1=\"335\" y1=\"200\" x2=\"605\" y2=\"200\" stroke=\"#1e293b\" stroke-width=\"1.4\" marker-end=\"url(#arr6)\"/>\n  <line x1=\"465\" y1=\"335\" x2=\"465\" y2=\"60\" stroke=\"#1e293b\" stroke-width=\"1.4\" marker-end=\"url(#arr6)\"/>\n  <polygon points=\"575.0,200.0 520.0,104.7 410.0,104.7 355.0,200.0 410.0,295.3 520.0,295.3\" fill=\"#d1fae5\" fill-opacity=\"0.45\" stroke=\"#059669\" stroke-width=\"2.2\"/>\n  <circle cx=\"575.0\" cy=\"200.0\" r=\"4.5\" fill=\"#059669\"/>\n<text x=\"585.0\" y=\"192.0\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#059669\">1</text>\n<circle cx=\"520.0\" cy=\"104.7\" r=\"4.5\" fill=\"#059669\"/>\n<text x=\"530.0\" y=\"96.7\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#059669\">-j²</text>\n<circle cx=\"410.0\" cy=\"104.7\" r=\"4.5\" fill=\"#059669\"/>\n<text x=\"374.0\" y=\"96.7\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#059669\">j</text>\n<circle cx=\"355.0\" cy=\"200.0\" r=\"4.5\" fill=\"#059669\"/>\n<text x=\"319.0\" y=\"192.0\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#059669\">-1</text>\n<circle cx=\"410.0\" cy=\"295.3\" r=\"4.5\" fill=\"#059669\"/>\n<text x=\"374.0\" y=\"311.3\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#059669\">j²</text>\n<circle cx=\"520.0\" cy=\"295.3\" r=\"4.5\" fill=\"#059669\"/>\n<text x=\"530.0\" y=\"311.3\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#059669\">-j</text>\n\n  <text x=\"372\" y=\"352\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#334155\">j = e^{2iπ/3}, 1 + j + j² = 0</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 7,
+      "titre": "Applications des nombres complexes à la géométrie plane",
+      "pages_estimees": "12 - 13",
+      "introduction": "Grâce à la bijection entre le plan euclidien orienté $\\mathcal{P}$ muni d'un repère orthonormé direct $(O, \\vec{e}_1, \\vec{e}_2)$ et $\\mathbb{C}$, les problèmes de géométrie métrique et angulaire (distances, angles orientés, alignement, orthogonalité, cocyclicité, similitudes) se traduisent par des identités algébriques élémentaires dans $\\mathbb{C}$.",
+      "sections": [
+        {
+          "numero": "7.1",
+          "titre": "Angles orientés, alignement, orthogonalité et cocyclicité",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "numero": "7.1",
+              "titre": "Interprétation géométrique du module et de l'argument d'un quotient",
+              "contenu_latex": "Soient $A, B, C$ trois points du plan d'affixes respectives $z_A, z_B, z_C$ avec $A \\neq B$ et $A \\neq C$. Alors :\n$$\\left|\\frac{z_C - z_A}{z_B - z_A}\\right| = \\frac{AC}{AB} \\qquad \\text{et} \\qquad \\arg\\left(\\frac{z_C - z_A}{z_B - z_A}\\right) \\equiv \\bigl(\\overrightarrow{AB}, \\overrightarrow{AC}\\bigr) \\pmod{2\\pi}.$$",
+              "demonstration_latex": "Notons $\\theta_1$ une mesure de l'angle orienté $(\\vec{e}_1, \\overrightarrow{AB})$ et $\\theta_2$ une mesure de $(\\vec{e}_1, \\overrightarrow{AC})$. Par définition des coordonnées polaires, les affixes des vecteurs $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ s'écrivent $z_B - z_A = AB\\,e^{i\\theta_1}$ et $z_C - z_A = AC\\,e^{i\\theta_2}$. Comme $AB > 0$, on obtient :\n$$\\frac{z_C - z_A}{z_B - z_A} = \\frac{AC}{AB} e^{i(\\theta_2 - \\theta_1)}.$$\nOr, par relation de Chasles sur les angles orientés de vecteurs :\n$$\\theta_2 - \\theta_1 \\equiv (\\vec{e}_1, \\overrightarrow{AC}) - (\\vec{e}_1, \\overrightarrow{AB}) \\equiv (\\overrightarrow{AB}, \\vec{e}_1) + (\\vec{e}_1, \\overrightarrow{AC}) \\equiv (\\overrightarrow{AB}, \\overrightarrow{AC}) \\pmod{2\\pi},$$\nce qui établit simultanément les deux formules."
+            },
+            {
+              "type": "corollaire",
+              "numero": "7.2",
+              "titre": "Critères complexes d'alignement, d'orthogonalité et de triangle équilatéral",
+              "contenu_latex": "Soient $A(z_A), B(z_B), C(z_C)$ trois points du plan avec $A \\neq B$.\n\\begin{enumerate}\n\\item \\textbf{Alignement :} Les points $A, B, C$ sont alignés si et seulement si $\\frac{z_C - z_A}{z_B - z_A} \\in \\mathbb{R}$.\n\\item \\textbf{Orthogonalité :} Les droites $(AB)$ et $(AC)$ sont perpendiculaires (avec $C \\neq A$) si et seulement si $\\frac{z_C - z_A}{z_B - z_A} \\in i\\mathbb{R}^*$.\n\\item \\textbf{Triangle équilatéral :} Le triangle $ABC$ est équilatéral direct (resp. indirect) si et seulement si $z_C - z_A = e^{i\\pi/3}(z_B - z_A)$ (resp. $z_C - z_A = e^{-i\\pi/3}(z_B - z_A)$), ce qui équivaut globalement à :\n$$z_A + j z_B + j^2 z_C = 0 \\quad \\text{ou} \\quad z_A + j^2 z_B + j z_C = 0.$$\n\\end{enumerate}",
+              "demonstration_latex": "1. Si $C = A$, $\\frac{z_C-z_A}{z_B-z_A} = 0 \\in \\mathbb{R}$ et $A,B,C$ sont alignés. Si $C \\neq A$, $A, B, C$ sont alignés $\\iff (\\overrightarrow{AB}, \\overrightarrow{AC}) \\equiv 0 \\pmod{\\pi} \\iff \\arg\\left(\\frac{z_C-z_A}{z_B-z_A}\\right) \\equiv 0 \\pmod{\\pi} \\iff \\frac{z_C-z_A}{z_B-z_A} \\in \\mathbb{R}^*$.\n2. $(AB) \\perp (AC) \\iff (\\overrightarrow{AB}, \\overrightarrow{AC}) \\equiv \\frac{\\pi}{2} \\pmod{\\pi} \\iff \\frac{z_C-z_A}{z_B-z_A} \\in i\\mathbb{R}^*$.\n3. $ABC$ équilatéral direct $\\iff AC = AB$ et $(\\overrightarrow{AB}, \\overrightarrow{AC}) \\equiv \\frac{\\pi}{3} \\pmod{2\\pi} \\iff \\frac{z_C-z_A}{z_B-z_A} = e^{i\\pi/3} = -j^2$. Or $z_C - z_A = -j^2(z_B - z_A) \\iff -z_A + j^2 z_B + z_C = 0$. En multipliant par $-j$ (et sachant $j^3 = 1$), on obtient $j z_A - z_B - j z_C = 0$, ou en multipliant par $-1$, $z_A - j^2 z_B - z_C = 0$, soit $z_A + j^2 z_B + j z_C = 0$ puisque $-1 = j + j^2$."
+            },
+            {
+              "type": "proposition",
+              "numero": "7.3",
+              "titre": "Théorème de cocyclicité ou d'alignement (Birapport complexe)",
+              "contenu_latex": "Soient $A, B, C, D$ quatre points deux à deux distincts d'affixes $z_A, z_B, z_C, z_D$. Les points $A, B, C, D$ sont \\textbf{alignés ou cocycliques} si et seulement si leur birapport complexe est réel :\n$$[A, B, C, D] = \\frac{z_C - z_A}{z_B - z_A} : \\frac{z_C - z_D}{z_B - z_D} = \\frac{(z_C - z_A)(z_B - z_D)}{(z_B - z_A)(z_C - z_D)} \\in \\mathbb{R}^*.$$",
+              "demonstration_latex": "D'après le théorème de l'angle inscrit et sa réciproque en géométrie euclidienne orientée, quatre points deux à deux distincts $A, B, C, D$ sont alignés ou cocycliques si et seulement si :\n$$\\bigl(\\overrightarrow{AB}, \\overrightarrow{AC}\\bigr) \\equiv \\bigl(\\overrightarrow{DB}, \\overrightarrow{DC}\\bigr) \\pmod{\\pi}.$$\nOr, d'après le théorème 7.1, cette congruence d'angles orientés modulo $\\pi$ équivaut à :\n$$\\arg\\left(\\frac{z_C - z_A}{z_B - z_A}\\right) - \\arg\\left(\\frac{z_C - z_D}{z_B - z_D}\\right) \\equiv 0 \\pmod{\\pi} \\iff \\arg\\left(\\frac{(z_C - z_A)(z_B - z_D)}{(z_B - z_A)(z_C - z_D)}\\right) \\equiv 0 \\pmod{\\pi},$$\nce qui signifie exactement que ce quotient non nul est un nombre réel."
+            }
+          ]
+        },
+        {
+          "numero": "7.2",
+          "titre": "Transformations usuelles du plan et similitudes directes",
+          "blocs": [
+            {
+              "type": "proposition",
+              "numero": "7.4",
+              "titre": "Écritures complexes des transformations géométriques usuelles",
+              "contenu_latex": "Soit $f : \\mathcal{P} \\to \\mathcal{P}$ une transformation du plan associant au point $M(z)$ le point $M'(z')$ :\n\\begin{enumerate}\n\\item \\textbf{Translation} de vecteur $\\vec{u}$ d'affixe $b \\in \\mathbb{C}$ : $z' = z + b$.\n\\item \\textbf{Homothétie} de centre $\\Omega(\\omega)$ et de rapport $k \\in \\mathbb{R}^*$ : $z' - \\omega = k(z - \\omega)$, soit $z' = kz + (1-k)\\omega$.\n\\item \\textbf{Rotation} de centre $\\Omega(\\omega)$ et d'angle $\\theta \\in \\mathbb{R}$ : $z' - \\omega = e^{i\\theta}(z - \\omega)$, soit $z' = e^{i\\theta}z + (1 - e^{i\\theta})\\omega$.\n\\item \\textbf{Réflexion} (symétrie orthogonale) d'axe réel $(O, \\vec{e}_1)$ : $z' = \\overline{z}$. Plus généralement, toute réflexion d'axe passant par $O$ et faisant un angle $\\alpha$ avec $(O, \\vec{e}_1)$ a pour écriture complexe $z' = e^{2i\\alpha}\\overline{z}$.\n\\end{enumerate}"
+            },
+            {
+              "type": "theoreme",
+              "numero": "7.5",
+              "titre": "Classification complète des similitudes directes du plan",
+              "contenu_latex": "Soient $(a, b) \\in \\mathbb{C}^* \\times \\mathbb{C}$. L'application $f : \\mathcal{P} \\to \\mathcal{P}$ d'écriture complexe $z' = az + b$ est une \\textbf{similitude directe} de rapport $k = |a| > 0$ et d'angle $\\theta \\equiv \\arg(a) \\pmod{2\\pi}$ (elle multiplie toutes les distances par $|a|$ et conserve les angles orientés). Sa nature géométrique se déduit entièrement de la valeur de $a$ :\n\\begin{itemize}\n\\item \\textbf{1er cas : $a = 1$.} $f$ est la \\textbf{translation} de vecteur $\\vec{u}$ d'affixe $b$ (c'est l'identité si $b = 0$, et elle n'a aucun point fixe si $b \\neq 0$).\n\\item \\textbf{2e cas : $a \\neq 1$.} L'équation $z = az + b$ admet une \\textbf{unique solution} $\\omega = \\frac{b}{1 - a}$. Le point $\\Omega(\\omega)$ est l'unique point fixe de $f$, et l'on a :\n$$z' - \\omega = a(z - \\omega) = |a| e^{i\\theta}(z - \\omega).$$\nAinsi, $f$ est la \\textbf{composée commutative} $h_{\\Omega, |a|} \\circ r_{\\Omega, \\theta} = r_{\\Omega, \\theta} \\circ h_{\\Omega, |a|}$ de l'homothétie de centre $\\Omega$ et de rapport $|a|$ et de la rotation de centre $\\Omega$ et d'angle $\\theta \\equiv \\arg(a) \\pmod{2\\pi}$.\n\\begin{itemize}\n\\item Si de plus $|a| = 1$ (avec $a \\neq 1$), $f$ est la \\textbf{rotation} de centre $\\Omega(\\omega)$ et d'angle $\\theta \\equiv \\arg(a) \\pmod{2\\pi}$.\n\\item Si $a \\in \\mathbb{R}^* \\setminus \\{1\\}$, $f$ est l'\\textbf{homothétie} de centre $\\Omega(\\omega)$ et de rapport $a$.\n\\end{itemize}\n\\end{itemize}",
+              "demonstration_latex": "Pour tous points $M(z)$ et $N(w)$ d'images $M'(z')$ et $N'(w')$, on a $z' - w' = (az+b) - (aw+b) = a(z - w)$. En prenant le module, $M'N' = |z'-w'| = |a||z-w| = |a|MN$, donc $f$ multiplie les distances par $k = |a| > 0$. Si $M \\neq N$, alors $M' \\neq N'$ et $\\arg\\left(\\frac{z'-w'}{z-w}\\right) = \\arg(a) \\equiv \\theta \\pmod{2\\pi}$, soit $(\\overrightarrow{MN}, \\overrightarrow{M'N'}) \\equiv \\theta \\pmod{2\\pi}$.\nLorsque $a \\neq 1$, $1 - a \\neq 0$, donc l'unique point fixe $\\Omega(\\omega)$ vérifie $\\omega = a\\omega + b \\iff \\omega(1-a) = b \\iff \\omega = \\frac{b}{1-a}$. Par soustraction, $z' - \\omega = (az+b) - (a\\omega+b) = a(z - \\omega) = |a|e^{i\\theta}(z - \\omega)$, ce qui prouve que $M'$ est l'image de $M$ par la composée commutative de la rotation de centre $\\Omega$ et d'angle $\\theta$ et de l'homothétie de centre $\\Omega$ et de rapport $|a|$."
+            },
+            {
+              "type": "exercice_application",
+              "numero": "7.6",
+              "titre": "Exercice de synthèse type DS/Colle : caractérisation d'une transformation",
+              "contenu_latex": "Déterminer la nature et les éléments caractéristiques de la transformation $f$ du plan complexe définie par :\n$$z' = (1 + i\\sqrt{3})z - 2i\\sqrt{3}.$$",
+              "solution_latex": "La transformation est de la forme $z' = az + b$ avec $a = 1 + i\\sqrt{3} \\in \\mathbb{C}^* \\setminus \\{1\\}$ et $b = -2i\\sqrt{3}$.\n\\begin{enumerate}\n\\item \\textbf{Rapport et angle :} On met $a$ sous forme trigonométrique :\n$$|a| = \\sqrt{1^2 + (\\sqrt{3})^2} = 2 \\qquad \\text{et} \\qquad a = 2\\left(\\frac{1}{2} + i\\frac{\\sqrt{3}}{2}\\right) = 2 e^{i\\pi/3}.$$\nLe rapport de la similitude directe est donc $k = 2$ et son angle est $\\theta \\equiv \\frac{\\pi}{3} \\pmod{2\\pi}$.\n\\item \\textbf{Centre $\\Omega(\\omega)$ :} On résout $\\omega = a\\omega + b$ :\n$$\\omega = \\frac{b}{1 - a} = \\frac{-2i\\sqrt{3}}{1 - (1 + i\\sqrt{3})} = \\frac{-2i\\sqrt{3}}{-i\\sqrt{3}} = 2.$$\n\\end{enumerate}\nConclusion : $f$ est la similitude directe de centre $\\Omega(2)$, de rapport $2$ et d'angle $\\frac{\\pi}{3}$."
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_7_geometrie_similitude",
+              "titre": "Cocyclicité par angles inscrits et action géométrique d'une similitude directe",
+              "legende_latex": "À gauche : quatre points distincts $A, B, C, D$ sont cocycliques ou alignés ssi les angles orientés $(\\overrightarrow{AB}, \\overrightarrow{AC})$ et $(\\overrightarrow{DB}, \\overrightarrow{DC})$ sont égaux modulo $\\pi$. À droite : action d'une similitude directe de centre $\\Omega$, rapport $k = |a|$ et angle $\\theta = \\arg(a)$.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 360\" width=\"660\" height=\"360\">\n  <defs>\n    <marker id=\"arrB7\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n    <marker id=\"arrG7\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#059669\"/>\n    </marker>\n    <marker id=\"arrR7\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n  </defs>\n  <rect width=\"660\" height=\"360\" fill=\"#f8fafc\" rx=\"8\"/>\n  <!-- Gauche : Cocyclicité sur un cercle -->\n  <text x=\"38\" y=\"28\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">1. Angle orienté et cocyclicité</text>\n  <circle cx=\"165\" cy=\"185\" r=\"105\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <!-- Points sur le cercle : B(75,235), C(255,235), A(115,93), D(225,99) -->\n  <circle cx=\"74\" cy=\"237\" r=\"4\" fill=\"#0f172a\"/>\n  <circle cx=\"256\" cy=\"237\" r=\"4\" fill=\"#0f172a\"/>\n  <circle cx=\"112\" cy=\"94\" r=\"4.5\" fill=\"#2563eb\"/>\n  <circle cx=\"225\" cy=\"99\" r=\"4.5\" fill=\"#059669\"/>\n  <!-- Segments depuis A -->\n  <line x1=\"112\" y1=\"94\" x2=\"74\" y2=\"237\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#arrB7)\"/>\n  <line x1=\"112\" y1=\"94\" x2=\"256\" y2=\"237\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#arrB7)\"/>\n  <!-- Segments depuis D -->\n  <line x1=\"225\" y1=\"99\" x2=\"74\" y2=\"237\" stroke=\"#059669\" stroke-width=\"2\" marker-end=\"url(#arrG7)\"/>\n  <line x1=\"225\" y1=\"99\" x2=\"256\" y2=\"237\" stroke=\"#059669\" stroke-width=\"2\" marker-end=\"url(#arrG7)\"/>\n  <text x=\"95\" y=\"84\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#2563eb\">A(z_A)</text>\n  <text x=\"228\" y=\"88\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#059669\">D(z_D)</text>\n  <text x=\"42\" y=\"253\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">B(z_B)</text>\n  <text x=\"260\" y=\"253\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">C(z_C)</text>\n  <text x=\"32\" y=\"325\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#334155\">(AB, AC) ≡ (DB, DC) [π] ⇔ birapport ∈ ℝ</text>\n\n  <line x1=\"330\" y1=\"20\" x2=\"330\" y2=\"340\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n\n  <!-- Droite : Similitude directe z' - omega = k e^{i theta} (z - omega) -->\n  <text x=\"355\" y=\"28\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">2. Similitude directe de centre Ω</text>\n  <circle cx=\"400\" cy=\"265\" r=\"4.5\" fill=\"#0f172a\"/>\n  <text x=\"382\" y=\"286\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Ω(ω)</text>\n  <!-- M(z) en (520, 245), M_1 en (485, 165), M'(z') en (535, 105) -->\n  <line x1=\"400\" y1=\"265\" x2=\"520\" y2=\"245\" stroke=\"#2563eb\" stroke-width=\"2.2\" marker-end=\"url(#arrB7)\"/>\n  <line x1=\"400\" y1=\"265\" x2=\"485\" y2=\"165\" stroke=\"#94a3b8\" stroke-width=\"1.6\" stroke-dasharray=\"4,4\"/>\n  <line x1=\"400\" y1=\"265\" x2=\"535\" y2=\"105\" stroke=\"#dc2626\" stroke-width=\"2.4\" marker-end=\"url(#arrR7)\"/>\n  <circle cx=\"520\" cy=\"245\" r=\"4\" fill=\"#2563eb\"/>\n  <circle cx=\"535\" cy=\"105\" r=\"4.5\" fill=\"#dc2626\"/>\n  <text x=\"528\" y=\"250\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#2563eb\">M(z)</text>\n  <text x=\"543\" y=\"104\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#dc2626\">M'(z')</text>\n  <!-- Arc de rotation d'angle theta -->\n  <path d=\"M 455 256 A 56 56 0 0 0 436 222\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"458\" y=\"232\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#059669\">θ = arg(a)</text>\n  <text x=\"355\" y=\"325\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#dc2626\">z' - ω = k e^{iθ} (z - ω),  k = |a| &gt; 0</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "formulaire_synthese_latex": "\\begin{center}\\textbf{FORMULAIRE RÉCAPITULATIF MPSI — NOMBRES COMPLEXES}\\end{center}\n\\begin{itemize}\n\\item \\textbf{Forme algébrique ($z = a + ib$, $a,b \\in \\mathbb{R}$) :} $\\operatorname{Re}(z) = \\frac{z+\\overline{z}}{2}$, $\\operatorname{Im}(z) = \\frac{z-\\overline{z}}{2i}$, $|z| = \\sqrt{z\\overline{z}} = \\sqrt{a^2+b^2}$, $\\frac{1}{z} = \\frac{\\overline{z}}{|z|^2}$ ($z \\neq 0$).\n\\item \\textbf{Inégalités triangulaires :} $\\bigl||z|-|z'|\\bigr| \\leqslant |z+z'| \\leqslant |z|+|z'|$, égalité à droite ssi $z=0$ ou $\\exists \\lambda \\in \\mathbb{R}_+, z' = \\lambda z$.\n\\item \\textbf{Euler et De Moivre :} $\\cos\\theta = \\frac{e^{i\\theta}+e^{-i\\theta}}{2}$, $\\sin\\theta = \\frac{e^{i\\theta}-e^{-i\\theta}}{2i}$, $(e^{i\\theta})^n = e^{in\\theta}$.\n\\item \\textbf{Angle moitié :} $e^{ia} + e^{ib} = 2\\cos\\left(\\frac{a-b}{2}\\right)e^{i\\frac{a+b}{2}}$, $e^{ia} - e^{ib} = 2i\\sin\\left(\\frac{a-b}{2}\\right)e^{i\\frac{a+b}{2}}$.\n\\item \\textbf{Exponentielle complexe :} $e^{x+iy} = e^x e^{iy}$, $e^z = e^{z'} \\iff z - z' \\in 2i\\pi\\mathbb{Z}$.\n\\item \\textbf{Racines $n$-ièmes de l'unité :} $\\mathbb{U}_n = \\{e^{2ik\\pi/n} \\mid k \\in \\llbracket 0, n-1 \\rrbracket\\}$, $\\sum_{\\omega \\in \\mathbb{U}_n} \\omega = 0$ ($n \\geqslant 2$), $\\prod_{\\omega \\in \\mathbb{U}_n} \\omega = (-1)^{n-1}$.\n\\item \\textbf{Géométrie :} $(\\overrightarrow{AB}, \\overrightarrow{AC}) \\equiv \\arg\\left(\\frac{z_C-z_A}{z_B-z_A}\\right) \\pmod{2\\pi}$ ; similitude directe $z' = az+b$ ($a \\neq 1$) de centre $\\omega = \\frac{b}{1-a}$, rapport $|a|$, angle $\\arg(a)$.\n\\end{itemize}"
+}
