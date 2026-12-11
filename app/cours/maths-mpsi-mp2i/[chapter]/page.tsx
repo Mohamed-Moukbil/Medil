@@ -15,6 +15,7 @@ import {
   getMathsChapterNeighbours,
   mathsChapterPath,
 } from "@/lib/content/maths-commun-mpsi-mp2i";
+import { loadMathsRichChapter } from "@/lib/content/maths-rich-chapters";
 import { renderRichText } from "@/lib/content/rich-text";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
 
@@ -47,7 +48,9 @@ export default async function MathsChapterPage({ params }: ChapterPageProps) {
   if (!chapter) notFound();
 
   const { previous, next } = getMathsChapterNeighbours(chapter.id);
-  const sectionCount = chapter.richContent?.sections.length ?? chapter.sections.length;
+  const richContent = chapter.richContent ?? (await loadMathsRichChapter(chapter.id));
+  const sectionCount =
+    richContent?.sections.length ?? chapter.richSectionCount ?? chapter.sections.length;
 
   return (
     <>
@@ -121,8 +124,8 @@ export default async function MathsChapterPage({ params }: ChapterPageProps) {
             </ul>
           </div>
 
-          {chapter.richContent ? (
-            <MathsRichCourse content={chapter.richContent} />
+          {richContent ? (
+            <MathsRichCourse content={richContent} />
           ) : (
             chapter.sections.map((section) => (
               <section

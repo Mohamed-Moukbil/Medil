@@ -39,6 +39,12 @@ export type MathsCourseChapter = {
   /**
    * Contenu éditorial riche (définitions, théorèmes, preuves, méthodes…).
    * Quand il est présent, il remplace les sections compactes à l’affichage.
+   * Les chapitres riches ne le renseignent plus directement : leur contenu
+   * est chargé à la demande par `loadMathsRichChapter` (import dynamique),
+   * pour ne pas embarquer tous les JSON éditoriaux dans chaque isolate du
+   * Worker Cloudflare (limite mémoire 128 Mo, erreur 1102).
    */
   richContent?: MathsRichChapterContent;
+  /** Nombre de parties du contenu riche, sans le charger (listes de chapitres). */
+  richSectionCount?: number;
 };

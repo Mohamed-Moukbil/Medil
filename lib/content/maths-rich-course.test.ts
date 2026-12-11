@@ -8,6 +8,7 @@ import { MATHS_CALCUL_DIFF_INTEGRAL_CONTENT } from "./maths-calcul-differentiel-
 import { MATHS_NOMBRES_COMPLEXES_CONTENT } from "./maths-nombres-complexes";
 import { MATHS_NOMBRES_REELS_SUITES_CONTENT } from "./maths-nombres-reels-suites";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
+import { loadMathsRichChapter } from "./maths-rich-chapters";
 import { MATHS_SEMESTER_1 } from "./maths-commun-semestre-1";
 import type { MathsRichBlock } from "./maths-rich-types";
 
@@ -44,14 +45,16 @@ function collectText(value: unknown, key = ""): string[] {
 }
 
 describe("chapitre riche « Raisonnement et vocabulaire ensembliste »", () => {
-  it("remplace les sections compactes du chapitre 1", () => {
+  it("remplace les sections compactes du chapitre 1", async () => {
     const chapter = MATHS_SEMESTER_1.find(
       (entry) => entry.id === "raisonnement-vocabulaire-ensembliste",
     );
 
     expect(chapter?.sections).toEqual([]);
-    expect(chapter?.richContent).toBe(MATHS_RAISONNEMENT_CONTENT);
-    expect(chapter?.richContent?.sections).toHaveLength(5);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(5);
+    await expect(loadMathsRichChapter("raisonnement-vocabulaire-ensembliste")).resolves.toBe(MATHS_RAISONNEMENT_CONTENT);
+    
   });
 
   it("ne contient que des blocs connus", () => {
@@ -115,11 +118,13 @@ describe("chapitre riche « Compléments de calcul algébrique et de trigonomét
     (entry) => entry.id === "calcul-algebrique-trigonometrie",
   );
 
-  it("remplace les sections compactes du chapitre 2", () => {
+  it("remplace les sections compactes du chapitre 2", async () => {
     expect(chapter?.sections).toEqual([]);
-    expect(chapter?.richContent).toBe(MATHS_CALCUL_ALGEBRIQUE_CONTENT);
-    expect(chapter?.richContent?.sections).toHaveLength(5);
-    expect(chapter?.richContent?.introduction).toContain("\\mathbb{K}");
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(5);
+    await expect(loadMathsRichChapter("calcul-algebrique-trigonometrie")).resolves.toBe(MATHS_CALCUL_ALGEBRIQUE_CONTENT);
+    
+    expect(MATHS_CALCUL_ALGEBRIQUE_CONTENT.introduction).toContain("\\mathbb{K}");
   });
 
   it("normalise les parties, sous-parties et exercices", () => {
@@ -167,11 +172,13 @@ describe("chapitre riche « Nombres complexes »", () => {
     (entry) => entry.id === "nombres-complexes",
   );
 
-  it("remplace les sections compactes du chapitre 3", () => {
+  it("remplace les sections compactes du chapitre 3", async () => {
     expect(chapter?.sections).toEqual([]);
-    expect(chapter?.richContent).toBe(MATHS_NOMBRES_COMPLEXES_CONTENT);
-    expect(chapter?.richContent?.sections).toHaveLength(8);
-    expect(chapter?.richContent?.introduction).toContain("exponentielle complexe");
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(8);
+    await expect(loadMathsRichChapter("nombres-complexes")).resolves.toBe(MATHS_NOMBRES_COMPLEXES_CONTENT);
+    
+    expect(MATHS_NOMBRES_COMPLEXES_CONTENT.introduction).toContain("exponentielle complexe");
   });
 
   it("normalise les chapitres, démonstrations et exercices", () => {
@@ -234,11 +241,13 @@ describe("chapitre riche « Techniques fondamentales de calcul différentiel et 
     (entry) => entry.id === "calcul-differentiel-integral",
   );
 
-  it("remplace les sections compactes du chapitre 4", () => {
+  it("remplace les sections compactes du chapitre 4", async () => {
     expect(chapter?.sections).toEqual([]);
-    expect(chapter?.richContent).toBe(MATHS_CALCUL_DIFF_INTEGRAL_CONTENT);
-    expect(chapter?.richContent?.sections).toHaveLength(6);
-    expect(chapter?.richContent?.introduction).toContain("\\mathbb{K}");
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(6);
+    await expect(loadMathsRichChapter("calcul-differentiel-integral")).resolves.toBe(MATHS_CALCUL_DIFF_INTEGRAL_CONTENT);
+    
+    expect(MATHS_CALCUL_DIFF_INTEGRAL_CONTENT.introduction).toContain("\\mathbb{K}");
   });
 
   it("normalise les chapitres, démonstrations et exemples", () => {
@@ -304,11 +313,13 @@ describe("chapitre riche « Nombres réels et suites numériques »", () => {
     (entry) => entry.id === "nombres-reels-suites",
   );
 
-  it("remplace les sections compactes du chapitre 5", () => {
+  it("remplace les sections compactes du chapitre 5", async () => {
     expect(chapter?.sections).toEqual([]);
-    expect(chapter?.richContent).toBe(MATHS_NOMBRES_REELS_SUITES_CONTENT);
-    expect(chapter?.richContent?.sections).toHaveLength(6);
-    expect(chapter?.richContent?.sections[5].title).toBe("Formulaire récapitulatif");
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(6);
+    await expect(loadMathsRichChapter("nombres-reels-suites")).resolves.toBe(MATHS_NOMBRES_REELS_SUITES_CONTENT);
+    
+    expect(MATHS_NOMBRES_REELS_SUITES_CONTENT.sections[5].title).toBe("Formulaire récapitulatif");
   });
 
   it("regroupe les pages par chapitre et normalise les blocs", () => {

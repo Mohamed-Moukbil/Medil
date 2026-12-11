@@ -116,7 +116,7 @@ export default function MathsMpsiMp2iPage() {
                         ) : null}
                       </span>
                       <span className="maths-course-row-meta">
-                        {chapter.richContent?.sections.length ?? chapter.sections.length} sections
+                        {chapter.richSectionCount ?? chapter.sections.length} sections
                       </span>
                       <Icon name="arrowRight" />
                     </Link>

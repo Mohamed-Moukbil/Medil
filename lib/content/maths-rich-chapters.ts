@@ -1,0 +1,42 @@
+import type { MathsRichChapterContent } from "./maths-rich-types";
+
+/**
+ * Chargement à la demande du contenu riche d’un chapitre de maths.
+ *
+ * Chaque loader importe dynamiquement l’adaptateur du chapitre concerné :
+ * une page de chapitre ne paie alors que le JSON et la normalisation de son
+ * propre chapitre, au lieu des cinq (~560 Ko de JSON éditorial et leurs
+ * copies normalisées) à chaque démarrage d’isolate Cloudflare.
+ */
+
+const RICH_CHAPTER_LOADERS: Record<
+  string,
+  () => Promise<{ content: MathsRichChapterContent }>
+> = {
+  "raisonnement-vocabulaire-ensembliste": async () => ({
+    content: (await import("./maths-raisonnement-ensembles")).MATHS_RAISONNEMENT_CONTENT,
+  }),
+  "calcul-algebrique-trigonometrie": async () => ({
+    content: (await import("./maths-calcul-algebrique-trigonometrie"))
+      .MATHS_CALCUL_ALGEBRIQUE_CONTENT,
+  }),
+  "nombres-complexes": async () => ({
+    content: (await import("./maths-nombres-complexes")).MATHS_NOMBRES_COMPLEXES_CONTENT,
+  }),
+  "calcul-differentiel-integral": async () => ({
+    content: (await import("./maths-calcul-differentiel-integral"))
+      .MATHS_CALCUL_DIFF_INTEGRAL_CONTENT,
+  }),
+  "nombres-reels-suites": async () => ({
+    content: (await import("./maths-nombres-reels-suites")).MATHS_NOMBRES_REELS_SUITES_CONTENT,
+  }),
+};
+
+/** Contenu riche du chapitre, ou `null` pour les chapitres au format compact. */
+export async function loadMathsRichChapter(
+  chapterId: string,
+): Promise<MathsRichChapterContent | null> {
+  const loader = RICH_CHAPTER_LOADERS[chapterId];
+  if (!loader) return null;
+  return (await loader()).content;
+}

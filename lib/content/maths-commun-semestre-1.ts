@@ -1,8 +1,3 @@
-import { MATHS_CALCUL_ALGEBRIQUE_CONTENT } from "./maths-calcul-algebrique-trigonometrie";
-import { MATHS_CALCUL_DIFF_INTEGRAL_CONTENT } from "./maths-calcul-differentiel-integral";
-import { MATHS_NOMBRES_COMPLEXES_CONTENT } from "./maths-nombres-complexes";
-import { MATHS_NOMBRES_REELS_SUITES_CONTENT } from "./maths-nombres-reels-suites";
-import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
 import type { MathsCourseChapter } from "./maths-commun-types";
 
 /**
@@ -10,7 +5,8 @@ import type { MathsCourseChapter } from "./maths-commun-types";
  *
  * Les chapitres suivent l'ordre officiel du programme de mathématiques.
  * Les chapitres 1 à 5 utilisent le format riche (parties, sous-parties,
- * blocs typés) ; les autres gardent la structure compacte.
+ * blocs typés) chargé à la demande via `loadMathsRichChapter` — ici on ne
+ * stocke que `richSectionCount` ; les autres gardent la structure compacte.
  */
 export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
   {
@@ -25,7 +21,7 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Choisir le schéma de preuve adapté : direct, contraposée, absurde ou récurrence.",
     ],
     sections: [],
-    richContent: MATHS_RAISONNEMENT_CONTENT,
+    richSectionCount: 5,
   },
   {
     id: "calcul-algebrique-trigonometrie",
@@ -39,7 +35,7 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Linéariser et résoudre les équations trigonométriques sans perdre de solutions.",
     ],
     sections: [],
-    richContent: MATHS_CALCUL_ALGEBRIQUE_CONTENT,
+    richSectionCount: 5,
   },
   {
     id: "nombres-complexes",
@@ -53,7 +49,7 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Traduire une configuration géométrique par une relation complexe.",
     ],
     sections: [],
-    richContent: MATHS_NOMBRES_COMPLEXES_CONTENT,
+    richSectionCount: 8,
   },
   {
     id: "calcul-differentiel-integral",
@@ -68,7 +64,7 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Choisir entre intégration par parties, changement de variable et décomposition.",
     ],
     sections: [],
-    richContent: MATHS_CALCUL_DIFF_INTEGRAL_CONTENT,
+    richSectionCount: 6,
   },
   {
     id: "nombres-reels-suites",
@@ -82,7 +78,7 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Résoudre les récurrences classiques et étudier u_{n+1} = f(u_n).",
     ],
     sections: [],
-    richContent: MATHS_NOMBRES_REELS_SUITES_CONTENT,
+    richSectionCount: 6,
   },
   {
     id: "fonctions-limites-continuite-derivabilite-convexite",
