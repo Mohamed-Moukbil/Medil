@@ -52,13 +52,13 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
     level: "MP2I",
     tagline: "maths, informatique et algorithmique",
     heroDescription:
-      "Le cours de maths de Louis-le-Grand et le programme officiel, pour maîtriser les maths et l’informatique de la voie MP2I.",
+      "Les cours de maths d’Henri-IV et de Louis-le-Grand, et le programme officiel, pour maîtriser les maths et l’informatique de la voie MP2I.",
     metaTitle: "Cours MP2I : maths, informatique et programme officiel",
     metaDescription:
-      "Le cours de maths MP2I de Louis-le-Grand et le programme officiel MP2I : maths, physique, informatique, algorithmique et sciences de l’ingénieur.",
+      "Les cours de maths MP2I d’Henri-IV et de Louis-le-Grand, et le programme officiel MP2I : maths, physique, informatique, algorithmique et sciences de l’ingénieur.",
     intro: [
       "La MP2I est la voie informatique des prépas. Les mathématiques restent centrales, mais l’algorithmique, la programmation en C et l’architecture machine prennent une place importante. C’est une filière exigeante, qui demande de savoir passer d’un raisonnement abstrait à un code correct.",
-      "Cette page réunit le cours de mathématiques MP2I d’Alain Troesch, professeur au lycée Louis-le-Grand, et le programme officiel détaillé. Elle sert aussi de point de départ pour préparer MPI ou MP.",
+      "Cette page réunit le cours de mathématiques MP2I d’Alain Troesch, professeur au lycée Louis-le-Grand, les trente chapitres communs MPSI / MP2I de Christophe Bertault (Henri-IV), et le programme officiel détaillé. Elle sert aussi de point de départ pour préparer MPI ou MP.",
     ],
     focus: [
       {
@@ -67,7 +67,7 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
       },
       {
         title: "Les cours disponibles",
-        text: "Le cours de maths d’Alain Troesch (Louis-le-Grand), en cinq parties, pour couvrir l’analyse et l’algèbre de première année.",
+        text: "Le cours de maths d’Alain Troesch (Louis-le-Grand), en cinq parties, et les trente chapitres du cours commun MPSI / MP2I d’Henri-IV.",
       },
       {
         title: "La suite",

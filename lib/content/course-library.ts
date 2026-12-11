@@ -38,7 +38,8 @@ import {
  * - Medil, qui rassemble les programmes officiels de toutes les filières
  *   scientifiques, du sup à la spé ;
  * - Alain Troesch (Louis-le-Grand, MP2I), en cinq grandes parties ;
- * - Christophe Bertault (Henri-IV, MPSI), chapitre par chapitre.
+ * - Christophe Bertault (Henri-IV, MPSI / MP2I — même programme de maths),
+ *   chapitre par chapitre.
  *
  * Les PDF restent hébergés par leurs auteurs ou par prepas.org : on ne
  * conserve ici que les sommaires, les liens et les métadonnées utiles à
@@ -723,14 +724,15 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
     mark: "H4",
     tone: "peach",
     logo: "/logos/henri-iv.png",
-    levelLabel: "MPSI",
+    levelLabel: "MPSI / MP2I",
     subjects: ["Maths"],
-    levels: ["MPSI"],
-    description: "Les trente chapitres du cours de mathématiques MPSI, chapitre par chapitre.",
+    levels: ["MPSI", "MP2I"],
+    description:
+      "Les trente chapitres du cours de mathématiques commun MPSI / MP2I, chapitre par chapitre.",
     sourceUrl: bertaul.sourceUrl,
     sourceLabel: "christophebertault.fr",
     attribution: {
-      prefix: "Les trente chapitres MPSI sont rédigés et mis en ligne par",
+      prefix: "Les trente chapitres MPSI / MP2I sont rédigés et mis en ligne par",
       name: "Christophe Bertault",
       url: bertaul.sourceUrl,
       suffix:
@@ -740,8 +742,8 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
     status: "published",
     collections: [
       {
-        id: "mpsi",
-        title: "Cours MPSI",
+        id: "mpsi-mp2i",
+        title: "Cours MPSI / MP2I",
         href: "/cours/henri-iv",
         chapters: bertaul.chapters,
       },
@@ -826,6 +828,17 @@ export function getCourseFilterItems(): CourseFilterItem[] {
       collection.chapters.map((chapter) => chapterFilterItem(source, chapter)),
     ),
   );
+}
+
+/** Marques des sources, envoyées au panneau de filtres avec les chapitres. */
+export function getCourseFilterSources() {
+  return COURSE_SOURCES.map((source) => ({
+    id: source.id,
+    name: source.name,
+    logo: source.logo,
+    mark: source.mark,
+    tone: source.tone,
+  }));
 }
 
 export type CourseCatalogEntry = {

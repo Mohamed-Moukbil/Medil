@@ -12,6 +12,8 @@ import {
   COURSE_TOTAL_CHAPTERS,
   EMPTY_COURSE_FILTERS,
   countSourceContent,
+  getCourseFilterItems,
+  getCourseFilterSources,
   getCourseSource,
 } from "@/lib/content/course-library";
 import { AvatarStack } from "@/components/content/avatar-stack";
@@ -42,6 +44,8 @@ export default async function HomePage() {
 
   const heroSource = getCourseSource("henri-iv");
   const heroSourceCounts = heroSource ? countSourceContent(heroSource) : { chapters: 0, documents: 0 };
+  const filterItems = getCourseFilterItems();
+  const filterSources = getCourseFilterSources();
   // Sujet mis en avant : une annale X/ENS complète (PDF + corrigé), jamais un
   // sujet sans PDF. La session 2025 en MPI sert de choix éditorial par défaut.
   const heroPaper =
@@ -167,7 +171,7 @@ export default async function HomePage() {
                 </span>
               </div>
               <div className="study-card-heading">
-                <span className="study-kicker">Henri-IV · MPSI · Maths</span>
+                <span className="study-kicker">Henri-IV · MPSI / MP2I · Maths</span>
                 <h2>Le cours de maths, chapitre par chapitre.</h2>
               </div>
               <div className="study-equation">
@@ -182,7 +186,7 @@ export default async function HomePage() {
               </div>
               <div className="study-footer">
                 <span>
-                  <Icon name="book" /> Cours MPSI, chapitre par chapitre
+                  <Icon name="book" /> Cours MPSI / MP2I, chapitre par chapitre
                 </span>
                 <Link href="/cours?source=henri-iv">
                   Ouvrir <Icon name="arrowRight" />
@@ -418,7 +422,13 @@ export default async function HomePage() {
           </div>
           <div className="course-source-grid course-source-grid--home">
             {COURSE_SOURCES.map((source) => (
-              <CourseSourceCard key={source.id} source={source} filters={EMPTY_COURSE_FILTERS} />
+              <CourseSourceCard
+                key={source.id}
+                source={source}
+                filters={EMPTY_COURSE_FILTERS}
+                filterItems={filterItems}
+                filterSources={filterSources}
+              />
             ))}
           </div>
           <div className="bento-resources">

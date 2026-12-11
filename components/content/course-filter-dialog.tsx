@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
@@ -38,6 +38,18 @@ type CourseFilterDialogProps = {
   items: CourseFilterItem[];
   sources: readonly CourseFilterSource[];
   initialFilters: CourseFilters;
+  /** Masque le bouton « Filtres » quand la carte source sert de déclencheur. */
+  hideTrigger?: boolean;
+  /**
+   * Masque la facette « Source » et la verrouille sur `initialFilters.sources` :
+   * la carte source cliquée a déjà choisi la source, le panneau ne sert plus
+   * qu’à choisir la filière et la matière proposées par cette source.
+   */
+  hideSourceFilter?: boolean;
+  /** État contrôlé, utilisé par les cartes de source. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  title?: string;
 };
 
 /**
@@ -51,16 +63,37 @@ export function CourseFilterDialog({
   items,
   sources,
   initialFilters,
+  hideTrigger = false,
+  hideSourceFilter = false,
+  open: controlledOpen,
+  onOpenChange,
+  title = "Filtres",
 }: CourseFilterDialogProps) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
   const [draft, setDraft] = useState<CourseFilters>(initialFilters);
   const [filterQuery, setFilterQuery] = useState("");
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  const isControlled = controlledOpen !== undefined;
+  const isOpen = isControlled ? controlledOpen : internalOpen;
+
+  const setOpen = useCallback(
+    (next: boolean) => {
+      if (isControlled) onOpenChange?.(next);
+      else setInternalOpen(next);
+    },
+    [isControlled, onOpenChange],
+  );
 
   const triggerCount = countActiveCourseFilters(initialFilters);
   const draftCount = countActiveCourseFilters(draft);
+  // Source verrouillée : « Tout effacer » ne retire que matière et filière.
+  const clearableCount = hideSourceFilter
+    ? new Set(draft.subjects).size + new Set(draft.levels).size
+    : draftCount;
 
   const resultCount = useMemo(
     () => items.filter((item) => matchesCourseFilterItem(item, draft)).length,
@@ -89,21 +122,30 @@ export function CourseFilterDialog({
     tone: source.tone,
   }));
 
-  const subjectChoices: FilterChoice[] = COURSE_SUBJECTS.map((subject) => ({
+  // Source verrouillée : ne proposer que les matières et filières qu’elle couvre.
+  const lockedItems = hideSourceFilter
+    ? items.filter((item) => initialFilters.sources.includes(item.source))
+    : items;
+
+  const subjectChoices: FilterChoice[] = COURSE_SUBJECTS.filter(
+    (subject) => !hideSourceFilter || lockedItems.some((item) => item.subjects.includes(subject)),
+  ).map((subject) => ({
     value: subject,
     label: subject,
     count: facetCounts.bySubject.find((entry) => entry.subject === subject)?.count ?? 0,
   }));
 
-  const levelChoices: FilterChoice[] = COURSE_LEVELS.map((level) => ({
+  const levelChoices: FilterChoice[] = COURSE_LEVELS.filter(
+    (level) => !hideSourceFilter || lockedItems.some((item) => item.levels.includes(level)),
+  ).map((level) => ({
     value: level,
     label: level,
     count: facetCounts.byLevel.find((entry) => entry.level === level)?.count ?? 0,
   }));
 
-  const visibleSources = visibleChoices("Source", sourceChoices);
+  const visibleSources = hideSourceFilter ? [] : visibleChoices("Source", sourceChoices);
   const visibleSubjects = visibleChoices("Matière", subjectChoices);
-  const visibleLevels = visibleChoices("Niveau", levelChoices);
+  const visibleLevels = visibleChoices("Filière", levelChoices);
 
   const noFilterMatch =
     Boolean(normalizedQuery) &&
@@ -126,7 +168,15 @@ export function CourseFilterDialog({
   };
 
   useEffect(() => {
-    if (!open) return;
+    if (isOpen && !wasOpen.current) {
+      setDraft(initialFilters);
+      setFilterQuery("");
+    }
+    wasOpen.current = isOpen;
+  }, [initialFilters, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
 
     const previous = document.activeElement as HTMLElement | null;
     document.body.classList.add("no-scroll");
@@ -169,25 +219,27 @@ export function CourseFilterDialog({
       window.cancelAnimationFrame(animationFrame);
       previous?.focus();
     };
-  }, [open]);
+  }, [isOpen, setOpen]);
 
   const formattedCount = new Intl.NumberFormat("fr-FR").format(resultCount);
 
   return (
     <>
-      <button
-        type="button"
-        className={`filter-trigger ${triggerCount > 0 ? "is-active" : ""}`}
-        onClick={openPanel}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-      >
-        <Icon name="funnel" />
-        <span>Filtres</span>
-        {triggerCount > 0 ? <span className="filter-trigger-count">{triggerCount}</span> : null}
-      </button>
+      {hideTrigger ? null : (
+        <button
+          type="button"
+          className={`filter-trigger ${triggerCount > 0 ? "is-active" : ""}`}
+          onClick={openPanel}
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+        >
+          <Icon name="funnel" />
+          <span>Filtres</span>
+          {triggerCount > 0 ? <span className="filter-trigger-count">{triggerCount}</span> : null}
+        </button>
+      )}
 
-      {open
+      {isOpen
         ? createPortal(
             <div
               className="paper-filter-overlay"
@@ -206,7 +258,7 @@ export function CourseFilterDialog({
                   <span className="paper-filter-head-icon" aria-hidden="true">
                     <Icon name="funnel" />
                   </span>
-                  <h2 id="course-filter-title">Filtres</h2>
+                  <h2 id="course-filter-title">{title}</h2>
                   <button
                     type="button"
                     className="paper-filter-close"
@@ -292,9 +344,9 @@ export function CourseFilterDialog({
 
                   {visibleLevels.length > 0 ? (
                     <section className="paper-filter-section">
-                      <h3>Niveau</h3>
+                      <h3>Filière</h3>
                       <FilterChoiceGroup
-                        groupLabel="Filtrer par niveau"
+                        groupLabel="Filtrer par filière"
                         choices={visibleLevels}
                         selected={draft.levels}
                         allLabel="Tous"
@@ -327,8 +379,14 @@ export function CourseFilterDialog({
                   <button
                     type="button"
                     className="paper-filter-clear"
-                    onClick={() => setDraft(EMPTY_COURSE_FILTERS)}
-                    disabled={draftCount === 0}
+                    onClick={() =>
+                      setDraft((current) =>
+                        hideSourceFilter
+                          ? { ...current, subjects: [], levels: [] }
+                          : EMPTY_COURSE_FILTERS,
+                      )
+                    }
+                    disabled={clearableCount === 0}
                   >
                     Tout effacer
                   </button>

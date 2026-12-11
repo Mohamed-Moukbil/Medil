@@ -12,6 +12,8 @@ import {
   countActiveCourseFilters,
   countFilteredChapters,
   getCourseCatalogs,
+  getCourseFilterItems,
+  getCourseFilterSources,
   parseCourseFilters,
 } from "@/lib/content/course-library";
 import { buildMetadata } from "@/lib/seo";
@@ -49,6 +51,8 @@ export default async function CoursesPage({
   const filters = parseCourseFilters(params);
   const catalogs = getCourseCatalogs(filters);
   const chapterCount = countFilteredChapters(filters);
+  const filterItems = getCourseFilterItems();
+  const filterSources = getCourseFilterSources();
 
   return (
     <>
@@ -112,7 +116,13 @@ export default async function CoursesPage({
           </div>
           <div className="course-source-grid">
             {COURSE_SOURCES.map((source) => (
-              <CourseSourceCard key={source.id} source={source} filters={filters} />
+              <CourseSourceCard
+                key={source.id}
+                source={source}
+                filters={filters}
+                filterItems={filterItems}
+                filterSources={filterSources}
+              />
             ))}
           </div>
         </div>

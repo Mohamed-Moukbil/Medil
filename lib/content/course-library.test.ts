@@ -69,6 +69,10 @@ describe("course library", () => {
     ]);
     expect(h4.collections[0].chapters[0].title).toBe("Raisonner, rédiger");
     expect(h4.collections[0].chapters.at(-1)?.title).toBe("Fonctions de deux variables");
+    expect(h4.levels).toEqual(["MPSI", "MP2I"]);
+    for (const chapter of h4.collections[0].chapters) {
+      expect(chapter.levels).toBeUndefined();
+    }
   });
 
   it("keeps only course documents for the teachers and programmes for Medil", () => {
@@ -369,6 +373,10 @@ describe("course library", () => {
     expect(mp.map((entry) => entry.source.id)).toEqual(["medil"]);
     expect(mp[0].collections.map((collection) => collection.id)).toEqual(["programmes-spe"]);
 
+    const mp2i = getCourseCatalogs({ ...EMPTY_COURSE_FILTERS, levels: ["MP2I"] });
+    expect(mp2i.map((entry) => entry.source.id)).toEqual(["medil", "louis-le-grand", "henri-iv"]);
+    expect(countFilteredChapters({ ...EMPTY_COURSE_FILTERS, levels: ["MP2I"] })).toBe(104);
+
     const physique = getCourseCatalogs({ ...EMPTY_COURSE_FILTERS, subjects: ["Physique"] });
     expect(physique.map((entry) => entry.source.id)).toEqual(["medil"]);
     expect(countFilteredChapters({ ...EMPTY_COURSE_FILTERS, subjects: ["Physique"] })).toBe(113);
@@ -403,7 +411,7 @@ describe("course library", () => {
     ]);
     expect(facets.byLevel).toEqual([
       { level: "MPSI", count: 101 },
-      { level: "MP2I", count: 74 },
+      { level: "MP2I", count: 104 },
       { level: "PCSI", count: 73 },
       { level: "MP", count: 1 },
       { level: "MPI", count: 1 },

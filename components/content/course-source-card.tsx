@@ -1,36 +1,52 @@
-import Link from "next/link";
 import { Icon } from "@/components/icons";
 import {
   countSourceContent,
-  getCourseSourceCoursePath,
   type CourseFilters,
   type CourseSource,
 } from "@/lib/content/course-library";
+import type { CourseFilterItem } from "@/lib/content/course-filter-state";
+import type { CourseFilterSource } from "./course-filter-dialog";
+import { CourseSourceFilterTrigger } from "./course-source-filter-trigger";
 
 type CourseSourceCardProps = {
   source: CourseSource;
   filters: CourseFilters;
+  filterItems: CourseFilterItem[];
+  filterSources: CourseFilterSource[];
 };
 
 /**
- * Carte de lien vers le cours d’une source.
+ * Carte de source interactive.
  *
- * Chaque source de cours est une page dédiée (`/cours/louis-le-grand`,
- * `/cours/henri-iv`, `/cours/maths-mpsi-mp2i`) : la carte mène donc directement
- * au cours, tout en signalant la source déjà sélectionnée dans les filtres.
+ * Un clic n’ouvre plus directement le cours : il ouvre le panneau de filtres
+ * avec la source verrouillée sur celle de la carte, pour choisir la filière et
+ * la matière avant d’afficher les chapitres. Le contenu reste rendu côté serveur.
  */
-export function CourseSourceCard({ source, filters }: CourseSourceCardProps) {
-  const courseHref = getCourseSourceCoursePath(source.id);
+export function CourseSourceCard({
+  source,
+  filters,
+  filterItems,
+  filterSources,
+}: CourseSourceCardProps) {
   const active = filters.sources.includes(source.id);
   const { chapters } = countSourceContent(source);
   const status = source.status === "soon" ? "Bientôt" : active ? "Sélectionné" : "Disponible";
+  const initialFilters: CourseFilters = {
+    sources: [source.id],
+    subjects: filters.subjects.filter((subject) => source.subjects.includes(subject)),
+    levels: filters.levels.filter((level) => source.levels.includes(level)),
+  };
 
   return (
-    <Link
-      href={courseHref}
-      className={`course-source-card course-source-card--${source.tone}${active ? " is-active" : ""}`}
-      aria-current={active ? "true" : undefined}
-      aria-label={`Voir le cours de ${source.name}`}
+    <CourseSourceFilterTrigger
+      className={`course-source-card course-source-card--${source.tone}${
+        active ? " is-active" : ""
+      }`}
+      label={`Filtrer les cours de ${source.name}`}
+      initialFilters={initialFilters}
+      items={filterItems}
+      sources={filterSources}
+      title={`Filtrer les cours · ${source.name}`}
     >
       <span className="course-source-card-top">
         <span
@@ -75,8 +91,8 @@ export function CourseSourceCard({ source, filters }: CourseSourceCardProps) {
             ? "En préparation"
             : `${chapters} chapitre${chapters === 1 ? "" : "s"}`}
         </span>
-        <Icon name={active ? "check" : "arrowUpRight"} />
+        <Icon name="funnel" />
       </span>
-    </Link>
+    </CourseSourceFilterTrigger>
   );
 }
