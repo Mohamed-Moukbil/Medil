@@ -4,6 +4,7 @@ vi.mock("server-only", () => ({}));
 
 import { renderCourseFormula, renderCourseText } from "./course-rich-text";
 import { MATHS_CALCUL_ALGEBRIQUE_CONTENT } from "./maths-calcul-algebrique-trigonometrie";
+import { MATHS_CALCUL_DIFF_INTEGRAL_CONTENT } from "./maths-calcul-differentiel-integral";
 import { MATHS_NOMBRES_COMPLEXES_CONTENT } from "./maths-nombres-complexes";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
 import { MATHS_SEMESTER_1 } from "./maths-commun-semestre-1";
@@ -213,6 +214,76 @@ describe("chapitre riche « Nombres complexes »", () => {
     const texts = collectText({
       introduction: MATHS_NOMBRES_COMPLEXES_CONTENT.introduction,
       sections: MATHS_NOMBRES_COMPLEXES_CONTENT.sections,
+    });
+
+    for (const text of texts) {
+      const output = renderCourseText(text);
+      expect(output).not.toContain("$");
+      expect(output).not.toContain("**");
+      expect(output).not.toContain("\\begin{itemize}");
+      expect(output).not.toContain("\\begin{enumerate}");
+      expect(output).not.toContain("\\textbf");
+      expect(output).not.toContain("katex-error");
+    }
+  });
+});
+
+describe("chapitre riche « Techniques fondamentales de calcul différentiel et intégral »", () => {
+  const chapter = MATHS_SEMESTER_1.find(
+    (entry) => entry.id === "calcul-differentiel-integral",
+  );
+
+  it("remplace les sections compactes du chapitre 4", () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBe(MATHS_CALCUL_DIFF_INTEGRAL_CONTENT);
+    expect(chapter?.richContent?.sections).toHaveLength(6);
+    expect(chapter?.richContent?.introduction).toContain("\\mathbb{K}");
+  });
+
+  it("normalise les chapitres, démonstrations et exemples", () => {
+    const sections = MATHS_CALCUL_DIFF_INTEGRAL_CONTENT.sections;
+    const subsections = sections.flatMap((section) => section.subsections);
+    const blocks = subsections.flatMap((subsection) => subsection.blocks);
+
+    expect(subsections).toHaveLength(12);
+    expect(blocks).toHaveLength(54);
+    expect(blocks.every((block) => KNOWN_BLOCK_TYPES.includes(block.type))).toBe(true);
+    expect(blocks.filter((block) => block.type === "proof")).toHaveLength(12);
+    expect(blocks.filter((block) => block.type === "example")).toHaveLength(3);
+
+    const tables = blocks.filter((block) => block.type === "truth_table");
+    expect(tables).toHaveLength(1);
+    expect(tables[0].headers).toHaveLength(3);
+    expect(tables[0].rows).toHaveLength(13);
+    expect(sections[5].id).toBe("6");
+    expect(sections[5].title).toContain("Annexe");
+  });
+
+  it("conserve les intitulés et les figures du JSON", () => {
+    const sections = MATHS_CALCUL_DIFF_INTEGRAL_CONTENT.sections;
+    const blocks = sections.flatMap((section) =>
+      section.subsections.flatMap((subsection) => subsection.blocks),
+    );
+    const illustrations = blocks.filter((block) => block.type === "illustration");
+
+    expect(sections[0].title).toBe(
+      "Dérivation des fonctions à valeurs réelles ou complexes",
+    );
+    expect(sections[0].subsections[0].title).toBe(
+      "Dérivabilité en un point et sur un intervalle (cas réel et complexe)",
+    );
+    expect(sections[0].subsections[0].blocks[0].title).toBe(
+      "Nombre dérivé et fonction dérivée",
+    );
+    expect(illustrations).toHaveLength(8);
+    expect(illustrations.every((block) => Boolean(block.svg))).toBe(true);
+    expect(illustrations.every((block) => Boolean(block.caption))).toBe(true);
+  });
+
+  it("convertit le LaTeX prose sans fuite de syntaxe dans le rendu", () => {
+    const texts = collectText({
+      introduction: MATHS_CALCUL_DIFF_INTEGRAL_CONTENT.introduction,
+      sections: MATHS_CALCUL_DIFF_INTEGRAL_CONTENT.sections,
     });
 
     for (const text of texts) {

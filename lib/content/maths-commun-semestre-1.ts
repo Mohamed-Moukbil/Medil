@@ -1,4 +1,5 @@
 import { MATHS_CALCUL_ALGEBRIQUE_CONTENT } from "./maths-calcul-algebrique-trigonometrie";
+import { MATHS_CALCUL_DIFF_INTEGRAL_CONTENT } from "./maths-calcul-differentiel-integral";
 import { MATHS_NOMBRES_COMPLEXES_CONTENT } from "./maths-nombres-complexes";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
 import type { MathsCourseChapter } from "./maths-commun-types";
@@ -7,7 +8,7 @@ import type { MathsCourseChapter } from "./maths-commun-types";
  * Programme commun MPSI / MP2I — premier semestre.
  *
  * Les chapitres suivent l'ordre officiel du programme de mathématiques.
- * Les chapitres 1 à 3 utilisent le format riche (parties, sous-parties,
+ * Les chapitres 1 à 4 utilisent le format riche (parties, sous-parties,
  * blocs typés) ; les autres gardent la structure compacte.
  */
 export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
@@ -65,44 +66,8 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Calculer une primitive et résoudre une équation différentielle linéaire.",
       "Choisir entre intégration par parties, changement de variable et décomposition.",
     ],
-    sections: [
-      {
-        id: "derivee",
-        kicker: "01 · Le socle",
-        title: "Dérivée, tangente et approximation affine",
-        paragraphs: [
-          String.raw`La dérivée mesure une variation locale. Elle fournit la tangente, le sens de variation et une approximation affine qui est la base de l’analyse asymptotique.`,
-          String.raw`Les théorèmes de composition et d’inverse se retiennent par la chaîne : <span class="inline-tex" data-tex="(f\circ g)'=(f'\circ g)g'"></span> et <span class="inline-tex" data-tex="(f^{-1})'=1/(f'\circ f^{-1})"></span>.`,
-        ],
-        formula: String.raw`f(a+h)=f(a)+f'(a)h+o(h)`,
-        note: String.raw`Dérivable entraîne continu, l’inverse est faux. Le contre-exemple à garder en tête est <span class="inline-tex" data-tex="x\mapsto|x|"></span> en <span class="inline-tex" data-tex="0"></span>.`,
-      },
-      {
-        id: "primitives-ode",
-        kicker: "02 · Les équations",
-        title: "Primitives et équations différentielles linéaires",
-        paragraphs: [
-          String.raw`Une primitive est définie à constante près. Les primitives usuelles se lisent à l’envers du tableau des dérivées ; les formes composées se reconnaissent par la présence de la dérivée intérieure.`,
-          String.raw`Une équation différentielle linéaire du premier ordre se résout en multipliant par un facteur intégrant. Pour le second ordre à coefficients constants, on résout l’équation caractéristique, puis on ajoute une solution particulière.`,
-          String.raw`<strong>Théorème.</strong> Soit <span class="inline-tex" data-tex="a,b"></span> continues sur un intervalle <span class="inline-tex" data-tex="I"></span> et <span class="inline-tex" data-tex="A"></span> une primitive de <span class="inline-tex" data-tex="a"></span> sur <span class="inline-tex" data-tex="I"></span>. Les solutions de <span class="inline-tex" data-tex="y'+a(x)y=b(x)"></span> sur <span class="inline-tex" data-tex="I"></span> sont exactement les fonctions <span class="inline-tex" data-tex="y(x)=e^{-A(x)}\left(\int b(t)e^{A(t)}\,dt+C\right)"></span>.`,
-          String.raw`<strong>Démonstration.</strong> Posons <span class="inline-tex" data-tex="z=e^{A}y"></span>. Alors <span class="inline-tex" data-tex="z'=e^{A}(y'+ay)=e^{A}b"></span> : la fonction <span class="inline-tex" data-tex="z"></span> est une primitive de <span class="inline-tex" data-tex="e^{A}b"></span>, d'où la formule. La constante <span class="inline-tex" data-tex="C"></span> est déterminée par une condition initiale. Deux solutions qui coïncident en un point sont égales, par unicité de la primitive à constante près.`,
-        ],
-        formula: String.raw`y'+a(x)y=b(x)\ \Rightarrow\ y(x)=e^{-A(x)}\left(\int b(t)e^{A(t)}\,dt+C\right),\quad A'=a`,
-        note: String.raw`Une équation différentielle n’est résolue qu’avec son intervalle et ses conditions initiales. Sans eux, la réponse est incomplète.`,
-      },
-      {
-        id: "methodes-integration",
-        kicker: "03 · En pratique",
-        title: "Intégrer : les trois réflexes",
-        paragraphs: [
-          String.raw`Intégration par parties, changement de variable et décomposition en éléments simples forment les trois réflexes du calcul intégral. Le choix dépend de la forme de l’intégrande, pas de ton inspiration du moment.`,
-          String.raw`Pour les fractions rationnelles, on factorise le dénominateur sur <span class="inline-tex" data-tex="\mathbb{R}"></span>, puis on écrit la décomposition avant d’intégrer terme à terme.`,
-          String.raw`<strong>Exemple.</strong> Pour <span class="inline-tex" data-tex="\int x e^x\,dx"></span>, on pose <span class="inline-tex" data-tex="u=x"></span> et <span class="inline-tex" data-tex="v'=e^x"></span> : <span class="inline-tex" data-tex="\int x e^x\,dx=x e^x-\int e^x\,dx=(x-1)e^x+C"></span>. On vérifie en dérivant : <span class="inline-tex" data-tex="(x-1)e^x+e^x=x e^x"></span>.`,
-        ],
-        formula: String.raw`\int_a^b u'v=[uv]_a^b-\int_a^b uv'`,
-        note: String.raw`Un changement de variable exige de transformer les bornes. C’est l’oubli le plus coûteux en concours, et il est immédiatement visible dans la copie.`,
-      },
-    ],
+    sections: [],
+    richContent: MATHS_CALCUL_DIFF_INTEGRAL_CONTENT,
   },
   {
     id: "nombres-reels-suites",

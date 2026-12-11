@@ -399,7 +399,7 @@ function RichBlockView({ block }: { block: MathsRichBlock }) {
     case "truth_table":
       return (
         <article className="rich-block rich-block--table">
-          <BlockHeader label="Table de vérité" icon="grid" title={block.title} />
+          <BlockHeader label={block.label ?? "Table de vérité"} icon="grid" title={block.title} />
           <TruthTable block={block} />
         </article>
       );
