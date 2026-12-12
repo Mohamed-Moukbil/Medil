@@ -43,7 +43,6 @@ import {
 } from "@aws-sdk/client-s3";
 
 import {
-  BUCKET,
   SCHOOLS,
   SCHOOL_KEYS,
   SUBJECTS,
@@ -763,6 +762,9 @@ async function main() {
     return;
   }
 
+  const { bucket, endpoint, accessKeyId, secretAccessKey, publicBase } = r2Config();
+  const s3 = createS3Client({ endpoint, accessKeyId, secretAccessKey });
+
   const items = [...matched, ...planned];
   log(`\n▶ Téléchargement et validation des PDF (${uniqueSourceCount(candidates)} fichiers)…`);
 
@@ -780,7 +782,7 @@ async function main() {
 
     if (
       existing?.pdf_url &&
-      isCurrentPublicUrl(existing.pdf_url, supabaseUrl) &&
+      isCurrentPublicUrl(existing.pdf_url, publicBase) &&
       sameSource(previousSource, candidate)
     ) {
       continue;
@@ -825,45 +827,44 @@ async function main() {
   const shaToUrl = new Map();
   for (const row of existingRows) {
     const source = sourceOf(row);
-    if (source?.sha256 && row.pdf_url && isCurrentPublicUrl(row.pdf_url, supabaseUrl)) {
+    if (source?.sha256 && row.pdf_url && isCurrentPublicUrl(row.pdf_url, publicBase)) {
       shaToUrl.set(source.sha256, row.pdf_url);
     }
   }
 
   try {
-    const mirrored = await listMirroredPdfs(supabase, supabaseUrl);
+    const mirrored = await listMirroredPdfs(s3, bucket, publicBase);
     for (const [sha, url] of mirrored) shaToUrl.set(sha, url);
-    if (mirrored.size) log(`  ${mirrored.size} PDF déjà présents dans Storage`);
+    if (mirrored.size) log(`  ${mirrored.size} PDF déjà présents sur R2`);
   } catch (error) {
     log(`  ⚠ ${error.message}`);
   }
 
-  log(`\n▶ Miroir Supabase Storage (${shaPaths.size} PDF uniques)…`);
+  log(`\n▶ Miroir R2 ${bucket} (${shaPaths.size} PDF uniques)…`);
   let uploaded = 0;
   try {
-    uploaded = await uploadPdfs(supabase, shaPaths, shaToUrl, {
+    uploaded = await uploadPdfs(s3, bucket, shaPaths, shaToUrl, {
       concurrency: options.concurrency,
-      supabaseUrl,
+      publicBase,
     });
   } catch (error) {
     if (error.code === "STORAGE_QUOTA") {
       fail(
         `${error.message}\n\n` +
-          "Le quota du bucket `papers` est atteint. Les PDF déjà envoyés restent disponibles ; " +
+          "Le quota du bucket R2 est atteint. Les PDF déjà envoyés restent disponibles ; " +
           "relance le script après avoir augmenté le quota ou nettoyé le bucket.",
       );
     }
     throw error;
   }
 
-  const { inserts, updates, skipped } = buildRows(items, { supabaseUrl, shaToUrl });
+  const { inserts, updates, skipped } = buildRows(items, { publicBase, shaToUrl });
   for (const item of skipped) {
     errors.push({ id: item.id, title: item.candidate.title, source: null, error: item.reason });
   }
 
-  log(`\n▶ Écriture Supabase : ${inserts.length} créations, ${updates.length} mises à jour…`);
-  await upsertBatches(supabase, inserts);
-  await updateBatches(supabase, updates);
+  log(`\n▶ Écriture D1 : ${inserts.length} créations, ${updates.length} mises à jour…`);
+  await writePaperRows(inserts, updates, { local: options.local });
 
   const report = {
     generatedAt: new Date().toISOString(),

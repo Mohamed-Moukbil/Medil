@@ -52,13 +52,15 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
   const isLogin = mode === "login";
   const queryError = useSearchParam("error");
   const nextParam = useSearchParam("next");
+  const registeredParam = useSearchParam("registered");
+  const resetParam = useSearchParam("reset");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   const notice =
-    useSearchParam("registered") === "1"
+    registeredParam === "1"
       ? "Compte créé. Vérifie ta boîte mail pour confirmer ton adresse e-mail."
-      : useSearchParam("reset") === "1"
+      : resetParam === "1"
         ? "Mot de passe mis à jour. Tu peux maintenant te connecter."
         : null;
   const displayError = error ?? queryError;
