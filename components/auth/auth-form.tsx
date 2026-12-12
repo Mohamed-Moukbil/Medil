@@ -137,6 +137,17 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
             ? "Retrouve tes cours, tes exercices et tes discussions."
             : "Cours, exos, concours et une communauté qui avance ensemble."}
         </p>
+        <ul className="auth-art-list">
+          <li>
+            <Icon name="checkCircle" /> Annales officielles des concours
+          </li>
+          <li>
+            <Icon name="checkCircle" /> Cours complets, MPSI → MP / PSI
+          </li>
+          <li>
+            <Icon name="checkCircle" /> Forum d’entraide entre taupins
+          </li>
+        </ul>
         <div className="auth-quote">
           <p>« Le bon déclic, au bon moment. C’est tout ce que je demandais à une plateforme de prépa. »</p>
           <span>
