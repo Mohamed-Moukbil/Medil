@@ -21,8 +21,10 @@ import type {
 export type RawEditorialIllustration = {
   id?: string;
   titre?: string;
+  title?: string;
   legende?: string;
   legende_latex?: string;
+  caption?: string;
   svg?: string;
 };
 
@@ -30,6 +32,7 @@ export type RawEditorialBlock = {
   type: string;
   numero?: string | number;
   titre?: string;
+  title?: string;
   contenu_latex?: string;
   contenu?: string;
   enonce_latex?: string;
@@ -59,6 +62,8 @@ const BLOCK_TYPES: Record<string, MathsRichBlockType> = {
   methode: "method",
   en_pratique: "method",
   point_methode: "method",
+  synthese: "method",
+  piege_classique: "warning",
   attention: "warning",
   remarque: "remark",
   remarque_bertault: "remark",
@@ -67,6 +72,7 @@ const BLOCK_TYPES: Record<string, MathsRichBlockType> = {
   contre_exemple: "counterexample",
   illustration: "illustration",
   introduction_pedagogique: "text",
+  introduction_bibmath: "text",
 };
 
 /** Préfixes des longs libellés de type (« Théorème (… ) », dénombrement) → type riche. */
@@ -221,11 +227,14 @@ export function normalizeRichText(value: string | undefined): string | undefined
 export function normalizeIllustrationBlock(
   illustration: RawEditorialIllustration,
 ): MathsRichBlock {
+  const titre = illustration.titre ?? illustration.title;
   return {
     type: "illustration",
-    title: illustration.titre ? normalizeRichText(illustration.titre) : undefined,
-    caption: normalizeRichText(illustration.legende_latex ?? illustration.legende),
-    description: illustration.titre ? normalizeRichText(illustration.titre) : undefined,
+    title: titre ? normalizeRichText(titre) : undefined,
+    caption: normalizeRichText(
+      illustration.legende_latex ?? illustration.legende ?? illustration.caption,
+    ),
+    description: titre ? normalizeRichText(titre) : undefined,
     svg: illustration.svg,
   };
 }
@@ -243,7 +252,8 @@ function editorialBlockType(type: string | undefined): MathsRichBlockType {
 
 /** Titre dérivé d'un long libellé de type (« Théorème (Bien-fondé…) » → « Bien-fondé… »). */
 function editorialBlockTitle(block: RawEditorialBlock): string | undefined {
-  if (block.titre) return normalizeRichText(block.titre);
+  const titre = block.titre ?? block.title;
+  if (titre) return normalizeRichText(titre);
   if (!block.type) return undefined;
   const open = block.type.indexOf("(");
   const close = block.type.lastIndexOf(")");
@@ -262,6 +272,7 @@ export function normalizeEditorialBlock(block: RawEditorialBlock): MathsRichBloc
   const rawContent =
     block.contenu_latex ?? block.contenu ?? block.enonce_latex ?? block.enonce;
   const rawSolution = block.solution_latex ?? block.solution;
+  const rawTitle = block.titre ?? block.title;
 
   const exerciseLabel = EXERCISE_LABELS[block.type];
   if (exerciseLabel) {
@@ -270,7 +281,7 @@ export function normalizeEditorialBlock(block: RawEditorialBlock): MathsRichBloc
         type: "exercise",
         label: exerciseLabel,
         number: block.numero,
-        title: block.titre ? normalizeRichText(block.titre) : undefined,
+        title: rawTitle ? normalizeRichText(rawTitle) : undefined,
         statement: normalizeRichText(rawContent),
         solution: normalizeRichText(rawSolution),
       },
@@ -283,7 +294,7 @@ export function normalizeEditorialBlock(block: RawEditorialBlock): MathsRichBloc
       {
         type: "example",
         number: block.numero,
-        title: block.titre ? normalizeRichText(block.titre) : undefined,
+        title: rawTitle ? normalizeRichText(rawTitle) : undefined,
         statement: normalizeRichText(rawContent),
         solution: normalizeRichText(rawSolution),
       },
@@ -292,12 +303,12 @@ export function normalizeEditorialBlock(block: RawEditorialBlock): MathsRichBloc
 
   // Introduction pédagogique : les blocs `text` n'affichent pas de titre,
   // on le préfixe donc en gras dans le contenu.
-  if (block.type === "introduction_pedagogique") {
+  if (block.type === "introduction_pedagogique" || block.type === "introduction_bibmath") {
     const body = normalizeRichText(rawContent) ?? "";
     return [
       {
         type: "text",
-        content: block.titre ? `**${normalizeRichText(block.titre)}**\n\n${body}` : body,
+        content: rawTitle ? `**${normalizeRichText(rawTitle)}**\n\n${body}` : body,
       },
     ];
   }
@@ -323,7 +334,7 @@ export function normalizeEditorialBlock(block: RawEditorialBlock): MathsRichBloc
       target:
         block.numero !== undefined
           ? `${label} ${block.numero}`
-          : title && !block.titre
+          : title && !rawTitle
             ? title
             : label,
       content: normalizeRichText(demonstration),

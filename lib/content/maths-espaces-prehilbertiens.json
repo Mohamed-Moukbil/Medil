@@ -1,0 +1,564 @@
+{
+  "metadata": {
+    "titre": "Espaces préhilbertiens réels et espaces euclidiens",
+    "filiere": "MPSI — Classes Préparatoires aux Grandes Écoles (1re année)",
+    "inspiration_pedagogique": {
+      "style_redactionnel": "Christophe Bertault (Lycée Louis-le-Grand) : intuition géométrique préalable, pédagogie directe, remarques méthodologiques et synthèses encadrées",
+      "rigueur_et_approfondissement": "Alain Troesch (Lycée Louis-le-Grand) : démonstrations complètes et autonomes, vigilance sur les hypothèses de dimension finie, généralisations",
+      "architecture": "BibMath.net : découpage thématique modulaire, progression logique de l'axiomatique vers les théorèmes de structure"
+    },
+    "volume_estime_pages": 10,
+    "format_mathematique": "LaTeX standard",
+    "format_illustrations": "SVG vectoriel XML auto-portant embarqué dans le champ 'svg'"
+  },
+  "chapitres": [
+    {
+      "numero": "I",
+      "titre": "Produit scalaire et espace préhilbertien réel",
+      "introduction_intuitive": "Jusqu'à présent, dans un $\\mathbb{R}$-espace vectoriel quelconque $E$, nous savions additionner des vecteurs et les multiplier par des scalaires, mais nous étions totalement démunis dès qu'il s'agissait de mesurer la longueur d'un vecteur, la distance entre deux points, ou l'angle entre deux directions. En géométrie plane ou spatiale élémentaire, tous ces concepts métriques découlent d'un seul et même outil algébrique : le produit scalaire. L'ambition de ce chapitre est d'axiomatiser cette notion sur un $\\mathbb{R}$-espace vectoriel arbitraire $E$ (de dimension finie ou infinie !), afin de transporter notre intuition euclidienne dans des espaces aussi abstraits que des espaces de polynômes, de matrices ou de fonctions continues.",
+      "sections": [
+        {
+          "id": "1.1",
+          "titre": "Formes bilinéaires symétriques",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Forme bilinéaire sur un ℝ-espace vectoriel",
+              "contenu_latex": "Soit $E$ un $\\mathbb{R}$-espace vectoriel. On appelle \\emph{forme bilinéaire} sur $E$ toute application $\\varphi : E \\times E \\to \\mathbb{R}$ qui est linéaire par rapport à chacune de ses deux variables, c'est-à-dire vérifiant :\n\\begin{enumerate}\n  \\item \\textbf{Linéarité à gauche :} $\\forall (x, x', y) \\in E^3,\\ \\forall (\\lambda, \\mu) \\in \\mathbb{R}^2,\\quad \\varphi(\\lambda x + \\mu x', y) = \\lambda \\varphi(x, y) + \\mu \\varphi(x', y)$.\n  \\item \\textbf{Linéarité à droite :} $\\forall (x, y, y') \\in E^3,\\ \\forall (\\lambda, \\mu) \\in \\mathbb{R}^2,\\quad \\varphi(x, \\lambda y + \\mu y') = \\lambda \\varphi(x, y) + \\mu \\varphi(x, y')$.\n\\end{enumerate}"
+            },
+            {
+              "type": "definition",
+              "titre": "Symétrie, positivité et définie-positivité",
+              "contenu_latex": "Soit $\\varphi : E \\times E \\to \\mathbb{R}$ une forme bilinéaire sur $E$. On dit que $\\varphi$ est :\n\\begin{itemize}\n  \\item \\textbf{symétrique} si : $\\forall (x, y) \\in E^2,\\quad \\varphi(x, y) = \\varphi(y, x)$ ;\n  \\item \\textbf{positive} si : $\\forall x \\in E,\\quad \\varphi(x, x) \\ge 0$ ;\n  \\item \\textbf{définie positive} (ou \\emph{strictement positive}) si elle est positive et vérifie de surcroît :\n  $$\\forall x \\in E,\\quad \\bigl(\\varphi(x, x) = 0 \\implies x = 0_E\\bigr).$$\n\\end{itemize}"
+            },
+            {
+              "type": "remarque",
+              "titre": "Économie de vérification grâce à la symétrie",
+              "contenu_latex": "Dès lors qu'une application $\\varphi : E \\times E \\to \\mathbb{R}$ est \\emph{symétrique}, la linéarité à gauche entraîne automatiquement la linéarité à droite (et réciproquement). En effet, pour tous $(x, y, y') \\in E^3$ et $(\\lambda, \\mu) \\in \\mathbb{R}^2$ :\n$$\\varphi(x, \\lambda y + \\mu y') = \\varphi(\\lambda y + \\mu y', x) = \\lambda \\varphi(y, x) + \\mu \\varphi(y', x) = \\lambda \\varphi(x, y) + \\mu \\varphi(x, y').$$\nEn pratique, pour établir la bilinéarité d'une application symétrique, on commence donc toujours par prouver la symétrie, puis on ne vérifie la linéarité que d'un seul côté ! Par ailleurs, par linéarité, on a toujours $\\varphi(0_E, 0_E) = 0$, de sorte que la définie-positivité équivaut à : $\\forall x \\in E \\setminus \\{0_E\\},\\ \\varphi(x, x) > 0$."
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "titre": "Définition du produit scalaire et exemples fondamentaux",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Produit scalaire et espace préhilbertien réel",
+              "contenu_latex": "Soit $E$ un $\\mathbb{R}$-espace vectoriel.\n\\begin{itemize}\n  \\item On appelle \\textbf{produit scalaire} sur $E$ toute forme bilinéaire symétrique définie positive sur $E$.\n  \\item On appelle \\textbf{espace préhilbertien réel} tout couple $(E, \\langle \\cdot, \\cdot \\rangle)$ constitué d'un $\\mathbb{R}$-espace vectoriel $E$ et d'un produit scalaire $\\langle \\cdot, \\cdot \\rangle$ sur $E$.\n\\end{itemize}\nSelon les contextes et les ouvrages, le produit scalaire de deux vecteurs $x$ et $y$ est noté $\\langle x, y \\rangle$, $(x \\mid y)$, ou encore $x \\cdot y$ dans un cadre géométrique."
+            },
+            {
+              "type": "exemple",
+              "titre": "Produit scalaire canonique sur ℝⁿ",
+              "contenu_latex": "Sur $E = \\mathbb{R}^n$ ($n \\in \\mathbb{N}^*$), l'application définie pour tous $x = (x_1, \\dots, x_n) \\in \\mathbb{R}^n$ et $y = (y_1, \\dots, y_n) \\in \\mathbb{R}^n$ par\n$$\\langle x, y \\rangle = \\sum_{k=1}^n x_k y_k = X^\\top Y$$\n(où $X, Y \\in \\mathcal{M}_{n,1}(\\mathbb{R})$ désignent les vecteurs colonnes des coordonnées de $x$ et $y$ dans la base canonique) est un produit scalaire, appelé \\emph{produit scalaire canonique} de $\\mathbb{R}^n$.\n\\begin{itemize}\n  \\item \\textbf{Symétrie et bilinéarité :} Immédiates par commutativité et distributivité dans $\\mathbb{R}$.\n  \\item \\textbf{Positivité :} $\\langle x, x \\rangle = \\sum_{k=1}^n x_k^2 \\ge 0$ comme somme de carrés de nombres réels.\n  \\item \\textbf{Caractère défini :} Si $\\sum_{k=1}^n x_k^2 = 0$, comme chaque terme $x_k^2$ est positif ou nul, chacun d'eux est nul, d'où $\\forall k \\in \\llbracket 1, n \\rrbracket,\\ x_k = 0$, soit $x = 0_{\\mathbb{R}^n}$.\n\\end{itemize}\nPlus généralement, si $w_1, \\dots, w_n \\in \\mathbb{R}_+^*$ sont des poids strictement positifs fixés, $(x, y) \\mapsto \\sum_{k=1}^n w_k x_k y_k$ définit encore un produit scalaire sur $\\mathbb{R}^n$."
+            },
+            {
+              "type": "exemple",
+              "titre": "Produit scalaire canonique (de Frobenius) sur 𝓜_{n,p}(ℝ)",
+              "contenu_latex": "Sur $E = \\mathcal{M}_{n,p}(\\mathbb{R})$, l'application définie pour toutes matrices $A = (a_{i,j})$ et $B = (b_{i,j})$ par\n$$\\langle A, B \\rangle = \\operatorname{Tr}(A^\\top B) = \\sum_{i=1}^n \\sum_{j=1}^p a_{i,j} b_{i,j}$$\nest un produit scalaire. En effet, $\\langle A, B \\rangle$ n'est autre que le produit scalaire canonique de $\\mathbb{R}^{np}$ appliqué aux vecteurs formés par les $np$ coefficients de $A$ et $B$. En particulier, sur $\\mathcal{M}_n(\\mathbb{R})$, pour toutes matrices symétriques $A, B \\in \\mathcal{S}_n(\\mathbb{R})$, on a $\\langle A, B \\rangle = \\operatorname{Tr}(AB)$."
+            },
+            {
+              "type": "exemple",
+              "titre": "Produit scalaire intégral sur 𝒞([a, b], ℝ)",
+              "contenu_latex": "Soient $(a, b) \\in \\mathbb{R}^2$ avec $a < b$. Sur l'espace vectoriel de dimension infinie $E = \\mathcal{C}([a, b], \\mathbb{R})$ des fonctions continues de $[a, b]$ dans $\\mathbb{R}$, l'application\n$$\\langle f, g \\rangle = \\int_a^b f(t)g(t)\\,\\mathrm{d}t$$\nest un produit scalaire.\n\\begin{itemize}\n  \\item \\textbf{Bilinéarité et symétrie :} Découlent directement de la linéarité de l'intégrale et de la commutativité du produit dans $\\mathbb{R}$.\n  \\item \\textbf{Positivité :} Pour tout $f \\in E$, la fonction $t \\mapsto f(t)^2$ est positive sur $[a, b]$ et $a < b$, donc $\\langle f, f \\rangle = \\int_a^b f(t)^2\\,\\mathrm{d}t \\ge 0$ par croissance de l'intégrale.\n  \\item \\textbf{Caractère défini (point crucial !) :} Soit $f \\in \\mathcal{C}([a, b], \\mathbb{R})$ telle que $\\int_a^b f(t)^2\\,\\mathrm{d}t = 0$. La fonction $t \\mapsto f(t)^2$ est \\textbf{continue} et \\textbf{positive} sur $[a, b]$ avec $a < b$, et son intégrale est nulle ; par un théorème fondamental d'intégration sur un segment, elle est donc identiquement nulle sur $[a, b]$, d'où $\\forall t \\in [a, b],\\ f(t) = 0$, soit $f = 0_E$.\n\\end{itemize}"
+            },
+            {
+              "type": "attention",
+              "titre": "Piège classique : l'hypothèse de continuité pour le caractère défini",
+              "contenu_latex": "L'application $(f, g) \\mapsto \\int_a^b f(t)g(t)\\,\\mathrm{d}t$ est encore une forme bilinéaire symétrique positive sur l'espace $\\mathcal{C}_{\\mathrm{pm}}([a, b], \\mathbb{R})$ des fonctions \\emph{continues par morceaux} sur $[a, b]$, mais ce n'est \\textbf{plus} un produit scalaire ! En effet, une fonction nulle partout sauf en un point (où elle vaut $1$) est continue par morceaux, non nulle, mais le carré de son intégrale vaut $0$. La continuité est donc indispensable pour garantir l'axiome de séparation."
+            },
+            {
+              "type": "exemple",
+              "titre": "Produits scalaires sur l'espace des polynômes ℝ_n[X]",
+              "contenu_latex": "Sur $E = \\mathbb{R}_n[X]$, on dispose de plusieurs produits scalaires classiques en concours :\n\\begin{enumerate}\n  \\item \\textbf{Produit scalaire intégral (avec poids) :} Si $I$ est un intervalle non trivial et $w : I \\to \\mathbb{R}_+^*$ est une fonction continue strictement positive intégrable sur $I$ (par exemple $w(t) = 1$ sur $[-1, 1]$, ou $w(t) = \\mathrm{e}^{-t^2}$ sur $\\mathbb{R}$), alors\n  $$\\langle P, Q \\rangle = \\int_I P(t)Q(t)w(t)\\,\\mathrm{d}t$$\n  est un produit scalaire sur $\\mathbb{R}_n[X]$ (et même sur $\\mathbb{R}[X]$).\n  \\item \\textbf{Produit scalaire d'évaluation (de Lagrange) :} Soient $a_0, a_1, \\dots, a_n$ des réels \\textbf{deux à deux distincts} (au moins $n+1$ points). Alors\n  $$\\langle P, Q \\rangle = \\sum_{k=0}^n P(a_k)Q(a_k)$$\n  est un produit scalaire sur $\\mathbb{R}_n[X]$. En effet, si $\\sum_{k=0}^n P(a_k)^2 = 0$, alors $P$ admet au moins $n+1$ racines distinctes $a_0, \\dots, a_n$ ; comme $\\deg P \\le n$, on conclut que $P = 0$.\n\\end{enumerate}"
+            }
+          ]
+        },
+        {
+          "id": "1.3",
+          "titre": "Identités remarquables : polarisation et parallélogramme",
+          "blocs": [
+            {
+              "type": "proposition",
+              "titre": "Développement bilinéaire et identités de polarisation",
+              "contenu_latex": "Soit $(E, \\langle \\cdot, \\cdot \\rangle)$ un espace préhilbertien réel. On pose, pour tout $x \\in E$, $\\|x\\| = \\sqrt{\\langle x, x \\rangle}$ (nous démontrerons au chapitre suivant qu'il s'agit bien d'une norme). Alors, pour tous $(x, y) \\in E^2$ :\n\\begin{align*}\n  \\|x + y\\|^2 &= \\|x\\|^2 + 2\\langle x, y \\rangle + \\|y\\|^2, \\\\\n  \\|x - y\\|^2 &= \\|x\\|^2 - 2\\langle x, y \\rangle + \\|y\\|^2.\n\\end{align*}\nOn en déduit les trois \\textbf{identités de polarisation}, qui permettent de reconstituer entièrement le produit scalaire à partir de la seule donnée de la norme associée :\n\\begin{align*}\n  \\langle x, y \\rangle &= \\frac{1}{2}\\Bigl(\\|x + y\\|^2 - \\|x\\|^2 - \\|y\\|^2\\Bigr) \\\\\n                       &= \\frac{1}{2}\\Bigl(\\|x\\|^2 + \\|y\\|^2 - \\|x - y\\|^2\\Bigr) \\\\\n                       &= \\frac{1}{4}\\Bigl(\\|x + y\\|^2 - \\|x - y\\|^2\\Bigr).\n\\end{align*}"
+            },
+            {
+              "type": "proposition",
+              "titre": "Identité du parallélogramme",
+              "contenu_latex": "Dans tout espace préhilbertien réel $(E, \\langle \\cdot, \\cdot \\rangle)$, pour tous $(x, y) \\in E^2$ :\n$$\\|x + y\\|^2 + \\|x - y\\|^2 = 2\\bigl(\\|x\\|^2 + \\|y\\|^2\\bigr).$$"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration des identités de polarisation et du parallélogramme",
+              "contenu_latex": "Par bilinéarité et symétrie du produit scalaire, pour tous $(x, y) \\in E^2$ :\n$$\\|x + y\\|^2 = \\langle x + y, x + y \\rangle = \\langle x, x \\rangle + \\langle x, y \\rangle + \\langle y, x \\rangle + \\langle y, y \\rangle = \\|x\\|^2 + 2\\langle x, y \\rangle + \\|y\\|^2.$$\nEn remplaçant $y$ par $-y$ et en utilisant $\\|-y\\|^2 = (-1)^2\\|y\\|^2 = \\|y\\|^2$ ainsi que $\\langle x, -y \\rangle = -\\langle x, y \\rangle$, on obtient $\\|x - y\\|^2 = \\|x\\|^2 - 2\\langle x, y \\rangle + \\|y\\|^2$. La soustraction des deux égalités fournit $\\langle x, y \\rangle = \\frac{1}{4}(\\|x+y\\|^2 - \\|x-y\\|^2)$, tandis que leur addition membre à membre élimine $2\\langle x, y \\rangle$ et donne directement $\\|x+y\\|^2 + \\|x-y\\|^2 = 2(\\|x\\|^2 + \\|y\\|^2)$."
+            },
+            {
+              "type": "remarque",
+              "titre": "Théorème de Jordan-von Neumann (culture générale)",
+              "contenu_latex": "Géométriquement, l'identité du parallélogramme énonce que dans un parallélogramme, la somme des carrés des longueurs des deux diagonales est égale à la somme des carrés des longueurs des quatre côtés. Fait remarquable : le théorème de Jordan-von Neumann affirme qu'une norme $N$ sur un $\\mathbb{R}$-espace vectoriel est issue d'un produit scalaire si et seulement si elle vérifie l'identité du parallélogramme ! Par exemple, la norme $\\|\\cdot\\|_\\infty$ sur $\\mathbb{R}^2$ ne vérifie pas cette identité (tester $x = (1, 0)$ et $y = (0, 1)$ : $\\|x+y\\|_\\infty^2 + \\|x-y\\|_\\infty^2 = 1 + 1 = 2 \\ne 4 = 2(\\|x\\|_\\infty^2 + \\|y\\|_\\infty^2)$), et ne provient donc d'aucun produit scalaire."
+            },
+            {
+              "type": "illustration",
+              "titre": "Illustration géométrique de l'identité du parallélogramme",
+              "legende": "Les diagonales u+v et u-v d'un parallélogramme construit sur u et v vérifient ||u+v||² + ||u-v||² = 2(||u||² + ||v||²).",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <defs>\n    <marker id=\"arr-blue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1d4ed8\"/>\n    </marker>\n    <marker id=\"arr-emerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#047857\"/>\n    </marker>\n    <marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#b91c1c\"/>\n    </marker>\n    <marker id=\"arr-amber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#b45309\"/>\n    </marker>\n  </defs>\n  <rect width=\"640\" height=\"360\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"320\" y=\"32\" font-family=\"Georgia, serif\" font-size=\"18\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Identité du parallélogramme : ||u + v||² + ||u - v||² = 2(||u||² + ||v||²)</text>\n  <polygon points=\"120,270 360,270 460,130 220,130\" fill=\"#dbeafe\" fill-opacity=\"0.35\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"6,4\"/>\n  <line x1=\"120\" y1=\"270\" x2=\"354\" y2=\"270\" stroke=\"#1d4ed8\" stroke-width=\"3\" marker-end=\"url(#arr-blue)\"/>\n  <text x=\"240\" y=\"294\" font-family=\"Georgia, serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#1d4ed8\" text-anchor=\"middle\">u</text>\n  <line x1=\"120\" y1=\"270\" x2=\"216\" y2=\"135\" stroke=\"#047857\" stroke-width=\"3\" marker-end=\"url(#arr-emerald)\"/>\n  <text x=\"150\" y=\"195\" font-family=\"Georgia, serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#047857\" text-anchor=\"middle\">v</text>\n  <line x1=\"120\" y1=\"270\" x2=\"454\" y2=\"133\" stroke=\"#b91c1c\" stroke-width=\"2.8\" marker-end=\"url(#arr-red)\"/>\n  <text x=\"315\" y=\"178\" font-family=\"Georgia, serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#b91c1c\" transform=\"rotate(-22 315 178)\">u + v</text>\n  <line x1=\"220\" y1=\"130\" x2=\"356\" y2=\"265\" stroke=\"#b45309\" stroke-width=\"2.8\" marker-end=\"url(#arr-amber)\"/>\n  <text x=\"315\" y=\"220\" font-family=\"Georgia, serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#b45309\">u - v</text>\n  <circle cx=\"120\" cy=\"270\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"104\" y=\"284\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#0f172a\">O</text>\n  <circle cx=\"360\" cy=\"270\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"372\" y=\"284\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#0f172a\">A</text>\n  <circle cx=\"220\" cy=\"130\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"208\" y=\"120\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#0f172a\">B</text>\n  <circle cx=\"460\" cy=\"130\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"472\" y=\"125\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#0f172a\">C</text>\n  <rect x=\"440\" y=\"210\" width=\"180\" height=\"115\" rx=\"6\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/>\n  <text x=\"530\" y=\"232\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#334155\" text-anchor=\"middle\">Interprétation géométrique</text>\n  <text x=\"452\" y=\"254\" font-family=\"sans-serif\" font-size=\"11.5\" fill=\"#1e293b\">• Côtés : ||u|| et ||v||</text>\n  <text x=\"452\" y=\"274\" font-family=\"sans-serif\" font-size=\"11.5\" fill=\"#b91c1c\">• Grande diag. : ||u + v||</text>\n  <text x=\"452\" y=\"294\" font-family=\"sans-serif\" font-size=\"11.5\" fill=\"#b45309\">• Petite diag. : ||u - v||</text>\n  <text x=\"452\" y=\"314\" font-family=\"sans-serif\" font-size=\"11\" font-style=\"italic\" fill=\"#475569\">Caractérise les normes euclidiennes</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": "II",
+      "titre": "Norme euclidienne, inégalité de Cauchy-Schwarz et inégalité triangulaire",
+      "introduction_intuitive": "L'inégalité de Cauchy-Schwarz est sans conteste l'inégalité la plus célèbre et la plus utile de toute l'algèbre linéaire et de l'analyse en CPGE. Elle relie le produit scalaire de deux vecteurs au produit de leurs longueurs et garantit que la quantité $\\|x\\| = \\sqrt{\\langle x, x \\rangle}$ satisfait bien l'inégalité triangulaire. Surtout, la caractérisation de son cas d'égalité (la colinéarité des deux vecteurs) est une arme redoutable pour résoudre des problèmes d'optimisation sous contrainte.",
+      "sections": [
+        {
+          "id": "2.1",
+          "titre": "L'inégalité de Cauchy-Schwarz et son cas d'égalité",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "titre": "Inégalité de Cauchy-Schwarz",
+              "contenu_latex": "Soit $(E, \\langle \\cdot, \\cdot \\rangle)$ un espace préhilbertien réel. Pour tous $(x, y) \\in E^2$, on a :\n$$\\bigl|\\langle x, y \\rangle\\bigr| \\le \\|x\\|\\,\\|y\\|, \\qquad \\text{ou de manière équivalente} \\qquad \\langle x, y \\rangle^2 \\le \\|x\\|^2\\,\\|y\\|^2.$$\nDe plus, il y a égalité $\\bigl|\\langle x, y \\rangle\\bigr| = \\|x\\|\\,\\|y\\|$ si et seulement si la famille $(x, y)$ est \\textbf{liée} (c'est-à-dire $x$ et $y$ sont colinéaires)."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration complète (méthode du trinôme du second degré)",
+              "contenu_latex": "Soient $(x, y) \\in E^2$. Distinguons soigneusement deux cas selon que $y$ est nul ou non.\n\\begin{itemize}\n  \\item \\textbf{Premier cas : $y = 0_E$.} Alors $\\langle x, y \\rangle = \\langle x, 0_E \\rangle = 0$ et $\\|y\\| = 0$, donc l'inégalité $|\\langle x, y \\rangle| \\le \\|x\\|\\,\\|y\\|$ se réduit à $0 \\le 0$, qui est vraie avec égalité ; par ailleurs, la famille $(x, 0_E)$ est bien liée.\n  \\item \\textbf{Second cas : $y \\ne 0_E$.} Alors $\\|y\\|^2 = \\langle y, y \\rangle > 0$ par définie-positivité du produit scalaire. Considérons la fonction polynomiale $P : \\mathbb{R} \\to \\mathbb{R}$ définie pour tout $t \\in \\mathbb{R}$ par :\n  $$P(t) = \\|x + ty\\|^2 = \\langle x + ty, x + ty \\rangle = \\|y\\|^2 t^2 + 2\\langle x, y \\rangle t + \\|x\\|^2.$$\n  Puisque $\\|y\\|^2 > 0$, $P$ est un trinôme du second degré en $t$ à coefficients réels. Or, pour tout $t \\in \\mathbb{R}$, $P(t) = \\|x + ty\\|^2 \\ge 0$ par positivité du produit scalaire. Un trinôme réel de signe constant (ici positif ou nul sur $\\mathbb{R}$) possède nécessairement un discriminant réduit $\\Delta'$ négatif ou nul :\n  $$\\Delta' = \\langle x, y \\rangle^2 - \\|x\\|^2\\,\\|y\\|^2 \\le 0,$$\n  ce qui donne $\\langle x, y \\rangle^2 \\le \\|x\\|^2\\,\\|y\\|^2$, et en passant à la racine carrée : $|\\langle x, y \\rangle| \\le \\|x\\|\\,\\|y\\|$.\n  \n  \\textbf{Étude du cas d'égalité (toujours pour $y \\ne 0_E$) :}\n  \\begin{align*}\n    |\\langle x, y \\rangle| = \\|x\\|\\,\\|y\\| &\\iff \\Delta' = 0 \\\\\n    &\\iff \\text{le trinôme } P \\text{ admet une racine réelle double } t_0 \\in \\mathbb{R} \\\\\n    &\\iff \\exists t_0 \\in \\mathbb{R},\\quad \\|x + t_0 y\\|^2 = 0 \\\\\n    &\\iff \\exists t_0 \\in \\mathbb{R},\\quad x + t_0 y = 0_E \\qquad \\text{(par définie-positivité)} \\\\\n    &\\iff \\exists \\lambda \\in \\mathbb{R},\\quad x = \\lambda y \\qquad (\\text{en posant } \\lambda = -t_0).\n  \\end{align*}\n  Comme $y \\ne 0_E$, la condition $\\exists \\lambda \\in \\mathbb{R},\\ x = \\lambda y$ équivaut exactement au fait que la famille $(x, y)$ est liée.\n\\end{itemize}"
+            },
+            {
+              "type": "attention",
+              "titre": "Rigueur sur la distinction de cas dans la preuve",
+              "contenu_latex": "Dans la démonstration ci-dessus, il est impératif de traiter à part le cas $y = 0_E$ (ou $x = 0_E$) \\emph{avant} d'écrire que $P(t) = \\|y\\|^2 t^2 + 2\\langle x, y \\rangle t + \\|x\\|^2$ est un trinôme du second degré : si $y = 0_E$, le coefficient dominant $\\|y\\|^2$ est nul et le discriminant n'a aucun sens ! Ne négligez jamais ce détail en colle ou à l'écrit."
+            },
+            {
+              "type": "illustration",
+              "titre": "Interprétation géométrique de Cauchy-Schwarz et angle non orienté",
+              "legende": "La longueur de la projection orthogonale p(u) de u sur Vect(v) vaut |<u, v>| / ||v|| et est toujours inférieure ou égale à ||u||.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <defs>\n    <marker id=\"cs-blue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1d4ed8\"/>\n    </marker>\n    <marker id=\"cs-green\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#047857\"/>\n    </marker>\n    <marker id=\"cs-purple\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#7e22ce\"/>\n    </marker>\n  </defs>\n  <rect width=\"640\" height=\"360\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"320\" y=\"32\" font-family=\"Georgia, serif\" font-size=\"18\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Inégalité de Cauchy-Schwarz et angle non orienté</text>\n  <line x1=\"60\" y1=\"270\" x2=\"580\" y2=\"270\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"5,5\"/>\n  <text x=\"565\" y=\"258\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#64748b\">Vect(v)</text>\n  <line x1=\"110\" y1=\"270\" x2=\"480\" y2=\"270\" stroke=\"#047857\" stroke-width=\"3\" marker-end=\"url(#cs-green)\"/>\n  <text x=\"455\" y=\"294\" font-family=\"Georgia, serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#047857\">v</text>\n  <line x1=\"110\" y1=\"270\" x2=\"320\" y2=\"110\" stroke=\"#1d4ed8\" stroke-width=\"3\" marker-end=\"url(#cs-blue)\"/>\n  <text x=\"200\" y=\"175\" font-family=\"Georgia, serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#1d4ed8\">u</text>\n  <line x1=\"320\" y1=\"110\" x2=\"320\" y2=\"270\" stroke=\"#64748b\" stroke-width=\"1.8\" stroke-dasharray=\"4,4\"/>\n  <polyline points=\"306,270 306,256 320,256\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.5\"/>\n  <line x1=\"110\" y1=\"270\" x2=\"315\" y2=\"270\" stroke=\"#7e22ce\" stroke-width=\"3.5\" marker-end=\"url(#cs-purple)\"/>\n  <text x=\"215\" y=\"312\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#7e22ce\" text-anchor=\"middle\">p(u) = (&lt;u,v&gt; / ||v||²) v</text>\n  <path d=\"M 165 270 A 55 55 0 0 0 154 236\" fill=\"none\" stroke=\"#b91c1c\" stroke-width=\"2\"/>\n  <text x=\"176\" y=\"252\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#b91c1c\">θ</text>\n  <rect x=\"360\" y=\"65\" width=\"255\" height=\"135\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.3\"/>\n  <text x=\"487\" y=\"88\" font-family=\"Georgia, serif\" font-size=\"13.5\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">|&lt;u, v&gt;| ≤ ||u|| · ||v||</text>\n  <line x1=\"375\" y1=\"98\" x2=\"600\" y2=\"98\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n  <text x=\"374\" y=\"118\" font-family=\"sans-serif\" font-size=\"12\" fill=\"#1e293b\">• &lt;u, v&gt; = ||u|| · ||v|| · cos(θ)</text>\n  <text x=\"374\" y=\"140\" font-family=\"sans-serif\" font-size=\"12\" fill=\"#1e293b\">• ||p(u)|| = |&lt;u, v&gt;| / ||v|| ≤ ||u||</text>\n  <text x=\"374\" y=\"162\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#b91c1c\">• Cas d'égalité :</text>\n  <text x=\"382\" y=\"180\" font-family=\"sans-serif\" font-size=\"11.5\" fill=\"#334155\">Famille (u, v) liée (colinéarité)</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "2.2",
+          "titre": "Applications analytiques classiques de Cauchy-Schwarz",
+          "blocs": [
+            {
+              "type": "corollaire",
+              "titre": "Inégalités de Cauchy-Schwarz discrète et intégrale",
+              "contenu_latex": "\\begin{enumerate}\n  \\item \\textbf{Forme discrète :} Pour tous réels $a_1, \\dots, a_n$ et $b_1, \\dots, b_n$ :\n  $$\\left|\\sum_{k=1}^n a_k b_k\\right| \\le \\sqrt{\\sum_{k=1}^n a_k^2}\\sqrt{\\sum_{k=1}^n b_k^2},$$\n  avec égalité si et seulement s'il existe $(\\alpha, \\beta) \\in \\mathbb{R}^2 \\setminus \\{(0, 0)\\}$ tel que $\\forall k \\in \\llbracket 1, n \\rrbracket,\\ \\alpha a_k + \\beta b_k = 0$.\n  \\item \\textbf{Forme intégrale :} Pour toutes fonctions $f, g \\in \\mathcal{C}([a, b], \\mathbb{R})$ (avec $a < b$) :\n  $$\\left|\\int_a^b f(t)g(t)\\,\\mathrm{d}t\\right| \\le \\sqrt{\\int_a^b f(t)^2\\,\\mathrm{d}t}\\sqrt{\\int_a^b g(t)^2\\,\\mathrm{d}t},$$\n  avec égalité si et seulement si $f$ et $g$ sont proportionnelles sur $[a, b]$.\n\\end{enumerate}"
+            },
+            {
+              "type": "exemple",
+              "titre": "Trois astuces classiques à connaître par cœur",
+              "contenu_latex": "\\begin{itemize}\n  \\item \\textbf{Faire apparaître un produit avec $1$ :} Pour tous réels $x_1, \\dots, x_n$, en appliquant Cauchy-Schwarz aux vecteurs $(x_1, \\dots, x_n)$ et $(1, \\dots, 1)$ de $\\mathbb{R}^n$, on obtient :\n  $$\\left(\\sum_{k=1}^n x_k\\right)^2 \\le n \\sum_{k=1}^n x_k^2,$$\n  avec égalité si et seulement si $x_1 = x_2 = \\dots = x_n$. De même, sur $[a, b]$, $\\left(\\int_a^b f(t)\\,\\mathrm{d}t\\right)^2 \\le (b - a)\\int_a^b f(t)^2\\,\\mathrm{d}t$.\n  \\item \\textbf{Inégalité de Titu (ou lemme d'Engel) :} Pour tous $x_1, \\dots, x_n \\in \\mathbb{R}$ et tous $a_1, \\dots, a_n \\in \\mathbb{R}_+^*$, en appliquant Cauchy-Schwarz à $u_k = \\frac{x_k}{\\sqrt{a_k}}$ et $v_k = \\sqrt{a_k}$ :\n  $$\\left(\\sum_{k=1}^n x_k\\right)^2 = \\left(\\sum_{k=1}^n \\frac{x_k}{\\sqrt{a_k}}\\sqrt{a_k}\\right)^2 \\le \\left(\\sum_{k=1}^n \\frac{x_k^2}{a_k}\\right)\\left(\\sum_{k=1}^n a_k\\right) \\implies \\sum_{k=1}^n \\frac{x_k^2}{a_k} \\ge \\frac{\\left(\\sum_{k=1}^n x_k\\right)^2}{\\sum_{k=1}^n a_k}.$$\n  \\item \\textbf{Produit d'intégrales inverses :} Si $f \\in \\mathcal{C}([a, b], \\mathbb{R}_+^*)$, alors $\\left(\\int_a^b f(t)\\,\\mathrm{d}t\\right)\\left(\\int_a^b \\frac{\\mathrm{d}t}{f(t)}\\right) \\ge (b - a)^2$ (appliquer Cauchy-Schwarz à $\\sqrt{f}$ et $1/\\sqrt{f}$), avec égalité si et seulement si $f$ est constante.\n\\end{itemize}"
+            }
+          ]
+        },
+        {
+          "id": "2.3",
+          "titre": "Norme associée à un produit scalaire et inégalité de Minkowski",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "titre": "Norme euclidienne / préhilbertienne et inégalité de Minkowski",
+              "contenu_latex": "Soit $(E, \\langle \\cdot, \\cdot \\rangle)$ un espace préhilbertien réel. L'application $\\|\\cdot\\| : E \\to \\mathbb{R}_+$ définie par\n$$\\forall x \\in E,\\quad \\|x\\| = \\sqrt{\\langle x, x \\rangle}$$\nest une \\textbf{norme} sur $E$, appelée \\emph{norme associée au produit scalaire} (ou \\emph{norme euclidienne} lorsque $\\dim E < +\\infty$). Elle vérifie les propriétés suivantes :\n\\begin{enumerate}\n  \\item \\textbf{Séparation :} $\\forall x \\in E,\\quad \\|x\\| = 0 \\iff x = 0_E$.\n  \\item \\textbf{Homogénéité absolue :} $\\forall \\lambda \\in \\mathbb{R},\\ \\forall x \\in E,\\quad \\|\\lambda x\\| = |\\lambda|\\,\\|x\\|$.\n  \\item \\textbf{Inégalité triangulaire (ou de Minkowski) :} $\\forall (x, y) \\in E^2,\\quad \\|x + y\\| \\le \\|x\\| + \\|y\\|$.\n  \\item \\textbf{Seconde inégalité triangulaire :} $\\forall (x, y) \\in E^2,\\quad \\bigl|\\|x\\| - \\|y\\|\\bigr| \\le \\|x - y\\|$.\n\\end{enumerate}\nDe plus, dans l'inégalité triangulaire $\\|x + y\\| \\le \\|x\\| + \\|y\\|$, il y a égalité si et seulement si $x$ et $y$ sont \\textbf{positivement liés}, c'est-à-dire :\n$$x = 0_E \\quad \\text{ou} \\quad \\exists \\lambda \\in \\mathbb{R}_+,\\ y = \\lambda x.$$"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration de l'inégalité triangulaire et de son cas d'égalité",
+              "contenu_latex": "Les propriétés (1) et (2) sont immédiates : $\\|\\lambda x\\| = \\sqrt{\\langle \\lambda x, \\lambda x \\rangle} = \\sqrt{\\lambda^2 \\|x\\|^2} = |\\lambda|\\,\\|x\\|$.\nPour (3), soient $(x, y) \\in E^2$. Comme $\\|x + y\\| \\ge 0$ et $\\|x\\| + \\|y\\| \\ge 0$, l'inégalité $\\|x + y\\| \\le \\|x\\| + \\|y\\|$ équivaut à l'inégalité de leurs carrés. Or, d'après l'inégalité de Cauchy-Schwarz ($\\langle x, y \\rangle \\le |\\langle x, y \\rangle| \\le \\|x\\|\\,\\|y\\|$) :\n$$\\|x + y\\|^2 = \\|x\\|^2 + 2\\langle x, y \\rangle + \\|y\\|^2 \\le \\|x\\|^2 + 2\\|x\\|\\,\\|y\\| + \\|y\\|^2 = \\bigl(\\|x\\| + \\|y\\|\\bigr)^2.$$\nEn passant à la racine carrée, on obtient $\\|x + y\\| \\le \\|x\\| + \\|y\\|$.\n\n\\textbf{Étude du cas d'égalité :} L'inégalité précédente est une égalité si et seulement si $\\langle x, y \\rangle = \\|x\\|\\,\\|y\\|$, ce qui équivaut à la conjonction de deux conditions :\n$$\\begin{cases} |\\langle x, y \\rangle| = \\|x\\|\\,\\|y\\| \\\\ \\langle x, y \\rangle \\ge 0. \\end{cases}$$\nSi $x = 0_E$, les deux conditions sont satisfaites. Si $x \\ne 0_E$, la première condition équivaut par Cauchy-Schwarz à l'existence de $\\lambda \\in \\mathbb{R}$ tel que $y = \\lambda x$ ; la seconde condition s'écrit alors $\\lambda \\|x\\|^2 \\ge 0$, soit $\\lambda \\ge 0$ puisque $\\|x\\|^2 > 0$.\nEnfin, pour (4), écrire $x = (x - y) + y$ donne $\\|x\\| \\le \\|x - y\\| + \\|y\\|$, soit $\\|x\\| - \\|y\\| \\le \\|x - y\\|$, et par symétrie des rôles de $x$ et $y$, $|\\|x\\| - \\|y\\|| \\le \\|x - y\\|$."
+            },
+            {
+              "type": "definition",
+              "titre": "Distance associée, sphères et vecteurs unitaires",
+              "contenu_latex": "Dans un espace préhilbertien réel $(E, \\langle \\cdot, \\cdot \\rangle)$ :\n\\begin{itemize}\n  \\item La \\textbf{distance} entre deux vecteurs $x$ et $y$ de $E$ est définie par $d(x, y) = \\|x - y\\|$.\n  \\item Un vecteur $u \\in E$ est dit \\textbf{unitaire} (ou \\emph{normé}) si $\\|u\\| = 1$. Tout vecteur non nul $x \\in E \\setminus \\{0_E\\}$ peut être normalisé en un vecteur unitaire colinéaire de même sens : $u = \\frac{x}{\\|x\\|}$.\n  \\item La \\textbf{sphère unité} de $E$ est l'ensemble $S(0_E, 1) = \\{x \\in E \\mid \\|x\\| = 1\\}$.\n\\end{itemize}"
+            }
+          ]
+        },
+        {
+          "id": "2.4",
+          "titre": "Angle non orienté de deux vecteurs non nuls",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Cosinus et angle non orienté",
+              "contenu_latex": "Soient $x$ et $y$ deux vecteurs \\textbf{non nuls} d'un espace préhilbertien réel $(E, \\langle \\cdot, \\cdot \\rangle)$. D'après l'inégalité de Cauchy-Schwarz, $\\|x\\|\\,\\|y\\| > 0$ et\n$$-1 \\le \\frac{\\langle x, y \\rangle}{\\|x\\|\\,\\|y\\|} \\le 1.$$\nComme la fonction $\\cos : [0, \\pi] \\to [-1, 1]$ est bijective (continue et strictement décroissante), il existe un unique réel $\\theta \\in [0, \\pi]$ tel que\n$$\\cos \\theta = \\frac{\\langle x, y \\rangle}{\\|x\\|\\,\\|y\\|}, \\qquad \\text{soit} \\qquad \\theta = \\arccos\\left(\\frac{\\langle x, y \\rangle}{\\|x\\|\\,\\|y\\|}\\right).$$\nCe réel $\\theta \\in [0, \\pi]$ est appelé \\textbf{angle non orienté} des vecteurs $x$ et $y$. On retrouve ainsi la formule familière : $\\langle x, y \\rangle = \\|x\\|\\,\\|y\\|\\cos \\theta$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": "III",
+      "titre": "Orthogonalité",
+      "introduction_intuitive": "Dans un espace vectoriel général, l'indépendance linéaire est une notion purement qualitative. Dans un espace préhilbertien, l'orthogonalité en constitue une version quantitative idéale : deux vecteurs non nuls orthogonaux ne se contentent pas d'être linéairement indépendants, ils forment un angle de $\\pi/2$ et permettent de calculer la norme d'une somme aussi facilement que dans un triangle rectangle.",
+      "sections": [
+        {
+          "id": "3.1",
+          "titre": "Vecteurs orthogonaux et théorème de Pythagore",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Orthogonalité de deux vecteurs",
+              "contenu_latex": "Soient $x$ et $y$ deux vecteurs d'un espace préhilbertien réel $(E, \\langle \\cdot, \\cdot \\rangle)$. On dit que $x$ et $y$ sont \\textbf{orthogonaux}, et on note $x \\perp y$, lorsque $\\langle x, y \\rangle = 0$.\nPar symétrie du produit scalaire, la relation $\\perp$ est symétrique ($x \\perp y \\iff y \\perp x$). De plus, le vecteur nul $0_E$ est orthogonal à tous les vecteurs de $E$, et c'est l'unique vecteur ayant cette propriété (car si $\\forall y \\in E,\\ \\langle x, y \\rangle = 0$, alors pour $y = x$, $\\|x\\|^2 = 0$, d'où $x = 0_E$)."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Théorème de Pythagore (et sa réciproque réelle)",
+              "contenu_latex": "Soit $(E, \\langle \\cdot, \\cdot \\rangle)$ un espace préhilbertien réel.\n\\begin{enumerate}\n  \\item \\textbf{Cas de deux vecteurs (équivalence) :} Pour tous $(x, y) \\in E^2$,\n  $$x \\perp y \\iff \\|x + y\\|^2 = \\|x\\|^2 + \\|y\\|^2.$$\n  \\item \\textbf{Généralisation à $n$ vecteurs :} Si $(x_1, \\dots, x_n) \\in E^n$ est une famille de vecteurs \\textbf{deux à deux orthogonaux} (c'est-à-dire $\\forall i \\ne j,\\ \\langle x_i, x_j \\rangle = 0$), alors :\n  $$\\left\\|\\sum_{k=1}^n x_k\\right\\|^2 = \\sum_{k=1}^n \\|x_k\\|^2.$$\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration du théorème de Pythagore",
+              "contenu_latex": "\\begin{enumerate}\n  \\item Pour tous $(x, y) \\in E^2$, on a $\\|x + y\\|^2 = \\|x\\|^2 + 2\\langle x, y \\rangle + \\|y\\|^2$, d'où\n  $$\\|x + y\\|^2 - \\bigl(\\|x\\|^2 + \\|y\\|^2\\bigr) = 2\\langle x, y \\rangle.$$\n  Comme $2 \\ne 0$ dans $\\mathbb{R}$, le membre de gauche est nul si et seulement si $\\langle x, y \\rangle = 0$, c'est-à-dire $x \\perp y$.\n  \\item Par bilinéarité du produit scalaire :\n  $$\\left\\|\\sum_{k=1}^n x_k\\right\\|^2 = \\left\\langle \\sum_{i=1}^n x_i, \\sum_{j=1}^n x_j \\right\\rangle = \\sum_{1 \\le i, j \\le n} \\langle x_i, x_j \\rangle = \\sum_{k=1}^n \\|x_k\\|^2 + \\sum_{i \\ne j} \\langle x_i, x_j \\rangle = \\sum_{k=1}^n \\|x_k\\|^2$$\n  puisque $\\langle x_i, x_j \\rangle = 0$ pour tout $i \\ne j$.\n\\end{enumerate}"
+            },
+            {
+              "type": "attention",
+              "titre": "Mise en garde sur la réciproque généralisée",
+              "contenu_latex": "Attention ! Si la réciproque du théorème de Pythagore est vraie pour $n = 2$ vecteurs dans un espace préhilbertien réel, elle est \\textbf{fausse} dès que $n \\ge 3$ : l'égalité $\\|x_1 + x_2 + x_3\\|^2 = \\|x_1\\|^2 + \\|x_2\\|^2 + \\|x_3\\|^2$ entraîne seulement $\\langle x_1, x_2 \\rangle + \\langle x_2, x_3 \\rangle + \\langle x_3, x_1 \\rangle = 0$, ce qui n'implique nullement que les trois produits scalaires soient individuellement nuls !"
+            },
+            {
+              "type": "illustration",
+              "titre": "Relation de Pythagore et géométrie de l'orthogonal F⊥",
+              "legende": "À gauche : triangle rectangle associé à u ⊥ v. À droite : un plan F et sa droite orthogonale F⊥ dans un espace euclidien de dimension 3.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <defs>\n    <marker id=\"py-blue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1d4ed8\"/>\n    </marker>\n    <marker id=\"py-green\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#047857\"/>\n    </marker>\n    <marker id=\"py-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#b91c1c\"/>\n    </marker>\n  </defs>\n  <rect width=\"640\" height=\"360\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"320\" y=\"30\" font-family=\"Georgia, serif\" font-size=\"17\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Théorème de Pythagore et orthogonalité (F et F⊥)</text>\n  <rect x=\"25\" y=\"52\" width=\"280\" height=\"285\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/>\n  <text x=\"165\" y=\"75\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#334155\" text-anchor=\"middle\">1. Relation de Pythagore (u ⊥ v)</text>\n  <line x1=\"65\" y1=\"265\" x2=\"255\" y2=\"265\" stroke=\"#1d4ed8\" stroke-width=\"3\" marker-end=\"url(#py-blue)\"/>\n  <text x=\"160\" y=\"287\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#1d4ed8\" text-anchor=\"middle\">u</text>\n  <line x1=\"260\" y1=\"265\" x2=\"260\" y2=\"115\" stroke=\"#047857\" stroke-width=\"3\" marker-end=\"url(#py-green)\"/>\n  <text x=\"278\" y=\"190\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#047857\">v</text>\n  <line x1=\"65\" y1=\"265\" x2=\"255\" y2=\"113\" stroke=\"#b91c1c\" stroke-width=\"3\" marker-end=\"url(#py-red)\"/>\n  <text x=\"145\" y=\"175\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#b91c1c\" transform=\"rotate(-38 145 175)\">u + v</text>\n  <polyline points=\"244,265 244,249 260,249\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.8\"/>\n  <text x=\"165\" y=\"320\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">||u + v||² = ||u||² + ||v||²</text>\n  <rect x=\"325\" y=\"52\" width=\"290\" height=\"285\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/>\n  <text x=\"470\" y=\"75\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#334155\" text-anchor=\"middle\">2. Sous-espace F et orthogonal F⊥</text>\n  <polygon points=\"355,250 535,250 585,190 405,190\" fill=\"#dbeafe\" fill-opacity=\"0.7\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <text x=\"550\" y=\"238\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#1d4ed8\">F</text>\n  <line x1=\"470\" y1=\"305\" x2=\"470\" y2=\"250\" stroke=\"#047857\" stroke-width=\"2\" stroke-dasharray=\"4,3\"/>\n  <line x1=\"470\" y1=\"220\" x2=\"470\" y2=\"98\" stroke=\"#047857\" stroke-width=\"3\" marker-end=\"url(#py-green)\"/>\n  <text x=\"488\" y=\"115\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#047857\">F⊥</text>\n  <line x1=\"470\" y1=\"220\" x2=\"530\" y2=\"220\" stroke=\"#1d4ed8\" stroke-width=\"2.2\" marker-end=\"url(#py-blue)\"/>\n  <polyline points=\"470,206 484,206 484,220\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.6\"/>\n  <circle cx=\"470\" cy=\"220\" r=\"3.5\" fill=\"#0f172a\"/>\n  <text x=\"454\" y=\"234\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#0f172a\">0</text>\n  <text x=\"470\" y=\"322\" font-family=\"Georgia, serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">E = F ⊕⊥ F⊥  (si dim F &lt; ∞)</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "3.2",
+          "titre": "Orthogonal d'une partie : propriétés algébriques",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Orthogonal d'une partie de E",
+              "contenu_latex": "Soit $A$ une partie quelconque d'un espace préhilbertien réel $(E, \\langle \\cdot, \\cdot \\rangle)$. On appelle \\textbf{orthogonal} de $A$, et on note $A^\\perp$, l'ensemble des vecteurs de $E$ orthogonaux à tous les vecteurs de $A$ :\n$$A^\\perp = \\bigl\\{x \\in E \\;\\big|\\; \\forall a \\in A,\\ \\langle x, a \\rangle = 0\\bigr\\} = \\bigcap_{a \\in A} \\ker\\bigl(\\langle \\cdot, a \\rangle\\bigr).$$"
+            },
+            {
+              "type": "proposition",
+              "titre": "Propriétés fondamentales de l'orthogonal",
+              "contenu_latex": "Soient $A, B$ deux parties de $E$, et $F, G$ deux sous-espaces vectoriels de $E$.\n\\begin{enumerate}\n  \\item $A^\\perp$ est toujours un \\textbf{sous-espace vectoriel} de $E$ (même si $A$ n'est pas un sous-espace vectoriel !).\n  \\item $\\emptyset^\\perp = \\{0_E\\}^\\perp = E$ et $E^\\perp = \\{0_E\\}$.\n  \\item \\textbf{Antitonie (décroissance par inclusion) :} Si $A \\subset B$, alors $B^\\perp \\subset A^\\perp$.\n  \\item \\textbf{Invariance par espace engendré :} $A^\\perp = \\bigl(\\operatorname{Vect}(A)\\bigr)^\\perp$. En particulier, si $F = \\operatorname{Vect}(e_1, \\dots, e_p)$, alors :\n  $$x \\in F^\\perp \\iff \\forall i \\in \\llbracket 1, p \\rrbracket,\\ \\langle x, e_i \\rangle = 0.$$\n  \\item \\textbf{Orthogonal d'une union et d'une somme :} $(A \\cup B)^\\perp = A^\\perp \\cap B^\\perp$, et pour deux sous-espaces vectoriels $F, G$ :\n  $$(F + G)^\\perp = F^\\perp \\cap G^\\perp.$$\n  \\item \\textbf{Double orthogonal :} On a toujours $A \\subset (A^\\perp)^\\perp$, et donc $\\operatorname{Vect}(A) \\subset (A^\\perp)^\\perp$.\n  \\item \\textbf{Somme directe :} Pour tout sous-espace vectoriel $F$ de $E$, on a $F \\cap F^\\perp = \\{0_E\\}$, autrement dit la somme $F + F^\\perp$ est toujours \\textbf{directe} (notée $F \\oplus^\\perp F^\\perp$).\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration des propriétés de l'orthogonal",
+              "contenu_latex": "\\begin{itemize}\n  \\item \\textbf{(1)} Pour tout $a \\in A$, l'application linéaire $x \\mapsto \\langle x, a \\rangle$ a pour noyau un sous-espace vectoriel de $E$. Or $A^\\perp$ est l'intersection de cette famille de sous-espaces vectoriels (avec la convention $\\bigcap_{a \\in \\emptyset} = E$), donc $A^\\perp$ est un sous-espace vectoriel de $E$.\n  \\item \\textbf{(4)} Comme $A \\subset \\operatorname{Vect}(A)$, l'antitonie donne $(\\operatorname{Vect}(A))^\\perp \\subset A^\\perp$. Réciproquement, soit $x \\in A^\\perp$. Tout élément $z \\in \\operatorname{Vect}(A)$ s'écrit $z = \\sum_{k=1}^m \\lambda_k a_k$ avec $a_k \\in A$ et $\\lambda_k \\in \\mathbb{R}$. Par linéarité à droite du produit scalaire :\n  $$\\langle x, z \\rangle = \\sum_{k=1}^m \\lambda_k \\langle x, a_k \\rangle = \\sum_{k=1}^m \\lambda_k \\cdot 0 = 0,$$\n  donc $x \\in (\\operatorname{Vect}(A))^\\perp$. Ainsi $A^\\perp = (\\operatorname{Vect}(A))^\\perp$.\n  \\item \\textbf{(5)} On a $F + G = \\operatorname{Vect}(F \\cup G)$, donc d'après (4) :\n  $$(F + G)^\\perp = \\bigl(\\operatorname{Vect}(F \\cup G)\\bigr)^\\perp = (F \\cup G)^\\perp = F^\\perp \\cap G^\\perp.$$\n  \\item \\textbf{(6)} Soit $a \\in A$. Pour tout $y \\in A^\\perp$, on a par définition $\\langle y, a \\rangle = 0$, soit $\\langle a, y \\rangle = 0$ par symétrie ; ceci prouve que $a \\in (A^\\perp)^\\perp$.\n  \\item \\textbf{(7)} Si $x \\in F \\cap F^\\perp$, alors $x \\in F$ et $x \\in F^\\perp$, d'où $\\langle x, x \\rangle = 0$, et donc $x = 0_E$ par définie-positivité.\n\\end{itemize}"
+            }
+          ]
+        },
+        {
+          "id": "3.3",
+          "titre": "Familles orthogonales et familles orthonormées",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Famille orthogonale, famille orthonormée (orthonormale)",
+              "contenu_latex": "Soit $(e_i)_{i \\in I}$ une famille de vecteurs d'un espace préhilbertien réel $(E, \\langle \\cdot, \\cdot \\rangle)$.\n\\begin{itemize}\n  \\item On dit que $(e_i)_{i \\in I}$ est \\textbf{orthogonale} si ses vecteurs sont deux à deux orthogonaux :\n  $$\\forall (i, j) \\in I^2,\\quad i \\ne j \\implies \\langle e_i, e_j \\rangle = 0.$$\n  \\item On dit que $(e_i)_{i \\in I}$ est \\textbf{orthonormée} (ou \\emph{orthonormale}) si elle est orthogonale et si tous ses vecteurs sont unitaires, ce qui se résume à l'aide du symbole de Kronecker $\\delta_{i,j}$ par :\n  $$\\forall (i, j) \\in I^2,\\quad \\langle e_i, e_j \\rangle = \\delta_{i,j} = \\begin{cases} 1 & \\text{si } i = j, \\\\ 0 & \\text{si } i \\ne j. \\end{cases}$$\n\\end{itemize}"
+            },
+            {
+              "type": "theoreme",
+              "titre": "Liberté d'une famille orthogonale de vecteurs non nuls",
+              "contenu_latex": "Toute famille orthogonale de vecteurs \\textbf{non nuls} d'un espace préhilbertien réel $E$ est \\textbf{libre}. En particulier, toute famille orthonormée est libre."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration (par produit scalaire)",
+              "contenu_latex": "Soit $(e_i)_{i \\in I}$ une famille orthogonale de vecteurs non nuls de $E$. Soit $(\\lambda_i)_{i \\in I}$ une famille presque nulle de scalaires (c'est-à-dire à support fini) telle que $\\sum_{i \\in I} \\lambda_i e_i = 0_E$. Fixons un indice arbitraire $j \\in I$ et prenons le produit scalaire de cette égalité avec $e_j$ :\n$$0 = \\langle 0_E, e_j \\rangle = \\left\\langle \\sum_{i \\in I} \\lambda_i e_i, e_j \\right\\rangle = \\sum_{i \\in I} \\lambda_i \\langle e_i, e_j \\rangle = \\lambda_j \\langle e_j, e_j \\rangle = \\lambda_j \\|e_j\\|^2,$$\ncar $\\langle e_i, e_j \\rangle = 0$ pour tout $i \\ne j$. Or $e_j \\ne 0_E$, donc $\\|e_j\\|^2 > 0$, ce qui impose $\\lambda_j = 0$. Ceci étant vrai pour tout $j \\in I$, la famille $(e_i)_{i \\in I}$ est libre."
+            },
+            {
+              "type": "proposition",
+              "titre": "Calculs dans une famille orthonormée (coordonnées, produit scalaire, norme)",
+              "contenu_latex": "Soit $(e_1, \\dots, e_n)$ une famille \\textbf{orthonormée} de $E$, et soit $F = \\operatorname{Vect}(e_1, \\dots, e_n)$.\n\\begin{enumerate}\n  \\item \\textbf{Expression des coordonnées :} Pour tout vecteur $x \\in F$, les coordonnées de $x$ dans la base $(e_1, \\dots, e_n)$ de $F$ sont données sans résoudre aucun système linéaire par :\n  $$x = \\sum_{i=1}^n \\langle x, e_i \\rangle e_i.$$\n  \\item \\textbf{Expression du produit scalaire :} Pour tous $x = \\sum_{i=1}^n x_i e_i \\in F$ et $y = \\sum_{j=1}^n y_j e_j \\in F$ :\n  $$\\langle x, y \\rangle = \\sum_{i=1}^n x_i y_i = \\sum_{i=1}^n \\langle x, e_i \\rangle \\langle y, e_i \\rangle.$$\n  \\item \\textbf{Identité de Parseval (en dimension finie) :} Pour tout $x = \\sum_{i=1}^n x_i e_i \\in F$ :\n  $$\\|x\\|^2 = \\sum_{i=1}^n x_i^2 = \\sum_{i=1}^n \\langle x, e_i \\rangle^2.$$\n\\end{enumerate}"
+            },
+            {
+              "type": "remarque",
+              "titre": "Pourquoi les bases orthonormées sont-elles si précieuses ?",
+              "contenu_latex": "Ce résultat est l'une des raisons d'être de toute la géométrie euclidienne : dès que l'on travaille dans une base orthonormée $(e_1, \\dots, e_n)$ d'un espace euclidien $E$ de dimension $n$, les calculs de produit scalaire et de norme s'identifient exactement aux formules canoniques de $\\mathbb{R}^n$ ! Autrement dit, tout espace euclidien de dimension $n$ est isométrique à $(\\mathbb{R}^n, \\langle \\cdot, \\cdot \\rangle_{\\mathrm{can}})$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": "IV",
+      "titre": "Espaces euclidiens et procédé d'orthonormalisation de Gram-Schmidt",
+      "introduction_intuitive": "Disposer d'une base orthonormée simplifie tous les calculs métriques, encore faut-il être certain qu'une telle base existe toujours en dimension finie, et savoir la construire explicitement à partir d'une base quelconque (par exemple la base canonique $(1, X, \\dots, X^n)$ de $\\mathbb{R}_n[X]$). C'est précisément le rôle du célèbre algorithme d'orthonormalisation de Gram-Schmidt.",
+      "sections": [
+        {
+          "id": "4.1",
+          "titre": "Définition d'un espace euclidien et bases orthonormées",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Espace euclidien",
+              "contenu_latex": "On appelle \\textbf{espace euclidien} tout espace préhilbertien réel $(E, \\langle \\cdot, \\cdot \\rangle)$ de \\textbf{dimension finie}.\nUne base $\\mathcal{B} = (e_1, \\dots, e_n)$ de $E$ est appelée \\textbf{base orthonormée} (en abrégé \\textbf{BON}) si la famille $(e_1, \\dots, e_n)$ est orthonormée."
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "titre": "Algorithme et théorème d'orthonormalisation de Gram-Schmidt",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "titre": "Procédé d'orthonormalisation de Gram-Schmidt",
+              "contenu_latex": "Soit $(E, \\langle \\cdot, \\cdot \\rangle)$ un espace préhilbertien réel et soit $(e_1, \\dots, e_n)$ une famille \\textbf{libre} de vecteurs de $E$ ($n \\ge 1$).\nIl existe une \\textbf{unique} famille orthonormée $(u_1, \\dots, u_n)$ de $E$ vérifiant les deux conditions suivantes :\n\\begin{enumerate}\n  \\item $\\forall k \\in \\llbracket 1, n \\rrbracket,\\quad \\operatorname{Vect}(u_1, \\dots, u_k) = \\operatorname{Vect}(e_1, \\dots, e_k)$ ;\n  \\item $\\forall k \\in \\llbracket 1, n \\rrbracket,\\quad \\langle u_k, e_k \\rangle > 0$.\n\\end{enumerate}\nCette famille se construit récursivement par l'algorithme suivant :\n\\begin{itemize}\n  \\item \\textbf{Initialisation ($k = 1$) :} On pose $u_1 = \\dfrac{e_1}{\\|e_1\\|}$.\n  \\item \\textbf{Hérédité (pour $k \\in \\llbracket 2, n \\rrbracket$, supposant $u_1, \\dots, u_{k-1}$ construits) :} On définit le vecteur orthogonalisé\n  $$w_k = e_k - \\sum_{i=1}^{k-1} \\langle e_k, u_i \\rangle u_i, \\qquad \\text{puis on normalise :} \\qquad u_k = \\frac{w_k}{\\|w_k\\|}.$$\n\\end{itemize}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration complète (existence par récurrence et unicité)",
+              "contenu_latex": "\\textbf{1. Existence :} Procédons par récurrence finie sur $k \\in \\llbracket 1, n \\rrbracket$ pour montrer qu'on peut construire $u_1, \\dots, u_k$ formant une famille orthonormée telle que $\\operatorname{Vect}(u_1, \\dots, u_k) = \\operatorname{Vect}(e_1, \\dots, e_k)$ et $\\langle u_k, e_k \\rangle > 0$.\n\\begin{itemize}\n  \\item \\textbf{Initialisation ($k = 1$) :} Comme la famille $(e_1, \\dots, e_n)$ est libre, $e_1 \\ne 0_E$, donc $\\|e_1\\| > 0$. Le vecteur $u_1 = e_1 / \\|e_1\\|$ est bien défini, unitaire ($\\|u_1\\| = 1$), engendre la même droite que $e_1$, et vérifie $\\langle u_1, e_1 \\rangle = \\frac{\\langle e_1, e_1 \\rangle}{\\|e_1\\|} = \\|e_1\\| > 0$.\n  \\item \\textbf{Hérédité :} Soit $k \\in \\llbracket 2, n \\rrbracket$. Supposons $(u_1, \\dots, u_{k-1})$ construite et vérifiant les hypothèses au rang $k-1$. Posons\n  $$w_k = e_k - \\sum_{i=1}^{k-1} \\langle e_k, u_i \\rangle u_i.$$\n  D'abord, $w_k \\ne 0_E$ : sinon, $e_k$ serait combinaison linéaire de $u_1, \\dots, u_{k-1}$, donc appartiendrait à $\\operatorname{Vect}(u_1, \\dots, u_{k-1}) = \\operatorname{Vect}(e_1, \\dots, e_{k-1})$, ce qui contredirait la liberté de $(e_1, \\dots, e_k)$. Ainsi $\\|w_k\\| > 0$ et $u_k = w_k / \\|w_k\\|$ est bien défini et unitaire.\n  \n  Ensuite, pour tout $j \\in \\llbracket 1, k-1 \\rrbracket$, par bilinéarité et orthonormalité de $(u_1, \\dots, u_{k-1})$ :\n  $$\\langle w_k, u_j \\rangle = \\langle e_k, u_j \\rangle - \\sum_{i=1}^{k-1} \\langle e_k, u_i \\rangle \\langle u_i, u_j \\rangle = \\langle e_k, u_j \\rangle - \\langle e_k, u_j \\rangle = 0.$$\n  Donc $u_k$ est orthogonal à chacun des vecteurs $u_1, \\dots, u_{k-1}$ : la famille $(u_1, \\dots, u_k)$ est orthonormée.\n  \n  De plus, par construction $w_k \\in \\operatorname{Vect}(u_1, \\dots, u_{k-1}, e_k) = \\operatorname{Vect}(e_1, \\dots, e_k)$, et inversement $e_k = w_k + \\sum_{i=1}^{k-1} \\langle e_k, u_i \\rangle u_i \\in \\operatorname{Vect}(u_1, \\dots, u_k)$, d'où l'égalité des espaces engendrés $\\operatorname{Vect}(u_1, \\dots, u_k) = \\operatorname{Vect}(e_1, \\dots, e_k)$.\n  \n  Enfin, en calculant $\\langle w_k, e_k \\rangle$ :\n  $$\\langle w_k, e_k \\rangle = \\left\\langle w_k, w_k + \\sum_{i=1}^{k-1} \\langle e_k, u_i \\rangle u_i \\right\\rangle = \\|w_k\\|^2 + \\sum_{i=1}^{k-1} \\langle e_k, u_i \\rangle \\langle w_k, u_i \\rangle = \\|w_k\\|^2,$$\n  d'où $\\langle u_k, e_k \\rangle = \\frac{\\langle w_k, e_k \\rangle}{\\|w_k\\|} = \\|w_k\\| > 0$.\n\\end{itemize}\n\n\\textbf{2. Unicité :} Supposons que $(u_1, \\dots, u_n)$ et $(v_1, \\dots, v_n)$ satisfassent toutes deux les conditions de l'énoncé. Montrons par récurrence que $u_k = v_k$ pour tout $k \\in \\llbracket 1, n \\rrbracket$.\nPour $k = 1$, $v_1 \\in \\operatorname{Vect}(u_1)$ et $\\|v_1\\| = \\|u_1\\| = 1$, donc $v_1 = \\pm u_1$ ; la condition $\\langle v_1, e_1 \\rangle > 0$ et $\\langle u_1, e_1 \\rangle > 0$ impose $v_1 = u_1$.\nSi $u_1 = v_1, \\dots, u_{k-1} = v_{k-1}$, alors $v_k \\in \\operatorname{Vect}(u_1, \\dots, u_k)$ s'écrit $v_k = \\sum_{i=1}^k \\lambda_i u_i$. Or pour tout $j \\in \\llbracket 1, k-1 \\rrbracket$, $\\lambda_j = \\langle v_k, u_j \\rangle = \\langle v_k, v_j \\rangle = 0$. Donc $v_k = \\lambda_k u_k$. Comme $\\|v_k\\| = \\|u_k\\| = 1$, $|\\lambda_k| = 1$, et la stricte positivité de $\\langle v_k, e_k \\rangle = \\lambda_k \\langle u_k, e_k \\rangle$ impose $\\lambda_k = 1$, d'où $v_k = u_k$."
+            },
+            {
+              "type": "corollaire",
+              "titre": "Existence de BON et théorème de la base orthonormée incomplète",
+              "contenu_latex": "Soit $(E, \\langle \\cdot, \\cdot \\rangle)$ un espace euclidien de dimension $n \\ge 1$.\n\\begin{enumerate}\n  \\item $E$ admet au moins une base orthonormée (il suffit d'appliquer Gram-Schmidt à une base quelconque de $E$).\n  \\item \\textbf{Théorème de la base orthonormée incomplète :} Toute famille orthonormée $(u_1, \\dots, u_p)$ de $E$ ($1 \\le p \\le n$) peut être complétée en une base orthonormée $(u_1, \\dots, u_p, u_{p+1}, \\dots, u_n)$ de $E$.\n  (Preuve : compléter la famille libre $(u_1, \\dots, u_p)$ en une base $(u_1, \\dots, u_p, e_{p+1}, \\dots, e_n)$ par le théorème de la base incomplète, puis appliquer Gram-Schmidt ; par unicité, les $p$ premiers vecteurs restent inchangés !)\n\\end{enumerate}"
+            },
+            {
+              "type": "methode",
+              "titre": "Astuce pratique pour les calculs à la main",
+              "contenu_latex": "Lorsqu'on applique Gram-Schmidt à la main sur un exemple concret (dans $\\mathbb{R}^3$ ou $\\mathbb{R}_2[X]$), \\textbf{ne normalisez pas à chaque étape} si cela fait apparaître d'affreuses racines carrées au dénominateur ! Construisez d'abord une base \\emph{orthogonale} $(v_1, \\dots, v_n)$ par la formule sans racines :\n$$v_1 = e_1, \\qquad v_k = e_k - \\sum_{i=1}^{k-1} \\frac{\\langle e_k, v_i \\rangle}{\\|v_i\\|^2} v_i,$$\npuis normalisez uniquement à la toute fin en posant $u_k = \\frac{v_k}{\\|v_k\\|}$."
+            },
+            {
+              "type": "illustration",
+              "titre": "Construction géométrique de Gram-Schmidt en dimension 2",
+              "legende": "À partir d'une famille libre (e1, e2), on normalise e1 en u1, puis on retranche à e2 sa projection orthogonale <e2, u1>u1 pour obtenir w2 orthogonal à u1.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <defs>\n    <marker id=\"gs-gray\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#475569\"/>\n    </marker>\n    <marker id=\"gs-blue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1d4ed8\"/>\n    </marker>\n    <marker id=\"gs-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#b91c1c\"/>\n    </marker>\n    <marker id=\"gs-green\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#047857\"/>\n    </marker>\n  </defs>\n  <rect width=\"640\" height=\"360\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"320\" y=\"30\" font-family=\"Georgia, serif\" font-size=\"17\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Procédé d'orthonormalisation de Gram-Schmidt (étapes 1 et 2)</text>\n  <line x1=\"70\" y1=\"285\" x2=\"430\" y2=\"285\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <line x1=\"100\" y1=\"285\" x2=\"365\" y2=\"285\" stroke=\"#475569\" stroke-width=\"2.5\" stroke-dasharray=\"6,3\" marker-end=\"url(#gs-gray)\"/>\n  <text x=\"372\" y=\"290\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#475569\">e₁</text>\n  <line x1=\"100\" y1=\"285\" x2=\"220\" y2=\"285\" stroke=\"#1d4ed8\" stroke-width=\"4\" marker-end=\"url(#gs-blue)\"/>\n  <text x=\"160\" y=\"310\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#1d4ed8\" text-anchor=\"middle\">u₁ = e₁ / ||e₁||</text>\n  <line x1=\"100\" y1=\"285\" x2=\"275\" y2=\"95\" stroke=\"#475569\" stroke-width=\"2.8\" marker-end=\"url(#gs-gray)\"/>\n  <text x=\"260\" y=\"88\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#475569\">e₂</text>\n  <line x1=\"275\" y1=\"95\" x2=\"275\" y2=\"285\" stroke=\"#94a3b8\" stroke-width=\"1.6\" stroke-dasharray=\"4,4\"/>\n  <polyline points=\"261,285 261,271 275,271\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.5\"/>\n  <line x1=\"100\" y1=\"285\" x2=\"100\" y2=\"100\" stroke=\"#b91c1c\" stroke-width=\"2.8\" stroke-dasharray=\"5,3\" marker-end=\"url(#gs-red)\"/>\n  <text x=\"88\" y=\"135\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#b91c1c\" text-anchor=\"end\">w₂ = e₂ - &lt;e₂, u₁&gt;u₁</text>\n  <line x1=\"275\" y1=\"95\" x2=\"106\" y2=\"95\" stroke=\"#b91c1c\" stroke-width=\"1.5\" stroke-dasharray=\"3,3\" marker-end=\"url(#gs-red)\"/>\n  <line x1=\"100\" y1=\"285\" x2=\"100\" y2=\"165\" stroke=\"#047857\" stroke-width=\"4\" marker-end=\"url(#gs-green)\"/>\n  <text x=\"88\" y=\"225\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#047857\" text-anchor=\"end\">u₂ = w₂ / ||w₂||</text>\n  <polyline points=\"100,267 118,267 118,285\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.8\"/>\n  <rect x=\"385\" y=\"65\" width=\"235\" height=\"245\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.3\"/>\n  <text x=\"502\" y=\"90\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Algorithme pas à pas</text>\n  <line x1=\"400\" y1=\"100\" x2=\"605\" y2=\"100\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n  <text x=\"398\" y=\"122\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">Étape 1 :</text>\n  <text x=\"398\" y=\"140\" font-family=\"sans-serif\" font-size=\"11.5\" fill=\"#1e293b\">On normalise e₁ : u₁ = e₁ / ||e₁||.</text>\n  <text x=\"398\" y=\"168\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#b91c1c\">Étape 2 (orthogonalisation) :</text>\n  <text x=\"398\" y=\"186\" font-family=\"sans-serif\" font-size=\"11.5\" fill=\"#1e293b\">On retire à e₂ sa composante</text>\n  <text x=\"398\" y=\"202\" font-family=\"sans-serif\" font-size=\"11.5\" fill=\"#1e293b\">selon u₁ : w₂ = e₂ - &lt;e₂, u₁&gt;u₁.</text>\n  <text x=\"398\" y=\"230\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#047857\">Étape 3 (normalisation) :</text>\n  <text x=\"398\" y=\"248\" font-family=\"sans-serif\" font-size=\"11.5\" fill=\"#1e293b\">u₂ = w₂ / ||w₂||.</text>\n  <text x=\"398\" y=\"276\" font-family=\"sans-serif\" font-size=\"11\" font-style=\"italic\" fill=\"#475569\">Vect(u₁,...,uₖ) = Vect(e₁,...,eₖ)</text>\n  <text x=\"398\" y=\"294\" font-family=\"sans-serif\" font-size=\"11\" font-style=\"italic\" fill=\"#475569\">et &lt;uₖ, eₖ&gt; &gt; 0 (unicité).</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "4.3",
+          "titre": "Application : polynômes orthogonaux classiques",
+          "blocs": [
+            {
+              "type": "exemple",
+              "titre": "Polynômes de Legendre sur [-1, 1] et panorama des familles célèbres",
+              "contenu_latex": "On munit $\\mathbb{R}_2[X]$ du produit scalaire $\\langle P, Q \\rangle = \\int_{-1}^1 P(t)Q(t)\\,\\mathrm{d}t$, et on orthonormalise la base canonique $(1, X, X^2)$ :\n\\begin{itemize}\n  \\item $v_0 = 1$, $\\|v_0\\|^2 = \\int_{-1}^1 1\\,\\mathrm{d}t = 2$, d'où $u_0 = \\frac{1}{\\sqrt{2}}$.\n  \\item $v_1 = X - \\frac{\\langle X, 1 \\rangle}{\\|1\\|^2} 1 = X$ (car $t \\mapsto t$ est impaire sur $[-1, 1]$), $\\|v_1\\|^2 = \\int_{-1}^1 t^2\\,\\mathrm{d}t = \\frac{2}{3}$, d'où $u_1 = \\sqrt{\\frac{3}{2}} X$.\n  \\item $v_2 = X^2 - \\frac{\\langle X^2, 1 \\rangle}{2} 1 - \\frac{\\langle X^2, X \\rangle}{2/3} X = X^2 - \\frac{2/3}{2} \\cdot 1 - 0 = X^2 - \\frac{1}{3}$. On calcule $\\|v_2\\|^2 = \\int_{-1}^1 \\left(t^2 - \\frac{1}{3}\\right)^2\\,\\mathrm{d}t = \\frac{8}{45}$, d'où $u_2 = \\sqrt{\\frac{45}{8}}\\left(X^2 - \\frac{1}{3}\\right) = \\sqrt{\\frac{5}{2}} \\cdot \\frac{1}{2}(3X^2 - 1)$.\n\\end{itemize}\nLes polynômes $L_0 = 1$, $L_1 = X$, $L_2 = \\frac{1}{2}(3X^2 - 1)$ sont les premiers \\emph{polynômes de Legendre}. En faisant varier l'intervalle $I$ et le poids $w(t)$ dans $\\langle P, Q \\rangle = \\int_I P(t)Q(t)w(t)\\,\\mathrm{d}t$, Gram-Schmidt engendre les grandes familles de l'analyse numérique :\n\\begin{itemize}\n  \\item \\textbf{Tchebychev (1re espèce) :} $I = ]-1, 1[$, $w(t) = \\frac{1}{\\sqrt{1 - t^2}}$, $T_n(\\cos \\theta) = \\cos(n\\theta)$.\n  \\item \\textbf{Laguerre :} $I = [0, +\\infty[$, $w(t) = \\mathrm{e}^{-t}$.\n  \\item \\textbf{Hermite :} $I = \\mathbb{R}$, $w(t) = \\mathrm{e}^{-t^2}$.\n\\end{itemize}"
+            },
+            {
+              "type": "proposition",
+              "titre": "Propriété fondamentale des racines des polynômes orthogonaux",
+              "contenu_latex": "Soient $(a, b) \\in \\mathbb{R}^2$ avec $a < b$, $w \\in \\mathcal{C}(]a, b[, \\mathbb{R}_+^*)$ une fonction poids intégrable sur $]a, b[$, et $(P_n)_{n \\in \\mathbb{N}}$ la suite des polynômes orthogonaux obtenue par Gram-Schmidt à partir de $(1, X, X^2, \\dots)$ pour $\\langle P, Q \\rangle = \\int_a^b P(t)Q(t)w(t)\\,\\mathrm{d}t$. Alors, pour tout $n \\ge 1$, $P_n$ admet exactement $n$ racines réelles simples, toutes situées dans l'intervalle ouvert $]a, b[$."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration classique de concours",
+              "contenu_latex": "Soient $x_1 < x_2 < \\dots < x_r$ les racines réelles de $P_n$ d'ordre de multiplicité \\textbf{impair} situées dans l'intervalle ouvert $]a, b[$ ($0 \\le r \\le n$). Posons $Q(X) = \\prod_{k=1}^r (X - x_k)$ (avec $Q = 1$ si $r = 0$). Par construction, le polynôme $P_n(t) Q(t)$ ne change jamais de signe sur $]a, b[$ (toutes ses racines dans $]a, b[$ sont d'ordre pair). Comme $P_n Q$ est non nul et $w > 0$, on a nécessairement :\n$$\\langle P_n, Q \\rangle = \\int_a^b P_n(t)Q(t)w(t)\\,\\mathrm{d}t \\ne 0.$$\nOr, par construction de Gram-Schmidt, $P_n$ est orthogonal à $\\mathbb{R}_{n-1}[X]$. Cela impose $\\deg Q = r \\ge n$. Comme $r \\le \\deg P_n = n$, on en déduit $r = n$, ce qui prouve que $P_n$ possède $n$ racines distinctes (donc simples) dans $]a, b[$."
+            }
+          ]
+        },
+        {
+          "id": "4.4",
+          "titre": "Expression matricielle du produit scalaire et matrice de Gram",
+          "blocs": [
+            {
+              "type": "proposition",
+              "titre": "Matrice d'un produit scalaire dans une base",
+              "contenu_latex": "Soit $(E, \\langle \\cdot, \\cdot \\rangle)$ un espace euclidien de dimension $n \\ge 1$, et soit $\\mathcal{B} = (e_1, \\dots, e_n)$ une base de $E$. On appelle \\textbf{matrice du produit scalaire} dans $\\mathcal{B}$ (ou \\emph{matrice de Gram} de $\\mathcal{B}$) la matrice carrée\n$$G = \\bigl(\\langle e_i, e_j \\rangle\\bigr)_{1 \\le i, j \\le n} \\in \\mathcal{M}_n(\\mathbb{R}).$$\nPour tous vecteurs $x, y \\in E$ de vecteurs colonnes de coordonnées respectifs $X, Y \\in \\mathcal{M}_{n,1}(\\mathbb{R})$ dans la base $\\mathcal{B}$, on a :\n$$\\langle x, y \\rangle = X^\\top G Y.$$\nDe plus :\n\\begin{enumerate}\n  \\item $G$ est symétrique ($G^\\top = G$) et inversible (en effet, si $GX = 0$, alors $X^\\top GX = \\|x\\|^2 = 0$, donc $x = 0_E$ et $X = 0$).\n  \\item La base $\\mathcal{B}$ est orthonormée si et seulement si $G = I_n$.\n  \\item Si $\\mathcal{B}$ et $\\mathcal{B}'$ sont deux bases orthonormées de $E$, alors la matrice de passage $P = P_{\\mathcal{B}}^{\\mathcal{B}'}$ vérifie $P^\\top P = I_n$ (on dit que $P$ est une \\emph{matrice orthogonale}, $P \\in O_n(\\mathbb{R})$).\n\\end{enumerate}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": "V",
+      "titre": "Supplémentaire orthogonal, projection orthogonale et distance à un sous-espace",
+      "introduction_intuitive": "Dans un espace vectoriel quelconque, un sous-espace vectoriel $F$ admet une infinité de supplémentaires, et rien ne permet d'en privilégier un plutôt qu'un autre. Dans un espace préhilbertien, la géométrie tranche de façon canonique : dès que $F$ est de dimension finie, son orthogonal $F^\\perp$ est l'unique supplémentaire orthogonal de $F$. La projection sur $F$ parallèlement à $F^\\perp$ — la projection orthogonale — fournit alors le point de $F$ le plus proche d'un vecteur donné.",
+      "sections": [
+        {
+          "id": "5.1",
+          "titre": "Supplémentaire orthogonal d'un sous-espace de dimension finie",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "titre": "Décomposition orthogonale selon un sous-espace de dimension finie",
+              "contenu_latex": "Soit $(E, \\langle \\cdot, \\cdot \\rangle)$ un espace préhilbertien réel (de dimension finie ou infinie !), et soit $F$ un sous-espace vectoriel de $E$ de \\textbf{dimension finie}. Alors $F$ et $F^\\perp$ sont supplémentaires dans $E$ :\n$$E = F \\oplus^\\perp F^\\perp.$$"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration constructive (valable même si dim E = +∞)",
+              "contenu_latex": "\\begin{itemize}\n  \\item \\textbf{Somme directe :} On a déjà montré que pour tout sous-espace vectoriel $F$, $F \\cap F^\\perp = \\{0_E\\}$.\n  \\item \\textbf{Existence de la décomposition :} Si $F = \\{0_E\\}$, alors $F^\\perp = E$ et $E = \\{0_E\\} \\oplus E$. Supposons désormais $p = \\dim F \\ge 1$. Comme $F$ est un espace euclidien, il admet une base orthonormée $(e_1, \\dots, e_p)$. Soit $x \\in E$ un vecteur quelconque. Posons :\n  $$u = \\sum_{i=1}^p \\langle x, e_i \\rangle e_i \\in F \\qquad \\text{et} \\qquad v = x - u.$$\n  On a bien $x = u + v$ avec $u \\in F$. Vérifions que $v \\in F^\\perp$ : comme $F = \\operatorname{Vect}(e_1, \\dots, e_p)$, il suffit de tester l'orthogonalité de $v$ avec chaque vecteur de base $e_j$ ($j \\in \\llbracket 1, p \\rrbracket$) :\n  $$\\langle v, e_j \\rangle = \\left\\langle x - \\sum_{i=1}^p \\langle x, e_i \\rangle e_i, e_j \\right\\rangle = \\langle x, e_j \\rangle - \\sum_{i=1}^p \\langle x, e_i \\rangle \\langle e_i, e_j \\rangle = \\langle x, e_j \\rangle - \\langle x, e_j \\rangle = 0.$$\n  Ainsi $v \\in F^\\perp$, ce qui achève de prouver que $E = F + F^\\perp$, et donc $E = F \\oplus^\\perp F^\\perp$.\n\\end{itemize}"
+            },
+            {
+              "type": "corollaire",
+              "titre": "Conséquences en dimension finie (espace euclidien)",
+              "contenu_latex": "Si $(E, \\langle \\cdot, \\cdot \\rangle)$ est un espace \\textbf{euclidien} de dimension $n$, alors pour tous sous-espaces vectoriels $F$ et $G$ de $E$ :\n\\begin{enumerate}\n  \\item $\\dim(F^\\perp) = \\dim E - \\dim F = n - \\dim F$.\n  \\item $(F^\\perp)^\\perp = F$ (par inclusion $F \\subset (F^\\perp)^\\perp$ et égalité des dimensions : $\\dim(F^\\perp)^\\perp = n - (n - \\dim F) = \\dim F$).\n  \\item $(F \\cap G)^\\perp = F^\\perp + G^\\perp$ (en appliquant l'orthogonal à $(F^\\perp + G^\\perp)^\\perp = (F^\\perp)^\\perp \\cap (G^\\perp)^\\perp = F \\cap G$).\n\\end{enumerate}"
+            }
+          ]
+        },
+        {
+          "id": "5.2",
+          "titre": "Projecteur orthogonal sur un sous-espace de dimension finie",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Projection orthogonale",
+              "contenu_latex": "Soit $F$ un sous-espace vectoriel de \\textbf{dimension finie} d'un espace préhilbertien réel $E$. Comme $E = F \\oplus F^\\perp$, on appelle \\textbf{projecteur orthogonal} sur $F$, et on note $p_F$, le projecteur de $E$ sur $F$ parallèlement à $F^\\perp$.\nPour tout $x \\in E$, $p_F(x)$ est appelé le \\emph{projeté orthogonal} de $x$ sur $F$."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Caractérisation et propriétés du projecteur orthogonal",
+              "contenu_latex": "Soit $F$ un sous-espace vectoriel de dimension finie d'un espace préhilbertien réel $E$, et soit $x \\in E$.\n\\begin{enumerate}\n  \\item \\textbf{Caractérisation par l'orthogonalité :} Pour tout $u \\in E$,\n  $$u = p_F(x) \\iff \\begin{cases} u \\in F, \\\\ x - u \\in F^\\perp \\end{cases} \\iff \\begin{cases} u \\in F, \\\\ \\forall y \\in F,\\ \\langle x - u, y \\rangle = 0. \\end{cases}$$\n  \\item \\textbf{Expression dans une BON de $F$ :} Si $(e_1, \\dots, e_p)$ est une base orthonormée quelconque de $F$ ($p \\ge 1$), alors :\n  $$p_F(x) = \\sum_{i=1}^p \\langle x, e_i \\rangle e_i.$$\n  (En particulier, cette somme est indépendante du choix de la base orthonormée $(e_1, \\dots, e_p)$ de $F$ !)\n  \\item \\textbf{Projection sur une droite :} Si $F = \\mathbb{R}a$ avec $a \\ne 0_E$, alors $p_{\\mathbb{R}a}(x) = \\dfrac{\\langle x, a \\rangle}{\\|a\\|^2} a$.\n  \\item \\textbf{Symétrie (autoadjonction) :} $\\forall (x, y) \\in E^2,\\quad \\langle p_F(x), y \\rangle = \\langle x, p_F(y) \\rangle = \\langle p_F(x), p_F(y) \\rangle$.\n  \\item \\textbf{Inégalité de Bessel :} Pour tout $x \\in E$,\n  $$\\|x\\|^2 = \\|p_F(x)\\|^2 + \\|x - p_F(x)\\|^2, \\qquad \\text{d'où} \\qquad \\|p_F(x)\\| \\le \\|x\\|,$$\n  avec égalité $\\|p_F(x)\\| = \\|x\\|$ si et seulement si $x \\in F$. En particulier, si $(e_1, \\dots, e_p)$ est une famille orthonormée de $E$ :\n  $$\\sum_{i=1}^p \\langle x, e_i \\rangle^2 \\le \\|x\\|^2.$$\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration des propriétés (1), (4) et (5)",
+              "contenu_latex": "\\begin{itemize}\n  \\item \\textbf{(1)} Par définition de $p_F$ comme projection sur $F$ parallèlement à $F^\\perp$, l'unique décomposition de $x$ dans $F \\oplus F^\\perp$ est $x = p_F(x) + (x - p_F(x))$ avec $p_F(x) \\in F$ et $x - p_F(x) \\in F^\\perp$. Réciproquement, si $u \\in F$ et $x - u \\in F^\\perp$, par unicité de la décomposition dans la somme directe $F \\oplus F^\\perp$, on a $u = p_F(x)$.\n  \\item \\textbf{(4)} Pour tous $(x, y) \\in E^2$, écrivons $x = p_F(x) + (x - p_F(x))$ et $y = p_F(y) + (y - p_F(y))$. Comme $p_F(x) \\in F$ est orthogonal à $y - p_F(y) \\in F^\\perp$, il vient $\\langle p_F(x), y \\rangle = \\langle p_F(x), p_F(y) \\rangle$. Par symétrie des rôles de $x$ et $y$, $\\langle x, p_F(y) \\rangle = \\langle p_F(x), p_F(y) \\rangle$.\n  \\item \\textbf{(5)} Comme $p_F(x) \\in F$ et $x - p_F(x) \\in F^\\perp$, ces deux vecteurs sont orthogonaux ; le théorème de Pythagore appliqué à $x = p_F(x) + (x - p_F(x))$ donne alors $\\|x\\|^2 = \\|p_F(x)\\|^2 + \\|x - p_F(x)\\|^2 \\ge \\|p_F(x)\\|^2$, avec égalité si et seulement si $\\|x - p_F(x)\\|^2 = 0$, soit $x = p_F(x)$, i.e. $x \\in F$.\n\\end{itemize}"
+            }
+          ]
+        },
+        {
+          "id": "5.3",
+          "titre": "Symétrie orthogonale et réflexion hyperplanaire",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Symétrie orthogonale par rapport à un sous-espace de dimension finie",
+              "contenu_latex": "Soit $F$ un sous-espace vectoriel de dimension finie d'un espace préhilbertien réel $E$. On appelle \\textbf{symétrie orthogonale} par rapport à $F$ la symétrie $s_F$ par rapport à $F$ parallèlement à $F^\\perp$, donnée par :\n$$s_F = 2p_F - \\mathrm{id}_E.$$\nLorsque $E$ est euclidien et que $F = H$ est un hyperplan de $E$ ($\\dim H = \\dim E - 1$), $s_H$ est appelée \\textbf{réflexion} (ou \\emph{symétrie orthogonale hyperplanaire})."
+            },
+            {
+              "type": "proposition",
+              "titre": "Conservation de la norme et formule explicite d'une réflexion",
+              "contenu_latex": "\\begin{enumerate}\n  \\item Toute symétrie orthogonale $s_F$ est une \\textbf{isométrie vectorielle} (elle conserve la norme et le produit scalaire) :\n  $$\\forall x \\in E,\\quad \\|s_F(x)\\| = \\|x\\| \\qquad \\text{et} \\qquad \\forall (x, y) \\in E^2,\\quad \\langle s_F(x), s_F(y) \\rangle = \\langle x, y \\rangle.$$\n  \\item Soit $H$ un hyperplan d'un espace euclidien $E$. Alors $\\dim(H^\\perp) = 1$ ; si $n \\in H^\\perp$ est un vecteur normal unitaire ($\\|n\\| = 1$), alors $H = (\\mathbb{R}n)^\\perp$ et :\n  $$\\forall x \\in E,\\quad p_H(x) = x - \\langle x, n \\rangle n \\qquad \\text{et} \\qquad s_H(x) = x - 2\\langle x, n \\rangle n.$$\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration de la conservation de la norme et de la formule de réflexion",
+              "contenu_latex": "\\begin{enumerate}\n  \\item Pour tout $x \\in E$, posons $u = p_F(x) \\in F$ et $v = x - p_F(x) \\in F^\\perp$. Alors $x = u + v$ et $s_F(x) = 2u - (u + v) = u - v$. Comme $u \\perp v$, le théorème de Pythagore donne à la fois $\\|x\\|^2 = \\|u\\|^2 + \\|v\\|^2$ et $\\|s_F(x)\\|^2 = \\|u\\|^2 + \\|-v\\|^2 = \\|u\\|^2 + \\|v\\|^2$, d'où $\\|s_F(x)\\| = \\|x\\|$. Par identité de polarisation, $s_F$ conserve également le produit scalaire.\n  \\item Comme $\\dim H^\\perp = \\dim E - \\dim H = 1$ et $\\|n\\| = 1$, $(n)$ est une base orthonormée de $H^\\perp$. Donc $p_{H^\\perp}(x) = \\langle x, n \\rangle n$. Or $p_H + p_{H^\\perp} = \\mathrm{id}_E$, d'où $p_H(x) = x - \\langle x, n \\rangle n$ et $s_H(x) = 2p_H(x) - x = x - 2\\langle x, n \\rangle n$.\n\\end{enumerate}"
+            },
+            {
+              "type": "illustration",
+              "titre": "Réflexion orthogonale par rapport à un hyperplan H",
+              "legende": "Le symétrique s_H(x) s'obtient en retranchant deux fois la composante normale <x, n>n au vecteur x.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <defs>\n    <marker id=\"sy-blue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1d4ed8\"/>\n    </marker>\n    <marker id=\"sy-green\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#047857\"/>\n    </marker>\n    <marker id=\"sy-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#b91c1c\"/>\n    </marker>\n    <marker id=\"sy-purple\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#7e22ce\"/>\n    </marker>\n  </defs>\n  <rect width=\"640\" height=\"360\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"320\" y=\"30\" font-family=\"Georgia, serif\" font-size=\"17\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Symétrie orthogonale (réflexion) par rapport à un hyperplan H</text>\n  <line x1=\"70\" y1=\"190\" x2=\"460\" y2=\"190\" stroke=\"#2563eb\" stroke-width=\"3\"/>\n  <text x=\"470\" y=\"195\" font-family=\"Georgia, serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#1d4ed8\">H = (ℝn)⊥</text>\n  <circle cx=\"140\" cy=\"190\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"126\" y=\"208\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#0f172a\">0</text>\n  <line x1=\"140\" y1=\"190\" x2=\"140\" y2=\"105\" stroke=\"#047857\" stroke-width=\"3\" marker-end=\"url(#sy-green)\"/>\n  <text x=\"115\" y=\"135\" font-family=\"Georgia, serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#047857\">n (||n||=1)</text>\n  <polyline points=\"140,174 156,174 156,190\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.6\"/>\n  <line x1=\"140\" y1=\"190\" x2=\"315\" y2=\"78\" stroke=\"#1d4ed8\" stroke-width=\"3\" marker-end=\"url(#sy-blue)\"/>\n  <text x=\"235\" y=\"115\" font-family=\"Georgia, serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#1d4ed8\">x</text>\n  <line x1=\"140\" y1=\"190\" x2=\"314\" y2=\"190\" stroke=\"#64748b\" stroke-width=\"2.5\" marker-end=\"url(#sy-blue)\"/>\n  <text x=\"245\" y=\"180\" font-family=\"Georgia, serif\" font-size=\"13.5\" font-weight=\"bold\" fill=\"#475569\">p_H(x)</text>\n  <line x1=\"140\" y1=\"190\" x2=\"315\" y2=\"302\" stroke=\"#7e22ce\" stroke-width=\"3\" marker-end=\"url(#sy-purple)\"/>\n  <text x=\"215\" y=\"275\" font-family=\"Georgia, serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#7e22ce\">s_H(x)</text>\n  <line x1=\"320\" y1=\"75\" x2=\"320\" y2=\"305\" stroke=\"#b91c1c\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <polyline points=\"306,190 306,176 320,176\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.5\"/>\n  <line x1=\"314\" y1=\"132\" x2=\"326\" y2=\"132\" stroke=\"#b91c1c\" stroke-width=\"2\"/>\n  <line x1=\"314\" y1=\"248\" x2=\"326\" y2=\"248\" stroke=\"#b91c1c\" stroke-width=\"2\"/>\n  <rect x=\"375\" y=\"230\" width=\"245\" height=\"105\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.3\"/>\n  <text x=\"497\" y=\"253\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Formule de réflexion</text>\n  <line x1=\"390\" y1=\"262\" x2=\"605\" y2=\"262\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n  <text x=\"497\" y=\"285\" font-family=\"Georgia, serif\" font-size=\"13.5\" font-weight=\"bold\" fill=\"#7e22ce\" text-anchor=\"middle\">s_H(x) = 2p_H(x) - x</text>\n  <text x=\"497\" y=\"310\" font-family=\"Georgia, serif\" font-size=\"13.5\" font-weight=\"bold\" fill=\"#b91c1c\" text-anchor=\"middle\">s_H(x) = x - 2&lt;x, n&gt;n</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "5.4",
+          "titre": "Distance d'un vecteur à un sous-espace de dimension finie",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "titre": "Théorème de meilleure approximation",
+              "contenu_latex": "Soit $F$ un sous-espace vectoriel de \\textbf{dimension finie} d'un espace préhilbertien réel $(E, \\langle \\cdot, \\cdot \\rangle)$, et soit $x \\in E$.\nLa distance de $x$ à $F$, définie par\n$$d(x, F) = \\inf_{y \\in F} \\|x - y\\|,$$\nest atteinte en un \\textbf{unique} vecteur de $F$, qui n'est autre que le projeté orthogonal $p_F(x)$. Autrement dit :\n$$d(x, F) = \\|x - p_F(x)\\| \\qquad \\text{et} \\qquad \\forall y \\in F \\setminus \\{p_F(x)\\},\\quad \\|x - p_F(x)\\| < \\|x - y\\|.$$"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration (par le théorème de Pythagore)",
+              "contenu_latex": "Soit $y \\in F$ un vecteur quelconque. Écrivons $x - y = \\bigl(x - p_F(x)\\bigr) + \\bigl(p_F(x) - y\\bigr)$.\nOr $x - p_F(x) \\in F^\\perp$ et $p_F(x) - y \\in F$ (puisque $F$ est un sous-espace vectoriel contenant $p_F(x)$ et $y$). Ces deux vecteurs sont donc orthogonaux. D'après le théorème de Pythagore :\n$$\\|x - y\\|^2 = \\|x - p_F(x)\\|^2 + \\|p_F(x) - y\\|^2 \\ge \\|x - p_F(x)\\|^2,$$\navec égalité si et seulement si $\\|p_F(x) - y\\|^2 = 0$, c'est-à-dire $y = p_F(x)$.\nComme $p_F(x) \\in F$, la borne inférieure $\\inf_{y \\in F} \\|x - y\\|$ est bien un minimum, égal à $\\|x - p_F(x)\\|$, atteint uniquement en $y = p_F(x)$."
+            },
+            {
+              "type": "proposition",
+              "titre": "Quatre formules explicites pour calculer d(x, F)",
+              "contenu_latex": "Soit $F$ un sous-espace de dimension finie $p \\ge 1$ de $E$, et soit $x \\in E$.\n\\begin{enumerate}\n  \\item \\textbf{Via le projeté orthogonal :} $d(x, F) = \\|x - p_F(x)\\|$.\n  \\item \\textbf{Via une BON $(e_1, \\dots, e_p)$ de $F$ :} Par Pythagore sur $x = p_F(x) + (x - p_F(x))$,\n  $$d(x, F)^2 = \\|x\\|^2 - \\|p_F(x)\\|^2 = \\|x\\|^2 - \\sum_{i=1}^p \\langle x, e_i \\rangle^2.$$\n  \\item \\textbf{Via un vecteur normal unitaire (cas d'un hyperplan $H = (\\mathbb{R}n)^\\perp$ avec $\\|n\\| = 1$) :}\n  $$d(x, H) = \\bigl|\\langle x, n \\rangle\\bigr| = \\frac{\\bigl|\\langle x, N \\rangle\\bigr|}{\\|N\\|} \\quad (\\text{pour tout vecteur normal } N \\ne 0_E).$$\n  \\item \\textbf{Formule de Gram (classique en concours) :} Si $(b_1, \\dots, b_p)$ est une base quelconque (non nécessairement orthogonale !) de $F$, on note $G(v_1, \\dots, v_k) = \\det\\bigl((\\langle v_i, v_j \\rangle)_{1 \\le i,j \\le k}\\bigr)$ le déterminant de Gram. Alors :\n  $$d(x, F)^2 = \\frac{G(x, b_1, \\dots, b_p)}{G(b_1, \\dots, b_p)}.$$\n\\end{enumerate}"
+            },
+            {
+              "type": "illustration",
+              "titre": "Distance d'un vecteur x à un sous-espace F",
+              "legende": "Pour tout y dans F distinct de p_F(x), le triangle (x, p_F(x), y) est rectangle en p_F(x), donc ||x - y|| > ||x - p_F(x)||.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <defs>\n    <marker id=\"pr-blue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1d4ed8\"/>\n    </marker>\n    <marker id=\"pr-green\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#047857\"/>\n    </marker>\n    <marker id=\"pr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#b91c1c\"/>\n    </marker>\n  </defs>\n  <rect width=\"640\" height=\"360\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"320\" y=\"30\" font-family=\"Georgia, serif\" font-size=\"17\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Projection orthogonale p_F(x) et meilleure approximation</text>\n  <polygon points=\"60,295 430,295 510,205 140,205\" fill=\"#dbeafe\" fill-opacity=\"0.65\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <text x=\"485\" y=\"226\" font-family=\"Georgia, serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#1d4ed8\">F</text>\n  <circle cx=\"175\" cy=\"260\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"160\" y=\"275\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#0f172a\">0</text>\n  <line x1=\"175\" y1=\"260\" x2=\"310\" y2=\"95\" stroke=\"#1d4ed8\" stroke-width=\"3\" marker-end=\"url(#pr-blue)\"/>\n  <text x=\"228\" y=\"165\" font-family=\"Georgia, serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#1d4ed8\">x</text>\n  <line x1=\"175\" y1=\"260\" x2=\"306\" y2=\"260\" stroke=\"#047857\" stroke-width=\"3\" marker-end=\"url(#pr-green)\"/>\n  <text x=\"242\" y=\"282\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#047857\" text-anchor=\"middle\">p_F(x)</text>\n  <line x1=\"312\" y1=\"260\" x2=\"312\" y2=\"100\" stroke=\"#b91c1c\" stroke-width=\"2.8\" marker-end=\"url(#pr-red)\"/>\n  <text x=\"324\" y=\"175\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#b91c1c\">x - p_F(x) ∈ F⊥</text>\n  <polyline points=\"296,260 296,244 312,244\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.8\"/>\n  <circle cx=\"405\" cy=\"240\" r=\"4\" fill=\"#475569\"/>\n  <text x=\"415\" y=\"245\" font-family=\"Georgia, serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#475569\">y ∈ F</text>\n  <line x1=\"312\" y1=\"95\" x2=\"402\" y2=\"237\" stroke=\"#64748b\" stroke-width=\"1.8\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"312\" y1=\"260\" x2=\"402\" y2=\"241\" stroke=\"#94a3b8\" stroke-width=\"1.4\" stroke-dasharray=\"3,3\"/>\n  <rect x=\"425\" y=\"55\" width=\"195\" height=\"130\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.3\"/>\n  <text x=\"522\" y=\"77\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Distance d(x, F)</text>\n  <line x1=\"438\" y1=\"86\" x2=\"607\" y2=\"86\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n  <text x=\"438\" y=\"106\" font-family=\"sans-serif\" font-size=\"11.5\" fill=\"#1e293b\">Par Pythagore :</text>\n  <text x=\"438\" y=\"124\" font-family=\"Georgia, serif\" font-size=\"11.5\" fill=\"#0f172a\">||x - y||² = ||x - p_F(x)||²</text>\n  <text x=\"478\" y=\"140\" font-family=\"Georgia, serif\" font-size=\"11.5\" fill=\"#0f172a\">+ ||p_F(x) - y||²</text>\n  <text x=\"438\" y=\"164\" font-family=\"sans-serif\" font-size=\"11.5\" font-weight=\"bold\" fill=\"#b91c1c\">min ||x - y|| = ||x - p_F(x)||</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": "VI",
+      "titre": "Méthodologie MPSI, contre-exemples et synthèse",
+      "introduction_intuitive": "Pour briller aux devoirs surveillés et aux oraux de mathématiques, il ne suffit pas de connaître les énoncés : il faut maîtriser les réflexes calculatoires et savoir éviter les chausse-trappes liées à la dimension infinie.",
+      "sections": [
+        {
+          "id": "6.1",
+          "titre": "Contre-exemple fondamental en dimension infinie",
+          "blocs": [
+            {
+              "type": "attention",
+              "titre": "Pourquoi l'hypothèse dim F < +∞ est-elle vitale dans E = F ⊕ F⊥ ?",
+              "contenu_latex": "En dimension infinie, un sous-espace vectoriel $F$ n'admet \\textbf{pas} toujours de supplémentaire orthogonal, et l'égalité $(F^\\perp)^\\perp = F$ peut être fausse !\n\\textbf{Contre-exemple canonique :} Considérons $E = \\mathcal{C}([0, 1], \\mathbb{R})$ muni du produit scalaire $\\langle f, g \\rangle = \\int_0^1 f(t)g(t)\\,\\mathrm{d}t$, et posons\n$$F = \\bigl\\{f \\in E \\;\\big|\\; f(0) = 0\\bigr\\}$$\n(noyau de la forme linéaire non nulle $f \\mapsto f(0)$, donc $F$ est un hyperplan de $E$, de dimension infinie).\nDéterminons $F^\\perp$ : soit $g \\in F^\\perp$. La fonction $\\varphi : t \\mapsto t g(t)$ est continue sur $[0, 1]$ et vérifie $\\varphi(0) = 0$, donc $\\varphi \\in F$. Comme $g \\in F^\\perp$, on a :\n$$0 = \\langle g, \\varphi \\rangle = \\int_0^1 t g(t)^2\\,\\mathrm{d}t.$$\nOr la fonction $t \\mapsto t g(t)^2$ est continue et positive sur $[0, 1]$ d'intégrale nulle ; elle est donc identiquement nulle sur $[0, 1]$. Pour tout $t \\in ]0, 1]$, on a $t > 0$, d'où $g(t)^2 = 0$, soit $g(t) = 0$. Par continuité de $g$ en $0$, on obtient aussi $g(0) = \\lim_{t \\to 0^+} g(t) = 0$.\nAinsi $g = 0_E$, ce qui prouve que $F^\\perp = \\{0_E\\}$ ! Par conséquent :\n$$F \\oplus F^\\perp = F \\oplus \\{0_E\\} = F \\ne E \\qquad \\text{et} \\qquad (F^\\perp)^\\perp = \\{0_E\\}^\\perp = E \\ne F.$$"
+            }
+          ]
+        },
+        {
+          "id": "6.2",
+          "titre": "Fiches méthodes pour les exercices et problèmes",
+          "blocs": [
+            {
+              "type": "methode",
+              "titre": "Méthode 1 : Comment calculer p_F(x) sans orthonormaliser une base de F ?",
+              "contenu_latex": "Si l'on dispose d'une base quelconque $(b_1, \\dots, b_p)$ de $F$ qui n'est pas orthogonale et qu'on ne souhaite pas appliquer Gram-Schmidt, on utilise la caractérisation par orthogonalité :\n$$p_F(x) = \\sum_{j=1}^p \\lambda_j b_j \\quad \\text{où } (\\lambda_1, \\dots, \\lambda_p) \\in \\mathbb{R}^p \\text{ est l'unique solution du système linéaire :}$$\n$$\\forall i \\in \\llbracket 1, p \\rrbracket,\\quad \\langle x - p_F(x), b_i \\rangle = 0 \\iff \\sum_{j=1}^p \\langle b_j, b_i \\rangle \\lambda_j = \\langle x, b_i \\rangle.$$\nCe système $p \\times p$ (appelé \\emph{système des équations normales}) a pour matrice la matrice de Gram de $(b_1, \\dots, b_p)$, qui est toujours inversible."
+            },
+            {
+              "type": "methode",
+              "titre": "Méthode 2 : Comment déterminer une base de F⊥ en dimension finie ?",
+              "contenu_latex": "Soit $E$ un espace euclidien de dimension $n$ et $F = \\operatorname{Vect}(b_1, \\dots, b_p)$ avec $(b_1, \\dots, b_p)$ libre.\nUn vecteur $x \\in E$ appartient à $F^\\perp$ si et seulement si $\\forall i \\in \\llbracket 1, p \\rrbracket,\\ \\langle x, b_i \\rangle = 0$. Cela se traduit par un système linéaire homogène de $p$ équations linéairement indépendantes à $n$ inconnues, dont l'espace des solutions est de dimension $n - p$. Il suffit d'en extraire une base de $n - p$ vecteurs."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercices_corriges": [
+    {
+      "numero": 1,
+      "titre": "Inégalité intégrale et détermination du cas d'égalité",
+      "enonce_latex": "Soit $f \\in \\mathcal{C}^1([0, 1], \\mathbb{R})$ telle que $f(0) = 0$.\n\\begin{enumerate}\n  \\item Démontrer que :\n  $$\\int_0^1 f(t)^2\\,\\mathrm{d}t \\le \\frac{1}{2} \\int_0^1 f'(t)^2\\,\\mathrm{d}t.$$\n  \\item Déterminer toutes les fonctions $f \\in \\mathcal{C}^1([0, 1], \\mathbb{R})$ vérifiant $f(0) = 0$ pour lesquelles cette inégalité est une égalité.\n\\end{enumerate}",
+      "solution_latex": "\\begin{enumerate}\n  \\item Comme $f$ est de classe $\\mathcal{C}^1$ sur $[0, 1]$ et $f(0) = 0$, on a pour tout $t \\in [0, 1]$ :\n  $$f(t) = f(t) - f(0) = \\int_0^t 1 \\cdot f'(u)\\,\\mathrm{d}u.$$\n  Appliquons l'inégalité de Cauchy-Schwarz sur $[0, t]$ (pour $t > 0$, le cas $t = 0$ étant trivial) aux fonctions continues $u \\mapsto 1$ et $u \\mapsto f'(u)$ :\n  $$f(t)^2 = \\left(\\int_0^t 1 \\cdot f'(u)\\,\\mathrm{d}u\\right)^2 \\le \\left(\\int_0^t 1^2\\,\\mathrm{d}u\\right)\\left(\\int_0^t f'(u)^2\\,\\mathrm{d}u\\right) = t \\int_0^t f'(u)^2\\,\\mathrm{d}u.$$\n  Comme la fonction $u \\mapsto f'(u)^2$ est positive sur $[0, 1]$ et $t \\le 1$, la croissance de l'intégrale donne $\\int_0^t f'(u)^2\\,\\mathrm{d}u \\le \\int_0^1 f'(u)^2\\,\\mathrm{d}u$, d'où :\n  $$\\forall t \\in [0, 1],\\quad f(t)^2 \\le t \\int_0^1 f'(u)^2\\,\\mathrm{d}u.$$\n  Intégrons cette inégalité entre $0$ et $1$ :\n  $$\\int_0^1 f(t)^2\\,\\mathrm{d}t \\le \\left(\\int_0^1 t\\,\\mathrm{d}t\\right)\\left(\\int_0^1 f'(u)^2\\,\\mathrm{d}u\\right) = \\frac{1}{2} \\int_0^1 f'(u)^2\\,\\mathrm{d}u.$$\n  \\item Supposons qu'il y ait égalité. Les deux fonctions continues $t \\mapsto f(t)^2$ et $t \\mapsto t \\int_0^1 f'(u)^2\\,\\mathrm{d}u$ vérifient $f(t)^2 \\le t \\int_0^1 f'(u)^2\\,\\mathrm{d}u$ sur $[0, 1]$ et ont la même intégrale sur $[0, 1]$ ; elles sont donc égales en tout point $t \\in [0, 1]$. En particulier, en $t = 1$, on obtient $f(1)^2 = \\int_0^1 f'(u)^2\\,\\mathrm{d}u$, c'est-à-dire :\n  $$\\left(\\int_0^1 1 \\cdot f'(u)\\,\\mathrm{d}u\\right)^2 = \\left(\\int_0^1 1^2\\,\\mathrm{d}u\\right)\\left(\\int_0^1 f'(u)^2\\,\\mathrm{d}u\\right).$$\n  Il s'agit du cas d'égalité de Cauchy-Schwarz sur $[0, 1]$ entre $f'$ et la fonction constante $1$ : il existe donc $c \\in \\mathbb{R}$ tel que $\\forall u \\in [0, 1],\\ f'(u) = c$. En primitivant et en tenant compte de $f(0) = 0$, il vient $\\forall t \\in [0, 1],\\ f(t) = ct$.\n  Réciproquement, si $f(t) = ct$, alors $\\int_0^1 f(t)^2\\,\\mathrm{d}t = \\frac{c^2}{3}$ tandis que $\\frac{1}{2}\\int_0^1 f'(t)^2\\,\\mathrm{d}t = \\frac{c^2}{2}$ : l'égalité $\\frac{c^2}{3} = \\frac{c^2}{2}$ impose $c = 0$.\n  \\textbf{Conclusion :} La seule fonction réalisant l'égalité est la fonction identiquement nulle $f = 0$.\n\\end{enumerate}"
+    },
+    {
+      "numero": 2,
+      "titre": "Projection orthogonale dans ℝ_3[X] et distance de X³ à ℝ_2[X]",
+      "enonce_latex": "On munit $E = \\mathbb{R}_3[X]$ du produit scalaire $\\langle P, Q \\rangle = \\int_0^1 P(t)Q(t)\\,\\mathrm{d}t$.\n\\begin{enumerate}\n  \\item À l'aide des polynômes de Legendre décalés sur $[0, 1]$, déterminer une base orthonormée $(U_0, U_1, U_2)$ de $F = \\mathbb{R}_2[X]$.\n  \\item En déduire le projeté orthogonal $p_F(X^3)$ de $X^3$ sur $\\mathbb{R}_2[X]$, puis calculer $\\inf_{(a, b, c) \\in \\mathbb{R}^3} \\int_0^1 (t^3 - at^2 - bt - c)^2\\,\\mathrm{d}t$.\n\\end{enumerate}",
+      "solution_latex": "\\begin{enumerate}\n  \\item Appliquons Gram-Schmidt à $(1, X, X^2)$ sur $[0, 1]$ :\n  \\begin{itemize}\n    \\item $V_0 = 1$, $\\|V_0\\|^2 = \\int_0^1 1\\,\\mathrm{d}t = 1$, d'où $U_0 = 1$.\n    \\item $V_1 = X - \\langle X, U_0 \\rangle U_0 = X - \\int_0^1 t\\,\\mathrm{d}t = X - \\frac{1}{2}$. On a $\\|V_1\\|^2 = \\int_0^1 \\left(t - \\frac{1}{2}\\right)^2\\,\\mathrm{d}t = \\frac{1}{12}$, d'où $U_1 = \\sqrt{12}\\left(X - \\frac{1}{2}\\right) = \\sqrt{3}(2X - 1)$.\n    \\item $V_2 = X^2 - \\langle X^2, U_0 \\rangle U_0 - \\langle X^2, U_1 \\rangle U_1$. Or $\\langle X^2, 1 \\rangle = \\frac{1}{3}$ et $\\langle X^2, 2X - 1 \\rangle = \\int_0^1 (2t^3 - t^2)\\,\\mathrm{d}t = \\frac{1}{2} - \\frac{1}{3} = \\frac{1}{6}$, donc $\\langle X^2, U_1 \\rangle U_1 = 3 \\cdot \\frac{1}{6}(2X - 1) = X - \\frac{1}{2}$. Ainsi :\n    $$V_2 = X^2 - \\frac{1}{3} - \\left(X - \\frac{1}{2}\\right) = X^2 - X + \\frac{1}{6}.$$\n    On calcule $\\|V_2\\|^2 = \\int_0^1 \\left(t^2 - t + \\frac{1}{6}\\right)^2\\,\\mathrm{d}t = \\frac{1}{180}$, d'où $U_2 = \\sqrt{180}\\left(X^2 - X + \\frac{1}{6}\\right) = \\sqrt{5}(6X^2 - 6X + 1)$.\n  \\end{itemize}\n  \\item Le projeté orthogonal de $X^3$ sur $F$ vaut $p_F(X^3) = \\langle X^3, U_0 \\rangle U_0 + \\langle X^3, U_1 \\rangle U_1 + \\langle X^3, U_2 \\rangle U_2$ :\n  \\begin{align*}\n    \\langle X^3, U_0 \\rangle &= \\int_0^1 t^3\\,\\mathrm{d}t = \\frac{1}{4}, \\\\\n    \\langle X^3, U_1 \\rangle &= \\sqrt{3}\\int_0^1 (2t^4 - t^3)\\,\\mathrm{d}t = \\sqrt{3}\\left(\\frac{2}{5} - \\frac{1}{4}\\right) = \\frac{3\\sqrt{3}}{20}, \\\\\n    \\langle X^3, U_2 \\rangle &= \\sqrt{5}\\int_0^1 (6t^5 - 6t^4 + t^3)\\,\\mathrm{d}t = \\sqrt{5}\\left(1 - \\frac{6}{5} + \\frac{1}{4}\\right) = \\frac{\\sqrt{5}}{20}.\n  \\end{align*}\n  On en déduit :\n  $$p_F(X^3) = \\frac{1}{4} + \\frac{9}{20}(2X - 1) + \\frac{1}{4}(6X^2 - 6X + 1) = \\frac{3}{2}X^2 - \\frac{3}{5}X + \\frac{1}{20}.$$\n  Enfin, la borne inférieure cherchée n'est autre que $d(X^3, F)^2$ :\n  $$d(X^3, F)^2 = \\|X^3\\|^2 - \\sum_{i=0}^2 \\langle X^3, U_i \\rangle^2 = \\frac{1}{7} - \\left(\\frac{1}{16} + \\frac{27}{400} + \\frac{5}{400}\\right) = \\frac{1}{7} - \\frac{57}{400} = \\frac{1}{2800}.$$\n\\end{enumerate}"
+    },
+    {
+      "numero": 3,
+      "titre": "Système des moindres carrés linéaires",
+      "enonce_latex": "Soient $A \\in \\mathcal{M}_{n,p}(\\mathbb{R})$ et $B \\in \\mathcal{M}_{n,1}(\\mathbb{R})$. On munit $\\mathbb{R}^n$ et $\\mathbb{R}^p$ de leurs produits scalaires canoniques.\n\\begin{enumerate}\n  \\item Démontrer que $\\ker(A^\\top A) = \\ker A$ et que $\\operatorname{rg}(A^\\top A) = \\operatorname{rg} A$.\n  \\item Démontrer que $(\\operatorname{Im} A)^\\perp = \\ker(A^\\top)$.\n  \\item En déduire que le problème des moindres carrés $\\min_{X \\in \\mathbb{R}^p} \\|AX - B\\|_2$ admet toujours au moins une solution, caractérisée par l'équation normale $A^\\top A X = A^\\top B$, et que cette solution est unique si et seulement si $\\operatorname{rg} A = p$.\n\\end{enumerate}",
+      "solution_latex": "\\begin{enumerate}\n  \\item L'inclusion $\\ker A \\subset \\ker(A^\\top A)$ est évidente ($AX = 0 \\implies A^\\top AX = 0$). Réciproquement, si $X \\in \\ker(A^\\top A)$, alors $A^\\top A X = 0$, d'où en multipliant à gauche par $X^\\top$ :\n  $$0 = X^\\top A^\\top A X = (AX)^\\top (AX) = \\|AX\\|_2^2,$$\n  ce qui entraîne $AX = 0$, soit $X \\in \\ker A$. Ainsi $\\ker(A^\\top A) = \\ker A$, et par le théorème du rang appliqué à $A^\\top A \\in \\mathcal{M}_p(\\mathbb{R})$ et $A \\in \\mathcal{M}_{n,p}(\\mathbb{R})$, $\\operatorname{rg}(A^\\top A) = p - \\dim\\ker(A^\\top A) = p - \\dim\\ker A = \\operatorname{rg} A$.\n  \\item Pour tout $Y \\in \\mathbb{R}^n$ :\n  $$Y \\in (\\operatorname{Im} A)^\\perp \\iff \\forall X \\in \\mathbb{R}^p,\\ \\langle Y, AX \\rangle = 0 \\iff \\forall X \\in \\mathbb{R}^p,\\ (A^\\top Y)^\\top X = 0 \\iff A^\\top Y = 0 \\iff Y \\in \\ker(A^\\top).$$\n  \\item Lorsque $X$ parcourt $\\mathbb{R}^p$, $AX$ parcourt le sous-espace vectoriel $F = \\operatorname{Im} A$ de $\\mathbb{R}^n$ (qui est de dimension finie). Par le théorème de meilleure approximation, $\\min_{X \\in \\mathbb{R}^p} \\|AX - B\\|_2 = d(B, \\operatorname{Im} A)$ est atteint exactement lorsque $AX = p_{\\operatorname{Im} A}(B)$, c'est-à-dire lorsque $B - AX \\in (\\operatorname{Im} A)^\\perp = \\ker(A^\\top)$, ce qui s'écrit :\n  $$A^\\top(B - AX) = 0 \\iff A^\\top A X = A^\\top B.$$\n  Comme $p_{\\operatorname{Im} A}(B) \\in \\operatorname{Im} A$, cette équation admet toujours au moins une solution. Elle est unique si et seulement si l'application linéaire $X \\mapsto AX$ est injective, i.e. $\\ker A = \\{0\\}$, soit $\\operatorname{rg} A = p$ (auquel cas $A^\\top A \\in GL_p(\\mathbb{R})$ et $X = (A^\\top A)^{-1} A^\\top B$).\n\\end{enumerate}"
+    },
+    {
+      "numero": 4,
+      "titre": "Projecteur orthogonal sur un hyperplan de ℝ⁴",
+      "enonce_latex": "Dans $\\mathbb{R}^4$ muni de son produit scalaire canonique, on considère l'hyperplan $H$ d'équation cartésienne $x_1 + 2x_2 - x_3 + 2x_4 = 0$.\n\\begin{enumerate}\n  \\item Déterminer la matrice de la projection orthogonale $p_H$ et celle de la réflexion $s_H$ dans la base canonique de $\\mathbb{R}^4$.\n  \\item Calculer la distance du vecteur $u = (3, 1, -2, 4)$ à $H$, ainsi que son projeté orthogonal $p_H(u)$.\n\\end{enumerate}",
+      "solution_latex": "\\begin{enumerate}\n  \\item L'hyperplan $H$ est l'orthogonal du vecteur $N = (1, 2, -1, 2)$, de norme $\\|N\\| = \\sqrt{1^2 + 2^2 + (-1)^2 + 2^2} = \\sqrt{10}$. Le vecteur $n = \\frac{1}{\\sqrt{10}}(1, 2, -1, 2)$ est donc un vecteur normal unitaire à $H$.\n  Pour tout $x \\in \\mathbb{R}^4$, de colonne $X$ dans la base canonique, on a $p_H(x) = x - \\langle x, n \\rangle n$, ce qui s'écrit matriciellement $P_H X = (I_4 - n n^\\top) X$, où :\n  $$n n^\\top = \\frac{1}{10}\\begin{pmatrix} 1 \\\\ 2 \\\\ -1 \\\\ 2 \\end{pmatrix}\\begin{pmatrix} 1 & 2 & -1 & 2 \\end{pmatrix} = \\frac{1}{10}\\begin{pmatrix} 1 & 2 & -1 & 2 \\\\ 2 & 4 & -2 & 4 \\\\ -1 & -2 & 1 & -2 \\\\ 2 & 4 & -2 & 4 \\end{pmatrix}.$$\n  On en déduit les matrices de $p_H$ et $s_H = 2p_H - \\mathrm{id}_{\\mathbb{R}^4}$ dans la base canonique :\n  $$P_H = \\frac{1}{10}\\begin{pmatrix} 9 & -2 & 1 & -2 \\\\ -2 & 6 & 2 & -4 \\\\ 1 & 2 & 9 & 2 \\\\ -2 & -4 & 2 & 6 \\end{pmatrix}, \\qquad S_H = I_4 - 2n n^\\top = \\frac{1}{5}\\begin{pmatrix} 4 & -2 & 1 & -2 \\\\ -2 & 1 & 2 & -4 \\\\ 1 & 2 & 4 & 2 \\\\ -2 & -4 & 2 & 1 \\end{pmatrix}.$$\n  \\item Pour $u = (3, 1, -2, 4)$, on calcule $\\langle u, N \\rangle = 3 \\times 1 + 1 \\times 2 + (-2) \\times (-1) + 4 \\times 2 = 3 + 2 + 2 + 8 = 15$.\n  La distance de $u$ à $H$ vaut :\n  $$d(u, H) = \\frac{|\\langle u, N \\rangle|}{\\|N\\|} = \\frac{15}{\\sqrt{10}} = \\frac{3\\sqrt{10}}{2}.$$\n  Enfin, le projeté orthogonal de $u$ sur $H$ est :\n  $$p_H(u) = u - \\frac{\\langle u, N \\rangle}{\\|N\\|^2} N = (3, 1, -2, 4) - \\frac{15}{10}(1, 2, -1, 2) = \\left(\\frac{3}{2}, -2, -\\frac{1}{2}, 1\\right).$$\n\\end{enumerate}"
+    }
+  ],
+  "formulaire_synthese": [
+    {
+      "nom": "Identité du parallélogramme",
+      "latex": "\\|x + y\\|^2 + \\|x - y\\|^2 = 2\\bigl(\\|x\\|^2 + \\|y\\|^2\\bigr)"
+    },
+    {
+      "nom": "Identité de polarisation",
+      "latex": "\\langle x, y \\rangle = \\frac{1}{4}\\bigl(\\|x + y\\|^2 - \\|x - y\\|^2\\bigr) = \\frac{1}{2}\\bigl(\\|x + y\\|^2 - \\|x\\|^2 - \\|y\\|^2\\bigr)"
+    },
+    {
+      "nom": "Inégalité de Cauchy-Schwarz",
+      "latex": "\\bigl|\\langle x, y \\rangle\\bigr| \\le \\|x\\|\\,\\|y\\| \\quad (\\text{égalité} \\iff (x, y) \\text{ liée})"
+    },
+    {
+      "nom": "Inégalité triangulaire (Minkowski)",
+      "latex": "\\|x + y\\| \\le \\|x\\| + \\|y\\| \\quad (\\text{égalité} \\iff x = 0_E \\text{ ou } \\exists \\lambda \\ge 0,\\ y = \\lambda x)"
+    },
+    {
+      "nom": "Théorème de Pythagore",
+      "latex": "(x_1, \\dots, x_n) \\text{ orthogonale} \\implies \\left\\|\\sum_{k=1}^n x_k\\right\\|^2 = \\sum_{k=1}^n \\|x_k\\|^2"
+    },
+    {
+      "nom": "Procédé de Gram-Schmidt",
+      "latex": "w_k = e_k - \\sum_{i=1}^{k-1} \\langle e_k, u_i \\rangle u_i, \\qquad u_k = \\frac{w_k}{\\|w_k\\|}"
+    },
+    {
+      "nom": "Projecteur orthogonal sur F (BON (e_1, ..., e_p))",
+      "latex": "p_F(x) = \\sum_{i=1}^p \\langle x, e_i \\rangle e_i, \\qquad d(x, F) = \\|x - p_F(x)\\| = \\sqrt{\\|x\\|^2 - \\sum_{i=1}^p \\langle x, e_i \\rangle^2}"
+    },
+    {
+      "nom": "Réflexion par rapport à un hyperplan H = (ℝn)⊥ (||n|| = 1)",
+      "latex": "s_H(x) = 2p_H(x) - x = x - 2\\langle x, n \\rangle n"
+    }
+  ]
+}

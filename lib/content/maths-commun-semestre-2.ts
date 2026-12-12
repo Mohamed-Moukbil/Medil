@@ -3,7 +3,7 @@ import type { MathsCourseChapter } from "./maths-commun-types";
 /**
  * Programme commun MPSI / MP2I — second semestre.
  *
- * Les chapitres 11 à 17 utilisent le format riche chargé à la demande
+ * Les chapitres 11 à 20 utilisent le format riche chargé à la demande
  * via `loadMathsRichChapter` ; les suivants gardent le format compact
  * (trois sections, une formule centrale et un point de vigilance).
  */
@@ -121,45 +121,8 @@ export const MATHS_SEMESTER_2: MathsCourseChapter[] = [
       "Construire une projection orthogonale et calculer une distance.",
       "Orthonormaliser une famille par le procédé de Gram-Schmidt.",
     ],
-    sections: [
-      {
-        id: "produit-scalaire",
-        kicker: "01 · Le socle",
-        title: "Produit scalaire et norme",
-        paragraphs: [
-          String.raw`Un produit scalaire est une forme bilinéaire symétrique définie positive. Il induit une norme et une notion d’angle.`,
-          String.raw`L’inégalité de Cauchy-Schwarz est l’inégalité fondamentale ; son cas d’égalité caractérise la colinéarité.`,
-        ],
-        formula: String.raw`|\langle x,y\rangle|\le\|x\|\,\|y\|`,
-        note: String.raw`Un produit scalaire n’est pas une forme bilinéaire quelconque : la positivité stricte est indispensable pour définir une norme.`,
-        figure: "projection",
-      },
-      {
-        id: "orthogonalite-projection",
-        kicker: "02 · La géométrie",
-        title: "Orthogonalité et projections",
-        paragraphs: [
-          String.raw`Deux vecteurs sont orthogonaux si leur produit scalaire est nul. Une famille orthogonale de vecteurs non nuls est libre ; une famille orthonormée est libre, et c’est une base orthonormée lorsqu’elle engendre l’espace.`,
-          String.raw`Sur un sous-espace de dimension finie, la projection orthogonale existe et est caractérisée par l’orthogonalité du vecteur résiduel.`,
-          String.raw`<strong>Théorème.</strong> Soit <span class="inline-tex" data-tex="F"></span> un sous-espace de dimension finie d'un espace préhilbertien <span class="inline-tex" data-tex="E"></span>. Alors <span class="inline-tex" data-tex="E=F\oplus F^\perp"></span>. Pour tout <span class="inline-tex" data-tex="x\in E"></span>, le projeté orthogonal <span class="inline-tex" data-tex="p_F(x)"></span> est l'unique point de <span class="inline-tex" data-tex="F"></span> tel que <span class="inline-tex" data-tex="x-p_F(x)\perp F"></span>, et c'est le point de <span class="inline-tex" data-tex="F"></span> le plus proche de <span class="inline-tex" data-tex="x"></span>.`,
-          String.raw`<strong>Démonstration.</strong> On écrit <span class="inline-tex" data-tex="x=p+(x-p)"></span> avec <span class="inline-tex" data-tex="p\in F"></span> et <span class="inline-tex" data-tex="x-p\in F^\perp"></span> ; l'existence de <span class="inline-tex" data-tex="p"></span> vient d'une base orthonormée de <span class="inline-tex" data-tex="F"></span>. Pour <span class="inline-tex" data-tex="q\in F"></span>, le théorème de Pythagore donne <span class="inline-tex" data-tex="\|x-q\|^2=\|x-p\|^2+\|p-q\|^2\ge\|x-p\|^2"></span>, avec égalité seulement si <span class="inline-tex" data-tex="q=p"></span>.`,
-        ],
-        formula: String.raw`d(x,F)=\|x-p_F(x)\|`,
-        note: String.raw`La projection orthogonale minimise la distance, mais elle n’est pas la projection sur une base quelconque. L’orthogonalité est essentielle.`,
-      },
-      {
-        id: "applications-prehilbertiennes",
-        kicker: "03 · En pratique",
-        title: "Gram-Schmidt et applications",
-        paragraphs: [
-          String.raw`Gram-Schmidt construit une base orthonormée à partir d’une base quelconque. Il fournit aussi la décomposition <span class="inline-tex" data-tex="E=F\oplus F^\perp"></span> en dimension finie.`,
-          String.raw`Les inégalités de Cauchy-Schwarz et de Bessel, les moindres carrés et les polynômes orthogonaux sont les applications classiques.`,
-          String.raw`<strong>Exemple.</strong> Dans <span class="inline-tex" data-tex="\mathbb{R}^3"></span>, projetons <span class="inline-tex" data-tex="x=(1,0,0)"></span> sur la droite <span class="inline-tex" data-tex="D=\operatorname{Vect}(1,1,0)"></span>. Un vecteur directeur est <span class="inline-tex" data-tex="u=(1,1,0)"></span>, de norme <span class="inline-tex" data-tex="\sqrt2"></span> : <span class="inline-tex" data-tex="p_D(x)=\frac{x\cdot u}{\|u\|^2}u=\frac12(1,1,0)"></span>, et <span class="inline-tex" data-tex="d(x,D)=\|(1/2,-1/2,0)\|=\frac1{\sqrt2}"></span>.`,
-        ],
-        formula: String.raw`x=p_F(x)+x^\perp,\qquad x^\perp\in F^\perp`,
-        note: String.raw`En dimension infinie, l’orthogonal d’un sous-espace n’est pas toujours un supplémentaire. La dimension finie est une hypothèse protectrice.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 8,
   },
   {
     id: "procedes-sommatoires-discrets",
@@ -172,44 +135,8 @@ export const MATHS_SEMESTER_2: MathsCourseChapter[] = [
       "Calculer les sommes classiques et les sommes pondérées par k.",
       "Intervertir deux sommes sur une famille finie.",
     ],
-    sections: [
-      {
-        id: "reindexation",
-        kicker: "01 · Le socle",
-        title: "Sommes, réindexation et télescopage",
-        paragraphs: [
-          String.raw`Une somme finie se réindexe, se découpe et se combine. L’indice n’a pas de sens hors de la somme.`,
-          String.raw`Le télescopage est la première technique : écrire le terme général comme une différence.`,
-        ],
-        formula: String.raw`\sum_{k=1}^{n}(a_k-a_{k-1})=a_n-a_0`,
-        note: String.raw`Réindexer change les bornes. Une réindexation fausse donne un résultat faux avec une apparence de rigueur.`,
-      },
-      {
-        id: "sommes-classiques",
-        kicker: "02 · Le catalogue",
-        title: "Sommes classiques",
-        paragraphs: [
-          String.raw`Sommes arithmétiques, géométriques, de puissances et de coefficients binomiaux forment le catalogue de base.`,
-          String.raw`La formule du binôme et ses dérivées permettent de calculer des sommes pondérées par <span class="inline-tex" data-tex="k"></span> ou <span class="inline-tex" data-tex="k(k-1)"></span>.`,
-          String.raw`<strong>Théorème.</strong> Pour tout <span class="inline-tex" data-tex="n\ge1"></span>, <span class="inline-tex" data-tex="\sum_{k=0}^{n}k\binom{n}{k}=n2^{n-1}"></span> et <span class="inline-tex" data-tex="\sum_{k=0}^{n}k(k-1)\binom{n}{k}=n(n-1)2^{n-2}"></span>. Ces formules s'obtiennent en dérivant deux fois <span class="inline-tex" data-tex="(1+x)^n"></span>.`,
-          String.raw`<strong>Démonstration.</strong> La formule du binôme donne <span class="inline-tex" data-tex="(1+x)^n=\sum_{k=0}^{n}\binom{n}{k}x^k"></span>. En dérivant, <span class="inline-tex" data-tex="n(1+x)^{n-1}=\sum_{k=1}^{n}k\binom{n}{k}x^{k-1}"></span> ; on évalue en <span class="inline-tex" data-tex="x=1"></span>. La seconde identité s'obtient en dérivant une seconde fois, ou en écrivant <span class="inline-tex" data-tex="k^2=k(k-1)+k"></span>.`,
-        ],
-        formula: String.raw`\sum_{k=0}^{n}k\binom{n}{k}=n2^{n-1}`,
-        note: String.raw`Une somme géométrique de raison <span class="inline-tex" data-tex="1"></span> se traite séparément : la formule avec <span class="inline-tex" data-tex="1-q"></span> tombe en défaut.`,
-      },
-      {
-        id: "sommes-doubles",
-        kicker: "03 · En pratique",
-        title: "Sommes doubles et familles finies",
-        paragraphs: [
-          String.raw`Une somme double sur un produit se calcule par lignes ou par colonnes ; le théorème de Fubini discret permet d’intervertir.`,
-          String.raw`Les familles sommables finies se manipulent sans précaution ; en dimension infinie, la convergence absolue devient une hypothèse.`,
-          String.raw`<strong>Exemple.</strong> Pour calculer <span class="inline-tex" data-tex="\sum_{k=0}^{n}k^2\binom{n}{k}"></span>, on écrit <span class="inline-tex" data-tex="k^2=k(k-1)+k"></span>. Les deux sommes du catalogue donnent <span class="inline-tex" data-tex="n(n-1)2^{n-2}+n2^{n-1}=n(n+1)2^{n-2}"></span>. La décomposition <span class="inline-tex" data-tex="k^2=k(k-1)+k"></span> est le réflexe à retenir pour les sommes pondérées.`,
-        ],
-        formula: String.raw`\sum_{(i,j)\in I\times J}a_{ij}=\sum_{i\in I}\sum_{j\in J}a_{ij}=\sum_{j\in J}\sum_{i\in I}a_{ij}`,
-        note: String.raw`Intervertir deux sommes infinies n’est pas anodin. Sur des familles finies, c’est toujours permis.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 8,
   },
   {
     id: "fonctions-deux-variables",
@@ -222,44 +149,7 @@ export const MATHS_SEMESTER_2: MathsCourseChapter[] = [
       "Déterminer les extrema locaux grâce à la hessienne.",
       "Lire une surface par ses lignes de niveau et son gradient.",
     ],
-    sections: [
-      {
-        id: "continuite-differentiabilite",
-        kicker: "01 · Le socle",
-        title: "Continuité et calcul différentiel",
-        paragraphs: [
-          String.raw`<span class="inline-tex" data-tex="\mathbb{R}^2"></span> est un plan, mais les notions de boule, de voisinage et de limite s’y transportent. La continuité en un point exige que toutes les directions tendent vers la même valeur.`,
-          String.raw`Les dérivées partielles ne suffisent pas à garantir la différentiabilité. Il faut une approximation affine globale.`,
-        ],
-        formula: String.raw`f(a+h,b+k)=f(a,b)+p h+q k+o\bigl(\|(h,k)\|\bigr)`,
-        note: String.raw`Une fonction peut avoir des dérivées partielles en un point sans être continue. Les dérivées partielles sont des dérivées le long des axes, pas dans toutes les directions.`,
-        figure: "level-curves",
-      },
-      {
-        id: "extrema",
-        kicker: "02 · Les optima",
-        title: "Extrema locaux et hessienne",
-        paragraphs: [
-          String.raw`Un extremum intérieur annule le gradient si la fonction est différentiable. Les points critiques sont candidats, pas automatiquement extrema.`,
-          String.raw`La matrice hessienne teste la nature locale : définie positive, définie négative ou indéfinie.`,
-          String.raw`<strong>Théorème.</strong> Soit <span class="inline-tex" data-tex="f"></span> de classe <span class="inline-tex" data-tex="\mathcal{C}^2"></span> sur un ouvert et <span class="inline-tex" data-tex="a"></span> un point critique : <span class="inline-tex" data-tex="\nabla f(a)=0"></span>. Si la hessienne <span class="inline-tex" data-tex="H_f(a)"></span> est définie positive, <span class="inline-tex" data-tex="a"></span> est un minimum local strict ; si elle est définie négative, c'est un maximum local strict ; si elle est indéfinie, c'est un point selle.`,
-          String.raw`<strong>Démonstration.</strong> La formule de Taylor à l'ordre <span class="inline-tex" data-tex="2"></span> s'écrit <span class="inline-tex" data-tex="f(a+h)=f(a)+\frac12\langle H_f(a)h,h\rangle+o(\|h\|^2)"></span>. Si la forme quadratique est définie positive, elle est minorée par <span class="inline-tex" data-tex="c\|h\|^2"></span> avec <span class="inline-tex" data-tex="c>0"></span>, ce qui donne <span class="inline-tex" data-tex="f(a+h)>f(a)"></span> pour <span class="inline-tex" data-tex="h"></span> assez petit. Une direction où la forme change de signe donne deux comportements opposés : point selle.`,
-        ],
-        formula: String.raw`H_f(a)=\begin{pmatrix}r&s\\s&t\end{pmatrix},\qquad rt-s^2>0,\ r>0\Rightarrow\text{minimum local}`,
-        note: String.raw`Sur un domaine fermé borné, il faut aussi examiner le bord. Un extremum global peut se trouver sur la frontière.`,
-      },
-      {
-        id: "lignes-niveau",
-        kicker: "03 · En pratique",
-        title: "Lignes de niveau et gradient",
-        paragraphs: [
-          String.raw`Les lignes de niveau <span class="inline-tex" data-tex="f(x,y)=c"></span> sont orthogonales au gradient. Cette propriété donne la direction de plus forte pente.`,
-          String.raw`Les surfaces <span class="inline-tex" data-tex="z=f(x,y)"></span> se visualisent par des coupes et des lignes de niveau ; les points selles sont les passages entre deux comportements.`,
-          String.raw`<strong>Exemple.</strong> La fonction <span class="inline-tex" data-tex="f(x,y)=x^2-y^2"></span> a un point critique en <span class="inline-tex" data-tex="(0,0)"></span>. Sa hessienne vaut <span class="inline-tex" data-tex="\begin{pmatrix}2&0\\0&-2\end{pmatrix}"></span>, de valeurs propres <span class="inline-tex" data-tex="2"></span> et <span class="inline-tex" data-tex="-2"></span> : elle est indéfinie. Le long de l'axe des <span class="inline-tex" data-tex="x"></span>, <span class="inline-tex" data-tex="f"></span> augmente ; le long de l'axe des <span class="inline-tex" data-tex="y"></span>, elle diminue : c'est un point selle, pas un extremum.`,
-        ],
-        formula: String.raw`\nabla f(a,b)\cdot\gamma'(0)=0`,
-        note: String.raw`Le gradient pointe vers la plus grande augmentation, pas vers le maximum global. Ne confonds pas direction locale et optimum.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 7,
   },
 ];

@@ -1,0 +1,735 @@
+{
+  "metadata": {
+    "title": "Procédés sommatoires discrets : Sommes, produits finis, Fubini, Abel et Binôme de Newton",
+    "level": "CPGE — MPSI (Première année, Semestre 1)",
+    "style_pedagogique": "Clarté rédactionnelle et chasse aux pièges de Christophe Bertault (Lycée Louis-le-Grand) ; rigueur algébrique et doubles preuves d'Alain Troesch (Lycée Louis-le-Grand)",
+    "architecture": "Structure modulaire inspirée de BibMath.net",
+    "total_pages": 19,
+    "latex_macros_recommandees": {
+      "\\llbracket": "\\text{[\\![}",
+      "\\rrbracket": "\\text{]\\!]}",
+      "\\Card": "\\operatorname{Card}",
+      "\\K": "\\mathbb{K}",
+      "\\N": "\\mathbb{N}",
+      "\\Z": "\\mathbb{Z}",
+      "\\Q": "\\mathbb{Q}",
+      "\\R": "\\mathbb{R}",
+      "\\C": "\\mathbb{C}"
+    }
+  },
+  "table_of_contents": [
+    {
+      "section": "I",
+      "title": "Généralités sur les sommes et produits finis",
+      "pages": [
+        1,
+        2
+      ]
+    },
+    {
+      "section": "II",
+      "title": "Manipulations d'indices et changements de variables bijectifs",
+      "pages": [
+        3,
+        4
+      ]
+    },
+    {
+      "section": "III",
+      "title": "Sommes et produits télescopiques",
+      "pages": [
+        5,
+        6
+      ]
+    },
+    {
+      "section": "IV",
+      "title": "Sommes classiques de référence",
+      "pages": [
+        7,
+        8
+      ]
+    },
+    {
+      "section": "V",
+      "title": "Sommes doubles et théorème de Fubini discret",
+      "pages": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "section": "VI",
+      "title": "Transformation d'Abel (Sommation par parties)",
+      "pages": [
+        12,
+        13
+      ]
+    },
+    {
+      "section": "VII",
+      "title": "Coefficients binomiaux et formule du binôme de Newton",
+      "pages": [
+        14,
+        15,
+        16,
+        17
+      ]
+    },
+    {
+      "section": "VIII",
+      "title": "Techniques avancées, grille décisionnelle et exercices corrigés LLG",
+      "pages": [
+        18,
+        19
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "page_number": 1,
+      "section_code": "I.1",
+      "section_title": "I. Généralités sur les sommes et produits finis — 1. Définition formelle et conventions",
+      "pedagogical_focus": "Fondements algébriques (Troesch) et rigueur notationnelle sur les ensembles finis et l'ensemble vide (Bertault).",
+      "blocks": [
+        {
+          "type": "introduction_bibmath",
+          "title": "Architecture du chapitre (MPSI — Semestre 1)",
+          "content_latex": "Le calcul sommatoire et produit fini constitue la boîte à outils fondamentale de toute l'année de MPSI, tant en analyse (séries numériques, développements limités, intégration de Riemann, polynômes orthogonaux) qu'en algèbre et probabilités (algèbre linéaire, dénombrement, variables aléatoires finies). L'enjeu n'est pas de mémoriser un catalogue disparate d'astuces, mais de maîtriser un petit nombre de principes structurants : linéarité, changement d'indice bijectif, télescopage, interversion de Fubini discret, sommation par parties d'Abel et formule du binôme de Newton."
+        },
+        {
+          "type": "definition",
+          "title": "Définition 1.1 — Somme et produit d'une famille finie",
+          "content_latex": "Soit $(G, +)$ un groupe abélien (par exemple $(\\mathbb{C}, +)$, $(\\mathbb{R}^n, +)$ ou $(\\mathcal{M}_n(\\mathbb{K}), +)$), et soit $(A, +, \\times)$ un anneau commutatif unitaire d'élément neutre multiplicatif $1_A$ (typiquement $\\mathbb{Z}$, $\\mathbb{Q}$, $\\mathbb{R}$, $\\mathbb{C}$ ou $\\mathbb{K}[X]$). Soit $I$ un ensemble fini non vide de cardinal $n \\in \\mathbb{N}^*$ et $(a_i)_{i \\in I}$ une famille d'éléments indexée par $I$. Pour toute bijection $\\sigma : \\llbracket 1, n \\rrbracket \\xrightarrow{\\sim} I$, on pose par récurrence :\\n$$\\sum_{i \\in I} a_i = a_{\\sigma(1)} + a_{\\sigma(2)} + \\dots + a_{\\sigma(n)} \\quad \\text{et} \\quad \\prod_{i \\in I} a_i = a_{\\sigma(1)} \\times a_{\\sigma(2)} \\times \\dots \\times a_{\\sigma(n)}.$$\\nPar associativité et commutativité des lois $+$ et $\\times$, ces éléments ne dépendent pas du choix de la bijection $\\sigma$ d'énumération de $I$."
+        },
+        {
+          "type": "remarque",
+          "title": "Remarque algébrique (Style Troesch) — Pourquoi la commutativité est-elle cruciale pour $\\prod$ ?",
+          "content_latex": "Dans un anneau non commutatif tel que $\\mathcal{M}_n(\\mathbb{K})$ pour $n \\ge 2$, la notation $\\prod_{i \\in I} M_i$ indexée par un ensemble non ordonné $I$ n'a aucun sens intrinsèque puisque $M_1 M_2 \\neq M_2 M_1$ en général. En revanche, lorsque $I = \\llbracket p, q \\rrbracket$ est muni de l'ordre naturel des entiers, on convient dans un anneau quelconque que $\\prod_{k=p}^q M_k = M_p M_{p+1} \\cdots M_q$ (dans l'ordre croissant des indices)."
+        },
+        {
+          "type": "definition",
+          "title": "Convention fondamentale 1.2 — Somme vide et produit vide",
+          "content_latex": "Lorsque l'ensemble d'indices est vide ($I = \\emptyset$), on pose par convention :\\n$$\\sum_{i \\in \\emptyset} a_i = 0_G \\quad \\text{et} \\quad \\prod_{i \\in \\emptyset} a_i = 1_A.$$\\nEn particulier, pour deux entiers relatifs $p, q \\in \\mathbb{Z}$ tels que $p > q$, l'intervalle d'entiers $\\llbracket p, q \\rrbracket = \\{k \\in \\mathbb{Z} \\mid p \\le k \\le q\\}$ est vide, d'où $\\sum_{k=p}^q a_k = 0$ et $\\prod_{k=p}^q a_k = 1$."
+        },
+        {
+          "type": "methode",
+          "title": "En pratique (Style Bertault) — Pourquoi $\\prod_{i \\in \\emptyset} a_i = 1$ et réflexe de comptage",
+          "content_latex": "Cette convention n'est pas arbitraire : elle est l'unique choix qui préserve la relation de Chasles $\\left(\\prod_{i \\in I_1} a_i\\right)\\left(\\prod_{i \\in I_2} a_i\\right) = \\prod_{i \\in I_1 \\sqcup I_2} a_i$ lorsque $I_2 = \\emptyset$. De même, $0! = \\prod_{k=1}^0 k = 1$ et $x^0 = \\prod_{k=1}^0 x = 1$.\\n\\n**Réflexe systématique :** Avant de manipuler une somme $\\sum_{k=p}^q a_k$ avec $p \\le q$, comptez toujours le nombre de termes : $\\operatorname{Card}(\\llbracket p, q \\rrbracket) = q - p + 1$. Ainsi, $\\sum_{k=0}^n 1 = n + 1$, alors que $\\sum_{k=1}^n 1 = n$."
+        }
+      ],
+      "illustrations": []
+    },
+    {
+      "page_number": 2,
+      "section_code": "I.2",
+      "section_title": "I. Généralités sur les sommes et produits finis — 2. Linéarité, multiplicativité et partitionnement",
+      "pedagogical_focus": "Preuves par récurrence sur le cardinal (Troesch) et traque des erreurs sur les variables muettes et les facteurs constants dans un produit (Bertault).",
+      "blocks": [
+        {
+          "type": "theoreme",
+          "title": "Théorème 1.3 — Linéarité de la somme et multiplicativité du produit",
+          "content_latex": "Soit $I$ un ensemble fini, $(a_i)_{i \\in I}$ et $(b_i)_{i \\in I}$ deux familles d'éléments de $\\mathbb{K}$ (ou d'un anneau commutatif $A$), et $\\lambda \\in \\mathbb{K}$. Alors :\\n1. **Additivité et homogénéité de $\\sum$ :** $\\displaystyle \\sum_{i \\in I} (a_i + b_i) = \\sum_{i \\in I} a_i + \\sum_{i \\in I} b_i$ et $\\displaystyle \\sum_{i \\in I} (\\lambda a_i) = \\lambda \\sum_{i \\in I} a_i$.\\n2. **Multiplicativité et homogénéité de $\\prod$ :** $\\displaystyle \\prod_{i \\in I} (a_i b_i) = \\left(\\prod_{i \\in I} a_i\\right)\\left(\\prod_{i \\in I} b_i\\right)$ et $\\displaystyle \\prod_{i \\in I} (\\lambda a_i) = \\lambda^{\\operatorname{Card}(I)} \\prod_{i \\in I} a_i$."
+        },
+        {
+          "type": "proposition",
+          "title": "Démonstration rigoureuse par récurrence sur $n = \\operatorname{Card}(I)$",
+          "content_latex": "Procédons par récurrence sur $n = \\operatorname{Card}(I) \\in \\mathbb{N}$.\\n- *Initialisation ($n=0$) :* Si $\\operatorname{Card}(I) = 0$, alors $I = \\emptyset$. Les deux membres valent $0$ pour la somme (car $0 + 0 = 0$ et $\\lambda \\cdot 0 = 0$) et $1$ pour le produit (car $1 \\times 1 = 1$ et $\\lambda^0 \\cdot 1 = 1$).\\n- *Hérédité :* Supposons les propriétés vraies pour tout ensemble fini de cardinal $n \\ge 0$, et soit $I$ de cardinal $n+1$. Choisissons un élément $i_0 \\in I$ et posons $I' = I \\setminus \\{i_0\\}$, de cardinal $n$. Par associativité et commutativité :\\n$$\\prod_{i \\in I} (\\lambda a_i) = (\\lambda a_{i_0}) \\prod_{i \\in I'} (\\lambda a_i) = (\\lambda a_{i_0}) \\left(\\lambda^n \\prod_{i \\in I'} a_i\\right) = \\lambda^{n+1} \\left(a_{i_0} \\prod_{i \\in I'} a_i\\right) = \\lambda^{\\operatorname{Card}(I)} \\prod_{i \\in I} a_i.$$\\nLe raisonnement est identique pour l'additivité et la multiplicativité."
+        },
+        {
+          "type": "theoreme",
+          "title": "Théorème 1.4 — Associativité générale (Partitionnement / Relation de Chasles)",
+          "content_latex": "Soit $I$ un ensemble fini et $(I_k)_{k \\in K}$ une partition finie de $I$ (c'est-à-dire $I = \\bigsqcup_{k \\in K} I_k$, les ensembles $I_k$ étant deux à deux disjoints). Pour toute famille $(a_i)_{i \\in I}$ :\\n$$\\sum_{i \\in I} a_i = \\sum_{k \\in K} \\left(\\sum_{i \\in I_k} a_i\\right) \\quad \\text{et} \\quad \\prod_{i \\in I} a_i = \\prod_{k \\in K} \\left(\\prod_{i \\in I_k} a_i\\right).$$\\nEn particulier, pour $p \\le r < q$, $\\displaystyle \\sum_{k=p}^q a_k = \\sum_{k=p}^r a_k + \\sum_{k=r+1}^q a_k$."
+        },
+        {
+          "type": "corollaire",
+          "title": "Corollaire 1.5 — Morphismes exponentiel et logarithmique",
+          "content_latex": "Pour toute famille finie $(x_i)_{i \\in I}$ de nombres complexes, $\\exp\\left(\\sum_{i \\in I} x_i\\right) = \\prod_{i \\in I} e^{x_i}$. Réciproquement, si $(y_i)_{i \\in I} \\in (\\mathbb{R}_+^*)^I$, alors $\\ln\\left(\\prod_{i \\in I} y_i\\right) = \\sum_{i \\in I} \\ln(y_i)$."
+        },
+        {
+          "type": "piege_classique",
+          "title": "Attention ! (Style Bertault) — Trois fautes éliminatoires en colle",
+          "content_latex": "1. **Sortir une constante d'un produit :** $\\prod_{k=1}^n (2k) = 2^n n!$ et NON $2 n!$ !\\n2. **Statut de la variable muette :** Dans $\\sum_{k=1}^n a_k$, l'indice $k$ est *muet* (lié à l'opérateur $\\sum$). Écrire $\\sum_{k=1}^n a_k = k^2$ est un non-sens syntaxique absolu. En revanche, dans $\\sum_{k=1}^n k x^n = x^n \\sum_{k=1}^n k$, $x^n$ ne dépend pas de $k$ et se factorise devant la somme.\\n3. **Confusion somme/produit :** $\\sum_{i \\in I} a_i b_i \\neq \\left(\\sum_{i \\in I} a_i\\right)\\left(\\sum_{i \\in I} b_i\\right)$."
+        }
+      ],
+      "illustrations": []
+    },
+    {
+      "page_number": 3,
+      "section_code": "II.1",
+      "section_title": "II. Manipulations d'indices et changements de variables bijectifs — 1. Translation et retournement",
+      "pedagogical_focus": "Formalisation bijective générale (Troesch), règle de décalage en sens inverse et méthode de retournement de Gauss (Bertault).",
+      "blocks": [
+        {
+          "type": "theoreme",
+          "title": "Théorème 2.1 — Changement d'indice par bijection",
+          "content_latex": "Soient $I$ et $J$ deux ensembles finis, $(a_i)_{i \\in I}$ une famille d'éléments d'un groupe abélien (ou anneau commutatif), et $\\varphi : J \\xrightarrow{\\sim} I$ une **bijection** de $J$ sur $I$. Alors :\\n$$\\sum_{i \\in I} a_i = \\sum_{j \\in J} a_{\\varphi(j)} \\quad \\text{et} \\quad \\prod_{i \\in I} a_i = \\prod_{j \\in J} a_{\\varphi(j)}.$$"
+        },
+        {
+          "type": "proposition",
+          "title": "Proposition 2.2 — Les deux changements d'indices canoniques sur $\\llbracket p, q \\rrbracket$",
+          "content_latex": "Soient $p, q, r \\in \\mathbb{Z}$ avec $p \\le q$.\\n1. **Translation d'indice ($j = k + r$, soit $k = j - r$) :** L'application $j \\mapsto j - r$ est une bijection de $\\llbracket p + r, q + r \\rrbracket$ sur $\\llbracket p, q \\rrbracket$, d'où :\\n$$\\sum_{k=p}^q a_k = \\sum_{j=p+r}^{q+r} a_{j-r} \\quad \\text{et} \\quad \\sum_{k=p}^q a_{k+r} = \\sum_{j=p+r}^{q+r} a_j.$$\\n2. **Retournement ou symétrie ($j = p + q - k$, soit $k = p + q - j$) :** L'application involutive $j \\mapsto p + q - j$ est une bijection de $\\llbracket p, q \\rrbracket$ sur lui-même, d'où :\\n$$\\sum_{k=p}^q a_k = \\sum_{j=p}^q a_{p+q-j}.$$"
+        },
+        {
+          "type": "methode",
+          "title": "En pratique (Style Bertault) — Comment effectuer un changement d'indice sans jamais se tromper",
+          "content_latex": "Ne jamais faire le changement d'indice de tête en déplaçant simultanément bornes et terme général. Procédez en trois micro-étapes écrites au brouillon :\\n1. Poser explicitement la nouvelle variable (par exemple $j = k - 1$).\\n2. Calculer les nouvelles bornes en remplaçant $k$ par sa valeur minimale puis maximale ($k = 1 \\implies j = 0$ ; $k = n \\implies j = n-1$).\\n3. Exprimer l'ancien indice $k$ en fonction de $j$ ($k = j + 1$) et substituer dans le terme général.\\n**Moyen mnémotechnique :** Si l'on ajoute $r$ aux bornes, on retranche $r$ à l'indice dans le terme général (compensation exacte)."
+        },
+        {
+          "type": "exemple",
+          "title": "Exemple 2.3 — Calcul par symétrie de $I_n = \\sum_{k=1}^{n-1} \\ln\\left(\\sin\\frac{k\\pi}{n}\\right)$ ($n \\ge 2$)",
+          "content_latex": "Effectuons le changement d'indice bijectif $j = n - k$ sur $\\llbracket 1, n-1 \\rrbracket$. Comme $\\sin\\left(\\frac{(n-j)\\pi}{n}\\right) = \\sin\\left(\\pi - \\frac{j\\pi}{n}\\right) = \\sin\\left(\\frac{j\\pi}{n}\\right)$, on obtient :\\n$$I_n = \\sum_{j=1}^{n-1} \\ln\\left(\\sin\\frac{j\\pi}{n}\\right).$$\\nEn exploitant par ailleurs la factorisation complexe $X^n - 1 = (X - 1)\\prod_{k=1}^{n-1} (X - e^{2ik\\pi/n})$ évaluée en $X = 1$, on établit que $\\prod_{k=1}^{n-1} \\sin\\left(\\frac{k\\pi}{n}\\right) = \\frac{n}{2^{n-1}}$, soit $I_n = \\ln(n) - (n-1)\\ln 2$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig_1_indexation",
+          "title": "Illustration 1 — Bijection symétrique et correspondance des indices sur ⟦0, n⟧",
+          "caption": "La symétrie k ↦ n − k inverse l'ordre de parcours de l'intervalle d'entiers ⟦0, n⟧ tout en conservant globalement l'ensemble des termes.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 250\" width=\"760\" height=\"250\">\n  <defs>\n    <marker id=\"arrow-blue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1e40af\"/>\n    </marker>\n    <marker id=\"arrow-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#b91c1c\"/>\n    </marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"250\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"28\" font-family=\"serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Changements d'indices bijectifs sur ⟦0, n⟧ : Translation et Symétrie</text>\n  <line x1=\"70\" y1=\"85\" x2=\"690\" y2=\"85\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <text x=\"45\" y=\"89\" font-family=\"serif\" font-size=\"14\" font-style=\"italic\" fill=\"#1e40af\" font-weight=\"bold\">k :</text>\n  <circle cx=\"110\" cy=\"85\" r=\"6\" fill=\"#1e40af\"/>\n  <text x=\"110\" y=\"68\" font-family=\"serif\" font-size=\"14\" fill=\"#1e40af\" text-anchor=\"middle\">0</text>\n  <circle cx=\"210\" cy=\"85\" r=\"6\" fill=\"#1e40af\"/>\n  <text x=\"210\" y=\"68\" font-family=\"serif\" font-size=\"14\" fill=\"#1e40af\" text-anchor=\"middle\">1</text>\n  <circle cx=\"310\" cy=\"85\" r=\"6\" fill=\"#1e40af\"/>\n  <text x=\"310\" y=\"68\" font-family=\"serif\" font-size=\"14\" fill=\"#1e40af\" text-anchor=\"middle\">2</text>\n  <text x=\"410\" y=\"80\" font-family=\"serif\" font-size=\"18\" fill=\"#475569\" text-anchor=\"middle\">⋯</text>\n  <circle cx=\"510\" cy=\"85\" r=\"6\" fill=\"#1e40af\"/>\n  <text x=\"510\" y=\"68\" font-family=\"serif\" font-size=\"14\" fill=\"#1e40af\" text-anchor=\"middle\">n − 1</text>\n  <circle cx=\"630\" cy=\"85\" r=\"6\" fill=\"#1e40af\"/>\n  <text x=\"630\" y=\"68\" font-family=\"serif\" font-size=\"14\" fill=\"#1e40af\" text-anchor=\"middle\">n</text>\n\n  <line x1=\"70\" y1=\"185\" x2=\"690\" y2=\"185\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <text x=\"38\" y=\"189\" font-family=\"serif\" font-size=\"14\" font-style=\"italic\" fill=\"#b91c1c\" font-weight=\"bold\">j = n−k :</text>\n  <circle cx=\"110\" cy=\"185\" r=\"6\" fill=\"#b91c1c\"/>\n  <text x=\"110\" y=\"212\" font-family=\"serif\" font-size=\"14\" fill=\"#b91c1c\" text-anchor=\"middle\">n</text>\n  <circle cx=\"210\" cy=\"185\" r=\"6\" fill=\"#b91c1c\"/>\n  <text x=\"210\" y=\"212\" font-family=\"serif\" font-size=\"14\" fill=\"#b91c1c\" text-anchor=\"middle\">n − 1</text>\n  <circle cx=\"310\" cy=\"185\" r=\"6\" fill=\"#b91c1c\"/>\n  <text x=\"310\" y=\"212\" font-family=\"serif\" font-size=\"14\" fill=\"#b91c1c\" text-anchor=\"middle\">n − 2</text>\n  <text x=\"410\" y=\"190\" font-family=\"serif\" font-size=\"18\" fill=\"#475569\" text-anchor=\"middle\">⋯</text>\n  <circle cx=\"510\" cy=\"185\" r=\"6\" fill=\"#b91c1c\"/>\n  <text x=\"510\" y=\"212\" font-family=\"serif\" font-size=\"14\" fill=\"#b91c1c\" text-anchor=\"middle\">1</text>\n  <circle cx=\"630\" cy=\"185\" r=\"6\" fill=\"#b91c1c\"/>\n  <text x=\"630\" y=\"212\" font-family=\"serif\" font-size=\"14\" fill=\"#b91c1c\" text-anchor=\"middle\">0</text>\n\n  <path d=\"M 115 92 L 622 178\" stroke=\"#0d9488\" stroke-width=\"1.5\" stroke-dasharray=\"5,4\" marker-end=\"url(#arrow-red)\"/>\n  <path d=\"M 625 92 L 118 178\" stroke=\"#0d9488\" stroke-width=\"1.5\" stroke-dasharray=\"5,4\" marker-end=\"url(#arrow-red)\"/>\n  <path d=\"M 215 92 L 502 178\" stroke=\"#6366f1\" stroke-width=\"1.2\" stroke-dasharray=\"3,3\" marker-end=\"url(#arrow-blue)\"/>\n  <path d=\"M 505 92 L 218 178\" stroke=\"#6366f1\" stroke-width=\"1.2\" stroke-dasharray=\"3,3\" marker-end=\"url(#arrow-blue)\"/>\n  <rect x=\"255\" y=\"122\" width=\"250\" height=\"26\" rx=\"4\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"380\" y=\"140\" font-family=\"serif\" font-size=\"13\" fill=\"#0f172a\" text-anchor=\"middle\">Bijection involutive φ : k ↦ n − k</text>\n</svg>"
+        }
+      ]
+    },
+    {
+      "page_number": 4,
+      "section_code": "II.2",
+      "section_title": "II. Manipulations d'indices et changements de variables bijectifs — 2. Séparation par parité et paquets",
+      "pedagogical_focus": "Gestion chirurgicale des bornes selon la parité de N avec parties entières (Troesch) et regroupement par paquets (Bertault).",
+      "blocks": [
+        {
+          "type": "proposition",
+          "title": "Proposition 2.4 — Décomposition selon la parité de l'indice",
+          "content_latex": "Soit $(a_k)_{k \\in \\mathbb{N}}$ une suite à valeurs dans un groupe abélien.\\n1. **Cas d'une borne supérieure impaire $2n + 1$ :** $\\llbracket 0, 2n+1 \\rrbracket = \\{2p \\mid p \\in \\llbracket 0, n \\rrbracket\\} \\sqcup \\{2p+1 \\mid p \\in \\llbracket 0, n \\rrbracket\\}$, d'où :\\n$$\\sum_{k=0}^{2n+1} a_k = \\sum_{p=0}^n a_{2p} + \\sum_{p=0}^n a_{2p+1} = \\sum_{p=0}^n (a_{2p} + a_{2p+1}).$$\\n2. **Cas d'une borne supérieure paire $2n$ :** $\\llbracket 0, 2n \\rrbracket = \\{2p \\mid p \\in \\llbracket 0, n \\rrbracket\\} \\sqcup \\{2p+1 \\mid p \\in \\llbracket 0, n-1 \\rrbracket\\}$, d'où :\\n$$\\sum_{k=0}^{2n} a_k = \\sum_{p=0}^n a_{2p} + \\sum_{p=0}^{n-1} a_{2p+1} = a_{2n} + \\sum_{p=0}^{n-1} (a_{2p} + a_{2p+1}).$$\\n3. **Formule unifiée pour tout $N \\\\in \\\\mathbb{N}$ (Style Troesch) :** En utilisant la partie entière $\\lfloor \\cdot \\rfloor$ :\\n$$\\sum_{k=0}^N a_k = \\sum_{p=0}^{\\lfloor N/2 \\rfloor} a_{2p} + \\sum_{p=0}^{\\lfloor (N-1)/2 \\rfloor} a_{2p+1}.$$"
+        },
+        {
+          "type": "exemple",
+          "title": "Exemple 2.5 — Calcul de $S_n = \\sum_{k=1}^{2n} (-1)^k k^2$ par deux méthodes",
+          "content_latex": "**Méthode 1 (Regroupement par paquets de 2) :** On écrit $\\llbracket 1, 2n \\rrbracket = \\bigsqcup_{p=1}^n \\{2p-1, 2p\\}$, d'où :\\n$$S_n = \\sum_{p=1}^n \\left( (-1)^{2p} (2p)^2 + (-1)^{2p-1} (2p-1)^2 \\right) = \\sum_{p=1}^n \\left( (2p)^2 - (2p-1)^2 \\right) = \\sum_{p=1}^n (4p - 1) = 4\\frac{n(n+1)}{2} - n = n(2n+1).$$\\n**Méthode 2 (Séparation pair/impair) :**\\n$$S_n = \\sum_{p=1}^n (2p)^2 - \\sum_{p=1}^n (2p-1)^2 = 4 \\sum_{p=1}^n p^2 - \\left( \\sum_{k=1}^{2n} k^2 - 4 \\sum_{p=1}^n p^2 \\right) = 8 \\frac{n(n+1)(2n+1)}{6} - \\frac{2n(2n+1)(4n+1)}{6} = n(2n+1).$$"
+        },
+        {
+          "type": "exemple",
+          "title": "Exemple 2.6 — Lien avec les sommes harmoniques alternées",
+          "content_latex": "Soit $H_n = \\sum_{k=1}^n \\frac{1}{k}$ le $n$-ième nombre harmonique. Calculons $T_n = \\sum_{k=1}^{2n} \\frac{(-1)^{k-1}}{k}$. En séparant indices impairs et pairs :\\n$$T_n = \\sum_{p=1}^n \\frac{1}{2p-1} - \\sum_{p=1}^n \\frac{1}{2p} = \\left(\\sum_{k=1}^{2n} \\frac{1}{k} - \\sum_{p=1}^n \\frac{1}{2p}\\right) - \\sum_{p=1}^n \\frac{1}{2p} = H_{2n} - 2 \\cdot \\frac{1}{2} H_n = H_{2n} - H_n = \\sum_{k=n+1}^{2n} \\frac{1}{k}.$$\\nCette identité remarquable (identité de Catalan) permet notamment de déterminer la limite $\\lim_{n \\to +\\infty} \\sum_{k=n+1}^{2n} \\frac{1}{k} = \\ln 2$ par sommes de Riemann."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig_2_parite",
+          "title": "Illustration 2 — Partitionnement pair/impair et regroupement par paquets de 2",
+          "caption": "Sur ⟦0, 2n+1⟧, il y a exactement n+1 indices pairs et n+1 indices impairs, ce qui autorise le couplage terme à terme (a_{2p} + a_{2p+1}).",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 220\" width=\"760\" height=\"220\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"220\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"26\" font-family=\"serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Partitionnement de ⟦0, 2n + 1⟧ par parité et regroupement par paquets de 2</text>\n  <g transform=\"translate(45, 55)\">\n    <rect x=\"0\" y=\"0\" width=\"76\" height=\"44\" rx=\"5\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n    <text x=\"38\" y=\"27\" font-family=\"serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#1e40af\" text-anchor=\"middle\">a₀ (pair)</text>\n    <rect x=\"86\" y=\"0\" width=\"76\" height=\"44\" rx=\"5\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n    <text x=\"124\" y=\"27\" font-family=\"serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#92400e\" text-anchor=\"middle\">a₁ (imp.)</text>\n    <rect x=\"186\" y=\"0\" width=\"76\" height=\"44\" rx=\"5\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n    <text x=\"224\" y=\"27\" font-family=\"serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#1e40af\" text-anchor=\"middle\">a₂ (pair)</text>\n    <rect x=\"272\" y=\"0\" width=\"76\" height=\"44\" rx=\"5\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n    <text x=\"310\" y=\"27\" font-family=\"serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#92400e\" text-anchor=\"middle\">a₃ (imp.)</text>\n    <text x=\"385\" y=\"27\" font-family=\"serif\" font-size=\"20\" fill=\"#475569\" text-anchor=\"middle\">⋯</text>\n    <rect x=\"425\" y=\"0\" width=\"105\" height=\"44\" rx=\"5\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n    <text x=\"477\" y=\"27\" font-family=\"serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#1e40af\" text-anchor=\"middle\">a<tspan dy=\"3\" font-size=\"10\">2n</tspan><tspan dy=\"-3\"> (pair)</tspan></text>\n    <rect x=\"540\" y=\"0\" width=\"125\" height=\"44\" rx=\"5\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n    <text x=\"602\" y=\"27\" font-family=\"serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#92400e\" text-anchor=\"middle\">a<tspan dy=\"3\" font-size=\"10\">2n+1</tspan><tspan dy=\"-3\"> (imp.)</tspan></text>\n    <rect x=\"-4\" y=\"-6\" width=\"170\" height=\"56\" rx=\"8\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"1.8\" stroke-dasharray=\"4,3\"/>\n    <text x=\"81\" y=\"72\" font-family=\"serif\" font-size=\"12\" fill=\"#15803d\" font-weight=\"bold\" text-anchor=\"middle\">Paquet p = 0 : (a₀ + a₁)</text>\n    <rect x=\"182\" y=\"-6\" width=\"170\" height=\"56\" rx=\"8\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"1.8\" stroke-dasharray=\"4,3\"/>\n    <text x=\"267\" y=\"72\" font-family=\"serif\" font-size=\"12\" fill=\"#15803d\" font-weight=\"bold\" text-anchor=\"middle\">Paquet p = 1 : (a₂ + a₃)</text>\n    <rect x=\"421\" y=\"-6\" width=\"248\" height=\"56\" rx=\"8\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"1.8\" stroke-dasharray=\"4,3\"/>\n    <text x=\"545\" y=\"72\" font-family=\"serif\" font-size=\"12\" fill=\"#15803d\" font-weight=\"bold\" text-anchor=\"middle\">Paquet p = n : (a<tspan dy=\"3\" font-size=\"9\">2n</tspan><tspan dy=\"-3\"> + a</tspan><tspan dy=\"3\" font-size=\"9\">2n+1</tspan><tspan dy=\"-3\">)</tspan></text>\n    <rect x=\"55\" y=\"96\" width=\"560\" height=\"44\" rx=\"6\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/>\n    <text x=\"335\" y=\"123\" font-family=\"serif\" font-size=\"14\" fill=\"#0f172a\" text-anchor=\"middle\">∑<tspan dy=\"3\" font-size=\"10\">k=0</tspan><tspan dy=\"-6\" font-size=\"10\">2n+1</tspan><tspan dy=\"3\"> a</tspan><tspan dy=\"3\" font-size=\"10\">k</tspan><tspan dy=\"-3\"> = ∑</tspan><tspan dy=\"3\" font-size=\"10\">p=0</tspan><tspan dy=\"-6\" font-size=\"10\">n</tspan><tspan dy=\"3\"> a</tspan><tspan dy=\"3\" font-size=\"10\">2p</tspan><tspan dy=\"-3\"> + ∑</tspan><tspan dy=\"3\" font-size=\"10\">p=0</tspan><tspan dy=\"-6\" font-size=\"10\">n</tspan><tspan dy=\"3\"> a</tspan><tspan dy=\"3\" font-size=\"10\">2p+1</tspan><tspan dy=\"-3\"> = ∑</tspan><tspan dy=\"3\" font-size=\"10\">p=0</tspan><tspan dy=\"-6\" font-size=\"10\">n</tspan><tspan dy=\"3\"> (a</tspan><tspan dy=\"3\" font-size=\"10\">2p</tspan><tspan dy=\"-3\"> + a</tspan><tspan dy=\"3\" font-size=\"10\">2p+1</tspan><tspan dy=\"-3\">)</tspan></text>\n  </g>\n</svg>"
+        }
+      ]
+    },
+    {
+      "page_number": 5,
+      "section_code": "III.1",
+      "section_title": "III. Sommes et produits télescopiques — 1. Principe fondamental et fractions rationnelles",
+      "pedagogical_focus": "Identification d'une différence finie Δv_k, télescopage d'ordre 2 et décomposition en éléments simples (DES).",
+      "blocks": [
+        {
+          "type": "theoreme",
+          "title": "Théorème 3.1 — Sommes télescopiques (ordres 1 et 2)",
+          "content_latex": "Soit $(v_k)_{k \\in \\mathbb{Z}}$ une suite à valeurs dans un groupe abélien et $p, q \\in \\mathbb{Z}$ tels que $p \\le q$.\\n1. **Télescopage d'ordre 1 :**\\n$$\\sum_{k=p}^q (v_{k+1} - v_k) = v_{q+1} - v_p \\quad \\text{et} \\quad \\sum_{k=p}^q (v_k - v_{k+1}) = v_p - v_{q+1}.$$\\n2. **Télescopage d'ordre 2 :**\\n$$\\sum_{k=p}^q (v_{k+2} - 2v_{k+1} + v_k) = (v_{q+2} - v_{q+1}) - (v_{p+1} - v_p).$$"
+        },
+        {
+          "type": "proposition",
+          "title": "Démonstration par changement d'indice",
+          "content_latex": "Par linéarité de la somme et changement d'indice $j = k + 1$ dans la première somme :\\n$$\\sum_{k=p}^q (v_{k+1} - v_k) = \\sum_{k=p}^q v_{k+1} - \\sum_{k=p}^q v_k = \\sum_{j=p+1}^{q+1} v_j - \\sum_{k=p}^q v_k = \\left(v_{q+1} + \\sum_{j=p+1}^q v_j\\right) - \\left(\\sum_{k=p+1}^q v_k + v_p\\right) = v_{q+1} - v_p.$$"
+        },
+        {
+          "type": "methode",
+          "title": "En pratique (Style Bertault) — Trois familles archétypales de télescopage",
+          "content_latex": "Dès que le terme général $u_k$ s'écrit sous l'une des formes suivantes, pensez immédiatement à un télescopage :\\n- **Fractions rationnelles à pôles entiers consécutifs :** $u_k = \\frac{P(k)}{(k+a)(k+a+1)\\cdots(k+a+r)}$ avec $\\deg P \\le r - 1$. Une décomposition en éléments simples fait apparaître une combinaison linéaire télescopique.\\n- **Quantités factorielles :** $u_k = k \\cdot k! = (k+1 - 1)k! = (k+1)! - k!$, ou $u_k = \\frac{k}{(k+1)!} = \\frac{1}{k!} - \\frac{1}{(k+1)!}$.\\n- **Quantités radicales :** $u_k = \\frac{1}{\\sqrt{k+1} + \\sqrt{k}} = \\sqrt{k+1} - \\sqrt{k}$."
+        },
+        {
+          "type": "exemple",
+          "title": "Exemple 3.2 — Généralisation des sommes de fractions factorielles inverses",
+          "content_latex": "Soit $r \\in \\mathbb{N}^*$ fixé et $n \\in \\mathbb{N}^*$. Calculons $S_{n,r} = \\sum_{k=1}^n \\frac{1}{k(k+1)\\cdots(k+r)}$. Observons que :\\n$$(k+r) - k = r \\implies \\frac{1}{k(k+1)\\cdots(k+r)} = \\frac{1}{r} \\left( \\frac{1}{k(k+1)\\cdots(k+r-1)} - \\frac{1}{(k+1)(k+2)\\cdots(k+r)} \\right).$$\\nEn posant $v_k = \\frac{1}{k(k+1)\\cdots(k+r-1)}$, on reconnaît $\\frac{1}{r}(v_k - v_{k+1})$. Par télescopage :\\n$$S_{n,r} = \\frac{1}{r} (v_1 - v_{n+1}) = \\frac{1}{r} \\left( \\frac{1}{r!} - \\frac{1}{(n+1)(n+2)\\cdots(n+r)} \\right).$$\\nPour $r = 1$, on retrouve $\\sum_{k=1}^n \\frac{1}{k(k+1)} = 1 - \\frac{1}{n+1} = \\frac{n}{n+1}$ ; pour $r = 2$, $\\sum_{k=1}^n \\frac{1}{k(k+1)(k+2)} = \\frac{1}{4} - \\frac{1}{2(n+1)(n+2)}$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig_3_telescopage",
+          "title": "Illustration 3 — Mécanisme d'annulation en cascade d'une somme télescopique",
+          "caption": "Chaque terme v_j (pour p+1 ≤ j ≤ q) apparaît une fois avec le signe + et une fois avec le signe −, ne laissant subsister que les bornes extrêmes v_{q+1} − v_p.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 220\" width=\"760\" height=\"220\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"220\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"28\" font-family=\"serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Mécanisme d'annulation en cascade d'une somme télescopique</text>\n  <rect x=\"35\" y=\"65\" width=\"135\" height=\"55\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/>\n  <text x=\"102\" y=\"97\" font-family=\"serif\" font-size=\"15\" fill=\"#0f172a\" text-anchor=\"middle\">(v<tspan dy=\"4\" font-size=\"11\">p+1</tspan><tspan dy=\"-4\"> − </tspan><tspan font-weight=\"bold\" fill=\"#b91c1c\">v</tspan><tspan dy=\"4\" font-size=\"11\" font-weight=\"bold\" fill=\"#b91c1c\">p</tspan><tspan dy=\"-4\">)</tspan></text>\n  <text x=\"102\" y=\"138\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">k = p</text>\n  <text x=\"184\" y=\"97\" font-family=\"serif\" font-size=\"18\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">+</text>\n  <rect x=\"198\" y=\"65\" width=\"150\" height=\"55\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/>\n  <text x=\"273\" y=\"97\" font-family=\"serif\" font-size=\"15\" fill=\"#0f172a\" text-anchor=\"middle\">(v<tspan dy=\"4\" font-size=\"11\">p+2</tspan><tspan dy=\"-4\"> − v</tspan><tspan dy=\"4\" font-size=\"11\">p+1</tspan><tspan dy=\"-4\">)</tspan></text>\n  <text x=\"273\" y=\"138\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">k = p + 1</text>\n  <text x=\"366\" y=\"97\" font-family=\"serif\" font-size=\"18\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">+ ⋯ +</text>\n  <rect x=\"385\" y=\"65\" width=\"145\" height=\"55\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/>\n  <text x=\"457\" y=\"97\" font-family=\"serif\" font-size=\"15\" fill=\"#0f172a\" text-anchor=\"middle\">(v<tspan dy=\"4\" font-size=\"11\">q</tspan><tspan dy=\"-4\"> − v</tspan><tspan dy=\"4\" font-size=\"11\">q−1</tspan><tspan dy=\"-4\">)</tspan></text>\n  <text x=\"457\" y=\"138\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">k = q − 1</text>\n  <text x=\"545\" y=\"97\" font-family=\"serif\" font-size=\"18\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">+</text>\n  <rect x=\"560\" y=\"65\" width=\"155\" height=\"55\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/>\n  <text x=\"637\" y=\"97\" font-family=\"serif\" font-size=\"15\" fill=\"#0f172a\" text-anchor=\"middle\">(<tspan font-weight=\"bold\" fill=\"#15803d\">v</tspan><tspan dy=\"4\" font-size=\"11\" font-weight=\"bold\" fill=\"#15803d\">q+1</tspan><tspan dy=\"-4\"> − v</tspan><tspan dy=\"4\" font-size=\"11\">q</tspan><tspan dy=\"-4\">)</tspan></text>\n  <text x=\"637\" y=\"138\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">k = q</text>\n  <line x1=\"58\" y1=\"103\" x2=\"90\" y2=\"82\" stroke=\"#dc2626\" stroke-width=\"2.2\"/>\n  <line x1=\"292\" y1=\"103\" x2=\"332\" y2=\"82\" stroke=\"#dc2626\" stroke-width=\"2.2\"/>\n  <line x1=\"220\" y1=\"103\" x2=\"258\" y2=\"82\" stroke=\"#dc2626\" stroke-width=\"2.2\"/>\n  <line x1=\"474\" y1=\"103\" x2=\"512\" y2=\"82\" stroke=\"#dc2626\" stroke-width=\"2.2\"/>\n  <line x1=\"408\" y1=\"103\" x2=\"434\" y2=\"82\" stroke=\"#dc2626\" stroke-width=\"2.2\"/>\n  <line x1=\"654\" y1=\"103\" x2=\"682\" y2=\"82\" stroke=\"#dc2626\" stroke-width=\"2.2\"/>\n  <rect x=\"210\" y=\"160\" width=\"340\" height=\"40\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"185\" font-family=\"serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#14532d\" text-anchor=\"middle\">Bilan : seuls subsistent v<tspan dy=\"4\" font-size=\"11\">q+1</tspan><tspan dy=\"-4\"> (dernier) et −v</tspan><tspan dy=\"4\" font-size=\"11\">p</tspan><tspan dy=\"-4\"> (premier)</tspan></text>\n</svg>"
+        }
+      ]
+    },
+    {
+      "page_number": 6,
+      "section_code": "III.2",
+      "section_title": "III. Sommes et produits télescopiques — 2. Télescopages trigonométriques et produits télescopiques",
+      "pedagogical_focus": "Linéarisation par facteur multiplicateur sin(x/2) avec disjonction de cas (Bertault) et produits télescopiques inversibles (Troesch).",
+      "blocks": [
+        {
+          "type": "proposition",
+          "title": "Proposition 3.3 — Noyaux de Dirichlet et sommes trigonométriques par télescopage",
+          "content_latex": "Pour tout $x \\in \\mathbb{R}$ et tout $n \\in \\mathbb{N}$, posons $C_n(x) = \\sum_{k=0}^n \\cos(kx)$ et $S_n(x) = \\sum_{k=0}^n \\sin(kx)$.\\n- **Si $x \\equiv 0 \\pmod{2\\pi}$ :** $\\cos(kx) = 1$ et $\\sin(kx) = 0$ pour tout $k$, donc $C_n(x) = n + 1$ et $S_n(x) = 0$.\\n- **Si $x \\not\\equiv 0 \\pmod{2\\pi}$ :** Alors $\\sin(x/2) \\neq 0$, et :\\n$$C_n(x) = \\frac{\\sin\\left(\\frac{(n+1)x}{2}\\right)}{\\sin\\left(\\frac{x}{2}\\right)} \\cos\\left(\\frac{nx}{2}\\right) \\quad \\text{et} \\quad S_n(x) = \\frac{\\sin\\left(\\frac{(n+1)x}{2}\\right)}{\\sin\\left(\\frac{x}{2}\\right)} \\sin\\left(\\frac{nx}{2}\\right).$$"
+        },
+        {
+          "type": "methode",
+          "title": "Preuve directe par télescopage (et comparaison avec la méthode complexe)",
+          "content_latex": "D'après la formule trigonométrique $2 \\cos(kx) \\sin(x/2) = \\sin\\left(\\left(k+\\frac{1}{2}\\right)x\\right) - \\sin\\left(\\left(k-\\frac{1}{2}\\right)x\\right)$, en posant $v_k = \\sin\\left(\\left(k-\\frac{1}{2}\\right)x\\right)$, on obtient :\\n$$2 \\sin\\left(\\frac{x}{2}\\right) C_n(x) = \\sum_{k=0}^n (v_{k+1} - v_k) = v_{n+1} - v_0 = \\sin\\left(\\left(n+\\frac{1}{2}\\right)x\\right) + \\sin\\left(\\frac{x}{2}\\right) = 2 \\sin\\left(\\frac{(n+1)x}{2}\\right)\\cos\\left(\\frac{nx}{2}\\right).$$\\nOn divise alors par $2\\sin(x/2) \\neq 0$. (Cette méthode évite le passage par $\\mathbb{C}$ lorsque l'on travaille dans une algèbre où $\\cos$ et $\\sin$ sont définis directement)."
+        },
+        {
+          "type": "theoreme",
+          "title": "Théorème 3.4 — Produits télescopiques",
+          "content_latex": "Soit $(v_k)_{p \\le k \\le q+1}$ une famille d'éléments **inversibles** d'un anneau commutatif $A$ (par exemple des réels ou complexes **non nuls**). Alors :\\n$$\\prod_{k=p}^q \\frac{v_{k+1}}{v_k} = \\frac{v_{q+1}}{v_p} \\quad \\text{et} \\quad \\prod_{k=p}^q \\frac{v_k}{v_{k+1}} = \\frac{v_p}{v_{q+1}}.$$"
+        },
+        {
+          "type": "piege_classique",
+          "title": "Attention ! — Vérification impérative de la non-nullité",
+          "content_latex": "Avant de simplifier $\\prod_{k=p}^q \\frac{v_{k+1}}{v_k}$ en $\\frac{v_{q+1}}{v_p}$, il est **obligatoire** de vérifier que $v_k \\neq 0$ pour **tout** $k \\in \\llbracket p, q+1 \\rrbracket$ (et pas seulement pour $v_p$ !). Si un terme intermédiaire $v_{k_0}$ est nul, le produit entier est nul, alors que $\\frac{v_{q+1}}{v_p}$ serait non nul !"
+        },
+        {
+          "type": "exemple",
+          "title": "Exemple 3.5 — Produit rationnel et formule d'Euler-Viète pour $\\cos(x/2^k)$",
+          "content_latex": "1. Pour $n \\ge 2$, $\\displaystyle \\prod_{k=2}^n \\left(1 - \\frac{1}{k^2}\\right) = \\prod_{k=2}^n \\frac{(k-1)(k+1)}{k^2} = \\left(\\prod_{k=2}^n \\frac{k-1}{k}\\right)\\left(\\prod_{k=2}^n \\frac{k+1}{k}\\right) = \\frac{1}{n} \\cdot \\frac{n+1}{2} = \\frac{n+1}{2n}$.\\n2. Pour $x \\in \\mathbb{R} \\setminus \\pi\\mathbb{Z}$ et $n \\in \\mathbb{N}$, puisque $\\sin\\left(\\frac{x}{2^{k-1}}\\right) = 2\\sin\\left(\\frac{x}{2^k}\\right)\\cos\\left(\\frac{x}{2^k}\\right)$ avec $\\sin\\left(\\frac{x}{2^k}\\right) \\neq 0$, il vient par produit télescopique :\\n$$\\prod_{k=0}^n \\cos\\left(\\frac{x}{2^k}\\right) = \\prod_{k=0}^n \\frac{\\sin(x/2^{k-1})}{2\\sin(x/2^k)} = \\frac{1}{2^{n+1}} \\frac{\\sin(2x)}{\\sin(x/2^n)}.$$"
+        }
+      ],
+      "illustrations": []
+    },
+    {
+      "page_number": 7,
+      "section_code": "IV.1",
+      "section_title": "IV. Sommes classiques de référence — 1. Suites arithmétiques, géométriques et identité aⁿ − bⁿ",
+      "pedagogical_focus": "Formules de référence indispensables en MPSI, preuves géométriques par pavage et factorisation algébrique dans un anneau.",
+      "blocks": [
+        {
+          "type": "proposition",
+          "title": "Proposition 4.1 — Sommes des termes d'une suite arithmétique ou géométrique",
+          "content_latex": "1. **Suite arithmétique :** Si $(u_k)$ est une suite arithmétique dans un $\\mathbb{K}$-espace vectoriel ($\\operatorname{car}(\\mathbb{K}) \\neq 2$) et $p \\le q$, alors :\\n$$\\sum_{k=p}^q u_k = (q - p + 1) \\frac{u_p + u_q}{2} = (\\text{nombre de termes}) \\times \\frac{\\text{premier terme} + \\text{dernier terme}}{2}.$$\\nEn particulier, $\\sum_{k=1}^n k = \\frac{n(n+1)}{2}$ et $\\sum_{k=1}^n (2k - 1) = n^2$.\\n2. **Suite géométrique :** Soit $z \\in \\mathbb{C}$ et $p, q \\in \\mathbb{Z}$ avec $p \\le q$ :\\n$$\\sum_{k=p}^q z^k = \\begin{cases} q - p + 1 & \\text{si } z = 1, \\\\ z^p \\dfrac{1 - z^{q-p+1}}{1 - z} = \\dfrac{z^p - z^{q+1}}{1 - z} & \\text{si } z \\neq 1. \\end{cases}$$"
+        },
+        {
+          "type": "theoreme",
+          "title": "Théorème 4.2 — Factorisation de $a^n - b^n$ dans un anneau commutatif",
+          "content_latex": "Soit $(A, +, \\times)$ un anneau commutatif (ou deux éléments $a, b$ qui **commutent** dans un anneau quelconque). Pour tout $n \\in \\mathbb{N}^*$ :\\n$$a^n - b^n = (a - b) \\sum_{k=0}^{n-1} a^k b^{n-1-k} = (a - b)(a^{n-1} + a^{n-2}b + \\dots + ab^{n-2} + b^{n-1}).$$\\nDe plus, si $n \\in \\mathbb{N}^*$ est **impair**, en remplaçant $b$ par $-b$ :\\n$$a^n + b^n = (a + b) \\sum_{k=0}^{n-1} (-1)^k a^{n-1-k} b^k.$$"
+        },
+        {
+          "type": "proposition",
+          "title": "Démonstration par télescopage (Style Troesch)",
+          "content_latex": "Puisque $a$ et $b$ commutent, on développe le second membre en faisant entrer $(a - b)$ dans la somme :\\n$$(a - b) \\sum_{k=0}^{n-1} a^k b^{n-1-k} = \\sum_{k=0}^{n-1} \\left( a^{k+1} b^{n-1-k} - a^k b^{n-k} \\right).$$\\nEn posant $v_k = a^k b^{n-k}$ pour $k \\in \\llbracket 0, n \\rrbracket$, le terme général vaut $v_{k+1} - v_k$. Par télescopage, la somme est égale à $v_n - v_0 = a^n b^0 - a^0 b^n = a^n - b^n$."
+        },
+        {
+          "type": "exemple",
+          "title": "Exemple 4.3 — Application arithmétique (Mersenne et Fermat) et somme d'exponentielles complexes",
+          "content_latex": "1. Si $2^n - 1$ est premier ($n \\ge 2$), alors $n$ est nécessairement premier : si $n = de$ avec $d, e \\ge 2$, alors $2^n - 1 = (2^d)^e - 1^e$ est divisible par $2^d - 1 \\ge 3$, donc composé.\\n2. Pour $\\theta \\in \\mathbb{R} \\setminus 2\\pi\\mathbb{Z}$, la factorisation de l'angle moitié donne :\\n$$\\sum_{k=0}^n e^{ik\\theta} = \\frac{1 - e^{i(n+1)\\theta}}{1 - e^{i\\theta}} = \\frac{e^{i(n+1)\\theta/2}\\left(e^{-i(n+1)\\theta/2} - e^{i(n+1)\\theta/2}\\right)}{e^{i\\theta/2}\\left(e^{-i\\theta/2} - e^{i\\theta/2}\\right)} = e^{in\\theta/2} \\frac{\\sin\\left(\\frac{(n+1)\\theta}{2}\\right)}{\\sin\\left(\\frac{\\theta}{2}\\right)}.$$"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig_4_gauss_gnomon",
+          "title": "Illustration 4 — Preuves géométriques par pavage : Escalier de Gauss et Gnomons carrés",
+          "caption": "À gauche : l'assemblage de deux escaliers de taille n forme un rectangle n × (n+1). À droite : l'emboîtement de gnomons impairs 1, 3, ..., 2n−1 pave un carré de côté n.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 280\" width=\"760\" height=\"280\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"280\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"195\" y=\"28\" font-family=\"serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1. Somme des entiers (Escalier de Gauss, n = 5)</text>\n  <g transform=\"translate(65, 50)\">\n    <rect x=\"0\" y=\"0\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"36\" y=\"0\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"72\" y=\"0\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"108\" y=\"0\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"144\" y=\"0\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"180\" y=\"0\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"0\" y=\"32\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"36\" y=\"32\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"72\" y=\"32\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"108\" y=\"32\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"144\" y=\"32\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"180\" y=\"32\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"0\" y=\"64\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"36\" y=\"64\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"72\" y=\"64\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"108\" y=\"64\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"144\" y=\"64\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"180\" y=\"64\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"0\" y=\"96\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"36\" y=\"96\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"72\" y=\"96\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"108\" y=\"96\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"144\" y=\"96\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"180\" y=\"96\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"0\" y=\"128\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"36\" y=\"128\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"72\" y=\"128\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"108\" y=\"128\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"144\" y=\"128\" width=\"36\" height=\"32\" fill=\"#3b82f6\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <rect x=\"180\" y=\"128\" width=\"36\" height=\"32\" fill=\"#fed7aa\" stroke=\"#1e293b\" stroke-width=\"1.2\"/>\n    <text x=\"-14\" y=\"85\" font-family=\"serif\" font-size=\"14\" fill=\"#0f172a\" text-anchor=\"middle\">n</text>\n    <text x=\"108\" y=\"180\" font-family=\"serif\" font-size=\"14\" fill=\"#0f172a\" text-anchor=\"middle\">n + 1 colonnes</text>\n    <text x=\"108\" y=\"205\" font-family=\"serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#1e40af\" text-anchor=\"middle\">2 Sₙ = n(n + 1)</text>\n  </g>\n  <line x1=\"380\" y1=\"20\" x2=\"380\" y2=\"260\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <text x=\"570\" y=\"28\" font-family=\"serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">2. Somme des impairs (Gnomons, n = 4)</text>\n  <g transform=\"translate(475, 50)\">\n    <rect x=\"0\" y=\"0\" width=\"40\" height=\"40\" fill=\"#ef4444\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <text x=\"20\" y=\"25\" font-family=\"serif\" font-size=\"13\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">1</text>\n    <rect x=\"40\" y=\"0\" width=\"40\" height=\"40\" fill=\"#f59e0b\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <rect x=\"0\" y=\"40\" width=\"40\" height=\"40\" fill=\"#f59e0b\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <rect x=\"40\" y=\"40\" width=\"40\" height=\"40\" fill=\"#f59e0b\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <text x=\"60\" y=\"65\" font-family=\"serif\" font-size=\"13\" fill=\"#0f172a\" font-weight=\"bold\" text-anchor=\"middle\">3</text>\n    <rect x=\"80\" y=\"0\" width=\"40\" height=\"40\" fill=\"#10b981\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <rect x=\"80\" y=\"40\" width=\"40\" height=\"40\" fill=\"#10b981\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <rect x=\"0\" y=\"80\" width=\"40\" height=\"40\" fill=\"#10b981\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <rect x=\"40\" y=\"80\" width=\"40\" height=\"40\" fill=\"#10b981\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <rect x=\"80\" y=\"80\" width=\"40\" height=\"40\" fill=\"#10b981\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <text x=\"100\" y=\"105\" font-family=\"serif\" font-size=\"13\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">5</text>\n    <rect x=\"120\" y=\"0\" width=\"40\" height=\"40\" fill=\"#6366f1\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <rect x=\"120\" y=\"40\" width=\"40\" height=\"40\" fill=\"#6366f1\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <rect x=\"120\" y=\"80\" width=\"40\" height=\"40\" fill=\"#6366f1\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <rect x=\"0\" y=\"120\" width=\"40\" height=\"40\" fill=\"#6366f1\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <rect x=\"40\" y=\"120\" width=\"40\" height=\"40\" fill=\"#6366f1\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <rect x=\"80\" y=\"120\" width=\"40\" height=\"40\" fill=\"#6366f1\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <rect x=\"120\" y=\"120\" width=\"40\" height=\"40\" fill=\"#6366f1\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <text x=\"140\" y=\"145\" font-family=\"serif\" font-size=\"13\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">7</text>\n    <text x=\"80\" y=\"182\" font-family=\"serif\" font-size=\"14\" fill=\"#0f172a\" text-anchor=\"middle\">1 + 3 + 5 + ⋯ + (2n − 1)</text>\n    <text x=\"80\" y=\"205\" font-family=\"serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#4f46e5\" text-anchor=\"middle\">= n² (carré de côté n)</text>\n  </g>\n</svg>"
+        }
+      ]
+    },
+    {
+      "page_number": 8,
+      "section_code": "IV.2",
+      "section_title": "IV. Sommes classiques de référence — 2. Sommes des puissances kᵖ et sommes arithmético-géométriques",
+      "pedagogical_focus": "Formules des carrés et cubes, méthode générale de détermination polynomiale de S_p(n) et technique de dérivation.",
+      "blocks": [
+        {
+          "type": "proposition",
+          "title": "Proposition 4.4 — Sommes des premiers entiers, carrés et cubes",
+          "content_latex": "Pour tout $n \\in \\mathbb{N}$ :\\n$$\\sum_{k=1}^n k = \\frac{n(n+1)}{2}, \\qquad \\sum_{k=1}^n k^2 = \\frac{n(n+1)(2n+1)}{6}, \\qquad \\sum_{k=1}^n k^3 = \\left(\\frac{n(n+1)}{2}\\right)^2 = \\frac{n^2(n+1)^2}{4}.$$"
+        },
+        {
+          "type": "theoreme",
+          "title": "Théorème 4.5 — Calcul récursif et structure polynomiale de $S_p(n) = \\sum_{k=1}^n k^p$ (Style Troesch)",
+          "content_latex": "Pour tout $p \\in \\mathbb{N}$ et tout $n \\in \\mathbb{N}^*$, en sommant l'identité binomiale $(k+1)^{p+1} - k^{p+1} = \\sum_{r=0}^p \\binom{p+1}{r} k^r$ de $k = 1$ à $n$, on obtient par télescopage :\\n$$(n+1)^{p+1} - 1 = \\sum_{r=0}^p \\binom{p+1}{r} S_r(n) = (p+1) S_p(n) + \\sum_{r=0}^{p-1} \\binom{p+1}{r} S_r(n).$$\\nOn en déduit par récurrence forte sur $p$ qu'il existe un unique polynôme $B_p \\in \\mathbb{Q}[X]$ (polynôme de Faulhaber-Bernoulli) tel que :\\n1. Pour tout $n \\in \\mathbb{N}^*$, $S_p(n) = B_p(n)$ ;\\n2. $\\deg(B_p) = p + 1$, $B_p(0) = 0$, et le coefficient dominant de $B_p$ vaut $\\frac{1}{p+1}$ (d'où l'équivalent asymptotique fondamental $S_p(n) \\underset{n \\to +\\infty}{\\sim} \\frac{n^{p+1}}{p+1}$)."
+        },
+        {
+          "type": "methode",
+          "title": "En pratique (Style Bertault) — Calcul des sommes arithmético-géométriques $\\sum_{k=0}^n k q^k$",
+          "content_latex": "Soit $q \\in \\mathbb{C}$ et $n \\in \\mathbb{N}$. Pour calculer $G_n(q) = \\sum_{k=0}^n k q^k$ (et plus généralement $\\sum_{k=0}^n P(k) q^k$), on distingue impérativement $q = 1$ ($G_n(1) = \\frac{n(n+1)}{2}$) et $q \\neq 1$. Pour $q \\neq 1$, deux méthodes complémentaires s'offrent à nous :\\n1. **Méthode analytique (dérivation) :** On introduit la fonction polynomiale $f : x \\in \\mathbb{R} \\mapsto \\sum_{k=0}^n x^k = \\frac{1 - x^{n+1}}{1 - x}$ (pour $x \\neq 1$). En dérivant pour $x \\neq 1$, il vient :\\n$$f'(x) = \\sum_{k=1}^n k x^{k-1} = \\frac{-(n+1)x^n(1-x) + (1 - x^{n+1})}{(1 - x)^2} = \\frac{1 - (n+1)x^n + n x^{n+1}}{(1 - x)^2}.$$\\nPar prolongement par continuité (ou égalité de polynômes sur $\\mathbb{R} \\setminus \\{1\\}$, donc sur $\\mathbb{C}$ !), en multipliant par $q$ :\\n$$\\sum_{k=0}^n k q^k = q \\frac{1 - (n+1)q^n + n q^{n+1}}{(1 - q)^2}.$$\\n2. **Méthode algébrique directe (valable dans tout anneau) :** On calcule $(1 - q) G_n(q) = \\sum_{k=1}^n k q^k - \\sum_{k=1}^n k q^{k+1} = \\sum_{k=1}^n q^k - n q^{n+1} = \\frac{q - q^{n+1}}{1 - q} - n q^{n+1}$, ce qui redonne immédiatement le même résultat sans invoquer la dérivation."
+        }
+      ],
+      "illustrations": []
+    },
+    {
+      "page_number": 9,
+      "section_code": "V.1",
+      "section_title": "V. Sommes doubles et théorème de Fubini discret — 1. Sommation sur un ensemble produit",
+      "pedagogical_focus": "Formalisation des sommes doubles sur un ensemble fini Δ ⊂ I × J et factorisation des variables séparées.",
+      "blocks": [
+        {
+          "type": "theoreme",
+          "title": "Théorème 5.1 — Théorème de Fubini discret sur un produit cartésien",
+          "content_latex": "Soient $I$ et $J$ deux ensembles finis et $(a_{i,j})_{(i,j) \\in I \\times J}$ une famille d'éléments d'un groupe abélien. Alors :\\n$$\\sum_{(i,j) \\in I \\times J} a_{i,j} = \\sum_{i \\in I} \\left(\\sum_{j \\in J} a_{i,j}\\right) = \\sum_{j \\in J} \\left(\\sum_{i \\in I} a_{i,j}\\right).$$\\nEn particulier, sur le rectangle $\\llbracket p, q \\rrbracket \\times \\llbracket r, s \\rrbracket$ :\\n$$\\sum_{i=p}^q \\sum_{j=r}^s a_{i,j} = \\sum_{j=r}^s \\sum_{i=p}^q a_{i,j}.$$"
+        },
+        {
+          "type": "proposition",
+          "title": "Démonstration par partitionnement de $I \\times J$",
+          "content_latex": "Il suffit d'observer que $I \\times J = \\bigsqcup_{i \\in I} \\left(\\{i\\} \\times J\\right)$ est une partition finie de $I \\times J$ (les tranches horizontales $\\{i\\} \\times J$ étant deux à deux disjointes). Par associativité générale (Théorème 1.4) et bijection $\\{i\\} \\times J \\simeq J$ :\\n$$\\sum_{(i,j) \\in I \\times J} a_{i,j} = \\sum_{i \\in I} \\left(\\sum_{(i',j) \\in \\{i\\} \\times J} a_{i',j}\\right) = \\sum_{i \\in I} \\left(\\sum_{j \\in J} a_{i,j}\\right).$$\\nLa seconde égalité s'obtient symétriquement via la partition verticale $I \\times J = \\bigsqcup_{j \\in J} (I \\times \\{j\\})$."
+        },
+        {
+          "type": "corollaire",
+          "title": "Corollaire 5.2 — Factorisation des sommes doubles à variables séparées",
+          "content_latex": "Soient $(u_i)_{i \\in I}$ et $(v_j)_{j \\in J}$ deux familles finies d'éléments d'un anneau commutatif. Alors :\\n$$\\sum_{(i,j) \\in I \\times J} u_i v_j = \\left(\\sum_{i \\in I} u_i\\right)\\left(\\sum_{j \\in J} v_j\\right).$$"
+        },
+        {
+          "type": "remarque",
+          "title": "Preuve et mise en garde (Style Bertault)",
+          "content_latex": "Par linéarité, dans $\\sum_{i \\in I} \\left(\\sum_{j \\in J} u_i v_j\\right)$, le facteur $u_i$ est indépendant de l'indice interne $j$, donc $\\sum_{j \\in J} u_i v_j = u_i \\sum_{j \\in J} v_j$. En posant $V = \\sum_{j \\in J} v_j$ (qui est désormais une constante indépendante de $i$), on obtient $\\sum_{i \\in I} u_i V = V \\sum_{i \\in I} u_i$.\\n**Attention :** Cette factorisation exige impérativement que le domaine soit un **produit cartésien** $I \\times J$ (les bornes de $j$ ne doivent pas dépendre de $i$ !)."
+        },
+        {
+          "type": "exemple",
+          "title": "Exemple 5.3 — Calcul de $D_n = \\sum_{1 \\le i, j \\le n} |i - j|$",
+          "content_latex": "Par symétrie du terme $|i - j|$ entre $i$ et $j$, et comme $|i - i| = 0$ :\\n$$D_n = \\sum_{1 \\le i < j \\le n} (j - i) + \\sum_{1 \\le j < i \\le n} (i - j) = 2 \\sum_{1 \\le i < j \\le n} (j - i) = 2 \\sum_{j=2}^n \\sum_{i=1}^{j-1} (j - i).$$\\nOr, pour $j$ fixé, le changement d'indice $k = j - i$ donne $\\sum_{i=1}^{j-1} (j - i) = \\sum_{k=1}^{j-1} k = \\frac{(j-1)j}{2}$. D'où :\\n$$D_n = \\sum_{j=2}^n j(j-1) = \\sum_{j=1}^n (j^2 - j) = \\frac{n(n+1)(2n+1)}{6} - \\frac{n(n+1)}{2} = \\frac{n(n^2 - 1)}{3}.$$"
+        }
+      ],
+      "illustrations": []
+    },
+    {
+      "page_number": 10,
+      "section_code": "V.2",
+      "section_title": "V. Sommes doubles et théorème de Fubini discret — 2. Domaines triangulaires et carré d'une somme",
+      "pedagogical_focus": "Maîtrise des bornes dépendantes (1 ≤ i ≤ j ≤ n), méthode des fonctions indicatrices (Troesch) et identité du carré d'une somme.",
+      "blocks": [
+        {
+          "type": "theoreme",
+          "title": "Théorème 5.4 — Interversion de Fubini sur un domaine triangulaire",
+          "content_latex": "Soit $(a_{i,j})_{1 \\le i, j \\le n}$ une famille indexée par $\\llbracket 1, n \\rrbracket^2$.\\n1. **Triangle large ($1 \\le i \\le j \\le n$) :**\\n$$\\sum_{1 \\le i \\le j \\le n} a_{i,j} = \\sum_{i=1}^n \\left(\\sum_{j=i}^n a_{i,j}\\right) = \\sum_{j=1}^n \\left(\\sum_{i=1}^j a_{i,j}\\right).$$\\n2. **Triangle strict ($1 \\le i < j \\le n$) :**\\n$$\\sum_{1 \\le i < j \\le n} a_{i,j} = \\sum_{i=1}^{n-1} \\left(\\sum_{j=i+1}^n a_{i,j}\\right) = \\sum_{j=2}^n \\left(\\sum_{i=1}^{j-1} a_{i,j}\\right).$$"
+        },
+        {
+          "type": "methode",
+          "title": "Astuce redoutable (Style Troesch) — Justification mécanique par fonctions indicatrices",
+          "content_latex": "Pour ne jamais hésiter sur les bornes d'une interversion complexe, introduisons le symbole d'Iverson (ou fonction indicatrice) $\\mathbf{1}_{P} \\in \\{0, 1\\}$ valant $1$ si la propriété $P$ est vraie et $0$ sinon. Alors :\\n$$\\sum_{i=1}^n \\sum_{j=i}^n a_{i,j} = \\sum_{i=1}^n \\sum_{j=1}^n a_{i,j} \\mathbf{1}_{i \\le j} = \\sum_{j=1}^n \\sum_{i=1}^n a_{i,j} \\mathbf{1}_{i \\le j} = \\sum_{j=1}^n \\sum_{i=1}^j a_{i,j}.$$\\nL'interversion se fait désormais sur le **rectangle** $\\llbracket 1, n \\rrbracket^2$, où le théorème de Fubini rectangulaire s'applique sans aucune modification de bornes !"
+        },
+        {
+          "type": "corollaire",
+          "title": "Corollaire 5.5 — Développement du carré d'une somme finie",
+          "content_latex": "Soit $(a_i)_{i \\in I}$ une famille finie d'éléments d'un anneau commutatif (et $I = \\llbracket 1, n \\rrbracket$ pour la seconde égalité). Alors :\\n$$\\left(\\sum_{i \\in I} a_i\\right)^2 = \\sum_{(i,j) \\in I^2} a_i a_j = \\sum_{i=1}^n a_i^2 + 2 \\sum_{1 \\le i < j \\le n} a_i a_j = 2 \\sum_{1 \\le i \\le j \\le n} a_i a_j - \\sum_{i=1}^n a_i^2.$$"
+        },
+        {
+          "type": "exemple",
+          "title": "Exemple 5.6 — Calcul de $U_n = \\sum_{1 \\le i \\le j \\le n} \\frac{i}{j}$ et preuve de l'identité de Nicomaque",
+          "content_latex": "1. **Calcul de $U_n$ :** Choisissons l'ordre d'intégration qui simplifie le dénominateur $j$ :\\n$$U_n = \\sum_{j=1}^n \\sum_{i=1}^j \\frac{i}{j} = \\sum_{j=1}^n \\frac{1}{j} \\left(\\sum_{i=1}^j i\\right) = \\sum_{j=1}^n \\frac{1}{j} \\cdot \\frac{j(j+1)}{2} = \\frac{1}{2} \\sum_{j=1}^n (j + 1) = \\frac{n(n+3)}{4}.$$\\n2. **Identité de Nicomaque :** En développant $\\left(\\sum_{k=1}^n k\\right)^2$, on obtient :\\n$$\\left(\\sum_{k=1}^n k\\right)^2 = \\sum_{j=1}^n j^2 + 2 \\sum_{j=2}^n j \\left(\\sum_{i=1}^{j-1} i\\right) = \\sum_{j=1}^n j^2 + \\sum_{j=2}^n j^2(j-1) = \\sum_{j=1}^n j^2 + \\sum_{j=1}^n (j^3 - j^2) = \\sum_{j=1}^n j^3.$$"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig_5_fubini",
+          "title": "Illustration 5 — Double balayage (colonnes vs lignes) d'un domaine triangulaire",
+          "caption": "Le domaine triangulaire {(i, j) ∈ ⟦1, n⟧² | 1 ≤ i ≤ j ≤ n} peut être parcouru verticalement (j externe, i ≤ j) ou horizontalement (i externe, j ≥ i).",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 290\" width=\"760\" height=\"290\">\n  <defs>\n    <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d9488\"/>\n    </marker>\n    <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#7c3aed\"/>\n    </marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"290\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"26\" font-family=\"serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Théorème de Fubini discret sur le domaine triangulaire { (i, j) ∈ ⟦1, n⟧² | 1 ≤ i ≤ j ≤ n }</text>\n  <text x=\"190\" y=\"54\" font-family=\"serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0d9488\" text-anchor=\"middle\">Sommation par colonnes : ∑<tspan dy=\"3\" font-size=\"10\">j=1</tspan><tspan dy=\"-6\" font-size=\"10\">n</tspan><tspan dy=\"3\"> ( ∑</tspan><tspan dy=\"3\" font-size=\"10\">i=1</tspan><tspan dy=\"-6\" font-size=\"10\">j</tspan><tspan dy=\"3\"> a</tspan><tspan dy=\"3\" font-size=\"10\">i,j</tspan><tspan dy=\"-3\"> )</tspan></text>\n  <g transform=\"translate(75, 70)\">\n    <text x=\"-18\" y=\"20\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\">i=1</text>\n    <text x=\"-18\" y=\"60\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\">i=2</text>\n    <text x=\"-18\" y=\"100\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\">i=3</text>\n    <text x=\"-18\" y=\"140\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\">i=4</text>\n    <text x=\"25\" y=\"-6\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">j=1</text>\n    <text x=\"75\" y=\"-6\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">j=2</text>\n    <text x=\"125\" y=\"-6\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">j=3</text>\n    <text x=\"175\" y=\"-6\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">j=4</text>\n    <circle cx=\"25\" cy=\"16\" r=\"8\" fill=\"#14b8a6\"/>\n    <circle cx=\"75\" cy=\"16\" r=\"8\" fill=\"#14b8a6\"/>\n    <circle cx=\"125\" cy=\"16\" r=\"8\" fill=\"#14b8a6\"/>\n    <circle cx=\"175\" cy=\"16\" r=\"8\" fill=\"#14b8a6\"/>\n    <circle cx=\"25\" cy=\"56\" r=\"5\" fill=\"#e2e8f0\"/>\n    <circle cx=\"75\" cy=\"56\" r=\"8\" fill=\"#14b8a6\"/>\n    <circle cx=\"125\" cy=\"56\" r=\"8\" fill=\"#14b8a6\"/>\n    <circle cx=\"175\" cy=\"56\" r=\"8\" fill=\"#14b8a6\"/>\n    <circle cx=\"25\" cy=\"96\" r=\"5\" fill=\"#e2e8f0\"/>\n    <circle cx=\"75\" cy=\"96\" r=\"5\" fill=\"#e2e8f0\"/>\n    <circle cx=\"125\" cy=\"96\" r=\"8\" fill=\"#14b8a6\"/>\n    <circle cx=\"175\" cy=\"96\" r=\"8\" fill=\"#14b8a6\"/>\n    <circle cx=\"25\" cy=\"136\" r=\"5\" fill=\"#e2e8f0\"/>\n    <circle cx=\"75\" cy=\"136\" r=\"5\" fill=\"#e2e8f0\"/>\n    <circle cx=\"125\" cy=\"136\" r=\"5\" fill=\"#e2e8f0\"/>\n    <circle cx=\"175\" cy=\"136\" r=\"8\" fill=\"#14b8a6\"/>\n    <line x1=\"75\" y1=\"6\" x2=\"75\" y2=\"66\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#arr-g)\"/>\n    <line x1=\"125\" y1=\"6\" x2=\"125\" y2=\"106\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#arr-g)\"/>\n    <line x1=\"175\" y1=\"6\" x2=\"175\" y2=\"146\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"100\" y=\"175\" font-family=\"serif\" font-size=\"13\" fill=\"#0f172a\" text-anchor=\"middle\">Pour j fixé : i parcourt ⟦1, j⟧</text>\n  </g>\n  <line x1=\"380\" y1=\"45\" x2=\"380\" y2=\"265\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <text x=\"570\" y=\"54\" font-family=\"serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#7c3aed\" text-anchor=\"middle\">Sommation par lignes : ∑<tspan dy=\"3\" font-size=\"10\">i=1</tspan><tspan dy=\"-6\" font-size=\"10\">n</tspan><tspan dy=\"3\"> ( ∑</tspan><tspan dy=\"3\" font-size=\"10\">j=i</tspan><tspan dy=\"-6\" font-size=\"10\">n</tspan><tspan dy=\"3\"> a</tspan><tspan dy=\"3\" font-size=\"10\">i,j</tspan><tspan dy=\"-3\"> )</tspan></text>\n  <g transform=\"translate(465, 70)\">\n    <text x=\"-18\" y=\"20\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\">i=1</text>\n    <text x=\"-18\" y=\"60\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\">i=2</text>\n    <text x=\"-18\" y=\"100\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\">i=3</text>\n    <text x=\"-18\" y=\"140\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\">i=4</text>\n    <text x=\"25\" y=\"-6\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">j=1</text>\n    <text x=\"75\" y=\"-6\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">j=2</text>\n    <text x=\"125\" y=\"-6\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">j=3</text>\n    <text x=\"175\" y=\"-6\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">j=4</text>\n    <circle cx=\"25\" cy=\"16\" r=\"8\" fill=\"#8b5cf6\"/>\n    <circle cx=\"75\" cy=\"16\" r=\"8\" fill=\"#8b5cf6\"/>\n    <circle cx=\"125\" cy=\"16\" r=\"8\" fill=\"#8b5cf6\"/>\n    <circle cx=\"175\" cy=\"16\" r=\"8\" fill=\"#8b5cf6\"/>\n    <circle cx=\"25\" cy=\"56\" r=\"5\" fill=\"#e2e8f0\"/>\n    <circle cx=\"75\" cy=\"56\" r=\"8\" fill=\"#8b5cf6\"/>\n    <circle cx=\"125\" cy=\"56\" r=\"8\" fill=\"#8b5cf6\"/>\n    <circle cx=\"175\" cy=\"56\" r=\"8\" fill=\"#8b5cf6\"/>\n    <circle cx=\"25\" cy=\"96\" r=\"5\" fill=\"#e2e8f0\"/>\n    <circle cx=\"75\" cy=\"96\" r=\"5\" fill=\"#e2e8f0\"/>\n    <circle cx=\"125\" cy=\"96\" r=\"8\" fill=\"#8b5cf6\"/>\n    <circle cx=\"175\" cy=\"96\" r=\"8\" fill=\"#8b5cf6\"/>\n    <circle cx=\"25\" cy=\"136\" r=\"5\" fill=\"#e2e8f0\"/>\n    <circle cx=\"75\" cy=\"136\" r=\"5\" fill=\"#e2e8f0\"/>\n    <circle cx=\"125\" cy=\"136\" r=\"5\" fill=\"#e2e8f0\"/>\n    <circle cx=\"175\" cy=\"136\" r=\"8\" fill=\"#8b5cf6\"/>\n    <line x1=\"15\" y1=\"16\" x2=\"185\" y2=\"16\" stroke=\"#6d28d9\" stroke-width=\"2\" marker-end=\"url(#arr-p)\"/>\n    <line x1=\"65\" y1=\"56\" x2=\"185\" y2=\"56\" stroke=\"#6d28d9\" stroke-width=\"2\" marker-end=\"url(#arr-p)\"/>\n    <line x1=\"115\" y1=\"96\" x2=\"185\" y2=\"96\" stroke=\"#6d28d9\" stroke-width=\"2\" marker-end=\"url(#arr-p)\"/>\n    <text x=\"100\" y=\"175\" font-family=\"serif\" font-size=\"13\" fill=\"#0f172a\" text-anchor=\"middle\">Pour i fixé : j parcourt ⟦i, n⟧</text>\n  </g>\n</svg>"
+        }
+      ]
+    },
+    {
+      "page_number": 11,
+      "section_code": "V.3",
+      "section_title": "V. Sommes doubles et théorème de Fubini discret — 3. Sommation par diagonales et interversion ∑ / ∏",
+      "pedagogical_focus": "Produit de Cauchy fini (antidiagonales i+j=s) et distributivité généralisée (développement d'un produit de sommes).",
+      "blocks": [
+        {
+          "type": "proposition",
+          "title": "Proposition 5.7 — Sommation par antidiagonales (Produit de Cauchy discret)",
+          "content_latex": "Soit $(a_{i,j})_{(i,j) \\in \\mathbb{N}^2}$ une famille double. En effectuant le changement de variables bijectif $(i, j) \\mapsto (s = i + j, i)$ :\\n1. **Sur le triangle inférieur $\\Delta_n = \\{(i,j) \\in \\mathbb{N}^2 \\mid i + j \\le n\\}$ :**\\n$$\\sum_{0 \\le i + j \\le n} a_{i,j} = \\sum_{s=0}^n \\left(\\sum_{i=0}^s a_{i, s-i}\\right).$$\\n2. **Sur le carré complet $\\llbracket 0, n \\rrbracket^2$ :**\\n$$\\sum_{i=0}^n \\sum_{j=0}^n a_{i,j} = \\sum_{s=0}^{2n} \\left(\\sum_{i=\\max(0, s-n)}^{\\min(n, s)} a_{i, s-i}\\right).$$"
+        },
+        {
+          "type": "remarque",
+          "title": "Lien avec le produit de deux polynômes dans $\\mathbb{K}[X]$",
+          "content_latex": "Si $P(X) = \\sum_{i=0}^n a_i X^i$ et $Q(X) = \\sum_{j=0}^m b_j X^j$, alors en prolongeant les suites par $0$, le produit $P(X)Q(X)$ s'écrit $\\sum_{s=0}^{n+m} c_s X^s$ avec $c_s = \\sum_{i+j=s} a_i b_j = \\sum_{i=0}^s a_i b_{s-i}$. La formule de Cauchy permet également de prouver directement l'identité fonctionnelle de l'exponentielle ou des coefficients binomiaux."
+        },
+        {
+          "type": "theoreme",
+          "title": "Théorème 5.8 — Distributivité généralisée (Interversion $\\prod / \\sum$)",
+          "content_latex": "Soient $I$ un ensemble fini, $(J_i)_{i \\in I}$ une famille d'ensembles finis, et pour chaque $i \\in I$, une famille $(a_{i,j})_{j \\in J_i}$ d'éléments d'un anneau commutatif. En notant $\\mathcal{F} = \\prod_{i \\in I} J_i$ l'ensemble des applications $f : I \\to \\bigcup_{i \\in I} J_i$ telles que $\\forall i \\in I, f(i) \\in J_i$ :\\n$$\\prod_{i \\in I} \\left(\\sum_{j \\in J_i} a_{i,j}\\right) = \\sum_{f \\in \\prod_{i \\in I} J_i} \\left(\\prod_{i \\in I} a_{i, f(i)}\\right).$$"
+        },
+        {
+          "type": "corollaire",
+          "title": "Corollaire 5.9 — Développement de $\\prod_{i=1}^n (a_i + b_i)$ et fonctions symétriques élémentaires",
+          "content_latex": "1. Pour $(a_1, \\dots, a_n), (b_1, \\dots, b_n) \\in A^n$ (anneau commutatif) :\\n$$\\prod_{i=1}^n (a_i + b_i) = \\sum_{I \\subset \\llbracket 1, n \\rrbracket} \\left(\\prod_{i \\in I} a_i\\right) \\left(\\prod_{j \\in \\llbracket 1, n \\rrbracket \\setminus I} b_j\\right).$$\\n2. En particulier, pour $X$ une indéterminée et $x_1, \\dots, x_n \\in \\mathbb{K}$ :\\n$$\\prod_{i=1}^n (X + x_i) = \\sum_{k=0}^n \\sigma_k(x_1, \\dots, x_n) X^{n-k}, \\quad \\text{où} \\quad \\sigma_k(x_1, \\dots, x_n) = \\sum_{1 \\le i_1 < i_2 < \\dots < i_k \\le n} x_{i_1} x_{i_2} \\cdots x_{i_k}$$ est le $k$-ième polynôme symétrique élémentaire (avec $\\sigma_0 = 1$)."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig_6_cauchy",
+          "title": "Illustration 6 — Partitionnement de ⟦0, 3⟧² par antidiagonales s = i + j",
+          "caption": "Le regroupement par diagonales constantes s = i + j transforme un produit de deux sommes en une somme de produits de convolution.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 250\" width=\"760\" height=\"250\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"250\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"26\" font-family=\"serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Sommation par antidiagonales (Produit de Cauchy sur ⟦0, 3⟧²)</text>\n  <g transform=\"translate(80, 50)\">\n    <text x=\"25\" y=\"-6\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">j=0</text>\n    <text x=\"85\" y=\"-6\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">j=1</text>\n    <text x=\"145\" y=\"-6\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">j=2</text>\n    <text x=\"205\" y=\"-6\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">j=3</text>\n    <text x=\"-18\" y=\"22\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\">i=0</text>\n    <text x=\"-18\" y=\"64\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\">i=1</text>\n    <text x=\"-18\" y=\"106\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\">i=2</text>\n    <text x=\"-18\" y=\"148\" font-family=\"serif\" font-size=\"12\" fill=\"#475569\">i=3</text>\n    <circle cx=\"25\" cy=\"18\" r=\"11\" fill=\"#ef4444\"/>\n    <text x=\"25\" y=\"22\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=0</text>\n    <circle cx=\"85\" cy=\"18\" r=\"11\" fill=\"#f59e0b\"/>\n    <text x=\"85\" y=\"22\" font-family=\"serif\" font-size=\"11\" fill=\"#0f172a\" font-weight=\"bold\" text-anchor=\"middle\">s=1</text>\n    <circle cx=\"25\" cy=\"60\" r=\"11\" fill=\"#f59e0b\"/>\n    <text x=\"25\" y=\"64\" font-family=\"serif\" font-size=\"11\" fill=\"#0f172a\" font-weight=\"bold\" text-anchor=\"middle\">s=1</text>\n    <circle cx=\"145\" cy=\"18\" r=\"11\" fill=\"#10b981\"/>\n    <text x=\"145\" y=\"22\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=2</text>\n    <circle cx=\"85\" cy=\"60\" r=\"11\" fill=\"#10b981\"/>\n    <text x=\"85\" y=\"64\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=2</text>\n    <circle cx=\"25\" cy=\"102\" r=\"11\" fill=\"#10b981\"/>\n    <text x=\"25\" y=\"106\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=2</text>\n    <circle cx=\"205\" cy=\"18\" r=\"11\" fill=\"#3b82f6\"/>\n    <text x=\"205\" y=\"22\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=3</text>\n    <circle cx=\"145\" cy=\"60\" r=\"11\" fill=\"#3b82f6\"/>\n    <text x=\"145\" y=\"64\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=3</text>\n    <circle cx=\"85\" cy=\"102\" r=\"11\" fill=\"#3b82f6\"/>\n    <text x=\"85\" y=\"106\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=3</text>\n    <circle cx=\"25\" cy=\"144\" r=\"11\" fill=\"#3b82f6\"/>\n    <text x=\"25\" y=\"148\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=3</text>\n    <circle cx=\"205\" cy=\"60\" r=\"11\" fill=\"#8b5cf6\"/>\n    <text x=\"205\" y=\"64\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=4</text>\n    <circle cx=\"145\" cy=\"102\" r=\"11\" fill=\"#8b5cf6\"/>\n    <text x=\"145\" y=\"106\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=4</text>\n    <circle cx=\"85\" cy=\"144\" r=\"11\" fill=\"#8b5cf6\"/>\n    <text x=\"85\" y=\"148\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=4</text>\n    <circle cx=\"205\" cy=\"102\" r=\"11\" fill=\"#ec4899\"/>\n    <text x=\"205\" y=\"106\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=5</text>\n    <circle cx=\"145\" cy=\"144\" r=\"11\" fill=\"#ec4899\"/>\n    <text x=\"145\" y=\"148\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=5</text>\n    <circle cx=\"205\" cy=\"144\" r=\"11\" fill=\"#64748b\"/>\n    <text x=\"205\" y=\"148\" font-family=\"serif\" font-size=\"11\" fill=\"#ffffff\" font-weight=\"bold\" text-anchor=\"middle\">s=6</text>\n    <line x1=\"205\" y1=\"18\" x2=\"25\" y2=\"144\" stroke=\"#1e40af\" stroke-width=\"1.5\" stroke-dasharray=\"4,3\"/>\n    <line x1=\"145\" y1=\"18\" x2=\"25\" y2=\"102\" stroke=\"#047857\" stroke-width=\"1.5\" stroke-dasharray=\"4,3\"/>\n  </g>\n  <rect x=\"350\" y=\"55\" width=\"380\" height=\"160\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/>\n  <text x=\"540\" y=\"82\" font-family=\"serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Changement de variables (i, j) ↦ (s = i + j, i)</text>\n  <text x=\"540\" y=\"110\" font-family=\"serif\" font-size=\"13\" fill=\"#334155\" text-anchor=\"middle\">1. Triangle inférieur (0 ≤ i + j ≤ n) :</text>\n  <text x=\"540\" y=\"132\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#047857\" text-anchor=\"middle\">∑<tspan dy=\"3\" font-size=\"10\">0≤i+j≤n</tspan><tspan dy=\"-3\"> a</tspan><tspan dy=\"3\" font-size=\"10\">i</tspan><tspan dy=\"-3\">b</tspan><tspan dy=\"3\" font-size=\"10\">j</tspan><tspan dy=\"-3\"> = ∑</tspan><tspan dy=\"3\" font-size=\"10\">s=0</tspan><tspan dy=\"-6\" font-size=\"10\">n</tspan><tspan dy=\"3\"> ( ∑</tspan><tspan dy=\"3\" font-size=\"10\">i=0</tspan><tspan dy=\"-6\" font-size=\"10\">s</tspan><tspan dy=\"3\"> a</tspan><tspan dy=\"3\" font-size=\"10\">i</tspan><tspan dy=\"-3\">b</tspan><tspan dy=\"3\" font-size=\"10\">s−i</tspan><tspan dy=\"-3\"> )</tspan></text>\n  <text x=\"540\" y=\"165\" font-family=\"serif\" font-size=\"13\" fill=\"#334155\" text-anchor=\"middle\">2. Carré complet (⟦0, n⟧²) :</text>\n  <text x=\"540\" y=\"189\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e40af\" text-anchor=\"middle\">∑<tspan dy=\"3\" font-size=\"10\">s=0</tspan><tspan dy=\"-6\" font-size=\"10\">2n</tspan><tspan dy=\"3\"> ( ∑</tspan><tspan dy=\"3\" font-size=\"10\">i=max(0, s−n)</tspan><tspan dy=\"-6\" font-size=\"10\">min(n, s)</tspan><tspan dy=\"3\"> a</tspan><tspan dy=\"3\" font-size=\"10\">i</tspan><tspan dy=\"-3\">b</tspan><tspan dy=\"3\" font-size=\"10\">s−i</tspan><tspan dy=\"-3\"> )</tspan></text>\n</svg>"
+        }
+      ]
+    },
+    {
+      "page_number": 12,
+      "section_code": "VI.1",
+      "section_title": "VI. Transformation d'Abel (Sommation par parties) — 1. Énoncé, preuves et interprétation",
+      "pedagogical_focus": "Analogue discret de l'intégration par parties, double démonstration (télescopage et Fubini) et interprétation géométrique.",
+      "blocks": [
+        {
+          "type": "introduction_bibmath",
+          "title": "Motivation : l'intégration par parties du monde discret",
+          "content_latex": "En analyse continue, l'intégration par parties $\\int_a^b f'(t)g(t)\\,dt = [f(t)g(t)]_a^b - \\int_a^b f(t)g'(t)\\,dt$ permet de transférer la dérivation d'un facteur difficile à intégrer vers un facteur régulier. En calcul discret, l'opérateur aux différences finies $\\Delta u_k = u_{k+1} - u_k$ joue le rôle de la dérivée, et la somme partielle $A_k = \\sum_{j=p}^k a_j$ joue le rôle d'une primitive de $a_k$ (puisque $a_k = A_k - A_{k-1}$). La transformation d'Abel en est l'exact analogue discret."
+        },
+        {
+          "type": "theoreme",
+          "title": "Théorème 6.1 — Transformation d'Abel (Sommation par parties)",
+          "content_latex": "Soient $p, q \\in \\mathbb{Z}$ avec $p \\le q$, et soient $(a_k)_{p \\le k \\le q}$ et $(b_k)_{p \\le k \\le q}$ deux familles d'éléments d'un anneau commutatif $A$. Pour tout $k \\in \\llbracket p-1, q \\rrbracket$, posons la somme partielle cumulée :\\n$$A_k = \\sum_{j=p}^k a_j \\quad (\\text{avec la convention } A_{p-1} = 0).$$\\nAlors :\\n$$\\sum_{k=p}^q a_k b_k = A_q b_q + \\sum_{k=p}^{q-1} A_k (b_k - b_{k+1}) = A_q b_q - \\sum_{k=p}^{q-1} A_k (b_{k+1} - b_k).$$"
+        },
+        {
+          "type": "proposition",
+          "title": "Double démonstration (Algebrique par décalage & Géométrique par Fubini)",
+          "content_latex": "**Preuve 1 (Par décalage d'indice) :** Pour tout $k \\in \\llbracket p, q \\rrbracket$, on a $a_k = A_k - A_{k-1}$. Ainsi :\\n$$\\sum_{k=p}^q a_k b_k = \\sum_{k=p}^q (A_k - A_{k-1}) b_k = \\sum_{k=p}^q A_k b_k - \\sum_{k=p}^q A_{k-1} b_k.$$\\nDans la seconde somme, posons $j = k - 1$ ; puisque $A_{p-1} = 0$, le terme pour $j = p - 1$ est nul, d'où :\\n$$\\sum_{k=p}^q a_k b_k = A_q b_q + \\sum_{k=p}^{q-1} A_k b_k - \\sum_{j=p}^{q-1} A_j b_{j+1} = A_q b_q + \\sum_{k=p}^{q-1} A_k (b_k - b_{k+1}).$$\\n\\n**Preuve 2 (Par Fubini discret, style Troesch) :** En écrivant $b_k = b_q + \\sum_{i=k}^{q-1} (b_i - b_{i+1})$ par télescopage :\\n$$\\sum_{k=p}^q a_k b_k = \\left(\\sum_{k=p}^q a_k\\right) b_q + \\sum_{k=p}^{q-1} a_k \\sum_{i=k}^{q-1} (b_i - b_{i+1}) = A_q b_q + \\sum_{i=p}^{q-1} (b_i - b_{i+1}) \\left(\\sum_{k=p}^i a_k\\right) = A_q b_q + \\sum_{i=p}^{q-1} A_i (b_i - b_{i+1}).$$"
+        },
+        {
+          "type": "remarque",
+          "title": "Variante avec $b_{q+1}$",
+          "content_latex": "Si la suite $(b_k)$ est également définie au rang $q+1$, la formule s'écrit de manière encore plus symétrique :\\n$$\\sum_{k=p}^q a_k b_k = A_q b_{q+1} - \\sum_{k=p}^q A_k (b_{k+1} - b_k).$$"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig_7_abel",
+          "title": "Illustration 7 — Interprétation géométrique par aires de la transformation d'Abel",
+          "caption": "L'aire totale sous l'escalier positif (a_k ≥ 0, b_k décroissante) se calcule soit par colonnes verticales a_k b_k, soit par bandes horizontales A_k (b_k − b_{k+1}).",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 270\" width=\"760\" height=\"270\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"270\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"26\" font-family=\"serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Interprétation géométrique par aires de la Transformation d'Abel (n = 4)</text>\n  <line x1=\"70\" y1=\"220\" x2=\"680\" y2=\"220\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <line x1=\"70\" y1=\"220\" x2=\"70\" y2=\"45\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <rect x=\"70\" y=\"55\" width=\"110\" height=\"40\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/>\n  <text x=\"125\" y=\"79\" font-family=\"serif\" font-size=\"12\" fill=\"#1e3a8a\" font-weight=\"bold\" text-anchor=\"middle\">A₁(b₁ − b₂)</text>\n  <rect x=\"70\" y=\"95\" width=\"240\" height=\"40\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/>\n  <text x=\"190\" y=\"119\" font-family=\"serif\" font-size=\"12\" fill=\"#14532d\" font-weight=\"bold\" text-anchor=\"middle\">A₂(b₂ − b₃)</text>\n  <rect x=\"70\" y=\"135\" width=\"390\" height=\"40\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"1.5\"/>\n  <text x=\"265\" y=\"159\" font-family=\"serif\" font-size=\"12\" fill=\"#78350f\" font-weight=\"bold\" text-anchor=\"middle\">A₃(b₃ − b₄)</text>\n  <rect x=\"70\" y=\"175\" width=\"550\" height=\"45\" fill=\"#f3e8ff\" stroke=\"#6d28d9\" stroke-width=\"1.5\"/>\n  <text x=\"345\" y=\"202\" font-family=\"serif\" font-size=\"12\" fill=\"#4c1d95\" font-weight=\"bold\" text-anchor=\"middle\">A₄ · b₄</text>\n  <line x1=\"180\" y1=\"55\" x2=\"180\" y2=\"220\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-dasharray=\"4,3\"/>\n  <line x1=\"310\" y1=\"95\" x2=\"310\" y2=\"220\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-dasharray=\"4,3\"/>\n  <line x1=\"460\" y1=\"135\" x2=\"460\" y2=\"220\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-dasharray=\"4,3\"/>\n  <line x1=\"620\" y1=\"175\" x2=\"620\" y2=\"220\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-dasharray=\"4,3\"/>\n  <text x=\"62\" y=\"59\" font-family=\"serif\" font-size=\"12\" fill=\"#0f172a\" text-anchor=\"end\">b₁</text>\n  <text x=\"62\" y=\"99\" font-family=\"serif\" font-size=\"12\" fill=\"#0f172a\" text-anchor=\"end\">b₂</text>\n  <text x=\"62\" y=\"139\" font-family=\"serif\" font-size=\"12\" fill=\"#0f172a\" text-anchor=\"end\">b₃</text>\n  <text x=\"62\" y=\"179\" font-family=\"serif\" font-size=\"12\" fill=\"#0f172a\" text-anchor=\"end\">b₄</text>\n  <text x=\"62\" y=\"223\" font-family=\"serif\" font-size=\"12\" fill=\"#0f172a\" text-anchor=\"end\">0</text>\n  <text x=\"125\" y=\"236\" font-family=\"serif\" font-size=\"12\" fill=\"#b91c1c\" text-anchor=\"middle\">a₁</text>\n  <text x=\"245\" y=\"236\" font-family=\"serif\" font-size=\"12\" fill=\"#b91c1c\" text-anchor=\"middle\">a₂</text>\n  <text x=\"385\" y=\"236\" font-family=\"serif\" font-size=\"12\" fill=\"#b91c1c\" text-anchor=\"middle\">a₃</text>\n  <text x=\"540\" y=\"236\" font-family=\"serif\" font-size=\"12\" fill=\"#b91c1c\" text-anchor=\"middle\">a₄</text>\n  <text x=\"180\" y=\"254\" font-family=\"serif\" font-size=\"11\" fill=\"#1e40af\" text-anchor=\"middle\">A₁</text>\n  <text x=\"310\" y=\"254\" font-family=\"serif\" font-size=\"11\" fill=\"#1e40af\" text-anchor=\"middle\">A₂</text>\n  <text x=\"460\" y=\"254\" font-family=\"serif\" font-size=\"11\" fill=\"#1e40af\" text-anchor=\"middle\">A₃</text>\n  <text x=\"620\" y=\"254\" font-family=\"serif\" font-size=\"11\" fill=\"#1e40af\" text-anchor=\"middle\">A₄</text>\n  <rect x=\"495\" y=\"45\" width=\"245\" height=\"68\" rx=\"6\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"617\" y=\"65\" font-family=\"serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Double découpage de l'escalier :</text>\n  <text x=\"617\" y=\"84\" font-family=\"serif\" font-size=\"11\" fill=\"#b91c1c\" text-anchor=\"middle\">Colonnes : ∑ aₖ bₖ</text>\n  <text x=\"617\" y=\"102\" font-family=\"serif\" font-size=\"11\" fill=\"#1e40af\" text-anchor=\"middle\">Lignes : A₄b₄ + ∑ Aₖ(bₖ − bₖ₊₁)</text>\n</svg>"
+        }
+      ]
+    },
+    {
+      "page_number": 13,
+      "section_code": "VI.2",
+      "section_title": "VI. Transformation d'Abel (Sommation par parties) — 2. Applications analytiques et algébriques",
+      "pedagogical_focus": "Lemme de majoration de Dirichlet-Abel sur les sommes trigonométriques et calcul exact de sommes pondérées.",
+      "blocks": [
+        {
+          "type": "theoreme",
+          "title": "Théorème 6.2 — Lemme de majoration de Dirichlet-Abel",
+          "content_latex": "Soient $(a_k)_{p \\le k \\le q}$ une famille de nombres complexes et $(b_k)_{p \\le k \\le q}$ une famille de nombres réels **positifs et décroissants** ($b_p \\ge b_{p+1} \\ge \\dots \\ge b_q \\ge 0$). On suppose qu'il existe un réel $M > 0$ tel que toutes les sommes partielles $A_k = \\sum_{j=p}^k a_j$ vérifient $|A_k| \\le M$ pour tout $k \\in \\llbracket p, q \\rrbracket$. Alors :\\n$$\\left| \\sum_{k=p}^q a_k b_k \\right| \\le M b_p.$$"
+        },
+        {
+          "type": "proposition",
+          "title": "Démonstration par inégalité triangulaire et télescopage",
+          "content_latex": "D'après la transformation d'Abel, $\\sum_{k=p}^q a_k b_k = A_q b_q + \\sum_{k=p}^{q-1} A_k (b_k - b_{k+1})$. Or, par hypothèse, $b_q \\ge 0$ et pour tout $k \\in \\llbracket p, q-1 \\rrbracket$, $b_k - b_{k+1} \\ge 0$. L'inégalité triangulaire donne donc :\\n$$\\left| \\sum_{k=p}^q a_k b_k \\right| \\le |A_q| b_q + \\sum_{k=p}^{q-1} |A_k| (b_k - b_{k+1}) \\le M \\left( b_q + \\sum_{k=p}^{q-1} (b_k - b_{k+1}) \\right).$$\\nLa somme entre parenthèses est télescopique et vaut $b_q + (b_p - b_q) = b_p$, d'où la majoration remarquable $\\left| \\sum_{k=p}^q a_k b_k \\right| \\le M b_p$, **indépendante de $q$** !"
+        },
+        {
+          "type": "corollaire",
+          "title": "Corollaire 6.3 — Majoration uniforme des sommes trigonométriques pondérées",
+          "content_latex": "Soit $\\theta \\in \\mathbb{R} \\setminus 2\\pi\\mathbb{Z}$ et $(b_k)_{k \\ge 1}$ une suite réelle positive décroissante. Pour tous entiers $1 \\le p \\le q$ :\\n$$\\left| \\sum_{k=p}^q b_k e^{ik\\theta} \\right| \\le \\frac{b_p}{|\\sin(\\theta/2)|}, \\quad \\text{et par suite} \\quad \\left| \\sum_{k=p}^q b_k \\cos(k\\theta) \\right| \\le \\frac{b_p}{|\\sin(\\theta/2)|} \\quad \\text{et} \\quad \\left| \\sum_{k=p}^q b_k \\sin(k\\theta) \\right| \\le \\frac{b_p}{|\\sin(\\theta/2)|}.$$"
+        },
+        {
+          "type": "remarque",
+          "title": "Justification et portée en analyse (MPSI — Semestre 2)",
+          "content_latex": "En effet, pour $a_k = e^{ik\\theta}$, on a $\\left|A_k\\right| = \\left|\\sum_{j=p}^k e^{ij\\theta}\\right| = \\left|\\frac{e^{ip\\theta} - e^{i(k+1)\\theta}}{1 - e^{i\\theta}}\\right| \\le \\frac{2}{|1 - e^{i\\theta}|} = \\frac{2}{2|\\sin(\\theta/2)|} = \\frac{1}{|\\sin(\\theta/2)|}$. Ce résultat est la clé de voûte de la convergence des séries de Fourier et des séries semi-convergentes $\\sum_{k \\ge 1} \\frac{\\sin(k\\theta)}{k}$."
+        },
+        {
+          "type": "exemple",
+          "title": "Exemple 6.4 — Calcul exact de $W_n = \\sum_{k=1}^n k 2^k$ par transformation d'Abel",
+          "content_latex": "Posons $a_k = 2^k$ et $b_k = k$. Alors $A_k = \\sum_{j=1}^k 2^j = 2(2^k - 1) = 2^{k+1} - 2$ et $b_k - b_{k+1} = -1$. La transformation d'Abel livre immédiatement :\\n$$W_n = A_n b_n + \\sum_{k=1}^{n-1} A_k (b_k - b_{k+1}) = n(2^{n+1} - 2) - \\sum_{k=1}^{n-1} (2^{k+1} - 2) = n 2^{n+1} - 2n - (2^{n+1} - 4 - 2(n-1)) = (n - 1)2^{n+1} + 2.$$"
+        }
+      ],
+      "illustrations": []
+    },
+    {
+      "page_number": 14,
+      "section_code": "VII.1",
+      "section_title": "VII. Coefficients binomiaux et formule du binôme — 1. Définitions et propriétés fondamentales",
+      "pedagogical_focus": "Extension aux entiers négatifs ou > n (Bertault), doubles preuves algébriques et combinatoires : symétrie, Pascal et formule du pion (Troesch).",
+      "blocks": [
+        {
+          "type": "definition",
+          "title": "Definition 7.1 — Coefficients binomiaux sur $\\mathbb{N} \\times \\mathbb{Z}$",
+          "content_latex": "Soit $n \\in \\mathbb{N}$ et $k \\in \\mathbb{Z}$. On appelle coefficient binomial $\\binom{n}{k}$ le nombre de parties à $k$ éléments d'un ensemble fini $E$ de cardinal $n$ : $\\binom{n}{k} = \\operatorname{Card}(\\mathcal{P}_k(E))$.\\n- Si $k < 0$ ou $k > n$, il n'existe aucune partie à $k$ éléments, donc $\\binom{n}{k} = 0$.\\n- Si $0 \\le k \\le n$, on a l'expression factorielle fondamentale :\\n$$\\binom{n}{k} = \\frac{n!}{k!(n - k)!} = \\frac{n(n-1)\\cdots(n-k+1)}{k!}.$$"
+        },
+        {
+          "type": "proposition",
+          "title": "Proposition 7.2 — Symétrie, Relation de Pascal et Formule du pion (absorption)",
+          "content_latex": "1. **Symétrie :** Pour tout $n \\in \\mathbb{N}$ et tout $k \\in \\mathbb{Z}$, $\\displaystyle \\binom{n}{k} = \\binom{n}{n-k}$.\\n2. **Relation de Pascal :** Pour tout $n \\in \\mathbb{N}$ et tout $k \\in \\mathbb{Z}$, $\\displaystyle \\binom{n}{k} + \\binom{n}{k+1} = \\binom{n+1}{k+1}$.\\n3. **Formule du pion (ou d'absorption) :** Pour tout $n \\in \\mathbb{N}^*$ et tout $k \\in \\mathbb{Z}$,\\n$$k \\binom{n}{k} = n \\binom{n-1}{k-1}, \\quad \\text{soit pour } k \\neq 0 : \\quad \\binom{n}{k} = \\frac{n}{k} \\binom{n-1}{k-1}.$$"
+        },
+        {
+          "type": "methode",
+          "title": "Doubles preuves : le réflexe combinatoire vs le calcul factoriel (Style Troesch)",
+          "content_latex": "En MPSI, savoir démontrer ces trois identités par **dénombrement d'un même ensemble de deux manières** est un atout majeur :\\n- **Pour Pascal :** Soit $E$ de cardinal $n+1$ et $a \\in E$ un élément distingué. Les parties à $k+1$ éléments de $E$ se partitionnent en celles qui ne contiennent pas $a$ (au nombre de $\\binom{n}{k+1}$, choisies dans $E \\setminus \\{a\\}$) et celles qui contiennent $a$ (au nombre de $\\binom{n}{k}$, complétées par $k$ éléments de $E \\setminus \\{a\\}$).\\n- **Pour la formule du pion :** On dénombre les paires $(A, x)$ où $A \\in \\mathcal{P}_k(E)$ et $x \\in A$ (un comité de $k$ personnes avec un président). Choisir d'abord le comité $A$ ($\\binom{n}{k}$ choix) puis son président $x \\in A$ ($k$ choix) donne $k\\binom{n}{k}$. Choisir d'abord le président $x \\in E$ ($n$ choix) puis les $k-1$ autres membres dans $E \\setminus \\{x\\}$ ($\\binom{n-1}{k-1}$ choix) donne $n\\binom{n-1}{k-1}$."
+        },
+        {
+          "type": "piege_classique",
+          "title": "Attention ! (Style Bertault) — La formule du pion au rang $k = 0$",
+          "content_latex": "Sous la forme $k\\binom{n}{k} = n\\binom{n-1}{k-1}$, l'égalité est vraie pour **tout** $k \\in \\mathbb{Z}$ (y compris $k = 0$, où $0 \\cdot 1 = n \\cdot 0 = 0$). En revanche, lorsqu'on écrit $\\binom{n}{k} = \\frac{n}{k}\\binom{n-1}{k-1}$, il est impératif de séparer le terme $k = 0$ avant d'appliquer la relation dans une somme $\\sum_{k=0}^n k \\binom{n}{k} = \\sum_{k=1}^n n \\binom{n-1}{k-1}$ !"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig_8_pascal",
+          "title": "Illustration 8 — Triangle de Pascal jusqu'à n = 5",
+          "caption": "Chaque coefficient intérieur est la somme des deux coefficients situés juste au-dessus de lui. La somme des éléments de la ligne n vaut toujours 2ⁿ.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 280\" width=\"760\" height=\"280\">\n  <defs>\n    <marker id=\"arr-pasc\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"280\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"26\" font-family=\"serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Triangle de Pascal : Relation d'addition, Symétrie et Somme des lignes 2ⁿ</text>\n  <text x=\"55\" y=\"58\" font-family=\"serif\" font-size=\"13\" fill=\"#475569\">n = 0 :</text>\n  <circle cx=\"330\" cy=\"54\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"330\" y=\"59\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1</text>\n  <text x=\"640\" y=\"58\" font-family=\"serif\" font-size=\"13\" fill=\"#0f766e\">∑ = 1 = 2⁰</text>\n  <text x=\"55\" y=\"94\" font-family=\"serif\" font-size=\"13\" fill=\"#475569\">n = 1 :</text>\n  <circle cx=\"300\" cy=\"90\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"300\" y=\"95\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1</text>\n  <circle cx=\"360\" cy=\"90\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"360\" y=\"95\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1</text>\n  <text x=\"640\" y=\"94\" font-family=\"serif\" font-size=\"13\" fill=\"#0f766e\">∑ = 2 = 2¹</text>\n  <text x=\"55\" y=\"130\" font-family=\"serif\" font-size=\"13\" fill=\"#475569\">n = 2 :</text>\n  <circle cx=\"270\" cy=\"126\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"270\" y=\"131\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1</text>\n  <circle cx=\"330\" cy=\"126\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"330\" y=\"131\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">2</text>\n  <circle cx=\"390\" cy=\"126\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"390\" y=\"131\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1</text>\n  <text x=\"640\" y=\"130\" font-family=\"serif\" font-size=\"13\" fill=\"#0f766e\">∑ = 4 = 2²</text>\n  <text x=\"55\" y=\"166\" font-family=\"serif\" font-size=\"13\" fill=\"#475569\">n = 3 :</text>\n  <circle cx=\"240\" cy=\"162\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"240\" y=\"167\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1</text>\n  <circle cx=\"300\" cy=\"162\" r=\"15\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"300\" y=\"167\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e40af\" text-anchor=\"middle\">3</text>\n  <circle cx=\"360\" cy=\"162\" r=\"15\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"360\" y=\"167\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e40af\" text-anchor=\"middle\">3</text>\n  <circle cx=\"420\" cy=\"162\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"420\" y=\"167\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1</text>\n  <text x=\"640\" y=\"166\" font-family=\"serif\" font-size=\"13\" fill=\"#0f766e\">∑ = 8 = 2³</text>\n  <text x=\"55\" y=\"202\" font-family=\"serif\" font-size=\"13\" fill=\"#475569\">n = 4 :</text>\n  <circle cx=\"210\" cy=\"198\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"210\" y=\"203\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1</text>\n  <circle cx=\"270\" cy=\"198\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"270\" y=\"203\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">4</text>\n  <circle cx=\"330\" cy=\"198\" r=\"15\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"330\" y=\"203\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#991b1b\" text-anchor=\"middle\">6</text>\n  <circle cx=\"390\" cy=\"198\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"390\" y=\"203\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">4</text>\n  <circle cx=\"450\" cy=\"198\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"450\" y=\"203\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1</text>\n  <text x=\"640\" y=\"202\" font-family=\"serif\" font-size=\"13\" fill=\"#0f766e\">∑ = 16 = 2⁴</text>\n  <text x=\"55\" y=\"238\" font-family=\"serif\" font-size=\"13\" fill=\"#475569\">n = 5 :</text>\n  <circle cx=\"180\" cy=\"234\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"180\" y=\"239\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1</text>\n  <circle cx=\"240\" cy=\"234\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"240\" y=\"239\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">5</text>\n  <circle cx=\"300\" cy=\"234\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"300\" y=\"239\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">10</text>\n  <circle cx=\"360\" cy=\"234\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"360\" y=\"239\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">10</text>\n  <circle cx=\"420\" cy=\"234\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"420\" y=\"239\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">5</text>\n  <circle cx=\"480\" cy=\"234\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n  <text x=\"480\" y=\"239\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1</text>\n  <text x=\"640\" y=\"238\" font-family=\"serif\" font-size=\"13\" fill=\"#0f766e\">∑ = 32 = 2⁵</text>\n  <line x1=\"307\" y1=\"175\" x2=\"322\" y2=\"185\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#arr-pasc)\"/>\n  <line x1=\"353\" y1=\"175\" x2=\"338\" y2=\"185\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#arr-pasc)\"/>\n  <line x1=\"330\" y1=\"36\" x2=\"330\" y2=\"262\" stroke=\"#6366f1\" stroke-width=\"1.2\" stroke-dasharray=\"4,4\"/>\n  <text x=\"330\" y=\"272\" font-family=\"serif\" font-size=\"11\" fill=\"#4f46e5\" text-anchor=\"middle\">Axe de symétrie : C(n, k) = C(n, n−k)</text>\n</svg>"
+        }
+      ]
+    },
+    {
+      "page_number": 15,
+      "section_code": "VII.2",
+      "section_title": "VII. Coefficients binomiaux et formule du binôme — 2. Formule du binôme de Newton et applications",
+      "pedagogical_focus": "Preuve algébrique par récurrence, hypothèse de commutation (contre-exemple matriciel), sommes binomiales alternées et pondérées.",
+      "blocks": [
+        {
+          "type": "theoreme",
+          "title": "Théorème 7.3 — Formule du binôme de Newton",
+          "content_latex": "Soit $(A, +, \\times)$ un anneau commutatif (ou deux éléments $a, b$ qui **commutent** dans un anneau quelconque : $ab = ba$). Avec la convention $x^0 = 1_A$ pour tout $x \\in A$ (y compris $0_A^0 = 1_A$), on a pour tout $n \\in \\mathbb{N}$ :\\n$$(a + b)^n = \\sum_{k=0}^n \\binom{n}{k} a^k b^{n-k} = \\sum_{k=0}^n \\binom{n}{k} a^{n-k} b^k.$$"
+        },
+        {
+          "type": "proposition",
+          "title": "Démonstration par récurrence sur $n \\in \\mathbb{N}$",
+          "content_latex": "- *Initialisation ($n=0$) :* $(a+b)^0 = 1_A$ et $\\sum_{k=0}^0 \\binom{0}{k} a^k b^{0-k} = 1 \\cdot 1_A \\cdot 1_A = 1_A$.\\n- *Hérédité :* Supposons la formule vraie au rang $n \\ge 0$. Comme $a$ et $b$ commutent :\\n$$(a+b)^{n+1} = (a+b) \\sum_{k=0}^n \\binom{n}{k} a^k b^{n-k} = \\sum_{k=0}^n \\binom{n}{k} a^{k+1} b^{n-k} + \\sum_{k=0}^n \\binom{n}{k} a^k b^{n+1-k}.$$\\nDans la première somme, posons $j = k + 1$, et utilisons le fait que $\\binom{n}{-1} = \\binom{n}{n+1} = 0$ pour réunir les sommes sur $\\llbracket 0, n+1 \\rrbracket$ :\\n$$(a+b)^{n+1} = \\sum_{j=0}^{n+1} \\left( \\binom{n}{j-1} + \\binom{n}{j} \\right) a^j b^{n+1-j} = \\sum_{j=0}^{n+1} \\binom{n+1}{j} a^j b^{n+1-j}$$ d'après la relation de Pascal."
+        },
+        {
+          "type": "piege_classique",
+          "title": "Attention ! (Style Bertault) — Sans commutation, la formule du binôme est FAUSSE",
+          "content_latex": "Dans $\\mathcal{M}_2(\\mathbb{R})$, si $AB \\neq BA$, alors $(A+B)^2 = A^2 + AB + BA + B^2 \\neq A^2 + 2AB + B^2$. En revanche, comme la matrice identité $I_n$ commute avec toute matrice $N$, $(I_n + N)^m = \\sum_{k=0}^m \\binom{m}{k} N^k$ est parfaitement licite (et sert à calculer les puissances des matrices triangulaires nilpotentes)."
+        },
+        {
+          "type": "corollaire",
+          "title": "Corollaire 7.4 — Sommes binomiales classiques et sommes pondérées",
+          "content_latex": "1. **Somme brute :** $\\forall n \\in \\mathbb{N}$, $\\displaystyle \\sum_{k=0}^n \\binom{n}{k} = (1 + 1)^n = 2^n$ (nombre total de parties d'un ensemble à $n$ éléments).\\n2. **Somme alternée :** $\\forall n \\in \\mathbb{N}$, $\\displaystyle \\sum_{k=0}^n (-1)^k \\binom{n}{k} = (1 - 1)^n = \\delta_{n,0} = \\begin{cases} 1 & \\text{si } n = 0, \\\\ 0 & \\text{si } n \\ge 1. \\end{cases}$\\n3. **Sommes pondérées par $k$ et $k(k-1)$ :** Pour tout $n \\in \\mathbb{N}^*$ :\\n$$\\sum_{k=0}^n k \\binom{n}{k} = n 2^{n-1} \\quad \\text{et pour } n \\ge 2 : \\quad \\sum_{k=0}^n k(k-1) \\binom{n}{k} = n(n-1) 2^{n-2}.$$"
+        },
+        {
+          "type": "remarque",
+          "title": "Double preuve pour $\\sum_{k=0}^n k \\binom{n}{k} = n 2^{n-1}$",
+          "content_latex": "- *Par la formule du pion :* $\\sum_{k=0}^n k \\binom{n}{k} = \\sum_{k=1}^n n \\binom{n-1}{k-1} = n \\sum_{j=0}^{n-1} \\binom{n-1}{j} = n 2^{n-1}$.\\n- *Par dérivation polynomiale :* On dérive $P(X) = (1+X)^n = \\sum_{k=0}^n \\binom{n}{k} X^k$, d'où $n(1+X)^{n-1} = \\sum_{k=1}^n k \\binom{n}{k} X^{k-1}$, puis on évalue en $X = 1$. En dérivant une seconde fois, on obtient immédiatement $\\sum_{k=0}^n k(k-1)\\binom{n}{k} = n(n-1)2^{n-2}$, d'où $\\sum_{k=0}^n k^2 \\binom{n}{k} = n(n+1)2^{n-2}$."
+        }
+      ],
+      "illustrations": []
+    },
+    {
+      "page_number": 16,
+      "section_code": "VII.3",
+      "section_title": "VII. Coefficients binomiaux et formule du binôme — 3. Formule de la crosse de hockey et identité de Vandermonde",
+      "pedagogical_focus": "Sommation sur une colonne de Pascal, sommation des produits d'entiers consécutifs et convolution de Vandermonde.",
+      "blocks": [
+        {
+          "type": "theoreme",
+          "title": "Théorème 7.5 — Formule de la crosse de hockey (Sommation sur une colonne de Pascal)",
+          "content_latex": "Soient $p, n \\in \\mathbb{N}$ tels que $p \\le n$. Alors :\\n$$\\sum_{k=p}^n \\binom{k}{p} = \\binom{n+1}{p+1}.$$"
+        },
+        {
+          "type": "proposition",
+          "title": "Démonstration par télescopage via la relation de Pascal",
+          "content_latex": "D'après la relation de Pascal, pour tout $k \\ge p$, $\\binom{k}{p} = \\binom{k+1}{p+1} - \\binom{k}{p+1}$ (en notant que pour $k = p$, $\\binom{p}{p+1} = 0$). Par télescopage :\\n$$\\sum_{k=p}^n \\binom{k}{p} = \\sum_{k=p}^n \\left( \\binom{k+1}{p+1} - \\binom{k}{p+1} \\right) = \\binom{n+1}{p+1} - \\binom{p}{p+1} = \\binom{n+1}{p+1}.$$"
+        },
+        {
+          "type": "corollaire",
+          "title": "Corollaire 7.6 — Somme des produits de $p$ entiers consécutifs",
+          "content_latex": "En multipliant l'identité précédente par $p!$ et en décalant l'indice, on obtient pour tous $n, p \\in \\mathbb{N}^*$ :\\n$$\\sum_{k=1}^n k(k+1)\\cdots(k+p-1) = p! \\sum_{k=1}^n \\binom{k+p-1}{p} = p! \\binom{n+p}{p+1} = \\frac{n(n+1)\\cdots(n+p)}{p+1}.$$\\nCette formule permet de calculer instantanément $\\sum_{k=1}^n k^2 = \\sum_{k=1}^n k(k+1) - \\sum_{k=1}^n k = \\frac{n(n+1)(n+2)}{3} - \\frac{n(n+1)}{2} = \\frac{n(n+1)(2n+1)}{6}$."
+        },
+        {
+          "type": "theoreme",
+          "title": "Théorème 7.7 — Identité de Vandermonde",
+          "content_latex": "Pour tous entiers naturels $n, m, r \\in \\mathbb{N}$ :\\n$$\\sum_{k=0}^r \\binom{n}{k} \\binom{m}{r - k} = \\binom{n + m}{r}.$$\\nEn particulier, pour $m = n$ et $r = n$, grâce à la symétrie $\\binom{n}{n-k} = \\binom{n}{k}$ :\\n$$\\sum_{k=0}^n \\binom{n}{k}^2 = \\binom{2n}{n}.$$"
+        },
+        {
+          "type": "proposition",
+          "title": "Preuve algébrique par identification polynomiale (Style Troesch)",
+          "content_latex": "Dans l'anneau des polynômes $\\mathbb{R}[X]$, développons de deux manières $(1 + X)^{n+m} = (1 + X)^n (1 + X)^m$ :\\n$$\\sum_{r=0}^{n+m} \\binom{n+m}{r} X^r = \\left(\\sum_{k=0}^n \\binom{n}{k} X^k\\right)\\left(\\sum_{j=0}^m \\binom{m}{j} X^j\\right) = \\sum_{r=0}^{n+m} \\left(\\sum_{k=0}^r \\binom{n}{k}\\binom{m}{r-k}\\right) X^r.$$\\nPar unicité des coefficients d'un polynôme, l'identification du coefficient de $X^r$ fournit exactement l'identité de Vandermonde."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig_9_hockey_vandermonde",
+          "title": "Illustration 9 — Formule de la crosse de hockey et convolution de Vandermonde",
+          "caption": "À gauche : la somme descendante d'une colonne du tableau de Pascal rebondit en diagonale vers la droite. À droite : partitionnement d'un tirage de r éléments dans A ⊔ B.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 270\" width=\"760\" height=\"270\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"270\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"190\" y=\"26\" font-family=\"serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1. Formule de la crosse de hockey (p = 2, n = 5)</text>\n  <g transform=\"translate(45, 45)\">\n    <text x=\"45\" y=\"14\" font-family=\"serif\" font-size=\"11\" fill=\"#64748b\" text-anchor=\"middle\">k=0</text>\n    <text x=\"90\" y=\"14\" font-family=\"serif\" font-size=\"11\" fill=\"#64748b\" text-anchor=\"middle\">k=1</text>\n    <text x=\"135\" y=\"14\" font-family=\"serif\" font-size=\"11\" fill=\"#1d4ed8\" font-weight=\"bold\" text-anchor=\"middle\">k=2</text>\n    <text x=\"180\" y=\"14\" font-family=\"serif\" font-size=\"11\" fill=\"#b91c1c\" font-weight=\"bold\" text-anchor=\"middle\">k=3</text>\n    <text x=\"225\" y=\"14\" font-family=\"serif\" font-size=\"11\" fill=\"#64748b\" text-anchor=\"middle\">k=4</text>\n    <text x=\"12\" y=\"42\" font-family=\"serif\" font-size=\"11\" fill=\"#64748b\">n=2</text>\n    <text x=\"45\" y=\"42\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">1</text>\n    <text x=\"90\" y=\"42\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">2</text>\n    <rect x=\"118\" y=\"26\" width=\"34\" height=\"22\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n    <text x=\"135\" y=\"42\" font-family=\"serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e40af\" text-anchor=\"middle\">1</text>\n    <text x=\"12\" y=\"72\" font-family=\"serif\" font-size=\"11\" fill=\"#64748b\">n=3</text>\n    <text x=\"45\" y=\"72\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">1</text>\n    <text x=\"90\" y=\"72\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">3</text>\n    <rect x=\"118\" y=\"56\" width=\"34\" height=\"22\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n    <text x=\"135\" y=\"72\" font-family=\"serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e40af\" text-anchor=\"middle\">3</text>\n    <text x=\"180\" y=\"72\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">1</text>\n    <text x=\"12\" y=\"102\" font-family=\"serif\" font-size=\"11\" fill=\"#64748b\">n=4</text>\n    <text x=\"45\" y=\"102\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">1</text>\n    <text x=\"90\" y=\"102\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">4</text>\n    <rect x=\"118\" y=\"86\" width=\"34\" height=\"22\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n    <text x=\"135\" y=\"102\" font-family=\"serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e40af\" text-anchor=\"middle\">6</text>\n    <text x=\"180\" y=\"102\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">4</text>\n    <text x=\"225\" y=\"102\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">1</text>\n    <text x=\"12\" y=\"132\" font-family=\"serif\" font-size=\"11\" fill=\"#64748b\">n=5</text>\n    <text x=\"45\" y=\"132\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">1</text>\n    <text x=\"90\" y=\"132\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">5</text>\n    <rect x=\"118\" y=\"116\" width=\"34\" height=\"22\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n    <text x=\"135\" y=\"132\" font-family=\"serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e40af\" text-anchor=\"middle\">10</text>\n    <text x=\"180\" y=\"132\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">10</text>\n    <text x=\"225\" y=\"132\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">5</text>\n    <text x=\"12\" y=\"162\" font-family=\"serif\" font-size=\"11\" fill=\"#64748b\">n=6</text>\n    <text x=\"45\" y=\"162\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">1</text>\n    <text x=\"90\" y=\"162\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">6</text>\n    <text x=\"135\" y=\"162\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">15</text>\n    <rect x=\"163\" y=\"146\" width=\"34\" height=\"22\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n    <text x=\"180\" y=\"162\" font-family=\"serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#991b1b\" text-anchor=\"middle\">20</text>\n    <text x=\"225\" y=\"162\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">15</text>\n    <path d=\"M 135 24 L 135 140 L 180 168\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"1.8\" stroke-dasharray=\"3,2\"/>\n    <text x=\"135\" y=\"196\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">1 + 3 + 6 + 10 = 20</text>\n  </g>\n  <line x1=\"380\" y1=\"20\" x2=\"380\" y2=\"250\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <text x=\"570\" y=\"26\" font-family=\"serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">2. Convolution de Vandermonde</text>\n  <g transform=\"translate(410, 50)\">\n    <rect x=\"10\" y=\"15\" width=\"135\" height=\"90\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n    <text x=\"77\" y=\"40\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e40af\" text-anchor=\"middle\">Ensemble A</text>\n    <text x=\"77\" y=\"60\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">Card(A) = n</text>\n    <rect x=\"28\" y=\"72\" width=\"98\" height=\"24\" rx=\"4\" fill=\"#93c5fd\"/>\n    <text x=\"77\" y=\"88\" font-family=\"serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#1e3a8a\" text-anchor=\"middle\">k éléments choisis</text>\n    <rect x=\"165\" y=\"15\" width=\"135\" height=\"90\" rx=\"8\" fill=\"#fdf4ff\" stroke=\"#9333ea\" stroke-width=\"1.8\"/>\n    <text x=\"232\" y=\"40\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#6b21a8\" text-anchor=\"middle\">Ensemble B</text>\n    <text x=\"232\" y=\"60\" font-family=\"serif\" font-size=\"12\" fill=\"#334155\" text-anchor=\"middle\">Card(B) = m</text>\n    <rect x=\"178\" y=\"72\" width=\"108\" height=\"24\" rx=\"4\" fill=\"#d8b4fe\"/>\n    <text x=\"232\" y=\"88\" font-family=\"serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#581c87\" text-anchor=\"middle\">r − k éléments choisis</text>\n    <text x=\"155\" y=\"135\" font-family=\"serif\" font-size=\"13\" fill=\"#0f172a\" text-anchor=\"middle\">Choix de r éléments dans A ⊔ B (Card = n + m) :</text>\n    <rect x=\"25\" y=\"150\" width=\"260\" height=\"36\" rx=\"6\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.5\"/>\n    <text x=\"155\" y=\"173\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#065f46\" text-anchor=\"middle\">∑<tspan dy=\"3\" font-size=\"10\">k=0</tspan><tspan dy=\"-6\" font-size=\"10\">r</tspan><tspan dy=\"3\"> C(n, k) · C(m, r − k) = C(n + m, r)</tspan></text>\n  </g>\n</svg>"
+        }
+      ]
+    },
+    {
+      "page_number": 17,
+      "section_code": "VII.4",
+      "section_title": "VII. Coefficients binomiaux et formule du binôme — 4. Multisets, sommes emboîtées et formule multinomiale",
+      "pedagogical_focus": "Dénombrement des solutions de x₁ + ... + x_p = n, sommes triangulaires généralisées et formule multinomiale de Leibniz.",
+      "blocks": [
+        {
+          "type": "proposition",
+          "title": "Proposition 7.8 — Nombre de $p$-uplets croissants et méthode des étoiles et des barres",
+          "content_latex": "Soient $n \\in \\mathbb{N}$ et $p \\in \\mathbb{N}^*$.\\n1. Le nombre de $p$-uplets $(x_1, \\dots, x_p) \\in \\mathbb{N}^p$ tels que $x_1 + x_2 + \\dots + x_p = n$ vaut $\\displaystyle \\binom{n + p - 1}{p - 1} = \\binom{n + p - 1}{n}$.\\n2. Le nombre de $p$-uplets $(x_1, \\dots, x_p) \\in (\\mathbb{N}^*)^p$ tels que $x_1 + x_2 + \\dots + x_p = n$ vaut $\\displaystyle \\binom{n - 1}{p - 1}$.\\n3. **Sommes emboîtées strictes et larges :** Pour tous $n, p \\in \\mathbb{N}^*$ :\\n$$\\sum_{1 \\le i_1 < i_2 < \\dots < i_p \\le n} 1 = \\binom{n}{p} \\quad \\text{et} \\quad \\sum_{1 \\le i_1 \\le i_2 \\le \\dots \\le i_p \\le n} 1 = \\binom{n + p - 1}{p}.$$"
+        },
+        {
+          "type": "remarque",
+          "title": "Preuve bijective (Style Troesch)",
+          "content_latex": "L'application $(i_1, i_2, \\dots, i_p) \\mapsto (i_1, i_2 + 1, \\dots, i_p + p - 1)$ établit une bijection explicite entre les $p$-uplets larges $1 \\le i_1 \\le \\dots \\le i_p \\le n$ et les $p$-uplets strictement croissants $1 \\le j_1 < j_2 < \\dots < j_p \\le n + p - 1$, lesquels sont en bijection avec $\\mathcal{P}_p(\\llbracket 1, n+p-1 \\rrbracket)$, de cardinal $\\binom{n+p-1}{p}$."
+        },
+        {
+          "type": "theoreme",
+          "title": "Théorème 7.9 — Formule multinomiale de Leibniz",
+          "content_latex": "Soit $(A, +, \\times)$ un anneau commutatif, $p \\in \\mathbb{N}^*$, $x_1, \\dots, x_p \\in A$ et $n \\in \\mathbb{N}$. Alors :\\n$$(x_1 + x_2 + \\dots + x_p)^n = \\sum_{\\substack{(k_1, \\dots, k_p) \\in \\mathbb{N}^p \\\\ k_1 + \\dots + k_p = n}} \\binom{n}{k_1, k_2, \\dots, k_p} x_1^{k_1} x_2^{k_2} \\cdots x_p^{k_p},$$\\noù le **coefficient multinomial** est défini par :\\n$$\\binom{n}{k_1, k_2, \\dots, k_p} = \\frac{n!}{k_1! \\, k_2! \\cdots k_p!} \\in \\mathbb{N}^*.$$"
+        },
+        {
+          "type": "proposition",
+          "title": "Propriétés du coefficient multinomial et preuve par récurrence sur $p$",
+          "content_latex": "1. **Interprétation combinatoire :** $\\binom{n}{k_1, \\dots, k_p}$ est le nombre de mots de longueur $n$ formés avec $k_1$ lettres $a_1$, ..., $k_p$ lettres $a_p$, ou encore le nombre de partitions ordonnées d'un ensemble de cardinal $n$ en parties de cardinaux $k_1, \\dots, k_p$.\\n2. **Somme des coefficients multinomiaux :** En prenant $x_1 = \\dots = x_p = 1$, on obtient $\\sum_{k_1+\\dots+k_p=n} \\binom{n}{k_1, \\dots, k_p} = p^n$, et le nombre de termes de cette somme est $\\binom{n+p-1}{p-1}$.\\n3. **Preuve par récurrence sur $p \\ge 2$ :** Pour $p=2$, c'est le binôme de Newton avec $\\binom{n}{k, n-k} = \\binom{n}{k}$. Pour passer de $p-1$ à $p$, on écrit $(x_1 + \\dots + x_{p-1} + x_p)^n = \\sum_{k_p=0}^n \\binom{n}{k_p} (x_1 + \\dots + x_{p-1})^{n-k_p} x_p^{k_p}$ et on conclut grâce à $\\binom{n}{k_p}\\binom{n-k_p}{k_1, \\dots, k_{p-1}} = \\frac{n!}{k_1!\\cdots k_p!}$."
+        }
+      ],
+      "illustrations": []
+    },
+    {
+      "page_number": 18,
+      "section_code": "VIII.1",
+      "section_title": "VIII. Techniques avancées — 1. Filtrage par racines de l'unité et Inversion de Pascal",
+      "pedagogical_focus": "Multisection des sommes binomiales modulo m via exp(2iπ/m) et formule d'inversion de Pascal (dérangements et surjections).",
+      "blocks": [
+        {
+          "type": "methode",
+          "title": "Méthode 8.1 — Filtrage par les racines $m$-ièmes de l'unité (Multisection)",
+          "content_latex": "Soit $\\omega = e^{2i\\pi/m}$ une racine primitive $m$-ième de l'unité ($m \\in \\mathbb{N}^*$). Pour tout entier $k \\in \\mathbb{Z}$, la somme géométrique fondamentale des racines de l'unité vaut :\\n$$\\frac{1}{m} \\sum_{r=0}^{m-1} \\omega^{rk} = \\begin{cases} 1 & \\text{si } m \\mid k, \\\\ 0 & \\text{si } m \\nmid k. \\end{cases}$$\\nAinsi, pour tout polynôme $P(X) = \\sum_{k=0}^n a_k X^k$, on filtre exactement les coefficients dont l'indice est congru à $s \\pmod m$ par :\\n$$\\sum_{\\substack{0 \\le k \\le n \\\\ k \\equiv s \\pmod m}} a_k = \\frac{1}{m} \\sum_{r=0}^{m-1} \\omega^{-rs} P(\\omega^r).$$"
+        },
+        {
+          "type": "exemple",
+          "title": "Exemple 8.2 — Calcul de $S_{n,3} = \\sum_{0 \\le 3k \\le n} \\binom{n}{3k}$",
+          "content_latex": "Appliquons la méthode précédente avec $m = 3$, $\\omega = j = e^{2i\\pi/3}$ (vérifiant $1 + j + j^2 = 0$, $1 + j = -j^2 = e^{i\\pi/3}$ et $1 + j^2 = -j = e^{-i\\pi/3}$) et $P(X) = (1+X)^n$ :\\n$$S_{n,3} = \\frac{1}{3} \\left( (1 + 1)^n + (1 + j)^n + (1 + j^2)^n \\right) = \\frac{1}{3} \\left( 2^n + e^{in\\pi/3} + e^{-in\\pi/3} \\right) = \\frac{2^n + 2\\cos\\left(\\frac{n\\pi}{3}\\right)}{3}.$$"
+        },
+        {
+          "type": "theoreme",
+          "title": "Théorème 8.3 — Formule d'inversion de Pascal (Style Troesch)",
+          "content_latex": "Soient $(u_n)_{n \\in \\mathbb{N}}$ et $(v_n)_{n \\in \\mathbb{N}}$ deux suites à valeurs dans un anneau commutatif $A$. On a l'équivalence :\\n$$\\left(\\forall n \\in \\mathbb{N}, \\quad v_n = \\sum_{k=0}^n \\binom{n}{k} u_k\\right) \\iff \\left(\\forall n \\in \\mathbb{N}, \\quad u_n = \\sum_{k=0}^n (-1)^{n-k} \\binom{n}{k} v_k\\right).$$"
+        },
+        {
+          "type": "proposition",
+          "title": "Démonstration par Fubini discret et identité $\\binom{n}{j}\\binom{j}{k} = \\binom{n}{k}\\binom{n-k}{j-k}$",
+          "content_latex": "Supposons $v_j = \\sum_{k=0}^j \\binom{j}{k} u_k$ pour tout $j$. Alors :\\n$$\\sum_{j=0}^n (-1)^{n-j} \\binom{n}{j} v_j = \\sum_{j=0}^n \\sum_{k=0}^j (-1)^{n-j} \\binom{n}{j} \\binom{j}{k} u_k = \\sum_{k=0}^n u_k \\left( \\sum_{j=k}^n (-1)^{n-j} \\binom{n}{j} \\binom{j}{k} \\right).$$\\nOr $\\binom{n}{j}\\binom{j}{k} = \\frac{n!}{j!(n-j)!} \\frac{j!}{k!(j-k)!} = \\binom{n}{k} \\binom{n-k}{j-k}$. En posant $i = j - k$, la somme intérieure devient :\\n$$\\binom{n}{k} \\sum_{i=0}^{n-k} (-1)^{n-k-i} \\binom{n-k}{i} = \\binom{n}{k} (1 - 1)^{n-k} = \\binom{n}{k} \\delta_{n,k} = \\delta_{n,k}.$$\\nIl ne reste donc que le terme $k = n$, égal à $u_n$."
+        },
+        {
+          "type": "corollaire",
+          "title": "Corollaire 8.4 — Nombre de dérangements $D_n$ (permutations sans point fixe)",
+          "content_latex": "En partitionnant $\\mathfrak{S}_n$ selon le cardinal $k$ de l'ensemble des points fixes d'une permutation, on a $n! = \\sum_{k=0}^n \\binom{n}{k} D_{n-k} = \\sum_{k=0}^n \\binom{n}{k} D_k$. L'inversion de Pascal donne aussitôt :\\n$$D_n = \\sum_{k=0}^n (-1)^{n-k} \\binom{n}{k} k! = n! \\sum_{j=0}^n \\frac{(-1)^j}{j!} \\underset{n \\to +\\infty}{\\sim} \\frac{n!}{e}.$$"
+        }
+      ],
+      "illustrations": []
+    },
+    {
+      "page_number": 19,
+      "section_code": "VIII.2",
+      "section_title": "VIII. Techniques avancées — 2. Grille décisionnelle MPSI et Exercices de synthèse LLG",
+      "pedagogical_focus": "Synthèse opérationnelle en devoir surveillé / colle et trois exercices classiques intégralement rédigés.",
+      "blocks": [
+        {
+          "type": "methode",
+          "title": "Grille décisionnelle en 6 réflexes face à une somme en DS ou en colle (Style Bertault)",
+          "content_latex": "1. **Vérifier le domaine d'indexation :** L'ensemble est-il vide ($p > q$) ? Quel est le nombre exact de termes ($q - p + 1$) ? Y a-t-il un paramètre critique ($q = 1$, $\\theta \\equiv 0 \\pmod{2\\pi}$) à isoler ?\\n2. **Reconnaître une forme de référence :** Arithmétique, géométrique, polynôme $\\sum k^p$, arithmético-géométrique (dérivation), ou binôme de Newton $(a+b)^n$.\\n3. **Tester le télescopage :** Le terme général se décompose-t-il en éléments simples, en différence de factorielles, ou par formule trigonométrique ?\\n4. **Exploiter les symétries et la parité :** Retournement $j = p + q - k$, séparation pairs/impairs, ou filtrage par racines de l'unité si un pas $m$ apparaît.\\n5. **Somme double $\\implies$ Fubini :** Tracer le domaine dans le plan $(i, j)$ (rectangle ou triangle), intervertir l'ordre pour intégrer d'abord la variable la plus simple, ou passer aux diagonales $i + j = s$.\\n6. **Produit d'une suite oscillante/sommable par une suite monotone $\\implies$ Abel :** Poser $a_k$ la suite dont on sait calculer les sommes partielles $A_k$, et $b_k$ la suite monotone."
+        },
+        {
+          "type": "exercice_corrige",
+          "title": "Exercice 1 (Classique LLG) — Somme rationnelle-factorielle",
+          "content_latex": "**Énoncé :** Pour $n \\in \\mathbb{N}^*$, calculer $A_n = \\sum_{k=1}^n \\frac{k^2 + k - 1}{(k+2)!}$.\\n\\n**Correction détaillée :** L'idée est d'écrire le numérateur $k^2 + k - 1$ dans la base adaptée $(k+2)(k+1)$, $(k+2)$, $1$ afin de faire apparaître des simplifications factorielles :\\n$$k^2 + k - 1 = (k+2)(k+1) - 2k - 3 = (k+2)(k+1) - 2(k+2) + 1.$$\\nEn divisant par $(k+2)!$, on obtient pour tout $k \\ge 1$ :\\n$$\\frac{k^2 + k - 1}{(k+2)!} = \\frac{1}{k!} - \\frac{2}{(k+1)!} + \\frac{1}{(k+2)!} = \\left(\\frac{1}{k!} - \\frac{1}{(k+1)!}\\right) - \\left(\\frac{1}{(k+1)!} - \\frac{1}{(k+2)!}\\right).$$\\nPar double télescopage :\\n$$A_n = \\left(\\frac{1}{1!} - \\frac{1}{(n+1)!}\\right) - \\left(\\frac{1}{2!} - \\frac{1}{(n+2)!}\\right) = \\frac{1}{2} - \\frac{1}{(n+1)!} + \\frac{1}{(n+2)!} = \\frac{1}{2} - \\frac{n+1}{(n+2)!}.$$"
+        },
+        {
+          "type": "exercice_corrige",
+          "title": "Exercice 2 (Classique LLG) — Somme des nombres harmoniques $\\sum_{k=1}^n H_k$",
+          "content_latex": "**Énoncé :** Montrer par deux méthodes (Fubini puis Abel) que $\\forall n \\in \\mathbb{N}^*$, $\\displaystyle \\sum_{k=1}^n H_k = (n + 1) H_n - n$.\\n\\n**Correction détaillée :**\\n- *Méthode 1 (Fubini discret) :*\\n$$\\sum_{k=1}^n H_k = \\sum_{k=1}^n \\sum_{j=1}^k \\frac{1}{j} = \\sum_{1 \\le j \\le k \\le n} \\frac{1}{j} = \\sum_{j=1}^n \\frac{1}{j} \\left(\\sum_{k=j}^n 1\\right) = \\sum_{j=1}^n \\frac{n - j + 1}{j} = (n + 1)\\sum_{j=1}^n \\frac{1}{j} - \\sum_{j=1}^n 1 = (n+1)H_n - n.$$\\n- *Méthode 2 (Transformation d'Abel) :* Posons $a_k = 1$ (donc $A_k = k$) et $b_k = H_k$ (donc $b_k - b_{k+1} = -\\frac{1}{k+1}$). Il vient :\\n$$\\sum_{k=1}^n 1 \\cdot H_k = n H_n + \\sum_{k=1}^{n-1} k \\left(-\\frac{1}{k+1}\\right) = n H_n - \\sum_{k=1}^{n-1} \\left(1 - \\frac{1}{k+1}\\right) = n H_n - (n - 1) + (H_n - 1) = (n+1)H_n - n.$$"
+        },
+        {
+          "type": "exercice_corrige",
+          "title": "Exercice 3 (Synthèse LLG) — Identité binomiale alternée $\\sum_{k=0}^n \\frac{(-1)^k}{k+1} \\binom{n}{k}$",
+          "content_latex": "**Énoncé :** Calculer $I_n = \\sum_{k=0}^n \\frac{(-1)^k}{k+1} \\binom{n}{k}$ pour tout $n \\in \\mathbb{N}$ par trois méthodes distinctes.\\n\\n**Correction détaillée :**\\n1. *Par formule du pion inversée :* Comme $(k+1)\\binom{n+1}{k+1} = (n+1)\\binom{n}{k}$, on a $\\frac{1}{k+1}\\binom{n}{k} = \\frac{1}{n+1}\\binom{n+1}{k+1}$. Ainsi :\\n$$I_n = \\frac{1}{n+1} \\sum_{k=0}^n (-1)^k \\binom{n+1}{k+1} = -\\frac{1}{n+1} \\sum_{j=1}^{n+1} (-1)^j \\binom{n+1}{j} = -\\frac{1}{n+1}\\left( (1-1)^{n+1} - 1 \\right) = \\frac{1}{n+1}.$$\\n2. *Par intégration polynomiale :* On intègre $(1 - t)^n = \\sum_{k=0}^n (-1)^k \\binom{n}{k} t^k$ entre $0$ et $1$ :\\n$$I_n = \\sum_{k=0}^n (-1)^k \\binom{n}{k} \\int_0^1 t^k \\, dt = \\int_0^1 (1 - t)^n \\, dt = \\left[ -\\frac{(1 - t)^{n+1}}{n+1} \\right]_0^1 = \\frac{1}{n+1}.$$"
+        }
+      ],
+      "illustrations": []
+    }
+  ]
+}

@@ -17,6 +17,9 @@ import { MATHS_GROUPE_SYMETRIQUE_DETERMINANTS_CONTENT } from "./maths-groupe-sym
 import { MATHS_INTEGRATION_CONTENT } from "./maths-integration";
 import { MATHS_DENOMBREMENT_CONTENT } from "./maths-denombrement";
 import { MATHS_PROBABILITES_CONTENT } from "./maths-probabilites";
+import { MATHS_ESPACES_PREHILBERTIENS_CONTENT } from "./maths-espaces-prehilbertiens";
+import { MATHS_PROCEDES_SOMMATOIRES_CONTENT } from "./maths-procedes-sommatoires";
+import { MATHS_FONCTIONS_DEUX_VARIABLES_CONTENT } from "./maths-fonctions-deux-variables";
 import { MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT } from "./maths-fonctions-variable-reelle";
 import { MATHS_NOMBRES_REELS_SUITES_CONTENT } from "./maths-nombres-reels-suites";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
@@ -836,6 +839,86 @@ describe("chapitre riche « Probabilités »", () => {
     expect(
       firstSubsection.blocks.find((block) => block.type === "definition")?.title,
     ).toBe("Univers et événements");
+  });
+});
+
+describe("chapitre riche « Espaces préhilbertiens réels »", () => {
+  const chapter = MATHS_SEMESTER_2.find(
+    (entry) => entry.id === "espaces-prehilbertiens-reels",
+  );
+
+  it("remplace les sections compactes du chapitre 18", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(8);
+    await expect(loadMathsRichChapter("espaces-prehilbertiens-reels")).resolves.toBe(
+      MATHS_ESPACES_PREHILBERTIENS_CONTENT,
+    );
+  });
+
+  it("normalise les chapitres, exercices et formulaire du JSON", () => {
+    expectRichChapter(MATHS_ESPACES_PREHILBERTIENS_CONTENT, {
+      sectionIds: ["I", "II", "III", "IV", "V", "VI", "7", "8"],
+      subsections: 25,
+      blocks: 69,
+      illustrations: 6,
+      proofs: 12,
+      exercises: 4,
+    });
+  });
+});
+
+describe("chapitre riche « Procédés sommatoires discrets »", () => {
+  const chapter = MATHS_SEMESTER_2.find(
+    (entry) => entry.id === "procedes-sommatoires-discrets",
+  );
+
+  it("remplace les sections compactes du chapitre 19", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(8);
+    await expect(loadMathsRichChapter("procedes-sommatoires-discrets")).resolves.toBe(
+      MATHS_PROCEDES_SOMMATOIRES_CONTENT,
+    );
+  });
+
+  it("regroupe les dix-neuf pages et leurs illustrations", () => {
+    expectRichChapter(MATHS_PROCEDES_SOMMATOIRES_CONTENT, {
+      sectionIds: ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"],
+      subsections: 19,
+      blocks: 91,
+      illustrations: 9,
+      exercises: 3,
+    });
+    expect(MATHS_PROCEDES_SOMMATOIRES_CONTENT.sections[0].title).toBe(
+      "Généralités sur les sommes et produits finis",
+    );
+  });
+});
+
+describe("chapitre riche « Fonctions de deux variables »", () => {
+  const chapter = MATHS_SEMESTER_2.find(
+    (entry) => entry.id === "fonctions-deux-variables",
+  );
+
+  it("remplace les sections compactes du chapitre 20", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(7);
+    await expect(loadMathsRichChapter("fonctions-deux-variables")).resolves.toBe(
+      MATHS_FONCTIONS_DEUX_VARIABLES_CONTENT,
+    );
+  });
+
+  it("normalise les chapitres, démonstrations et le formulaire", () => {
+    expectRichChapter(MATHS_FONCTIONS_DEUX_VARIABLES_CONTENT, {
+      sectionIds: ["I", "II", "III", "IV", "V", "VI", "7"],
+      subsections: 22,
+      blocks: 98,
+      illustrations: 9,
+      proofs: 20,
+      exercises: 4,
+    });
   });
 });
 

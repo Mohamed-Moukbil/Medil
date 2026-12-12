@@ -79,6 +79,18 @@ const RICH_CHAPTER_LOADERS: Record<
   "probabilites-univers-fini": async () => ({
     content: (await import("./maths-probabilites")).MATHS_PROBABILITES_CONTENT,
   }),
+  "espaces-prehilbertiens-reels": async () => ({
+    content: (await import("./maths-espaces-prehilbertiens"))
+      .MATHS_ESPACES_PREHILBERTIENS_CONTENT,
+  }),
+  "procedes-sommatoires-discrets": async () => ({
+    content: (await import("./maths-procedes-sommatoires"))
+      .MATHS_PROCEDES_SOMMATOIRES_CONTENT,
+  }),
+  "fonctions-deux-variables": async () => ({
+    content: (await import("./maths-fonctions-deux-variables"))
+      .MATHS_FONCTIONS_DEUX_VARIABLES_CONTENT,
+  }),
   // Variante PCSI « Matrices et déterminants » : parties I–II du cours
   // Matrices + parties II–III (formes multilinéaires, déterminant) du cours
   // Groupe symétrique et déterminants, renumérotées 1–4.
