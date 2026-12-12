@@ -1,11 +1,13 @@
 # Cloudflare migration — D1 + R2
 
-Status: **phases 0 and 2 complete; phase 1 mostly complete**, 12 December 2026.
-D1 and `BETTER_AUTH_SECRET` are ready. R2 must be enabled before the
-`medil-files` bucket can be created, and the OAuth/Resend values are still
-missing. The app still reads/writes Supabase; this document records the
-infrastructure, backup and schema work that the later application rewrite will
-use.
+Status: **phases 0, 1 and 2 complete except the OAuth/Resend secrets**,
+verified 12 December 2026. D1 exists with all migrations applied (remote
+database is schema-only; data import is a later phase), the `medil-files` R2
+bucket exists, and `BETTER_AUTH_SECRET` is set. Still missing:
+`GOOGLE_CLIENT_*`, `GITHUB_CLIENT_*` and `RESEND_API_KEY` (see Phase 1 below).
+The application code has since been migrated to D1/Better Auth/R2; Supabase
+remains the data source until the export is imported and the storage objects
+are copied.
 
 ## Phase 0 — audit and backup
 
@@ -66,7 +68,7 @@ one NDJSON file per table plus auth and storage metadata.
 | Resource | Name | Binding | Status |
 | --- | --- | --- | --- |
 | D1 | `medil-db` (`01687599-ceb4-44be-bd2c-577e353ca690`, WEUR) | `DB` | created, migrations applied |
-| R2 | `medil-files` | `FILES` | **blocked** — R2 is not enabled on the account |
+| R2 | `medil-files` | `FILES` | created 2026-12-12 (empty; objects copied in a later phase) |
 | Worker | `medil` | — | existing deployment |
 
 Wrangler config (`wrangler.jsonc`) now declares `DB` with
@@ -82,13 +84,10 @@ Secrets:
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | **not set** |
 | `RESEND_API_KEY` | **not set** |
 
-R2 is not enabled on the account yet (Wrangler returns code `10042`). Enable it
-in the Cloudflare dashboard (`R2 Object Storage` → enable), then create the
-bucket:
+R2 is enabled and the bucket exists:
 
 ```bash
-npx wrangler r2 bucket create medil-files
-npx wrangler r2 bucket list
+npx wrangler r2 bucket list   # medil-files
 ```
 
 Set the remaining secrets with `npx wrangler secret put <NAME>`.
@@ -169,8 +168,8 @@ npx wrangler d1 execute medil-db --local --command "SELECT count(*) FROM search_
 
 ## Not done yet (next phases)
 
-1. Enable R2 and create `medil-files`; copy `covers/*` and `papers/*` from
-   Supabase Storage using the same prefixes.
+1. Copy `covers/*` and `papers/*` from Supabase Storage into the existing
+   `medil-files` R2 bucket using the same prefixes.
 2. Import the phase 0 auth/forum/personal rows into D1 (editorial rows can be
    reseeded from `data/medil-editorial.js`).
 3. Replace the Supabase data layer with Drizzle/D1 and add the Better Auth
