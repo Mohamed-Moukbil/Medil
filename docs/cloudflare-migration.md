@@ -1,13 +1,14 @@
 # Cloudflare migration — D1 + R2
 
-Status: **phases 0, 1 and 2 complete except the OAuth/Resend secrets**,
-verified 12 December 2026. D1 exists with all migrations applied (remote
-database is schema-only; data import is a later phase), the `medil-files` R2
-bucket exists, and `BETTER_AUTH_SECRET` is set. Still missing:
-`GOOGLE_CLIENT_*`, `GITHUB_CLIENT_*` and `RESEND_API_KEY` (see Phase 1 below).
-The application code has since been migrated to D1/Better Auth/R2; Supabase
-remains the data source until the export is imported and the storage objects
-are copied.
+Status: **phases 0, 1 and 2 complete**, verified 12 December 2026. D1 exists
+with all migrations applied (remote database is schema-only; data import is a
+later phase), the `medil-files` R2 bucket exists, and all Worker secrets are
+set (`BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_*`, `GITHUB_CLIENT_*`,
+`RESEND_API_KEY`; the Resend key was verified against `medil.io`). Remaining
+manual step: register the `https://medil.io/api/auth/callback/{google,github}`
+redirect URIs in the Google/GitHub consoles. The application code has since
+been migrated to D1/Better Auth/R2; Supabase remains the data source until the
+export is imported and the storage objects are copied.
 
 ## Phase 0 — audit and backup
 
@@ -80,9 +81,9 @@ Secrets:
 | --- | --- |
 | `BETTER_AUTH_SECRET` | set (generated) |
 | `SUPABASE_SERVICE_ROLE_KEY` | set (legacy, remove after cutover) |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | **not set** |
-| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | **not set** |
-| `RESEND_API_KEY` | **not set** |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | set (user-provided 2026-12-12) |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | set (user-provided 2026-12-12) |
+| `RESEND_API_KEY` | set (verified: `medil.io` domain verified) |
 
 R2 is enabled and the bucket exists:
 
