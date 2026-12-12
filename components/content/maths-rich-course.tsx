@@ -238,6 +238,8 @@ function Illustration({ block }: { block: MathsRichBlock }) {
             className="rich-figure-gif"
             src={block.gif}
             alt={block.description ?? block.caption ?? block.title ?? ""}
+            width={block.width}
+            height={block.height}
             loading="lazy"
           />
         </div>

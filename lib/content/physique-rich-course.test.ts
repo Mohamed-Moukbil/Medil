@@ -124,6 +124,12 @@ describe("chapitre riche « Formation des images » (physique)", () => {
       ),
     ).toBe(true);
     expect(gifAnimations.every((block) => Boolean(block.caption))).toBe(true);
+    expect(gifAnimations.map((block) => [block.width, block.height])).toEqual([
+      [480, 260],
+      [500, 260],
+      [480, 240],
+      [500, 240],
+    ]);
   });
 
   it("ne laisse aucune syntaxe brute dans les textes éditoriaux", () => {

@@ -43,6 +43,7 @@ type RawGif = {
   titre: string;
   description?: string;
   fichier: string;
+  dimensions?: string;
 };
 
 type RawPage = {
@@ -154,12 +155,15 @@ function mediaBlocks(page: RawPage): MathsRichBlock[] {
   }
 
   for (const gif of page.gifs ?? []) {
+    const size = gif.dimensions?.match(/^(\d+)x(\d+)$/);
     blocks.push({
       type: "animation",
       title: normalizeRichText(gif.titre),
       caption: normalizeRichText(gif.description),
       description: gif.titre,
       gif: `${GIF_BASE_URL}/${gif.fichier}`,
+      width: size ? Number(size[1]) : undefined,
+      height: size ? Number(size[2]) : undefined,
     });
   }
 

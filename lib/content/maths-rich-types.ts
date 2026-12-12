@@ -72,6 +72,9 @@ export type MathsRichBlock = {
   svg?: string;
   /** URL publique d’un GIF animé (bloc `animation` servi depuis `public/`). */
   gif?: string;
+  /** Dimensions intrinsèques du GIF, pour réserver son ratio avant chargement. */
+  width?: number;
+  height?: number;
   example?: MathsRichExample;
 };
 
