@@ -47,7 +47,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "5. Sous-traitants",
     paragraphs: [
-      "Les données sont hébergées et traitées par des sous-traitants techniques : le fournisseur d’hébergement et de base de données (Supabase), l’hébergeur du site (Cloudflare), et le prestataire d’e-mails transactionnels (Sendmail/Resend via Amazon SES). Ces sous-traitants sont contractuellement tenus de respecter le même niveau de protection.",
+      "Les données sont hébergées et traitées par des sous-traitants techniques : l’hébergeur du site et de la base de données (Cloudflare — Workers, D1 et R2), et le prestataire d’e-mails transactionnels (Resend via Amazon SES). Ces sous-traitants sont contractuellement tenus de respecter le même niveau de protection.",
       "L’authentification sociale est déléguée aux fournisseurs concernés (Google, GitHub).",
     ],
   },

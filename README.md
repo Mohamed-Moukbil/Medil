@@ -1,4 +1,4 @@
-# MEDIL — Next.js + Supabase
+# MEDIL — Next.js + Cloudflare
 
 MEDIL is a French CPGE resource platform: courses, corrected exercises,
 concours papers, a daily challenge and a community forum. It covers the
@@ -11,18 +11,17 @@ The visual design is intentionally unchanged: the original CSS lives in
 `app/globals.css` and the original assets are in `public/assets/`.
 
 The original static site has been removed; the editorial seed data now lives in
-`data/medil-editorial.js`. Cloudflare Pages remains the rollback target until
-the Workers deployment is validated.
+`data/medil-editorial.js`.
 
-> **Cloudflare migration:** D1/R2 infrastructure, the Supabase backup and the
-> Drizzle schema are ready. The application still reads/writes Supabase until
-> the later data-layer/auth phases land. See
+> **Cloudflare migration complete:** the app runs on Cloudflare Workers with
+> D1 (data), R2 (files, served at `files.medil.io`) and Better Auth. Supabase
+> is kept only as the frozen pre-migration backup source. See
 > [`docs/cloudflare-migration.md`](docs/cloudflare-migration.md).
 
 ## Stack
 
 - **Next.js 16** (App Router, React 19, TypeScript)
-- **Supabase** (Postgres, Auth, Storage, RLS)
+- **Cloudflare D1 + R2** (data and files), **Better Auth** (email/password, Google, GitHub)
 - **Cloudflare Workers** via `@opennextjs/cloudflare`
 - **KaTeX** rendered on the server, `sanitize-html` for editorial HTML
 - No Tailwind, no component-library redesign
@@ -37,17 +36,16 @@ the Workers deployment is validated.
 
 The canonical list lives in `lib/content/taxonomy.ts`. It drives the public
 filters, the admin forms and the `search_content` metadata. The database check
-constraints are updated by `supabase/migrations/0009_expand_filieres.sql`.
+constraints live in the Drizzle schema (`db/schema/`) and migrations
+(`drizzle/migrations/`).
 
 Classes étoile only exist in seconde année in the French CPGE system, so there
-is intentionally no `MPSI*`, `MP2I*` or `PCSI*`. On an existing database, apply
-migration `0009` and re-run `npm run seed` to import the new filières content.
+is intentionally no `MPSI*`, `MP2I*` or `PCSI*`.
 
 ## Requirements
 
 - Node.js **20.9+** (22 LTS recommended)
 - npm
-- A Supabase project
 - A Cloudflare account for deployment
 
 ## Quick start
@@ -55,7 +53,7 @@ migration `0009` and re-run `npm run seed` to import the new filières content.
 ```bash
 npm install
 cp .env.example .env.local
-# Fill in the Supabase values in .env.local
+# Fill in the Cloudflare / Better Auth values in .env.local (see .env.example)
 npm run dev
 ```
 
@@ -63,6 +61,12 @@ Open <http://localhost:3000>.
 
 The app will not render real content until the migrations are applied and the
 seed has run.
+
+> **Legacy setup (pre-migration archive):** sections 1–5 below describe the
+> original Supabase installation. The app now runs entirely on Cloudflare
+> (D1/R2/Better Auth) — follow [`docs/cloudflare-migration.md`](docs/cloudflare-migration.md)
+> for the current setup, and `npm run seed` / `npm run import:annales` for
+> content imports.
 
 ## 1. Create the Supabase project
 
@@ -298,7 +302,7 @@ Workers assets binding.
 
 ### Local Workers preview
 
-Create `.dev.vars` from `.dev.vars.example` and fill in the Supabase values.
+Create `.dev.vars` from `.dev.vars.example` and fill in the Better Auth / OAuth / Resend values.
 `NEXT_PUBLIC_*` variables are inlined by Next.js at build time, so they must also
 be present in the shell (or in `.env.local`) when building:
 
@@ -311,13 +315,16 @@ npm run preview
 ```bash
 npx wrangler login
 
-# Build-time public variables:
-export NEXT_PUBLIC_SUPABASE_URL="https://<project-ref>.supabase.co"
-export NEXT_PUBLIC_SUPABASE_ANON_KEY="<anon-key>"
+# Build-time public variable:
 export NEXT_PUBLIC_SITE_URL="https://medil.io"
 
-# Runtime secret (never in wrangler.jsonc):
-npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+# Runtime secrets (never in wrangler.jsonc):
+npx wrangler secret put BETTER_AUTH_SECRET
+npx wrangler secret put GOOGLE_CLIENT_ID
+npx wrangler secret put GOOGLE_CLIENT_SECRET
+npx wrangler secret put GITHUB_CLIENT_ID
+npx wrangler secret put GITHUB_CLIENT_SECRET
+npx wrangler secret put RESEND_API_KEY
 
 npm run deploy
 ```
@@ -325,11 +332,8 @@ npm run deploy
 `wrangler.jsonc` already attaches `medil.io` and `www.medil.io` as custom
 domains (`routes` with `custom_domain: true`), so `npm run deploy` provisions
 them as long as the zone lives on the same Cloudflare account. `www.medil.io`
-308-redirects to `https://medil.io` via `next.config.ts`. If the old Pages
-project still owns the `medil.io` custom domain, detach it there first (or keep
-Pages as the rollback target and attach the Worker domain when you switch). If
-you use another hostname, add it to `routes` and to the Supabase **Redirect
-URLs**.
+308-redirects to `https://medil.io` via `next.config.ts`. If you use another
+hostname, add it to `routes` and to Better Auth's `trustedOrigins`.
 
 ### Optional R2 incremental cache
 
@@ -344,9 +348,9 @@ Then uncomment `incrementalCache: r2IncrementalCache` and add the binding to
 
 ### Rollback
 
-The existing Cloudflare Pages project is not touched by this migration. Keep it
-and its DNS record until the Workers deployment has been validated. To roll
-back, point the domain back to Pages.
+Deployments are versioned: `npx wrangler rollback` (or
+`npx wrangler deployments list` to pick a version) restores the previous
+Worker version. The domain stays attached to the Worker throughout.
 
 ## Scripts
 
@@ -355,7 +359,7 @@ back, point the domain back to Pages.
 | `npm run dev` | Next.js development server |
 | `npm run build` | Production build |
 | `npm run start` | Start the production Node server |
-| `npm run seed` | Upsert editorial content into Supabase |
+| `npm run seed` | Upsert editorial content into D1 (`--dry-run`, `--local` supported) |
 | `npm run import:annales` | Discover and mirror official concours papers |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint |
@@ -374,7 +378,8 @@ app/                 Next.js App Router (pages, layouts, actions)
   globals.css        Original MEDIL design system
 components/          UI components (added phase by phase)
 lib/
-  supabase/          Browser and server Supabase clients
+  db/                Drizzle schema (D1 tables, mirrors the old Supabase schema)
+  auth.ts            Better Auth configuration (D1 adapter, OAuth, Resend email)
 content/             Legacy per-item JSON exports (reference)
 data/                Editorial seed source (medil-editorial.js)
 public/assets/       Fonts, KaTeX and images
@@ -382,21 +387,19 @@ scripts/seed.mjs     Editorial content importer
 scripts/import-annales.mjs  Official concours papers importer
 scripts/annales/     Per-school source adapters and normalization
 supabase/
-  migrations/        Schema, indexes, RLS and storage policies
-  templates/         Branded auth email templates
-  config.toml        Local Supabase auth and template config
-proxy.ts             Next.js 16 session refresh (replaces middleware.ts)
+  migrations/        Legacy Supabase schema (archive; superseded by db/ + drizzle/)
+  templates/         Legacy branded auth email templates (ported to lib/auth/)
+drizzle/             D1 migrations (schema, FTS5 search, triggers)
 wrangler.jsonc       Cloudflare Workers configuration
 ```
 
 ## Security notes
 
-- RLS is enabled on every application table.
+- D1 has no RLS: every query is server-side and scoped (`user_id`, `is_admin`, published-only).
 - Public users can read published content only.
 - Forum writes require an authenticated user; seeded threads have
   `author_id = null` and keep their original display names.
-- Newsletter writes go through the server with the service-role key; the table
-  is not writable from the browser.
+- Newsletter writes go through a server action; the table is not writable from the browser.
 - Personal tables (`user_saves`, `user_completed`, `user_likes`,
   `challenge_completions`) are restricted to their owner.
 - Never commit `.env.local`, `.dev.vars`, or the service-role key.
