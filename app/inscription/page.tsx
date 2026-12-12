@@ -11,8 +11,8 @@ export const metadata: Metadata = buildMetadata({
 
 export default function InscriptionPage() {
   return (
-    <section className="section">
-      <div className="container">
+    <section className="section auth-page">
+      <div className="container auth-page-container">
         <AuthForm mode="signup" />
       </div>
     </section>
