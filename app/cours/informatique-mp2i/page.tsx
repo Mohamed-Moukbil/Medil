@@ -129,38 +129,6 @@ export default function InformatiqueMp2iPage() {
             </section>
           ))}
 
-          <section className="maths-course-sources">
-            <div className="maths-course-semester-head">
-              <div>
-                <p className="maths-course-kicker">Pour aller plus loin</p>
-                <h2>Les sources du programme.</h2>
-              </div>
-            </div>
-            <p className="maths-course-intro">
-              Les intitulés reprennent le programme officiel d’informatique MP2I / MPI. Les liens
-              ci-dessous ouvrent le texte de référence et la documentation des langages.
-            </p>
-            <div className="maths-source-grid">
-              {INFORMATIQUE_MP2I_COURSE.sources.map((source) => (
-                <a
-                  className="maths-source-card"
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  key={source.name}
-                >
-                  <span>{source.name}</span>
-                  <small>{source.label}</small>
-                  <Icon name="arrowUpRight" />
-                </a>
-              ))}
-            </div>
-            <div className="maths-source-links">
-              <Link href="/cours">
-                <Icon name="book" /> Retour à la bibliothèque
-              </Link>
-            </div>
-          </section>
 
           <nav className="maths-course-pager" aria-label="Navigation du programme">
             <Link className="maths-course-pager-link" href="/cours">

@@ -229,11 +229,6 @@ export function CourseCatalog({ source, collections, compact = false }: CourseCa
         <Link href={getCourseSourceCoursePath(source.id)}>
           Voir le cours <Icon name="arrowRight" />
         </Link>
-        {sourceUrl ? (
-          <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
-            Ouvrir le site <Icon name="arrowUpRight" />
-          </a>
-        ) : null}
       </footer>
     </article>
   );

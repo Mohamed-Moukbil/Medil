@@ -126,38 +126,6 @@ export default function MathsPcsiPage() {
             </section>
           ))}
 
-          <section className="maths-course-sources">
-            <div className="maths-course-semester-head">
-              <div>
-                <p className="maths-course-kicker">Pour aller plus loin</p>
-                <h2>Les sources du cours.</h2>
-              </div>
-            </div>
-            <p className="maths-course-intro">
-              Le cours Medil est une rédaction originale qui suit le programme officiel. Les liens
-              ci-dessous ouvrent le texte de référence et les ressources des auteurs.
-            </p>
-            <div className="maths-source-grid">
-              {MATHS_PCSI_COURSE.sources.map((source) => (
-                <a
-                  className="maths-source-card"
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  key={source.name}
-                >
-                  <span>{source.name}</span>
-                  <small>{source.label}</small>
-                  <Icon name="arrowUpRight" />
-                </a>
-              ))}
-            </div>
-            <div className="maths-source-links">
-              <Link href="/cours">
-                <Icon name="book" /> Retour à la bibliothèque
-              </Link>
-            </div>
-          </section>
 
           <nav className="maths-course-pager" aria-label="Navigation du cours">
             <Link className="maths-course-pager-link" href="/cours">
