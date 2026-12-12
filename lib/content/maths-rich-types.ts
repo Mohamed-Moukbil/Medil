@@ -42,6 +42,8 @@ export type MathsRichBlockType =
   | "exercise"
   | "theorem"
   | "illustration"
+  /** Animation SVG (SMIL) ou GIF scientifique, utilisée par la physique. */
+  | "animation"
   | "counterexample";
 
 export type MathsRichBlock = {
@@ -68,6 +70,8 @@ export type MathsRichBlock = {
   format?: string;
   page?: string;
   svg?: string;
+  /** URL publique d’un GIF animé (bloc `animation` servi depuis `public/`). */
+  gif?: string;
   example?: MathsRichExample;
 };
 

@@ -15,6 +15,8 @@ import {
   physiqueChimieMp2iChapterNumber,
   physiqueChimieMp2iChapterPath,
 } from "@/lib/content/physique-chimie-mp2i";
+import { MathsRichCourse } from "@/components/content/maths-rich-course";
+import { loadPhysiqueRichChapter } from "@/lib/content/physique-rich-chapters";
 import { renderRichText } from "@/lib/content/rich-text";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
 
@@ -52,6 +54,9 @@ export default async function PhysiqueChimieMp2iChapterPage({ params }: ChapterP
   const parts = (chapter.parts ?? [])
     .map((id) => getPhysiqueChimieMp2iChapter(id))
     .filter((part): part is NonNullable<typeof part> => part !== null);
+  const richContent = chapter.richContent ?? (await loadPhysiqueRichChapter(chapter.id));
+  const sectionCount =
+    richContent?.sections.length ?? chapter.richSectionCount ?? chapter.sections.length;
   const programmeUrl = PHYSIQUE_CHIMIE_MP2I_COURSE.sources[0]?.url;
 
   return (
@@ -111,8 +116,8 @@ export default async function PhysiqueChimieMp2iChapterPage({ params }: ChapterP
             </p>
             <div className="maths-course-facts">
               <span>
-                <strong>{chapter.sections.length}</strong>
-                <small>section{chapter.sections.length === 1 ? "" : "s"}</small>
+                <strong>{sectionCount}</strong>
+                <small>section{sectionCount === 1 ? "" : "s"}</small>
               </span>
               <span>
                 <strong>{physiqueChimieMp2iChapterNumber(chapter)}</strong>
@@ -154,7 +159,10 @@ export default async function PhysiqueChimieMp2iChapterPage({ params }: ChapterP
             </ul>
           </div>
 
-          {chapter.sections.map((section) => (
+          {richContent ? (
+            <MathsRichCourse content={richContent} />
+          ) : (
+            chapter.sections.map((section) => (
             <section
               className="maths-section-block"
               id={`${chapter.id}-${section.id}`}
@@ -185,7 +193,8 @@ export default async function PhysiqueChimieMp2iChapterPage({ params }: ChapterP
                 </div>
               </div>
             </section>
-          ))}
+            ))
+          )}
 
           {parts.length > 0 ? (
             <section className="maths-course-sources">
@@ -213,7 +222,7 @@ export default async function PhysiqueChimieMp2iChapterPage({ params }: ChapterP
                         <span className="maths-course-row-title">{part.title}</span>
                       </span>
                       <span className="maths-course-row-meta">
-                        {part.sections.length} section{part.sections.length === 1 ? "" : "s"}
+                        {part.richSectionCount ?? part.sections.length} section{(part.richSectionCount ?? part.sections.length) === 1 ? "" : "s"}
                       </span>
                       <Icon name="arrowRight" />
                     </Link>

@@ -20,34 +20,16 @@ export const PHYSIQUE_CHIMIE_SEMESTER_1: PhysicsCourseChapter[] = [
     themeTitle: ONDES,
     title: "Formation des images",
     objectives: [
+      "Décrire la propagation de la lumière et appliquer les lois de Snell-Descartes.",
       "Distinguer objet réel et objet virtuel, image réelle et image virtuelle.",
-      "Appliquer les relations de conjugaison et de grandissement d’une lentille mince.",
+      "Appliquer les relations de conjugaison et de grandissement des miroirs et des lentilles minces.",
       "Construire une image à partir des rayons remarquables.",
+      "Modéliser l’œil, l’appareil photographique, la loupe, la lunette et le microscope.",
     ],
-    sections: [
-      {
-        id: "rayon-lumineux",
-        kicker: "01 · Le modèle",
-        title: "Le rayon lumineux et la lentille mince",
-        paragraphs: [
-          String.raw`En optique géométrique, la lumière est décrite par des rayons qui se propagent en ligne droite dans un milieu transparent homogène. Ce modèle ignore la diffraction, mais il suffit à l’étude des images formées par les miroirs et les lentilles.`,
-          String.raw`Une lentille mince convergente est caractérisée par sa distance focale image <span class="inline-tex" data-tex="f'"></span>. Dans l’approximation de Gauss, les rayons peu inclinés par rapport à l’axe optique convergent au foyer image <span class="inline-tex" data-tex="F'"></span> ; le foyer objet <span class="inline-tex" data-tex="F"></span> est symétrique par rapport au centre optique <span class="inline-tex" data-tex="O"></span>.`,
-        ],
-        formula: String.raw`\frac{1}{\overline{OA'}}-\frac{1}{\overline{OA}}=\frac{1}{f'}`,
-        note: String.raw`Les mesures algébriques se font dans le sens de propagation de la lumière. Un objet réel placé avant la lentille vérifie <span class="inline-tex" data-tex="\overline{OA}<0"></span>.`,
-      },
-      {
-        id: "construction-image",
-        kicker: "02 · Méthode",
-        title: "Construire et caractériser une image",
-        paragraphs: [
-          String.raw`Trois rayons suffisent : celui qui passe par le centre optique n’est pas dévié, celui qui arrive parallèlement à l’axe émerge en passant par <span class="inline-tex" data-tex="F'"></span>, et celui qui passe par <span class="inline-tex" data-tex="F"></span> émerge parallèlement à l’axe.`,
-          String.raw`Le grandissement compare la taille de l’image à celle de l’objet. Une image réelle se forme après la lentille et peut être recueillie sur un écran ; une image virtuelle se forme avant et n’est visible qu’à travers le système optique.`,
-        ],
-        formula: String.raw`\gamma=\frac{\overline{A'B'}}{\overline{AB}}=\frac{\overline{OA'}}{\overline{OA}}`,
-        note: String.raw`Une lentille convergente donne une image réelle d’un objet réel situé au-delà du foyer objet ; entre <span class="inline-tex" data-tex="O"></span> et <span class="inline-tex" data-tex="F"></span>, l’image est virtuelle et droite.`,
-      },
-    ],
+    // Contenu riche (« physique-formation-des-images.json », 15 parties)
+    // chargé à la demande via `loadPhysiqueRichChapter`.
+    sections: [],
+    richSectionCount: 15,
   },
   {
     id: "signaux-electriques-arqs",

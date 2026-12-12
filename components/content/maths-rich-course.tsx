@@ -230,7 +230,19 @@ function Illustration({ block }: { block: MathsRichBlock }) {
           aria-label={block.description ?? block.caption ?? ""}
           dangerouslySetInnerHTML={{ __html: block.svg }}
         />
+      ) : block.gif ? (
+        <div className="rich-figure-canvas">
+          {/* GIF scientifiques servis depuis public/ : pas de base64 dans le bundle. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- GIF animé servi tel quel */}
+          <img
+            className="rich-figure-gif"
+            src={block.gif}
+            alt={block.description ?? block.caption ?? block.title ?? ""}
+            loading="lazy"
+          />
+        </div>
       ) : null}
+      <RichItems items={block.items} />
       {block.caption ? (
         <figcaption>
           <span dangerouslySetInnerHTML={{ __html: renderCourseInline(block.caption) }} />
@@ -408,6 +420,14 @@ function RichBlockView({ block }: { block: MathsRichBlock }) {
       return (
         <article className="rich-block rich-block--illustration">
           <BlockHeader label="Illustration" icon="eye" title={block.title} />
+          <Illustration block={block} />
+        </article>
+      );
+
+    case "animation":
+      return (
+        <article className="rich-block rich-block--illustration">
+          <BlockHeader label="Animation" icon="eye" title={block.title} />
           <Illustration block={block} />
         </article>
       );
