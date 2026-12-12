@@ -1,14 +1,17 @@
 # Cloudflare migration — D1 + R2
 
-Status: **phases 0, 1 and 2 complete**, verified 12 December 2026. D1 exists
-with all migrations applied (remote database is schema-only; data import is a
-later phase), the `medil-files` R2 bucket exists, and all Worker secrets are
-set (`BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_*`, `GITHUB_CLIENT_*`,
-`RESEND_API_KEY`; the Resend key was verified against `medil.io`). Remaining
-manual step: register the `https://medil.io/api/auth/callback/{google,github}`
-redirect URIs in the Google/GitHub consoles. The application code has since
-been migrated to D1/Better Auth/R2; Supabase remains the data source until the
-export is imported and the storage objects are copied.
+Status: **migration complete (phases 0–6)**, verified 12 December 2026. The
+app runs entirely on Cloudflare Workers + D1 + R2 (`files.medil.io`) with
+Better Auth; all Worker secrets are set and the OAuth redirect URIs are
+registered in the Google/GitHub consoles. Data was imported from the phase 0
+export (4 users, 21 courses, 26 exercises, 827 papers, 8 threads, personal
+data) and all 742 PDFs were copied to the `medil-files` bucket under
+`papers/annales/` with `pdf_url` remapped to `https://files.medil.io/…`.
+Supabase is frozen as the pre-migration backup source (local export in
+`backups/`, gitignored); the legacy `SUPABASE_SERVICE_ROLE_KEY` Worker secret
+was deleted at cutover. The one email/password user must use the
+password-reset flow on first sign-in (no exportable hash); OAuth users keep
+their provider sign-in.
 
 ## Phase 0 — audit and backup
 
@@ -194,13 +197,28 @@ npx wrangler d1 execute medil-db --local --command "SELECT count(*) FROM search_
 - Phase 0 re-export (2026-12-12): `backups/phase0-20261212-012753/` —
   identical counts (4 users, 827 papers, 743 storage objects).
 
-## Not done yet (next phases)
+## Phases 5–6 — data import, storage copy, cutover (done)
 
-1. Copy `covers/*` and `papers/*` from Supabase Storage into the existing
-   `medil-files` R2 bucket using the same prefixes.
-2. Import the phase 0 auth/forum/personal rows into D1 (editorial rows can be
-   reseeded from `data/medil-editorial.js`).
-3. Remove Supabase env vars/dependencies after the cutover is validated.
+1. Storage copy: all 742 PDFs from Supabase Storage `papers/annales/` copied
+   to R2 `medil-files` under the same `papers/annales/` prefix; inventory
+   verified exact (742/742, no missing/extra). `covers` was empty.
+2. Data import: editorial seed + phase 0 export imported into remote D1 —
+   users (+ credential account for the email user, unusable hash until
+   reset), full 827 papers with `pdf_url` remapped to `files.medil.io`,
+   courses/exercises/forum upserts, saves/completed/likes, and forum
+   views/upvotes reset to the exported values (likes triggers would
+   otherwise double-count). Remote counts match the export exactly;
+   `search_content` FTS holds 881 rows.
+3. Cutover: latest code deployed to the `medil` Worker (custom domains
+   `medil.io` / `www.medil.io`); live smoke tests pass (home, cours,
+   concours, exercices, forum, recherche, auth session, paper PDF on R2).
+   Rollback remains `wrangler rollback` to the previous version.
+4. Cleanup: Supabase env vars removed from `.env.example`,
+   `.dev.vars.example` and both GitHub workflows; `SUPABASE_*` build secrets
+   no longer referenced; privacy page now names Cloudflare (Workers/D1/R2);
+   legacy `SUPABASE_SERVICE_ROLE_KEY` Worker secret deleted; `@supabase/*`
+   dependencies already removed. The Supabase project itself can now be
+   paused/deleted (keep the local `backups/` export as the last copy).
 
 ## Security notes
 
