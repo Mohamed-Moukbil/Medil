@@ -13,6 +13,11 @@ import { Icon } from "@/components/icons";
 import { ProfileSettings } from "@/components/profile/profile-settings";
 import { buildMetadata } from "@/lib/seo";
 
+// Session-dependent page: must never be prerendered statically (reading
+// `headers()` during a static render turns the login redirect into a 500
+// under OpenNext — "Page changed from static to dynamic at runtime").
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = buildMetadata({
   title: "Mon profil",
   description: "Ton espace personnel MEDIL : progression, cours sauvegardés et préférences.",

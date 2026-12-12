@@ -5,6 +5,9 @@ import { NewThreadForm } from "@/components/forum/new-thread-form";
 import { getSessionUser } from "@/lib/auth/session";
 import { buildMetadata } from "@/lib/seo";
 
+// Session-dependent page: never prerender statically (see /profil).
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = buildMetadata({
   title: "Nouvelle discussion",
   description: "Pose ta question à la communauté MEDIL.",

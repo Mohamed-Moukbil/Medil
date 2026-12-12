@@ -4,6 +4,9 @@ import { redirect } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { getSessionUser } from "@/lib/auth/session";
 
+// Admin area is session-dependent: never prerender statically (see /profil).
+export const dynamic = "force-dynamic";
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getSessionUser();
 

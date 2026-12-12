@@ -23,6 +23,15 @@ export async function getAuthSession() {
     const auth = await getAuth();
     return await auth.api.getSession({ headers: await headers() });
   } catch (error) {
+    // Next.js throws a DynamicServerError when `headers()`/`cookies()` are
+    // used during static prerendering. Swallowing it makes the route look
+    // static and later requests fail with "Page changed from static to
+    // dynamic at runtime" (turning auth redirects into 500s). Rethrow it so
+    // Next correctly renders the route dynamically.
+    const digest = (error as { digest?: unknown } | null)?.digest;
+    if (typeof digest === "string" && digest.startsWith("DYNAMIC_SERVER_USAGE")) {
+      throw error;
+    }
     if (process.env.NODE_ENV !== "test") {
       console.error("[medil] session:", error);
     }
