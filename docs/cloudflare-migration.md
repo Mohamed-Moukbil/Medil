@@ -167,16 +167,40 @@ npx wrangler d1 migrations apply medil-db --remote
 npx wrangler d1 execute medil-db --local --command "SELECT count(*) FROM search_content"
 ```
 
+## Phases 3–4 — application rewrite and storage (done in code)
+
+- Data layer: Drizzle/D1 everywhere (`lib/db`, `lib/content/public.ts`,
+  server actions in `lib/admin`, `lib/forum`, `lib/personal`, `lib/profile`,
+  `lib/newsletter`). Authorization previously enforced by RLS now lives in
+  the server actions (`user_id = session.user.id`, `user.is_admin`).
+- Auth: Better Auth (`lib/auth.ts`, `app/api/auth/[...all]`) with
+  email/password + email verification/password reset via Resend
+  (`lib/auth/emails.ts`) and Google/GitHub social providers (enabled when
+  their env vars are set). Verified live: both providers generate
+  `https://medil.io/api/auth/callback/{google,github}` redirects.
+  Password pages: `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe`.
+- Storage: uploads go to the `FILES` R2 binding (`lib/storage/actions.ts`,
+  admin-only, keys `covers/…` / `papers/…`). Public files are served from
+  the `files.medil.io` custom domain attached to `medil-files`
+  (`files.medil.io` ownership active, SSL provisioning). Public base URL:
+  `NEXT_PUBLIC_FILES_URL` / `FILES_PUBLIC_URL`, default
+  `https://files.medil.io`.
+- Scripts: `scripts/seed.mjs` writes D1 via `wrangler d1 execute`
+  (`--remote` default, `--local` supported, `--dry-run` verified).
+  `scripts/import-annales.mjs` mirrors PDFs to R2 via the S3 API
+  (`R2_ACCOUNT_ID`/`CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+  `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `FILES_PUBLIC_URL`) and writes paper
+  rows to D1.
+- Phase 0 re-export (2026-12-12): `backups/phase0-20261212-012753/` —
+  identical counts (4 users, 827 papers, 743 storage objects).
+
 ## Not done yet (next phases)
 
 1. Copy `covers/*` and `papers/*` from Supabase Storage into the existing
    `medil-files` R2 bucket using the same prefixes.
 2. Import the phase 0 auth/forum/personal rows into D1 (editorial rows can be
    reseeded from `data/medil-editorial.js`).
-3. Replace the Supabase data layer with Drizzle/D1 and add the Better Auth
-   config, routes, Google/GitHub providers and Resend email.
-4. Replace Supabase Storage calls with the `FILES` R2 binding.
-5. Remove Supabase env vars/dependencies after the cutover is validated.
+3. Remove Supabase env vars/dependencies after the cutover is validated.
 
 ## Security notes
 
