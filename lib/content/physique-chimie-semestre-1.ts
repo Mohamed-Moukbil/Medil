@@ -39,34 +39,15 @@ export const PHYSIQUE_CHIMIE_SEMESTER_1: PhysicsCourseChapter[] = [
     themeTitle: ONDES,
     title: "Signaux électriques dans l’ARQS",
     objectives: [
-      "Justifier l’approximation des régimes quasi stationnaires.",
-      "Décrire un signal périodique ou sinusoïdal par ses grandeurs caractéristiques.",
-      "Passer de la valeur crête à la valeur efficace.",
+      "Justifier l’approximation des régimes quasi stationnaires (critères spatial et temporel).",
+      "Appliquer les lois de Kirchhoff et choisir les conventions d’orientation.",
+      "Modéliser les dipôles linéaires R, L, C et les sources de Thévenin et Norton.",
+      "Utiliser la superposition, le théorème de Millman et les ponts diviseurs.",
+      "Décrire un signal sinusoïdal (valeur moyenne, valeur efficace, déphasage) et les impédances complexes.",
     ],
-    sections: [
-      {
-        id: "arqs",
-        kicker: "01 · Le cadre",
-        title: "L’approximation des régimes quasi stationnaires",
-        paragraphs: [
-          String.raw`Dans un circuit de dimensions usuelles, le temps de propagation d’un signal est très petit devant les temps caractéristiques d’évolution : c’est l’approximation des régimes quasi stationnaires. L’intensité est alors la même en tout point d’une même branche.`,
-          String.raw`L’ARQS permet d’utiliser les lois de Kirchhoff à chaque instant, comme en régime stationnaire. Elle cesse d’être valable lorsque la taille du circuit devient comparable à la longueur d’onde du signal.`,
-        ],
-        formula: String.raw`L\ll\lambda=\frac{c}{\nu}`,
-        note: String.raw`À 50 Hz, la longueur d’onde vaut 6 000 km : l’ARQS est valable pour tous les circuits de laboratoire. À 1 GHz, elle tombe à 30 cm.`,
-      },
-      {
-        id: "signal-sinusoidal",
-        kicker: "02 · Représenter",
-        title: "Décrire un signal sinusoïdal",
-        paragraphs: [
-          String.raw`Un signal sinusoïdal s’écrit avec une amplitude, une pulsation et une phase à l’origine. Sa valeur moyenne est nulle ; sa valeur efficace est l’amplitude divisée par <span class="inline-tex" data-tex="\sqrt{2}"></span>.`,
-          String.raw`Deux signaux de même fréquence peuvent être déphasés. Le déphasage se lit sur un oscillogramme en convertissant la durée entre deux passages par zéro en fraction de période.`,
-        ],
-        formula: String.raw`u(t)=U_m\cos(\omega t+\varphi),\qquad U_{\mathrm{eff}}=\frac{U_m}{\sqrt2}`,
-        note: String.raw`Un multimètre en position AC affiche la valeur efficace. La valeur crête vaut <span class="inline-tex" data-tex="U_m=\sqrt2\,U_{\mathrm{eff}}"></span>.`,
-      },
-    ],
+    // Contenu riche chargé à la demande via `loadPhysiqueRichChapter`.
+    sections: [],
+    richSectionCount: 15,
   },
   {
     id: "circuit-lineaire-premier-ordre",
@@ -76,34 +57,15 @@ export const PHYSIQUE_CHIMIE_SEMESTER_1: PhysicsCourseChapter[] = [
     themeTitle: ONDES,
     title: "Circuit linéaire du premier ordre",
     objectives: [
-      "Reconnaître un circuit du premier ordre et sa constante de temps.",
-      "Résoudre l’équation différentielle avec les conditions initiales.",
-      "Exploiter la continuité de la tension d’un condensateur et du courant d’une bobine.",
+      "Écrire l’équation différentielle d’un circuit du premier ordre sous la forme τ x' + x = x∞.",
+      "Résoudre la charge et la décharge d’un condensateur (continuité de u_C).",
+      "Étudier le circuit RL et la roue libre (continuité de i_L).",
+      "Exploiter le portrait de phase et le bilan énergétique.",
+      "Répondre à un échelon, un créneau ou une rampe et déterminer les constantes de temps.",
     ],
-    sections: [
-      {
-        id: "equation-premier-ordre",
-        kicker: "01 · Le socle",
-        title: "Un seul élément réactif",
-        paragraphs: [
-          String.raw`Un circuit linéaire du premier ordre contient un seul élément réactif : un condensateur ou une bobine. Après simplification, la grandeur étudiée <span class="inline-tex" data-tex="x"></span> obéit à une équation différentielle du premier ordre à coefficients constants.`,
-          String.raw`La constante de temps <span class="inline-tex" data-tex="\tau"></span> caractérise la vitesse de réponse : au bout de <span class="inline-tex" data-tex="\tau"></span>, la variation a atteint environ 63 % de sa valeur finale ; au bout de <span class="inline-tex" data-tex="5\tau"></span>, le régime permanent est pratiquement atteint.`,
-        ],
-        formula: String.raw`\tau\,\frac{\mathrm{d}x}{\mathrm{d}t}+x=K`,
-        note: String.raw`Pour un circuit RC, <span class="inline-tex" data-tex="\tau=RC"></span> ; pour un circuit RL, <span class="inline-tex" data-tex="\tau=L/R"></span>. Vérifie toujours l’homogénéité : un temps divisé par un temps.`,
-      },
-      {
-        id: "resolution-transitoire",
-        kicker: "02 · Résoudre",
-        title: "Régime transitoire et régime permanent",
-        paragraphs: [
-          String.raw`La solution générale est la somme de la solution particulière, qui décrit le régime permanent, et de la solution homogène, qui décrit le transitoire. Les conditions initiales s’obtiennent par continuité.`,
-          String.raw`La tension aux bornes d’un condensateur et le courant dans une bobine ne peuvent pas varier brutalement : ce sont des grandeurs d’état. En revanche, le courant d’un condensateur et la tension d’une bobine peuvent sauter.`,
-        ],
-        formula: String.raw`x(t)=x_\infty+\bigl(x(0^+)-x_\infty\bigr)e^{-t/\tau}`,
-        note: String.raw`Avant d’écrire la solution, identifie le régime permanent en remplaçant les dérivées par zéro : c’est souvent le calcul le plus rapide.`,
-      },
-    ],
+    // Contenu riche chargé à la demande via `loadPhysiqueRichChapter`.
+    sections: [],
+    richSectionCount: 15,
   },
   {
     id: "oscillateurs-libres-forces",
@@ -113,34 +75,15 @@ export const PHYSIQUE_CHIMIE_SEMESTER_1: PhysicsCourseChapter[] = [
     themeTitle: ONDES,
     title: "Oscillateurs libres et forcés",
     objectives: [
-      "Écrire l’équation d’un oscillateur harmonique amorti.",
-      "Distinguer les régimes pseudo-périodique, critique et apériodique.",
-      "Interpréter une résonance et le facteur de qualité.",
+      "Linéariser le mouvement autour d’un équilibre stable et faire l’analogie électromécanique.",
+      "Résoudre l’oscillateur harmonique idéal et analyser son bilan énergétique.",
+      "Distinguer les régimes pseudo-périodique, critique et apériodique selon le facteur de qualité.",
+      "Étudier le régime transitoire indiciel et le régime sinusoïdal forcé par la méthode complexe.",
+      "Interpréter les résonances en élongation et en vitesse et la bande passante.",
     ],
-    sections: [
-      {
-        id: "oscillateur-amorti",
-        kicker: "01 · Le modèle",
-        title: "L’oscillateur harmonique amorti",
-        paragraphs: [
-          String.raw`Un oscillateur mécanique ou électrique soumis à une force de rappel proportionnelle à l’écart à l’équilibre et à un frottement fluide suit l’équation d’un oscillateur harmonique amorti.`,
-          String.raw`Selon la valeur du coefficient d’amortissement <span class="inline-tex" data-tex="\xi"></span>, le régime est pseudo-périodique (<span class="inline-tex" data-tex="\xi&lt;1"></span>), critique (<span class="inline-tex" data-tex="\xi=1"></span>) ou apériodique (<span class="inline-tex" data-tex="\xi&gt;1"></span>). Le retour à l’équilibre le plus rapide est obtenu au régime critique.`,
-        ],
-        formula: String.raw`\ddot{x}+2\xi\omega_0\dot{x}+\omega_0^2x=\frac{F(t)}{m}`,
-        note: String.raw`La pseudo-pulsation vérifie <span class="inline-tex" data-tex="\omega=\omega_0\sqrt{1-\xi^2}"></span> : elle est toujours inférieure à la pulsation propre.`,
-      },
-      {
-        id: "resonance",
-        kicker: "02 · Résonance",
-        title: "Oscillations forcées et résonance",
-        paragraphs: [
-          String.raw`Lorsque l’excitation est sinusoïdale, l’oscillateur atteint un régime forcé de même pulsation. L’amplitude passe par un maximum à la résonance, d’autant plus marquée que l’amortissement est faible.`,
-          String.raw`Le facteur de qualité mesure l’acuité de la résonance : il est grand lorsque l’amortissement est petit. En électricité, il vaut le rapport entre la pulsation propre et la largeur de la bande passante.`,
-        ],
-        formula: String.raw`Q=\frac{1}{2\xi}=\frac{\omega_0}{\Delta\omega}`,
-        note: String.raw`Pour un circuit RLC série, <span class="inline-tex" data-tex="\omega_0=1/\sqrt{LC}"></span> et <span class="inline-tex" data-tex="Q=\frac{1}{R}\sqrt{L/C}"></span>.`,
-      },
-    ],
+    // Contenu riche chargé à la demande via `loadPhysiqueRichChapter`.
+    sections: [],
+    richSectionCount: 15,
   },
   {
     id: "filtrage-lineaire",
@@ -150,34 +93,15 @@ export const PHYSIQUE_CHIMIE_SEMESTER_1: PhysicsCourseChapter[] = [
     themeTitle: ONDES,
     title: "Filtrage linéaire",
     objectives: [
-      "Calculer une fonction de transfert et un gain en décibels.",
-      "Reconnaître la nature d’un filtre d’après son diagramme de Bode.",
-      "Déterminer une fréquence de coupure et une bande passante.",
+      "Décomposer un signal périodique en série de Fourier.",
+      "Calculer une fonction de transfert H(jω) et un gain en décibels.",
+      "Construire les diagrammes de Bode (pentes ±20 et ±40 dB/décade).",
+      "Reconnaître les filtres des premier et second ordres (passe-bas, passe-haut, passe-bande, coupe-bande).",
+      "Comprendre les comportements intégrateur et dérivateur et le filtrage actif à ALI.",
     ],
-    sections: [
-      {
-        id: "fonction-de-transfert",
-        kicker: "01 · Le socle",
-        title: "La fonction de transfert",
-        paragraphs: [
-          String.raw`Un filtre linéaire transforme un signal sinusoïdal d’entrée en un signal de même fréquence, mais d’amplitude et de phase différentes. La fonction de transfert complexe résume ce comportement.`,
-          String.raw`Le diagramme de Bode trace le gain et la phase en fonction de la fréquence. Les asymptotes à basse et haute fréquence révèlent la nature du filtre : passe-bas, passe-haut, passe-bande ou coupe-bande.`,
-        ],
-        formula: String.raw`\underline{H}(j\omega)=\frac{\underline{s}}{\underline{e}},\qquad G_{\mathrm{dB}}=20\log|H|`,
-        note: String.raw`Le gain en décibels est additif : deux filtres en cascade additionnent leurs gains, mais pas leurs phases.`,
-      },
-      {
-        id: "ordres-filtres",
-        kicker: "02 · Les ordres",
-        title: "Filtres du premier et du second ordre",
-        paragraphs: [
-          String.raw`Un filtre du premier ordre possède une pente asymptotique de <span class="inline-tex" data-tex="\pm20\,\mathrm{dB/décade}"></span> ; un filtre du second ordre, <span class="inline-tex" data-tex="\pm40\,\mathrm{dB/décade}"></span>. La fréquence de coupure sépare les bandes passante et atténuée.`,
-          String.raw`À la coupure, le gain vaut <span class="inline-tex" data-tex="-3\,\mathrm{dB}"></span>, soit une amplitude divisée par <span class="inline-tex" data-tex="\sqrt2"></span>. Pour un second ordre, la résonance éventuelle dépend du facteur de qualité.`,
-        ],
-        formula: String.raw`G_{\mathrm{dB}}=20\log\frac{1}{\sqrt{1+(\omega/\omega_0)^2}}`,
-        note: String.raw`Une pente de <span class="inline-tex" data-tex="-20\,\mathrm{dB/décade}"></span> correspond à une décroissance en <span class="inline-tex" data-tex="1/\omega"></span> ; une pente de <span class="inline-tex" data-tex="-40\,\mathrm{dB/décade}"></span> à une décroissance en <span class="inline-tex" data-tex="1/\omega^2"></span>.`,
-      },
-    ],
+    // Contenu riche chargé à la demande via `loadPhysiqueRichChapter`.
+    sections: [],
+    richSectionCount: 15,
   },
   {
     id: "propagation-d-un-signal",
@@ -224,34 +148,15 @@ export const PHYSIQUE_CHIMIE_SEMESTER_1: PhysicsCourseChapter[] = [
     themeTitle: MOUVEMENTS,
     title: "Description et paramétrage du mouvement d’un point",
     objectives: [
-      "Choisir un référentiel et un système de coordonnées adaptés.",
-      "Calculer vitesse et accélération dans différentes bases.",
-      "Reconnaître un mouvement circulaire uniforme.",
+      "Choisir un référentiel, un repère et un système de coordonnées adaptés.",
+      "Exprimer position, vitesse et accélération en coordonnées cartésiennes, cylindriques et sphériques.",
+      "Dériver les vecteurs d’une base mobile tournante.",
+      "Utiliser le repère de Frenet et le rayon de courbure.",
+      "Paramétrer les mouvements usuels : rectiligne, circulaire, hélicoïdal, cycloïdal et à accélération centrale.",
     ],
-    sections: [
-      {
-        id: "reperes-vecteurs",
-        kicker: "01 · Le socle",
-        title: "Repère, position, vitesse et accélération",
-        paragraphs: [
-          String.raw`Décrire un mouvement, c’est choisir un référentiel et y repérer la position du point matériel. La vitesse est la dérivée du vecteur position, l’accélération la dérivée du vecteur vitesse.`,
-          String.raw`Le choix des coordonnées adapte le calcul à la géométrie : cartésiennes pour un mouvement rectiligne, polaires ou cylindriques pour un mouvement circulaire ou à symétrie axiale, sphériques pour un problème central.`,
-        ],
-        formula: String.raw`\vec{v}=\frac{\mathrm{d}\vec{r}}{\mathrm{d}t},\qquad \vec{a}=\frac{\mathrm{d}\vec{v}}{\mathrm{d}t}`,
-        note: String.raw`La vitesse et l’accélération dépendent du référentiel : un passager immobile dans un train en mouvement possède une vitesse non nulle dans le référentiel terrestre.`,
-      },
-      {
-        id: "coordonnees-polaires",
-        kicker: "02 · En pratique",
-        title: "Coordonnées polaires et mouvement circulaire",
-        paragraphs: [
-          String.raw`En coordonnées polaires, la base tourne avec le point. La dérivation des vecteurs de base fait apparaître des termes en <span class="inline-tex" data-tex="\dot\theta"></span> qui traduisent la rotation du repère.`,
-          String.raw`Pour un mouvement circulaire de rayon <span class="inline-tex" data-tex="R"></span> constant, la vitesse se réduit à <span class="inline-tex" data-tex="R\dot\theta\,\vec u_\theta"></span> et l’accélération comporte une composante centripète <span class="inline-tex" data-tex="-R\dot\theta^2\,\vec u_r"></span>.`,
-        ],
-        formula: String.raw`\vec{a}=(\ddot r-r\dot\theta^2)\,\vec u_r+(r\ddot\theta+2\dot r\dot\theta)\,\vec u_\theta`,
-        note: String.raw`L’accélération n’est pas dirigée vers le centre dans un mouvement circulaire non uniforme : il s’y ajoute une composante tangentielle.`,
-      },
-    ],
+    // Contenu riche chargé à la demande via `loadPhysiqueRichChapter`.
+    sections: [],
+    richSectionCount: 15,
   },
   {
     id: "lois-de-newton",

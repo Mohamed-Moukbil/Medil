@@ -1,0 +1,839 @@
+{
+  "metadata": {
+    "titre": "Signaux électriques dans l'Approximation des Régimes Quasi-Stationnaires (ARQS)",
+    "niveau": "CPGE — MPSI (Mathématiques, Physique et Sciences de l'Ingénieur)",
+    "discipline": "Physique — Électrocinétique",
+    "nombre_pages": 15,
+    "format_equations": "LaTeX ($...$ pour les formules en ligne, $$...$$ pour les équations centrées)",
+    "langue": "fr",
+    "medias_associes": {
+      "illustrations": [
+        {
+          "id": "ILL-01",
+          "page_cible": 2,
+          "titre": "Condition de validité de l'ARQS : comparaison d'échelles spatiales et temporelles",
+          "reference_visuelle": "image_generation_content/5821277558665889355",
+          "description": "Schéma d'une maille fermée de dimension L << lambda montrant l'uniformité de l'intensité i(t) le long d'une branche et la comparaison entre le temps de propagation tau = L/c et la période T du signal."
+        },
+        {
+          "id": "ILL-02",
+          "page_cible": 4,
+          "titre": "Conventions d'orientation des dipôles et symboles normalisés R, L, C",
+          "reference_visuelle": "image_generation_content/13706655314375765154",
+          "description": "Comparaison entre la convention récepteur (flèches u et i de sens opposés) et la convention générateur (flèches u et i de même sens), suivie des relations courant-tension des dipôles linéaires idéaux R, L et C."
+        },
+        {
+          "id": "ILL-03",
+          "page_cible": 8,
+          "titre": "Oscillogramme bicourbe et mesure du déphasage entre deux signaux sinusoïdaux",
+          "reference_visuelle": "image_generation_content/5846143809085230344",
+          "description": "Écran d'oscilloscope illustrant la période T, les amplitudes crêtes Vp1 et Vp2 ainsi que le décalage temporel Delta_t permettant de calculer le déphasage Delta_phi = 2*pi*(Delta_t / T)."
+        }
+      ],
+      "animations_gif": [
+        {
+          "id": "GIF-01",
+          "page_cible": 2,
+          "titre": "Oscillation synchrone des porteurs de charge en régime quasi-stationnaire (ARQS)",
+          "type": "GIF animé",
+          "description": "Animation montrant le mouvement collectif et instantané des électrons dans un circuit RLC soumis à une tension sinusoïdale lorsque le retard de propagation L/c est négligeable devant la période T."
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "page_number": 1,
+      "chapitre": "I. Cadre général et grandeurs électriques fondamentales",
+      "titre": "Charge électrique, intensité du courant, potentiel et ordres de grandeur",
+      "objectifs_pedagogiques": [
+        "Définir algébriquement l'intensité du courant électrique $i(t)$ à partir du débit de charge ou du vecteur densité de courant $\\vec{j}$.",
+        "Maîtriser la notion de potentiel électrique $V(M,t)$ et de tension $u_{AB}(t)$.",
+        "Connaître les ordres de grandeur caractéristiques des grandeurs électrocinétiques en laboratoire et dans l'industrie."
+      ],
+      "contenu": [
+        {
+          "type": "paragraphe",
+          "titre": "1.1 Quantification de la charge électrique et porteurs de charge",
+          "texte": "Toute matière ordinaire est constituée de particules chargées. La charge électrique $q$ est une grandeur scalaire algébrique, conservative et quantifiée : toute charge libre s'exprime comme un multiple entier de la charge élémentaire $e = 1{,}602 \\times 10^{-19}\\text{ C}$. Dans les conducteurs métalliques (cuivre, aluminium), les porteurs mobiles sont les électrons de conduction de charge $q_e = -e$ et de masse $m_e = 9{,}109 \\times 10^{-31}\\text{ kg}$. Dans les solutions électrolytiques, la conduction est assurée simultanément par les cations ($q_+ > 0$) et les anions ($q_- < 0$)."
+        },
+        {
+          "type": "definition",
+          "titre": "Intensité du courant électrique",
+          "texte": "Soit une section orientée $(S)$ d'un conducteur, munie d'un vecteur unitaire normal $\\vec{n}$ définissant le sens positif conventionnel du courant. On note $\\delta q$ la charge électrique algébrique traversant $(S)$ dans le sens de $\\vec{n}$ pendant la durée infinitésimale $\\mathrm{d}t$. L'intensité du courant électrique $i(t)$ est le débit de charge à travers $(S)$ :",
+          "latex": "$$i(t) = \\frac{\\delta q}{\\mathrm{d}t} = \\iint_{(S)} \\vec{j}(M,t) \\cdot \\vec{n}\\,\\mathrm{d}S$$",
+          "remarque": "L'unité SI de l'intensité est l'ampère ($\\text{A}$), unité de base du Système International ($1\\text{ A} = 1\\text{ C}\\cdot\\text{s}^{-1}$). Le sens conventionnel du courant correspond au sens de déplacement des porteurs positifs, donc au sens opposé au mouvement d'ensemble des électrons dans un métal."
+        },
+        {
+          "type": "definition",
+          "titre": "Potentiel électrique et différence de potentiel (tension)",
+          "texte": "En tout point $M$ d'un circuit électrique dans le cadre quasi-stationnaire, on définit un potentiel électrique scalaire $V(M,t)$ exprimé en volts ($\\text{V}$). La tension électrique $u_{AB}(t)$ entre deux points $A$ et $B$ est la différence de potentiel :",
+          "latex": "$$u_{AB}(t) = V(A,t) - V(B,t)$$",
+          "proprietes_latex": [
+            "$$u_{BA}(t) = -u_{AB}(t)$$",
+            "$$u_{AC}(t) = u_{AB}(t) + u_{BC}(t) \\quad \\text{(relation de Chasles)}$$"
+          ],
+          "remarque": "Le potentiel n'est défini qu'à une fonction du temps près ; on fixe donc arbitrairement une référence des potentiels appelée masse du circuit ($V_{\\text{masse}} = 0\\text{ V}$), représentée par un symbole normalisé."
+        },
+        {
+          "type": "tableau_ordres_de_grandeur",
+          "titre": "1.2 Ordres de grandeur en électrocinétique (Programme MPSI)",
+          "colonnes": [
+            "Grandeur physique",
+            "Domaine / Situation",
+            "Ordre de grandeur typique"
+          ],
+          "lignes": [
+            [
+              "Intensité $i$",
+              "Électronique faible signal / capteurs",
+              "$1\\text{ }\\mu\\text{A}$ à $10\\text{ mA}$"
+            ],
+            [
+              "Intensité $i$",
+              "Travaux pratiques MPSI (GBF, maquettes)",
+              "$1\\text{ mA}$ à $100\\text{ mA}$"
+            ],
+            [
+              "Intensité $i$",
+              "Électroménager / réseau domestique",
+              "$1\\text{ A}$ à $32\\text{ A}$"
+            ],
+            [
+              "Tension $u$",
+              "Signaux biologiques (ECG, EEG)",
+              "$10\\text{ }\\mu\\text{V}$ à $10\\text{ mV}$"
+            ],
+            [
+              "Tension $u$",
+              "GBF et oscilloscopes de laboratoire",
+              "$10\\text{ mV}$ à $20\\text{ V}$"
+            ],
+            [
+              "Tension $u$",
+              "Réseau électrique européen (efficace)",
+              "$230\\text{ V}$ (amplitude $325\\text{ V}$)"
+            ],
+            [
+              "Résistance $R$",
+              "Fil de connexion en cuivre ($1\\text{ m}$)",
+              "$10^{-2}\\text{ }\\Omega$"
+            ],
+            [
+              "Résistance $R$",
+              "Résistors usuels de TP",
+              "$10\\text{ }\\Omega$ à $10\\text{ M}\\Omega$"
+            ],
+            [
+              "Capacité $C$",
+              "Condensateurs céramiques / plastiques",
+              "$10\\text{ pF}$ à $100\\text{ }\\mu\\text{F}$"
+            ],
+            [
+              "Inductance $L$",
+              "Bobines de laboratoire",
+              "$100\\text{ }\\mu\\text{H}$ à $1\\text{ H}$"
+            ]
+          ]
+        }
+      ],
+      "point_methode": "Toujours indiquer sur un schéma électrique une flèche sur le fil pour l'intensité $i(t)$ et une flèche à côté du dipôle pour la tension $u_{AB}(t)$ pointant vers le point $A$ (le premier indice dans $u_{AB} = V_A - V_B$)."
+    },
+    {
+      "page_number": 2,
+      "chapitre": "I. Cadre général et grandeurs électriques fondamentales",
+      "titre": "L'Approximation des Régimes Quasi-Stationnaires (ARQS)",
+      "objectifs_pedagogiques": [
+        "Énoncer les critères spatial et temporel définissant l'ARQS.",
+        "Relier l'ARQS à la conservation locale de la charge électrique.",
+        "Déduire l'unicité de l'intensité dans une branche et les limites de validité du modèle."
+      ],
+      "contenu": [
+        {
+          "type": "paragraphe",
+          "titre": "2.1 Problématique de la propagation finie des signaux",
+          "texte": "Toute perturbation électromagnétique se propage dans le vide ou dans l'air avec une célérité finie $c = 2{,}9979 \\times 10^8\\text{ m}\\cdot\\text{s}^{-1} \\approx 3{,}0 \\times 10^8\\text{ m}\\cdot\\text{s}^{-1}$. Lorsqu'un générateur impose une variation rapide de tension à l'entrée d'un circuit de taille caractéristique $L$, l'information met un temps de propagation $\\tau_{\\text{prop}} = \\frac{L}{c}$ pour atteindre l'autre extrémité du circuit. Durant cet intervalle, l'intensité n'est a priori pas la même en tout point d'un même fil."
+        },
+        {
+          "type": "theoreme",
+          "titre": "Critère de validité de l'ARQS",
+          "texte": "Soit $L$ la plus grande dimension géométrique du circuit étudié et $T$ la durée caractéristique d'évolution des signaux électriques (par exemple la période $T = 1/f$ d'un signal sinusoïdal). L'Approximation des Régimes Quasi-Stationnaires (ARQS) consiste à négliger les temps de propagation devant le temps caractéristique d'évolution des grandeurs électriques :",
+          "latex": "$$\\tau_{\\text{prop}} = \\frac{L}{c} \\ll T \\iff L \\ll c T = \\lambda$$",
+          "remarque": "La longueur $\\lambda = c T = \\frac{c}{f}$ représente la longueur d'onde électromagnétique associée à la fréquence $f$. L'ARQS est donc valide dès que la taille du circuit est très petite devant la longueur d'onde."
+        },
+        {
+          "type": "demonstration",
+          "titre": "2.2 Conséquence sur la conservation de la charge et l'unicité de l'intensité",
+          "texte": "À l'échelle locale, la conservation de la charge électrique s'écrit $\\frac{\\partial \\rho}{\\partial t} + \\operatorname{div}\\vec{j} = 0$. Pour un fil conducteur filiforme d'axe $(Ox)$ et de section $S$, l'intégration sur un tronçon $[x, x+\\mathrm{d}x]$ donne :",
+          "latex": "$$\\frac{\\partial \\lambda_{\\text{lin}}(x,t)}{\\partial t} + \\frac{\\partial i(x,t)}{\\partial x} = 0$$",
+          "suite_texte": "Dans le cadre de l'ARQS, il n'y a pas d'accumulation locale de charge le long des fils de connexion ($\\frac{\\partial \\lambda_{\\text{lin}}}{\\partial t} \\approx 0$), ce qui entraîne $\\frac{\\partial i(x,t)}{\\partial x} = 0$, soit :",
+          "latex_conclusion": "$$i(x,t) = i(t) \\quad \\text{(intensité uniforme le long d'une branche à tout instant } t\\text{)}$$"
+        },
+        {
+          "type": "exemple_chiffre",
+          "titre": "2.3 Applications numériques et limites de l'ARQS",
+          "cas": [
+            "Circuit de TP ($L = 50\\text{ cm}$) à $f = 10\\text{ kHz}$ : $\\lambda = \\frac{3\\times 10^8}{10^4} = 30\\text{ km} \\gg 0{,}5\\text{ m}$ ($L/\\lambda \\approx 1{,}7 \\times 10^{-5} \\ll 1$). L'ARQS est parfaitement vérifiée.",
+            "Réseau électrique français ($L \\approx 1000\\text{ km}$) à $f = 50\\text{ Hz}$ : $\\lambda = 6000\\text{ km}$. Ici $L \\sim \\lambda/6$ : l'ARQS atteint ses limites sur les lignes à très haute tension.",
+            "Microprocesseur ($L = 2\\text{ cm}$) cadencé à $f = 5\\text{ GHz}$ : $\\lambda = 6\\text{ cm}$. Ici $L \\sim \\lambda/3$ : l'ARQS n'est plus valable, il faut utiliser la théorie des lignes de transmission."
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ILL-01",
+          "reference": "image_generation_content/5821277558665889355",
+          "legende": "Figure 1 : Schéma de principe de l'ARQS : comparaison entre la dimension L du circuit et la longueur d'onde lambda = cT, assurant i_A(t) = i_B(t) = i(t).",
+          "svg_diagram": "<svg viewBox='0 0 600 180' xmlns='http://www.w3.org/2000/svg'><rect x='40' y='30' width='220' height='110' fill='none' stroke='#1e3a8a' stroke-width='2.5'/><circle cx='40' cy='85' r='16' fill='white' stroke='#1e3a8a' stroke-width='2'/><text x='33' y='90' font-size='14' fill='#1e3a8a'>e(t)</text><rect x='115' y='20' width='60' height='20' fill='white' stroke='#1e3a8a' stroke-width='2'/><text x='138' y='35' font-size='13' fill='#1e3a8a'>R</text><text x='120' y='160' font-size='13' fill='#0f172a'>Taille L &lt;&lt; &lambda; = cT</text><path d='M 310 90 Q 345 20, 380 90 T 450 90 T 520 90 T 590 90' fill='none' stroke='#dc2626' stroke-width='2.5'/><line x1='310' y1='90' x2='590' y2='90' stroke='#64748b' stroke-dasharray='4'/><text x='380' y='155' font-size='13' fill='#dc2626'>Onde EM : &lambda; = c / f</text></svg>"
+        }
+      ],
+      "gif_animation": {
+        "id": "GIF-01",
+        "titre": "Oscillation synchrone des charges dans l'ARQS",
+        "description_animation": "Animation périodique illustrant le déplacement en phase des électrons de conduction sur l'ensemble d'une maille RLC lorsque L << lambda : tous les porteurs rebroussent chemin simultanément à chaque demi-période T/2."
+      }
+    },
+    {
+      "page_number": 3,
+      "chapitre": "II. Lois générales des réseaux électriques dans l'ARQS",
+      "titre": "Topologie des réseaux, Loi des nœuds et Loi des mailles de Kirchhoff",
+      "objectifs_pedagogiques": [
+        "Identifier nœuds, branches et mailles indépendantes dans un réseau électrique.",
+        "Appliquer sans erreur de signe la loi des nœuds et la loi des mailles.",
+        "Déterminer le nombre d'équations indépendantes nécessaires pour résoudre un circuit."
+      ],
+      "contenu": [
+        {
+          "type": "definition",
+          "titre": "3.1 Vocabulaire topologique d'un circuit",
+          "items": [
+            "**Nœud** : point de jonction où aboutissent au moins trois fils conducteurs.",
+            "**Branche** : portion de circuit située entre deux nœuds consécutifs, constituée d'un ou plusieurs dipôles montés en série et parcourue à tout instant par la même intensité $i(t)$.",
+            "**Maille** : chemin fermé constitué d'une succession de branches ne passant pas deux fois par le même nœud (maille élémentaire ou indépendante)."
+          ]
+        },
+        {
+          "type": "loi",
+          "titre": "3.2 Loi des nœuds (1ère loi de Kirchhoff)",
+          "texte": "Dans le cadre de l'ARQS, aucune charge ne s'accumule en un nœud du circuit. Par conséquent, à tout instant $t$, la somme algébrique des intensités des courants arrivant à un nœud est égale à la somme des intensités des courants qui en repartent :",
+          "latex": "$$\\sum_{k \\in \\text{entrants}} i_k(t) = \\sum_{j \\in \\text{sortants}} i_j(t) \\iff \\sum_{k} \\varepsilon_k i_k(t) = 0$$",
+          "remarque": "Par convention, $\\varepsilon_k = +1$ si le courant $i_k$ est orienté vers le nœud et $\\varepsilon_k = -1$ s'il en repart."
+        },
+        {
+          "type": "loi",
+          "titre": "3.3 Loi des mailles (2ème loi de Kirchhoff)",
+          "texte": "Le potentiel électrique $V(M,t)$ étant une fonction univoque du point $M$ à un instant $t$ donné dans l'ARQS, la somme algébrique des tensions rencontrées le long d'une maille fermée orientée est nulle à tout instant :",
+          "latex": "$$\\sum_{k \\in \\text{maille}} \\varepsilon_k u_k(t) = 0$$",
+          "remarque": "On choisit un sens arbitraire de parcours de la maille : $\\varepsilon_k = +1$ si la flèche de tension $u_k$ est dans le sens de parcours de la maille, et $\\varepsilon_k = -1$ dans le cas contraire."
+        },
+        {
+          "type": "theoreme",
+          "titre": "3.4 Comptage des équations indépendantes d'un réseau",
+          "texte": "Pour un réseau connexe comportant $B$ branches (donc $B$ intensités inconnues) et $N$ nœuds :",
+          "latex": "$$N_{\\text{nœuds ind.}} = N - 1, \\qquad M_{\\text{mailles ind.}} = B - (N - 1) = B - N + 1$$",
+          "suite_texte": "On dispose ainsi exactement de $(N - 1) + (B - N + 1) = B$ équations linéaires indépendantes, auxquelles s'ajoutent les $B$ relations caractéristiques courant-tension des dipôles pour déterminer les $2B$ grandeurs $(u_k(t), i_k(t))$."
+        }
+      ],
+      "erreur_classique": "Écrire $N$ lois des nœuds pour $N$ nœuds : la $N$-ième équation est toujours la somme opposée des $N-1$ premières et n'apporte aucune information nouvelle."
+    },
+    {
+      "page_number": 4,
+      "chapitre": "II. Lois générales des réseaux électriques dans l'ARQS",
+      "titre": "Conventions d'orientation et bilan énergétique dans un circuit",
+      "objectifs_pedagogiques": [
+        "Distinguer rigoureusement la convention récepteur et la convention générateur.",
+        "Exprimer la puissance instantanée reçue ou fournie par un dipôle.",
+        "Appliquer la conservation globale de la puissance électrique dans un réseau fermé."
+      ],
+      "contenu": [
+        {
+          "type": "definition",
+          "titre": "4.1 Convention récepteur et convention générateur",
+          "texte": "Soit un dipôle $(D)$ compris entre deux bornes $A$ et $B$, orienté par le courant $i(t)$ circulant de $A$ vers $B$ :",
+          "items": [
+            "**Convention récepteur** : la flèche de tension $u = u_{AB} = V_A - V_B$ est orientée en sens **opposé** à la flèche de courant $i$. La puissance électrique algébrique **reçue** par le dipôle vaut alors $\\mathcal{P}_r(t) = u(t)\\,i(t)$.",
+            "**Convention générateur** : la flèche de tension $u = u_{BA} = V_B - V_A$ est orientée dans le **même sens** que la flèche de courant $i$. La puissance électrique algébrique **fournie** par le dipôle vaut alors $\\mathcal{P}_f(t) = u(t)\\,i(t)$."
+          ],
+          "latex": "$$\\mathcal{P}_r(t) = u_{\\text{réc}}(t)\\,i(t) = -\\mathcal{P}_f(t)$$"
+        },
+        {
+          "type": "paragraphe",
+          "titre": "4.2 Interprétation physique du signe de la puissance",
+          "texte": "Les conventions d'orientation sont purement algébriques : un dipôle orienté en convention récepteur peut très bien fournir de l'énergie au circuit (par exemple une batterie en décharge ou un condensateur qui se décharge) ; dans ce cas, on obtient simplement $\\mathcal{P}_r(t) = u(t)i(t) < 0$. L'énergie électrique reçue entre deux instants $t_1$ et $t_2$ s'obtient par intégration temporelle :",
+          "latex": "$$\\mathcal{E}_{r}(t_1 \\to t_2) = \\int_{t_1}^{t_2} \\mathcal{P}_r(t)\\,\\mathrm{d}t = \\int_{t_1}^{t_2} u_{\\text{réc}}(t)\\,i(t)\\,\\mathrm{d}t$$"
+        },
+        {
+          "type": "theoreme",
+          "titre": "4.3 Conservation de la puissance électrique (Théorème de Tellegen)",
+          "texte": "Dans tout circuit électrique isolé électriquement de l'extérieur et fonctionnant dans l'ARQS, la somme des puissances instantanées reçues par l'ensemble des $B$ branches est identiquement nulle à chaque instant :",
+          "latex": "$$\\sum_{k=1}^{B} \\mathcal{P}_{r,k}(t) = \\sum_{k=1}^{B} u_{k,\\text{réc}}(t)\\,i_k(t) = 0 \\iff \\sum_{\\text{générateurs}} \\mathcal{P}_f(t) = \\sum_{\\text{récepteurs}} \\mathcal{P}_r(t)$$"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ILL-02",
+          "reference": "image_generation_content/13706655314375765154",
+          "legende": "Figure 2 : Conventions récepteur (flèches opposées) et générateur (flèches de même sens), et application aux trois dipôles passifs linéaires R, L, C.",
+          "svg_diagram": "<svg viewBox='0 0 600 160' xmlns='http://www.w3.org/2000/svg'><rect x='90' y='55' width='100' height='40' fill='#f8fafc' stroke='#0f172a' stroke-width='2'/><line x1='30' y1='75' x2='90' y2='75' stroke='#0f172a' stroke-width='2'/><line x1='190' y1='75' x2='250' y2='75' stroke='#0f172a' stroke-width='2'/><path d='M 45 65 L 75 65' stroke='#dc2626' stroke-width='2' marker-end='url(#arr)'/><text x='55' y='58' fill='#dc2626' font-size='14'>i</text><path d='M 190 115 L 90 115' stroke='#2563eb' stroke-width='2'/><text x='135' y='133' fill='#2563eb' font-size='14'>u (Récepteur)</text><rect x='390' y='55' width='100' height='40' fill='#f8fafc' stroke='#0f172a' stroke-width='2'/><line x1='330' y1='75' x2='390' y2='75' stroke='#0f172a' stroke-width='2'/><line x1='490' y1='75' x2='550' y2='75' stroke='#0f172a' stroke-width='2'/><path d='M 345 65 L 375 65' stroke='#dc2626' stroke-width='2'/><text x='355' y='58' fill='#dc2626' font-size='14'>i</text><path d='M 390 115 L 490 115' stroke='#2563eb' stroke-width='2'/><text x='425' y='133' fill='#2563eb' font-size='14'>u (Générateur)</text></svg>"
+        }
+      ]
+    },
+    {
+      "page_number": 5,
+      "chapitre": "III. Dipôles électrocinétiques linéaires",
+      "titre": "Les trois dipôles passifs linéaires idéaux : Résistor, Condensateur, Bobine",
+      "objectifs_pedagogiques": [
+        "Écrire les relations courant-tension en convention récepteur pour R, L et C.",
+        "Exprimer l'énergie stockée ou dissipée par chaque dipôle.",
+        "Justifier la continuité de la tension aux bornes d'un condensateur et de l'intensité dans une bobine."
+      ],
+      "contenu": [
+        {
+          "type": "dipôle",
+          "nom": "5.1 Le conducteur ohmique (Résistor)",
+          "convention": "Convention récepteur",
+          "loi_constitution": "$$u(t) = R\\,i(t) \\iff i(t) = G\\,u(t) \\quad \\text{avec } G = \\frac{1}{R}$$",
+          "unites": "$R$ en ohms ($\\Omega$), conductance $G$ en siemens ($\\text{S} = \\Omega^{-1}$).",
+          "bilan_energetique": "$$\\mathcal{P}_J(t) = u(t)\\,i(t) = R\\,i(t)^2 = G\\,u(t)^2 \\ge 0$$",
+          "interpretation": "Le résistor est un dipôle purement dissipatif : il convertit intégralement et irréversiblement l'énergie électrique reçue en énergie thermique par effet Joule."
+        },
+        {
+          "type": "dipôle",
+          "nom": "5.2 Le condensateur idéal",
+          "convention": "Convention récepteur (armature d'entrée portant la charge $q(t)$)",
+          "loi_constitution": "$$q(t) = C\\,u(t) \\implies i(t) = \\frac{\\mathrm{d}q}{\\mathrm{d}t} = C\\,\\frac{\\mathrm{d}u}{\\mathrm{d}t}$$",
+          "unites": "Capacité $C$ en farads ($\\text{F}$).",
+          "bilan_energetique": "$$\\mathcal{P}_r(t) = u(t)\\,i(t) = C\\,u(t)\\frac{\\mathrm{d}u}{\\mathrm{d}t} = \\frac{\\mathrm{d}}{\\mathrm{d}t}\\left(\\frac{1}{2} C\\,u(t)^2\\right) = \\frac{\\mathrm{d}\\mathcal{E}_e}{\\mathrm{d}t}$$",
+          "energie_stockee": "$$\\mathcal{E}_e(t) = \\frac{1}{2} C\\,u(t)^2 = \\frac{q(t)^2}{2C} \\ge 0$$",
+          "continuite": "En l'absence d'impulsion de courant infinie (pic de Dirac), la puissance $\\mathcal{P}_r(t)$ reste finie, donc l'énergie électrostatique $\\mathcal{E}_e(t)$ et la **tension $u(t)$ aux bornes d'un condensateur sont des fonctions continues du temps** : $u(t_0^+) = u(t_0^-)$."
+        },
+        {
+          "type": "dipôle",
+          "nom": "5.3 La bobine idéale (Inductance propre)",
+          "convention": "Convention récepteur",
+          "loi_constitution": "$$\\Phi(t) = L\\,i(t) \\implies u(t) = \\frac{\\mathrm{d}\\Phi}{\\mathrm{d}t} = L\\,\\frac{\\mathrm{d}i}{\\mathrm{d}t}$$",
+          "unites": "Inductance propre $L$ en henrys ($\\text{H}$).",
+          "bilan_energetique": "$$\\mathcal{P}_r(t) = u(t)\\,i(t) = L\\,i(t)\\frac{\\mathrm{d}i}{\\mathrm{d}t} = \\frac{\\mathrm{d}}{\\mathrm{d}t}\\left(\\frac{1}{2} L\\,i(t)^2\\right) = \\frac{\\mathrm{d}\\mathcal{E}_m}{\\mathrm{d}t}$$",
+          "energie_stockee": "$$\\mathcal{E}_m(t) = \\frac{1}{2} L\\,i(t)^2 \\ge 0$$",
+          "continuite": "En l'absence de surtension infinie, l'énergie magnétique $\\mathcal{E}_m(t)$ et l'**intensité $i(t)$ traversant une bobine sont des fonctions continues du temps** : $i(t_0^+) = i(t_0^-)$."
+        },
+        {
+          "type": "synthese",
+          "titre": "5.4 Comportement en régime continu permanent (DC)",
+          "texte": "Lorsque toutes les grandeurs sont indépendantes du temps ($\\frac{\\mathrm{d}}{\\mathrm{d}t} = 0$) :",
+          "items": [
+            "Un condensateur idéal a une intensité $i = C \\frac{\\mathrm{d}u}{\\mathrm{d}t} = 0$ : il est équivalent à un **interrupteur ouvert**.",
+            "Une bobine idéale a une tension $u = L \\frac{\\mathrm{d}i}{\\mathrm{d}t} = 0$ : elle est équivalente à un **fil conducteur parfait (court-circuit)** (une bobine réelle possède en outre une résistance interne $r$ en série)."
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 6,
+      "chapitre": "III. Dipôles électrocinétiques linéaires",
+      "titre": "Sources idéales et réelles : Modèles de Thévenin et de Norton, Ponts diviseurs",
+      "objectifs_pedagogiques": [
+        "Modéliser un dipôle actif linéaire par sa représentation de Thévenin ou de Norton.",
+        "Passer aisément de la représentation de Thévenin à celle de Norton et réciproquement.",
+        "Appliquer les formules des ponts diviseurs de tension et de courant en vérifiant leurs hypothèses."
+      ],
+      "contenu": [
+        {
+          "type": "paragraphe",
+          "titre": "6.1 Sources idéales et règles d'association",
+          "texte": "Une **source idéale de tension** impose une tension $u(t) = e(t)$ indépendante de l'intensité $i(t)$ qu'elle débite. Une **source idéale de courant** impose une intensité $i(t) = \\eta(t)$ indépendante de la tension $u(t)$ à ses bornes.",
+          "regles_interdiction": [
+            "Il est interdit de brancher en parallèle deux sources idéales de tension de f.é.m. différentes $e_1(t) \\neq e_2(t)$ (contradiction avec la loi des mailles).",
+            "Il est interdit de brancher en série deux sources idéales de courant de c.é.m. différents $\\eta_1(t) \\neq \\eta_2(t)$ (contradiction avec la loi des nœuds)."
+          ]
+        },
+        {
+          "type": "theoreme",
+          "titre": "6.2 Équivalence Thévenin — Norton d'un dipôle actif linéaire",
+          "texte": "Tout dipôle actif linéaire peut être modélisé en convention générateur par deux représentations strictement équivalentes vues de ses bornes $A$ et $B$ :",
+          "latex_thevenin": "$$u_{AB}(t) = e_{\\text{Th}}(t) - R_{\\text{Th}}\\,i(t) \\quad \\text{(Source de tension } e_{\\text{Th}} \\text{ en série avec } R_{\\text{Th}}\\text{)}$$",
+          "latex_norton": "$$i(t) = \\eta_N(t) - G_N\\,u_{AB}(t) \\quad \\text{(Source de courant } \\eta_N \\text{ en parallèle avec } G_N = 1/R_N\\text{)}$$",
+          "relations_passage": "$$R_N = R_{\\text{Th}}, \\qquad e_{\\text{Th}}(t) = R_{\\text{Th}}\\,\\eta_N(t) \\iff \\eta_N(t) = \\frac{e_{\\text{Th}}(t)}{R_{\\text{Th}}}$$"
+        },
+        {
+          "type": "formules",
+          "titre": "6.3 Associations de résistances et Ponts diviseurs",
+          "items": [
+            "**Association série** (même courant $i$) : $R_{\\text{éq}} = \\sum_{k=1}^n R_k$.",
+            "**Association parallèle** (même tension $u$) : $G_{\\text{éq}} = \\sum_{k=1}^n G_k \\iff \\frac{1}{R_{\\text{éq}}} = \\sum_{k=1}^n \\frac{1}{R_k}$.",
+            "**Pont diviseur de tension** (deux résistances $R_1, R_2$ en série soumises à $u$, courant de sortie nul $i_s = 0$) : $$u_2 = \\frac{R_2}{R_1 + R_2}\\,u$$",
+            "**Pont diviseur de courant** (deux conductances $G_1, G_2$ en parallèle alimentées par un courant total $i$) : $$i_2 = \\frac{G_2}{G_1 + G_2}\\,i = \\frac{R_1}{R_1 + R_2}\\,i$$"
+          ]
+        }
+      ],
+      "point_methode": "Avant d'appliquer un pont diviseur de tension entre $R_1$ et $R_2$, toujours vérifier que le courant prélevé au point milieu est nul ($i_s = 0$). Si une charge $R_u$ est branchée aux bornes de $R_2$, remplacer d'abord $R_2 // R_u$ par $R'_2 = \\frac{R_2 R_u}{R_2 + R_u}$."
+    },
+    {
+      "page_number": 7,
+      "chapitre": "IV. Théorèmes généraux d'analyse des réseaux linéaires",
+      "titre": "Principe de superposition, Théorème de Millman et Adaptation d'impédance",
+      "objectifs_pedagogiques": [
+        "Appliquer le principe de superposition en éteignant correctement les sources indépendantes.",
+        "Démontrer et utiliser le théorème de Millman en un nœud.",
+        "Déterminer la condition d'adaptation d'impédance pour un transfert maximal de puissance."
+      ],
+      "contenu": [
+        {
+          "type": "theoreme",
+          "titre": "7.1 Principe de superposition",
+          "texte": "Dans un réseau électrique linéaire comportant plusieurs sources indépendantes, l'état électrique (toute tension ou intensité) est égal à la somme des états obtenus en laissant agir chaque source indépendante séparément, toutes les autres sources indépendantes étant éteintes :",
+          "regles_extinction": [
+            "**Éteindre une source idéale de tension** ($e = 0$) : la remplacer par un **fil conducteur** (court-circuit).",
+            "**Éteindre une source idéale de courant** ($\\eta = 0$) : la remplacer par un **interrupteur ouvert** (circuit ouvert)."
+          ],
+          "remarque": "Attention : le principe de superposition ne s'applique pas aux grandeurs quadratiques comme la puissance $\\mathcal{P} = R i^2$ ! On calcule d'abord l'intensité totale $i = i_1 + i_2$, puis la puissance."
+        },
+        {
+          "type": "theoreme",
+          "titre": "7.2 Théorème de Millman",
+          "texte": "Soit un nœud $M$ d'un réseau linéaire relié à $n$ branches comportant chacune une source de tension $V_k$ en série avec une conductance $G_k = 1/R_k$, ainsi qu'à $m$ sources de courant $\\eta_j$ arrivant en $M$. Le potentiel $V_M$ s'exprime directement par :",
+          "latex": "$$V_M = \\frac{\\displaystyle\\sum_{k=1}^{n} G_k V_k + \\sum_{j=1}^{m} \\eta_j}{\\displaystyle\\sum_{k=1}^{n} G_k} = \\frac{\\displaystyle\\sum_{k=1}^{n} \\frac{V_k}{R_k} + \\sum_{j=1}^{m} \\eta_j}{\\displaystyle\\sum_{k=1}^{n} \\frac{1}{R_k}}$$",
+          "demonstration_courte": "En écrivant la loi des nœuds en $M$ : $\\sum_{k=1}^n i_k + \\sum_{j=1}^m \\eta_j = 0$ avec $i_k = G_k(V_k - V_M)$, on isole immédiatement $V_M$."
+        },
+        {
+          "type": "application",
+          "titre": "7.3 Transfert maximal de puissance (Adaptation d'impédance en continu)",
+          "texte": "Un générateur réel de Thévenin $(E_{\\text{Th}}, R_{\\text{Th}})$ alimente une résistance de charge $R_u$. L'intensité vaut $I = \\frac{E_{\\text{Th}}}{R_{\\text{Th}} + R_u}$ et la puissance reçue par la charge vaut :",
+          "latex": "$$\\mathcal{P}_u(R_u) = R_u I^2 = \\frac{R_u E_{\\text{Th}}^2}{(R_{\\text{Th}} + R_u)^2}$$",
+          "resultat": "La dérivée $\\frac{\\mathrm{d}\\mathcal{P}_u}{\\mathrm{d}R_u} = E_{\\text{Th}}^2 \\frac{R_{\\text{Th}} - R_u}{(R_{\\text{Th}} + R_u)^3}$ s'annule et change de signe pour **$R_u = R_{\\text{Th}}$**. La puissance maximale transférée vaut alors $\\mathcal{P}_{u,\\max} = \\frac{E_{\\text{Th}}^2}{4 R_{\\text{Th}}}$, correspondant à un rendement énergétique $\\eta = \\frac{\\mathcal{P}_u}{\\mathcal{P}_{\\text{gén}}} = \\frac{R_u}{R_{\\text{Th}} + R_u} = 50\\%$."
+        }
+      ]
+    },
+    {
+      "page_number": 8,
+      "chapitre": "V. Signaux périodiques et caractérisation expérimentale",
+      "titre": "Valeur moyenne, valeur efficace (RMS) et mesures à l'oscilloscope",
+      "objectifs_pedagogiques": [
+        "Calculer la valeur moyenne et la valeur efficace d'un signal périodique usuel.",
+        "Relier valeur efficace totale, composante continue et valeur efficace de l'ondulation.",
+        "Exploiter un oscillogramme (couplage AC/DC, déphasage, contraintes de masse)."
+      ],
+      "contenu": [
+        {
+          "type": "definition",
+          "titre": "8.1 Valeur moyenne et valeur efficace d'un signal périodique",
+          "texte": "Soit $s(t)$ un signal périodique de période $T$ ($s(t+T) = s(t)$) et de fréquence $f = 1/T$. On définit :",
+          "latex_moyenne": "$$\\langle s \\rangle = \\bar{s} = \\frac{1}{T} \\int_{t_0}^{t_0+T} s(t)\\,\\mathrm{d}t \\quad \\text{(composante continue ou DC)}$$",
+          "latex_efficace": "$$S_{\\text{eff}} = \\sqrt{\\langle s^2 \\rangle} = \\sqrt{\\frac{1}{T} \\int_{t_0}^{t_0+T} s(t)^2\\,\\mathrm{d}t} \\quad \\text{(valeur efficace ou RMS)}$$",
+          "theoreme_decomposition": "En posant $s(t) = \\langle s \\rangle + s_{\\text{ond}}(t)$ avec $\\langle s_{\\text{ond}} \\rangle = 0$, l'orthogonalité donne : $$S_{\\text{eff}}^2 = \\langle s \\rangle^2 + S_{\\text{ond,eff}}^2$$"
+        },
+        {
+          "type": "tableau_valeurs",
+          "titre": "8.2 Valeurs caractéristiques des signaux de référence",
+          "colonnes": [
+            "Type de signal",
+            "Expression sur $[0, T]$",
+            "Valeur moyenne $\\langle s \\rangle$",
+            "Valeur efficace $S_{\\text{eff}}$"
+          ],
+          "lignes": [
+            [
+              "Sinusoïdal pur",
+              "$s(t) = S_m \\cos(\\omega t + \\varphi)$",
+              "$0$",
+              "$\\dfrac{S_m}{\\sqrt{2}}$"
+            ],
+            [
+              "Sinusoïdal décalé",
+              "$s(t) = S_0 + S_m \\cos(\\omega t)$",
+              "$S_0$",
+              "$\\sqrt{S_0^2 + \\dfrac{S_m^2}{2}}$"
+            ],
+            [
+              "Créneau symétrique",
+              "$+S_m$ sur $[0, T/2[$, $-S_m$ sur $[T/2, T[$",
+              "$0$",
+              "$S_m$"
+            ],
+            [
+              "Créneau unipolaire",
+              "$+S_m$ sur $[0, \\alpha T[$, $0$ sur $[\\alpha T, T[$",
+              "$\\alpha S_m$",
+              "$\\sqrt{\\alpha}\\,S_m$"
+            ],
+            [
+              "Triangulaire symétrique",
+              "Pente $\\pm 4 S_m / T$, crêtes $\\pm S_m$",
+              "$0$",
+              "$\\dfrac{S_m}{\\sqrt{3}}$"
+            ]
+          ]
+        },
+        {
+          "type": "pratique_experimentale",
+          "titre": "8.3 Utilisation de l'oscilloscope numérique en TP",
+          "items": [
+            "**Couplage DC** : affiche le signal complet $s(t) = \\langle s \\rangle + s_{\\text{ond}}(t)$.",
+            "**Couplage AC** : insère un condensateur de liaison qui bloque la composante continue $\\langle s \\rangle$ et n'affiche que l'ondulation $s_{\\text{ond}}(t)$.",
+            "**Contrainte des masses** : les bornes noires (masses) de toutes les voies d'un oscilloscope standard et du GBF sont reliées ensemble à la terre ; on ne peut donc visualiser simultanément que deux tensions ayant une référence commune.",
+            "**Mesure du déphasage** : si $u_2(t)$ présente un retard temporel $\\Delta t > 0$ par rapport à $u_1(t)$, alors $u_2$ est en retard de phase de $|\\Delta\\varphi| = \\omega \\Delta t = 2\\pi \\frac{\\Delta t}{T}$."
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ILL-03",
+          "reference": "image_generation_content/5846143809085230344",
+          "legende": "Figure 3 : Mesure de la période T, des amplitudes crêtes et du décalage temporel Delta_t sur un oscilloscope bicourbe."
+        }
+      ]
+    },
+    {
+      "page_number": 9,
+      "chapitre": "VI. Circuits linéaires du premier ordre en régime transitoire",
+      "titre": "Réponse d'un circuit RC à un échelon de tension et bilan énergétique",
+      "objectifs_pedagogiques": [
+        "Établir et résoudre l'équation différentielle du circuit RC série.",
+        "Déterminer les constantes d'intégration grâce à la continuité de la tension aux bornes du condensateur.",
+        "Réaliser le bilan énergétique complet de la charge d'un condensateur."
+      ],
+      "contenu": [
+        {
+          "type": "etude_complete",
+          "titre": "9.1 Mise en équation de la charge d'un condensateur",
+          "texte": "On considère un résistor $R$ et un condensateur $C$ initialement déchargé ($u_C(0^-) = 0$) branchés en série. À $t = 0$, on ferme l'interrupteur sur une source idéale de tension continue $E$. En convention récepteur pour $R$ et $C$, la loi des mailles donne :",
+          "latex": "$$u_R(t) + u_C(t) = E \\quad \\text{avec} \\quad u_R(t) = R\\,i(t) = R C\\,\\frac{\\mathrm{d}u_C}{\\mathrm{d}t}$$",
+          "equation_canonique": "$$\\tau\\,\\frac{\\mathrm{d}u_C}{\\mathrm{d}t} + u_C(t) = E, \\qquad \\tau = R C$$",
+          "analyse_dimensionnelle": "Comme $[u_R] = [R][I]$ et $[q] = [C][U] = [I][T]$, on a $[\\tau] = [R][C] = \\frac{[U]}{[I]}\\cdot\\frac{[I][T]}{[U]} = \\mathsf{T}$ : $\\tau$ est homogène à un temps (constante de temps du circuit)."
+        },
+        {
+          "type": "resolution",
+          "titre": "9.2 Résolution analytique et temps caractéristiques",
+          "texte": "La solution générale est la somme de la solution de l'équation homogène $u_{C,h}(t) = A e^{-t/\\tau}$ et de la solution particulière constante $u_{C,p}(t) = E$. Par continuité de la tension aux bornes du condensateur en $t = 0$, $u_C(0^+) = u_C(0^-) = 0 \\implies A + E = 0 \\implies A = -E$. D'où :",
+          "latex": "$$u_C(t) = E\\left(1 - e^{-t/\\tau}\\right), \\qquad i(t) = C\\frac{\\mathrm{d}u_C}{\\mathrm{d}t} = \\frac{E}{R}\\,e^{-t/\\tau} \\quad (t > 0)$$",
+          "temps_caracteristiques": [
+            "À $t = \\tau$ : $u_C(\\tau) = E(1 - e^{-1}) \\approx 0{,}632\\,E$ ($63{,}2\\%$ de la valeur finale).",
+            "Temps de réponse à $95\\%$ : $u_C(t_{95\\%}) = 0{,}95\\,E \\iff t_{95\\%} = \\tau \\ln(20) \\approx 3{,}00\\,\\tau$.",
+            "Temps de réponse à $99\\%$ : $t_{99\\%} = \\tau \\ln(100) \\approx 4{,}61\\,\\tau \\approx 5\\tau$.",
+            "La tangente à l'origine de pente $\\left.\\frac{\\mathrm{d}u_C}{\\mathrm{d}t}\\right|_{t=0^+} = \\frac{E}{\\tau}$ coupe l'asymptote $u_C = E$ exactement à $t = \\tau$."
+          ]
+        },
+        {
+          "type": "bilan_energetique",
+          "titre": "9.3 Bilan énergétique de la charge du condensateur",
+          "texte": "En multipliant la loi des mailles $E = R i(t) + u_C(t)$ par $i(t)\\,\\mathrm{d}t$ et en intégrant de $t = 0$ à $t \\to +\\infty$ :",
+          "latex": "$$\\int_0^{+\\infty} E\\,i(t)\\,\\mathrm{d}t = \\int_0^{+\\infty} R\\,i(t)^2\\,\\mathrm{d}t + \\int_0^{+\\infty} C\\,u_C(t)\\frac{\\mathrm{d}u_C}{\\mathrm{d}t}\\,\\mathrm{d}t$$",
+          "resultats": "$$\\mathcal{E}_{\\text{gén}} = C E^2, \\qquad \\mathcal{E}_{\\text{stockée}, C} = \\frac{1}{2} C E^2, \\qquad \\mathcal{E}_{\\text{Joule}, R} = \\frac{1}{2} C E^2$$",
+          "remarque": "La moitié exactement de l'énergie fournie par le générateur est dissipée par effet Joule dans la résistance, indépendamment de la valeur de $R$ !"
+        }
+      ]
+    },
+    {
+      "page_number": 10,
+      "chapitre": "VI. Circuits linéaires du premier ordre en régime transitoire",
+      "titre": "Réponse d'un circuit RL et dualité RC / RL",
+      "objectifs_pedagogiques": [
+        "Établir et résoudre l'équation différentielle du circuit RL série.",
+        "Expliquer le phénomène de surtension de coupure et le rôle d'une diode de roue libre.",
+        "Utiliser l'analogie formelle (dualité) entre circuits RC et RL."
+      ],
+      "contenu": [
+        {
+          "type": "etude_complete",
+          "titre": "10.1 Établissement du courant dans une bobine (Circuit RL série)",
+          "texte": "Soit une bobine idéale d'inductance $L$ en série avec une résistance totale $R$ (incluant la résistance interne $r$ de la bobine). À $t = 0$, on applique un échelon de tension $E$ alors que $i(0^-) = 0$. La loi des mailles donne :",
+          "latex": "$$L\\,\\frac{\\mathrm{d}i}{\\mathrm{d}t} + R\\,i(t) = E \\iff \\tau\\,\\frac{\\mathrm{d}i}{\\mathrm{d}t} + i(t) = \\frac{E}{R}, \\qquad \\tau = \\frac{L}{R}$$",
+          "solution": "Par continuité de l'intensité dans la bobine ($i(0^+) = i(0^-) = 0$) :",
+          "latex_solution": "$$i(t) = \\frac{E}{R}\\left(1 - e^{-t/\\tau}\\right), \\qquad u_L(t) = L\\frac{\\mathrm{d}i}{\\mathrm{d}t} = E\\,e^{-t/\\tau}$$"
+        },
+        {
+          "type": "paragraphe",
+          "titre": "10.2 Rupture du courant et diode de roue libre",
+          "texte": "Si l'on ouvre brusquement l'interrupteur alors qu'un courant permanent $I_0 = E/R$ circule dans la bobine, l'intensité tend à passer de $I_0$ à $0$ sur une durée $\\Delta t$ très brève (ouverture d'un arc électrique). La tension aux bornes de la bobine atteint alors $u_L = L\\frac{\\mathrm{d}i}{\\mathrm{d}t} \\approx -L \\frac{I_0}{\\Delta t}$, créant une forte surtension destructrice. Pour protéger l'interrupteur, on place en parallèle sur la bobine une **diode de roue libre** bloquée en fonctionnement normal ($u_L > 0$) et passante dès l'ouverture ($u_L < 0$), permettant à l'énergie magnétique $\\frac{1}{2} L I_0^2$ de se dissiper doucement dans $R$ avec la constante de temps $\\tau = L/R$."
+        },
+        {
+          "type": "tableau_dualite",
+          "titre": "10.3 Tableau de dualité formelle entre circuits RC et RL",
+          "colonnes": [
+            "Propriété / Grandeur",
+            "Circuit RC série",
+            "Circuit RL série"
+          ],
+          "lignes": [
+            [
+              "Variable continue en $t=0$",
+              "Tension $u_C(t)$",
+              "Intensité $i(t)$"
+            ],
+            [
+              "Constante de temps $\\tau$",
+              "$\\tau = R C$",
+              "$\\tau = \\dfrac{L}{R}$"
+            ],
+            [
+              "Équation différentielle",
+              "$R C \\dfrac{\\mathrm{d}u_C}{\\mathrm{d}t} + u_C = E$",
+              "$\\dfrac{L}{R} \\dfrac{\\mathrm{d}i}{\\mathrm{d}t} + i = \\dfrac{E}{R}$"
+            ],
+            [
+              "Énergie stockée",
+              "$\\mathcal{E}_e = \\dfrac{1}{2} C u_C^2$",
+              "$\\mathcal{E}_m = \\dfrac{1}{2} L i^2$"
+            ],
+            [
+              "Comportement à $t = 0^+$ (repos)",
+              "Court-circuit ($u_C = 0$)",
+              "Circuit ouvert ($i = 0$)"
+            ],
+            [
+              "Comportement à $t \\to +\\infty$ (DC)",
+              "Circuit ouvert ($i = 0$)",
+              "Court-circuit ($u_L = 0$)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 11,
+      "chapitre": "VII. Circuits linéaires du second ordre en régime transitoire",
+      "titre": "Oscillateur harmonique LC et circuit RLC série en régime libre",
+      "objectifs_pedagogiques": [
+        "Mettre l'équation différentielle d'un circuit du second ordre sous forme canonique $(\\omega_0, Q)$.",
+        "Identifier et caractériser les trois régimes transitoires (apériodique, critique, pseudo-périodique).",
+        "Définir et calculer le décrément logarithmique en régime faiblement amorti."
+      ],
+      "contenu": [
+        {
+          "type": "paragraphe",
+          "titre": "11.1 Oscillateur harmonique idéal LC",
+          "texte": "Pour un condensateur $C$ chargé initialement sous $U_0$ se déchargeant dans une bobine idéale $L$ ($R = 0$), la loi des mailles $u_L + u_C = 0$ avec $i = C\\frac{\\mathrm{d}u_C}{\\mathrm{d}t}$ conduit à l'équation de l'oscillateur harmonique :",
+          "latex": "$$\\frac{\\mathrm{d}^2 u_C}{\\mathrm{d}t^2} + \\omega_0^2 u_C = 0, \\qquad \\omega_0 = \\frac{1}{\\sqrt{L C}}$$",
+          "solution": "$$u_C(t) = U_0 \\cos(\\omega_0 t), \\qquad i(t) = -C U_0 \\omega_0 \\sin(\\omega_0 t) = -U_0\\sqrt{\\frac{C}{L}}\\sin(\\omega_0 t)$$",
+          "energie": "L'énergie électromagnétique totale $\\mathcal{E}_{\\text{tot}} = \\frac{1}{2} C u_C(t)^2 + \\frac{1}{2} L i(t)^2 = \\frac{1}{2} C U_0^2$ se conserve au cours du temps (échange périodique entre énergie électrostatique et énergie magnétique)."
+        },
+        {
+          "type": "theoreme",
+          "titre": "11.2 Forme canonique du circuit RLC série amorti",
+          "texte": "En présence d'une résistance totale $R > 0$, la loi des mailles $L\\frac{\\mathrm{d}i}{\\mathrm{d}t} + R i + u_C = 0$ s'écrit sous forme canonique :",
+          "latex": "$$\\frac{\\mathrm{d}^2 u_C}{\\mathrm{d}t^2} + \\frac{\\omega_0}{Q}\\,\\frac{\\mathrm{d}u_C}{\\mathrm{d}t} + \\omega_0^2 u_C = 0$$",
+          "parametres": "$$\\omega_0 = \\frac{1}{\\sqrt{L C}} \\text{ (pulsation propre)}, \\qquad Q = \\frac{L \\omega_0}{R} = \\frac{1}{R C \\omega_0} = \\frac{1}{R}\\sqrt{\\frac{L}{C}} \\text{ (facteur de qualité sans dimension)}$$"
+        },
+        {
+          "type": "classification",
+          "titre": "11.3 Discussion des trois régimes selon le facteur de qualité Q",
+          "texte": "L'équation caractéristique associée s'écrit $r^2 + \\frac{\\omega_0}{Q} r + \\omega_0^2 = 0$, de discriminant réduit $\\Delta' = \\omega_0^2 \\left(\\frac{1}{4Q^2} - 1\\right)$ :",
+          "regimes": [
+            {
+              "nom": "1. Régime apériodique ($Q < \\frac{1}{2}$, amortissement fort)",
+              "condition": "$\\Delta' > 0 \\iff R > 2\\sqrt{\\frac{L}{C}}$",
+              "racines": "$$r_{1,2} = -\\frac{\\omega_0}{2Q} \\pm \\omega_0 \\sqrt{\\frac{1}{4Q^2} - 1} < 0$$",
+              "forme_solution": "$$u_C(t) = A e^{r_1 t} + B e^{r_2 t} \\quad \\text{(retour lent sans oscillation)}$$"
+            },
+            {
+              "nom": "2. Régime critique ($Q = \\frac{1}{2}$, amortissement critique)",
+              "condition": "$\\Delta' = 0 \\iff R = 2\\sqrt{\\frac{L}{C}}$",
+              "racines": "$$r_0 = -\\omega_0 \\quad \\text{(racine double)}$$",
+              "forme_solution": "$$u_C(t) = (A + B t)\\,e^{-\\omega_0 t} \\quad \\text{(retour le plus rapide à l'équilibre sans dépassement)}$$"
+            },
+            {
+              "nom": "3. Régime pseudo-périodique ($Q > \\frac{1}{2}$, amortissement faible)",
+              "condition": "$\\Delta' < 0 \\iff R < 2\\sqrt{\\frac{L}{C}}$",
+              "racines": "$$r_{1,2} = -\\lambda \\pm j\\omega \\quad \\text{avec} \\quad \\lambda = \\frac{\\omega_0}{2Q} = \\frac{R}{2L} \\quad \\text{et} \\quad \\omega = \\omega_0 \\sqrt{1 - \\frac{1}{4Q^2}}$$",
+              "forme_solution": "$$u_C(t) = e^{-\\lambda t}\\left[A \\cos(\\omega t) + B \\sin(\\omega t)\\right]$$"
+            }
+          ]
+        },
+        {
+          "type": "definition",
+          "titre": "11.4 Pseudo-période et décrément logarithmique",
+          "texte": "En régime pseudo-périodique, la pseudo-période vaut $T = \\frac{2\\pi}{\\omega} = \\frac{T_0}{\\sqrt{1 - \\frac{1}{4Q^2}}} > T_0$. Le décrément logarithmique $\\delta$ mesure l'atténuation entre deux maxima séparés de $T$ :",
+          "latex": "$$\\delta = \\ln\\left(\\frac{u_C(t)}{u_C(t+T)}\\right) = \\lambda T = \\frac{\\pi}{\\sqrt{Q^2 - \\frac{1}{4}}} \\underset{Q \\gg 1}{\\sim} \\frac{\\pi}{Q}$$"
+        }
+      ]
+    },
+    {
+      "page_number": 12,
+      "chapitre": "VII. Circuits linéaires du second ordre en régime transitoire",
+      "titre": "Réponse du circuit RLC série à un échelon de tension et portrait de phase",
+      "objectifs_pedagogiques": [
+        "Déterminer les deux constantes d'intégration à partir de la double continuité de $u_C$ et $i$.",
+        "Calculer le premier dépassement (overshoot) en régime pseudo-périodique.",
+        "Tracer et interpréter le portrait de phase $(u_C, \\dot{u}_C)$."
+      ],
+      "contenu": [
+        {
+          "type": "etude_complete",
+          "titre": "12.1 Résolution pour un échelon de tension $E$ (circuit initialement au repos)",
+          "texte": "L'équation différentielle s'écrit $\\frac{\\mathrm{d}^2 u_C}{\\mathrm{d}t^2} + \\frac{\\omega_0}{Q}\\frac{\\mathrm{d}u_C}{\\mathrm{d}t} + \\omega_0^2 u_C = \\omega_0^2 E$. Les conditions initiales en $t = 0^+$ résultent de la double continuité de $u_C$ et $i$ :",
+          "latex_ci": "$$u_C(0^+) = u_C(0^-) = 0 \\qquad \\text{et} \\qquad i(0^+) = i(0^-) = 0 \\implies \\left.\\frac{\\mathrm{d}u_C}{\\mathrm{d}t}\\right|_{t=0^+} = \\frac{i(0^+)}{C} = 0$$",
+          "solutions": [
+            "**Régime critique ($Q = 1/2$)** : $$u_C(t) = E\\left[1 - (1 + \\omega_0 t)\\,e^{-\\omega_0 t}\\right]$$",
+            "**Régime pseudo-périodique ($Q > 1/2$)** : $$u_C(t) = E\\left[1 - e^{-\\lambda t}\\left(\\cos(\\omega t) + \\frac{\\lambda}{\\omega}\\sin(\\omega t)\\right)\\right]$$"
+          ]
+        },
+        {
+          "type": "calcul_concours",
+          "titre": "12.2 Premier dépassement en régime pseudo-périodique",
+          "texte": "En dérivant $u_C(t)$, on obtient $\\frac{\\mathrm{d}u_C}{\\mathrm{d}t} = E\\frac{\\omega_0^2}{\\omega} e^{-\\lambda t} \\sin(\\omega t)$. La dérivée s'annule pour la première fois en $t_1 = \\frac{\\pi}{\\omega} = \\frac{T}{2}$. La valeur maximale atteinte vaut $u_C(t_1) = E\\left(1 + e^{-\\lambda \\pi / \\omega}\\right)$, d'où le dépassement relatif :",
+          "latex": "$$D_1 = \\frac{u_C(t_1) - E}{E} = \\exp\\left(-\\frac{\\pi}{\\sqrt{4Q^2 - 1}}\\right)$$"
+        },
+        {
+          "type": "paragraphe",
+          "titre": "12.3 Portrait de phase et bilan énergétique",
+          "texte": "Dans le plan de phase de coordonnées $\\left(u_C, \\frac{\\mathrm{d}u_C}{\\mathrm{d}t}\\right)$, l'état d'équilibre final est le point fixe attractif $(E, 0)$. Lorsque $Q > 1/2$, la trajectoire s'enroule en spirale logarithmique autour de $(E, 0)$ en tournant dans le sens horaire (puisque $\\dot{u}_C > 0 \\implies u_C$ croît). Lorsque $Q \\le 1/2$, la trajectoire reste confinée dans le demi-plan $\\dot{u}_C \\ge 0$ sans jamais franchir l'axe horizontal. Sur le plan énergétique, $\\frac{\\mathrm{d}}{\\mathrm{d}t}\\left(\\frac{1}{2}C u_C^2 + \\frac{1}{2}L i^2\\right) = E i - R i^2$ : en régime libre ($E=0$), l'énergie mécanique/électromagnétique décroît strictement par effet Joule."
+        }
+      ]
+    },
+    {
+      "page_number": 13,
+      "chapitre": "VIII. Régime Sinusoïdal Forcé (RSF) et notation complexe",
+      "titre": "Représentation complexe des grandeurs sinusoïdales et impédances",
+      "objectifs_pedagogiques": [
+        "Associer à tout signal sinusoïdal son amplitude complexe et sa valeur efficace complexe.",
+        "Traduire les lois de Kirchhoff et les relations différentielles en algèbre complexe.",
+        "Calculer l'impédance et l'admittance complexes de tout dipôle passif linéaire."
+      ],
+      "contenu": [
+        {
+          "type": "definition",
+          "titre": "13.1 Notation complexe en Régime Sinusoïdal Forcé",
+          "texte": "Lorsqu'un circuit linéaire stable est excité par une source sinusoïdale de pulsation $\\omega = 2\\pi f$, après extinction du régime transitoire (durée de quelques constantes de temps), toutes les grandeurs électriques oscillent de manière sinusoïdale à la **même pulsation $\\omega$** : c'est le Régime Sinusoïdal Forcé (RSF). À toute grandeur réelle $s(t) = S_m \\cos(\\omega t + \\varphi)$, on associe la grandeur complexe $\\underline{s}(t)$ et l'amplitude complexe $\\underline{S}$ (avec $j^2 = -1$) :",
+          "latex": "$$\\underline{s}(t) = S_m e^{j(\\omega t + \\varphi)} = \\underline{S}\\,e^{j\\omega t}, \\qquad \\underline{S} = S_m e^{j\\varphi}, \\qquad s(t) = \\operatorname{Re}\\left(\\underline{s}(t)\\right)$$",
+          "regles_calcul": [
+            "Linéarité : $\\operatorname{Re}(\\alpha \\underline{s}_1 + \\beta \\underline{s}_2) = \\alpha s_1 + \\beta s_2$ pour $\\alpha, \\beta \\in \\mathbb{R}$.",
+            "Dérivation temporelle : $\\frac{\\mathrm{d}\\underline{s}}{\\mathrm{d}t} = j\\omega\\,\\underline{s}(t) \\iff \\frac{\\mathrm{d}}{\\mathrm{d}t} \\longleftrightarrow \\times j\\omega$.",
+            "Intégration (à valeur moyenne nulle) : $\\int \\underline{s}(t)\\,\\mathrm{d}t = \\frac{1}{j\\omega}\\,\\underline{s}(t) \\iff \\int \\mathrm{d}t \\longleftrightarrow \\times \\frac{1}{j\\omega}$."
+          ]
+        },
+        {
+          "type": "definition",
+          "titre": "13.2 Impédance et admittance complexes",
+          "texte": "Pour tout dipôle passif linéaire orienté en convention récepteur, le rapport des amplitudes complexes $\\underline{U}$ et $\\underline{I}$ est indépendant du temps et définit l'**impédance complexe** $\\underline{Z}(\\omega)$ (en ohms $\\Omega$) et l'**admittance complexe** $\\underline{Y}(\\omega) = 1/\\underline{Z}(\\omega)$ (en siemens $\\text{S}$) :",
+          "latex": "$$\\underline{Z}(\\omega) = \\frac{\\underline{U}}{\\underline{I}} = Z(\\omega)\\,e^{j\\varphi} = R(\\omega) + j X(\\omega), \\qquad \\underline{Y}(\\omega) = \\frac{1}{\\underline{Z}(\\omega)} = G(\\omega) + j B(\\omega)$$",
+          "interpretation": "$Z = |\\underline{Z}| = \\frac{U_m}{I_m} = \\frac{U_{\\text{eff}}}{I_{\\text{eff}}}$ est l'impédance réelle, $\\varphi = \\arg(\\underline{Z}) = \\varphi_u - \\varphi_i$ est l'avance de phase de $u(t)$ sur $i(t)$, $R = \\operatorname{Re}(\\underline{Z})$ est la résistance et $X = \\operatorname{Im}(\\underline{Z})$ la réactance."
+        },
+        {
+          "type": "tableau_impedances",
+          "titre": "13.3 Impédances et comportements asymptotiques des dipôles idéaux",
+          "colonnes": [
+            "Dipôle",
+            "Impédance $\\underline{Z}$",
+            "Admittance $\\underline{Y}$",
+            "Déphasage $\\varphi_{u/i}$",
+            "Limite BF ($\\omega \\to 0$)",
+            "Limite HF ($\\omega \\to \\infty$)"
+          ],
+          "lignes": [
+            [
+              "Résistor $R$",
+              "$R$",
+              "$G = 1/R$",
+              "$0$ (en phase)",
+              "$R$",
+              "$R$"
+            ],
+            [
+              "Bobine $L$",
+              "$j L \\omega$",
+              "$\\dfrac{1}{j L \\omega} = -\\dfrac{j}{L\\omega}$",
+              "$+\\dfrac{\\pi}{2}$ ($u$ en avance)",
+              "$0$ (fil)",
+              "$\\infty$ (circuit ouvert)"
+            ],
+            [
+              "Condensateur $C$",
+              "$\\dfrac{1}{j C \\omega} = -\\dfrac{j}{C\\omega}$",
+              "$j C \\omega$",
+              "$-\\dfrac{\\pi}{2}$ ($u$ en retard)",
+              "$\\infty$ (circuit ouvert)",
+              "$0$ (fil)"
+            ]
+          ]
+        },
+        {
+          "type": "remarque",
+          "titre": "13.4 Généralisation des théorèmes de l'électrocinétique en RSF",
+          "texte": "Toutes les lois linéaires établies en régime continu (lois de Kirchhoff, associations série/parallèle, ponts diviseurs, Thévenin, Norton, Millman, superposition) se transposent intégralement en régime sinusoïdal forcé en remplaçant les résistances $R_k$ par les impédances complexes $\\underline{Z}_k(\\omega)$ et les grandeurs réelles par leurs amplitudes complexes."
+        }
+      ]
+    },
+    {
+      "page_number": 14,
+      "chapitre": "IX. Résonance et puissance en Régime Sinusoïdal Forcé",
+      "titre": "Résonances d'intensité et de tension du circuit RLC série, et bilan de puissance",
+      "objectifs_pedagogiques": [
+        "Étudier la résonance d'intensité et calculer la bande passante à $-3\\text{ dB}$ en fonction de $Q$.",
+        "Établir la condition d'existence de la résonance de tension aux bornes du condensateur.",
+        "Calculer les puissances active, réactive, apparente et le facteur de puissance."
+      ],
+      "contenu": [
+        {
+          "type": "etude_complete",
+          "titre": "14.1 Résonance d'intensité dans le circuit RLC série",
+          "texte": "Un circuit $RLC$ série est alimenté par une source sinusoïdale $\\underline{E} = E_m$. L'impédance équivalente vaut $\\underline{Z}(\\omega) = R + j\\left(L\\omega - \\frac{1}{C\\omega}\\right)$. L'amplitude de l'intensité est :",
+          "latex": "$$I_m(\\omega) = \\frac{E_m}{|\\underline{Z}(\\omega)|} = \\frac{E_m}{\\sqrt{R^2 + \\left(L\\omega - \\dfrac{1}{C\\omega}\\right)^2}} = \\frac{E_m / R}{\\sqrt{1 + Q^2\\left(x - \\dfrac{1}{x}\\right)^2}}, \\qquad x = \\frac{\\omega}{\\omega_0}$$",
+          "proprietes": [
+            "**Existence inconditionnelle** : quel que soit $Q > 0$, $I_m(\\omega)$ admet un maximum unique à la pulsation propre $\\omega = \\omega_0 = \\frac{1}{\\sqrt{LC}}$ ($x = 1$), où $I_{m,\\max} = \\frac{E_m}{R}$ et $\\varphi_{i/e}(\\omega_0) = 0$ (impédance purement résistive).",
+            "**Bande passante à $-3\\text{ dB}$** : intervalle $[\\omega_1, \\omega_2]$ sur lequel $I_m(\\omega) \\ge \\frac{I_{m,\\max}}{\\sqrt{2}}$ (puissance dissipée $\\ge \\mathcal{P}_{\\max}/2$). On résout $Q\\left(x - \\frac{1}{x}\\right) = \\pm 1$, ce qui donne exactement : $$\\Delta\\omega = \\omega_2 - \\omega_1 = \\frac{\\omega_0}{Q} = \\frac{R}{L} \\iff Q = \\frac{\\omega_0}{\\Delta\\omega}$$"
+          ]
+        },
+        {
+          "type": "etude_complete",
+          "titre": "14.2 Résonance de charge / tension aux bornes du condensateur",
+          "texte": "L'amplitude de la tension aux bornes du condensateur vaut $U_{C,m}(\\omega) = \\frac{I_m(\\omega)}{C\\omega}$ :",
+          "latex": "$$U_{C,m}(x) = \\frac{E_m}{\\sqrt{(1 - x^2)^2 + \\dfrac{x^2}{Q^2}}}$$",
+          "condition_existence": "Le dénominateur $g(x^2) = (1 - x^2)^2 + \\frac{x^2}{Q^2}$ admet un minimum sur $\\mathbb{R}_+^*$ si et seulement si $1 - \\frac{1}{2Q^2} > 0$, soit **$Q > \\frac{1}{\\sqrt{2}} \\approx 0{,}707$**. La résonance a alors lieu à $\\omega_r = \\omega_0 \\sqrt{1 - \\frac{1}{2Q^2}} < \\omega_0$, avec un facteur de surtension $U_{C,\\max} = \\frac{Q E_m}{\\sqrt{1 - \\frac{1}{4Q^2}}} \\underset{Q \\gg 1}{\\approx} Q E_m$."
+        },
+        {
+          "type": "formules",
+          "titre": "14.3 Puissances en Régime Sinusoïdal Forcé",
+          "texte": "Pour un dipôle en convention récepteur soumis à $u(t) = U_{\\text{eff}}\\sqrt{2}\\cos(\\omega t + \\varphi_u)$ et traversé par $i(t) = I_{\\text{eff}}\\sqrt{2}\\cos(\\omega t + \\varphi_i)$, avec $\\varphi = \\varphi_u - \\varphi_i$ :",
+          "latex_puissances": [
+            "$$p(t) = u(t)i(t) = U_{\\text{eff}} I_{\\text{eff}} \\cos\\varphi + U_{\\text{eff}} I_{\\text{eff}} \\cos(2\\omega t + \\varphi_u + \\varphi_i)$$",
+            "$$P = \\langle p(t) \\rangle = U_{\\text{eff}} I_{\\text{eff}} \\cos\\varphi = \\frac{1}{2}\\operatorname{Re}(\\underline{U}\\,\\underline{I}^*) = R_{\\text{équiv}}(\\omega)\\,I_{\\text{eff}}^2 \\quad \\text{(Puissance active, en W)}$$",
+            "$$Q_r = U_{\\text{eff}} I_{\\text{eff}} \\sin\\varphi = \\frac{1}{2}\\operatorname{Im}(\\underline{U}\\,\\underline{I}^*) = X_{\\text{équiv}}(\\omega)\\,I_{\\text{eff}}^2 \\quad \\text{(Puissance réactive, en var)}$$",
+            "$$S = U_{\\text{eff}} I_{\\text{eff}} = \\sqrt{P^2 + Q_r^2} \\quad \\text{(Puissance apparente, en VA)}, \\qquad k = \\cos\\varphi = \\frac{P}{S} \\text{ (facteur de puissance)}$$"
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 15,
+      "chapitre": "X. Synthèse concours et problème corrigé complet",
+      "titre": "Formulaire récapitulatif MPSI et problème type concours intégralement rédigé",
+      "objectifs_pedagogiques": [
+        "Disposer d'une fiche de synthèse opérationnelle pour les kholles et devoirs surveillés.",
+        "Savoir enchaîner étude transitoire, comportement asymptotique et régime sinusoïdal forcé dans un problème complet."
+      ],
+      "contenu": [
+        {
+          "type": "checklist_concours",
+          "titre": "15.1 Les 6 réflexes indispensables en devoir surveillé de physique",
+          "items": [
+            "**1. Vérifier les conventions** : flécher systématiquement toutes les tensions et intensités avant d'écrire la moindre équation.",
+            "**2. Contrôler l'homogénéité** : vérifier à chaque étape que les expressions ont la bonne dimension ($[R C] = \\mathsf{T}$, $[L/R] = \\mathsf{T}$, $[\\sqrt{LC}] = \\mathsf{T}$).",
+            "**3. Exploiter les continuités physiques** : $u_C$ est continue aux bornes d'un condensateur ; $i_L$ est continue dans une bobine ; $u_R$ et $i_C$ peuvent être discontinues.",
+            "**4. Tester les limites asymptotiques** : en continu ($t \\to \\infty$) ou en RSF ($\\omega \\to 0$ et $\\omega \\to +\\infty$), remplacer mentalement $C$ et $L$ par un fil ou un interrupteur ouvert pour valider le résultat analytique.",
+            "**5. Ne jamais mélanger temporel et complexe** : écrire $u(t) = L\\frac{\\mathrm{d}i}{\\mathrm{d}t}$ en réel ou $\\underline{U} = j L \\omega \\underline{I}$ en complexe, jamais $\\underline{U} = j L \\omega i(t)$.",
+            "**6. Relire les signes de déphasage** : $\\varphi = \\arg(\\underline{H}) > 0$ signifie que la sortie est en avance de phase sur l'entrée."
+          ]
+        },
+        {
+          "type": "probleme_corrige",
+          "titre": "15.2 Problème type concours corrigé : Bobine réelle et condensateur",
+          "enonce": "On associe en série une source idéale de tension $e(t)$, une bobine réelle modélisée par une inductance $L$ en série avec sa résistance interne $r$, et un condensateur idéal de capacité $C$. On mesure la tension $u_C(t)$ aux bornes du condensateur. Données : $L = 10\\text{ mH}$, $C = 1{,}0\\text{ }\\mu\\text{F}$, $r = 20\\text{ }\\Omega$.",
+          "questions_et_corriges": [
+            {
+              "question": "Q1. Établir l'équation différentielle vérifiée par $u_C(t)$ et calculer la pulsation propre $\\omega_0$, la fréquence propre $f_0$ et le facteur de qualité $Q$.",
+              "corrige": "La loi des mailles donne $e(t) = u_L(t) + u_r(t) + u_C(t) = L\\frac{\\mathrm{d}i}{\\mathrm{d}t} + r i(t) + u_C(t)$. Avec $i(t) = C\\frac{\\mathrm{d}u_C}{\\mathrm{d}t}$, on obtient : $$\\frac{\\mathrm{d}^2 u_C}{\\mathrm{d}t^2} + \\frac{r}{L}\\frac{\\mathrm{d}u_C}{\\mathrm{d}t} + \\frac{1}{LC} u_C = \\frac{1}{LC} e(t)$$ Numériquement : $\\omega_0 = \\frac{1}{\\sqrt{10^{-2} \\times 10^{-6}}} = 10^4\\text{ rad}\\cdot\\text{s}^{-1}$, $f_0 = \\frac{\\omega_0}{2\\pi} \\approx 1{,}59\\text{ kHz}$, et $Q = \\frac{L \\omega_0}{r} = \\frac{10^{-2} \\times 10^4}{20} = 5{,}0$."
+            },
+            {
+              "question": "Q2. À $t = 0$, on applique un échelon de tension $e(t) = E = 10\\text{ V}$ (circuit initialement au repos). Préciser la nature du régime transitoire, la pseudo-période $T$ et le premier dépassement relatif $D_1$.",
+              "corrige": "Comme $Q = 5{,}0 > \\frac{1}{2}$, le régime est **pseudo-périodique**. La pseudo-pulsation vaut $\\omega = \\omega_0 \\sqrt{1 - \\frac{1}{4Q^2}} = 10^4 \\sqrt{1 - \\frac{1}{100}} \\approx 9{,}95 \\times 10^3\\text{ rad}\\cdot\\text{s}^{-1}$, soit $T = \\frac{2\\pi}{\\omega} \\approx 0{,}631\\text{ ms}$. Le premier dépassement vaut $D_1 = \\exp\\left(-\\frac{\\pi}{\\sqrt{4(25)-1}}\\right) = e^{-\\pi/\\sqrt{99}} \\approx 0{,}729$ ($72{,}9\\%$), soit $u_{C,\\max} = 17{,}3\\text{ V}$."
+            },
+            {
+              "question": "Q3. En régime sinusoïdal forcé ($e(t) = E_m \\cos(\\omega t)$ avec $E_m = 5{,}0\\text{ V}$), déterminer la fonction de transfert $\\underline{H}(j\\omega) = \\frac{\\underline{U}_C}{\\underline{E}}$, montrer qu'il y a résonance de tension et calculer la puissance active moyenne consommée à $\\omega = \\omega_0$.",
+              "corrige": "Par pont diviseur de tension complexe : $$\\underline{H}(j\\omega) = \\frac{\\frac{1}{jC\\omega}}{r + jL\\omega + \\frac{1}{jC\\omega}} = \\frac{1}{1 - \\left(\\frac{\\omega}{\\omega_0}\\right)^2 + j\\frac{\\omega}{Q\\omega_0}}$$ Comme $Q = 5{,}0 > \\frac{1}{\\sqrt{2}}$, il y a bien résonance de tension à $\\omega_r = \\omega_0\\sqrt{1 - \\frac{1}{2Q^2}} \\approx 9{,}90 \\times 10^3\\text{ rad}\\cdot\\text{s}^{-1}$ avec $U_{C,\\max} \\approx Q E_m = 25\\text{ V}$. À $\\omega = \\omega_0$, l'impédance totale vaut $\\underline{Z}(\\omega_0) = r = 20\\text{ }\\Omega$, d'où $I_{\\text{eff}} = \\frac{E_m}{r\\sqrt{2}}$ et $P = r I_{\\text{eff}}^2 = \\frac{E_m^2}{2r} = \\frac{25}{40} = 0{,}625\\text{ W}$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

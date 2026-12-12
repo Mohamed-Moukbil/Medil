@@ -1,0 +1,501 @@
+{
+  "metadata": {
+    "titre": "Cours complet de Filtrage Linéaire — Physique MPSI",
+    "niveau": "CPGE MPSI (1re année)",
+    "matiere": "Physique — Électrocinétique et Traitement du Signal",
+    "nombre_pages": 15,
+    "encodage_math": "LaTeX",
+    "medias_inclus": {
+      "gif_principal": {
+        "titre": "Animation oscilloscope : lissage d'un signal carré par un filtre passe-bas",
+        "description": "Visualisation dynamique de l'atténuation des harmoniques haute fréquence d'un signal créneau pour ne conserver que la composante sinusoïdale fondamentale."
+      },
+      "illustrations_reference": [
+        "Spectre d'amplitude de Fourier (harmoniques Cn)",
+        "Circuit passe-bas RC avec charge RL",
+        "Filtre passe-bas RC du 1er ordre et diagrammes de Bode",
+        "Diagrammes de Bode d'un filtre passe-bande RLC (Q = 10)"
+      ]
+    }
+  },
+  "pages": [
+    {
+      "page_number": 1,
+      "titre": "Introduction au filtrage linéaire et décomposition en série de Fourier",
+      "objectifs": [
+        "Comprendre le rôle physique d'un filtre linéaire dans le traitement d'un signal.",
+        "Maîtriser la décomposition spectrale d'un signal périodique."
+      ],
+      "contenu_cours": {
+        "introduction": "Un filtre linéaire est un système quadripôle qui modifie sélectivement le contenu fréquentiel (amplitude et phase) d'un signal d'entrée $e(t)$ pour produire un signal de sortie $s(t)$, sans créer de nouvelles fréquences.",
+        "theoreme_fourier": "Tout signal périodique $e(t)$ de période $T$ et de pulsation fondamentale $\\omega_0 = \\frac{2\\pi}{T}$, suffisamment régulier (conditions de Dirichlet), s'écrit comme une somme infinie de signaux sinusoïdaux :",
+        "formules_latex": [
+          "e(t) = a_0 + \\sum_{n=1}^{+\\infty} \\left[ a_n \\cos(n\\omega_0 t) + b_n \\sin(n\\omega_0 t) \\right]",
+          "e(t) = c_0 + \\sum_{n=1}^{+\\infty} c_n \\cos(n\\omega_0 t + \\varphi_n)",
+          "a_0 = c_0 = \\langle e(t) \\rangle = \\frac{1}{T} \\int_{0}^{T} e(t)\\,\\mathrm{d}t",
+          "a_n = \\frac{2}{T} \\int_{0}^{T} e(t)\\cos(n\\omega_0 t)\\,\\mathrm{d}t, \\quad b_n = \\frac{2}{T} \\int_{0}^{T} e(t)\\sin(n\\omega_0 t)\\,\\mathrm{d}t",
+          "c_n = \\sqrt{a_n^2 + b_n^2}, \\quad \\tan(\\varphi_n) = -\\frac{b_n}{a_n}"
+        ],
+        "theoreme_parseval": "La puissance moyenne dissipée dans une résistance unité est proportionnelle au carré de la valeur efficace $E_{\\mathrm{eff}}$ :",
+        "formule_parseval": "E_{\\mathrm{eff}}^2 = \\frac{1}{T} \\int_{0}^{T} e^2(t)\\,\\mathrm{d}t = c_0^2 + \\sum_{n=1}^{+\\infty} \\frac{c_n^2}{2}"
+      },
+      "illustrations": [
+        {
+          "id": "fig_p1_fourier",
+          "type": "schema_spectre",
+          "titre": "Spectre bilatéral et unilatéral d'un signal périodique",
+          "legende": "Représentation des raies spectrales d'amplitude $c_n$ aux fréquences multiples $f_n = n f_0$."
+        }
+      ],
+      "animations_gif": [
+        {
+          "id": "gif_p1_synthese",
+          "titre": "Synthèse de Fourier progressive",
+          "description": "Animation illustrant la reconstruction d'un signal périodique par addition successive de ses harmoniques."
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "titre": "Analyse spectrale des signaux périodiques usuels",
+      "objectifs": [
+        "Connaître les propriétés de parité simplifiant les coefficients de Fourier.",
+        "Identifier le spectre d'un signal créneau et d'un signal triangulaire."
+      ],
+      "contenu_cours": {
+        "proprietes_symetrie": [
+          "Si $e(t)$ est pair ($e(-t) = e(t)$), alors $b_n = 0$ pour tout $n \\ge 1$ (développement en cosinus uniquement).",
+          "Si $e(t)$ est impair ($e(-t) = -e(t)$), alors $a_n = 0$ pour tout $n \\ge 0$ (développement en sinus uniquement).",
+          "Si $e(t)$ possède la symétrie de glissement $e\\left(t + \\frac{T}{2}\\right) = -e(t)$, seuls les harmoniques impairs ($n = 2p + 1$) subsistent."
+        ],
+        "exemples_classiques": [
+          {
+            "nom": "Signal créneau symétrique d'amplitude $E$ et de valeur moyenne nulle",
+            "formule": "e(t) = \\frac{4E}{\\pi} \\sum_{p=0}^{+\\infty} \\frac{1}{2p+1} \\sin\\big((2p+1)\\omega_0 t\\big)"
+          },
+          {
+            "nom": "Signal triangulaire symétrique d'amplitude $E$ et de valeur moyenne nulle",
+            "formule": "e(t) = \\frac{8E}{\\pi^2} \\sum_{p=0}^{+\\infty} \\frac{(-1)^p}{(2p+1)^2} \\sin\\big((2p+1)\\omega_0 t\\big)"
+          }
+        ],
+        "remarque_physique": "Plus un signal est régulier (continu, dérivable), plus ses harmoniques décroissent vite avec le rang $n$ : en $\\frac{1}{n}$ pour un créneau (discontinu), en $\\frac{1}{n^2}$ pour un triangle (continu mais dérivée discontinue)."
+      },
+      "illustrations": [
+        {
+          "id": "fig_p2_spectre_harmoniques",
+          "type": "image_reference",
+          "reference": "Spectre d'amplitude en série de Fourier",
+          "legende": "Décroissance des amplitudes spectrales $c_n$ en fonction du rang harmonique $n$."
+        }
+      ],
+      "animations_gif": []
+    },
+    {
+      "page_number": 3,
+      "titre": "Fonction de transfert d'un quadripôle linéaire en régime sinusoïdal forcé",
+      "objectifs": [
+        "Définir la fonction de transfert complexe en régime sinusoïdal établi.",
+        "Relier le module et l'argument de la fonction de transfert au gain et au déphasage."
+      ],
+      "contenu_cours": {
+        "notations_complexes": "En régime sinusoïdal forcé de pulsation $\\omega$, on associe aux signaux $e(t) = E_m \\cos(\\omega t + \\varphi_e)$ et $s(t) = S_m \\cos(\\omega t + \\varphi_s)$ leurs grandeurs complexes $\\underline{e}(t) = \\underline{E}_m e^{j\\omega t}$ et $\\underline{s}(t) = \\underline{S}_m e^{j\\omega t}$.",
+        "definition": "La fonction de transfert complexe $\\underline{H}(j\\omega)$ du filtre linéaire est définie par le rapport :",
+        "formules_latex": [
+          "\\underline{H}(j\\omega) = \\frac{\\underline{s}(t)}{\\underline{e}(t)} = \\frac{\\underline{S}_m}{\\underline{E}_m} = H(\\omega) e^{j\\varphi(\\omega)}",
+          "H(\\omega) = \\left| \\underline{H}(j\\omega) \\right| = \\frac{S_m}{E_m} \\quad (\\text{Gain linéaire en tension})",
+          "G_{\\mathrm{dB}}(\\omega) = 20 \\log_{10}\\!\\big(H(\\omega)\\big) \\quad (\\text{Gain en décibels, unité : dB})",
+          "\\varphi(\\omega) = \\arg\\!\\big(\\underline{H}(j\\omega)\\big) = \\varphi_s - \\varphi_e \\quad (\\text{Déphasage de la sortie par rapport à l'entrée})"
+        ],
+        "lien_equation_differentielle": "Si entrée et sortie sont liées par $\\sum_{k=0}^{N} \\alpha_k \\frac{\\mathrm{d}^k s}{\\mathrm{d}t^k} = \\sum_{m=0}^{M} \\beta_m \\frac{\\mathrm{d}^m e}{\\mathrm{d}t^m}$, la substitution $\\frac{\\mathrm{d}}{\\mathrm{d}t} \\leftrightarrow j\\omega$ donne immédiatement :",
+        "formule_ed_ht": "\\underline{H}(j\\omega) = \\frac{\\sum_{m=0}^{M} \\beta_m (j\\omega)^m}{\\sum_{k=0}^{N} \\alpha_k (j\\omega)^k}"
+      },
+      "illustrations": [
+        {
+          "id": "fig_p3_quadripole",
+          "type": "schema_bloc",
+          "titre": "Représentation d'un quadripôle linéaire",
+          "legende": "Entrée $\\underline{e}$, fonction de transfert $\\underline{H}(j\\omega)$ et sortie $\\underline{s} = \\underline{H}(j\\omega)\\underline{e}$."
+        }
+      ],
+      "animations_gif": []
+    },
+    {
+      "page_number": 4,
+      "titre": "Impédances d'entrée et de sortie, mise en cascade de filtres",
+      "objectifs": [
+        "Calculer l'impédance d'entrée et l'impédance de sortie d'un filtre.",
+        "Énoncer la condition de non-perturbation lors de la mise en cascade de deux filtres."
+      ],
+      "contenu_cours": {
+        "impedances": [
+          "Impédance d'entrée : $\\underline{Z}_e = \\left. \\frac{\\underline{u}_e}{\\underline{i}_e} \\right|_{\\text{charge connectée}}$.",
+          "Impédance de sortie (modèle de Thévenin vu de la sortie) : $\\underline{Z}_s = \\left. \\frac{\\underline{u}_s}{\\underline{i}_s} \\right|_{\\underline{u}_e = 0}$."
+        ],
+        "effet_de_charge": "Lorsqu'un filtre $F_1$ (fonction de transfert à vide $\\underline{H}_{1,0}$, impédance de sortie $\\underline{Z}_{s1}$) est branché en entrée d'un filtre $F_2$ (fonction de transfert à vide $\\underline{H}_{2,0}$, impédance d'entrée $\\underline{Z}_{e2}$), la fonction de transfert globale vaut :",
+        "formules_latex": [
+          "\\underline{H}_{\\mathrm{global}}(j\\omega) = \\underline{H}_{1,0}(j\\omega) \\cdot \\frac{\\underline{Z}_{e2}}{\\underline{Z}_{e2} + \\underline{Z}_{s1}} \\cdot \\underline{H}_{2,0}(j\\omega)"
+        ],
+        "condition_cascade": "Pour que $\\underline{H}_{\\mathrm{global}}(j\\omega) \\approx \\underline{H}_{1,0}(j\\omega) \\cdot \\underline{H}_{2,0}(j\\omega)$ (absence d'effet de charge), il faut impérativement :",
+        "formule_condition": "\\left| \\underline{Z}_{e2} \\right| \\gg \\left| \\underline{Z}_{s1} \\right|"
+      },
+      "illustrations": [
+        {
+          "id": "fig_p4_charge",
+          "type": "image_reference",
+          "reference": "Circuit passe-bas RC avec impédance de charge",
+          "legende": "Exemple d'un filtre $R_f C_f$ débitant sur une résistance de charge $R_L$ modifiant la fonction de transfert."
+        }
+      ],
+      "animations_gif": []
+    },
+    {
+      "page_number": 5,
+      "titre": "Les diagrammes de Bode : construction asymptotique et réelle",
+      "objectifs": [
+        "Tracer le diagramme de Bode en gain $G_{\\mathrm{dB}}(\\log \\omega)$ et en phase $\\varphi(\\log \\omega)$.",
+        "Exploiter la factorisation d'une fonction de transfert pour sommer les diagrammes."
+      ],
+      "contenu_cours": {
+        "definitions": [
+          "Axe des abscisses : échelle logarithmique en pulsation $x = \\log_{10}(\\omega)$ ou en fréquence $x = \\log_{10}(f)$ (ou variable réduite $u = \\frac{\\omega}{\\omega_0}$).",
+          "Une décade correspond à une multiplication de la fréquence par $10$ ($\\Delta(\\log_{10} f) = 1$). Une octave correspond à une multiplication par $2$ ($20\\log_{10}(2) \\approx 6{,}02\\text{ dB}$)."
+        ],
+        "propriete_additivite": "Si $\\underline{H}(j\\omega) = \\frac{\\underline{H}_1(j\\omega) \\cdot \\underline{H}_2(j\\omega)}{\\underline{H}_3(j\\omega)}$, alors :",
+        "formules_latex": [
+          "G_{\\mathrm{dB}}(\\omega) = G_{1,\\mathrm{dB}}(\\omega) + G_{2,\\mathrm{dB}}(\\omega) - G_{3,\\mathrm{dB}}(\\omega)",
+          "\\varphi(\\omega) = \\varphi_1(\\omega) + \\varphi_2(\\omega) - \\varphi_3(\\omega)"
+        ],
+        "pentes_asymptotiques": "Un terme en $(j\\omega)^n$ donne une droite de pente $+20n\\text{ dB/décade}$ et une phase constante égale à $n\\frac{\\pi}{2}$ modulo $2\\pi$."
+      },
+      "illustrations": [
+        {
+          "id": "fig_p5_bode_methodo",
+          "type": "schema_graphique",
+          "titre": "Grille semi-logarithmique de Bode",
+          "legende": "Repérage d'une décade et des pentes caractéristiques $\\pm 20\\text{ dB/déc}$ et $\\pm 40\\text{ dB/déc}$."
+        }
+      ],
+      "animations_gif": []
+    },
+    {
+      "page_number": 6,
+      "titre": "Typologie des filtres et gabarits fréquentiels",
+      "objectifs": [
+        "Identifier la nature d'un filtre à partir de son comportement aux limites $\\omega \\to 0$ et $\\omega \\to +\\infty$.",
+        "Définir la bande passante à $-3\\text{ dB}$."
+      ],
+      "contenu_cours": {
+        "quatre_familles": [
+          "Passe-bas : laisse passer les basses fréquences ($H(0) \\neq 0$) et atténue les hautes fréquences ($H(\\infty) = 0$).",
+          "Passe-haut : atténue les basses fréquences ($H(0) = 0$) et laisse passer les hautes fréquences ($H(\\infty) \\neq 0$).",
+          "Passe-bande : ne laisse passer qu'une plage autour d'une pulsation centrale $\\omega_0$ ($H(0) = 0$ et $H(\\infty) = 0$).",
+          "Coupe-bande (ou réjecteur) : atténue une bande autour de $\\omega_0$ ($H(\\omega_0) = 0$) et laisse passer les très basses et très hautes fréquences."
+        ],
+        "bande_passante": "La bande passante à $-3\\text{ dB}$ est l'intervalle des pulsations $\\omega$ vérifiant :",
+        "formules_latex": [
+          "H(\\omega) \\ge \\frac{H_{\\max}}{\\sqrt{2}} \\iff G_{\\mathrm{dB}}(\\omega) \\ge G_{\\mathrm{dB},\\max} - 3\\text{ dB}"
+        ],
+        "explication_3db": "Comme la puissance moyenne transmise est proportionnelle au carré de l'amplitude ($P \\propto S_m^2$), une division de l'amplitude par $\\sqrt{2}$ correspond à une division de la puissance par $2$ ($10\\log_{10}(1/2) \\approx -3{,}01\\text{ dB}$)."
+      },
+      "illustrations": [
+        {
+          "id": "fig_p6_gabarits",
+          "type": "schema_comparatif",
+          "titre": "Les 4 gabarits idéaux et réels de filtrage",
+          "legende": "Comparaison des courbes de gain $H(\\omega)$ pour passe-bas, passe-haut, passe-bande et coupe-bande."
+        }
+      ],
+      "animations_gif": []
+    },
+    {
+      "page_number": 7,
+      "titre": "Filtre passe-bas du premier ordre",
+      "objectifs": [
+        "Établir la fonction de transfert canonique d'un circuit RC passe-bas.",
+        "Tracer et analyser son diagramme de Bode."
+      ],
+      "contenu_cours": {
+        "etude_circuit": "On considère un dipôle $R$ en série avec un condensateur $C$, la tension de sortie $s(t)$ étant prélevée aux bornes de $C$. Par pont diviseur de tension en notation complexe :",
+        "formules_latex": [
+          "\\underline{H}(j\\omega) = \\frac{\\frac{1}{jC\\omega}}{R + \\frac{1}{jC\\omega}} = \\frac{1}{1 + jRC\\omega} = \\frac{H_0}{1 + j\\frac{\\omega}{\\omega_0}} \\quad \\text{avec } H_0 = 1 \\text{ et } \\omega_0 = \\frac{1}{RC}",
+          "H(\\omega) = \\frac{1}{\\sqrt{1 + \\left(\\frac{\\omega}{\\omega_0}\\right)^2}}, \\qquad G_{\\mathrm{dB}}(\\omega) = -10\\log_{10}\\!\\left(1 + \\left(\\frac{\\omega}{\\omega_0}\\right)^2\\right)",
+          "\\varphi(\\omega) = -\\arctan\\!\\left(\\frac{\\omega}{\\omega_0}\\right)"
+        ],
+        "comportement_remarquable": [
+          "Basses fréquences ($\\omega \\ll \\omega_0$) : $G_{\\mathrm{dB}} \\approx 0\\text{ dB}$ (asymptote horizontale) et $\\varphi \\approx 0$.",
+          "Pulsation de coupure ($\\omega = \\omega_0$) : $H(\\omega_0) = \\frac{1}{\\sqrt{2}}$, $G_{\\mathrm{dB}}(\\omega_0) = -3\\text{ dB}$, $\\varphi(\\omega_0) = -\\frac{\\pi}{4}$.",
+          "Hautes fréquences ($\\omega \\gg \\omega_0$) : $G_{\\mathrm{dB}} \\approx -20\\log_{10}(\\omega/\\omega_0)$ (asymptote de pente $-20\\text{ dB/décade}$) et $\\varphi \\to -\\frac{\\pi}{2}$."
+        ]
+      },
+      "illustrations": [
+        {
+          "id": "fig_p7_passe_bas_1",
+          "type": "image_reference",
+          "reference": "Filtre passe-bas du 1er ordre et diagrammes de Bode",
+          "legende": "Schéma du filtre RC, fréquence de coupure $f_c = \\frac{1}{2\\pi RC}$ et courbes de gain et de phase."
+        }
+      ],
+      "animations_gif": [
+        {
+          "id": "gif_p7_attenuation",
+          "titre": "Atténuation progressive quand la fréquence augmente",
+          "description": "Animation montrant la chute d'amplitude et le retard de phase de $-45^\\circ$ à $-90^\\circ$ lorsque $\\omega$ dépasse $\\omega_0$."
+        }
+      ]
+    },
+    {
+      "page_number": 8,
+      "titre": "Filtre passe-haut du premier ordre",
+      "objectifs": [
+        "Établir la fonction de transfert canonique d'un filtre passe-haut du premier ordre.",
+        "Comparer ses asymptotes de Bode avec celles du passe-bas."
+      ],
+      "contenu_cours": {
+        "etude_circuit": "En prélevant la tension de sortie aux bornes de la résistance $R$ d'un circuit $CR$ série (ou aux bornes de $L$ dans un circuit $RL$ série), on obtient :",
+        "formules_latex": [
+          "\\underline{H}(j\\omega) = \\frac{R}{R + \\frac{1}{jC\\omega}} = \\frac{jRC\\omega}{1 + jRC\\omega} = \\frac{j\\frac{\\omega}{\\omega_0}}{1 + j\\frac{\\omega}{\\omega_0}} \\quad \\text{avec } \\omega_0 = \\frac{1}{RC}",
+          "H(\\omega) = \\frac{\\frac{\\omega}{\\omega_0}}{\\sqrt{1 + \\left(\\frac{\\omega}{\\omega_0}\\right)^2}}, \\qquad G_{\\mathrm{dB}}(\\omega) = 20\\log_{10}\\!\\left(\\frac{\\omega}{\\omega_0}\\right) - 10\\log_{10}\\!\\left(1 + \\left(\\frac{\\omega}{\\omega_0}\\right)^2\\right)",
+          "\\varphi(\\omega) = \\frac{\\pi}{2} - \\arctan\\!\\left(\\frac{\\omega}{\\omega_0}\\right) = \\arctan\\!\\left(\\frac{\\omega_0}{\\omega}\\right)"
+        ],
+        "comportement_remarquable": [
+          "Basses fréquences ($\\omega \\ll \\omega_0$) : $G_{\\mathrm{dB}} \\approx +20\\log_{10}(\\omega/\\omega_0)$ (pente $+20\\text{ dB/décade}$) et $\\varphi \\to +\\frac{\\pi}{2}$ (avance de phase).",
+          "Pulsation de coupure ($\\omega = \\omega_0$) : $G_{\\mathrm{dB}}(\\omega_0) = -3\\text{ dB}$ et $\\varphi(\\omega_0) = +\\frac{\\pi}{4}$.",
+          "Hautes fréquences ($\\omega \\gg \\omega_0$) : $G_{\\mathrm{dB}} \\approx 0\\text{ dB}$ et $\\varphi \\to 0$."
+        ]
+      },
+      "illustrations": [
+        {
+          "id": "fig_p8_passe_haut_1",
+          "type": "schema_bode",
+          "titre": "Diagrammes de Bode du passe-haut du premier ordre",
+          "legende": "Asymptote montante à $+20\\text{ dB/déc}$ avant $\\omega_0$ et plateau à $0\\text{ dB}$ après $\\omega_0$."
+        }
+      ],
+      "animations_gif": []
+    },
+    {
+      "page_number": 9,
+      "titre": "Comportements intégrateur et dérivateur d'un filtre du premier ordre",
+      "objectifs": [
+        "Déterminer les domaines fréquentiels où un filtre du premier ordre se comporte en intégrateur ou dérivateur.",
+        "Appliquer ces propriétés à un signal périodique."
+      ],
+      "contenu_cours": {
+        "integrateur": {
+          "condition": "Pour un passe-bas du premier ordre, lorsque toutes les composantes spectrales du signal vérifient $\\omega \\gg \\omega_0$ (soit $T \\ll 2\\pi\\tau$ avec $\\tau = RC$) :",
+          "formules_latex": [
+            "\\underline{H}(j\\omega) \\approx \\frac{\\omega_0}{j\\omega} = \\frac{1}{j\\tau\\omega} \\iff \\underline{s} \\approx \\frac{1}{\\tau} \\frac{\\underline{e}}{j\\omega}",
+            "s(t) \\approx \\frac{1}{\\tau} \\int e(t)\\,\\mathrm{d}t + \\text{Cte}"
+          ],
+          "application": "Un signal créneau de valeur moyenne nulle envoyé dans un passe-bas avec $T \\ll \\tau$ ressort sous forme d'un signal triangulaire de faible amplitude."
+        },
+        "derivateur": {
+          "condition": "Pour un passe-haut du premier ordre, lorsque toutes les composantes spectrales vérifient $\\omega \\ll \\omega_0$ (soit $T \\gg 2\\pi\\tau$) :",
+          "formules_latex": [
+            "\\underline{H}(j\\omega) \\approx j\\frac{\\omega}{\\omega_0} = j\\tau\\omega \\iff \\underline{s} \\approx \\tau (j\\omega \\underline{e})",
+            "s(t) \\approx \\tau \\frac{\\mathrm{d}e(t)}{\\mathrm{d}t}"
+          ],
+          "application": "Un signal triangulaire ressort sous forme de créneau ; un signal créneau donne des pics exponentiels brefs aux discontinuités."
+        }
+      },
+      "illustrations": [
+        {
+          "id": "fig_p9_int_der",
+          "type": "chronogrammes",
+          "titre": "Transformation créneau-triangle par intégration",
+          "legende": "Chronogrammes comparant $e(t)$ (créneau) et $s(t)$ (triangle) lorsque $T \\ll \\tau$."
+        }
+      ],
+      "animations_gif": []
+    },
+    {
+      "page_number": 10,
+      "titre": "Filtre passe-bas du second ordre et résonance en tension",
+      "objectifs": [
+        "Écrire la forme canonique d'un filtre passe-bas d'ordre 2.",
+        "Déterminer la condition d'existence d'une résonance et la fréquence de résonance."
+      ],
+      "contenu_cours": {
+        "forme_canonique": "Dans un circuit $RLC$ série alimenté par $e(t)$ avec sortie $s(t)$ aux bornes du condensateur $C$ :",
+        "formules_latex": [
+          "\\underline{H}(j\\omega) = \\frac{1}{1 - \\left(\\frac{\\omega}{\\omega_0}\\right)^2 + j\\frac{\\omega}{Q\\omega_0}} = \\frac{1}{1 - u^2 + j\\frac{u}{Q}}",
+          "\\omega_0 = \\frac{1}{\\sqrt{LC}}, \\qquad Q = \\frac{1}{R}\\sqrt{\\frac{L}{C}} = \\frac{L\\omega_0}{R} = \\frac{1}{RC\\omega_0}, \\qquad u = \\frac{\\omega}{\\omega_0}",
+          "H(u) = \\frac{1}{\\sqrt{(1 - u^2)^2 + \\frac{u^2}{Q^2}}}"
+        ],
+        "etude_resonance": "Le dénominateur sous la racine $f(u) = (1 - u^2)^2 + \\frac{u^2}{Q^2}$ admet un minimum non nul si et seulement si $f'(u) = 0$ possède une solution réelle positive :",
+        "formule_resonance": "Q > \\frac{1}{\\sqrt{2}} \\approx 0{,}707 \\implies u_r = \\frac{\\omega_r}{\\omega_0} = \\sqrt{1 - \\frac{1}{2Q^2}}, \\quad H_{\\max} = \\frac{Q}{\\sqrt{1 - \\frac{1}{4Q^2}}}",
+        "asymptotes": "À haute fréquence ($u \\gg 1$), $G_{\\mathrm{dB}} \\approx -40\\log_{10}(u)$ (pente $-40\\text{ dB/décade}$, filtrage deux fois plus sélectif qu'au 1er ordre) et $\\varphi \\to -\\pi$."
+      },
+      "illustrations": [
+        {
+          "id": "fig_p10_pb2",
+          "type": "schema_bode",
+          "titre": "Influence du facteur de qualité Q sur un passe-bas d'ordre 2",
+          "legende": "Pic de résonance pour $Q > 1/\\sqrt{2}$ et pente asymptotique à $-40\\text{ dB/décade}$."
+        }
+      ],
+      "animations_gif": []
+    },
+    {
+      "page_number": 11,
+      "titre": "Filtre passe-bande du second ordre et sélectivité",
+      "objectifs": [
+        "Établir la fonction de transfert d'un filtre passe-bande RLC.",
+        "Relier la largeur de la bande passante à $-3\\text{ dB}$ au facteur de qualité $Q$."
+      ],
+      "contenu_cours": {
+        "forme_canonique": "Dans un circuit $RLC$ série avec sortie aux bornes de la résistance $R$ :",
+        "formules_latex": [
+          "\\underline{H}(j\\omega) = \\frac{j\\frac{\\omega}{Q\\omega_0}}{1 - \\left(\\frac{\\omega}{\\omega_0}\\right)^2 + j\\frac{\\omega}{Q\\omega_0}} = \\frac{1}{1 + jQ\\left(\\frac{\\omega}{\\omega_0} - \\frac{\\omega_0}{\\omega}\\right)}",
+          "H(\\omega) = \\frac{1}{\\sqrt{1 + Q^2\\left(\\frac{\\omega}{\\omega_0} - \\frac{\\omega_0}{\\omega}\\right)^2}}, \\qquad \\varphi(\\omega) = -\\arctan\\!\\left[Q\\left(\\frac{\\omega}{\\omega_0} - \\frac{\\omega_0}{\\omega}\\right)\\right]"
+        ],
+        "bande_passante_et_acuite": "La résonance a toujours lieu à $\\omega = \\omega_0$ avec $H(\\omega_0) = 1$ ($0\\text{ dB}$) et $\\varphi(\\omega_0) = 0$. Les pulsations de coupure $\\omega_1$ et $\\omega_2$ vérifient $Q\\left(\\frac{\\omega}{\\omega_0} - \\frac{\\omega_0}{\\omega}\\right) = \\pm 1$, d'où :",
+        "formules_bande_passante": [
+          "\\Delta\\omega = \\omega_2 - \\omega_1 = \\frac{\\omega_0}{Q} \\iff \\Delta f = f_2 - f_1 = \\frac{f_0}{Q}",
+          "\\omega_1 \\omega_2 = \\omega_0^2"
+        ],
+        "interpretation": "Plus le facteur de qualité $Q$ est élevé, plus la bande passante $\\Delta f$ est étroite et plus le filtre est sélectif."
+      },
+      "illustrations": [
+        {
+          "id": "fig_p11_passe_bande",
+          "type": "image_reference",
+          "reference": "Diagrammes de Bode d'un filtre passe-bande RLC (Q = 10)",
+          "legende": "Pic étroit centré sur $f_0$, pentes asymptotiques à $+20\\text{ dB/déc}$ et $-20\\text{ dB/déc}$, et saut de phase de $+90^\\circ$ à $-90^\\circ$."
+        }
+      ],
+      "animations_gif": []
+    },
+    {
+      "page_number": 12,
+      "titre": "Filtre passe-haut et filtre coupe-bande (réjecteur) du second ordre",
+      "objectifs": [
+        "Identifier les formes canoniques des filtres passe-haut et réjecteur d'ordre 2.",
+        "Analyser l'annulation du signal à la pulsation propre pour un réjecteur."
+      ],
+      "contenu_cours": {
+        "passe_haut_ordre_2": {
+          "description": "Obtenu dans un circuit $RLC$ série en prélevant la tension aux bornes de la bobine idéale $L$ :",
+          "formules_latex": [
+            "\\underline{H}_{\\mathrm{PH2}}(j\\omega) = \\frac{-\\left(\\frac{\\omega}{\\omega_0}\\right)^2}{1 - \\left(\\frac{\\omega}{\\omega_0}\\right)^2 + j\\frac{\\omega}{Q\\omega_0}}"
+          ],
+          "asymptotes": "Pente de $+40\\text{ dB/décade}$ en basse fréquence ($\\varphi \\to +\\pi$) et gain nul ($0\\text{ dB}$, $\\varphi \\to 0$) en haute fréquence."
+        },
+        "coupe_bande_rejecteur": {
+          "description": "Obtenu dans un circuit $RLC$ série en prélevant la tension aux bornes de l'ensemble $\\{L, C\\}$ en série :",
+          "formules_latex": [
+            "\\underline{H}_{\\mathrm{CB}}(j\\omega) = \\frac{1 - \\left(\\frac{\\omega}{\\omega_0}\\right)^2}{1 - \\left(\\frac{\\omega}{\\omega_0}\\right)^2 + j\\frac{\\omega}{Q\\omega_0}} = 1 - \\underline{H}_{\\mathrm{PB}}(j\\omega)"
+          ],
+          "proprietes": "À $\\omega = \\omega_0$, l'impédance de $\\{L, C\\}$ série est nulle : $\\underline{H}_{\\mathrm{CB}}(j\\omega_0) = 0$ ($G_{\\mathrm{dB}} \\to -\\infty$). La phase subit une discontinuité brutale de $+\\pi$ en passant par $\\omega_0$ (de $-\\frac{\\pi}{2}$ à $+\\frac{\\pi}{2}$). Application : élimination du bruit secteur à $50\\text{ Hz}$."
+        }
+      },
+      "illustrations": [
+        {
+          "id": "fig_p12_rejecteur",
+          "type": "schema_bode",
+          "titre": "Diagrammes de Bode d'un filtre coupe-bande idéal",
+          "legende": "Creux d'atténuation infini à $\\omega_0$ et saut de phase de $\\pi$ radians."
+        }
+      ],
+      "animations_gif": []
+    },
+    {
+      "page_number": 13,
+      "titre": "Action d'un filtre linéaire sur un signal périodique non sinusoïdal",
+      "objectifs": [
+        "Appliquer le principe de superposition pour déterminer le signal de sortie temporel $s(t)$.",
+        "Dimensionner un filtre pour isoler le fondamental ou la valeur moyenne d'un signal."
+      ],
+      "contenu_cours": {
+        "methode_superposition": "Grâce à la linéarité du filtre, chaque composante harmonique de pulsation $n\\omega_0$ est multipliée en amplitude par $H(n\\omega_0)$ et déphasée de $\\varphi(n\\omega_0)$ :",
+        "formules_latex": [
+          "e(t) = c_0 + \\sum_{n=1}^{+\\infty} c_n \\cos(n\\omega_0 t + \\varphi_n)",
+          "s(t) = H(0)\\,c_0 + \\sum_{n=1}^{+\\infty} H(n\\omega_0)\\,c_n \\cos\\big(n\\omega_0 t + \\varphi_n + \\varphi(n\\omega_0)\\big)"
+        ],
+        "applications_mpsi": [
+          "Extraction de la valeur moyenne (convertisseur numérique-analogique MLI/PWM) : filtre passe-bas de fréquence de coupure $f_c \\ll f_0$.",
+          "Extraction du fondamental (génération d'une sinusoïde pure à partir d'un créneau) : filtre passe-bas avec $f_0 \\ll f_c \\ll 3f_0$ ou filtre passe-bande centré sur $f_0$ à grand $Q$."
+        ],
+        "taux_distorsion_harmonique": "La pureté spectrale du signal de sortie est quantifiée par le taux de distorsion harmonique (THD) :",
+        "formule_thd": "\\mathrm{THD} = \\frac{\\sqrt{\\sum_{n=2}^{+\\infty} S_{n,\\mathrm{eff}}^2}}{S_{1,\\mathrm{eff}}} = \\frac{\\sqrt{\\sum_{n=2}^{+\\infty} H^2(n\\omega_0) c_n^2}}{H(\\omega_0) c_1}"
+      },
+      "illustrations": [
+        {
+          "id": "fig_p13_filtrage_spectre",
+          "type": "schema_spectre",
+          "titre": "Action d'un gabarit passe-bas sur le spectre d'un signal créneau",
+          "legende": "Transmission du fondamental $f_0$ et écrasement des harmoniques $3f_0, 5f_0, \\dots$"
+        }
+      ],
+      "animations_gif": [
+        {
+          "id": "gif_p13_oscillo_lissage",
+          "titre": "Lissage d'un signal carré par un filtre passe-bas sur oscilloscope",
+          "description": "Animation montrant la transformation en temps réel d'un signal carré bruité en une onde sinusoïdale pure après passage dans le filtre."
+        }
+      ]
+    },
+    {
+      "page_number": 14,
+      "titre": "Filtrage actif à Amplificateur Linéaire Intégré (ALI) et stabilité",
+      "objectifs": [
+        "Analyser un filtre actif du premier ordre (intégrateur de Miller / passe-bas actif).",
+        "Vérifier la stabilité d'un filtre linéaire à partir de son équation différentielle."
+      ],
+      "contenu_cours": {
+        "interet_filtrage_actif": "Contrairement aux filtres passifs ($R, L, C$), les filtres actifs utilisent un ALI en régime linéaire : ils permettent d'obtenir un gain supérieur à $1$ ($H_0 > 1$), d'éviter l'emploi de bobines encombrantes et d'assurer une très grande impédance d'entrée.",
+        "exemple_passe_bas_actif": "Un montage inverseur avec une résistance $R_1$ en entrée et l'association parallèle $\\{R_2 \\parallel C\\}$ en contre-réaction sur l'entrée inverseuse ($-$) donne (ALI idéal en régime linéaire, $\\varepsilon = V_+ - V_- = 0$) :",
+        "formules_latex": [
+          "\\underline{H}(j\\omega) = -\\frac{\\underline{Z}_2}{\\underline{Z}_1} = -\\frac{R_2}{R_1} \\frac{1}{1 + jR_2 C\\omega} = \\frac{H_0}{1 + j\\frac{\\omega}{\\omega_0}} \\quad \\text{avec } H_0 = -\\frac{R_2}{R_1} \\text{ et } \\omega_0 = \\frac{1}{R_2 C}"
+        ],
+        "critere_stabilite": "Un filtre linéaire d'ordre 1 ou 2 régi par $a_2 \\frac{\\mathrm{d}^2 s}{\\mathrm{d}t^2} + a_1 \\frac{\\mathrm{d}s}{\\mathrm{d}t} + a_0 s = \\dots$ est asymptotiquement stable si et seulement si tous les coefficients $a_2, a_1, a_0$ sont non nuls et de même signe (garantissant un facteur de qualité $Q > 0$)."
+      },
+      "illustrations": [
+        {
+          "id": "fig_p14_ali_pb",
+          "type": "schema_electronique",
+          "titre": "Filtre passe-bas actif inverseur à ALI",
+          "legende": "Montage à amplificateur linéaire intégré avec rétroaction négative $R_2 \\parallel C$."
+        }
+      ],
+      "animations_gif": []
+    },
+    {
+      "page_number": 15,
+      "titre": "Fiche de synthèse MPSI et exercice type corrigé",
+      "objectifs": [
+        "Mobiliser la méthode rapide d'identification d'un circuit filtrant.",
+        "Résoudre un problème complet de filtrage de signal périodique."
+      ],
+      "contenu_cours": {
+        "methode_rapide_identification": [
+          "1. Remplacer chaque condensateur $C$ par un interrupteur ouvert en basse fréquence ($\\omega \\to 0$) et un fil en haute fréquence ($\\omega \\to +\\infty$).",
+          "2. Remplacer chaque bobine $L$ par un fil en basse fréquence ($\\omega \\to 0$) et un interrupteur ouvert en haute fréquence ($\\omega \\to +\\infty$).",
+          "3. Conclure immédiatement sur la nature du filtre (passe-bas, passe-haut, passe-bande ou coupe-bande) avant tout calcul algébrique."
+        ],
+        "exercice_type": {
+          "enonce": "On applique un signal créneau symétrique d'amplitude $E = 5{,}0\\text{ V}$, de valeur moyenne nulle et de fréquence $f_0 = 1{,}0\\text{ kHz}$ à l'entrée d'un filtre passe-bas $RC$ de fréquence de coupure $f_c = 100\\text{ Hz}$. Déterminer l'amplitude du fondamental et de l'harmonique 3 en sortie, puis conclure sur la forme du signal.",
+          "correction_detaillee": [
+            "Décomposition de Fourier de l'entrée : $e(t) = \\frac{4E}{\\pi} \\left[ \\sin(\\omega_0 t) + \\frac{1}{3}\\sin(3\\omega_0 t) + \\frac{1}{5}\\sin(5\\omega_0 t) + \\dots \\right]$ avec $E_1 = \\frac{4E}{\\pi} \\approx 6{,}37\\text{ V}$ et $E_3 = \\frac{E_1}{3} \\approx 2{,}12\\text{ V}$.",
+            "Gain du filtre passe-bas du 1er ordre : $H(f) = \\frac{1}{\\sqrt{1 + (f/f_c)^2}}$.",
+            "Pour le fondamental ($f_0 = 10\\,f_c$) : $H(f_0) = \\frac{1}{\\sqrt{1 + 10^2}} \\approx 0{,}0995$, d'où $S_1 = H(f_0)E_1 \\approx 0{,}634\\text{ V}$.",
+            "Pour l'harmonique 3 ($3f_0 = 30\\,f_c$) : $H(3f_0) = \\frac{1}{\\sqrt{1 + 30^2}} \\approx 0{,}0333$, d'où $S_3 = H(3f_0)E_3 \\approx 0{,}071\\text{ V}$.",
+            "Rapport $\\frac{S_3}{S_1} \\approx 11\\,\\%$ (contre $33\\,\\%$ en entrée) : comme $f_0 \\gg f_c$, le filtre agit en intégrateur et transforme le créneau en un signal quasi-triangulaire d'amplitude crête $\\frac{E}{4 R C f_0} = \\frac{\\pi E f_c}{2 f_0} \\approx 0{,}79\\text{ V}$."
+          ],
+          "formules_resume": [
+            "S_1 = \\frac{4E}{\\pi\\sqrt{1 + (f_0/f_c)^2}}, \\qquad S_3 = \\frac{4E}{3\\pi\\sqrt{1 + (3f_0/f_c)^2}}"
+          ]
+        }
+      },
+      "illustrations": [
+        {
+          "id": "fig_p15_synthese",
+          "type": "tableau_synthese",
+          "titre": "Équivalences haute et basse fréquence des dipôles R, L, C",
+          "legende": "Mémo visuel pour déterminer instantanément le comportement asymptotique d'un filtre."
+        }
+      ],
+      "animations_gif": []
+    }
+  ]
+}

@@ -40,20 +40,9 @@ const formationImages = physique("formation-des-images");
 const signaux: PhysicsCourseChapter = {
   ...physique("signaux-electriques-arqs"),
   title: "Signaux et composants électriques",
-  sections: [
-    ...sectionsOf("signaux-electriques-arqs"),
-    {
-      id: "composants-lineaires",
-      kicker: "03 · Les composants",
-      title: "Résistances, bobines et condensateurs",
-      paragraphs: [
-        String.raw`Les composants linéaires usuels sont la résistance, la bobine et le condensateur. En convention récepteur, la tension et l’intensité sont orientées en sens opposés : la puissance reçue vaut <span class="inline-tex" data-tex="p=ui"></span>.`,
-        String.raw`La résistance convertit l’énergie électrique en chaleur, la bobine stocke de l’énergie magnétique et le condensateur de l’énergie électrostatique. Leurs relations constitutives sont linéaires, ce qui permet d’écrire les équations différentielles des circuits.`,
-      ],
-      formula: String.raw`u_R=Ri,\qquad u_L=L\frac{\mathrm{d}i}{\mathrm{d}t},\qquad i_C=C\frac{\mathrm{d}u_C}{\mathrm{d}t}`,
-      note: String.raw`La puissance dissipée par une résistance vaut <span class="inline-tex" data-tex="P=Ri^2=u^2/R"></span>. Une bobine et un condensateur idéaux ne dissipent pas d’énergie : ils l’emmagasinent puis la restituent.`,
-    },
-  ],
+  // Contenu riche du chapitre ARQS (même identifiant), chargé à la demande :
+  // les dipôles R, L, C y sont traités dans les parties dédiées.
+  sections: [],
 };
 
 const circuitDeuxOrdres: PhysicsCourseChapter = {
@@ -69,10 +58,10 @@ const circuitDeuxOrdres: PhysicsCourseChapter = {
     "Résoudre l’équation différentielle avec les conditions initiales.",
     "Distinguer les régimes pseudo-périodique, critique et apériodique.",
   ],
-  sections: [
-    ...sectionsOf("circuit-lineaire-premier-ordre"),
-    sectionsOf("oscillateurs-libres-forces")[0],
-  ],
+  // Contenu riche composé dans `physique-rich-chapters.ts` : cours du
+  // premier ordre + oscillateur harmonique amorti (deuxième ordre libre).
+  sections: [],
+  richSectionCount: 16,
 };
 
 const propagation: PhysicsCourseChapter = {
@@ -154,7 +143,17 @@ const regimeSinusoidalForce: PhysicsCourseChapter = {
       formula: String.raw`\underline{Z}_R=R,\qquad \underline{Z}_L=jL\omega,\qquad \underline{Z}_C=\frac{1}{jC\omega}`,
       note: String.raw`À basse fréquence, un condensateur se comporte comme un circuit ouvert et une bobine comme un fil ; c’est l’inverse à haute fréquence.`,
     },
-    sectionsOf("oscillateurs-libres-forces")[1],
+    {
+      id: "resonance",
+      kicker: "02 · Résonance",
+      title: "Oscillations forcées et résonance",
+      paragraphs: [
+        String.raw`Lorsque l’excitation est sinusoïdale, l’oscillateur atteint un régime forcé de même pulsation. L’amplitude passe par un maximum à la résonance, d’autant plus marquée que l’amortissement est faible.`,
+        String.raw`Le facteur de qualité mesure l’acuité de la résonance : il est grand lorsque l’amortissement est petit. En électricité, il est égal au rapport entre la pulsation propre et la largeur de la bande passante.`,
+      ],
+      formula: String.raw`Q=\frac{1}{2\xi}=\frac{\omega_0}{\Delta\omega}`,
+      note: String.raw`Pour un circuit RLC série, <span class="inline-tex" data-tex="\omega_0=1/\sqrt{LC}"></span> et <span class="inline-tex" data-tex="Q=\frac{1}{R}\sqrt{L/C}"></span>.`,
+    },
   ],
 };
 
