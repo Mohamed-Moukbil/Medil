@@ -12,6 +12,11 @@ import { MATHS_CALCUL_MATRICIEL_CONTENT } from "./maths-calcul-matriciel";
 import { MATHS_POLYNOMES_FRACTIONS_CONTENT } from "./maths-polynomes-fractions-rationnelles";
 import { MATHS_ANALYSE_ASYMPTOTIQUE_CONTENT } from "./maths-analyse-asymptotique";
 import { MATHS_ESPACES_VECTORIELS_CONTENT } from "./maths-espaces-vectoriels";
+import { MATHS_MATRICES_CONTENT } from "./maths-matrices";
+import { MATHS_GROUPE_SYMETRIQUE_DETERMINANTS_CONTENT } from "./maths-groupe-symetrique-determinants";
+import { MATHS_INTEGRATION_CONTENT } from "./maths-integration";
+import { MATHS_DENOMBREMENT_CONTENT } from "./maths-denombrement";
+import { MATHS_PROBABILITES_CONTENT } from "./maths-probabilites";
 import { MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT } from "./maths-fonctions-variable-reelle";
 import { MATHS_NOMBRES_REELS_SUITES_CONTENT } from "./maths-nombres-reels-suites";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
@@ -693,6 +698,156 @@ describe("chapitre riche « Espaces vectoriels et applications linéaires »", (
       "method",
       "warning",
       "method",
+    ]);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* Chapitres 13 à 17 (second semestre, programme MPSI)                        */
+/* -------------------------------------------------------------------------- */
+
+describe("chapitre riche « Matrices »", () => {
+  const chapter = MATHS_SEMESTER_2.find(
+    (entry) => entry.id === "matrices-applications-lineaires",
+  );
+
+  it("remplace les sections compactes du chapitre 13", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(7);
+    await expect(loadMathsRichChapter("matrices-applications-lineaires")).resolves.toBe(
+      MATHS_MATRICES_CONTENT,
+    );
+  });
+
+  it("normalise les chapitres, démonstrations et illustrations du JSON", () => {
+    expectRichChapter(MATHS_MATRICES_CONTENT, {
+      sectionIds: ["I", "II", "III", "IV", "V", "VI", "VII"],
+      subsections: 16,
+      blocks: 80,
+      illustrations: 8,
+      proofs: 22,
+      exercises: 3,
+    });
+  });
+});
+
+describe("chapitre riche « Groupe symétrique et déterminants »", () => {
+  const chapter = MATHS_SEMESTER_2.find(
+    (entry) => entry.id === "groupe-symetrique-determinants",
+  );
+
+  it("remplace les sections compactes du chapitre 14", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(4);
+    await expect(
+      loadMathsRichChapter("groupe-symetrique-determinants"),
+    ).resolves.toBe(MATHS_GROUPE_SYMETRIQUE_DETERMINANTS_CONTENT);
+  });
+
+  it("regroupe les pages en quatre chapitres sans perdre de section", () => {
+    expectRichChapter(MATHS_GROUPE_SYMETRIQUE_DETERMINANTS_CONTENT, {
+      sectionIds: ["I", "II", "III", "IV"],
+      subsections: 15,
+      blocks: 77,
+      illustrations: 6,
+      proofs: 21,
+    });
+    expect(MATHS_GROUPE_SYMETRIQUE_DETERMINANTS_CONTENT.sections[0].title).toBe(
+      "Le groupe symétrique $\\mathfrak{S}_n$",
+    );
+  });
+});
+
+describe("chapitre riche « Intégration »", () => {
+  const chapter = MATHS_SEMESTER_2.find((entry) => entry.id === "integration");
+
+  it("remplace les sections compactes du chapitre 15", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(7);
+    await expect(loadMathsRichChapter("integration")).resolves.toBe(
+      MATHS_INTEGRATION_CONTENT,
+    );
+  });
+
+  it("regroupe les treize pages et leurs illustrations", () => {
+    expectRichChapter(MATHS_INTEGRATION_CONTENT, {
+      sectionIds: ["I", "II", "III", "IV", "V", "VI", "VII"],
+      subsections: 13,
+      blocks: 81,
+      illustrations: 11,
+      proofs: 23,
+      exercises: 2,
+    });
+  });
+});
+
+describe("chapitre riche « Dénombrement »", () => {
+  const chapter = MATHS_SEMESTER_2.find((entry) => entry.id === "denombrement");
+
+  it("remplace les sections compactes du chapitre 16", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(7);
+    expect(MATHS_DENOMBREMENT_CONTENT.introduction).toContain("dénombrement");
+    await expect(loadMathsRichChapter("denombrement")).resolves.toBe(
+      MATHS_DENOMBREMENT_CONTENT,
+    );
+  });
+
+  it("aplatit les paniers de blocs et ajoute exercices et fiche de synthèse", () => {
+    expectRichChapter(MATHS_DENOMBREMENT_CONTENT, {
+      sectionIds: ["I", "II", "III", "IV", "V", "6", "7"],
+      subsections: 19,
+      blocks: 87,
+      illustrations: 6,
+      proofs: 29,
+      exercises: 4,
+    });
+  });
+});
+
+describe("chapitre riche « Probabilités »", () => {
+  const chapter = MATHS_SEMESTER_2.find(
+    (entry) => entry.id === "probabilites-univers-fini",
+  );
+
+  it("remplace les sections compactes du chapitre 17", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(8);
+    await expect(loadMathsRichChapter("probabilites-univers-fini")).resolves.toBe(
+      MATHS_PROBABILITES_CONTENT,
+    );
+  });
+
+  it("parse le LaTeX brut en blocs typés sans fuite de syntaxe", () => {
+    expectRichChapter(MATHS_PROBABILITES_CONTENT, {
+      sectionIds: ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"],
+      subsections: 17,
+      blocks: 87,
+      illustrations: 0,
+      proofs: 21,
+      exercises: 2,
+    });
+    const firstSubsection = MATHS_PROBABILITES_CONTENT.sections[0].subsections[0];
+    expect(
+      firstSubsection.blocks.find((block) => block.type === "definition")?.title,
+    ).toBe("Univers et événements");
+  });
+});
+
+describe("variante PCSI « Matrices et déterminants »", () => {
+  it("fusionne les parties matrices I–II et déterminants II–III", async () => {
+    const content = await loadMathsRichChapter("matrices-determinants");
+    expect(content?.sections.map((section) => section.id)).toEqual(["1", "2", "3", "4"]);
+    expect(content?.sections.map((section) => section.title)).toEqual([
+      "Matrice d'un vecteur, d'une famille de vecteurs et d'une application linéaire",
+      "Traduction matricielle des opérations sur les applications linéaires",
+      "Applications multilinéaires alternées",
+      "Déterminant dans une base",
     ]);
   });
 });

@@ -3,7 +3,7 @@ import type { MathsCourseChapter } from "./maths-commun-types";
 /**
  * Programme commun MPSI / MP2I — second semestre.
  *
- * Les chapitres 11 et 12 utilisent le format riche chargé à la demande
+ * Les chapitres 11 à 17 utilisent le format riche chargé à la demande
  * via `loadMathsRichChapter` ; les suivants gardent le format compact
  * (trois sections, une formule centrale et un point de vigilance).
  */
@@ -49,45 +49,8 @@ export const MATHS_SEMESTER_2: MathsCourseChapter[] = [
       "Effectuer un changement de base sans inverser le sens de la formule.",
       "Distinguer équivalence et similitude par leurs invariants.",
     ],
-    sections: [
-      {
-        id: "matrice-application",
-        kicker: "01 · Le socle",
-        title: "Matrice d’une application linéaire",
-        paragraphs: [
-          String.raw`Fixer une base transforme un vecteur en colonne et une application linéaire en matrice. Les colonnes de la matrice sont les images des vecteurs de la base de départ.`,
-          String.raw`La composition se lit dans le produit matriciel, dans le bon ordre. Un changement de base ne change pas l’application, seulement sa lecture.`,
-        ],
-        formula: String.raw`\operatorname{Mat}_{B'}(u)=P^{-1}AP`,
-        note: String.raw`La matrice d’une application linéaire dépend des bases. Une matrice sans bases précisées n’a pas de sens pour représenter une application.`,
-        figure: "change-basis",
-      },
-      {
-        id: "changements-base",
-        kicker: "02 · La transformation",
-        title: "Changements de base",
-        paragraphs: [
-          String.raw`La matrice de passage <span class="inline-tex" data-tex="P"></span> de <span class="inline-tex" data-tex="B"></span> à <span class="inline-tex" data-tex="B'"></span> a pour colonnes les coordonnées des vecteurs de <span class="inline-tex" data-tex="B'"></span> dans <span class="inline-tex" data-tex="B"></span>. Elle est inversible.`,
-          String.raw`Les coordonnées d’un vecteur se transforment par <span class="inline-tex" data-tex="X=PX'"></span>, tandis que la matrice d’un endomorphisme se transforme par <span class="inline-tex" data-tex="P^{-1}AP"></span>.`,
-          String.raw`<strong>Théorème.</strong> Soit <span class="inline-tex" data-tex="P"></span> la matrice de passage de la base <span class="inline-tex" data-tex="\mathcal{B}"></span> à la base <span class="inline-tex" data-tex="\mathcal{B}'"></span>. Pour tout vecteur <span class="inline-tex" data-tex="x"></span>, ses coordonnées vérifient <span class="inline-tex" data-tex="X_{\mathcal{B}}=P X_{\mathcal{B}'}"></span>. Pour un endomorphisme <span class="inline-tex" data-tex="u"></span>, <span class="inline-tex" data-tex="\operatorname{Mat}_{\mathcal{B}'}(u)=P^{-1}\operatorname{Mat}_{\mathcal{B}}(u)P"></span>.`,
-          String.raw`<strong>Démonstration.</strong> La première formule traduit le fait que les colonnes de <span class="inline-tex" data-tex="P"></span> sont les coordonnées des vecteurs de <span class="inline-tex" data-tex="\mathcal{B}'"></span> dans <span class="inline-tex" data-tex="\mathcal{B}"></span>. Pour la seconde, on écrit <span class="inline-tex" data-tex="Y_{\mathcal{B}'}=\operatorname{Mat}_{\mathcal{B}'}(u)X_{\mathcal{B}'}"></span> et <span class="inline-tex" data-tex="Y_{\mathcal{B}}=P Y_{\mathcal{B}'}"></span> ; en remplaçant <span class="inline-tex" data-tex="X_{\mathcal{B}}"></span> par <span class="inline-tex" data-tex="P X_{\mathcal{B}'}"></span>, on identifie les matrices.`,
-        ],
-        formula: String.raw`X=PX',\qquad A'=P^{-1}AP`,
-        note: String.raw`Le sens de <span class="inline-tex" data-tex="P"></span> est une source d’erreurs : ses colonnes sont les nouveaux vecteurs exprimés dans l’ancienne base, pas l’inverse.`,
-      },
-      {
-        id: "equivalence-similitude",
-        kicker: "03 · En pratique",
-        title: "Équivalence et similitude",
-        paragraphs: [
-          String.raw`Deux matrices sont équivalentes si elles représentent la même application linéaire entre deux bases ; elles ont alors le même rang.`,
-          String.raw`Deux matrices sont semblables si elles représentent le même endomorphisme ; la trace et le déterminant sont des invariants.`,
-          String.raw`<strong>Exemple.</strong> Dans <span class="inline-tex" data-tex="\mathbb{R}^2"></span> muni de la base canonique, prenons <span class="inline-tex" data-tex="\mathcal{B}'=((1,1),(1,-1))"></span>. La matrice de passage est <span class="inline-tex" data-tex="P=\begin{pmatrix}1&1\\1&-1\end{pmatrix}"></span>, d'inverse <span class="inline-tex" data-tex="P^{-1}=\frac12 P"></span>. Le vecteur <span class="inline-tex" data-tex="(3,1)"></span> a pour coordonnées dans <span class="inline-tex" data-tex="\mathcal{B}'"></span> : <span class="inline-tex" data-tex="P^{-1}\binom31=\frac12\binom42=\binom21"></span>.`,
-        ],
-        formula: String.raw`B=Q^{-1}AQ`,
-        note: String.raw`Même rang ne signifie pas semblables. La réciproque est vraie pour l’équivalence, pas pour la similitude.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 7,
   },
   {
     id: "groupe-symetrique-determinants",
@@ -101,45 +64,8 @@ export const MATHS_SEMESTER_2: MathsCourseChapter[] = [
       "Calculer un déterminant par expansion ou opérations élémentaires.",
       "Utiliser le déterminant comme critère d’inversibilité et outil de volume.",
     ],
-    sections: [
-      {
-        id: "permutations",
-        kicker: "01 · Le socle",
-        title: "Permutations, cycles et signature",
-        paragraphs: [
-          String.raw`Une permutation se décompose en cycles disjoints, et tout cycle en transpositions. La signature compte la parité du nombre de transpositions.`,
-          String.raw`Le groupe symétrique <span class="inline-tex" data-tex="\mathfrak{S}_n"></span> a <span class="inline-tex" data-tex="n!"></span> éléments ; le groupe alterné <span class="inline-tex" data-tex="\mathfrak{A}_n"></span> est son noyau de signature, d’ordre <span class="inline-tex" data-tex="n!/2"></span> pour <span class="inline-tex" data-tex="n\ge2"></span>.`,
-        ],
-        formula: String.raw`\varepsilon(\sigma)=(-1)^{n-c(\sigma)}`,
-        note: String.raw`La décomposition en cycles disjoints est unique à l’ordre près. La décomposition en transpositions ne l’est pas, mais la parité l’est.`,
-      },
-      {
-        id: "determinant",
-        kicker: "02 · La forme",
-        title: "Déterminant : définition et propriétés",
-        paragraphs: [
-          String.raw`Le déterminant est l’unique forme <span class="inline-tex" data-tex="n"></span>-linéaire alternée valant <span class="inline-tex" data-tex="1"></span> sur la base canonique. Il mesure le volume orienté et détecte l’inversibilité.`,
-          String.raw`Il se calcule par développement suivant une ligne ou une colonne, ou par échelonnement. Le déterminant d’un produit est le produit des déterminants.`,
-          String.raw`<strong>Théorème.</strong> Le déterminant est l'unique forme <span class="inline-tex" data-tex="n"></span>-linéaire alternée sur les colonnes qui vaut <span class="inline-tex" data-tex="1"></span> en l'identité. Il vérifie <span class="inline-tex" data-tex="\det(AB)=\det A\det B"></span> et <span class="inline-tex" data-tex="\det A\neq0"></span> si et seulement si <span class="inline-tex" data-tex="A"></span> est inversible.`,
-          String.raw`<strong>Démonstration.</strong> L'unicité vient de la formule explicite <span class="inline-tex" data-tex="\det A=\sum_{\sigma\in\mathfrak{S}_n}\varepsilon(\sigma)\prod_{i=1}^{n}a_{i,\sigma(i)}"></span>. Pour la multiplicativité, on fixe <span class="inline-tex" data-tex="A"></span> et on considère <span class="inline-tex" data-tex="B\mapsto\det(AB)"></span> : c'est une forme <span class="inline-tex" data-tex="n"></span>-linéaire alternée en les colonnes de <span class="inline-tex" data-tex="B"></span>, donc un multiple de <span class="inline-tex" data-tex="\det B"></span>. En prenant <span class="inline-tex" data-tex="B=I"></span>, le coefficient vaut <span class="inline-tex" data-tex="\det A"></span>.`,
-        ],
-        formula: String.raw`\det(AB)=\det A\det B`,
-        note: String.raw`Le déterminant est linéaire par rapport à chaque colonne séparément, pas par rapport à la matrice entière. <span class="inline-tex" data-tex="\det(A+B)\neq\det A+\det B"></span>.`,
-        figure: "determinant",
-      },
-      {
-        id: "calculs-determinants",
-        kicker: "03 · En pratique",
-        title: "Calculs et applications",
-        paragraphs: [
-          String.raw`Les opérations élémentaires ont un effet contrôlé sur le déterminant : ajouter à une colonne un multiple d’une autre colonne ne le change pas, échanger deux colonnes change le signe, multiplier une colonne par <span class="inline-tex" data-tex="\lambda"></span> multiplie le déterminant par <span class="inline-tex" data-tex="\lambda"></span>.`,
-          String.raw`Le déterminant donne l’inverse via la comatrice, les systèmes de Cramer et le volume d’un parallélotope.`,
-          String.raw`<strong>Exemple.</strong> Pour <span class="inline-tex" data-tex="A=\begin{pmatrix}1&2\\3&4\end{pmatrix}"></span>, <span class="inline-tex" data-tex="\det A=1\cdot4-2\cdot3=-2"></span> : la valeur absolue <span class="inline-tex" data-tex="2"></span> est l'aire du parallélogramme engendré par les colonnes. Pour une matrice triangulaire, le déterminant est le produit des coefficients diagonaux.`,
-        ],
-        formula: String.raw`A^{-1}=\frac{1}{\det A}\operatorname{com}(A)^T`,
-        note: String.raw`Un déterminant nul signifie colonnes liées, donc application non inversible. C’est un critère, pas une simple curiosité de calcul.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 4,
   },
   {
     id: "integration",
@@ -152,44 +78,8 @@ export const MATHS_SEMESTER_2: MathsCourseChapter[] = [
       "Calculer une intégrale par parties, changement de variable ou reconnaissance.",
       "Passer d’une somme de Riemann à une intégrale.",
     ],
-    sections: [
-      {
-        id: "integrale-riemann",
-        kicker: "01 · Le socle",
-        title: "Intégrale de Riemann",
-        paragraphs: [
-          String.raw`L’intégrale de Riemann approche l’aire par des sommes de rectangles. Les fonctions continues par morceaux sur un segment sont intégrables.`,
-          String.raw`La linéarité, la positivité et la relation de Chasles sont les propriétés de base. La valeur de l’intégrale ne dépend pas des valeurs aux points isolés.`,
-        ],
-        formula: String.raw`\int_a^b f(t)\,dt=F(b)-F(a)`,
-        note: String.raw`Une fonction intégrable n’est pas nécessairement continue. En revanche, une primitive d’une fonction continue est dérivable et donne l’intégrale.`,
-      },
-      {
-        id: "techniques-integrales",
-        kicker: "02 · La machine",
-        title: "Techniques et théorèmes",
-        paragraphs: [
-          String.raw`Intégration par parties et changement de variable se déduisent de la dérivation d’un produit ou d’une composée.`,
-          String.raw`Le théorème de la moyenne et l’inégalité de la moyenne encadrent les intégrales sans calcul. Ils sont souvent plus efficaces qu’une primitive explicite.`,
-          String.raw`<strong>Théorème.</strong> Soit <span class="inline-tex" data-tex="f"></span> continue sur <span class="inline-tex" data-tex="[a,b]"></span> et <span class="inline-tex" data-tex="F(x)=\int_a^x f(t)\,dt"></span>. Alors <span class="inline-tex" data-tex="F"></span> est dérivable sur <span class="inline-tex" data-tex="[a,b]"></span> et <span class="inline-tex" data-tex="F'=f"></span>. En particulier, si <span class="inline-tex" data-tex="G"></span> est une primitive de <span class="inline-tex" data-tex="f"></span>, <span class="inline-tex" data-tex="\int_a^b f(t)\,dt=G(b)-G(a)"></span>.`,
-          String.raw`<strong>Démonstration.</strong> Pour <span class="inline-tex" data-tex="h\neq0"></span>, <span class="inline-tex" data-tex="\frac{F(x+h)-F(x)}{h}=\frac1h\int_x^{x+h}f(t)\,dt"></span>. La continuité de <span class="inline-tex" data-tex="f"></span> en <span class="inline-tex" data-tex="x"></span> montre que cette moyenne tend vers <span class="inline-tex" data-tex="f(x)"></span> quand <span class="inline-tex" data-tex="h\to0"></span>. On conclut avec l'unicité de la primitive à constante près.`,
-        ],
-        formula: String.raw`\left|\int_a^b f(t)\,dt\right|\le\int_a^b|f(t)|\,dt\le(b-a)\|f\|_\infty`,
-        note: String.raw`Un changement de variable doit être un <span class="inline-tex" data-tex="\mathcal{C}^1"></span>-difféomorphisme sur l’intervalle. Vérifie la monotonie et les bornes.`,
-      },
-      {
-        id: "sommes-riemann",
-        kicker: "03 · En pratique",
-        title: "Sommes de Riemann et applications",
-        paragraphs: [
-          String.raw`Les sommes de Riemann permettent de calculer des limites de suites en les reconnaissant comme des intégrales.`,
-          String.raw`La formule de Taylor avec reste intégral relie les dérivées et les intégrales ; c’est une version quantitative des développements limités.`,
-          String.raw`<strong>Exemple.</strong> Pour <span class="inline-tex" data-tex="\int_0^1 x e^{x^2}\,dx"></span>, on pose <span class="inline-tex" data-tex="u=x^2"></span>, <span class="inline-tex" data-tex="du=2x\,dx"></span> : l'intégrale vaut <span class="inline-tex" data-tex="\frac12\int_0^1 e^u\,du=\frac{e-1}{2}"></span>. Le changement de variable a transformé les bornes et supprimé le facteur <span class="inline-tex" data-tex="x"></span>.`,
-        ],
-        formula: String.raw`\lim_{n\to\infty}\frac1n\sum_{k=0}^{n-1}f\left(\frac{k}{n}\right)=\int_0^1 f(t)\,dt`,
-        note: String.raw`Une somme de Riemann se reconnaît à son pas <span class="inline-tex" data-tex="1/n"></span> et à ses points <span class="inline-tex" data-tex="k/n"></span>. Si le pas est <span class="inline-tex" data-tex="2/n"></span>, ajuste l’intervalle.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 7,
   },
   {
     id: "denombrement",
@@ -202,44 +92,8 @@ export const MATHS_SEMESTER_2: MathsCourseChapter[] = [
       "Utiliser les coefficients binomiaux et les bijections.",
       "Compter les surjections par inclusion-exclusion.",
     ],
-    sections: [
-      {
-        id: "principes-comptage",
-        kicker: "01 · Le socle",
-        title: "Principes de base",
-        paragraphs: [
-          String.raw`Compter, c’est choisir un modèle : listes ordonnées ou non, avec ou sans répétition. Le principe additif et le principe multiplicatif sont les deux axiomes de base.`,
-          String.raw`Une bijection conserve le cardinal ; c’est l’outil le plus puissant. Beaucoup de formules se prouvent en construisant une bijection plutôt qu’en calculant.`,
-        ],
-        formula: String.raw`\binom{n}{k}=\frac{n!}{k!(n-k)!}`,
-        note: String.raw`Avant de compter, précise si l’ordre compte et si les répétitions sont autorisées. Deux questions, quatre modèles.`,
-      },
-      {
-        id: "arrangements-combinaisons",
-        kicker: "02 · Les modèles",
-        title: "Arrangements, permutations et combinaisons",
-        paragraphs: [
-          String.raw`Les arrangements comptent les listes sans répétition, les combinaisons les sous-ensembles. Les permutations sont les arrangements de <span class="inline-tex" data-tex="n"></span> éléments.`,
-          String.raw`Les combinaisons avec répétition se ramènent à des barres et des étoiles. Le nombre de solutions de <span class="inline-tex" data-tex="x_1+\cdots+x_n=k"></span> dans <span class="inline-tex" data-tex="\mathbb{N}"></span> en est l’exemple canonique.`,
-          String.raw`<strong>Théorème.</strong> Le nombre de parties à <span class="inline-tex" data-tex="k"></span> éléments d'un ensemble à <span class="inline-tex" data-tex="n"></span> éléments est <span class="inline-tex" data-tex="\binom{n}{k}=\frac{n!}{k!(n-k)!}"></span>. On a la relation de Pascal <span class="inline-tex" data-tex="\binom{n}{k}=\binom{n-1}{k-1}+\binom{n-1}{k}"></span> et <span class="inline-tex" data-tex="\sum_{k=0}^{n}\binom{n}{k}=2^n"></span>.`,
-          String.raw`<strong>Démonstration.</strong> On compte les arrangements de <span class="inline-tex" data-tex="k"></span> éléments distincts choisis parmi <span class="inline-tex" data-tex="n"></span> : il y en a <span class="inline-tex" data-tex="n(n-1)\cdots(n-k+1)=\frac{n!}{(n-k)!}"></span>. Chaque partie à <span class="inline-tex" data-tex="k"></span> éléments est comptée <span class="inline-tex" data-tex="k!"></span> fois, une fois pour chaque ordre de ses éléments. On divise donc par <span class="inline-tex" data-tex="k!"></span>.`,
-        ],
-        formula: String.raw`\binom{n+k-1}{k}\quad\text{pour }k\text{ choix avec répétition parmi }n\text{ types}`,
-        note: String.raw`Le nombre de parties d’un ensemble à <span class="inline-tex" data-tex="n"></span> éléments est <span class="inline-tex" data-tex="2^n"></span>, pas <span class="inline-tex" data-tex="n!"></span>. Les deux formules ne comptent pas la même chose.`,
-      },
-      {
-        id: "methodes-comptage",
-        kicker: "03 · En pratique",
-        title: "Double comptage et inclusion-exclusion",
-        paragraphs: [
-          String.raw`Double comptage, inclusion-exclusion, récurrence et fonctions génératrices sont les quatre méthodes de comptage à connaître.`,
-          String.raw`L’inclusion-exclusion corrige les unions en alternant les intersections. Elle est indispensable pour les surjections et les dérangements.`,
-          String.raw`<strong>Exemple.</strong> Le mot <span class="inline-tex" data-tex="\text{BANANE}"></span> a <span class="inline-tex" data-tex="6"></span> lettres, dont <span class="inline-tex" data-tex="3"></span> A et <span class="inline-tex" data-tex="2"></span> N. Le nombre d'anagrammes distinctes est <span class="inline-tex" data-tex="\frac{6!}{3!\,2!}=60"></span> : on divise par les permutations des lettres identiques, qui ne changent pas le mot.`,
-        ],
-        formula: String.raw`|A\cup B|=|A|+|B|-|A\cap B|`,
-        note: String.raw`Une surjection de <span class="inline-tex" data-tex="\{1,\dots,n\}"></span> vers <span class="inline-tex" data-tex="\{1,\dots,p\}"></span> se compte par inclusion-exclusion, pas par <span class="inline-tex" data-tex="p^n"></span>. <span class="inline-tex" data-tex="p^n"></span> compte toutes les applications.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 7,
   },
   {
     id: "probabilites-univers-fini",
@@ -253,45 +107,8 @@ export const MATHS_SEMESTER_2: MathsCourseChapter[] = [
       "Identifier la loi d’une variable aléatoire classique.",
       "Calculer espérance, variance et covariance sans hypothèse inutile.",
     ],
-    sections: [
-      {
-        id: "espace-probabilise",
-        kicker: "01 · Le socle",
-        title: "Espace probabilisé fini et conditionnement",
-        paragraphs: [
-          String.raw`Un espace probabilisé fini est un univers, une tribu (ici <span class="inline-tex" data-tex="\mathcal{P}(\Omega)"></span>) et une probabilité. En pratique, on modélise puis on vérifie que la somme des masses vaut <span class="inline-tex" data-tex="1"></span>.`,
-          String.raw`Conditionner, c’est restreindre l’univers à un événement de probabilité non nulle. La formule des probabilités totales découpe selon une partition.`,
-        ],
-        formula: String.raw`P(A\mid B)=\frac{P(A\cap B)}{P(B)},\qquad P(B)>0`,
-        note: String.raw`L’indépendance n’est pas l’incompatibilité. Deux événements incompatibles de probabilités non nulles ne sont jamais indépendants.`,
-        figure: "probability-tree",
-      },
-      {
-        id: "variables-lois",
-        kicker: "02 · Les lois",
-        title: "Variables aléatoires et lois usuelles",
-        paragraphs: [
-          String.raw`Une variable aléatoire est une application de <span class="inline-tex" data-tex="\Omega"></span> vers <span class="inline-tex" data-tex="\mathbb{R}"></span>. Sa loi est la probabilité image ; elle résume les valeurs et leurs chances.`,
-          String.raw`Les lois usuelles finies sont l’uniforme, la Bernoulli, la binomiale, la géométrique et l’hypergéométrique. Chacune correspond à un protocole de tirage précis.`,
-          String.raw`<strong>Théorème.</strong> Si <span class="inline-tex" data-tex="(B_i)_{i\in I}"></span> est une partition de <span class="inline-tex" data-tex="\Omega"></span> avec <span class="inline-tex" data-tex="P(B_i)>0"></span>, alors pour tout événement <span class="inline-tex" data-tex="A"></span>, <span class="inline-tex" data-tex="P(A)=\sum_{i\in I}P(A\mid B_i)P(B_i)"></span>. Si de plus <span class="inline-tex" data-tex="P(A)>0"></span>, la formule de Bayes donne <span class="inline-tex" data-tex="P(B_i\mid A)=\frac{P(A\mid B_i)P(B_i)}{P(A)}"></span>.`,
-          String.raw`<strong>Démonstration.</strong> Les événements <span class="inline-tex" data-tex="A\cap B_i"></span> sont deux à deux incompatibles et leur réunion est <span class="inline-tex" data-tex="A"></span>. L'additivité de la probabilité donne <span class="inline-tex" data-tex="P(A)=\sum_iP(A\cap B_i)"></span>, puis la définition du conditionnement remplace chaque terme par <span class="inline-tex" data-tex="P(A\mid B_i)P(B_i)"></span>.`,
-        ],
-        formula: String.raw`P(X=k)=\binom{n}{k}p^k(1-p)^{n-k}`,
-        note: String.raw`Le support d’une loi doit être identifié avant tout calcul. Une probabilité hors support vaut zéro, pas « environ zéro ».`,
-      },
-      {
-        id: "esperance-variance",
-        kicker: "03 · En pratique",
-        title: "Espérance, variance et covariance",
-        paragraphs: [
-          String.raw`L’espérance est une moyenne pondérée. Sa linéarité est universelle ; la variance d’une somme ne se factorise que sous indépendance.`,
-          String.raw`La variance mesure la dispersion. Le théorème de transfert permet de calculer <span class="inline-tex" data-tex="E(f(X))"></span> sans connaître la loi de <span class="inline-tex" data-tex="f(X)"></span>.`,
-          String.raw`<strong>Exemple.</strong> Deux urnes contiennent des boules rouges et blanches : <span class="inline-tex" data-tex="U_1"></span> a <span class="inline-tex" data-tex="2"></span> rouges et <span class="inline-tex" data-tex="1"></span> blanche, <span class="inline-tex" data-tex="U_2"></span> a <span class="inline-tex" data-tex="1"></span> rouge et <span class="inline-tex" data-tex="2"></span> blanches. On choisit une urne au hasard, puis une boule. Alors <span class="inline-tex" data-tex="P(R)=\frac12\cdot\frac23+\frac12\cdot\frac13=\frac12"></span>, et <span class="inline-tex" data-tex="P(U_1\mid R)=\frac{1/3}{1/2}=\frac23"></span>.`,
-        ],
-        formula: String.raw`V(X)=E(X^2)-E(X)^2`,
-        note: String.raw`La covariance mesure la dépendance linéaire, pas la dépendance tout court. <span class="inline-tex" data-tex="\operatorname{Cov}(X,Y)=0"></span> n’implique pas l’indépendance.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 8,
   },
   {
     id: "espaces-prehilbertiens-reels",

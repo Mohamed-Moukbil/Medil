@@ -34,8 +34,6 @@ const espacesVectoriels = findChapter(
   MATHS_SEMESTER_2,
   "espaces-vectoriels-applications-lineaires",
 );
-const matrices = findChapter(MATHS_SEMESTER_2, "matrices-applications-lineaires");
-const determinants = findChapter(MATHS_SEMESTER_2, "groupe-symetrique-determinants");
 const integration = findChapter(MATHS_SEMESTER_2, "integration");
 const denombrement = findChapter(MATHS_SEMESTER_2, "denombrement");
 const probabilites = findChapter(MATHS_SEMESTER_2, "probabilites-univers-fini");
@@ -96,12 +94,10 @@ const matricesDeterminants: MathsCourseChapter = {
     "Calculer un déterminant et l’utiliser comme critère d’inversibilité.",
     "Relier matrices, applications linéaires et déterminants.",
   ],
-  sections: [
-    { ...matrices.sections[0], kicker: "A · Le socle" },
-    { ...matrices.sections[1], kicker: "A · La transformation" },
-    { ...determinants.sections[1], kicker: "B · Le déterminant" },
-    { ...determinants.sections[2], kicker: "B · En pratique" },
-  ],
+  // Contenu riche fusionné (matrices I–II + déterminants II–III), chargé à
+  // la demande via `loadMathsRichChapter("matrices-determinants")`.
+  sections: [],
+  richSectionCount: 4,
 };
 
 const seriesNumeriques: MathsCourseChapter = {

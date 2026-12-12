@@ -63,6 +63,48 @@ const RICH_CHAPTER_LOADERS: Record<
     content: (await import("./maths-espaces-vectoriels"))
       .MATHS_ESPACES_VECTORIELS_CONTENT,
   }),
+  "matrices-applications-lineaires": async () => ({
+    content: (await import("./maths-matrices")).MATHS_MATRICES_CONTENT,
+  }),
+  "groupe-symetrique-determinants": async () => ({
+    content: (await import("./maths-groupe-symetrique-determinants"))
+      .MATHS_GROUPE_SYMETRIQUE_DETERMINANTS_CONTENT,
+  }),
+  integration: async () => ({
+    content: (await import("./maths-integration")).MATHS_INTEGRATION_CONTENT,
+  }),
+  denombrement: async () => ({
+    content: (await import("./maths-denombrement")).MATHS_DENOMBREMENT_CONTENT,
+  }),
+  "probabilites-univers-fini": async () => ({
+    content: (await import("./maths-probabilites")).MATHS_PROBABILITES_CONTENT,
+  }),
+  // Variante PCSI « Matrices et déterminants » : parties I–II du cours
+  // Matrices + parties II–III (formes multilinéaires, déterminant) du cours
+  // Groupe symétrique et déterminants, renumérotées 1–4.
+  "matrices-determinants": async () => {
+    const [matrices, determinants] = await Promise.all([
+      import("./maths-matrices"),
+      import("./maths-groupe-symetrique-determinants"),
+    ]);
+    const parts = [
+      ...matrices.MATHS_MATRICES_CONTENT.sections.slice(0, 2),
+      ...determinants.MATHS_GROUPE_SYMETRIQUE_DETERMINANTS_CONTENT.sections.slice(1, 3),
+    ];
+    return {
+      content: {
+        introduction: matrices.MATHS_MATRICES_CONTENT.introduction,
+        sections: parts.map((section, index) => ({
+          ...section,
+          id: String(index + 1),
+          subsections: section.subsections.map((subsection, subIndex) => ({
+            ...subsection,
+            id: `${index + 1}.${subIndex + 1}`,
+          })),
+        })),
+      },
+    };
+  },
   // Variante PCSI du chapitre « Fonctions » : même contenu sans la convexité (partie IV).
   "fonctions-limites-continuite-derivabilite": async () => {
     const content = (await import("./maths-fonctions-variable-reelle"))

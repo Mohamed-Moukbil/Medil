@@ -1,0 +1,621 @@
+{
+  "metadata": {
+    "titre": "Groupe symétrique et déterminants",
+    "sous_titre": "Cours complet de mathématiques — Classe préparatoire MPSI",
+    "nombre_pages": 11,
+    "conception_pedagogique": {
+      "style_explicatif": "Inspiration Christophe Bertault (Lycée Louis-le-Grand) : intuition géométrique et combinatoire avant le formalisme, commentaires métamathématiques, mises en garde explicites sur les pièges classiques de concours et exemples progressifs.",
+      "approfondissement_theorique": "Inspiration Alain Troesch (Lycée Louis-le-Grand) : constructions algébriques intégrales, démonstrations complètes sans ellipse (action de groupe sur les orbites, invariance de la signature, existence et unicité du déterminant, transposition et développement par cofacteurs).",
+      "architecture_modulaire": "Inspiration BibMath.net : découpage structuré par chapitres, sections et blocs typés (Définition, Proposition, Théorème, Corollaire, Démonstration, Exemple, Méthode, Remarque, Illustration)."
+    },
+    "conventions_generales": {
+      "corps_de_base": "$\\mathbb{K}$ désigne $\\mathbb{R}$ ou $\\mathbb{C}$ (plus généralement un corps commutatif de caractéristique différente de $2$ lorsque précisé).",
+      "entiers": "Pour $(a, b) \\in \\mathbb{Z}^2$ avec $a \\le b$, on note $[\\![a, b]\\!] = \\{k \\in \\mathbb{Z} \\mid a \\le k \\le b\\}$. Dans tout le cours, $n \\in \\mathbb{N}^*$.",
+      "convention_composition": "La loi de groupe sur $\\mathfrak{S}_n$ est la composition des applications $\\circ$, lue de droite à gauche : $(\\sigma \\circ \\tau)(i) = \\sigma(\\tau(i))$."
+    }
+  },
+  "pages": [
+    {
+      "page_numero": 1,
+      "chapitre": "Chapitre I — Le groupe symétrique $\\mathfrak{S}_n$",
+      "sections": [
+        {
+          "section_numero": "I.1",
+          "titre": "Généralités sur le groupe symétrique",
+          "blocs": [
+            {
+              "type": "introduction_pedagogique",
+              "titre": "Pourquoi étudier les permutations avant les déterminants ?",
+              "contenu_latex": "Avant d'attaquer la théorie des déterminants, nous devons nous doter d'un outil combinatoire et algébrique redoutable : le groupe symétrique $\\mathfrak{S}_n$. Lorsque l'on développe un déterminant d'ordre $n$, on voit apparaître une somme indexée par toutes les façons d'ordonner les indices $1, 2, \\dots, n$, affectée d'un signe $\\pm 1$ appelé la \\emph{signature}. Maîtriser la structure des permutations — et notamment leur décomposition en cycles et en transpositions — est donc la clé de voûte qui rendra limpides toutes les propriétés multilinéaires alternées à venir."
+            },
+            {
+              "type": "definition",
+              "numero": "Définition I.1.1",
+              "titre": "Groupe symétrique d'un ensemble et d'ordre $n$",
+              "contenu_latex": "Soit $E$ un ensemble quelconque. On appelle \\textbf{groupe symétrique} de $E$, noté $\\mathfrak{S}(E)$, l'ensemble des bijections de $E$ sur lui-même muni de la loi de composition des applications $\\circ$.\\n\\nLorsque $E = [\\![1, n]\\!]$ avec $n \\in \\mathbb{N}^*$, on note simplement $\\mathfrak{S}_n = \\mathfrak{S}([\\![1, n]\\!])$. Les éléments de $\\mathfrak{S}_n$ sont appelés les \\textbf{permutations} de $[\\![1, n]\\!]$."
+            },
+            {
+              "type": "proposition",
+              "numero": "Proposition I.1.2",
+              "titre": "Structure de groupe et cardinal de $\\mathfrak{S}_n$",
+              "contenu_latex": "\\begin{enumerate}\\n\\item Pour tout ensemble $E$, $(\\mathfrak{S}(E), \\circ)$ est un groupe d'élément neutre $\\mathrm{id}_E$.\\n\\item Pour tout $n \\in \\mathbb{N}^*$, $\\mathfrak{S}_n$ est un groupe fini de cardinal $|\\mathfrak{S}_n| = n!$.\\n\\item Le groupe $\\mathfrak{S}_n$ est abélien si et seulement si $n \\in \\{1, 2\\}$. Dès que $n \\ge 3$, $\\mathfrak{S}_n$ est \\textbf{non abélien}.\\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration I.1.2",
+              "contenu_latex": "\\begin{enumerate}\\n\\item La composée de deux bijections de $E$ dans $E$ est une bijection de $E$ dans $E$, la composition est associative, $\\mathrm{id}_E \\in \\mathfrak{S}(E)$ est neutre, et la réciproque $\\sigma^{-1}$ de toute bijection $\\sigma \\in \\mathfrak{S}(E)$ appartient à $\\mathfrak{S}(E)$ avec $\\sigma \\circ \\sigma^{-1} = \\sigma^{-1} \\circ \\sigma = \\mathrm{id}_E$.\\n\\item Par dénombrement classique, une application de $[\\![1, n]\\!]$ dans $[\\![1, n]\\!]$ est bijective si et seulement si elle est injective (car $[\\![1, n]\\!]$ est fini de même cardinal au départ et à l'arrivée) : il y a $n$ choix pour l'image de $1$, $n-1$ choix pour l'image de $2$, $\\dots$, $1$ choix pour l'image de $n$, soit $n!$ permutations.\\n\\item Pour $n = 1$, $\\mathfrak{S}_1 = \\{\\mathrm{id}\\}$ est trivial donc abélien. Pour $n = 2$, $\\mathfrak{S}_2 = \\{\\mathrm{id}, \\tau\\}$ où $\\tau(1)=2, \\tau(2)=1$, groupe cyclique d'ordre $2$ donc abélien. Pour $n \\ge 3$, définissons $\\sigma$ par $\\sigma(1)=2, \\sigma(2)=1$ et $\\sigma(k)=k$ pour $k \\ge 3$, et $\\tau$ par $\\tau(2)=3, \\tau(3)=2$ et $\\tau(k)=k$ sinon. Alors $(\\sigma \\circ \\tau)(1) = \\sigma(1) = 2$ tandis que $(\\tau \\circ \\sigma)(1) = \\tau(2) = 3 \\neq 2$. Ainsi $\\sigma \\circ \\tau \\neq \\tau \\circ \\sigma$.\\n\\end{enumerate}"
+            },
+            {
+              "type": "remarque",
+              "numero": "Remarque I.1.3",
+              "titre": "Notations matricielle et en ligne d'une permutation",
+              "contenu_latex": "Pour représenter explicitement $\\sigma \\in \\mathfrak{S}_n$, on utilise fréquemment la notation sur deux lignes :\\n$$\\sigma = \\begin{pmatrix} 1 & 2 & \\cdots & n \\\\ \\sigma(1) & \\sigma(2) & \\cdots & \\sigma(n) \\end{pmatrix}.$$\\n\\textbf{Attention !} Ce tableau n'est \\emph{pas} une matrice au sens de l'algèbre linéaire ; c'est simplement un tableau de valeurs. Pour calculer la réciproque $\\sigma^{-1}$, il suffit d'échanger les deux lignes puis de réordonner les colonnes dans l'ordre croissant sur la première ligne."
+            }
+          ]
+        },
+        {
+          "section_numero": "I.2",
+          "titre": "Orbites, support et cycles",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "Définition I.2.1",
+              "titre": "Orbite d'un élément et support d'une permutation",
+              "contenu_latex": "Soit $\\sigma \\in \\mathfrak{S}_n$.\\n\\begin{enumerate}\\n\\item Pour tout $x \\in [\\![1, n]\\!]$, on appelle \\textbf{orbite} de $x$ sous l'action de $\\sigma$ l'ensemble\\n$$\\mathcal{O}_\\sigma(x) = \\{\\sigma^k(x) \\mid k \\in \\mathbb{Z}\\},$$\\noù $\\sigma^0 = \\mathrm{id}$, $\\sigma^k = \\sigma \\circ \\cdots \\circ \\sigma$ ($k$ fois) si $k > 0$, et $\\sigma^k = (\\sigma^{-1})^{|k|}$ si $k < 0$.\\n\\item On appelle \\textbf{support} de $\\sigma$, noté $\\mathrm{Supp}(\\sigma)$, l'ensemble des éléments non fixes par $\\sigma$ :\\n$$\\mathrm{Supp}(\\sigma) = \\{x \\in [\\![1, n]\\!] \\mid \\sigma(x) \\neq x\\}.$$\\n\\end{enumerate}"
+            },
+            {
+              "type": "proposition",
+              "numero": "Proposition I.2.2",
+              "titre": "Partition en orbites et stabilité du support",
+              "contenu_latex": "Soit $\\sigma \\in \\mathfrak{S}_n$.\\n\\begin{enumerate}\\n\\item La relation définie sur $[\\![1, n]\\!]$ par $x \\sim_\\sigma y \\iff \\exists k \\in \\mathbb{Z},\\; y = \\sigma^k(x)$ est une relation d'équivalence dont les classes d'équivalence sont précisément les orbites $\\mathcal{O}_\\sigma(x)$. Ainsi, les orbites distinctes forment une \\textbf{partition} de $[\\![1, n]\\!]$.\\n\\item Pour tout $x \\in [\\![1, n]\\!]$, soit $r_x = \\min\\{k \\in \\mathbb{N}^* \\mid \\sigma^k(x) = x\\}$ (bien défini car $[\\![1, n]\\!]$ est fini). Alors les éléments $x, \\sigma(x), \\dots, \\sigma^{r_x - 1}(x)$ sont deux à deux distincts et $\\mathcal{O}_\\sigma(x) = \\{x, \\sigma(x), \\dots, \\sigma^{r_x - 1}(x)\\}$, de sorte que $|\\mathcal{O}_\\sigma(x)| = r_x$.\\n\\item Le support $\\mathrm{Supp}(\\sigma)$ est stable par $\\sigma$ et par $\\sigma^{-1}$, et $\\mathrm{Supp}(\\sigma) = \\mathrm{Supp}(\\sigma^{-1})$. De plus, $\\mathrm{Supp}(\\sigma) = \\emptyset \\iff \\sigma = \\mathrm{id}$.\\n\\end{enumerate}"
+            },
+            {
+              "type": "theoreme",
+              "numero": "Théorème I.2.3",
+              "titre": "Commutation des permutations à supports disjoints",
+              "contenu_latex": "Soient $\\sigma, \\tau \\in \\mathfrak{S}_n$. Si $\\mathrm{Supp}(\\sigma) \\cap \\mathrm{Supp}(\\tau) = \\emptyset$, alors $\\sigma$ et $\\tau$ commutent :\\n$$\\sigma \\circ \\tau = \\tau \\circ \\sigma.$$"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration I.2.3",
+              "contenu_latex": "Soit $x \\in [\\![1, n]\\!]$. Distinguons trois cas exhaustifs puisque $\\mathrm{Supp}(\\sigma) \\cap \\mathrm{Supp}(\\tau) = \\emptyset$ :\\n\\begin{itemize}\\n\\item \\textbf{Cas 1 :} $x \\notin \\mathrm{Supp}(\\sigma)$ et $x \\notin \\mathrm{Supp}(\\tau)$. Alors $\\sigma(x) = x$ et $\\tau(x) = x$, d'où $(\\sigma \\circ \\tau)(x) = \\sigma(x) = x = \\tau(x) = (\\tau \\circ \\sigma)(x)$.\\n\\item \\textbf{Cas 2 :} $x \\in \\mathrm{Supp}(\\sigma)$. Alors nécessairement $x \\notin \\mathrm{Supp}(\\tau)$, donc $\\tau(x) = x$. Par ailleurs, $\\mathrm{Supp}(\\sigma)$ étant stable par $\\sigma$ (Proposition I.2.2), on a $\\sigma(x) \\in \\mathrm{Supp}(\\sigma)$, ce qui implique $\\sigma(x) \\notin \\mathrm{Supp}(\\tau)$, donc $\\tau(\\sigma(x)) = \\sigma(x)$. Finalement, $(\\sigma \\circ \\tau)(x) = \\sigma(x) = (\\tau \\circ \\sigma)(x)$.\\n\\item \\textbf{Cas 3 :} $x \\in \\mathrm{Supp}(\\tau)$. Symétrique du cas 2 en échangeant les rôles de $\\sigma$ et $\\tau$.\\n\\end{itemize}\\nDans tous les cas, $(\\sigma \\circ \\tau)(x) = (\\tau \\circ \\sigma)(x)$, d'où l'égalité $\\sigma \\circ \\tau = \\tau \\circ \\sigma$."
+            },
+            {
+              "type": "definition",
+              "numero": "Définition I.2.4",
+              "titre": "$p$-cycle et transposition",
+              "contenu_latex": "Soit $p \\in [\\![2, n]\\!]$. On appelle \\textbf{cycle de longueur $p$} (ou \\textbf{$p$-cycle}) toute permutation $c \\in \\mathfrak{S}_n$ pour laquelle il existe $p$ éléments deux à deux distincts $a_1, a_2, \\dots, a_p \\in [\\![1, n]\\!]$ tels que :\\n$$c(a_1) = a_2, \\quad c(a_2) = a_3, \\quad \\dots, \\quad c(a_{p-1}) = a_p, \\quad c(a_p) = a_1,$$\\net $\\forall x \\in [\\![1, n]\\!] \\setminus \\{a_1, \\dots, a_p\\},\\; c(x) = x$. On note alors $c = (a_1 \\; a_2 \\; \\cdots \\; a_p)$.\\n\\nLe support d'un $p$-cycle $c = (a_1 \\; \\cdots \\; a_p)$ est exactement $\\mathrm{Supp}(c) = \\{a_1, \\dots, a_p\\}$ (de cardinal $p$). Un $2$-cycle $(a_1 \\; a_2)$ est appelé une \\textbf{transposition}."
+            },
+            {
+              "type": "proposition",
+              "numero": "Proposition I.2.5",
+              "titre": "Ordre et inverse d'un $p$-cycle",
+              "contenu_latex": "Soit $c = (a_1 \\; a_2 \\; \\cdots \\; a_p) \\in \\mathfrak{S}_n$ un $p$-cycle ($p \\ge 2$).\\n\\begin{enumerate}\\n\\item Pour tout $k \\in \\mathbb{Z}$ et tout $j \\in [\\![1, p]\\!]$, $c^k(a_j) = a_{1 + ((j - 1 + k) \\bmod p)}$.\\n\\item L'ordre multiplicatif de $c$ dans $\\mathfrak{S}_n$ vaut $p$ : $\\forall k \\in \\mathbb{Z},\\; c^k = \\mathrm{id} \\iff p \\mid k$. En particulier, $c^p = \\mathrm{id}$ et toute transposition $\\tau$ est une involution ($\\tau^2 = \\mathrm{id}$, soit $\\tau^{-1} = \\tau$).\\n\\item L'inverse de $c$ est le $p$-cycle $c^{-1} = (a_p \\; a_{p-1} \\; \\cdots \\; a_1) = (a_1 \\; a_p \\; a_{p-1} \\; \\cdots \\; a_2)$.\\n\\end{enumerate}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_numero": 2,
+      "chapitre": "Chapitre I — Le groupe symétrique $\\mathfrak{S}_n$ (suite)",
+      "sections": [
+        {
+          "section_numero": "I.3",
+          "titre": "Décomposition en produit de cycles à supports disjoints",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "numero": "Théorème I.3.1",
+              "titre": "Théorème fondamental de décomposition en cycles disjoints",
+              "contenu_latex": "Toute permutation $\\sigma \\in \\mathfrak{S}_n \\setminus \\{\\mathrm{id}\\}$ s'écrit comme un produit (composée) de cycles dont les supports sont deux à deux disjoints :\\n$$\\sigma = c_1 \\circ c_2 \\circ \\cdots \\circ c_r.$$\\nCette décomposition est \\textbf{unique à l'ordre près des facteurs} (lesquels commutent deux à deux d'après le Théorème I.2.3)."
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration I.3.1",
+              "contenu_latex": "\\textbf{1. Existence :} Partitionnons $[\\![1, n]\\!]$ en orbites sous l'action de $\\sigma$ (Proposition I.2.2). Comme $\\sigma \\neq \\mathrm{id}$, il existe au moins une orbite de cardinal $\\ge 2$. Notons $\\Omega_1, \\dots, \\Omega_r$ ($r \\ge 1$) les orbites de cardinal $p_m = |\\Omega_m| \\ge 2$ ; les autres orbites sont des singletons correspondant aux points fixes de $\\sigma$.\\nPour chaque $m \\in [\\![1, r]\\!]$, choisissons un élément $a_m \\in \\Omega_m$ et posons $c_m = (a_m \\; \\sigma(a_m) \\; \\cdots \\; \\sigma^{p_m - 1}(a_m))$. Par construction, $c_m$ est un $p_m$-cycle de support $\\mathrm{Supp}(c_m) = \\Omega_m$. Comme les orbites distinctes sont disjointes, les supports $\\Omega_1, \\dots, \\Omega_r$ sont deux à deux disjoints, donc les cycles $c_1, \\dots, c_r$ commutent deux à deux.\\nMontrons que $\\sigma = c_1 \\circ \\cdots \\circ c_r$. Soit $x \\in [\\![1, n]\\!]$ :\\n\\begin{itemize}\\n\\item Si $x$ est un point fixe de $\\sigma$, alors $x \\notin \\bigcup_{m=1}^r \\Omega_m$, donc chaque $c_m$ fixe $x$, et $(c_1 \\circ \\cdots \\circ c_r)(x) = x = \\sigma(x)$.\\n\\item Sinon, il existe un unique $m_0 \\in [\\![1, r]\\!]$ tel que $x \\in \\Omega_{m_0}$. Pour tout $m \\neq m_0$, $x \\notin \\Omega_m$ et $\\sigma(x) \\notin \\Omega_m$ (car $\\Omega_{m_0}$ est stable par $\\sigma$), donc $c_m(x) = x$ et $c_m(\\sigma(x)) = \\sigma(x)$. Quant à $c_{m_0}$, il coïncide par définition avec $\\sigma$ sur $\\Omega_{m_0}$. Par commutation, $(c_1 \\circ \\cdots \\circ c_r)(x) = c_{m_0}(x) = \\sigma(x)$.\\n\\end{itemize}\\nAinsi $\\sigma = c_1 \\circ \\cdots \\circ c_r$.\\n\\n\\textbf{2. Unicité :} Supposons que $\\sigma = c_1 \\circ \\cdots \\circ c_r = d_1 \\circ \\cdots \\circ d_s$, où les $(c_m)$ sont des cycles à supports deux à deux disjoints et les $(d_k)$ aussi. Comme les $c_m$ ont des supports disjoints, pour tout $x \\in \\mathrm{Supp}(c_m)$, on a $\\sigma^j(x) = c_m^j(x)$ pour tout $j \\in \\mathbb{Z}$ ; donc $\\mathcal{O}_\\sigma(x) = \\mathrm{Supp}(c_m)$ et sur $\\mathrm{Supp}(c_m)$, $c_m$ coïncide avec $\\sigma$. Par conséquent, l'ensemble des supports $\\{\\mathrm{Supp}(c_1), \\dots, \\mathrm{Supp}(c_r)\\}$ est nécessairement égal à l'ensemble des orbites non triviales de $\\sigma$, et donc égal à $\\{\\mathrm{Supp}(d_1), \\dots, \\mathrm{Supp}(d_s)\\}$. En particulier $r = s$, et après réindexation, $\\mathrm{Supp}(c_m) = \\mathrm{Supp}(d_m)$ pour tout $m$. Sur ce support commun, $c_m$ et $d_m$ coïncident tous deux avec $\\sigma$, et hors de ce support tous deux valent l'identité : donc $c_m = d_m$."
+            },
+            {
+              "type": "methode",
+              "numero": "Méthode I.3.2",
+              "titre": "Décomposer pratiquement une permutation en cycles disjoints",
+              "contenu_latex": "Partir du plus petit entier $i_1$ non fixé par $\\sigma$, calculer ses images successives $i_1 \\mapsto \\sigma(i_1) \\mapsto \\sigma^2(i_1) \\mapsto \\cdots$ jusqu'à retomber sur $i_1$ : on ferme ainsi le premier cycle. Choisir ensuite le plus petit entier non encore visité et non fixé, construire son cycle, et poursuivre jusqu'à épuisement de $[\\![1, n]\\!]$.\\n\\n\\textbf{Exemple :} Soit $\\sigma = \\begin{pmatrix} 1 & 2 & 3 & 4 & 5 & 6 & 7 \\\\ 4 & 1 & 6 & 2 & 5 & 3 & 7 \\end{pmatrix} \\in \\mathfrak{S}_7$.\\nOn suit $1 \\mapsto 4 \\mapsto 2 \\mapsto 1$ (cycle $(1 \\; 4 \\; 2)$), puis $3 \\mapsto 6 \\mapsto 3$ (cycle $(3 \\; 6)$), tandis que $5$ et $7$ sont fixes. Ainsi :\\n$$\\sigma = (1 \\; 4 \\; 2) \\circ (3 \\; 6).$$"
+            },
+            {
+              "type": "illustration",
+              "numero": "Illustration I.3.3",
+              "titre": "Représentation sagittale de la décomposition en cycles à supports disjoints",
+              "legende": "Visualisation des orbites de σ = (1 4 2)(3 6) ∈ S₇ : un 3-cycle, une transposition et deux points fixes (5 et 7).",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 280\" width=\"760\" height=\"280\">\n  <defs>\n    <marker id=\"arrow-blue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1d4ed8\"/>\n    </marker>\n    <marker id=\"arrow-emerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#047857\"/>\n    </marker>\n    <marker id=\"arrow-amber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#b45309\"/>\n    </marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"280\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Décomposition en cycles à supports disjoints : σ = (1 4 2)(3 6)(5)(7) ∈ S₇</text>\n  <rect x=\"25\" y=\"48\" width=\"290\" height=\"195\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#93c5fd\" stroke-width=\"1.5\"/>\n  <text x=\"170\" y=\"70\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e40af\">3-cycle c₁ = (1 4 2) — Support {1, 2, 4}</text>\n  <circle cx=\"170\" cy=\"105\" r=\"20\" fill=\"#ffffff\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"170\" y=\"110\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#1e3a8a\">1</text>\n  <circle cx=\"250\" cy=\"195\" r=\"20\" fill=\"#ffffff\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"250\" y=\"200\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#1e3a8a\">4</text>\n  <circle cx=\"90\" cy=\"195\" r=\"20\" fill=\"#ffffff\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"90\" y=\"200\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#1e3a8a\">2</text>\n  <path d=\"M 186 119 Q 228 145 238 175\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#arrow-blue)\"/>\n  <path d=\"M 228 202 Q 170 222 112 202\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#arrow-blue)\"/>\n  <path d=\"M 102 175 Q 112 145 154 119\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#arrow-blue)\"/>\n  <text x=\"170\" y=\"233\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#1e40af\">Ordre = 3, Signature = +1</text>\n  <rect x=\"335\" y=\"48\" width=\"215\" height=\"195\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#6ee7b7\" stroke-width=\"1.5\"/>\n  <text x=\"442\" y=\"70\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#065f46\">Transposition c₂ = (3 6)</text>\n  <circle cx=\"385\" cy=\"150\" r=\"20\" fill=\"#ffffff\" stroke=\"#047857\" stroke-width=\"2\"/>\n  <text x=\"385\" y=\"155\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#064e3b\">3</text>\n  <circle cx=\"500\" cy=\"150\" r=\"20\" fill=\"#ffffff\" stroke=\"#047857\" stroke-width=\"2\"/>\n  <text x=\"500\" y=\"155\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#064e3b\">6</text>\n  <path d=\"M 405 140 Q 442 115 480 140\" fill=\"none\" stroke=\"#047857\" stroke-width=\"2\" marker-end=\"url(#arrow-emerald)\"/>\n  <path d=\"M 480 160 Q 442 185 405 160\" fill=\"none\" stroke=\"#047857\" stroke-width=\"2\" marker-end=\"url(#arrow-emerald)\"/>\n  <text x=\"442\" y=\"210\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#065f46\">Support {3, 6}</text>\n  <text x=\"442\" y=\"233\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#065f46\">Ordre = 2, Signature = -1</text>\n  <rect x=\"570\" y=\"48\" width=\"165\" height=\"195\" rx=\"10\" fill=\"#fffbeb\" stroke=\"#fcd34d\" stroke-width=\"1.5\"/>\n  <text x=\"652\" y=\"70\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#92400e\">Points fixes</text>\n  <circle cx=\"620\" cy=\"150\" r=\"19\" fill=\"#ffffff\" stroke=\"#b45309\" stroke-width=\"2\"/>\n  <text x=\"620\" y=\"155\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#78350f\">5</text>\n  <path d=\"M 610 132 C 600 105, 640 105, 630 132\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"1.8\" marker-end=\"url(#arrow-amber)\"/>\n  <circle cx=\"688\" cy=\"150\" r=\"19\" fill=\"#ffffff\" stroke=\"#b45309\" stroke-width=\"2\"/>\n  <text x=\"688\" y=\"155\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#78350f\">7</text>\n  <path d=\"M 678 132 C 668 105, 708 105, 698 132\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"1.8\" marker-end=\"url(#arrow-amber)\"/>\n  <text x=\"652\" y=\"210\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#92400e\">σ(5)=5, σ(7)=7</text>\n  <text x=\"652\" y=\"233\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#92400e\">Ordre(σ) = ppcm(3,2) = 6</text>\n</svg>"
+            },
+            {
+              "type": "corollaire",
+              "numero": "Corollaire I.3.4",
+              "titre": "Calcul des puissances et de l'ordre d'une permutation",
+              "contenu_latex": "Si $\\sigma = c_1 \\circ \\cdots \\circ c_r$ est la décomposition de $\\sigma \\in \\mathfrak{S}_n \\setminus \\{\\mathrm{id}\\}$ en cycles à supports disjoints de longueurs respectives $p_1, \\dots, p_r$, alors :\\n\\begin{enumerate}\\n\\item Pour tout $k \\in \\mathbb{Z}$, $\\sigma^k = c_1^k \\circ \\cdots \\circ c_r^k$ (par commutation des cycles à supports disjoints).\\n\\item L'ordre multiplicatif de $\\sigma$ dans $\\mathfrak{S}_n$ est égal au plus petit commun multiple des longueurs de ses cycles :\\n$$\\mathrm{ordre}(\\sigma) = \\mathrm{ppcm}(p_1, p_2, \\dots, p_r).$$\\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration I.3.4",
+              "contenu_latex": "La formule $\\sigma^k = c_1^k \\circ \\cdots \\circ c_r^k$ découle immédiatement de la commutation des $c_m$ (Théorème I.2.3). De plus, pour tout $k \\in \\mathbb{Z}$, les supports de $c_1^k, \\dots, c_r^k$ sont inclus dans les supports deux à deux disjoints de $c_1, \\dots, c_r$. Ainsi $c_1^k \\circ \\cdots \\circ c_r^k = \\mathrm{id} \\iff \\forall m \\in [\\![1, r]\\!],\\; c_m^k = \\mathrm{id}$. Or par la Proposition I.2.5, $c_m^k = \\mathrm{id} \\iff p_m \\mid k$. Donc $\\sigma^k = \\mathrm{id} \\iff \\forall m \\in [\\![1, r]\\!],\\; p_m \\mid k \\iff \\mathrm{ppcm}(p_1, \\dots, p_r) \\mid k$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_numero": 3,
+      "chapitre": "Chapitre I — Le groupe symétrique $\\mathfrak{S}_n$ (suite)",
+      "sections": [
+        {
+          "section_numero": "I.4",
+          "titre": "Générateurs de $\\mathfrak{S}_n$ : transpositions et transpositions élémentaires",
+          "blocs": [
+            {
+              "type": "proposition",
+              "numero": "Proposition I.4.1",
+              "titre": "Décomposition d'un $p$-cycle en produit de transpositions",
+              "contenu_latex": "Tout $p$-cycle $c = (a_1 \\; a_2 \\; \\cdots \\; a_p) \\in \\mathfrak{S}_n$ s'écrit comme le produit de $p - 1$ transpositions :\\n$$(a_1 \\; a_2 \\; \\cdots \\; a_p) = (a_1 \\; a_2) \\circ (a_2 \\; a_3) \\circ \\cdots \\circ (a_{p-1} \\; a_p) = (a_1 \\; a_p) \\circ (a_1 \\; a_{p-1}) \\circ \\cdots \\circ (a_1 \\; a_2).$$"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration I.4.1",
+              "contenu_latex": "Vérifions la première égalité par récurrence sur $p \\ge 2$. Pour $p = 2$, $(a_1 \\; a_2) = (a_1 \\; a_2)$ est immédiat. Supposons la formule vraie au rang $p - 1 \\ge 2$ et calculons $\\pi = (a_1 \\; a_2 \\; \\cdots \\; a_{p-1}) \\circ (a_{p-1} \\; a_p)$ (attention à lire de droite à gauche !) :\\n\\begin{itemize}\\n\\item Pour $k \\in [\\![1, p - 2]\\!]$, $(a_{p-1} \\; a_p)(a_k) = a_k$, puis $(a_1 \\; \\cdots \\; a_{p-1})(a_k) = a_{k+1}$.\\n\\item Pour $a_{p-1}$, $(a_{p-1} \\; a_p)(a_{p-1}) = a_p$, puis $(a_1 \\; \\cdots \\; a_{p-1})(a_p) = a_p$ (car $a_p \\notin \\{a_1, \\dots, a_{p-1}\\}$).\\n\\item Pour $a_p$, $(a_{p-1} \\; a_p)(a_p) = a_{p-1}$, puis $(a_1 \\; \\cdots \\; a_{p-1})(a_{p-1}) = a_1$.\\n\\item Tout élément $x \\notin \\{a_1, \\dots, a_p\\}$ est fixé par les deux permutations.\\n\\end{itemize}\\nDonc $\\pi = (a_1 \\; a_2 \\; \\cdots \\; a_p)$, ce qui achève la récurrence."
+            },
+            {
+              "type": "theoreme",
+              "numero": "Théorème I.4.2",
+              "titre": "Engendrement de $\\mathfrak{S}_n$ par les transpositions",
+              "contenu_latex": "Pour $n \\ge 2$ :\\n\\begin{enumerate}\\n\\item L'ensemble des transpositions engendre le groupe $\\mathfrak{S}_n$ : toute permutation $\\sigma \\in \\mathfrak{S}_n$ est un produit fini de transpositions.\\n\\item Plus précisément, l'ensemble des \\textbf{transpositions élémentaires} $\\{\\tau_i = (i \\; i+1) \\mid i \\in [\\![1, n-1]\\!]\\}$ engendre $\\mathfrak{S}_n$.\\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration I.4.2",
+              "contenu_latex": "\\begin{enumerate}\\n\\item Si $\\sigma = \\mathrm{id}$, on écrit $\\mathrm{id} = (1 \\; 2) \\circ (1 \\; 2)$ (produit vide ou de deux transpositions). Si $\\sigma \\neq \\mathrm{id}$, on la décompose en produit de cycles disjoints (Théorème I.3.1), puis chaque cycle en produit de transpositions (Proposition I.4.1).\\n\\item Il suffit de montrer que toute transposition $(i \\; j)$ avec $1 \\le i < j \\le n$ s'exprime à l'aide des $\\tau_k = (k \\; k+1)$. Par récurrence sur $d = j - i \\ge 1$ : si $d = 1$, $(i \\; i+1) = \\tau_i$. Si $d \\ge 2$, on vérifie directement par évaluation ponctuelle que :\\n$$(i \\; j) = (i \\; i+1) \\circ (i+1 \\; j) \\circ (i \\; i+1) = \\tau_i \\circ (i+1 \\; j) \\circ \\tau_i,$$\\net $(i+1 \\; j)$ relève de l'hypothèse de récurrence car $j - (i+1) = d - 1$.\\n\\end{enumerate}"
+            },
+            {
+              "type": "remarque",
+              "numero": "Remarque I.4.3",
+              "titre": "Non-unicité de la décomposition en transpositions",
+              "contenu_latex": "Contrairement à la décomposition en cycles disjoints, la décomposition d'une permutation en produit de transpositions n'est \\textbf{pas unique} (ni dans les facteurs, ni même dans leur nombre : $(1 \\; 2) = (1 \\; 2) \\circ (1 \\; 3) \\circ (1 \\; 3)$). En revanche, \\emph{la parité du nombre de transpositions est un invariant absolu} de $\\sigma$ : c'est l'objet de la signature !"
+            }
+          ]
+        },
+        {
+          "section_numero": "I.5",
+          "titre": "Signature d'une permutation : construction algébrique et combinatoire",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "Définition I.5.1",
+              "titre": "Inversions et signature d'une permutation",
+              "contenu_latex": "Soit $\\sigma \\in \\mathfrak{S}_n$.\\n\\begin{enumerate}\\n\\item On appelle \\textbf{inversion} de $\\sigma$ toute paire $\\{i, j\\} \\subset [\\![1, n]\\!]$ telle que $i < j$ et $\\sigma(i) > \\sigma(j)$. On note $I(\\sigma)$ le nombre total d'inversions de $\\sigma$.\\n\\item On appelle \\textbf{signature} de $\\sigma$ le nombre $\\varepsilon(\\sigma) \\in \\{-1, 1\\}$ défini par :\\n$$\\varepsilon(\\sigma) = (-1)^{I(\\sigma)} = \\prod_{1 \\le i < j \\le n} \\frac{\\sigma(j) - \\sigma(i)}{j - i}.$$\\nSi $\\varepsilon(\\sigma) = 1$, $\\sigma$ est dite \\textbf{paire} ; si $\\varepsilon(\\sigma) = -1$, $\\sigma$ est dite \\textbf{impaire}.\\n\\end{enumerate}"
+            },
+            {
+              "type": "illustration",
+              "numero": "Illustration I.5.2",
+              "titre": "Interprétation géométrique des inversions par croisements de cordes",
+              "legende": "Pour σ = (3, 1, 4, 2) ∈ S₄, les paires {1,2}, {1,4} et {3,4} inversent l'ordre naturel, produisant 3 intersections et une signature ε(σ) = (-1)³ = -1.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 270\" width=\"760\" height=\"270\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"270\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Interprétation combinatoire des inversions : σ = (3, 1, 4, 2) ∈ S₄</text>\n  <text x=\"380\" y=\"48\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#475569\">Chaque croisement entre deux segments (i → σ(i)) et (j → σ(j)) correspond à une inversion (i &lt; j et σ(i) &gt; σ(j))</text>\n  <text x=\"80\" y=\"84\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e293b\">Départ i :</text>\n  <circle cx=\"200\" cy=\"80\" r=\"16\" fill=\"#e0e7ff\" stroke=\"#4338ca\" stroke-width=\"2\"/>\n  <text x=\"200\" y=\"85\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#312e81\">1</text>\n  <circle cx=\"320\" cy=\"80\" r=\"16\" fill=\"#e0e7ff\" stroke=\"#4338ca\" stroke-width=\"2\"/>\n  <text x=\"320\" y=\"85\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#312e81\">2</text>\n  <circle cx=\"440\" cy=\"80\" r=\"16\" fill=\"#e0e7ff\" stroke=\"#4338ca\" stroke-width=\"2\"/>\n  <text x=\"440\" y=\"85\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#312e81\">3</text>\n  <circle cx=\"560\" cy=\"80\" r=\"16\" fill=\"#e0e7ff\" stroke=\"#4338ca\" stroke-width=\"2\"/>\n  <text x=\"560\" y=\"85\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#312e81\">4</text>\n  <text x=\"80\" y=\"214\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e293b\">Arrivée σ(i) :</text>\n  <circle cx=\"200\" cy=\"210\" r=\"16\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <text x=\"200\" y=\"215\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#14532d\">1</text>\n  <circle cx=\"320\" cy=\"210\" r=\"16\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <text x=\"320\" y=\"215\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#14532d\">2</text>\n  <circle cx=\"440\" cy=\"210\" r=\"16\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <text x=\"440\" y=\"215\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#14532d\">3</text>\n  <circle cx=\"560\" cy=\"210\" r=\"16\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <text x=\"560\" y=\"215\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#14532d\">4</text>\n  <line x1=\"200\" y1=\"96\" x2=\"440\" y2=\"194\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n  <line x1=\"320\" y1=\"96\" x2=\"200\" y2=\"194\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <line x1=\"440\" y1=\"96\" x2=\"560\" y2=\"194\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n  <line x1=\"560\" y1=\"96\" x2=\"320\" y2=\"194\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <circle cx=\"265\" cy=\"140\" r=\"5\" fill=\"#f59e0b\" stroke=\"#78350f\" stroke-width=\"1.5\"/>\n  <circle cx=\"380\" cy=\"169\" r=\"5\" fill=\"#f59e0b\" stroke=\"#78350f\" stroke-width=\"1.5\"/>\n  <circle cx=\"495\" cy=\"140\" r=\"5\" fill=\"#f59e0b\" stroke=\"#78350f\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"250\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12.5\" font-weight=\"bold\" fill=\"#991b1b\">3 croisements : {1,2}, {1,4}, {3,4} ⇒ I(σ) = 3 ⇒ ε(σ) = (-1)³ = -1 (permutation impaire)</text>\n</svg>"
+            },
+            {
+              "type": "theoreme",
+              "numero": "Théorème I.5.3",
+              "titre": "Propriété fondamentale de morphisme de la signature",
+              "contenu_latex": "L'application signature $\\varepsilon : (\\mathfrak{S}_n, \\circ) \\longrightarrow (\\{-1, 1\\}, \\times)$ est un \\textbf{morphisme de groupes} :\\n$$\\forall (\\sigma, \\tau) \\in \\mathfrak{S}_n^2, \\qquad \\varepsilon(\\sigma \\circ \\tau) = \\varepsilon(\\sigma)\\varepsilon(\\tau).$$\\nEn particulier, pour tout $\\sigma \\in \\mathfrak{S}_n$, $\\varepsilon(\\sigma^{-1}) = \\varepsilon(\\sigma)$."
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration I.5.3",
+              "contenu_latex": "Démonstration algébrique élégante (méthode du polynôme de Vandermonde). Considérons le polynôme en $n$ indéterminées $\\Delta(X_1, \\dots, X_n) = \\prod_{1 \\le i < j \\le n} (X_j - X_i)$. Pour tout $\\sigma \\in \\mathfrak{S}_n$, faisons agir $\\sigma$ sur les indices des variables :\\n$$\\Delta(X_{\\sigma(1)}, \\dots, X_{\\sigma(n)}) = \\prod_{1 \\le i < j \\le n} (X_{\\sigma(j)} - X_{\\sigma(i)}).$$\\nLorsque la paire $\\{i, j\\}$ parcourt toutes les paires d'éléments distincts de $[\\![1, n]\\!]$, la paire $\\{\\sigma(i), \\sigma(j)\\}$ parcourt également toutes ces paires exactement une fois car $\\sigma$ est bijective. Chaque facteur $(X_{\\sigma(j)} - X_{\\sigma(i)})$ avec $i < j$ vaut :\\n\\begin{itemize}\\n\\item $+(X_{\\sigma(j)} - X_{\\sigma(i)})$ avec $\\sigma(i) < \\sigma(j)$ si $\\{i, j\\}$ n'est pas une inversion de $\\sigma$,\\n\\item $-(X_{\\sigma(i)} - X_{\\sigma(j)})$ avec $\\sigma(i) > \\sigma(j)$ si $\\{i, j\\}$ est une inversion de $\\sigma$.\\n\\end{itemize}\\nOn en déduit immédiatement que $\\Delta(X_{\\sigma(1)}, \\dots, X_{\\sigma(n)}) = (-1)^{I(\\sigma)} \\Delta(X_1, \\dots, X_n) = \\varepsilon(\\sigma) \\Delta(X_1, \\dots, X_n)$.\\nAppliquons maintenant ce résultat à $\\sigma \\circ \\tau$ en posant $Y_k = X_{\\sigma(k)}$ :\\n$$\\varepsilon(\\sigma \\circ \\tau) \\Delta(X_1, \\dots, X_n) = \\Delta(X_{\\sigma(\\tau(1))}, \\dots, X_{\\sigma(\\tau(n))}) = \\Delta(Y_{\\tau(1)}, \\dots, Y_{\\tau(n)}) = \\varepsilon(\\tau) \\Delta(Y_1, \\dots, Y_n) = \\varepsilon(\\tau) \\varepsilon(\\sigma) \\Delta(X_1, \\dots, X_n).$$\\nL'anneau des polynômes $\\mathbb{Z}[X_1, \\dots, X_n]$ étant intègre et $\\Delta \\neq 0$, on simplifie par $\\Delta(X_1, \\dots, X_n)$ pour obtenir $\\varepsilon(\\sigma \\circ \\tau) = \\varepsilon(\\sigma)\\varepsilon(\\tau)$. Enfin, $1 = \\varepsilon(\\mathrm{id}) = \\varepsilon(\\sigma \\circ \\sigma^{-1}) = \\varepsilon(\\sigma)\\varepsilon(\\sigma^{-1})$, et comme $\\varepsilon(\\sigma) \\in \\{-1, 1\\}$, $\\varepsilon(\\sigma^{-1}) = \\varepsilon(\\sigma)$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_numero": 4,
+      "chapitre": "Chapitre I — Le groupe symétrique $\\mathfrak{S}_n$ (fin)",
+      "sections": [
+        {
+          "section_numero": "I.5 (suite)",
+          "titre": "Calcul pratique de la signature et groupe alterné $\\mathfrak{A}_n$",
+          "blocs": [
+            {
+              "type": "proposition",
+              "numero": "Proposition I.5.4",
+              "titre": "Signature d'une transposition et d'un $p$-cycle",
+              "contenu_latex": "\\begin{enumerate}\\n\\item Pour toute transposition $\\tau = (a \\; b) \\in \\mathfrak{S}_n$ ($a \\neq b$), on a $\\varepsilon(\\tau) = -1$.\\n\\item Pour tout $p$-cycle $c = (a_1 \\; a_2 \\; \\cdots \\; a_p) \\in \\mathfrak{S}_n$, on a $\\varepsilon(c) = (-1)^{p - 1}$.\\n\\item Si $\\sigma \\in \\mathfrak{S}_n$ s'écrit comme produit de $m$ transpositions $\\sigma = \\tau_1 \\circ \\cdots \\circ \\tau_m$, alors $\\varepsilon(\\sigma) = (-1)^m$. En particulier, la parité du nombre de transpositions dans toute décomposition de $\\sigma$ est constante.\\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration I.5.4",
+              "contenu_latex": "\\begin{enumerate}\\n\\item Quitte à échanger $a$ et $b$, supposons $1 \\le a < b \\le n$. Comptons directement les inversions de $\\tau = (a \\; b)$ :\\n\\begin{itemize}\\n\\item Si $i < j$ sont tous deux hors de $\\{a, b\\}$, $\\tau(i) = i < j = \\tau(j)$ (pas d'inversion).\\n\\item La paire $\\{a, b\\}$ vérifie $a < b$ et $\\tau(a) = b > a = \\tau(b)$ ($1$ inversion).\\n\\item Pour tout $k \\in [\\![a+1, b-1]\\!]$, les paires $\\{a, k\\}$ (car $a < k$ et $b > k$) et $\\{k, b\\}$ (car $k < b$ et $k > a$) sont des inversions, soit $2(b - a - 1)$ inversions supplémentaires. Les éléments $< a$ ou $> b$ ne créent aucune inversion avec $a$ ou $b$.\\n\\end{itemize}\\nAu total, $I(\\tau) = 1 + 2(b - a - 1)$, qui est un entier \\textbf{impair}, donc $\\varepsilon(\\tau) = (-1)^{I(\\tau)} = -1$.\\n\\item Par la Proposition I.4.1, un $p$-cycle se décompose en $p - 1$ transpositions, donc par morphisme $\\varepsilon(c) = (-1)^{p-1}$.\\n\\item Par récurrence immédiate sur $m$ à partir du Théorème I.5.3, $\\varepsilon(\\tau_1 \\circ \\cdots \\circ \\tau_m) = \\prod_{k=1}^m \\varepsilon(\\tau_k) = (-1)^m$.\\n\\end{enumerate}"
+            },
+            {
+              "type": "corollaire",
+              "numero": "Corollaire I.5.5",
+              "titre": "Calcul de la signature via la décomposition en cycles",
+              "contenu_latex": "Si $\\sigma \\in \\mathfrak{S}_n$ se décompose en $r$ cycles à supports disjoints de longueurs $p_1, \\dots, p_r$ (en comptant éventuellement les points fixes comme des $1$-cycles, auquel cas il y a $c(\\sigma)$ orbites au total), alors :\\n$$\\varepsilon(\\sigma) = \\prod_{m=1}^r (-1)^{p_m - 1} = (-1)^{\\sum_{m=1}^r (p_m - 1)} = (-1)^{n - c(\\sigma)}.$$"
+            },
+            {
+              "type": "remarque",
+              "numero": "Remarque I.5.6",
+              "titre": "Unicité de la signature comme morphisme non trivial",
+              "contenu_latex": "Soit $\\varphi : (\\mathfrak{S}_n, \\circ) \\to (\\mathbb{C}^*, \\times)$ un morphisme de groupes ($n \\ge 2$). Comme toutes les transpositions sont conjuguées dans $\\mathfrak{S}_n$ (en effet, $\\sigma \\circ (a \\; b) \\circ \\sigma^{-1} = (\\sigma(a) \\; \\sigma(b))$), elles ont toutes la même image $\\alpha = \\varphi(\\tau)$. Or $\\tau^2 = \\mathrm{id} \\implies \\alpha^2 = 1 \\implies \\alpha \\in \\{1, -1\\}$. Comme les transpositions engendrent $\\mathfrak{S}_n$, si $\\alpha = 1$ alors $\\varphi$ est le morphisme trivial constant égal à $1$, et si $\\alpha = -1$ alors $\\varphi = \\varepsilon$."
+            },
+            {
+              "type": "definition",
+              "numero": "Définition I.5.7",
+              "titre": "Groupe alterné $\\mathfrak{A}_n$",
+              "contenu_latex": "Pour $n \\ge 1$, on appelle \\textbf{groupe alterné} d'indice $n$, noté $\\mathfrak{A}_n$, le noyau du morphisme signature :\\n$$\\mathfrak{A}_n = \\ker(\\varepsilon) = \\{\\sigma \\in \\mathfrak{S}_n \\mid \\varepsilon(\\sigma) = 1\\}.$$"
+            },
+            {
+              "type": "proposition",
+              "numero": "Proposition I.5.8",
+              "titre": "Propriétés algébriques de $\\mathfrak{A}_n$",
+              "contenu_latex": "Supposons $n \\ge 2$.\\n\\begin{enumerate}\\n\\item $\\mathfrak{A}_n$ est un sous-groupe distingué de $\\mathfrak{S}_n$ de cardinal $|\\mathfrak{A}_n| = \\dfrac{n!}{2}$.\\n\\item Pour $n \\ge 3$, $\\mathfrak{A}_n$ est engendré par les $3$-cycles.\\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration I.5.8",
+              "contenu_latex": "\\begin{enumerate}\\n\\item En tant que noyau d'un morphisme de groupes, $\\mathfrak{A}_n$ est un sous-groupe distingué de $\\mathfrak{S}_n$. Fixons la transposition $\\tau_0 = (1 \\; 2) \\in \\mathfrak{S}_n$. L'application $\\Phi : \\mathfrak{A}_n \\to \\mathfrak{S}_n \\setminus \\mathfrak{A}_n$ définie par $\\Phi(\\sigma) = \\tau_0 \\circ \\sigma$ est bien définie car $\\varepsilon(\\tau_0 \\circ \\sigma) = (-1) \\times 1 = -1$, et bijective de réciproque $\\psi \\mapsto \\tau_0 \\circ \\psi$. Ainsi $|\\mathfrak{A}_n| = |\\mathfrak{S}_n \\setminus \\mathfrak{A}_n|$, d'où $2|\\mathfrak{A}_n| = |\\mathfrak{S}_n| = n!$ et $|\\mathfrak{A}_n| = n!/2$.\\n\\item Tout $3$-cycle $(a \\; b \\; c)$ a pour signature $(-1)^{3-1} = +1$, donc appartient à $\\mathfrak{A}_n$. Réciproquement, toute permutation paire $\\sigma \\in \\mathfrak{A}_n$ s'écrit comme produit d'un nombre pair de transpositions, donc comme produit de paires de transpositions $\\tau \\circ \\tau'$. Or :\\n\\begin{itemize}\\n\\item Si $\\tau = \\tau'$, $\\tau \\circ \\tau' = \\mathrm{id}$.\\n\\item Si $\\tau = (a \\; b)$ et $\\tau' = (b \\; c)$ ont un élément commun ($a, b, c$ distincts), alors $(a \\; b) \\circ (b \\; c) = (a \\; b \\; c)$ est un $3$-cycle.\\n\\item Si $\\tau = (a \\; b)$ et $\\tau' = (c \\; d)$ ont des supports disjoints, alors $(a \\; b) \\circ (c \\; d) = (a \\; b) \\circ (b \\; c) \\circ (b \\; c) \\circ (c \\; d) = (a \\; b \\; c) \\circ (b \\; c \\; d)$ est produit de deux $3$-cycles.\\n\\end{itemize}\\nToute permutation paire est donc bien produit de $3$-cycles.\\n\\end{enumerate}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_numero": 5,
+      "chapitre": "Chapitre II — Applications multilinéaires alternées",
+      "sections": [
+        {
+          "section_numero": "II.1",
+          "titre": "Applications $p$-linéaires",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "Définition II.1.1",
+              "titre": "Application $p$-linéaire et forme $p$-linéaire",
+              "contenu_latex": "Soient $E_1, \\dots, E_p$ et $F$ des $\\mathbb{K}$-espaces vectoriels ($p \\in \\mathbb{N}^*$). Une application $\\varphi : E_1 \\times \\cdots \\times E_p \\to F$ est dite \\textbf{$p$-linéaire} (ou \\textbf{multilinéaire}) si elle est linéaire par rapport à chacune de ses variables lorsque les $p - 1$ autres sont fixées, c'est-à-dire si pour tout $k \\in [\\![1, p]\\!]$, tous $x_i \\in E_i$ ($i \\neq k$), tous $u, v \\in E_k$ et tous $\\lambda, \\mu \\in \\mathbb{K}$ :\\n$$\\varphi(x_1, \\dots, x_{k-1}, \\lambda u + \\mu v, x_{k+1}, \\dots, x_p) = \\lambda \\varphi(x_1, \\dots, u, \\dots, x_p) + \\mu \\varphi(x_1, \\dots, v, \\dots, x_p).$$\\nLorsque $F = \\mathbb{K}$, on parle de \\textbf{forme $p$-linéaire}. Lorsque $E_1 = \\cdots = E_p = E$, on note $\\mathcal{L}_p(E, F)$ l'espace vectoriel des applications $p$-linéaires de $E^p$ dans $F$, et $\\mathcal{L}_p(E) = \\mathcal{L}_p(E, \\mathbb{K})$."
+            },
+            {
+              "type": "remarque",
+              "numero": "Remarque II.1.2",
+              "titre": "Piège classique : ne pas confondre $p$-linéaire et linéaire sur $E^p$ !",
+              "contenu_latex": "\\textbf{Attention !} Une application bilinéaire $\\varphi : E \\times E \\to \\mathbb{K}$ n'est \\emph{pas} linéaire sur l'espace produit $E \\times E$ (sauf si elle est identiquement nulle). En effet, pour $\\lambda \\in \\mathbb{K}$, $\\varphi(\\lambda(x, y)) = \\varphi(\\lambda x, \\lambda y) = \\lambda^2 \\varphi(x, y) \\neq \\lambda \\varphi(x, y)$ en général ! La multilinéarité consiste à développer variable par variable, exactement comme un produit de $p$ sommes :\\n$$\\varphi\\!\\left(\\sum_{i_1=1}^{n_1} \\lambda_{1, i_1} x_{1, i_1}, \\dots, \\sum_{i_p=1}^{n_p} \\lambda_{p, i_p} x_{p, i_p}\\right) = \\sum_{1 \\le i_1 \\le n_1} \\cdots \\sum_{1 \\le i_p \\le n_p} \\lambda_{1, i_1} \\cdots \\lambda_{p, i_p} \\varphi(x_{1, i_1}, \\dots, x_{p, i_p}).$$"
+            }
+          ]
+        },
+        {
+          "section_numero": "II.2",
+          "titre": "Applications $p$-linéaires symétriques, antisymétriques et alternées",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "Définition II.2.1",
+              "titre": "Symétrie, antisymétrie et caractère alterné",
+              "contenu_latex": "Soit $\\varphi \\in \\mathcal{L}_p(E, F)$ avec $p \\ge 2$. On dit que $\\varphi$ est :\\n\\begin{enumerate}\\n\\item \\textbf{symétrique} si pour tous $x_1, \\dots, x_p \\in E$ et tous $1 \\le i < j \\le p$, l'échange de $x_i$ et $x_j$ laisse $\\varphi(x_1, \\dots, x_p)$ inchangé ;\\n\\item \\textbf{antisymétrique} si pour tous $x_1, \\dots, x_p \\in E$ et tous $1 \\le i < j \\le p$, l'échange de $x_i$ et $x_j$ change $\\varphi(x_1, \\dots, x_p)$ en son opposé $-\\varphi(x_1, \\dots, x_p)$ ;\\n\\item \\textbf{alternée} si $\\varphi(x_1, \\dots, x_p) = 0_F$ dès que deux arguments sont égaux (c'est-à-dire dès qu'il existe $1 \\le i < j \\le p$ tels que $x_i = x_j$).\\n\\end{enumerate}\\nOn note $\\mathcal{A}_p(E, F)$ le sous-espace vectoriel des applications $p$-linéaires alternées de $E^p$ dans $F$, et $\\mathcal{A}_p(E) = \\mathcal{A}_p(E, \\mathbb{K})$."
+            },
+            {
+              "type": "proposition",
+              "numero": "Proposition II.2.2",
+              "titre": "Équivalence entre alternée et antisymétrique (en caractéristique $\\neq 2$)",
+              "contenu_latex": "Soit $\\varphi \\in \\mathcal{L}_p(E, F)$ ($p \\ge 2$).\\n\\begin{enumerate}\\n\\item Si $\\varphi$ est alternée, alors $\\varphi$ est antisymétrique.\\n\\item Réciproquement, puisque $\\mathbb{K} \\in \\{\\mathbb{R}, \\mathbb{C}\\}$ (donc $2 = 1 + 1 \\neq 0$), si $\\varphi$ est antisymétrique, alors $\\varphi$ est alternée.\\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration II.2.2",
+              "contenu_latex": "\\begin{enumerate}\\n\\item Supposons $\\varphi$ alternée. Fixons $1 \\le i < j \\le p$ et $x_1, \\dots, x_p \\in E$. Considérons l'expression obtenue en remplaçant à la fois la $i$-ème et la $j$-ème variable par $x_i + x_j$. Comme ces deux arguments sont égaux, $\\varphi$ s'annule :\\n$$0_F = \\varphi(\\dots, x_i + x_j, \\dots, x_i + x_j, \\dots).$$\\nDéveloppons par linéarité par rapport aux positions $i$ et $j$ :\\n$$0_F = \\underbrace{\\varphi(\\dots, x_i, \\dots, x_i, \\dots)}_{= 0_F \\text{ (alternée)}} + \\varphi(\\dots, x_i, \\dots, x_j, \\dots) + \\varphi(\\dots, x_j, \\dots, x_i, \\dots) + \\underbrace{\\varphi(\\dots, x_j, \\dots, x_j, \\dots)}_{= 0_F \\text{ (alternée)}}.$$\\nOn en déduit $\\varphi(\\dots, x_j, \\dots, x_i, \\dots) = -\\varphi(\\dots, x_i, \\dots, x_j, \\dots)$, donc $\\varphi$ est antisymétrique.\\n\\item Réciproquement, supposons $\\varphi$ antisymétrique et soient $x_1, \\dots, x_p \\in E$ tels que $x_i = x_j = x$ pour un couple $i < j$. Échanger les variables d'indices $i$ et $j$ ne modifie pas le $p$-uplet, mais multiplie la valeur de $\\varphi$ par $-1$ :\\n$$\\varphi(\\dots, x, \\dots, x, \\dots) = -\\varphi(\\dots, x, \\dots, x, \\dots) \\implies 2\\varphi(\\dots, x, \\dots, x, \\dots) = 0_F.$$\\nComme $2 \\neq 0$ dans $\\mathbb{K}$, on divise par $2$ pour conclure $\\varphi(\\dots, x, \\dots, x, \\dots) = 0_F$.\\n\\end{enumerate}"
+            },
+            {
+              "type": "theoreme",
+              "numero": "Théorème II.2.3",
+              "titre": "Action du groupe symétrique et annulation sur les familles liées",
+              "contenu_latex": "Soit $\\varphi \\in \\mathcal{A}_p(E, F)$ une application $p$-linéaire alternée.\\n\\begin{enumerate}\\n\\item Pour tous $x_1, \\dots, x_p \\in E$ et toute permutation $\\sigma \\in \\mathfrak{S}_p$ :\\n$$\\varphi(x_{\\sigma(1)}, x_{\\sigma(2)}, \\dots, x_{\\sigma(p)}) = \\varepsilon(\\sigma) \\varphi(x_1, x_2, \\dots, x_p).$$\\n\\item Si la famille $(x_1, \\dots, x_p)$ est \\textbf{liée} dans $E$, alors $\\varphi(x_1, \\dots, x_p) = 0_F$.\\n\\item Ajouter à un vecteur une combinaison linéaire des autres ne modifie pas la valeur de $\\varphi$ : pour tout $k \\in [\\![1, p]\\!]$ et tous scalaires $(\\lambda_i)_{i \\neq k}$,\\n$$\\varphi\\!\\left(x_1, \\dots, x_k + \\sum_{i \\neq k} \\lambda_i x_i, \\dots, x_p\\right) = \\varphi(x_1, \\dots, x_k, \\dots, x_p).$$\\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration II.2.3",
+              "contenu_latex": "\\begin{enumerate}\\n\\item Décomposons $\\sigma = \\tau_1 \\circ \\cdots \\circ \\tau_m$ en produit de transpositions. Pour toute transposition $\\tau = (i \\; j)$, l'antisymétrie de $\\varphi$ donne $\\varphi(y_{\\tau(1)}, \\dots, y_{\\tau(p)}) = -\\varphi(y_1, \\dots, y_p) = \\varepsilon(\\tau)\\varphi(y_1, \\dots, y_p)$. Par récurrence immédiate sur $m$, on obtient $\\varphi(x_{\\sigma(1)}, \\dots, x_{\\sigma(p)}) = (-1)^m \\varphi(x_1, \\dots, x_p) = \\varepsilon(\\sigma)\\varphi(x_1, \\dots, x_p)$.\\n\\item Si $(x_1, \\dots, x_p)$ est liée, il existe $k \\in [\\![1, p]\\!]$ tel que $x_k = \\sum_{i \\neq k} \\lambda_i x_i$. Par linéarité par rapport à la $k$-ième variable :\\n$$\\varphi(x_1, \\dots, x_k, \\dots, x_p) = \\sum_{i \\neq k} \\lambda_i \\varphi(x_1, \\dots, \\underbrace{x_i}_{\\text{pos. } i}, \\dots, \\underbrace{x_i}_{\\text{pos. } k}, \\dots, x_p) = 0_F,$$\\ncar dans chaque terme du second membre, le vecteur $x_i$ apparaît aux positions $i$ et $k$ ($i \\neq k$), et $\\varphi$ est alternée.\\n\\item Même développement par linéarité : $\\varphi(x_1, \\dots, x_k + \\sum_{i \\neq k} \\lambda_i x_i, \\dots, x_p) = \\varphi(x_1, \\dots, x_k, \\dots, x_p) + \\sum_{i \\neq k} \\lambda_i \\varphi(x_1, \\dots, x_i, \\dots, x_i, \\dots, x_p) = \\varphi(x_1, \\dots, x_k, \\dots, x_p)$.\\n\\end{enumerate}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_numero": 6,
+      "chapitre": "Chapitre II (fin) & Chapitre III — Déterminant dans une base",
+      "sections": [
+        {
+          "section_numero": "II.3",
+          "titre": "Structure de l'espace des formes $n$-linéaires alternées en dimension $n$",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "numero": "Théorème II.3.1",
+              "titre": "Expression dans une base et dimension $1$ de $\\mathcal{A}_n(E)$",
+              "contenu_latex": "Soit $E$ un $\\mathbb{K}$-espace vectoriel de dimension finie $n \\ge 1$, et soit $\\mathcal{B} = (e_1, \\dots, e_n)$ une base de $E$.\\n\\begin{enumerate}\\n\\item Pour toute forme $n$-linéaire alternée $\\varphi \\in \\mathcal{A}_n(E)$ et toute famille de $n$ vecteurs $(x_1, \\dots, x_n) \\in E^n$ de coordonnées $x_j = \\sum_{i=1}^n x_{i, j} e_i$ dans $\\mathcal{B}$, on a :\\n$$\\varphi(x_1, \\dots, x_n) = \\left( \\sum_{\\sigma \\in \\mathfrak{S}_n} \\varepsilon(\\sigma) \\prod_{j=1}^n x_{\\sigma(j), j} \\right) \\varphi(e_1, \\dots, e_n).$$\\n\\item L'espace vectoriel $\\mathcal{A}_n(E)$ est de \\textbf{dimension $1$}, engendré par l'unique forme $n$-linéaire alternée $\\det_{\\mathcal{B}}$ vérifiant $\\det_{\\mathcal{B}}(e_1, \\dots, e_n) = 1$.\\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration II.3.1",
+              "contenu_latex": "\\begin{enumerate}\\n\\item Développons $\\varphi(x_1, \\dots, x_n) = \\varphi\\left(\\sum_{i_1=1}^n x_{i_1, 1} e_{i_1}, \\dots, \\sum_{i_n=1}^n x_{i_n, n} e_{i_n}\\right)$ par $n$-linéarité :\\n$$\\varphi(x_1, \\dots, x_n) = \\sum_{(i_1, \\dots, i_n) \\in [\\![1, n]\\!]^n} \\left(\\prod_{j=1}^n x_{i_j, j}\\right) \\varphi(e_{i_1}, \\dots, e_{i_n}).$$\\nSi l'application $j \\mapsto i_j$ n'est pas injective, alors il existe $j \\neq k$ tels que $i_j = i_k$, et comme $\\varphi$ est alternée, $\\varphi(e_{i_1}, \\dots, e_{i_n}) = 0$. On peut donc restreindre la somme aux $n$-uplets $(i_1, \\dots, i_n)$ deux à deux distincts, c'est-à-dire aux bijections $\\sigma : j \\mapsto i_j$ de $\\mathfrak{S}_n$. Pour chaque $\\sigma \\in \\mathfrak{S}_n$, le Théorème II.2.3 donne $\\varphi(e_{\\sigma(1)}, \\dots, e_{\\sigma(n)}) = \\varepsilon(\\sigma)\\varphi(e_1, \\dots, e_n)$, d'où la formule annoncée.\\n\\item L'application $\\Phi : \\varphi \\in \\mathcal{A}_n(E) \\mapsto \\varphi(e_1, \\dots, e_n) \\in \\mathbb{K}$ est linéaire et injective par la formule précédente. Pour montrer qu'elle est bijective (et donc $\\dim \\mathcal{A}_n(E) = 1$), définissons explicitement $D : E^n \\to \\mathbb{K}$ par :\\n$$D(x_1, \\dots, x_n) = \\sum_{\\sigma \\in \\mathfrak{S}_n} \\varepsilon(\\sigma) \\prod_{j=1}^n x_{\\sigma(j), j}.$$\\n\\begin{itemize}\\n\\item \\emph{Multilinéarité :} chaque terme $\\prod_{j=1}^n x_{\\sigma(j), j}$ est un produit d'une coordonnée de $x_1$, d'une coordonnée de $x_2$, $\\dots$, d'une coordonnée de $x_n$, donc est linéaire en chaque $x_k$ (les coordonnées $x_{i, k}$ étant des formes linéaires sur $E$). Par combinaison linéaire, $D \\in \\mathcal{L}_n(E)$.\\n\\item \\emph{Caractère alterné :} supposons $x_p = x_q$ pour deux indices $1 \\le p < q \\le n$, et posons $\\tau = (p \\; q)$. Partitionnons $\\mathfrak{S}_n$ en paires $\\{\\sigma, \\sigma \\circ \\tau\\}$ (plus précisément, $\\mathfrak{S}_n = \\mathfrak{A}_n \\sqcup \\mathfrak{A}_n \\tau$). Pour tout $\\sigma \\in \\mathfrak{A}_n$, $\\varepsilon(\\sigma \\circ \\tau) = -\\varepsilon(\\sigma)$ et comme $x_{i, p} = x_{i, q}$ pour tout $i$, on a $\\prod_{j=1}^n x_{(\\sigma \\circ \\tau)(j), j} = \\prod_{j=1}^n x_{\\sigma(j), j}$. Les termes associés à $\\sigma$ et $\\sigma \\circ \\tau$ s'annulent donc deux à deux, d'où $D(x_1, \\dots, x_n) = 0$.\\n\\item \\emph{Normalisation :} pour $(e_1, \\dots, e_n)$, $x_{i, j} = \\delta_{i, j}$, donc le seul terme non nul dans la somme correspond à $\\sigma = \\mathrm{id}$, qui vaut $\\varepsilon(\\mathrm{id}) \\cdot 1 = 1$.\\n\\end{itemize}\\nAinsi $D \\in \\mathcal{A}_n(E)$ et $\\Phi(D) = 1$, ce qui achève la démonstration.\\n\\end{enumerate}"
+            }
+          ]
+        },
+        {
+          "section_numero": "III.1",
+          "titre": "Déterminant d'une famille de vecteurs dans une base",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "Définition III.1.1",
+              "titre": "Déterminant dans une base $\\mathcal{B}$",
+              "contenu_latex": "Soit $E$ un $\\mathbb{K}$-espace vectoriel de dimension $n \\ge 1$ muni d'une base $\\mathcal{B} = (e_1, \\dots, e_n)$. On appelle \\textbf{déterminant dans la base $\\mathcal{B}$}, noté $\\det_{\\mathcal{B}}$, l'unique forme $n$-linéaire alternée sur $E$ telle que $\\det_{\\mathcal{B}}(e_1, \\dots, e_n) = 1$.\\nPour toute famille $(x_1, \\dots, x_n) \\in E^n$ de coordonnées $(x_{i, j})$ dans $\\mathcal{B}$ :\\n$$\\det_{\\mathcal{B}}(x_1, \\dots, x_n) = \\sum_{\\sigma \\in \\mathfrak{S}_n} \\varepsilon(\\sigma) \\prod_{j=1}^n x_{\\sigma(j), j}.$$"
+            },
+            {
+              "type": "illustration",
+              "numero": "Illustration III.1.2",
+              "titre": "Interprétation géométrique du déterminant en dimension 2 et invariance par cisaillement",
+              "legende": "En dimension 2, det_B(u, v) = ad - bc représente l'aire algébrique orientée du parallélogramme engendré par u et v. L'opération v ↦ v + λu (transvection) conserve la base et la hauteur, d'où l'invariance du déterminant.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 280\" width=\"760\" height=\"280\">\n  <defs>\n    <marker id=\"vec-arrow\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0f172a\"/>\n    </marker>\n    <marker id=\"vec-blue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1d4ed8\"/>\n    </marker>\n    <marker id=\"vec-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"280\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"26\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Signification géométrique et invariance par transvection du déterminant en dimension 2</text>\n  <rect x=\"24\" y=\"42\" width=\"345\" height=\"218\" rx=\"8\" fill=\"#ffffff\" stroke=\"#e2e8f0\" stroke-width=\"1.2\"/>\n  <text x=\"196\" y=\"62\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12.5\" font-weight=\"bold\" fill=\"#1e293b\">1. Aire orientée det_B(u, v) = ad - bc</text>\n  <line x1=\"60\" y1=\"220\" x2=\"335\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#vec-arrow)\"/>\n  <line x1=\"75\" y1=\"235\" x2=\"75\" y2=\"75\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#vec-arrow)\"/>\n  <polygon points=\"75,220 225,200 285,110 135,130\" fill=\"#dbeafe\" fill-opacity=\"0.75\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <line x1=\"75\" y1=\"220\" x2=\"225\" y2=\"200\" stroke=\"#1d4ed8\" stroke-width=\"2.5\" marker-end=\"url(#vec-blue)\"/>\n  <line x1=\"75\" y1=\"220\" x2=\"135\" y2=\"130\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#vec-red)\"/>\n  <text x=\"160\" y=\"226\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">u = (a, b)</text>\n  <text x=\"82\" y=\"165\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#dc2626\">v = (c, d)</text>\n  <text x=\"180\" y=\"168\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11.5\" font-weight=\"bold\" fill=\"#1e3a8a\">Aire = |det(u, v)|</text>\n  <text x=\"196\" y=\"248\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">Orientation directe (u, v) ⇒ det(u, v) &gt; 0</text>\n  <rect x=\"391\" y=\"42\" width=\"345\" height=\"218\" rx=\"8\" fill=\"#ffffff\" stroke=\"#e2e8f0\" stroke-width=\"1.2\"/>\n  <text x=\"563\" y=\"62\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12.5\" font-weight=\"bold\" fill=\"#1e293b\">2. Transvection : det(u, v + λu) = det(u, v)</text>\n  <line x1=\"420\" y1=\"220\" x2=\"715\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#vec-arrow)\"/>\n  <line x1=\"435\" y1=\"235\" x2=\"435\" y2=\"75\" stroke=\"#94a3b8\" stroke-width=\"1.2\" marker-end=\"url(#vec-arrow)\"/>\n  <polygon points=\"435,220 555,220 585,130 465,130\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.2\" stroke-dasharray=\"4,3\"/>\n  <polygon points=\"435,220 555,220 665,130 545,130\" fill=\"#dcfce7\" fill-opacity=\"0.7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <line x1=\"435\" y1=\"220\" x2=\"555\" y2=\"220\" stroke=\"#1d4ed8\" stroke-width=\"2.5\" marker-end=\"url(#vec-blue)\"/>\n  <line x1=\"435\" y1=\"220\" x2=\"465\" y2=\"130\" stroke=\"#64748b\" stroke-width=\"1.8\" stroke-dasharray=\"3,2\"/>\n  <line x1=\"435\" y1=\"220\" x2=\"545\" y2=\"130\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#vec-red)\"/>\n  <line x1=\"465\" y1=\"130\" x2=\"545\" y2=\"130\" stroke=\"#d97706\" stroke-width=\"2\" marker-end=\"url(#vec-arrow)\"/>\n  <text x=\"495\" y=\"236\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">u (base identique)</text>\n  <text x=\"505\" y=\"122\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#b45309\">+ λu</text>\n  <text x=\"520\" y=\"172\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11.5\" font-weight=\"bold\" fill=\"#dc2626\">v + λu</text>\n  <text x=\"563\" y=\"248\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">Même base, même hauteur ⇒ déterminant invariant</text>\n</svg>"
+            },
+            {
+              "type": "theoreme",
+              "numero": "Théorème III.1.3",
+              "titre": "Caractérisation des bases et formule de changement de base",
+              "contenu_latex": "Soit $E$ un $\\mathbb{K}$-espace vectoriel de dimension $n \\ge 1$, $\\mathcal{B}$ une base de $E$ et $\\mathcal{F} = (x_1, \\dots, x_n)$ une famille de $n$ vecteurs de $E$.\\n\\begin{enumerate}\\n\\item $\\mathcal{F}$ est une \\textbf{base} de $E$ si et seulement si $\\det_{\\mathcal{B}}(x_1, \\dots, x_n) \\neq 0$.\\n\\item Pour toute autre base $\\mathcal{B}' = (e'_1, \\dots, e'_n)$ de $E$, on a la formule de changement de base :\\n$$\\det_{\\mathcal{B}}(x_1, \\dots, x_n) = \\det_{\\mathcal{B}}(\\mathcal{B}') \\cdot \\det_{\\mathcal{B}'}(x_1, \\dots, x_n).$$\\nEn particulier, $\\det_{\\mathcal{B}}(\\mathcal{B}') \\cdot \\det_{\\mathcal{B}'}(\\mathcal{B}) = 1$.\\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration III.1.3",
+              "contenu_latex": "\\begin{enumerate}\\n\\item Si $\\mathcal{F}$ n'est pas une base de $E$, comme $|\\mathcal{F}| = n = \\dim E$, $\\mathcal{F}$ est liée, donc $\\det_{\\mathcal{B}}(\\mathcal{F}) = 0$ d'après le Théorème II.2.3. Réciproquement, si $\\mathcal{F}$ est une base de $E$, appliquons le Théorème II.3.1 à la forme $n$-linéaire alternée $\\varphi = \\det_{\\mathcal{B}}$ dans la base $\\mathcal{F}$ : pour tout $(y_1, \\dots, y_n) \\in E^n$, $\\det_{\\mathcal{B}}(y_1, \\dots, y_n) = \\det_{\\mathcal{F}}(y_1, \\dots, y_n) \\cdot \\det_{\\mathcal{B}}(\\mathcal{F})$. En évaluant en $(y_1, \\dots, y_n) = \\mathcal{B}$, il vient $1 = \\det_{\\mathcal{B}}(\\mathcal{B}) = \\det_{\\mathcal{F}}(\\mathcal{B}) \\cdot \\det_{\\mathcal{B}}(\\mathcal{F})$, ce qui prouve que $\\det_{\\mathcal{B}}(\\mathcal{F}) \\neq 0$.\\n\\item En appliquant le Théorème II.3.1 à $\\varphi = \\det_{\\mathcal{B}} \\in \\mathcal{A}_n(E)$ dans la base $\\mathcal{B}'$, on obtient directement $\\det_{\\mathcal{B}}(x_1, \\dots, x_n) = \\det_{\\mathcal{B}'}(x_1, \\dots, x_n) \\cdot \\det_{\\mathcal{B}}(\\mathcal{B}')$.\\n\\end{enumerate}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_numero": 7,
+      "chapitre": "Chapitre III — Déterminant d'un endomorphisme",
+      "sections": [
+        {
+          "section_numero": "III.2",
+          "titre": "Définition intrinsèque et propriétés algébriques de $\\det(u)$",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "numero": "Théorème III.2.1",
+              "titre": "Existence et indépendance de la base du déterminant d'un endomorphisme",
+              "contenu_latex": "Soient $E$ un $\\mathbb{K}$-espace vectoriel de dimension finie $n \\ge 1$ et $u \\in \\mathcal{L}(E)$ un endomorphisme de $E$. Le scalaire\\n$$\\det_{\\mathcal{B}}(u(e_1), u(e_2), \\dots, u(e_n))$$\\nest \\textbf{indépendant du choix de la base} $\\mathcal{B} = (e_1, \\dots, e_n)$ de $E$. On l'appelle le \\textbf{déterminant de l'endomorphisme $u$} et on le note simplement $\\det(u)$."
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration III.2.1",
+              "contenu_latex": "Fixons une base $\\mathcal{B} = (e_1, \\dots, e_n)$ de $E$ et définissons l'application $\\varphi_u : E^n \\to \\mathbb{K}$ par :\\n$$\\forall (x_1, \\dots, x_n) \\in E^n, \\qquad \\varphi_u(x_1, \\dots, x_n) = \\det_{\\mathcal{B}}(u(x_1), u(x_2), \\dots, u(x_n)).$$\\nVérifions que $\\varphi_u \\in \\mathcal{A}_n(E)$ :\\n\\begin{itemize}\\n\\item Pour chaque $k \\in [\\![1, n]\\!]$, l'application $x_k \\mapsto \\varphi_u(x_1, \\dots, x_k, \\dots, x_n)$ est la composée de l'application linéaire $u$ et de la forme linéaire $y \\mapsto \\det_{\\mathcal{B}}(u(x_1), \\dots, y, \\dots, u(x_n))$, donc est linéaire : $\\varphi_u \\in \\mathcal{L}_n(E)$.\\n\\item Si $x_i = x_j$ pour $i \\neq j$, alors $u(x_i) = u(x_j)$, et comme $\\det_{\\mathcal{B}}$ est alternée, $\\varphi_u(x_1, \\dots, x_n) = 0$. Ainsi $\\varphi_u \\in \\mathcal{A}_n(E)$.\\n\\end{itemize}\\nD'après le Théorème II.3.1, $\\varphi_u$ est proportionnelle à $\\det_{\\mathcal{B}}$ : pour toute famille $(x_1, \\dots, x_n) \\in E^n$,\\n$$\\det_{\\mathcal{B}}(u(x_1), \\dots, u(x_n)) = \\varphi_u(e_1, \\dots, e_n) \\cdot \\det_{\\mathcal{B}}(x_1, \\dots, x_n) = \\det_{\\mathcal{B}}(u(e_1), \\dots, u(e_n)) \\cdot \\det_{\\mathcal{B}}(x_1, \\dots, x_n).$$\\nÉvaluons cette identité fondamentale sur une \\emph{autre} base $\\mathcal{B}' = (e'_1, \\dots, e'_n)$ de $E$ :\\n$$\\det_{\\mathcal{B}}(u(e'_1), \\dots, u(e'_n)) = \\det_{\\mathcal{B}}(u(e_1), \\dots, u(e_n)) \\cdot \\det_{\\mathcal{B}}(\\mathcal{B}').$$\\nOr par la formule de changement de base (Théorème III.1.3), le membre de gauche vaut aussi $\\det_{\\mathcal{B}}(\\mathcal{B}') \\cdot \\det_{\\mathcal{B}'}(u(e'_1), \\dots, u(e'_n))$. Comme $\\mathcal{B}'$ est une base, $\\det_{\\mathcal{B}}(\\mathcal{B}') \\neq 0$, et après simplification par ce scalaire non nul, il reste :\\n$$\\det_{\\mathcal{B}'}(u(e'_1), \\dots, u(e'_n)) = \\det_{\\mathcal{B}}(u(e_1), \\dots, u(e_n)).$$"
+            },
+            {
+              "type": "theoreme",
+              "numero": "Théorème III.2.2",
+              "titre": "Multiplicativité du déterminant et caractérisation des automorphismes",
+              "contenu_latex": "Soit $E$ un $\\mathbb{K}$-espace vectoriel de dimension finie $n \\ge 1$.\\n\\begin{enumerate}\\n\\item Pour tous $u, v \\in \\mathcal{L}(E)$ :\\n$$\\det(u \\circ v) = \\det(u) \\det(v).$$\\n\\item Pour tout $\\lambda \\in \\mathbb{K}$ et tout $u \\in \\mathcal{L}(E)$, $\\det(\\lambda u) = \\lambda^n \\det(u)$. En particulier, $\\det(\\lambda \\mathrm{id}_E) = \\lambda^n$.\\n\\item Un endomorphisme $u \\in \\mathcal{L}(E)$ est un \\textbf{automorphisme} ($u \\in GL(E)$) si et seulement si $\\det(u) \\neq 0$. Dans ce cas, $\\det(u^{-1}) = (\\det(u))^{-1}$.\\n\\item L'application $\\det : (GL(E), \\circ) \\to (\\mathbb{K}^*, \\times)$ est un morphisme de groupes surjectif.\\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration III.2.2",
+              "contenu_latex": "\\begin{enumerate}\\n\\item Soit $\\mathcal{B} = (e_1, \\dots, e_n)$ une base de $E$. En utilisant l'identité établie au cours de la Démonstration III.2.1 pour la famille $(v(e_1), \\dots, v(e_n))$ :\\n$$\\det(u \\circ v) = \\det_{\\mathcal{B}}(u(v(e_1)), \\dots, u(v(e_n))) = \\det(u) \\cdot \\det_{\\mathcal{B}}(v(e_1), \\dots, v(e_n)) = \\det(u) \\det(v).$$\\n\\item Par $n$-linéarité de $\\det_{\\mathcal{B}}$, $\\det(\\lambda u) = \\det_{\\mathcal{B}}(\\lambda u(e_1), \\dots, \\lambda u(e_n)) = \\lambda^n \\det_{\\mathcal{B}}(u(e_1), \\dots, u(e_n)) = \\lambda^n \\det(u)$.\\n\\item En dimension finie $n$, $u \\in GL(E) \\iff (u(e_1), \\dots, u(e_n))$ est une base de $E$ (image d'une base par un endomorphisme), ce qui équivaut d'après le Théorème III.1.3 à $\\det_{\\mathcal{B}}(u(e_1), \\dots, u(e_n)) = \\det(u) \\neq 0$. De plus, si $u \\in GL(E)$, $1 = \\det(\\mathrm{id}_E) = \\det(u \\circ u^{-1}) = \\det(u)\\det(u^{-1})$.\\n\\item Le caractère morphique résulte de (1) et (3). Pour tout $\\alpha \\in \\mathbb{K}^*$, l'endomorphisme $u$ défini sur $\\mathcal{B}$ par $u(e_1) = \\alpha e_1$ et $u(e_k) = e_k$ pour $k \\ge 2$ vérifie $\\det(u) = \\alpha$, d'où la surjectivité.\\n\\end{enumerate}"
+            },
+            {
+              "type": "exemple",
+              "numero": "Exemple III.2.3",
+              "titre": "Déterminant d'un projecteur et d'une symétrie en dimension finie",
+              "contenu_latex": "\\begin{itemize}\\n\\item \\textbf{Projecteur :} Soit $p \\in \\mathcal{L}(E)$ un projecteur ($p^2 = p$) de rang $r = \\dim(\\mathrm{Im}\\, p)$. En choisissant une base adaptée à $E = \\mathrm{Im}\\, p \\oplus \\ker p$, la matrice de $p$ est diagonale par blocs $\\mathrm{diag}(I_r, 0_{n-r})$. Ainsi, $\\det(p) = 1$ si $p = \\mathrm{id}_E$ ($r = n$), et $\\det(p) = 0$ sinon ($r < n$).\\n\\item \\textbf{Symétrie :} Soit $s \\in \\mathcal{L}(E)$ une symétrie ($s^2 = \\mathrm{id}_E$) par rapport à $F = \\ker(s - \\mathrm{id}_E)$ parallèlement à $G = \\ker(s + \\mathrm{id}_E)$. Dans une base adaptée à $E = F \\oplus G$, la matrice de $s$ est $\\mathrm{diag}(I_{\\dim F}, -I_{\\dim G})$, donc :\\n$$\\det(s) = (-1)^{\\dim G} = (-1)^{n - \\dim F}.$$\\nEn particulier, une réflexion hyperplan ($\\dim G = 1$) a pour déterminant $-1$.\\n\\end{itemize}"
+            },
+            {
+              "type": "remarque",
+              "numero": "Remarque III.2.4",
+              "titre": "Attention : l'application $u \\mapsto \\det(u)$ n'est PAS linéaire !",
+              "contenu_latex": "C'est une faute gravissime en MPSI : $\\det(u + v) \\neq \\det(u) + \\det(v)$ en général ! Par exemple, pour $E = \\mathbb{R}^2$, $\\det(\\mathrm{id}_E + \\mathrm{id}_E) = \\det(2\\mathrm{id}_E) = 2^2 = 4 \\neq 1 + 1 = 2$. Le déterminant est une application \\emph{polynomiale homogène de degré $n$} sur $\\mathcal{L}(E)$, et non linéaire (sauf si $n = 1$)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_numero": 8,
+      "chapitre": "Chapitre IV — Déterminant d'une matrice carrée",
+      "sections": [
+        {
+          "section_numero": "IV.1",
+          "titre": "Définition matricielle, transposition et matrices triangulaires par blocs",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "Définition IV.1.1",
+              "titre": "Déterminant d'une matrice carrée",
+              "contenu_latex": "Soit $A = (a_{i, j})_{1 \\le i, j \\le n} \\in \\mathcal{M}_n(\\mathbb{K})$ une matrice carrée de colonnes $C_1, C_2, \\dots, C_n \\in \\mathcal{M}_{n, 1}(\\mathbb{K})$. On appelle \\textbf{déterminant de $A$}, noté $\\det(A)$ ou $\\begin{vmatrix} a_{1,1} & \\cdots & a_{1,n} \\\\ \\vdots & & \\vdots \\\\ a_{n,1} & \\cdots & a_{n,n} \\end{vmatrix}$, le déterminant de la famille de ses colonnes dans la base canonique $\\mathcal{B}_0$ de $\\mathcal{M}_{n, 1}(\\mathbb{K})$ :\\n$$\\det(A) = \\det_{\\mathcal{B}_0}(C_1, C_2, \\dots, C_n) = \\sum_{\\sigma \\in \\mathfrak{S}_n} \\varepsilon(\\sigma) \\prod_{j=1}^n a_{\\sigma(j), j}.$$\\nSi $u_A \\in \\mathcal{L}(\\mathbb{K}^n)$ est l'endomorphisme canoniquement associé à $A$ (et plus généralement si $A = \\mathrm{Mat}_{\\mathcal{B}}(u)$ pour un endomorphisme $u$ d'un espace $E$ de dimension $n$ dans une base quelconque $\\mathcal{B}$), on a $\\det(A) = \\det(u)$."
+            },
+            {
+              "type": "proposition",
+              "numero": "Proposition IV.1.2",
+              "titre": "Propriétés multiplicatives et invariance par similitude",
+              "contenu_latex": "\\begin{enumerate}\\n\\item Pour toutes matrices $A, B \\in \\mathcal{M}_n(\\mathbb{K})$, $\\det(AB) = \\det(A)\\det(B)$, et pour tout $\\lambda \\in \\mathbb{K}$, $\\det(\\lambda A) = \\lambda^n \\det(A)$.\\n\\item $A \\in GL_n(\\mathbb{K}) \\iff \\det(A) \\neq 0$, et dans ce cas $\\det(A^{-1}) = (\\det(A))^{-1}$.\\n\\item Deux matrices semblables ont même déterminant : si $B = P^{-1} A P$ avec $P \\in GL_n(\\mathbb{K})$, alors $\\det(B) = \\det(A)$.\\n\\end{enumerate}"
+            },
+            {
+              "type": "theoreme",
+              "numero": "Théorème IV.1.3",
+              "titre": "Invariance du déterminant par transposition",
+              "contenu_latex": "Pour toute matrice carrée $A \\in \\mathcal{M}_n(\\mathbb{K})$ :\\n$$\\det(A^\\top) = \\det(A).$$\\nPar conséquent, le déterminant d'une matrice carrée est également une \\textbf{forme $n$-linéaire alternée de ses lignes} $(L_1, \\dots, L_n)$."
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration IV.1.3",
+              "contenu_latex": "Notons $A = (a_{i, j})$ et $A^\\top = (b_{i, j})$ où $b_{i, j} = a_{j, i}$. Par la formule de Leibniz appliquée à $A^\\top$ :\\n$$\\det(A^\\top) = \\sum_{\\sigma \\in \\mathfrak{S}_n} \\varepsilon(\\sigma) \\prod_{j=1}^n b_{\\sigma(j), j} = \\sum_{\\sigma \\in \\mathfrak{S}_n} \\varepsilon(\\sigma) \\prod_{j=1}^n a_{j, \\sigma(j)}.$$\\nDans chaque produit $\\prod_{j=1}^n a_{j, \\sigma(j)}$, réordonnons les facteurs par le changement d'indice bijectif $k = \\sigma(j) \\iff j = \\sigma^{-1}(k)$ :\\n$$\\prod_{j=1}^n a_{j, \\sigma(j)} = \\prod_{k=1}^n a_{\\sigma^{-1}(k), k}.$$\\nDe plus, d'après le Théorème I.5.3, $\\varepsilon(\\sigma) = \\varepsilon(\\sigma^{-1})$. Enfin, l'application $\\sigma \\mapsto \\sigma^{-1}$ étant une bijection de $\\mathfrak{S}_n$ sur lui-même, posons $\\tau = \\sigma^{-1}$ dans la somme :\\n$$\\det(A^\\top) = \\sum_{\\tau \\in \\mathfrak{S}_n} \\varepsilon(\\tau) \\prod_{k=1}^n a_{\\tau(k), k} = \\det(A).$$"
+            },
+            {
+              "type": "proposition",
+              "numero": "Proposition IV.1.4",
+              "titre": "Déterminant d'une matrice triangulaire",
+              "contenu_latex": "Le déterminant d'une matrice triangulaire (supérieure ou inférieure) $T = (t_{i, j}) \\in \\mathcal{M}_n(\\mathbb{K})$ est égal au produit de ses coefficients diagonaux :\\n$$\\det(T) = \\prod_{i=1}^n t_{i, i}.$$"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration IV.1.4",
+              "contenu_latex": "Par transposition (Théorème IV.1.3), il suffit de traiter le cas où $T$ est triangulaire supérieure ($t_{i, j} = 0$ dès que $i > j$). Dans la formule de Leibniz $\\det(T) = \\sum_{\\sigma \\in \\mathfrak{S}_n} \\varepsilon(\\sigma) \\prod_{j=1}^n t_{\\sigma(j), j}$, pour que le produit associé à $\\sigma$ soit non nul, il faut que $\\sigma(j) \\le j$ pour tout $j \\in [\\![1, n]\\!]$. Montrons par récurrence sur $j$ que cela impose $\\sigma(j) = j$ : pour $j = 1$, $\\sigma(1) \\le 1 \\implies \\sigma(1) = 1$ ; si $\\sigma(1) = 1, \\dots, \\sigma(j-1) = j-1$, alors $\\sigma(j) \\notin \\{1, \\dots, j-1\\}$ par injectivité de $\\sigma$, et comme $\\sigma(j) \\le j$, on a $\\sigma(j) = j$. Ainsi seul le terme $\\sigma = \\mathrm{id}$ subsiste, d'où $\\det(T) = \\varepsilon(\\mathrm{id}) \\prod_{j=1}^n t_{j, j} = \\prod_{j=1}^n t_{j, j}$."
+            },
+            {
+              "type": "theoreme",
+              "numero": "Théorème IV.1.5",
+              "titre": "Déterminant d'une matrice triangulaire par blocs",
+              "contenu_latex": "Soit $M = \\begin{pmatrix} A & B \\\\ 0_{q, p} & D \\end{pmatrix} \\in \\mathcal{M}_{p+q}(\\mathbb{K})$ une matrice triangulaire supérieure par blocs, où $A \\in \\mathcal{M}_p(\\mathbb{K})$ et $D \\in \\mathcal{M}_q(\\mathbb{K})$ sont des matrices \\textbf{carrées} (et $B \\in \\mathcal{M}_{p, q}(\\mathbb{K})$). Alors :\\n$$\\det(M) = \\det(A) \\det(D).$$\\nLe résultat demeure identique pour une matrice triangulaire inférieure par blocs $\\begin{pmatrix} A & 0_{p, q} \\\\ C & D \\end{pmatrix}$ (par transposition)."
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration IV.1.5",
+              "contenu_latex": "Fixons $B$ et $D$, et considérons l'application $\\Phi : A \\in \\mathcal{M}_p(\\mathbb{K}) \\mapsto \\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} \\in \\mathbb{K}$. En identifiant $A$ à la famille de ses $p$ colonnes $(C_1, \\dots, C_p) \\in (\\mathbb{K}^p)^p$, les $p$ premières colonnes de $M$ sont $\\begin{pmatrix} C_1 \\\\ 0 \\end{pmatrix}, \\dots, \\begin{pmatrix} C_p \\\\ 0 \\end{pmatrix}$, tandis que les $q$ dernières colonnes sont fixées. Comme le déterminant de $M$ est $(p+q)$-linéaire alterné par rapport à ses colonnes, l'application $(C_1, \\dots, C_p) \\mapsto \\Phi(C_1, \\dots, C_p)$ est une forme $p$-linéaire alternée sur $\\mathbb{K}^p$.\\nD'après le Théorème II.3.1, il existe un scalaire $\\lambda(B, D)$ indépendant de $A$ tel que pour tout $A \\in \\mathcal{M}_p(\\mathbb{K})$ :\\n$$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\lambda(B, D) \\det(A).$$\\nÉvaluons cette identité pour $A = I_p$ : $\\lambda(B, D) = \\det \\begin{pmatrix} I_p & B \\\\ 0 & D \\end{pmatrix}$. Maintenant, à $I_p$ fixé, l'application $D \\mapsto \\det \\begin{pmatrix} I_p & B \\\\ 0 & D \\end{pmatrix}$ est de même une forme $q$-linéaire alternée des colonnes de $D$, donc vaut $\\mu(B) \\det(D)$ où $\\mu(B) = \\det \\begin{pmatrix} I_p & B \\\\ 0 & I_q \\end{pmatrix}$. Or $\\begin{pmatrix} I_p & B \\\\ 0 & I_q \\end{pmatrix}$ est une matrice triangulaire supérieure ayant uniquement des $1$ sur sa diagonale principale, donc $\\mu(B) = 1$ par la Proposition IV.1.4. Finalement, $\\det(M) = \\det(A)\\det(D)$."
+            },
+            {
+              "type": "illustration",
+              "numero": "Illustration IV.1.6",
+              "titre": "Structure d'une matrice triangulaire par blocs",
+              "legende": "Le déterminant d'une matrice triangulaire par blocs vaut det(A)det(D) à condition impérative que les blocs diagonaux A et D soient carrés.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 250\" width=\"760\" height=\"250\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"250\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Déterminant d'une matrice triangulaire supérieure par blocs</text>\n  <text x=\"105\" y=\"138\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"18\" font-weight=\"bold\" fill=\"#0f172a\">det</text>\n  <path d=\"M 155 55 L 143 55 L 143 215 L 155 215\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.5\"/>\n  <rect x=\"155\" y=\"62\" width=\"75\" height=\"65\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"192\" y=\"99\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#1e3a8a\">A</text>\n  <text x=\"192\" y=\"118\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#1e40af\">(p × p)</text>\n  <rect x=\"238\" y=\"62\" width=\"95\" height=\"65\" rx=\"4\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n  <text x=\"285\" y=\"99\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#334155\">B</text>\n  <text x=\"285\" y=\"118\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#475569\">(p × q)</text>\n  <rect x=\"155\" y=\"135\" width=\"75\" height=\"75\" rx=\"4\" fill=\"#fef2f2\" stroke=\"#f87171\" stroke-width=\"1.5\" stroke-dasharray=\"4,2\"/>\n  <text x=\"192\" y=\"177\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"18\" font-weight=\"bold\" fill=\"#dc2626\">0</text>\n  <text x=\"192\" y=\"198\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#b91c1c\">(q × p)</text>\n  <rect x=\"238\" y=\"135\" width=\"95\" height=\"75\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"285\" y=\"177\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#14532d\">D</text>\n  <text x=\"285\" y=\"198\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#15803d\">(q × q)</text>\n  <path d=\"M 333 55 L 345 55 L 345 215 L 333 215\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.5\"/>\n  <text x=\"385\" y=\"142\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"22\" font-weight=\"bold\" fill=\"#0f172a\">=</text>\n  <rect x=\"420\" y=\"95\" width=\"310\" height=\"80\" rx=\"10\" fill=\"#ffffff\" stroke=\"#93c5fd\" stroke-width=\"1.8\"/>\n  <text x=\"575\" y=\"132\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"18\" font-weight=\"bold\" fill=\"#1e3a8a\">det(A) × det(D)</text>\n  <text x=\"575\" y=\"158\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11.5\" fill=\"#475569\">Indépendant du bloc B (A et D obligatoirement carrées)</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_numero": 9,
+      "chapitre": "Chapitre IV — Déterminant d'une matrice carrée (suite)",
+      "sections": [
+        {
+          "section_numero": "IV.2",
+          "titre": "Opérations élémentaires sur les lignes et les colonnes — Pivot de Gauss",
+          "blocs": [
+            {
+              "type": "proposition",
+              "numero": "Proposition IV.2.1",
+              "titre": "Effet des trois opérations élémentaires sur un déterminant",
+              "contenu_latex": "Soit $A \\in \\mathcal{M}_n(\\mathbb{K})$ de lignes $L_1, \\dots, L_n$ et de colonnes $C_1, \\dots, C_n$.\\n\\begin{enumerate}\\n\\item \\textbf{Transvection :} Ajouter à une ligne (resp. une colonne) un multiple d'une \\emph{autre} ligne (resp. colonne), soit $L_i \\leftarrow L_i + \\lambda L_j$ (avec $i \\neq j$ et $\\lambda \\in \\mathbb{K}$), \\textbf{ne modifie pas le déterminant} : $\\det(A') = \\det(A)$.\\n\\item \\textbf{Dilatation :} Multiplier une ligne (resp. une colonne) par un scalaire $\\lambda \\in \\mathbb{K}$, soit $L_i \\leftarrow \\lambda L_i$, \\textbf{multiplie le déterminant par $\\lambda$} : $\\det(A') = \\lambda \\det(A)$.\\n\\item \\textbf{Transposition (échange) :} Échanger deux lignes (resp. deux colonnes) distinctes, soit $L_i \\leftrightarrow L_j$ ($i \\neq j$), \\textbf{multiplie le déterminant par $-1$} : $\\det(A') = -\\det(A)$.\\n\\end{enumerate}"
+            },
+            {
+              "type": "remarque",
+              "numero": "Remarque IV.2.2",
+              "titre": "Piège mortel : l'opération $L_i \\leftarrow \\alpha L_i + \\beta L_j$ !",
+              "contenu_latex": "\\textbf{Danger absolu en calcul de déterminant !} Lorsqu'on résout un système linéaire, écrire $L_2 \\leftarrow 3L_2 - 2L_1$ ne change pas l'ensemble des solutions. En revanche, pour un déterminant, cette écriture combine une dilatation par $3$ et une transvection : elle \\textbf{multiplie le déterminant par $3$} !\\n\\textbf{Règle d'or :} Ne modifiez \\emph{jamais} simultanément plusieurs lignes dans une même étape si vous ne maîtrisez pas la composition des opérations, et assurez-vous que le coefficient devant la ligne modifiée $L_i$ soit toujours égal à $1$ ($L_i \\leftarrow L_i + \\sum_{j \\neq i} \\lambda_j L_j$)."
+            },
+            {
+              "type": "illustration",
+              "numero": "Illustration IV.2.3",
+              "titre": "Algorithme de réduction d'un déterminant par pivot de Gauss",
+              "legende": "En utilisant un pivot non nul a₁₁ et des transvections Lᵢ ← Lᵢ - (aᵢ₁/a₁₁)L₁, on annule toute la première colonne sous le pivot sans changer la valeur du déterminant, ramenant le calcul à l'ordre n - 1 en O(n³) opérations.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 245\" width=\"760\" height=\"245\">\n  <defs>\n    <marker id=\"step-arrow\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"245\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"26\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"14.5\" font-weight=\"bold\" fill=\"#0f172a\">Stratégie pratique de calcul : Réduction par opérations élémentaires (Pivot de Gauss)</text>\n  <rect x=\"24\" y=\"48\" width=\"205\" height=\"170\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <text x=\"126\" y=\"70\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e293b\">Étape 1 : Choisir un pivot</text>\n  <rect x=\"52\" y=\"84\" width=\"35\" height=\"28\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"69\" y=\"103\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#92400e\">a₁₁</text>\n  <text x=\"115\" y=\"103\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a₁₂</text>\n  <text x=\"165\" y=\"103\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a₁₃</text>\n  <text x=\"69\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a₂₁</text>\n  <text x=\"115\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a₂₂</text>\n  <text x=\"165\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a₂₃</text>\n  <text x=\"69\" y=\"167\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a₃₁</text>\n  <text x=\"115\" y=\"167\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a₃₂</text>\n  <text x=\"165\" y=\"167\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a₃₃</text>\n  <text x=\"126\" y=\"202\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10.5\" fill=\"#475569\">Échange L₁ ↔ Lₖ ⇒ signe (−1)</text>\n  <line x1=\"234\" y1=\"133\" x2=\"268\" y2=\"133\" stroke=\"#2563eb\" stroke-width=\"2.2\" marker-end=\"url(#step-arrow)\"/>\n  <rect x=\"276\" y=\"48\" width=\"210\" height=\"170\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <text x=\"381\" y=\"70\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e293b\">Étape 2 : Transvections</text>\n  <rect x=\"304\" y=\"84\" width=\"35\" height=\"28\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"321\" y=\"103\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#92400e\">a₁₁</text>\n  <text x=\"367\" y=\"103\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a₁₂</text>\n  <text x=\"417\" y=\"103\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a₁₃</text>\n  <text x=\"321\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#16a34a\">0</text>\n  <text x=\"367\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a'₂₂</text>\n  <text x=\"417\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a'₂₃</text>\n  <text x=\"321\" y=\"167\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#16a34a\">0</text>\n  <text x=\"367\" y=\"167\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a'₃₂</text>\n  <text x=\"417\" y=\"167\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">a'₃₃</text>\n  <text x=\"381\" y=\"202\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10.5\" fill=\"#065f46\">Lᵢ ← Lᵢ − (aᵢ₁/a₁₁)L₁ (invariant)</text>\n  <line x1=\"491\" y1=\"133\" x2=\"525\" y2=\"133\" stroke=\"#2563eb\" stroke-width=\"2.2\" marker-end=\"url(#step-arrow)\"/>\n  <rect x=\"533\" y=\"48\" width=\"203\" height=\"170\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/>\n  <text x=\"634\" y=\"70\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">Étape 3 : Réduction d'ordre</text>\n  <text x=\"634\" y=\"115\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12.5\" font-weight=\"bold\" fill=\"#1e40af\">det(A) = ± a₁₁ · det(A')</text>\n  <text x=\"634\" y=\"145\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">Développement colonne 1</text>\n  <text x=\"634\" y=\"165\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">(un seul terme non nul !)</text>\n  <text x=\"634\" y=\"202\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#1d4ed8\">Coût : O(n³) au lieu de O(n!)</text>\n</svg>"
+            },
+            {
+              "type": "exemple",
+              "numero": "Exemple IV.2.4",
+              "titre": "Calcul complet d'un déterminant $4 \\times 4$ symétrique à paramètre",
+              "contenu_latex": "Soient $a, b \\in \\mathbb{K}$ et calculons $D_4 = \\begin{vmatrix} a & b & b & b \\\\ b & a & b & b \\\\ b & b & a & b \\\\ b & b & b & a \\end{vmatrix}$.\\n\\begin{enumerate}\\n\\item Effectuons l'opération $C_1 \\leftarrow C_1 + C_2 + C_3 + C_4$ (composition de trois transvections sur $C_1$, donc déterminant invariant) :\\n$$D_4 = \\begin{vmatrix} a+3b & b & b & b \\\\ a+3b & a & b & b \\\\ a+3b & b & a & b \\\\ a+3b & b & b & a \\end{vmatrix} = (a+3b) \\begin{vmatrix} 1 & b & b & b \\\\ 1 & a & b & b \\\\ 1 & b & a & b \\\\ 1 & b & b & a \\end{vmatrix}$$\\npar linéarité par rapport à la première colonne.\\n\\item Effectuons maintenant simultanément les trois transvections $L_2 \\leftarrow L_2 - L_1$, $L_3 \\leftarrow L_3 - L_1$, $L_4 \\leftarrow L_4 - L_1$ (qui laissent $L_1$ intacte, donc n'interfèrent pas entre elles et conservent le déterminant) :\\n$$D_4 = (a+3b) \\begin{vmatrix} 1 & b & b & b \\\\ 0 & a-b & 0 & 0 \\\\ 0 & 0 & a-b & 0 \\\\ 0 & 0 & 0 & a-b \\end{vmatrix}.$$\\n\\item La matrice obtenue est triangulaire supérieure : par la Proposition IV.1.4, on obtient immédiatement :\\n$$D_4 = (a + 3b)(a - b)^3.$$\\n\\end{enumerate}\\nCe raisonnement se généralise immédiatement à l'ordre $n$ : $D_n = (a + (n-1)b)(a - b)^{n-1}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_numero": 10,
+      "chapitre": "Chapitre IV — Déterminant d'une matrice carrée (suite)",
+      "sections": [
+        {
+          "section_numero": "IV.3",
+          "titre": "Développement par rapport à une ligne ou une colonne, comatrice et formules de Cramer",
+          "blocs": [
+            {
+              "type": "definition",
+              "numero": "Définition IV.3.1",
+              "titre": "Sous-matrice extraite, mineur, cofacteur et comatrice",
+              "contenu_latex": "Soit $A = (a_{i, j}) \\in \\mathcal{M}_n(\\mathbb{K})$ avec $n \\ge 2$. Pour tout couple $(i, j) \\in [\\![1, n]\\!]^2$ :\\n\\begin{enumerate}\\n\\item On note $A_{i, j} \\in \\mathcal{M}_{n-1}(\\mathbb{K})$ la sous-matrice obtenue en supprimant la $i$-ème ligne et la $j$-ème colonne de $A$.\\n\\item Le scalaire $\\Delta_{i, j} = \\det(A_{i, j})$ est appelé le \\textbf{mineur} d'indice $(i, j)$ de $A$.\\n\\item Le scalaire $c_{i, j} = (-1)^{i+j} \\Delta_{i, j} = (-1)^{i+j} \\det(A_{i, j})$ est appelé le \\textbf{cofacteur} d'indice $(i, j)$ de $A$.\\n\\item La matrice $\\mathrm{Com}(A) = (c_{i, j})_{1 \\le i, j \\le n} \\in \\mathcal{M}_n(\\mathbb{K})$ est appelée la \\textbf{comatrice} de $A$.\\n\\end{enumerate}"
+            },
+            {
+              "type": "illustration",
+              "numero": "Illustration IV.3.2",
+              "titre": "Règle du damier des signes et extraction du mineur Δ₂₃",
+              "legende": "Pour calculer le cofacteur c₂₃ = (-1)²⁺³ Δ₂₃, on applique le signe issu du damier alterné en position (2,3), puis on calcule le déterminant de la sous-matrice A₂₃ obtenue en rayant la ligne 2 et la colonne 3.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 290\" width=\"760\" height=\"290\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"290\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Développement selon la ligne i ou la colonne j : Damier des signes et extraction du mineur Δᵢⱼ</text>\n  <rect x=\"30\" y=\"48\" width=\"270\" height=\"215\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/>\n  <text x=\"165\" y=\"70\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e293b\">Damier des signes (-1)^(i+j)</text>\n  <g transform=\"translate(65, 85)\">\n    <rect x=\"0\" y=\"0\" width=\"45\" height=\"36\" fill=\"#dbeafe\" stroke=\"#94a3b8\"/><text x=\"22\" y=\"23\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#1d4ed8\">+</text>\n    <rect x=\"45\" y=\"0\" width=\"45\" height=\"36\" fill=\"#fee2e2\" stroke=\"#94a3b8\"/><text x=\"67\" y=\"23\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#dc2626\">−</text>\n    <rect x=\"90\" y=\"0\" width=\"45\" height=\"36\" fill=\"#dbeafe\" stroke=\"#94a3b8\"/><text x=\"112\" y=\"23\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#1d4ed8\">+</text>\n    <rect x=\"135\" y=\"0\" width=\"45\" height=\"36\" fill=\"#fee2e2\" stroke=\"#94a3b8\"/><text x=\"157\" y=\"23\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#dc2626\">−</text>\n    <rect x=\"0\" y=\"36\" width=\"45\" height=\"36\" fill=\"#fee2e2\" stroke=\"#94a3b8\"/><text x=\"22\" y=\"59\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#dc2626\">−</text>\n    <rect x=\"45\" y=\"36\" width=\"45\" height=\"36\" fill=\"#dbeafe\" stroke=\"#94a3b8\"/><text x=\"67\" y=\"59\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#1d4ed8\">+</text>\n    <rect x=\"90\" y=\"36\" width=\"45\" height=\"36\" fill=\"#fee2e2\" stroke=\"#94a3b8\"/><text x=\"112\" y=\"59\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#dc2626\">−</text>\n    <rect x=\"135\" y=\"36\" width=\"45\" height=\"36\" fill=\"#dbeafe\" stroke=\"#94a3b8\"/><text x=\"157\" y=\"59\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#1d4ed8\">+</text>\n    <rect x=\"0\" y=\"72\" width=\"45\" height=\"36\" fill=\"#dbeafe\" stroke=\"#94a3b8\"/><text x=\"22\" y=\"95\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#1d4ed8\">+</text>\n    <rect x=\"45\" y=\"72\" width=\"45\" height=\"36\" fill=\"#fee2e2\" stroke=\"#94a3b8\"/><text x=\"67\" y=\"95\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#dc2626\">−</text>\n    <rect x=\"90\" y=\"72\" width=\"45\" height=\"36\" fill=\"#dbeafe\" stroke=\"#94a3b8\"/><text x=\"112\" y=\"95\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#1d4ed8\">+</text>\n    <rect x=\"135\" y=\"72\" width=\"45\" height=\"36\" fill=\"#fee2e2\" stroke=\"#94a3b8\"/><text x=\"157\" y=\"95\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#dc2626\">−</text>\n    <rect x=\"0\" y=\"108\" width=\"45\" height=\"36\" fill=\"#fee2e2\" stroke=\"#94a3b8\"/><text x=\"22\" y=\"131\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#dc2626\">−</text>\n    <rect x=\"45\" y=\"108\" width=\"45\" height=\"36\" fill=\"#dbeafe\" stroke=\"#94a3b8\"/><text x=\"67\" y=\"131\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#1d4ed8\">+</text>\n    <rect x=\"90\" y=\"108\" width=\"45\" height=\"36\" fill=\"#fee2e2\" stroke=\"#94a3b8\"/><text x=\"112\" y=\"131\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#dc2626\">−</text>\n    <rect x=\"135\" y=\"108\" width=\"45\" height=\"36\" fill=\"#dbeafe\" stroke=\"#94a3b8\"/><text x=\"157\" y=\"131\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#1d4ed8\">+</text>\n  </g>\n  <text x=\"165\" y=\"250\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">Diagonale principale toujours affectée du signe +</text>\n  <rect x=\"325\" y=\"48\" width=\"405\" height=\"215\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/>\n  <text x=\"527\" y=\"70\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e293b\">Extraction de A₂₃ (suppression ligne 2, colonne 3)</text>\n  <g transform=\"translate(345, 88)\">\n    <rect x=\"0\" y=\"0\" width=\"180\" height=\"140\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n    <rect x=\"0\" y=\"35\" width=\"180\" height=\"35\" fill=\"#fecaca\" fill-opacity=\"0.7\"/>\n    <rect x=\"90\" y=\"0\" width=\"45\" height=\"140\" fill=\"#fecaca\" fill-opacity=\"0.7\"/>\n    <rect x=\"90\" y=\"35\" width=\"45\" height=\"35\" fill=\"#f59e0b\" stroke=\"#b45309\" stroke-width=\"2\"/>\n    <text x=\"112\" y=\"57\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#ffffff\">a₂₃</text>\n    <text x=\"22\" y=\"22\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">a₁₁</text>\n    <text x=\"67\" y=\"22\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">a₁₂</text>\n    <text x=\"157\" y=\"22\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">a₁₄</text>\n    <text x=\"22\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">a₃₁</text>\n    <text x=\"67\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">a₃₂</text>\n    <text x=\"157\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">a₃₄</text>\n    <text x=\"22\" y=\"127\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">a₄₁</text>\n    <text x=\"67\" y=\"127\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">a₄₂</text>\n    <text x=\"157\" y=\"127\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">a₄₄</text>\n    <line x1=\"0\" y1=\"52\" x2=\"180\" y2=\"52\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-dasharray=\"4,2\"/>\n    <line x1=\"112\" y1=\"0\" x2=\"112\" y2=\"140\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-dasharray=\"4,2\"/>\n  </g>\n  <text x=\"545\" y=\"155\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"18\" font-weight=\"bold\" fill=\"#334155\">⇒</text>\n  <g transform=\"translate(575, 102)\">\n    <rect x=\"0\" y=\"0\" width=\"135\" height=\"105\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.5\"/>\n    <text x=\"22\" y=\"24\" text-anchor=\"middle\" font-size=\"11\" fill=\"#064e3b\">a₁₁</text>\n    <text x=\"67\" y=\"24\" text-anchor=\"middle\" font-size=\"11\" fill=\"#064e3b\">a₁₂</text>\n    <text x=\"112\" y=\"24\" text-anchor=\"middle\" font-size=\"11\" fill=\"#064e3b\">a₁₄</text>\n    <text x=\"22\" y=\"59\" text-anchor=\"middle\" font-size=\"11\" fill=\"#064e3b\">a₃₁</text>\n    <text x=\"67\" y=\"59\" text-anchor=\"middle\" font-size=\"11\" fill=\"#064e3b\">a₃₂</text>\n    <text x=\"112\" y=\"59\" text-anchor=\"middle\" font-size=\"11\" fill=\"#064e3b\">a₃₄</text>\n    <text x=\"22\" y=\"94\" text-anchor=\"middle\" font-size=\"11\" fill=\"#064e3b\">a₄₁</text>\n    <text x=\"67\" y=\"94\" text-anchor=\"middle\" font-size=\"11\" fill=\"#064e3b\">a₄₂</text>\n    <text x=\"112\" y=\"94\" text-anchor=\"middle\" font-size=\"11\" fill=\"#064e3b\">a₄₄</text>\n  </g>\n  <text x=\"527\" y=\"250\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11.5\" font-weight=\"bold\" fill=\"#065f46\">Cofacteur : c₂₃ = (-1)²⁺³ det(A₂₃) = -Δ₂₃</text>\n</svg>"
+            },
+            {
+              "type": "theoreme",
+              "numero": "Théorème IV.3.3",
+              "titre": "Formules de développement selon une ligne ou une colonne",
+              "contenu_latex": "Soit $A = (a_{i, j}) \\in \\mathcal{M}_n(\\mathbb{K})$ ($n \\ge 2$).\\n\\begin{enumerate}\\n\\item \\textbf{Développement selon la $j$-ème colonne :} pour tout $j \\in [\\![1, n]\\!]$,\\n$$\\det(A) = \\sum_{i=1}^n a_{i, j} c_{i, j} = \\sum_{i=1}^n (-1)^{i+j} a_{i, j} \\det(A_{i, j}).$$\\n\\item \\textbf{Développement selon la $i$-ème ligne :} pour tout $i \\in [\\![1, n]\\!]$,\\n$$\\det(A) = \\sum_{j=1}^n a_{i, j} c_{i, j} = \\sum_{j=1}^n (-1)^{i+j} a_{i, j} \\det(A_{i, j}).$$\\n\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration IV.3.3",
+              "contenu_latex": "Notons $(E_1, \\dots, E_n)$ la base canonique de $\\mathcal{M}_{n, 1}(\\mathbb{K})$. Décomposons la $j$-ème colonne $C_j = \\sum_{i=1}^n a_{i, j} E_i$. Par linéarité du déterminant par rapport à la $j$-ème colonne :\\n$$\\det(A) = \\det(C_1, \\dots, C_{j-1}, C_j, C_{j+1}, \\dots, C_n) = \\sum_{i=1}^n a_{i, j} \\det(C_1, \\dots, C_{j-1}, E_i, C_{j+1}, \\dots, C_n).$$\\nFixons $i \\in [\\![1, n]\\!]$ et notons $M^{(i, j)}$ la matrice dont les colonnes sont $(C_1, \\dots, C_{j-1}, E_i, C_{j+1}, \\dots, C_n)$.\\nRamener la $j$-ème colonne $E_i$ en première position nécessite $j - 1$ échanges successifs de colonnes adjacentes, ce qui multiplie le déterminant par $(-1)^{j-1}$. De même, ramener la $i$-ème ligne $(0, \\dots, 0, 1, 0, \\dots, 0)$ (avec le $1$ désormais en première colonne) en première ligne nécessite $i - 1$ échanges de lignes adjacentes, multipliant le déterminant par $(-1)^{i-1}$. La matrice finale $N^{(i, j)}$ obtenue a la forme triangulaire supérieure par blocs :\\n$$N^{(i, j)} = \\begin{pmatrix} 1 & L'_i \\\\ 0_{n-1, 1} & A_{i, j} \\end{pmatrix}.$$\\nPar le Théorème IV.1.5, $\\det(N^{(i, j)}) = 1 \\cdot \\det(A_{i, j})$. Donc $\\det(M^{(i, j)}) = (-1)^{(i-1)+(j-1)} \\det(A_{i, j}) = (-1)^{i+j} \\det(A_{i, j}) = c_{i, j}$, ce qui établit (1). La formule (2) s'en déduit immédiatement par transposition : $\\det(A) = \\det(A^\\top)$."
+            },
+            {
+              "type": "theoreme",
+              "numero": "Théorème IV.3.4",
+              "titre": "Formule de la comatrice et inversion d'une matrice",
+              "contenu_latex": "Pour toute matrice carrée $A \\in \\mathcal{M}_n(\\mathbb{K})$ ($n \\ge 2$) :\\n$$A \\, (\\mathrm{Com}(A))^\\top = (\\mathrm{Com}(A))^\\top A = \\det(A) I_n.$$\\nEn particulier, si $A \\in GL_n(\\mathbb{K})$ (i.e. $\\det(A) \\neq 0$), alors :\\n$$A^{-1} = \\frac{1}{\\det(A)} (\\mathrm{Com}(A))^\\top.$$\\nPour $n = 2$ et $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$, on retrouve la formule classique $A^{-1} = \\dfrac{1}{ad - bc} \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$."
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration IV.3.4",
+              "contenu_latex": "Calculons le coefficient d'indice $(i, k)$ du produit $P = A \\, (\\mathrm{Com}(A))^\\top$ :\\n$$p_{i, k} = \\sum_{j=1}^n a_{i, j} (\\mathrm{Com}(A)^\\top)_{j, k} = \\sum_{j=1}^n a_{i, j} c_{k, j}.$$\\n\\begin{itemize}\\n\\item Si $i = k$, on reconnaît le développement de $\\det(A)$ selon la $i$-ème ligne : $p_{i, i} = \\det(A)$.\\n\\item Si $i \\neq k$, considérons la matrice $\\tilde{A}$ obtenue à partir de $A$ en remplaçant la $k$-ème ligne $L_k$ par une copie de la $i$-ème ligne $L_i$. D'une part, $\\tilde{A}$ a deux lignes identiques ($L_i$ et $L_k$), donc $\\det(\\tilde{A}) = 0$. D'autre part, les cofacteurs de la $k$-ème ligne de $\\tilde{A}$ sont identiques à ceux de $A$ (puisqu'on supprime la ligne $k$ pour les définir !). Développer $\\det(\\tilde{A})$ selon la $k$-ème ligne donne donc $0 = \\det(\\tilde{A}) = \\sum_{j=1}^n a_{i, j} c_{k, j} = p_{i, k}$.\\n\\end{itemize}\\nAinsi $A \\, (\\mathrm{Com}(A))^\\top = \\det(A) I_n$. En appliquant cette égalité à $A^\\top$ et en transposant (sachant que $\\mathrm{Com}(A^\\top) = (\\mathrm{Com}(A))^\\top$), on obtient $(\\mathrm{Com}(A))^\\top A = \\det(A) I_n$."
+            },
+            {
+              "type": "corollaire",
+              "numero": "Corollaire IV.3.5",
+              "titre": "Systèmes de Cramer",
+              "contenu_latex": "Soit $A X = B$ un système linéaire de $n$ équations à $n$ inconnues, avec $A \\in GL_n(\\mathbb{K})$ et $B \\in \\mathcal{M}_{n, 1}(\\mathbb{K})$. L'unique solution $X = (x_1, \\dots, x_n)^\\top$ est donnée pour tout $j \\in [\\![1, n]\\!]$ par :\\n$$x_j = \\frac{\\det(C_1, \\dots, C_{j-1}, B, C_{j+1}, \\dots, C_n)}{\\det(A)},$$\\noù l'on a remplacé la $j$-ème colonne $C_j$ de $A$ par le second membre $B$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_numero": 11,
+      "chapitre": "Chapitre IV — Déterminant d'une matrice carrée (fin)",
+      "sections": [
+        {
+          "section_numero": "IV.4",
+          "titre": "Déterminants classiques de référence et synthèse méthodologique",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "numero": "Théorème IV.4.1",
+              "titre": "Déterminant de Vandermonde",
+              "contenu_latex": "Soient $n \\ge 2$ et $x_1, x_2, \\dots, x_n \\in \\mathbb{K}$. On appelle \\textbf{déterminant de Vandermonde} associé à $(x_1, \\dots, x_n)$ le déterminant :\\n$$V(x_1, x_2, \\dots, x_n) = \\begin{vmatrix} 1 & 1 & \\cdots & 1 \\\\ x_1 & x_2 & \\cdots & x_n \\\\ x_1^2 & x_2^2 & \\cdots & x_n^2 \\\\ \\vdots & \\vdots & & \\vdots \\\\ x_1^{n-1} & x_2^{n-1} & \\cdots & x_n^{n-1} \\end{vmatrix} = \\prod_{1 \\le i < j \\le n} (x_j - x_i).$$\\nEn particulier, $V(x_1, \\dots, x_n) \\neq 0$ si et seulement si les scalaires $x_1, \\dots, x_n$ sont \\textbf{deux à deux distincts}."
+            },
+            {
+              "type": "demonstration",
+              "numero": "Démonstration IV.4.1",
+              "contenu_latex": "Procédons par récurrence sur $n \\ge 2$.\\n\\begin{itemize}\\n\\item \\textbf{Initialisation ($n = 2$) :} $V(x_1, x_2) = \\begin{vmatrix} 1 & 1 \\\\ x_1 & x_2 \\end{vmatrix} = x_2 - x_1$. La formule est vraie.\\n\\item \\textbf{Hérédité :} Supposons la formule établie au rang $n - 1 \\ge 2$. Effectuons successivement (de la dernière ligne vers la deuxième pour ne pas modifier prématurément les lignes utilisées !) les transvections :\\n$$L_n \\leftarrow L_n - x_1 L_{n-1}, \\quad L_{n-1} \\leftarrow L_{n-1} - x_1 L_{n-2}, \\quad \\dots, \\quad L_2 \\leftarrow L_2 - x_1 L_1.$$\\nPour tout $i \\in [\\![2, n]\\!]$ et tout $j \\in [\\![1, n]\\!]$, le nouveau coefficient en position $(i, j)$ vaut $x_j^{i-1} - x_1 x_j^{i-2} = (x_j - x_1) x_j^{i-2}$ (nul pour $j = 1$). On obtient :\\n$$V(x_1, \\dots, x_n) = \\begin{vmatrix} 1 & 1 & \\cdots & 1 \\\\ 0 & (x_2 - x_1) & \\cdots & (x_n - x_1) \\\\ 0 & (x_2 - x_1)x_2 & \\cdots & (x_n - x_1)x_n \\\\ \\vdots & \\vdots & & \\vdots \\\\ 0 & (x_2 - x_1)x_2^{n-2} & \\cdots & (x_n - x_1)x_n^{n-2} \\end{vmatrix}.$$\\nDéveloppons par rapport à la première colonne (qui ne possède qu'un seul terme non nul en $(1, 1)$), puis factorisons $(x_j - x_1)$ dans chacune des $n - 1$ colonnes restantes par multilinéarité :\\n$$V(x_1, \\dots, x_n) = \\left(\\prod_{j=2}^n (x_j - x_1)\\right) V(x_2, \\dots, x_n) = \\left(\\prod_{j=2}^n (x_j - x_1)\\right) \\prod_{2 \\le i < j \\le n} (x_j - x_i) = \\prod_{1 \\le i < j \\le n} (x_j - x_i).$$\\n\\end{itemize}\\n\\emph{Remarque (méthode polynomiale de Troesch) :} Si $x_1, \\dots, x_{n-1}$ sont distincts, le polynôme $P(X) = V(x_1, \\dots, x_{n-1}, X)$ est de degré $\\le n - 1$, admet pour racines évidentes $x_1, \\dots, x_{n-1}$ (deux colonnes égales), et son coefficient dominant est $V(x_1, \\dots, x_{n-1})$ par développement selon la dernière colonne, d'où $P(X) = V(x_1, \\dots, x_{n-1}) \\prod_{i=1}^{n-1} (X - x_i)$."
+            },
+            {
+              "type": "exemple",
+              "numero": "Exemple IV.4.2",
+              "titre": "Déterminant tridiagonal et relation de récurrence linéaire",
+              "contenu_latex": "Pour $n \\ge 1$, considérons le déterminant tridiagonal d'ordre $n$ :\\n$$T_n = \\begin{vmatrix} 2 & 1 & 0 & \\cdots & 0 \\\\ 1 & 2 & 1 & \\ddots & \\vdots \\\\ 0 & 1 & 2 & \\ddots & 0 \\\\ \\vdots & \\ddots & \\ddots & \\ddots & 1 \\\\ 0 & \\cdots & 0 & 1 & 2 \\end{vmatrix}.$$\\nOn a $T_1 = 2$ et $T_2 = \\begin{vmatrix} 2 & 1 \\\\ 1 & 2 \\end{vmatrix} = 3$. Pour $n \\ge 3$, développons $T_n$ selon la première colonne :\\n$$T_n = 2 T_{n-1} - 1 \\cdot \\begin{vmatrix} 1 & 0 & \\cdots & 0 \\\\ 1 & 2 & \\ddots & \\vdots \\\\ \\vdots & \\ddots & \\ddots & 1 \\\\ 0 & \\cdots & 1 & 2 \\end{vmatrix}.$$\\nEn développant ce second déterminant d'ordre $n - 1$ selon sa première ligne (qui n'a qu'un $1$ en position $(1, 1)$), on obtient $T_{n-2}$. Ainsi, $\\forall n \\ge 3,\\; T_n = 2 T_{n-1} - T_{n-2}$. La suite $(T_n)$ est arithmétique de raison $1$ et premier terme $T_1 = 2$, d'où :\\n$$\\forall n \\in \\mathbb{N}^*, \\qquad T_n = n + 1.$$"
+            },
+            {
+              "type": "exemple",
+              "numero": "Exemple IV.4.3",
+              "titre": "Déterminant circulant d'ordre $3$ (et généralisation à l'ordre $n$)",
+              "contenu_latex": "Soient $a, b, c \\in \\mathbb{C}$ et $C = \\begin{vmatrix} a & b & c \\\\ c & a & b \\\\ b & c & a \\end{vmatrix}$. Notons $j = e^{2i\\pi/3}$ ($1 + j + j^2 = 0$, $j^3 = 1$). En effectuant les combinaisons de colonnes $C_1 \\leftarrow C_1 + C_2 + C_3$, puis en évaluant le polynôme $P(X) = a + bX + cX^2$ en $1, j, j^2$, on factorise :\\n$$C = (a + b + c)(a + bj + cj^2)(a + bj^2 + cj) = a^3 + b^3 + c^3 - 3abc.$$\\nPlus généralement, le déterminant circulant $\\det(a_{(j - i) \\bmod n})_{0 \\le i, j \\le n-1}$ vaut $\\prod_{k=0}^{n-1} P(\\omega^k)$ où $\\omega = e^{2i\\pi/n}$ et $P(X) = \\sum_{m=0}^{n-1} a_m X^m$."
+            },
+            {
+              "type": "methode",
+              "numero": "Méthode IV.4.4",
+              "titre": "Bilan stratégique : Comment calculer un déterminant d'ordre $n$ en concours ?",
+              "contenu_latex": "\\begin{enumerate}\\n\\item \\textbf{Repérer une structure remarquable :} matrice triangulaire, matrice triangulaire par blocs ($\\det = \\det(A)\\det(D)$), matrice de rang $\\le n - 1$ (deux lignes/colonnes proportionnelles ou somme des colonnes nulle $\\implies \\det = 0$).\\n\\item \\textbf{Faire apparaître des facteurs communs :} si la somme de chaque ligne (ou colonne) est constante, remplacer $C_1 \\leftarrow \\sum_{j=1}^n C_j$ et factoriser.\\n\\item \\textbf{Créer des zéros puis développer :} effectuer des transvections pour annuler tous les coefficients d'une ligne ou d'une colonne sauf un, puis développer par rapport à cette ligne/colonne pour abaisser l'ordre de $n$ à $n - 1$.\\n\\item \\textbf{Établir une relation de récurrence :} pour les déterminants tridiagonaux, bordés ou de Vandermonde, relier $D_n$ à $D_{n-1}$ (et $D_{n-2}$).\\n\\item \\textbf{Utiliser un polynôme :} lorsque le déterminant dépend linéairement ou polynomialement d'un paramètre $x$, analyser son degré, ses racines (valeurs de $x$ rendant deux lignes/colonnes liées) et son coefficient dominant.\\n\\end{enumerate}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
