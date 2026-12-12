@@ -8,15 +8,18 @@ import { PHYSIQUE_CHIMIE_SEMESTER_2 } from "./physique-chimie-semestre-2";
 
 describe("rich text inline maths", () => {
   it("consumes inline-tex markup without leaking tags", () => {
+    // Premier paragraphe compact contenant un span inline-tex (les chapitres
+    // convertis au format riche n’ont plus de sections compactes) : le rendu
+    // doit consommer le balisage sans le laisser fuir dans le HTML.
     const paragraph = PHYSIQUE_CHIMIE_SEMESTER_1.flatMap((c) =>
       c.sections.flatMap((s) => s.paragraphs),
-    ).find((p) => p.includes("\\xi&lt;1"))!;
+    ).find((p) => p.includes("inline-tex"))!;
+    expect(paragraph).toBeDefined();
     const out = renderRichText(paragraph);
 
     expect(out).toContain('class="katex"');
     expect(out).not.toContain("data-tex");
     expect(out).not.toContain("inline-tex");
-    expect(out).not.toContain("</span>. Dans");
   });
 
   it("renders comparisons in notes", () => {
