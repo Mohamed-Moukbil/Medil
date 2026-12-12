@@ -7,11 +7,17 @@ import { MATHS_CALCUL_ALGEBRIQUE_CONTENT } from "./maths-calcul-algebrique-trigo
 import { MATHS_CALCUL_DIFF_INTEGRAL_CONTENT } from "./maths-calcul-differentiel-integral";
 import { MATHS_NOMBRES_COMPLEXES_CONTENT } from "./maths-nombres-complexes";
 import { MATHS_ARITHMETIQUE_Z_CONTENT } from "./maths-arithmetique-z";
+import { MATHS_STRUCTURES_ALGEBRIQUES_CONTENT } from "./maths-structures-algebriques";
+import { MATHS_CALCUL_MATRICIEL_CONTENT } from "./maths-calcul-matriciel";
+import { MATHS_POLYNOMES_FRACTIONS_CONTENT } from "./maths-polynomes-fractions-rationnelles";
+import { MATHS_ANALYSE_ASYMPTOTIQUE_CONTENT } from "./maths-analyse-asymptotique";
+import { MATHS_ESPACES_VECTORIELS_CONTENT } from "./maths-espaces-vectoriels";
 import { MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT } from "./maths-fonctions-variable-reelle";
 import { MATHS_NOMBRES_REELS_SUITES_CONTENT } from "./maths-nombres-reels-suites";
 import { MATHS_RAISONNEMENT_CONTENT } from "./maths-raisonnement-ensembles";
 import { loadMathsRichChapter } from "./maths-rich-chapters";
 import { MATHS_SEMESTER_1 } from "./maths-commun-semestre-1";
+import { MATHS_SEMESTER_2 } from "./maths-commun-semestre-2";
 import type { MathsRichBlock } from "./maths-rich-types";
 
 const KNOWN_BLOCK_TYPES: MathsRichBlock["type"][] = [
@@ -496,5 +502,197 @@ describe("chapitre riche « Arithmétique dans l’ensemble des entiers relatifs
       expect(output).not.toContain("\\textbf");
       expect(output).not.toContain("katex-error");
     }
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* Chapitres 8 à 12 (JSON éditoriaux normalisés par maths-editorial-normalize) */
+/* -------------------------------------------------------------------------- */
+
+type RichExpectation = {
+  sectionIds: string[];
+  subsections: number;
+  blocks: number;
+  illustrations: number;
+  proofs?: number;
+  exercises?: number;
+};
+
+function expectRichChapter(
+  content: typeof MATHS_STRUCTURES_ALGEBRIQUES_CONTENT,
+  expected: RichExpectation,
+) {
+  const sections = content.sections;
+  const subsections = sections.flatMap((section) => section.subsections);
+  const blocks = subsections.flatMap((subsection) => subsection.blocks);
+  const illustrations = blocks.filter((block) => block.type === "illustration");
+
+  expect(sections.map((section) => section.id)).toEqual(expected.sectionIds);
+  expect(subsections).toHaveLength(expected.subsections);
+  expect(blocks).toHaveLength(expected.blocks);
+  expect(blocks.every((block) => KNOWN_BLOCK_TYPES.includes(block.type))).toBe(true);
+  expect(illustrations).toHaveLength(expected.illustrations);
+  expect(illustrations.every((block) => Boolean(block.svg))).toBe(true);
+  if (expected.proofs !== undefined) {
+    expect(blocks.filter((block) => block.type === "proof")).toHaveLength(expected.proofs);
+  }
+  if (expected.exercises !== undefined) {
+    expect(blocks.filter((block) => block.type === "exercise")).toHaveLength(
+      expected.exercises,
+    );
+  }
+
+  const texts = collectText({ introduction: content.introduction, sections });
+  for (const text of texts) {
+    const output = renderCourseText(text);
+    expect(output).not.toContain("$");
+    expect(output).not.toContain("**");
+    expect(output).not.toContain("\\begin{itemize}");
+    expect(output).not.toContain("\\begin{enumerate}");
+    expect(output).not.toContain("\\textbf");
+    expect(output).not.toContain("katex-error");
+  }
+}
+
+describe("chapitre riche « Structures algébriques usuelles »", () => {
+  const chapter = MATHS_SEMESTER_1.find(
+    (entry) => entry.id === "structures-algebriques-usuelles",
+  );
+
+  it("remplace les sections compactes du chapitre 8", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(8);
+    await expect(
+      loadMathsRichChapter("structures-algebriques-usuelles"),
+    ).resolves.toBe(MATHS_STRUCTURES_ALGEBRIQUES_CONTENT);
+  });
+
+  it("normalise les chapitres, démonstrations et illustrations du JSON", () => {
+    expectRichChapter(MATHS_STRUCTURES_ALGEBRIQUES_CONTENT, {
+      sectionIds: ["1", "2", "3", "4", "5", "6", "7", "8"],
+      subsections: 27,
+      blocks: 114,
+      illustrations: 10,
+      proofs: 22,
+      exercises: 4,
+    });
+  });
+});
+
+describe("chapitre riche « Calcul matriciel et systèmes linéaires »", () => {
+  const chapter = MATHS_SEMESTER_1.find(
+    (entry) => entry.id === "calcul-matriciel-systemes-lineaires",
+  );
+
+  it("remplace les sections compactes du chapitre 9", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(6);
+    await expect(
+      loadMathsRichChapter("calcul-matriciel-systemes-lineaires"),
+    ).resolves.toBe(MATHS_CALCUL_MATRICIEL_CONTENT);
+  });
+
+  it("normalise les chapitres, illustrations et la synthèse K/Z", () => {
+    expectRichChapter(MATHS_CALCUL_MATRICIEL_CONTENT, {
+      sectionIds: ["I", "II", "III", "IV", "V", "6"],
+      subsections: 15,
+      blocks: 62,
+      illustrations: 6,
+      proofs: 9,
+      exercises: 4,
+    });
+    const synthese = MATHS_CALCUL_MATRICIEL_CONTENT.sections[5];
+    expect(synthese.title).toBe("Formulaire récapitulatif");
+    expect(
+      synthese.subsections[0].blocks.some((block) => block.type === "truth_table"),
+    ).toBe(true);
+  });
+});
+
+describe("chapitre riche « Polynômes et fractions rationnelles »", () => {
+  const chapter = MATHS_SEMESTER_1.find(
+    (entry) => entry.id === "polynomes-fractions-rationnelles",
+  );
+
+  it("remplace les sections compactes du chapitre 10", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(7);
+    await expect(
+      loadMathsRichChapter("polynomes-fractions-rationnelles"),
+    ).resolves.toBe(MATHS_POLYNOMES_FRACTIONS_CONTENT);
+    // Alias PCSI (« Polynômes ») : même contenu riche.
+    await expect(loadMathsRichChapter("polynomes")).resolves.toBe(
+      MATHS_POLYNOMES_FRACTIONS_CONTENT,
+    );
+  });
+
+  it("normalise les chapitres et les illustrations de chapitre", () => {
+    expectRichChapter(MATHS_POLYNOMES_FRACTIONS_CONTENT, {
+      sectionIds: ["1", "2", "3", "4", "5", "6", "7"],
+      subsections: 23,
+      blocks: 73,
+      illustrations: 7,
+      proofs: 12,
+      exercises: 1,
+    });
+  });
+});
+
+describe("chapitre riche « Analyse asymptotique »", () => {
+  const chapter = MATHS_SEMESTER_2.find((entry) => entry.id === "analyse-asymptotique");
+
+  it("remplace les sections compactes du chapitre 11", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(6);
+    expect(MATHS_ANALYSE_ASYMPTOTIQUE_CONTENT.introduction).toContain("analyse");
+    await expect(loadMathsRichChapter("analyse-asymptotique")).resolves.toBe(
+      MATHS_ANALYSE_ASYMPTOTIQUE_CONTENT,
+    );
+  });
+
+  it("normalise les chapitres, illustrations et l'annexe d'exercices", () => {
+    expectRichChapter(MATHS_ANALYSE_ASYMPTOTIQUE_CONTENT, {
+      sectionIds: ["I", "II", "III", "IV", "V", "6"],
+      subsections: 20,
+      blocks: 75,
+      illustrations: 10,
+      proofs: 17,
+      exercises: 2,
+    });
+  });
+});
+
+describe("chapitre riche « Espaces vectoriels et applications linéaires »", () => {
+  const chapter = MATHS_SEMESTER_2.find(
+    (entry) => entry.id === "espaces-vectoriels-applications-lineaires",
+  );
+
+  it("remplace les sections compactes du chapitre 12", async () => {
+    expect(chapter?.sections).toEqual([]);
+    expect(chapter?.richContent).toBeUndefined();
+    expect(chapter?.richSectionCount).toBe(6);
+    await expect(
+      loadMathsRichChapter("espaces-vectoriels-applications-lineaires"),
+    ).resolves.toBe(MATHS_ESPACES_VECTORIELS_CONTENT);
+  });
+
+  it("normalise les chapitres, démonstrations séparées et la synthèse", () => {
+    expectRichChapter(MATHS_ESPACES_VECTORIELS_CONTENT, {
+      sectionIds: ["I", "II", "III", "IV", "V", "6"],
+      subsections: 13,
+      blocks: 100,
+      illustrations: 9,
+      proofs: 27,
+    });
+    const synthese = MATHS_ESPACES_VECTORIELS_CONTENT.sections[5];
+    expect(synthese.subsections[0].blocks.map((block) => block.type)).toEqual([
+      "method",
+      "warning",
+      "method",
+    ]);
   });
 });

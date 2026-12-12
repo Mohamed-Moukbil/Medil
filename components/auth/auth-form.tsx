@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { getAuthRedirectOrigin } from "@/lib/supabase/config";
+import { authClient } from "@/lib/auth-client";
 import { GoogleIcon, GithubIcon } from "@/components/icons";
 import { Icon } from "@/components/icons";
 
@@ -34,6 +33,20 @@ function safeNext(value: string | null, fallback = "/profil"): string {
   return value;
 }
 
+function authErrorMessage(message: string | undefined, fallback: string): string {
+  if (!message) return fallback;
+  if (/email.*not.*verified|verification/i.test(message)) {
+    return "Confirme ton adresse e-mail avant de te connecter. Un nouvel e-mail vient de t’être envoyé.";
+  }
+  if (/invalid email or password|invalid password/i.test(message)) {
+    return "Adresse e-mail ou mot de passe incorrect.";
+  }
+  if (/user already exists/i.test(message)) {
+    return "Un compte existe déjà avec cette adresse e-mail.";
+  }
+  return message;
+}
+
 export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
   const router = useRouter();
   const isLogin = mode === "login";
@@ -45,7 +58,9 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
   const notice =
     useSearchParam("registered") === "1"
       ? "Compte créé. Vérifie ta boîte mail pour confirmer ton adresse e-mail."
-      : null;
+      : useSearchParam("reset") === "1"
+        ? "Mot de passe mis à jour. Tu peux maintenant te connecter."
+        : null;
   const displayError = error ?? queryError;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -53,34 +68,29 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
     setError(null);
     setPending(true);
 
-    const supabase = createClient();
-    if (!supabase) {
-      setError("Supabase n’est pas configuré.");
-      setPending(false);
-      return;
-    }
-
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get("email") ?? "").trim();
     const password = String(formData.get("password") ?? "");
     const name = String(formData.get("name") ?? "").trim();
     const next = safeNext(nextParam);
-    const origin = getAuthRedirectOrigin();
+    const callbackURL = `${window.location.origin}${next}`;
 
     try {
       if (isLogin) {
-        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-        if (signInError) throw signInError;
-      } else {
-        const { error: signUpError } = await supabase.auth.signUp({
+        const { error: signInError } = await authClient.signIn.email({
           email,
           password,
-          options: {
-            data: { full_name: name },
-            emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
-          },
+          callbackURL,
         });
-        if (signUpError) throw signUpError;
+        if (signInError) throw new Error(signInError.message);
+      } else {
+        const { error: signUpError } = await authClient.signUp.email({
+          email,
+          password,
+          name,
+          callbackURL,
+        });
+        if (signUpError) throw new Error(signUpError.message);
       }
 
       if (onSuccess) {
@@ -93,27 +103,22 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
       router.refresh();
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "La connexion a échoué.";
-      setError(message);
+      setError(authErrorMessage(message, "La connexion a échoué."));
     } finally {
       setPending(false);
     }
   }
 
   async function handleSocial(provider: "google" | "github") {
-    const supabase = createClient();
-    if (!supabase) {
-      setError("Supabase n’est pas configuré.");
-      return;
-    }
-
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+    setError(null);
+    const next = safeNext(nextParam);
+    const { error: oauthError } = await authClient.signIn.social({
       provider,
-      options: {
-        redirectTo: `${getAuthRedirectOrigin()}/auth/callback?next=${encodeURIComponent(safeNext(nextParam))}`,
-      },
+      callbackURL: `${window.location.origin}${next}`,
     });
-
-    if (oauthError) setError(oauthError.message);
+    if (oauthError) {
+      setError(authErrorMessage(oauthError.message, "La connexion a échoué."));
+    }
   }
 
   return (
@@ -211,10 +216,17 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
             autoComplete={isLogin ? "current-password" : "new-password"}
             required
           />
+          {isLogin ? (
+            <p style={{ marginTop: 10, fontSize: 12 }}>
+              <Link href="/mot-de-passe-oublie" style={{ color: "var(--ink-muted)" }}>
+                Mot de passe oublié ?
+              </Link>
+            </p>
+          ) : null}
           {notice ? <p style={{ color: "var(--ink-muted)", fontSize: 13, marginTop: 12 }}>{notice}</p> : null}
           {displayError ? <p style={{ color: "var(--peach)", fontSize: 13, marginTop: 12 }}>{displayError}</p> : null}
           <button className="btn btn--lime btn--full btn--lg" type="submit" disabled={pending} style={{ marginTop: 16 }}>
-            {isLogin ? "Entrer dans mon espace" : "Rejoindre MEDIL"} <Icon name="arrowRight" />
+            {pending ? "Un instant…" : isLogin ? "Entrer dans mon espace" : "Rejoindre MEDIL"} <Icon name="arrowRight" />
           </button>
         </form>
         <p className="auth-bottom-note">

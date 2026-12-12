@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { and, eq } from "drizzle-orm";
 import { Icon } from "@/components/icons";
 import { Tex } from "@/components/tex";
 import { SaveButton } from "@/components/save-button";
@@ -8,7 +9,9 @@ import { ReadingProgress } from "@/components/reading-progress";
 import { CoverArt } from "@/components/content/cover-art";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getCourse } from "@/lib/content/public";
-import { createClient } from "@/lib/supabase/server";
+import { userCompleted, userSaves } from "@/db/schema";
+import { getSessionUser } from "@/lib/auth/session";
+import { getDb } from "@/lib/db";
 import { renderRichText } from "@/lib/content/rich-text";
 import { formatRating } from "@/lib/format";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
@@ -40,22 +43,41 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
   if (!course) notFound();
 
   let completed = false;
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (user) {
-      const { data: row } = await supabase
-        .from("user_completed")
-        .select("item_id")
-        .eq("user_id", user.id)
-        .eq("item_id", id)
-        .maybeSingle();
-      completed = Boolean(row);
+  let saved = false;
+  const user = await getSessionUser();
+  if (user) {
+    const db = await getDb();
+    if (db) {
+      try {
+        const [completedRow, savedRow] = await Promise.all([
+          db
+            .select({ itemId: userCompleted.itemId })
+            .from(userCompleted)
+            .where(
+              and(
+                eq(userCompleted.userId, user.id),
+                eq(userCompleted.itemId, id),
+              ),
+            )
+            .limit(1),
+          db
+            .select({ itemId: userSaves.itemId })
+            .from(userSaves)
+            .where(
+              and(
+                eq(userSaves.userId, user.id),
+                eq(userSaves.itemType, "course"),
+                eq(userSaves.itemId, id),
+              ),
+            )
+            .limit(1),
+        ]);
+        completed = Boolean(completedRow[0]);
+        saved = Boolean(savedRow[0]);
+      } catch (error) {
+        console.error("[cours] personal state:", error);
+      }
     }
-  } catch {
-    completed = false;
   }
 
   return (
@@ -109,7 +131,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
                 <button className="btn btn--lime" type="button">
                   <Icon name="download" /> Télécharger le PDF
                 </button>
-                <SaveButton itemType="course" itemId={course.id} title={course.title} className="btn btn--ghost" />
+                <SaveButton itemType="course" itemId={course.id} title={course.title} className="btn btn--ghost" initialSaved={saved} />
               </div>
             </div>
             <div className={`reader-cover cover--${course.color ?? "lime"}`}>
@@ -259,7 +281,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
                     Tous les cours
                   </span>
                 </Link>
-                <CompleteButton itemId={course.id} />
+                <CompleteButton itemId={course.id} initialCompleted={completed} />
               </div>
             </div>
           </div>

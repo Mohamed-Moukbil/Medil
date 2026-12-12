@@ -1,40 +1,56 @@
 "use server";
 
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
-import { isLevel } from "@/lib/content/taxonomy";
+import { eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
+
+import { courses, exercises, forumReplies, forumThreads, papers } from "@/db/schema";
+import { requireDb, type Database } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth/session";
+import { isLevel } from "@/lib/content/taxonomy";
+import type { CourseSection, ExerciseStep } from "@/lib/content/types";
 
 const levelSchema = z
   .string()
   .trim()
   .refine(isLevel, { message: "Niveau CPGE inconnu." });
 
-// `papers.track` is free text in Postgres for backward compatibility. The
+// `papers.track` is free text in the database for backward compatibility. The
 // admin select only offers the official spe tracks, but legacy values must
 // remain editable.
 const trackSchema = z.string().trim().max(30);
 
-async function requireAdmin() {
-  let supabase;
-  try {
-    supabase = await createClient();
-  } catch {
-    return { ok: false as const, error: "config" as const, message: "Supabase non configuré." };
+type AdminResult =
+  | { ok: true; db: Database }
+  | { ok: false; error: "auth" | "config" | "forbidden"; message: string };
+
+/**
+ * D1 has no row-level security. Every admin action verifies the Better Auth
+ * session and the `user.is_admin` flag before touching the database.
+ */
+async function requireAdmin(): Promise<AdminResult> {
+  const user = await getSessionUser();
+  if (!user) {
+    return { ok: false, error: "auth", message: "Non authentifié." };
   }
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { ok: false as const, error: "auth" as const, message: "Non authentifié." };
+  if (!user.isAdmin) {
+    return { ok: false, error: "forbidden", message: "Accès refusé." };
+  }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_admin")
-    .eq("id", user.id)
-    .maybeSingle();
+  try {
+    return { ok: true, db: await requireDb() };
+  } catch {
+    return { ok: false, error: "config", message: "Base D1 non configurée." };
+  }
+}
 
-  if (!profile?.is_admin) return { ok: false as const, error: "forbidden" as const, message: "Accès refusé." };
-  return { ok: true as const, supabase };
+function databaseError(label: string, error: unknown) {
+  console.error(`[admin] ${label}:`, error);
+  return {
+    ok: false as const,
+    error: "database" as const,
+    message: error instanceof Error ? error.message : "Erreur base de données.",
+  };
 }
 
 const courseSchema = z.object({
@@ -69,7 +85,12 @@ export async function upsertCourse(input: unknown) {
 
   const parsed = courseSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false as const, error: "validation" as const, issues: parsed.error.flatten() };
+    return {
+      ok: false as const,
+      error: "validation" as const,
+      message: "Vérifie les champs du cours.",
+      issues: parsed.error.flatten(),
+    };
   }
 
   const v = parsed.data;
@@ -78,12 +99,17 @@ export async function upsertCourse(input: unknown) {
     ? v.objectives.split("\n").map((s) => s.trim()).filter(Boolean)
     : [];
   const toc = v.toc ? v.toc.split("\n").map((s) => s.trim()).filter(Boolean) : [];
-  let sections: unknown = [];
+  let sections: CourseSection[] = [];
   if (v.sections) {
     try {
-      sections = JSON.parse(v.sections);
+      sections = JSON.parse(v.sections) as CourseSection[];
     } catch {
-      return { ok: false as const, error: "validation" as const, issues: { fieldErrors: { sections: ["JSON invalide"] } } };
+      return {
+        ok: false as const,
+        error: "validation" as const,
+        message: "Le JSON des sections est invalide.",
+        issues: { fieldErrors: { sections: ["JSON invalide"] } },
+      };
     }
   }
   const exercise =
@@ -98,9 +124,9 @@ export async function upsertCourse(input: unknown) {
     subject: v.subject,
     level: v.level,
     color: v.color || null,
-    cover_type: v.coverType || null,
-    cover_eq: v.coverEq || null,
-    chapters_count: v.chaptersCount,
+    coverType: v.coverType || null,
+    coverEq: v.coverEq || null,
+    chaptersCount: v.chaptersCount,
     duration: v.duration || null,
     students: v.students || null,
     rating: Number.isNaN(v.rating) ? null : (v.rating ?? null),
@@ -112,13 +138,16 @@ export async function upsertCourse(input: unknown) {
     sections,
     exercise,
     status: v.status,
-    published_at: v.status === "published" ? new Date().toISOString() : null,
+    publishedAt: v.status === "published" ? new Date().toISOString() : null,
   };
 
-  const { error } = await auth.supabase.from("courses").upsert(row, { onConflict: "id" });
-  if (error) {
-    console.error("[admin] upsertCourse:", error);
-    return { ok: false as const, error: "database" as const, message: error.message };
+  try {
+    await auth.db
+      .insert(courses)
+      .values(row)
+      .onConflictDoUpdate({ target: courses.id, set: row });
+  } catch (error) {
+    return databaseError("upsertCourse", error);
   }
 
   try { revalidatePath("/admin/courses"); } catch {}
@@ -129,37 +158,32 @@ export async function upsertCourse(input: unknown) {
 }
 
 export async function deleteCourse(id: string) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth;
+
   try {
-    const auth = await requireAdmin();
-    if (!auth.ok) return auth;
-
-    const { error } = await auth.supabase.from("courses").delete().eq("id", id);
-    if (error) {
-      console.error("[admin] deleteCourse:", error);
-      return { ok: false as const, error: "database" as const, message: error.message };
-    }
-
-    try { revalidatePath("/admin/courses"); } catch {}
-    try { revalidatePath("/cours"); } catch {}
-    try { updateTag("courses"); } catch {}
-    return { ok: true as const };
-  } catch (err) {
-    console.error("[admin] deleteCourse threw:", err);
-    return { ok: false as const, error: "database" as const, message: err instanceof Error ? err.message : "Unknown error" };
+    await auth.db.delete(courses).where(eq(courses.id, id));
+  } catch (error) {
+    return databaseError("deleteCourse", error);
   }
+
+  try { revalidatePath("/admin/courses"); } catch {}
+  try { revalidatePath("/cours"); } catch {}
+  try { updateTag("courses"); } catch {}
+  return { ok: true as const };
 }
 
 export async function toggleCourseStatus(id: string, status: "draft" | "published" | "archived") {
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
 
-  const { error } = await auth.supabase
-    .from("courses")
-    .update({ status, published_at: status === "published" ? new Date().toISOString() : null })
-    .eq("id", id);
-  if (error) {
-    console.error("[admin] toggleCourseStatus:", error);
-    return { ok: false as const, error: "database" as const, message: error.message };
+  try {
+    await auth.db
+      .update(courses)
+      .set({ status, publishedAt: status === "published" ? new Date().toISOString() : null })
+      .where(eq(courses.id, id));
+  } catch (error) {
+    return databaseError("toggleCourseStatus", error);
   }
 
   try { revalidatePath("/admin/courses"); } catch {}
@@ -198,16 +222,26 @@ export async function upsertExercise(input: unknown) {
 
   const parsed = exerciseSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false as const, error: "validation" as const, issues: parsed.error.flatten() };
+    return {
+      ok: false as const,
+      error: "validation" as const,
+      message: "Vérifie les champs de l’exercice.",
+      issues: parsed.error.flatten(),
+    };
   }
 
   const v = parsed.data;
-  let solution: unknown = [];
+  let solution: ExerciseStep[] = [];
   if (v.solution) {
     try {
-      solution = JSON.parse(v.solution);
+      solution = JSON.parse(v.solution) as ExerciseStep[];
     } catch {
-      return { ok: false as const, error: "validation" as const, issues: { fieldErrors: { solution: ["JSON invalide"] } } };
+      return {
+        ok: false as const,
+        error: "validation" as const,
+        message: "Le JSON de la correction est invalide.",
+        issues: { fieldErrors: { solution: ["JSON invalide"] } },
+      };
     }
   }
 
@@ -229,13 +263,16 @@ export async function upsertExercise(input: unknown) {
     solves: v.solves,
     verified: v.verified ?? false,
     status: v.status,
-    published_at: v.status === "published" ? new Date().toISOString() : null,
+    publishedAt: v.status === "published" ? new Date().toISOString() : null,
   };
 
-  const { error } = await auth.supabase.from("exercises").upsert(row, { onConflict: "id" });
-  if (error) {
-    console.error("[admin] upsertExercise:", error);
-    return { ok: false as const, error: "database" as const, message: error.message };
+  try {
+    await auth.db
+      .insert(exercises)
+      .values(row)
+      .onConflictDoUpdate({ target: exercises.id, set: row });
+  } catch (error) {
+    return databaseError("upsertExercise", error);
   }
 
   try { revalidatePath("/admin/exercises"); } catch {}
@@ -246,37 +283,32 @@ export async function upsertExercise(input: unknown) {
 }
 
 export async function deleteExercise(id: string) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth;
+
   try {
-    const auth = await requireAdmin();
-    if (!auth.ok) return auth;
-
-    const { error } = await auth.supabase.from("exercises").delete().eq("id", id);
-    if (error) {
-      console.error("[admin] deleteExercise:", error);
-      return { ok: false as const, error: "database" as const, message: error.message };
-    }
-
-    try { revalidatePath("/admin/exercises"); } catch {}
-    try { revalidatePath("/exercices"); } catch {}
-    try { updateTag("exercises"); } catch {}
-    return { ok: true as const };
-  } catch (err) {
-    console.error("[admin] deleteExercise threw:", err);
-    return { ok: false as const, error: "database" as const, message: err instanceof Error ? err.message : "Unknown error" };
+    await auth.db.delete(exercises).where(eq(exercises.id, id));
+  } catch (error) {
+    return databaseError("deleteExercise", error);
   }
+
+  try { revalidatePath("/admin/exercises"); } catch {}
+  try { revalidatePath("/exercices"); } catch {}
+  try { updateTag("exercises"); } catch {}
+  return { ok: true as const };
 }
 
 export async function toggleExerciseStatus(id: string, status: "draft" | "published" | "archived") {
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
 
-  const { error } = await auth.supabase
-    .from("exercises")
-    .update({ status, published_at: status === "published" ? new Date().toISOString() : null })
-    .eq("id", id);
-  if (error) {
-    console.error("[admin] toggleExerciseStatus:", error);
-    return { ok: false as const, error: "database" as const, message: error.message };
+  try {
+    await auth.db
+      .update(exercises)
+      .set({ status, publishedAt: status === "published" ? new Date().toISOString() : null })
+      .where(eq(exercises.id, id));
+  } catch (error) {
+    return databaseError("toggleExerciseStatus", error);
   }
 
   try { revalidatePath("/admin/exercises"); } catch {}
@@ -313,7 +345,12 @@ export async function upsertPaper(input: unknown) {
 
   const parsed = paperSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false as const, error: "validation" as const, issues: parsed.error.flatten() };
+    return {
+      ok: false as const,
+      error: "validation" as const,
+      message: "Vérifie les champs du sujet.",
+      issues: parsed.error.flatten(),
+    };
   }
 
   const v = parsed.data;
@@ -331,15 +368,18 @@ export async function upsertPaper(input: unknown) {
     hot: v.hot ?? false,
     correction: v.correction ?? false,
     color: v.color || null,
-    pdf_url: v.pdfUrl || null,
+    pdfUrl: v.pdfUrl || null,
     status: v.status,
-    published_at: v.status === "published" ? new Date().toISOString() : null,
+    publishedAt: v.status === "published" ? new Date().toISOString() : null,
   };
 
-  const { error } = await auth.supabase.from("papers").upsert(row, { onConflict: "id" });
-  if (error) {
-    console.error("[admin] upsertPaper:", error);
-    return { ok: false as const, error: "database" as const, message: error.message };
+  try {
+    await auth.db
+      .insert(papers)
+      .values(row)
+      .onConflictDoUpdate({ target: papers.id, set: row });
+  } catch (error) {
+    return databaseError("upsertPaper", error);
   }
 
   try { revalidatePath("/admin/papers"); } catch {}
@@ -348,39 +388,34 @@ export async function upsertPaper(input: unknown) {
   try { updateTag("papers"); } catch {}
   return { ok: true as const };
 }
- 
+
 export async function deletePaper(id: string) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth;
+
   try {
-    const auth = await requireAdmin();
-    if (!auth.ok) return auth;
-
-    const { error } = await auth.supabase.from("papers").delete().eq("id", id);
-    if (error) {
-      console.error("[admin] deletePaper:", error);
-      return { ok: false as const, error: "database" as const, message: error.message };
-    }
-
-    try { revalidatePath("/admin/papers"); } catch {}
-    try { revalidatePath("/concours"); } catch {}
-    try { updateTag("papers"); } catch {}
-    return { ok: true as const };
-  } catch (err) {
-    console.error("[admin] deletePaper threw:", err);
-    return { ok: false as const, error: "database" as const, message: err instanceof Error ? err.message : "Unknown error" };
+    await auth.db.delete(papers).where(eq(papers.id, id));
+  } catch (error) {
+    return databaseError("deletePaper", error);
   }
+
+  try { revalidatePath("/admin/papers"); } catch {}
+  try { revalidatePath("/concours"); } catch {}
+  try { updateTag("papers"); } catch {}
+  return { ok: true as const };
 }
 
 export async function togglePaperStatus(id: string, status: "draft" | "published" | "archived") {
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
 
-  const { error } = await auth.supabase
-    .from("papers")
-    .update({ status, published_at: status === "published" ? new Date().toISOString() : null })
-    .eq("id", id);
-  if (error) {
-    console.error("[admin] togglePaperStatus:", error);
-    return { ok: false as const, error: "database" as const, message: error.message };
+  try {
+    await auth.db
+      .update(papers)
+      .set({ status, publishedAt: status === "published" ? new Date().toISOString() : null })
+      .where(eq(papers.id, id));
+  } catch (error) {
+    return databaseError("togglePaperStatus", error);
   }
 
   try { revalidatePath("/admin/papers"); } catch {}
@@ -397,10 +432,10 @@ export async function setThreadStatus(id: string, status: "published" | "hidden"
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
 
-  const { error } = await auth.supabase.from("forum_threads").update({ status }).eq("id", id);
-  if (error) {
-    console.error("[admin] setThreadStatus:", error);
-    return { ok: false as const, error: "database" as const, message: error.message };
+  try {
+    await auth.db.update(forumThreads).set({ status }).where(eq(forumThreads.id, id));
+  } catch (error) {
+    return databaseError("setThreadStatus", error);
   }
 
   try { revalidatePath("/admin/forum"); } catch {}
@@ -413,10 +448,10 @@ export async function deleteThread(id: string) {
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
 
-  const { error } = await auth.supabase.from("forum_threads").delete().eq("id", id);
-  if (error) {
-    console.error("[admin] deleteThread:", error);
-    return { ok: false as const, error: "database" as const, message: error.message };
+  try {
+    await auth.db.delete(forumThreads).where(eq(forumThreads.id, id));
+  } catch (error) {
+    return databaseError("deleteThread", error);
   }
 
   try { revalidatePath("/admin/forum"); } catch {}
@@ -429,10 +464,10 @@ export async function setReplyStatus(id: string, status: "published" | "hidden" 
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
 
-  const { error } = await auth.supabase.from("forum_replies").update({ status }).eq("id", id);
-  if (error) {
-    console.error("[admin] setReplyStatus:", error);
-    return { ok: false as const, error: "database" as const, message: error.message };
+  try {
+    await auth.db.update(forumReplies).set({ status }).where(eq(forumReplies.id, id));
+  } catch (error) {
+    return databaseError("setReplyStatus", error);
   }
 
   try { revalidatePath("/admin/forum"); } catch {}
@@ -445,10 +480,10 @@ export async function deleteReply(id: string) {
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
 
-  const { error } = await auth.supabase.from("forum_replies").delete().eq("id", id);
-  if (error) {
-    console.error("[admin] deleteReply:", error);
-    return { ok: false as const, error: "database" as const, message: error.message };
+  try {
+    await auth.db.delete(forumReplies).where(eq(forumReplies.id, id));
+  } catch (error) {
+    return databaseError("deleteReply", error);
   }
 
   try { revalidatePath("/admin/forum"); } catch {}

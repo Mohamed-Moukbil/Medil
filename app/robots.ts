@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/supabase/config";
+import { getSiteUrl } from "@/lib/site-url";
 
 /**
  * robots.txt généré par l’application. Cloudflare ajoute ensuite son bloc

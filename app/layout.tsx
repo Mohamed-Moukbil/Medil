@@ -6,7 +6,7 @@ import { AuthModalProvider } from "@/components/auth/auth-modal-provider";
 import { TopLoader } from "@/components/top-loader";
 import { JsonLd } from "@/components/seo/json-ld";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_TITLE, siteJsonLd } from "@/lib/seo";
-import { getSiteUrl } from "@/lib/supabase/config";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const siteUrl = getSiteUrl();

@@ -1,9 +1,12 @@
 import { after } from "next/server";
 import type { Metadata } from "next";
+import { and, eq, inArray } from "drizzle-orm";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getThread, getReplies, incrementThreadViews } from "@/lib/content/public";
-import { createClient } from "@/lib/supabase/server";
+import { userLikes } from "@/db/schema";
+import { getSessionUser } from "@/lib/auth/session";
+import { getDb } from "@/lib/db";
 import { LikeButton } from "@/components/forum/like-button";
 import { renderPlainText } from "@/lib/content/rich-text";
 import { timeAgo, initials } from "@/lib/format";
@@ -35,29 +38,30 @@ export default async function ThreadDetailPage({ params }: { params: Promise<{ i
 
   const replies = await getReplies(id);
 
-  let supabase = null;
-  try {
-    supabase = await createClient();
-  } catch {
-    supabase = null;
-  }
   let likedThread = false;
   const likedReplies = new Set<string>();
-  if (supabase) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (user) {
-      const targetIds = [id, ...replies.map((reply) => reply.id)];
-      const { data: likes } = await supabase
-        .from("user_likes")
-        .select("target_type, target_id")
-        .eq("user_id", user.id)
-        .in("target_type", ["thread", "reply"])
-        .in("target_id", targetIds);
-      for (const like of likes ?? []) {
-        if (like.target_type === "thread" && like.target_id === id) likedThread = true;
-        if (like.target_type === "reply") likedReplies.add(like.target_id);
+  const user = await getSessionUser();
+  if (user) {
+    const db = await getDb();
+    if (db) {
+      try {
+        const targetIds = [id, ...replies.map((reply) => reply.id)];
+        const likes = await db
+          .select({ targetType: userLikes.targetType, targetId: userLikes.targetId })
+          .from(userLikes)
+          .where(
+            and(
+              eq(userLikes.userId, user.id),
+              inArray(userLikes.targetType, ["thread", "reply"]),
+              inArray(userLikes.targetId, targetIds),
+            ),
+          );
+        for (const like of likes) {
+          if (like.targetType === "thread" && like.targetId === id) likedThread = true;
+          if (like.targetType === "reply") likedReplies.add(like.targetId);
+        }
+      } catch (error) {
+        console.error("[forum] likes:", error);
       }
     }
   }

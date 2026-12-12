@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSiteUrl } from "@/lib/supabase/config";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const SITE_NAME = "MEDIL";
 export const SITE_URL = getSiteUrl();

@@ -3,44 +3,31 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
-import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { toggleComplete } from "@/lib/personal/complete";
+import { getCompleteState, toggleComplete } from "@/lib/personal/complete";
 import { useAuthModal } from "@/components/auth/auth-modal-provider";
 
-export function CompleteButton({ itemId }: { itemId: string }) {
-  const [completed, setCompleted] = useState(false);
-  const [ready, setReady] = useState(() => !isSupabaseConfigured());
+export function CompleteButton({
+  itemId,
+  initialCompleted,
+}: {
+  itemId: string;
+  initialCompleted?: boolean;
+}) {
+  const [completed, setCompleted] = useState(initialCompleted ?? false);
+  const [ready, setReady] = useState(initialCompleted !== undefined);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
   const { openAuth } = useAuthModal();
 
   useEffect(() => {
-    const supabase = createClient();
-    if (!supabase) {
-      return;
-    }
+    if (initialCompleted !== undefined) return;
 
     let mounted = true;
-
-    supabase.auth
-      .getUser()
-      .then(async ({ data }) => {
+    getCompleteState(itemId)
+      .then((result) => {
         if (!mounted) return;
-        if (!data.user) {
-          setReady(true);
-          return;
-        }
-        const { data: row } = await supabase
-          .from("user_completed")
-          .select("item_id")
-          .eq("user_id", data.user.id)
-          .eq("item_id", itemId)
-          .maybeSingle();
-        if (mounted) {
-          setCompleted(Boolean(row));
-          setReady(true);
-        }
+        if (result.ok) setCompleted(result.completed);
+        setReady(true);
       })
       .catch(() => {
         if (mounted) setReady(true);
@@ -49,7 +36,7 @@ export function CompleteButton({ itemId }: { itemId: string }) {
     return () => {
       mounted = false;
     };
-  }, [itemId]);
+  }, [initialCompleted, itemId]);
 
   const onClick = () => {
     startTransition(async () => {

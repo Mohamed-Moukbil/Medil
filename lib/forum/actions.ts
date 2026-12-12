@@ -1,9 +1,13 @@
 "use server";
 
-import { z } from "zod";
-import type { ForumCategory } from "@/lib/content/types";
-import { createClient } from "@/lib/supabase/server";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
+import { z } from "zod";
+
+import { forumReplies, forumThreads, userLikes } from "@/db/schema";
+import { getSessionUser } from "@/lib/auth/session";
+import { requireDb, type Database } from "@/lib/db";
+import type { ForumCategory } from "@/lib/content/types";
 
 const categories = ["Maths", "Physique", "Informatique", "Concours", "Méthode"] as const;
 
@@ -23,6 +27,18 @@ export type ForumActionResult =
   | { ok: true; id: string }
   | { ok: false; error: "auth" | "config" | "database" | "locked" | "validation"; message?: string };
 
+type DbResult =
+  | { ok: true; db: Database }
+  | { ok: false; error: "config" };
+
+async function getDbOrError(): Promise<DbResult> {
+  try {
+    return { ok: true, db: await requireDb() };
+  } catch {
+    return { ok: false, error: "config" };
+  }
+}
+
 function parseTags(value: string | undefined) {
   return (value ?? "")
     .split(",")
@@ -31,56 +47,55 @@ function parseTags(value: string | undefined) {
     .slice(0, 5);
 }
 
+function displayName(user: NonNullable<Awaited<ReturnType<typeof getSessionUser>>>): string {
+  return (
+    user.name?.trim() ||
+    user.email?.split("@")[0] ||
+    "Taupin MEDIL"
+  );
+}
+
 export async function createThread(input: unknown): Promise<ForumActionResult> {
   const parsed = threadSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: "validation", message: "Vérifie le titre et le contenu." };
   }
 
-  let supabase;
-  try {
-    supabase = await createClient();
-  } catch {
-    return { ok: false, error: "config" };
-  }
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return { ok: false, error: "auth" };
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("name, grade")
-    .eq("id", user.id)
-    .maybeSingle();
+  const database = await getDbOrError();
+  if (!database.ok) return database;
 
-  const { data, error } = await supabase
-    .from("forum_threads")
-    .insert({
-      author_id: user.id,
-      author_name: profile?.name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Taupin MEDIL",
-      author_grade: profile?.grade || null,
-      author_initials: null,
-      avatar_color: "lime",
-      excerpt: parsed.data.body.slice(0, 160),
-      title: parsed.data.title,
-      body: parsed.data.body,
-      category: parsed.data.category as ForumCategory,
-      tags: parseTags(parsed.data.tags),
-      status: "published",
-    })
-    .select("id")
-    .single();
+  try {
+    const [row] = await database.db
+      .insert(forumThreads)
+      .values({
+        authorId: user.id,
+        authorName: displayName(user),
+        authorGrade: user.grade || null,
+        authorInitials: null,
+        avatarColor: "lime",
+        excerpt: parsed.data.body.slice(0, 160),
+        title: parsed.data.title,
+        body: parsed.data.body,
+        category: parsed.data.category as ForumCategory,
+        tags: parseTags(parsed.data.tags),
+        status: "published",
+      })
+      .returning({ id: forumThreads.id });
 
-  if (error || !data) {
+    if (!row) {
+      return { ok: false, error: "database" };
+    }
+
+    try { revalidatePath("/forum"); } catch {}
+    try { updateTag("forum"); } catch {}
+    return { ok: true, id: row.id };
+  } catch (error) {
     console.error("[medil] createThread:", error);
     return { ok: false, error: "database" };
   }
-
-  try { revalidatePath("/forum"); } catch {}
-  try { updateTag("forum"); } catch {}
-  return { ok: true, id: data.id };
 }
 
 export async function createReply(input: unknown): Promise<ForumActionResult> {
@@ -89,60 +104,51 @@ export async function createReply(input: unknown): Promise<ForumActionResult> {
     return { ok: false, error: "validation", message: "La réponse est trop courte." };
   }
 
-  let supabase;
-  try {
-    supabase = await createClient();
-  } catch {
-    return { ok: false, error: "config" };
-  }
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return { ok: false, error: "auth" };
 
-  const { data: thread } = await supabase
-    .from("forum_threads")
-    .select("id, locked, status")
-    .eq("id", parsed.data.threadId)
-    .maybeSingle();
+  const database = await getDbOrError();
+  if (!database.ok) return database;
 
-  if (!thread || thread.status !== "published") {
-    return { ok: false, error: "database", message: "Discussion introuvable." };
-  }
-  if (thread.locked) {
-    return { ok: false, error: "locked", message: "Cette discussion est verrouillée." };
-  }
+  try {
+    const [thread] = await database.db
+      .select({ id: forumThreads.id, locked: forumThreads.locked, status: forumThreads.status })
+      .from(forumThreads)
+      .where(eq(forumThreads.id, parsed.data.threadId))
+      .limit(1);
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("name, grade")
-    .eq("id", user.id)
-    .maybeSingle();
+    if (!thread || thread.status !== "published") {
+      return { ok: false, error: "database", message: "Discussion introuvable." };
+    }
+    if (thread.locked) {
+      return { ok: false, error: "locked", message: "Cette discussion est verrouillée." };
+    }
 
-  const { data, error } = await supabase
-    .from("forum_replies")
-    .insert({
-      thread_id: parsed.data.threadId,
-      author_id: user.id,
-      author_name: profile?.name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Taupin MEDIL",
-      author_grade: profile?.grade || null,
-      avatar_color: "lime",
-      body: parsed.data.body,
-      status: "published",
-    })
-    .select("id")
-    .single();
+    const [row] = await database.db
+      .insert(forumReplies)
+      .values({
+        threadId: parsed.data.threadId,
+        authorId: user.id,
+        authorName: displayName(user),
+        authorGrade: user.grade || null,
+        avatarColor: "lime",
+        body: parsed.data.body,
+        status: "published",
+      })
+      .returning({ id: forumReplies.id });
 
-  if (error || !data) {
+    if (!row) {
+      return { ok: false, error: "database" };
+    }
+
+    try { revalidatePath(`/forum/${parsed.data.threadId}`); } catch {}
+    try { revalidatePath("/forum"); } catch {}
+    try { updateTag("forum"); } catch {}
+    return { ok: true, id: row.id };
+  } catch (error) {
     console.error("[medil] createReply:", error);
     return { ok: false, error: "database" };
   }
-
-  try { revalidatePath(`/forum/${parsed.data.threadId}`); } catch {}
-  try { revalidatePath("/forum"); } catch {}
-  try { updateTag("forum"); } catch {}
-  return { ok: true, id: data.id };
 }
 
 export type LikeResult =
@@ -150,101 +156,113 @@ export type LikeResult =
   | { ok: false; error: "auth" | "config" | "database" };
 
 export async function toggleThreadLike(threadId: string): Promise<LikeResult> {
-  let supabase;
-  try {
-    supabase = await createClient();
-  } catch {
-    return { ok: false, error: "config" };
-  }
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return { ok: false, error: "auth" };
 
-  const { data: existing } = await supabase
-    .from("user_likes")
-    .select("user_id")
-    .eq("user_id", user.id)
-    .eq("target_type", "thread")
-    .eq("target_id", threadId)
-    .maybeSingle();
+  const database = await getDbOrError();
+  if (!database.ok) return database;
 
-  if (existing) {
-    const { error } = await supabase
-      .from("user_likes")
-      .delete()
-      .match({ user_id: user.id, target_type: "thread", target_id: threadId });
-    if (error) return { ok: false, error: "database" };
-  } else {
-    const { error } = await supabase.from("user_likes").upsert(
-      { user_id: user.id, target_type: "thread", target_id: threadId },
-      { onConflict: "user_id,target_type,target_id" },
-    );
-    if (error) return { ok: false, error: "database" };
+  try {
+    const [existing] = await database.db
+      .select({ userId: userLikes.userId })
+      .from(userLikes)
+      .where(
+        and(
+          eq(userLikes.userId, user.id),
+          eq(userLikes.targetType, "thread"),
+          eq(userLikes.targetId, threadId),
+        ),
+      )
+      .limit(1);
+
+    if (existing) {
+      await database.db
+        .delete(userLikes)
+        .where(
+          and(
+            eq(userLikes.userId, user.id),
+            eq(userLikes.targetType, "thread"),
+            eq(userLikes.targetId, threadId),
+          ),
+        );
+    } else {
+      await database.db
+        .insert(userLikes)
+        .values({ userId: user.id, targetType: "thread", targetId: threadId })
+        .onConflictDoNothing();
+    }
+
+    const [threadRow] = await database.db
+      .select({ upvotes: forumThreads.upvotes })
+      .from(forumThreads)
+      .where(eq(forumThreads.id, threadId))
+      .limit(1);
+
+    try { updateTag("forum"); } catch {}
+    try { revalidatePath(`/forum/${threadId}`); } catch {}
+    return { ok: true, liked: !existing, count: threadRow?.upvotes ?? 0 };
+  } catch (error) {
+    console.error("[medil] toggleThreadLike:", error);
+    return { ok: false, error: "database" };
   }
-
-  const { data: threadRow } = await supabase
-    .from("forum_threads")
-    .select("upvotes")
-    .eq("id", threadId)
-    .maybeSingle();
-
-  try { updateTag("forum"); } catch {}
-  try { revalidatePath(`/forum/${threadId}`); } catch {}
-  return { ok: true, liked: !existing, count: (threadRow as { upvotes?: number } | null)?.upvotes ?? 0 };
 }
 
 export async function toggleReplyLike(replyId: string): Promise<LikeResult> {
-  let supabase;
-  try {
-    supabase = await createClient();
-  } catch {
-    return { ok: false, error: "config" };
-  }
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return { ok: false, error: "auth" };
 
-  const { data: reply } = await supabase
-    .from("forum_replies")
-    .select("thread_id")
-    .eq("id", replyId)
-    .maybeSingle();
+  const database = await getDbOrError();
+  if (!database.ok) return database;
 
-  const { data: existing } = await supabase
-    .from("user_likes")
-    .select("user_id")
-    .eq("user_id", user.id)
-    .eq("target_type", "reply")
-    .eq("target_id", replyId)
-    .maybeSingle();
+  try {
+    const [reply] = await database.db
+      .select({ threadId: forumReplies.threadId })
+      .from(forumReplies)
+      .where(eq(forumReplies.id, replyId))
+      .limit(1);
 
-  if (existing) {
-    const { error } = await supabase
-      .from("user_likes")
-      .delete()
-      .match({ user_id: user.id, target_type: "reply", target_id: replyId });
-    if (error) return { ok: false, error: "database" };
-  } else {
-    const { error } = await supabase.from("user_likes").upsert(
-      { user_id: user.id, target_type: "reply", target_id: replyId },
-      { onConflict: "user_id,target_type,target_id" },
-    );
-    if (error) return { ok: false, error: "database" };
+    const [existing] = await database.db
+      .select({ userId: userLikes.userId })
+      .from(userLikes)
+      .where(
+        and(
+          eq(userLikes.userId, user.id),
+          eq(userLikes.targetType, "reply"),
+          eq(userLikes.targetId, replyId),
+        ),
+      )
+      .limit(1);
+
+    if (existing) {
+      await database.db
+        .delete(userLikes)
+        .where(
+          and(
+            eq(userLikes.userId, user.id),
+            eq(userLikes.targetType, "reply"),
+            eq(userLikes.targetId, replyId),
+          ),
+        );
+    } else {
+      await database.db
+        .insert(userLikes)
+        .values({ userId: user.id, targetType: "reply", targetId: replyId })
+        .onConflictDoNothing();
+    }
+
+    const [replyRow] = await database.db
+      .select({ upvotes: forumReplies.upvotes })
+      .from(forumReplies)
+      .where(eq(forumReplies.id, replyId))
+      .limit(1);
+
+    try { updateTag("forum"); } catch {}
+    if (reply?.threadId) {
+      try { revalidatePath(`/forum/${reply.threadId}`); } catch {}
+    }
+    return { ok: true, liked: !existing, count: replyRow?.upvotes ?? 0 };
+  } catch (error) {
+    console.error("[medil] toggleReplyLike:", error);
+    return { ok: false, error: "database" };
   }
-
-  const { data: replyRow } = await supabase
-    .from("forum_replies")
-    .select("upvotes")
-    .eq("id", replyId)
-    .maybeSingle();
-
-  try { updateTag("forum"); } catch {}
-  if (reply?.thread_id) {
-    try { revalidatePath(`/forum/${reply.thread_id}`); } catch {}
-  }
-  return { ok: true, liked: !existing, count: (replyRow as { upvotes?: number } | null)?.upvotes ?? 0 };
 }

@@ -79,22 +79,9 @@ const espacesVectorielsPcsi: MathsCourseChapter = {
     "Utiliser les notions de famille libre, génératrice et de base.",
     "Appliquer le théorème du rang et caractériser injectivité et surjectivité.",
   ],
-  sections: [
-    espacesVectoriels.sections[0],
-    espacesVectoriels.sections[1],
-    {
-      id: "applications-lineaires",
-      kicker: "C · En pratique",
-      title: "Applications linéaires et théorème du rang",
-      paragraphs: [
-        String.raw`Une application <span class="inline-tex" data-tex="u:E\to F"></span> est linéaire si <span class="inline-tex" data-tex="u(\lambda x+\mu y)=\lambda u(x)+\mu u(y)"></span>. Son noyau <span class="inline-tex" data-tex="\ker u"></span> et son image <span class="inline-tex" data-tex="\operatorname{Im}u"></span> sont des sous-espaces ; <span class="inline-tex" data-tex="u"></span> est injective si et seulement si <span class="inline-tex" data-tex="\ker u=\{0\}"></span>.`,
-        String.raw`<strong>Théorème du rang.</strong> Si <span class="inline-tex" data-tex="E"></span> est de dimension finie, alors <span class="inline-tex" data-tex="\dim E=\dim\ker u+\operatorname{rg}(u)"></span>. La démonstration choisit un supplémentaire <span class="inline-tex" data-tex="S"></span> de <span class="inline-tex" data-tex="\ker u"></span> : la restriction de <span class="inline-tex" data-tex="u"></span> à <span class="inline-tex" data-tex="S"></span> est un isomorphisme sur <span class="inline-tex" data-tex="\operatorname{Im}u"></span>.`,
-        String.raw`<strong>Exemple.</strong> La projection <span class="inline-tex" data-tex="p(x,y,z)=(x,y,0)"></span> a pour noyau l’axe <span class="inline-tex" data-tex="(0,0,z)"></span> et pour image le plan <span class="inline-tex" data-tex="z=0"></span> : <span class="inline-tex" data-tex="1+2=3"></span>. Entre deux espaces de même dimension finie, une application linéaire est bijective si et seulement si elle est injective, ou si et seulement si elle est surjective.`,
-      ],
-      formula: String.raw`\dim E=\dim\ker u+\operatorname{rg}(u)`,
-      note: String.raw`Le théorème du rang exige que <span class="inline-tex" data-tex="E"></span> soit de dimension finie. En dimension infinie, il faut remplacer l’égalité par une relation adaptée à la dimension de l’image.`,
-    },
-  ],
+  // Contenu riche partagé avec le chapitre MPSI / MP2I de même id, chargé
+  // à la demande via `loadMathsRichChapter`.
+  sections: [],
 };
 
 const matricesDeterminants: MathsCourseChapter = {

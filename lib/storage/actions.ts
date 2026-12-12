@@ -1,6 +1,8 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/auth/session";
+import { getFilesBucket } from "@/lib/db";
+import { getFilesPublicUrl } from "@/lib/site-url";
 
 export type UploadResult =
   | { ok: true; url: string }
@@ -20,51 +22,38 @@ export async function uploadFile(formData: FormData): Promise<UploadResult> {
     return { ok: false, error: "validation", message: "Fichier trop volumineux (max 10 Mo)." };
   }
 
-  let supabase;
-  try {
-    supabase = await createClient();
-  } catch {
-    return { ok: false, error: "config", message: "Supabase non configuré." };
-  }
-
-  let user = null;
-  let profile: { is_admin?: boolean } | null = null;
-  try {
-    const res = await supabase.auth.getUser();
-    user = res.data?.user ?? null;
-    if (user) {
-      const p = await supabase.from("profiles").select("is_admin").eq("id", user.id).maybeSingle();
-      profile = p.data ?? null;
-    }
-  } catch (err) {
-    console.error("[storage] auth check threw:", err);
-    return { ok: false, error: "database", message: err instanceof Error ? err.message : "Erreur." };
-  }
+  const user = await getSessionUser();
   if (!user) return { ok: false, error: "auth", message: "Non authentifié." };
-  if (!profile?.is_admin) {
-    return { ok: false, error: "auth", message: "Accès refusé." };
-  }
+  if (!user.isAdmin) return { ok: false, error: "auth", message: "Accès refusé." };
 
-  const ext = file.name.split(".").pop()?.toLowerCase() ?? "bin";
-  const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const path = `${bucket === "covers" ? "covers" : "papers"}/${safeName}`;
-
-  let uploadError: { message: string } | null = null;
+  let files;
   try {
-    const { error } = await supabase.storage
-      .from(bucket)
-      .upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
-    uploadError = error;
-  } catch (err) {
-    console.error("[storage] upload threw:", err);
-    return { ok: false, error: "database", message: err instanceof Error ? err.message : "Upload failed" };
+    files = await getFilesBucket();
+  } catch {
+    files = null;
+  }
+  if (!files) {
+    return { ok: false, error: "config", message: "Le stockage R2 n’est pas configuré." };
   }
 
-  if (uploadError) {
-    console.error("[storage] upload:", uploadError);
-    return { ok: false, error: "database", message: uploadError.message };
+  const ext = (file.name.split(".").pop() ?? "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "bin"}`;
+  const key = `${bucket}/${safeName}`;
+
+  try {
+    await files.put(key, await file.arrayBuffer(), {
+      httpMetadata: {
+        contentType: file.type || "application/octet-stream",
+      },
+    });
+  } catch (error) {
+    console.error("[storage] upload:", error);
+    return {
+      ok: false,
+      error: "database",
+      message: error instanceof Error ? error.message : "Échec de l’upload.",
+    };
   }
 
-  const { data: publicUrl } = supabase.storage.from(bucket).getPublicUrl(path);
-  return { ok: true, url: publicUrl.publicUrl };
+  return { ok: true, url: `${getFilesPublicUrl()}/${key}` };
 }

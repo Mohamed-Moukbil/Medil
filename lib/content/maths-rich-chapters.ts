@@ -37,6 +37,32 @@ const RICH_CHAPTER_LOADERS: Record<
   "arithmetique-entiers-relatifs": async () => ({
     content: (await import("./maths-arithmetique-z")).MATHS_ARITHMETIQUE_Z_CONTENT,
   }),
+  "structures-algebriques-usuelles": async () => ({
+    content: (await import("./maths-structures-algebriques"))
+      .MATHS_STRUCTURES_ALGEBRIQUES_CONTENT,
+  }),
+  "calcul-matriciel-systemes-lineaires": async () => ({
+    content: (await import("./maths-calcul-matriciel"))
+      .MATHS_CALCUL_MATRICIEL_CONTENT,
+  }),
+  "polynomes-fractions-rationnelles": async () => ({
+    content: (await import("./maths-polynomes-fractions-rationnelles"))
+      .MATHS_POLYNOMES_FRACTIONS_CONTENT,
+  }),
+  // Variante PCSI du chapitre « Polynômes et fractions rationnelles » :
+  // même contenu, l'intitulé PCSI omet simplement « fractions rationnelles ».
+  polynomes: async () => ({
+    content: (await import("./maths-polynomes-fractions-rationnelles"))
+      .MATHS_POLYNOMES_FRACTIONS_CONTENT,
+  }),
+  "analyse-asymptotique": async () => ({
+    content: (await import("./maths-analyse-asymptotique"))
+      .MATHS_ANALYSE_ASYMPTOTIQUE_CONTENT,
+  }),
+  "espaces-vectoriels-applications-lineaires": async () => ({
+    content: (await import("./maths-espaces-vectoriels"))
+      .MATHS_ESPACES_VECTORIELS_CONTENT,
+  }),
   // Variante PCSI du chapitre « Fonctions » : même contenu sans la convexité (partie IV).
   "fonctions-limites-continuite-derivabilite": async () => {
     const content = (await import("./maths-fonctions-variable-reelle"))

@@ -32,7 +32,7 @@ import {
 } from "@/lib/content/physique-chimie-mp2i";
 import { CONCOURS_PAGES } from "@/lib/content/concours-pages";
 import { ECOLE_PAGES } from "@/lib/content/ecoles";
-import { getSiteUrl } from "@/lib/supabase/config";
+import { getSiteUrl } from "@/lib/site-url";
 
 /**
  * Le sitemap est régénéré au plus une fois par heure. Les données publiques

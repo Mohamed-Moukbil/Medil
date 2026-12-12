@@ -1,0 +1,817 @@
+{
+  "metadata": {
+    "titre": "Cours complet de Structures Algébriques — MPSI",
+    "sous_titre": "Lois de composition interne, Groupes, Morphismes, Anneaux, Idéaux et Corps",
+    "niveau": "CPGE Première année — MPSI (Programme officiel)",
+    "approche_pedagogique": {
+      "clarte_et_intuition": "Style Christophe Bertault (Lycée Louis-le-Grand) : motivations, quantificateurs explicites, exemples concrets, rubriques Attention et Méthode",
+      "rigueur_et_exhaustivite": "Détail Alain Troesch (Lycée Louis-le-Grand) : démonstrations complètes de chaque théorème, cas limites et contre-exemples",
+      "architecture": "Progression modulaire inspirée de Bibm@th.net"
+    },
+    "langue": "fr",
+    "format_mathematique": "LaTeX ($...$ et $$...$$)",
+    "format_illustrations": "SVG vectoriel autonome validé XML embarqué dans chaque champ 'svg'",
+    "nombre_chapitres": 8,
+    "volume_cible_pages": 20
+  },
+  "chapitres": [
+    {
+      "numero": 1,
+      "titre": "Lois de composition interne",
+      "introduction": "Pourquoi étudier les structures algébriques en MPSI ? Depuis le lycée, vous manipulez des opérations sur des objets très divers : l'addition des entiers, la multiplication des nombres complexes, le produit matriciel, la composition des applications ou encore la réunion d'ensembles. Or, à y regarder de près, ces opérations obéissent à des règles de calcul remarquablement semblables. L'algèbre générale consiste précisément à dégager ces axiomes communs afin de démontrer une bonne fois pour toutes des théorèmes universels, applicables simultanément à tous les ensembles vérifiant ces axiomes. Dans ce premier chapitre, nous posons les fondations : qu'est-ce qu'une loi de composition interne, quelles propriétés peut-elle posséder, quels sont ses éléments remarquables et comment se comporte-t-elle par restriction à une partie ?",
+      "sections": [
+        {
+          "numero": "1.1",
+          "titre": "Définitions générales et exemples fondamentaux",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Loi de composition interne (LCI) et magma",
+              "contenu_latex": "Soit $E$ un ensemble. On appelle \\textbf{loi de composition interne} (en abrégé \\textbf{LCI}) sur $E$ toute application de $E \\times E$ dans $E$ :$$\\star : \\begin{array}{ccc} E \\times E & \\longrightarrow & E \\\\ (x, y) & \\longmapsto & x \\star y \\end{array}$$Un couple $(E, \\star)$ formé d'un ensemble $E$ et d'une loi de composition interne $\\star$ sur $E$ est appelé un \\textbf{magma}.",
+              "illustration": {
+                "id": "fig-1-hierarchie",
+                "titre": "Hiérarchie des structures algébriques fondamentales",
+                "legende": "Diagramme d'inclusion et d'enrichissement axiomatique : des magmas aux corps commutatifs, chaque flèche indique les axiomes supplémentaires exigés.",
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 860 520\" width=\"860\" height=\"520\">\n  <defs>\n    <marker id=\"arrow1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2c3e50\"/>\n    </marker>\n    <style>\n      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 17px; font-weight: bold; fill: #1a252f; }\n      .box-title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #ffffff; }\n      .box-sub { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; fill: #f8f9fa; }\n      .edge-lbl { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #2c3e50; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"860\" height=\"520\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"430\" y=\"30\" text-anchor=\"middle\" class=\"title\">Architecture et hiérarchie des structures algébriques (MPSI)</text>\n  <rect x=\"35\" y=\"55\" width=\"210\" height=\"54\" rx=\"8\" fill=\"#475569\"/>\n  <text x=\"140\" y=\"77\" text-anchor=\"middle\" class=\"box-title\">Magma (E, ★)</text>\n  <text x=\"140\" y=\"96\" text-anchor=\"middle\" class=\"box-sub\">Loi de composition interne</text>\n  <line x1=\"140\" y1=\"109\" x2=\"140\" y2=\"145\" stroke=\"#2c3e50\" stroke-width=\"2\" marker-end=\"url(#arrow1)\"/>\n  <text x=\"150\" y=\"131\" class=\"edge-lbl\">+ Associativité</text>\n  <rect x=\"35\" y=\"148\" width=\"210\" height=\"54\" rx=\"8\" fill=\"#334155\"/>\n  <text x=\"140\" y=\"170\" text-anchor=\"middle\" class=\"box-title\">Demi-groupe (E, ★)</text>\n  <text x=\"140\" y=\"189\" text-anchor=\"middle\" class=\"box-sub\">∀x,y,z, (x★y)★z = x★(y★z)</text>\n  <line x1=\"140\" y1=\"202\" x2=\"140\" y2=\"238\" stroke=\"#2c3e50\" stroke-width=\"2\" marker-end=\"url(#arrow1)\"/>\n  <text x=\"150\" y=\"224\" class=\"edge-lbl\">+ Élément neutre e</text>\n  <rect x=\"35\" y=\"241\" width=\"210\" height=\"54\" rx=\"8\" fill=\"#1e3a8a\"/>\n  <text x=\"140\" y=\"263\" text-anchor=\"middle\" class=\"box-title\">Monoïde (E, ★, e)</text>\n  <text x=\"140\" y=\"282\" text-anchor=\"middle\" class=\"box-sub\">Ex. : (ℕ, +, 0), (ℳₙ(𝕂), ×, Iₙ)</text>\n  <line x1=\"140\" y1=\"295\" x2=\"140\" y2=\"331\" stroke=\"#2c3e50\" stroke-width=\"2\" marker-end=\"url(#arrow1)\"/>\n  <text x=\"150\" y=\"317\" class=\"edge-lbl\">+ Tout élément symétrisable</text>\n  <rect x=\"35\" y=\"334\" width=\"210\" height=\"58\" rx=\"8\" fill=\"#1d4ed8\"/>\n  <text x=\"140\" y=\"357\" text-anchor=\"middle\" class=\"box-title\">Groupe (G, ★)</text>\n  <text x=\"140\" y=\"376\" text-anchor=\"middle\" class=\"box-sub\">Ex. : (𝔖ₙ, ∘), (GLₙ(𝕂), ×)</text>\n  <line x1=\"140\" y1=\"392\" x2=\"140\" y2=\"428\" stroke=\"#2c3e50\" stroke-width=\"2\" marker-end=\"url(#arrow1)\"/>\n  <text x=\"150\" y=\"414\" class=\"edge-lbl\">+ Commutativité</text>\n  <rect x=\"35\" y=\"431\" width=\"210\" height=\"58\" rx=\"8\" fill=\"#0284c7\"/>\n  <text x=\"140\" y=\"454\" text-anchor=\"middle\" class=\"box-title\">Groupe abélien (G, +)</text>\n  <text x=\"140\" y=\"473\" text-anchor=\"middle\" class=\"box-sub\">Ex. : (ℤ, +), (ℝⁿ, +), (ℤ/nℤ, +)</text>\n  <path d=\"M 245 460 L 340 460 L 340 175 L 430 175\" fill=\"none\" stroke=\"#2c3e50\" stroke-width=\"2\" stroke-dasharray=\"5,4\" marker-end=\"url(#arrow1)\"/>\n  <text x=\"348\" y=\"325\" class=\"edge-lbl\" transform=\"rotate(-90 348 325)\">+ 2e loi × (monoïde) + distributivité</text>\n  <rect x=\"435\" y=\"140\" width=\"380\" height=\"68\" rx=\"8\" fill=\"#065f46\"/>\n  <text x=\"625\" y=\"165\" text-anchor=\"middle\" class=\"box-title\">Anneau (A, +, ×)</text>\n  <text x=\"625\" y=\"184\" text-anchor=\"middle\" class=\"box-sub\">(A, +) groupe abélien, (A, ×, 1ₐ) monoïde, × distributive sur +</text>\n  <text x=\"625\" y=\"200\" text-anchor=\"middle\" class=\"box-sub\">Ex. : (ℳₙ(𝕂), +, ×) (non commutatif si n ≥ 2)</text>\n  <line x1=\"625\" y1=\"208\" x2=\"625\" y2=\"246\" stroke=\"#2c3e50\" stroke-width=\"2\" marker-end=\"url(#arrow1)\"/>\n  <text x=\"635\" y=\"232\" class=\"edge-lbl\">+ Commutativité de ×</text>\n  <rect x=\"435\" y=\"249\" width=\"380\" height=\"62\" rx=\"8\" fill=\"#047857\"/>\n  <text x=\"625\" y=\"273\" text-anchor=\"middle\" class=\"box-title\">Anneau commutatif (A, +, ×)</text>\n  <text x=\"625\" y=\"293\" text-anchor=\"middle\" class=\"box-sub\">Ex. : (ℤ/6ℤ, +, ×) (possède des diviseurs de zéro : 2̄×3̄ = 0̄)</text>\n  <line x1=\"625\" y1=\"311\" x2=\"625\" y2=\"349\" stroke=\"#2c3e50\" stroke-width=\"2\" marker-end=\"url(#arrow1)\"/>\n  <text x=\"635\" y=\"335\" class=\"edge-lbl\">+ 1ₐ ≠ 0ₐ et absence de diviseurs de zéro</text>\n  <rect x=\"435\" y=\"352\" width=\"380\" height=\"62\" rx=\"8\" fill=\"#0d9488\"/>\n  <text x=\"625\" y=\"376\" text-anchor=\"middle\" class=\"box-title\">Anneau intègre (A, +, ×)</text>\n  <text x=\"625\" y=\"396\" text-anchor=\"middle\" class=\"box-sub\">Ex. : (ℤ, +, ×), (𝕂[X], +, ×)</text>\n  <line x1=\"625\" y1=\"414\" x2=\"625\" y2=\"446\" stroke=\"#2c3e50\" stroke-width=\"2\" marker-end=\"url(#arrow1)\"/>\n  <text x=\"635\" y=\"435\" class=\"edge-lbl\">+ A× = A \\ {0ₐ} (tout non-nul inversible)</text>\n  <rect x=\"435\" y=\"449\" width=\"380\" height=\"54\" rx=\"8\" fill=\"#7c3aed\"/>\n  <text x=\"625\" y=\"472\" text-anchor=\"middle\" class=\"box-title\">Corps (𝕂, +, ×)</text>\n  <text x=\"625\" y=\"490\" text-anchor=\"middle\" class=\"box-sub\">Ex. : (ℚ, +, ×), (ℝ, +, ×), (ℂ, +, ×), (𝔽ₚ, +, ×)</text>\n</svg>"
+              }
+            },
+            {
+              "type": "remarque",
+              "titre": "Notation additive, multiplicative et générique",
+              "contenu_latex": "Selon le contexte, une loi de composition interne est notée :\\begin{itemize}\\item de manière générique : $\\star$, $\\top$, $\\bot$, $\\bullet$, $\\diamond$ ;\\item \\textbf{additivement} : $x + y$ (réservée en pratique aux lois commutatives) ;\\item \\textbf{multiplicativement} : $x \\times y$, $x \\cdot y$ ou simplement $xy$.\\end{itemize}Notons qu'il existe une unique loi de composition interne sur l'ensemble vide $\\emptyset$, à savoir l'application vide $\\emptyset \\times \\emptyset = \\emptyset \\to \\emptyset$."
+            },
+            {
+              "type": "exemple",
+              "titre": "Panorama des lois internes usuelles en MPSI",
+              "contenu_latex": "\\begin{enumerate}\\item L'addition $+$ et la multiplication $\\times$ sont des lois de composition interne sur $\\mathbb{N}$, $\\mathbb{Z}$, $\\mathbb{Q}$, $\\mathbb{R}$ et $\\mathbb{C}$.\\item La soustraction $(x, y) \\mapsto x - y$ est une LCI sur $\\mathbb{Z}$, $\\mathbb{Q}$, $\\mathbb{R}$, $\\mathbb{C}$, \\textbf{mais pas} sur $\\mathbb{N}$ (car $1 - 2 = -1 \\notin \\mathbb{N}$).\\item La division $(x, y) \\mapsto \\frac{x}{y}$ est une LCI sur $\\mathbb{Q}^*$, $\\mathbb{R}^*$, $\\mathbb{C}^*$, mais pas sur $\\mathbb{R}$ (division par $0$ impossible) ni sur $\\mathbb{Z}^*$ ($\\frac{1}{2} \\notin \\mathbb{Z}^*$).\\item Si $X$ est un ensemble quelconque, la composition $\\circ$ est une LCI sur $\\mathcal{F}(X, X) = X^X$ (l'ensemble des applications de $X$ dans $X$), ainsi que sur l'ensemble $\\mathfrak{S}(X)$ des bijections de $X$ sur $X$.\\item Si $X$ est un ensemble, la réunion $\\cup$, l'intersection $\\cap$ et la différence symétrique $A \\Delta B = (A \\setminus B) \\cup (B \\setminus A)$ sont des LCI sur l'ensemble des parties $\\mathcal{P}(X)$.\\item Pour tout corps $\\mathbb{K} \\in \\{\\mathbb{Q}, \\mathbb{R}, \\mathbb{C}\\}$ et tout $n \\in \\mathbb{N}^*$, l'addition matricielle $+$ et le produit matriciel $\\times$ sont des LCI sur $\\mathcal{M}_n(\\mathbb{K})$.\\end{enumerate}"
+            }
+          ]
+        },
+        {
+          "numero": "1.2",
+          "titre": "Propriétés structurelles d'une loi interne",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Associativité, commutativité et distributivité",
+              "contenu_latex": "Soit $E$ un ensemble muni d'une loi de composition interne $\\star$.\\begin{enumerate}\\item On dit que $\\star$ est \\textbf{associative} si :$$\\forall (x, y, z) \\in E^3, \\quad (x \\star y) \\star z = x \\star (y \\star z).$$Un magma $(E, \\star)$ dont la loi est associative est appelé un \\textbf{demi-groupe} (ou \\emph{semigroupe}).\\item On dit que $\\star$ est \\textbf{commutative} si :$$\\forall (x, y) \\in E^2, \\quad x \\star y = y \\star x.$$\\item Soit $\\top$ une seconde loi de composition interne sur $E$. On dit que $\\top$ est \\textbf{distributive par rapport à} $\\star$ si :$$\\forall (x, y, z) \\in E^3, \\quad \\begin{cases} x \\top (y \\star z) = (x \\top y) \\star (x \\top z) & \\text{(distributivité à gauche)} \\\\ (y \\star z) \\top x = (y \\top x) \\star (z \\top x) & \\text{(distributivité à droite)} \\end{cases}$$\\end{enumerate}",
+              "illustration": {
+                "id": "fig-2-associativite-neutre",
+                "titre": "Associativité et démonstration visuelle de l'unicité de l'élément neutre",
+                "legende": "À gauche : indépendance du parenthésage pour trois éléments. À droite : schéma de preuve de l'unicité de l'élément neutre (e = e ★ e' = e').",
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 310\" width=\"820\" height=\"310\">\n  <defs>\n    <marker id=\"arr2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1e40af\"/>\n    </marker>\n    <style>\n      .t2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #0f172a; }\n      .s2 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #1e293b; }\n      .m2 { font-family: 'Cambria Math', 'Times New Roman', serif; font-size: 15px; font-weight: bold; fill: #1e3a8a; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"310\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <rect x=\"20\" y=\"20\" width=\"375\" height=\"270\" rx=\"8\" fill=\"#f1f5f9\" stroke=\"#94a3b8\"/>\n  <text x=\"207\" y=\"46\" text-anchor=\"middle\" class=\"t2\">1. Associativité : (x ★ y) ★ z = x ★ (y ★ z)</text>\n  <circle cx=\"70\" cy=\"110\" r=\"18\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"70\" y=\"115\" text-anchor=\"middle\" class=\"m2\">x</text>\n  <circle cx=\"135\" cy=\"110\" r=\"18\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"135\" y=\"115\" text-anchor=\"middle\" class=\"m2\">y</text>\n  <circle cx=\"195\" cy=\"110\" r=\"18\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"195\" y=\"115\" text-anchor=\"middle\" class=\"m2\">z</text>\n  <line x1=\"78\" y1=\"126\" x2=\"98\" y2=\"162\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <line x1=\"127\" y1=\"126\" x2=\"107\" y2=\"162\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <rect x=\"72\" y=\"162\" width=\"62\" height=\"28\" rx=\"6\" fill=\"#2563eb\"/>\n  <text x=\"103\" y=\"181\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"13\" fill=\"#fff\">x ★ y</text>\n  <line x1=\"108\" y1=\"190\" x2=\"138\" y2=\"228\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <line x1=\"190\" y1=\"128\" x2=\"152\" y2=\"228\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <rect x=\"92\" y=\"228\" width=\"106\" height=\"32\" rx=\"6\" fill=\"#1e3a8a\"/>\n  <text x=\"145\" y=\"249\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"13.5\" fill=\"#fff\">(x ★ y) ★ z</text>\n  <text x=\"207\" y=\"249\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"18\" font-weight=\"bold\" fill=\"#dc2626\">=</text>\n  <circle cx=\"230\" cy=\"110\" r=\"18\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"230\" y=\"115\" text-anchor=\"middle\" class=\"m2\">x</text>\n  <circle cx=\"290\" cy=\"110\" r=\"18\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"290\" y=\"115\" text-anchor=\"middle\" class=\"m2\">y</text>\n  <circle cx=\"355\" cy=\"110\" r=\"18\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"355\" y=\"115\" text-anchor=\"middle\" class=\"m2\">z</text>\n  <line x1=\"298\" y1=\"126\" x2=\"318\" y2=\"162\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n  <line x1=\"347\" y1=\"126\" x2=\"327\" y2=\"162\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n  <rect x=\"292\" y=\"162\" width=\"62\" height=\"28\" rx=\"6\" fill=\"#16a34a\"/>\n  <text x=\"323\" y=\"181\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"13\" fill=\"#fff\">y ★ z</text>\n  <line x1=\"235\" y1=\"128\" x2=\"273\" y2=\"228\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n  <line x1=\"318\" y1=\"190\" x2=\"288\" y2=\"228\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n  <rect x=\"225\" y=\"228\" width=\"106\" height=\"32\" rx=\"6\" fill=\"#14532d\"/>\n  <text x=\"278\" y=\"249\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"13.5\" fill=\"#fff\">x ★ (y ★ z)</text>\n  <rect x=\"415\" y=\"20\" width=\"385\" height=\"270\" rx=\"8\" fill=\"#fefce8\" stroke=\"#ca8a04\"/>\n  <text x=\"607\" y=\"46\" text-anchor=\"middle\" class=\"t2\">2. Unicité de l'élément neutre (Preuve Troesch)</text>\n  <text x=\"607\" y=\"72\" text-anchor=\"middle\" class=\"s2\">Soient e neutre à gauche et e' neutre à droite.</text>\n  <rect x=\"455\" y=\"96\" width=\"76\" height=\"44\" rx=\"8\" fill=\"#2563eb\"/>\n  <text x=\"493\" y=\"123\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"18\" fill=\"#fff\">e</text>\n  <rect x=\"562\" y=\"96\" width=\"90\" height=\"44\" rx=\"8\" fill=\"#7c3aed\"/>\n  <text x=\"607\" y=\"123\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"18\" fill=\"#fff\">e ★ e'</text>\n  <rect x=\"684\" y=\"96\" width=\"76\" height=\"44\" rx=\"8\" fill=\"#059669\"/>\n  <text x=\"722\" y=\"123\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"18\" fill=\"#fff\">e'</text>\n  <line x1=\"562\" y1=\"118\" x2=\"536\" y2=\"118\" stroke=\"#1e40af\" stroke-width=\"2\" marker-end=\"url(#arr2)\"/>\n  <line x1=\"652\" y1=\"118\" x2=\"678\" y2=\"118\" stroke=\"#1e40af\" stroke-width=\"2\" marker-end=\"url(#arr2)\"/>\n  <text x=\"493\" y=\"165\" text-anchor=\"middle\" class=\"s2\">car e' est neutre</text>\n  <text x=\"493\" y=\"182\" text-anchor=\"middle\" class=\"s2\">à droite</text>\n  <text x=\"722\" y=\"165\" text-anchor=\"middle\" class=\"s2\">car e est neutre</text>\n  <text x=\"722\" y=\"182\" text-anchor=\"middle\" class=\"s2\">à gauche</text>\n  <rect x=\"445\" y=\"212\" width=\"325\" height=\"54\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"607\" y=\"235\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#92400e\">Conclusion immédiate : e = e ★ e' = e'</text>\n  <text x=\"607\" y=\"254\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11.5\" fill=\"#78350f\">Plus fort que l'unicité simple : neutre gauche = neutre droit !</text>\n</svg>"
+              }
+            },
+            {
+              "type": "attention",
+              "titre": "Pièges classiques sur l'associativité et la distributivité",
+              "contenu_latex": "\\textbf{Attention !} Ne jamais supposer qu'une loi est associative ou commutative sans preuve :\\begin{itemize}\\item La soustraction sur $\\mathbb{Z}$ n'est ni commutative ($2 - 3 \\neq 3 - 2$) ni associative : $(5 - 3) - 1 = 1$ alors que $5 - (3 - 1) = 3$.\\item Le produit vectoriel $\\wedge$ sur $\\mathbb{R}^3$ est anticommutatif ($u \\wedge v = - v \\wedge u$) et \\textbf{non associatif} : $(\\vec{i} \\wedge \\vec{i}) \\wedge \\vec{j} = \\vec{0}$, tandis que $\\vec{i} \\wedge (\\vec{i} \\wedge \\vec{j}) = \\vec{i} \\wedge \\vec{k} = -\\vec{j} \\neq \\vec{0}$.\\item L'exponentiation $(a, b) \\mapsto a^b$ sur $\\mathbb{N}^*$ n'est pas associative : $(2^3)^2 = 8^2 = 64 \\neq 2^{(3^2)} = 2^9 = 512$.\\item Lorsque $\\top$ n'est pas commutative, il est \\textbf{impératif} de vérifier les deux égalités (distributivité à gauche \\emph{et} à droite). Par exemple, dans $\\mathcal{P}(X)$, $\\cap$ et $\\cup$ sont mutuellement distributives l'une par rapport à l'autre.\\end{itemize}"
+            },
+            {
+              "type": "proposition",
+              "titre": "Associativité généralisée (parenthésage arbitraire)",
+              "contenu_latex": "Soit $(E, \\star)$ un demi-groupe (i.e. $\\star$ est associative). Pour tout entier $n \\ge 1$ et toute famille $(x_1, \\dots, x_n) \\in E^n$, la valeur d'une expression composée de $x_1, \\dots, x_n$ dans cet ordre ne dépend pas de la manière dont on place les parenthèses. On la note simplement $x_1 \\star x_2 \\star \\cdots \\star x_n$."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve par récurrence forte sur le nombre de facteurs",
+              "contenu_latex": "Prouvons par récurrence forte sur $n \\ge 1$ que tout parenthésage $P(x_1, \\dots, x_n)$ est égal au parenthésage standard à gauche $G_n(x_1, \\dots, x_n) = (\\cdots((x_1 \\star x_2) \\star x_3) \\cdots \\star x_n)$.\\begin{itemize}\\item \\textbf{Initialisation :} Pour $n = 1$ et $n = 2$, il n'y a qu'un seul parenthésage possible. Pour $n = 3$, les deux seuls parenthésages sont $(x_1 \\star x_2) \\star x_3$ et $x_1 \\star (x_2 \\star x_3)$, qui sont égaux par associativité.\\item \\textbf{Hérédité :} Soit $n \\ge 4$. Supposons la propriété vraie pour tout entier $k \\in \\llbracket 1, n-1 \\rrbracket$. Tout parenthésage $P(x_1, \\dots, x_n)$ possède un dernier produit externe : il existe $k \\in \\llbracket 1, n-1 \\rrbracket$ tel que $P(x_1, \\dots, x_n) = P_1(x_1, \\dots, x_k) \\star P_2(x_{k+1}, \\dots, x_n)$. Par hypothèse de récurrence appliquée à $k < n$ et $n-k < n$, on a $P_1 = G_k(x_1, \\dots, x_k)$ et $P_2 = G_{n-k}(x_{k+1}, \\dots, x_n)$.Si $k = n-1$, $P = G_{n-1}(x_1, \\dots, x_{n-1}) \\star x_n = G_n(x_1, \\dots, x_n)$. Si $k \\le n-2$, alors $G_{n-k}(x_{k+1}, \\dots, x_n) = G_{n-k-1}(x_{k+1}, \\dots, x_{n-1}) \\star x_n$, donc par associativité :$$P = G_k(x_1, \\dots, x_k) \\star \\big(G_{n-k-1}(x_{k+1}, \\dots, x_{n-1}) \\star x_n\\big) = \\big(G_k(x_1, \\dots, x_k) \\star G_{n-k-1}(x_{k+1}, \\dots, x_{n-1})\\big) \\star x_n.$$Par hypothèse de récurrence au rang $n-1$, la parenthèse vaut $G_{n-1}(x_1, \\dots, x_{n-1})$, d'où $P = G_n(x_1, \\dots, x_n)$. CQFD.\\end{itemize}"
+            }
+          ]
+        },
+        {
+          "numero": "1.3",
+          "titre": "Éléments remarquables : neutre, symétrisables, réguliers",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Élément neutre et monoïde",
+              "contenu_latex": "Soit $(E, \\star)$ un magma. On dit qu'un élément $e \\in E$ est :\\begin{itemize}\\item \\textbf{neutre à gauche} pour $\\star$ si $\\forall x \\in E, \\ e \\star x = x$ ;\\item \\textbf{neutre à droite} pour $\\star$ si $\\forall x \\in E, \\ x \\star e = x$ ;\\item \\textbf{neutre} pour $\\star$ s'il est neutre à gauche et à droite, i.e. :$$\\forall x \\in E, \\quad e \\star x = x \\star e = x.$$\\end{itemize}Un demi-groupe $(E, \\star)$ admettant un élément neutre $e$ est appelé un \\textbf{monoïde}, souvent noté $(E, \\star, e)$."
+            },
+            {
+              "type": "proposition",
+              "titre": "Unicité de l'élément neutre (lemme fondamental)",
+              "contenu_latex": "Soit $(E, \\star)$ un magma. Si $e \\in E$ est neutre à gauche et $e' \\in E$ est neutre à droite, alors $e = e'$. En particulier, si $(E, \\star)$ possède un élément neutre, celui-ci est \\textbf{unique}."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration",
+              "contenu_latex": "Puisque $e$ est neutre à gauche, en appliquant la définition à $x = e'$, on obtient $e \\star e' = e'$. Puisque $e'$ est neutre à droite, en appliquant la définition à $x = e$, on obtient $e \\star e' = e$. Par transitivité de l'égalité, il vient immédiatement $e = e \\star e' = e'$. Si $(E, \\star)$ admet deux éléments neutres $e$ et $e'$, alors $e$ est neutre à gauche et $e'$ est neutre à droite, donc $e = e'$."
+            },
+            {
+              "type": "definition",
+              "titre": "Éléments symétrisables dans un monoïde",
+              "contenu_latex": "Soit $(E, \\star, e)$ un monoïde et soit $x \\in E$.\\begin{itemize}\\item On dit que $x$ est \\textbf{symétrisable à gauche} (resp. \\textbf{à droite}) s'il existe $y \\in E$ tel que $y \\star x = e$ (resp. $x \\star y = e$).\\item On dit que $x$ est \\textbf{symétrisable} (ou \\emph{inversible} en notation multiplicative, \\emph{opposable} en notation additive) s'il existe $y \\in E$ tel que :$$x \\star y = y \\star x = e.$$Un tel élément $y$ est alors appelé un \\textbf{symétrique} (ou \\emph{inverse} / \\emph{opposé}) de $x$.\\end{itemize}"
+            },
+            {
+              "type": "proposition",
+              "titre": "Unicité du symétrique et structure de groupe des symétrisables",
+              "contenu_latex": "Soit $(E, \\star, e)$ un monoïde.\\begin{enumerate}\\item Si $x \\in E$ admet un symétrique à gauche $y_1$ et un symétrique à droite $y_2$, alors $y_1 = y_2$. En particulier, le symétrique d'un élément symétrisable $x$ est \\textbf{unique} ; on le note $x^{-1}$ en notation multiplicative (ou $-x$ en notation additive).\\item Si $x$ est symétrisable, alors $x^{-1}$ est symétrisable et $(x^{-1})^{-1} = x$.\\item Si $x$ et $y$ sont symétrisables, alors $x \\star y$ est symétrisable et :$$(x \\star y)^{-1} = y^{-1} \\star x^{-1}.$$\\item L'ensemble $U(E)$ des éléments symétrisables de $E$ est non vide (il contient $e$, avec $e^{-1} = e$), stable par $\\star$ et par passage au symétrique : $(U(E), \\star)$ est un groupe.\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration détaillée (rigueur Troesch)",
+              "contenu_latex": "\\begin{enumerate}\\item Par associativité de $\\star$ (indispensable ici !) :$$y_1 = y_1 \\star e = y_1 \\star (x \\star y_2) = (y_1 \\star x) \\star y_2 = e \\star y_2 = y_2.$$Notons que si $\\star$ n'est pas associative, un élément peut avoir plusieurs symétriques !\\item L'égalité $x \\star x^{-1} = x^{-1} \\star x = e$ est symétrique en $x$ et $x^{-1}$, donc $x^{-1}$ est symétrisable de symétrique $x$.\\item Calculons $(x \\star y) \\star (y^{-1} \\star x^{-1})$ et $(y^{-1} \\star x^{-1}) \\star (x \\star y)$ par associativité :$$(x \\star y) \\star (y^{-1} \\star x^{-1}) = x \\star (y \\star y^{-1}) \\star x^{-1} = x \\star e \\star x^{-1} = x \\star x^{-1} = e,$$$$(y^{-1} \\star x^{-1}) \\star (x \\star y) = y^{-1} \\star (x^{-1} \\star x) \\star y = y^{-1} \\star e \\star y = y^{-1} \\star y = e.$$Par unicité du symétrique, $x \\star y$ est symétrisable d'inverse $y^{-1} \\star x^{-1}$.\\item Puisque $e \\star e = e$, on a $e \\in U(E)$. Les points 2 et 3 montrent que $U(E)$ est stable par $\\star$ et par inversion. La restriction de $\\star$ à $U(E)$ reste associative avec $e$ pour neutre et tout élément admet un symétrique dans $U(E)$.\\end{enumerate}"
+            },
+            {
+              "type": "definition",
+              "titre": "Éléments réguliers (ou simplifiables)",
+              "contenu_latex": "Soit $(E, \\star)$ un magma et $a \\in E$. On dit que $a$ est :\\begin{itemize}\\item \\textbf{régulier à gauche} si $\\forall (x, y) \\in E^2, \\ a \\star x = a \\star y \\implies x = y$ (i.e. la translation à gauche $L_a : x \\mapsto a \\star x$ est injective) ;\\item \\textbf{régulier à droite} si $\\forall (x, y) \\in E^2, \\ x \\star a = y \\star a \\implies x = y$ (i.e. la translation à droite $R_a : x \\mapsto x \\star a$ est injective) ;\\item \\textbf{régulier} s'il est régulier à gauche et à droite.\\end{itemize}\\textbf{Propriété :} Dans un monoïde $(E, \\star, e)$, tout élément symétrisable $a$ est régulier (en effet, si $a \\star x = a \\star y$, on compose à gauche par $a^{-1}$ pour obtenir $x = y$). La réciproque est fausse en général : dans $(\\mathbb{N}, +)$, tout entier $a \\ge 1$ est régulier, mais seul $0$ est symétrisable !"
+            }
+          ]
+        },
+        {
+          "numero": "1.4",
+          "titre": "Parties stables et loi induite",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Partie stable et loi induite",
+              "contenu_latex": "Soit $(E, \\star)$ un magma et soit $A$ une partie de $E$ ($A \\subset E$). On dit que $A$ est \\textbf{stable} pour la loi $\\star$ si :$$\\forall (x, y) \\in A^2, \\quad x \\star y \\in A.$$Lorsque $A$ est stable pour $\\star$, l'application :$$\\star_A : \\begin{array}{ccc} A \\times A & \\longrightarrow & A \\\\ (x, y) & \\longmapsto & x \\star y \\end{array}$$est bien définie (son image est contenue dans $A$) et constitue une loi de composition interne sur $A$, appelée \\textbf{loi induite} par $\\star$ sur $A$."
+            },
+            {
+              "type": "attention",
+              "titre": "Transmission et non-transmission des propriétés à une partie stable",
+              "contenu_latex": "Soit $A$ une partie stable de $(E, \\star)$.\\begin{itemize}\\item \\textbf{Propriétés héréditaires :} Si $\\star$ est associative (resp. commutative) sur $E$, alors la loi induite $\\star_A$ est encore associative (resp. commutative) sur $A$ (car les égalités universelles sur $E$ restent vraies sur $A \\subset E$).\\item \\textbf{Piège sur l'élément neutre :} Si $(E, \\star)$ admet un neutre $e$, la partie stable $A$ n'a aucune raison de contenir $e$ ! Par exemple, $\\mathbb{N}^*$ est stable dans $(\\mathbb{N}, +)$, mais $0 \\notin \\mathbb{N}^*$, donc $(\\mathbb{N}^*, +)$ n'a pas de neutre. Pire encore : dans $(\\mathbb{R}, \\times)$, la partie $A = \\{0\\}$ est stable et $(A, \\times)$ admet un élément neutre qui est $0$, alors que le neutre de $(\\mathbb{R}, \\times)$ est $1 \\neq 0$ ! De même, dans $\\mathcal{M}_2(\\mathbb{R})$, l'ensemble $A = \\left\\{ \\begin{pmatrix} x & 0 \\\\ 0 & 0 \\end{pmatrix}, x \\in \\mathbb{R} \\right\\}$ est stable pour $\\times$ et admet $\\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$ pour neutre, distinct de $I_2$.\\end{itemize}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 2,
+      "titre": "Structure de groupe",
+      "introduction": "La notion de groupe, née au XIXe siècle des travaux d'Évariste Galois sur la résolubilité par radicaux des équations polynomiales, est la structure centrale de l'algèbre. Un groupe formalise l'idée de symétries réversibles : on peut composer deux transformations, il existe une transformation neutre (ne rien faire), et toute transformation peut être inversée. En MPSI, vous rencontrerez des groupes partout : groupes de nombres, groupes de matrices inversibles $\\mathrm{GL}_n(\\mathbb{K})$, groupes de permutations $\\mathfrak{S}_n$, groupes d'isométries du plan ou de l'espace, espaces vectoriels (qui sont d'abord des groupes abéliens).",
+      "sections": [
+        {
+          "numero": "2.1",
+          "titre": "Définition d'un groupe, règles de calcul et puissances entières",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Groupe et groupe abélien (commutatif)",
+              "contenu_latex": "On appelle \\textbf{groupe} tout couple $(G, \\star)$ où $G$ est un ensemble et $\\star$ est une loi de composition interne sur $G$ vérifiant les trois axiomes suivants :\\begin{enumerate}\\item \\textbf{Associativité :} $\\forall (x, y, z) \\in G^3, \\ (x \\star y) \\star z = x \\star (y \\star z)$ ;\\item \\textbf{Existence d'un élément neutre :} $\\exists e \\in G, \\ \\forall x \\in G, \\ e \\star x = x \\star e = x$ ;\\item \\textbf{Existence d'un symétrique pour tout élément :} $\\forall x \\in G, \\ \\exists y \\in G, \\ x \\star y = y \\star x = e$.\\end{enumerate}Si de plus la loi $\\star$ est commutative ($\\forall (x, y) \\in G^2, \\ x \\star y = y \\star x$), on dit que $(G, \\star)$ est un \\textbf{groupe abélien} (ou \\textbf{groupe commutatif})."
+            },
+            {
+              "type": "remarque",
+              "titre": "Un groupe est toujours non vide ; ordre d'un groupe",
+              "contenu_latex": "L'axiome 2 impose l'existence d'un élément neutre $e \\in G$, ce qui garantit qu'\\textbf{un groupe n'est jamais vide} ($G \\neq \\emptyset$). Le plus petit groupe possible est le groupe trivial $\\{e\\}$ à un élément. Lorsque $G$ est fini, son cardinal $|G| \\in \\mathbb{N}^*$ est appelé l'\\textbf{ordre} du groupe $G$ ; lorsque $G$ est infini, on dit que $G$ est d'ordre infini."
+            },
+            {
+              "type": "proposition",
+              "titre": "Règles de calcul fondamentales dans un groupe",
+              "contenu_latex": "Soit $(G, \\star)$ un groupe d'élément neutre $e$ (ou $e_G$). Pour tous $a, b, x, y \\in G$ :\\begin{enumerate}\\item L'élément neutre $e$ est unique, et tout $x \\in G$ possède un unique symétrique $x^{-1}$.\\item $(x^{-1})^{-1} = x$ et $(x \\star y)^{-1} = y^{-1} \\star x^{-1}$ (et par récurrence, $(x_1 \\star \\cdots \\star x_n)^{-1} = x_n^{-1} \\star \\cdots \\star x_1^{-1}$).\\item \\textbf{Simplification (régularité) :} $a \\star x = a \\star y \\iff x = y$ et $x \\star a = y \\star a \\iff x = y$.\\item \\textbf{Résolution d'équations :} l'équation $a \\star x = b$ admet une unique solution dans $G$, à savoir $x = a^{-1} \\star b$ ; de même, $x \\star a = b \\iff x = b \\star a^{-1}$.\\item \\textbf{Bijectivité des translations :} les applications $L_a : x \\mapsto a \\star x$ et $R_a : x \\mapsto x \\star a$ sont des bijections de $G$ sur $G$, de réciproques respectives $(L_a)^{-1} = L_{a^{-1}}$ et $(R_a)^{-1} = R_{a^{-1}}$.\\end{enumerate}",
+              "illustration": {
+                "id": "fig-3-translations-inverse",
+                "titre": "Bijectivité des translations et inversion d'un produit dans un groupe",
+                "legende": "À gauche : la translation à gauche Lₐ est une bijection de G sur G de réciproque L_{a⁻¹}. À droite : principe « chaussettes-chaussures » (x ★ y)⁻¹ = y⁻¹ ★ x⁻¹.",
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 300\" width=\"820\" height=\"300\">\n  <defs>\n    <marker id=\"arr3\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0f766e\"/>\n    </marker>\n    <marker id=\"arr3r\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#b91c1c\"/>\n    </marker>\n    <style>\n      .t3 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #0f172a; }\n      .s3 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #334155; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"300\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <rect x=\"20\" y=\"20\" width=\"365\" height=\"260\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <text x=\"202\" y=\"45\" text-anchor=\"middle\" class=\"t3\">Translation à gauche Lₐ : x ↦ a ★ x</text>\n  <ellipse cx=\"105\" cy=\"155\" rx=\"52\" ry=\"82\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"2\"/>\n  <text x=\"105\" y=\"92\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#0369a1\">G</text>\n  <circle cx=\"105\" cy=\"135\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"105\" y=\"125\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"14\">x</text>\n  <circle cx=\"105\" cy=\"195\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"105\" y=\"185\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"14\">e_G</text>\n  <ellipse cx=\"300\" cy=\"155\" rx=\"52\" ry=\"82\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"300\" y=\"92\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#15803d\">G</text>\n  <circle cx=\"300\" cy=\"135\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"300\" y=\"125\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"14\">a ★ x</text>\n  <circle cx=\"300\" cy=\"195\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"300\" y=\"185\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"14\">a</text>\n  <path d=\"M 115 130 Q 202 105 290 130\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#arr3)\"/>\n  <text x=\"202\" y=\"112\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f766e\">Lₐ</text>\n  <path d=\"M 290 144 Q 202 168 115 144\" fill=\"none\" stroke=\"#b91c1c\" stroke-width=\"2\" stroke-dasharray=\"4,3\" marker-end=\"url(#arr3r)\"/>\n  <text x=\"202\" y=\"168\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#b91c1c\">(Lₐ)⁻¹ = L_{a⁻¹}</text>\n  <text x=\"202\" y=\"262\" text-anchor=\"middle\" class=\"s3\">Conséquence : chaque ligne de la table est une permutation de G</text>\n  <rect x=\"405\" y=\"20\" width=\"395\" height=\"260\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <text x=\"602\" y=\"45\" text-anchor=\"middle\" class=\"t3\">Inversion d'un produit : (x ★ y)⁻¹ = y⁻¹ ★ x⁻¹</text>\n  <rect x=\"430\" y=\"80\" width=\"84\" height=\"44\" rx=\"7\" fill=\"#1e3a8a\"/>\n  <text x=\"472\" y=\"107\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"15\" fill=\"#fff\">x ★ y</text>\n  <line x1=\"514\" y1=\"102\" x2=\"554\" y2=\"102\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#arr3)\"/>\n  <text x=\"534\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f766e\">★ y⁻¹</text>\n  <rect x=\"558\" y=\"80\" width=\"84\" height=\"44\" rx=\"7\" fill=\"#2563eb\"/>\n  <text x=\"600\" y=\"107\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"15\" fill=\"#fff\">x</text>\n  <line x1=\"642\" y1=\"102\" x2=\"682\" y2=\"102\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#arr3)\"/>\n  <text x=\"662\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f766e\">★ x⁻¹</text>\n  <rect x=\"686\" y=\"80\" width=\"84\" height=\"44\" rx=\"7\" fill=\"#059669\"/>\n  <text x=\"728\" y=\"107\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"15\" fill=\"#fff\">e_G</text>\n  <rect x=\"430\" y=\"152\" width=\"340\" height=\"106\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#ef4444\"/>\n  <text x=\"600\" y=\"176\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#991b1b\">Piège classique (non-commutativité) !</text>\n  <text x=\"600\" y=\"198\" text-anchor=\"middle\" class=\"s3\">(x ★ y) ★ (x⁻¹ ★ y⁻¹) = x ★ y ★ x⁻¹ ★ y⁻¹ ≠ e_G en général !</text>\n  <text x=\"600\" y=\"220\" text-anchor=\"middle\" class=\"s3\">En revanche : (x ★ y) ★ (y⁻¹ ★ x⁻¹) = x ★ (y ★ y⁻¹) ★ x⁻¹ = e_G.</text>\n  <text x=\"600\" y=\"242\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">De même : (x₁ ★ ⋯ ★ xₙ)⁻¹ = xₙ⁻¹ ★ ⋯ ★ x₁⁻¹</text>\n</svg>"
+              }
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve des points 4 et 5 (et réciproque caractéristique des groupes)",
+              "contenu_latex": "Pour le point 4 : si $a \\star x = b$, alors en composant à gauche par $a^{-1}$, on obtient $a^{-1} \\star (a \\star x) = a^{-1} \\star b$, soit $(a^{-1} \\star a) \\star x = e \\star x = x = a^{-1} \\star b$. Réciproquement, $a \\star (a^{-1} \\star b) = (a \\star a^{-1}) \\star b = e \\star b = b$. Pour le point 5 : pour tout $x \\in G$, $(L_{a^{-1}} \\circ L_a)(x) = a^{-1} \\star (a \\star x) = x$ et $(L_a \\circ L_{a^{-1}})(x) = a \\star (a^{-1} \\star x) = x$, ce qui prouve simultanément la bijectivité de $L_a$ et l'identité $(L_a)^{-1} = L_{a^{-1}}$. De même pour $R_a$.\\medskip\\par\\noindent\\textbf{Complément (caractérisation de Troesch) :} Réciproquement, tout demi-groupe non vide $(G, \\star)$ tel que les translations $L_a$ et $R_a$ soient surjectives pour tout $a \\in G$ est un groupe ! En effet, fixons $a \\in G$ ; par surjectivité de $R_a$, il existe $e_d \\in G$ tel que $a \\star e_d = a$. Pour tout $y \\in G$, par surjectivité de $L_a$, il existe $z \\in G$ tel que $y = z \\star a$, d'où $y \\star e_d = (z \\star a) \\star e_d = z \\star (a \\star e_d) = z \\star a = y$. Ainsi $e_d$ est neutre à droite. De même, il existe un neutre à gauche $e_g$, donc $e_g = e_d = e$ est neutre. Enfin, pour tout $x \\in G$, la surjectivité de $L_x$ donne $x'$ avec $x \\star x' = e$ et celle de $R_x$ donne $x''$ avec $x'' \\star x = e$, donc $x' = x''$ est le symétrique de $x$."
+            },
+            {
+              "type": "definition",
+              "titre": "Puissances entières (ou multiples entiers) dans un groupe",
+              "contenu_latex": "Soit $(G, \\star)$ un groupe d'élément neutre $e$ et soit $x \\in G$. On définit pour tout $n \\in \\mathbb{Z}$ l'élément $x^n \\in G$ par :$$x^n = \\begin{cases} \\underbrace{x \\star x \\star \\cdots \\star x}_{n \\text{ facteurs}} & \\text{si } n \\ge 1, \\\\ e & \\text{si } n = 0, \\\\ (x^{-1})^{-n} = \\underbrace{x^{-1} \\star \\cdots \\star x^{-1}}_{|n| \\text{ facteurs}} & \\text{si } n \\le -1. \\end{cases}$$En notation additive $(G, +)$, cet élément est noté $n \\cdot x$ ou $nx$ (avec $0 \\cdot x = 0_G$ et $(-n) \\cdot x = n \\cdot (-x)$)."
+            },
+            {
+              "type": "proposition",
+              "titre": "Calcul sur les exposants dans un groupe",
+              "contenu_latex": "Soit $(G, \\star)$ un groupe. Pour tous $x, y \\in G$ et tous $(m, n) \\in \\mathbb{Z}^2$ :\\begin{enumerate}\\item $x^{m+n} = x^m \\star x^n$ et $(x^m)^n = x^{mn}$ (en particulier $x^{-n} = (x^n)^{-1} = (x^{-1})^n$).\\item \\textbf{Si $x$ et $y$ commutent} ($x \\star y = y \\star x$), alors $x^m$ et $y^n$ commutent et :$$(x \\star y)^n = x^n \\star y^n.$$\\end{enumerate}"
+            },
+            {
+              "type": "attention",
+              "titre": "L'égalité $(x \\star y)^n = x^n \\star y^n$ est FAUSSE sans commutation !",
+              "contenu_latex": "Dans un groupe non abélien (par exemple $\\mathrm{GL}_2(\\mathbb{R})$ ou $\\mathfrak{S}_3$), $(x \\star y)^2 = x \\star y \\star x \\star y$, qui n'a aucune raison d'être égal à $x^2 \\star y^2 = x \\star x \\star y \\star y$ ! La vérification explicite de l'hypothèse « $x$ et $y$ commutent » est systématiquement exigée aux concours."
+            }
+          ]
+        },
+        {
+          "numero": "2.2",
+          "titre": "Sous-groupes : définition, caractérisation et opérations",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Sous-groupe d'un groupe",
+              "contenu_latex": "Soit $(G, \\star)$ un groupe. On appelle \\textbf{sous-groupe} de $(G, \\star)$ toute partie $H$ de $G$ telle que :\\begin{enumerate}\\item $H$ est stable pour la loi $\\star$ ;\\item muni de la loi induite $\\star_H$, $(H, \\star_H)$ est un groupe.\\end{enumerate}Tout groupe $G$ admet toujours deux sous-groupes triviaux : $\\{e_G\\}$ et $G$ lui-même."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Caractérisation pratique des sous-groupes",
+              "contenu_latex": "Soit $(G, \\star)$ un groupe d'élément neutre $e_G$ et soit $H$ une partie de $G$. Les trois assertions suivantes sont équivalentes :\\begin{enumerate}\\item[(i)] $H$ est un sous-groupe de $(G, \\star)$.\\item[(ii)] $\\begin{cases} e_G \\in H, \\\\ \\forall (x, y) \\in H^2, \\quad x \\star y \\in H, \\\\ \\forall x \\in H, \\quad x^{-1} \\in H. \\end{cases}$\\item[(iii)] $H \\neq \\emptyset \\quad \\text{et} \\quad \\forall (x, y) \\in H^2, \\quad x \\star y^{-1} \\in H$ (en notation additive : $x - y \\in H$).\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration complète (attention au neutre induit !)",
+              "contenu_latex": "\\begin{itemize}\\item \\textbf{(i) $\\implies$ (ii) :} Supposons que $H$ soit un sous-groupe de $G$. Par définition, $(H, \\star_H)$ est un groupe, donc admet un élément neutre $e_H \\in H$. On a $e_H \\star e_H = e_H = e_H \\star e_G$ dans $G$. Par régularité de $e_H$ dans $G$, il vient $e_H = e_G$, d'où $e_G \\in H$ (le neutre du sous-groupe est nécessairement celui du groupe tout entier). De plus, la stabilité de $H$ donne $x \\star y \\in H$ pour tous $x, y \\in H$. Enfin, si $x \\in H$, son symétrique $x'_H$ dans $(H, \\star_H)$ vérifie $x \\star x'_H = e_H = e_G$, donc par unicité du symétrique dans $G$, $x'_H = x^{-1} \\in H$.\\item \\textbf{(ii) $\\implies$ (iii) :} Comme $e_G \\in H$, on a $H \\neq \\emptyset$. Pour tous $x, y \\in H$, on a $y^{-1} \\in H$ par la troisième condition, puis $x \\star y^{-1} \\in H$ par stabilité.\\item \\textbf{(iii) $\\implies$ (i) :} Supposons (iii). Comme $H \\neq \\emptyset$, fixons un élément $a \\in H$. En appliquant la propriété à $(x, y) = (a, a) \\in H^2$, on obtient $e_G = a \\star a^{-1} \\in H$. Ensuite, pour tout $y \\in H$, en l'appliquant à $(e_G, y) \\in H^2$, il vient $y^{-1} = e_G \\star y^{-1} \\in H$. Enfin, pour tous $x, y \\in H$, on a $y^{-1} \\in H$, donc en l'appliquant à $(x, y^{-1}) \\in H^2$, on obtient $x \\star (y^{-1})^{-1} = x \\star y \\in H$, ce qui prouve la stabilité de $H$. L'associativité de $\\star$ sur $G$ se transmet à $H$, $e_G \\in H$ est neutre dans $H$ et tout $y \\in H$ possède son symétrique $y^{-1}$ dans $H$. Donc $H$ est un sous-groupe de $G$.\\end{itemize}"
+            },
+            {
+              "type": "exemple",
+              "titre": "Exemples fondamentaux de sous-groupes en MPSI",
+              "contenu_latex": "\\begin{itemize}\\item $\\mathbb{U} = \\{z \\in \\mathbb{C} \\mid |z| = 1\\}$ et $\\mathbb{U}_n = \\{z \\in \\mathbb{C} \\mid z^n = 1\\}$ sont des sous-groupes de $(\\mathbb{C}^*, \\times)$.\\item Le groupe spécial linéaire $\\mathrm{SL}_n(\\mathbb{K}) = \\{M \\in \\mathrm{GL}_n(\\mathbb{K}) \\mid \\det(M) = 1\\}$ est un sous-groupe de $(\\mathrm{GL}_n(\\mathbb{K}), \\times)$.\\item Le groupe orthogonal $\\mathrm{O}_n(\\mathbb{R}) = \\{M \\in \\mathcal{M}_n(\\mathbb{R}) \\mid M^\\top M = I_n\\}$ et le groupe spécial orthogonal $\\mathrm{SO}_n(\\mathbb{R}) = \\mathrm{O}_n(\\mathbb{R}) \\cap \\mathrm{SL}_n(\\mathbb{R})$ sont des sous-groupes de $\\mathrm{GL}_n(\\mathbb{R})$.\\item Le \\textbf{centre} d'un groupe $(G, \\star)$, défini par $Z(G) = \\{z \\in G \\mid \\forall x \\in G, \\ z \\star x = x \\star z\\}$, est un sous-groupe abélien de $G$.\\end{itemize}"
+            },
+            {
+              "type": "proposition",
+              "titre": "Intersection et réunion de sous-groupes",
+              "contenu_latex": "Soit $(G, \\star)$ un groupe.\\begin{enumerate}\\item \\textbf{Intersection :} Pour toute famille non vide $(H_i)_{i \\in I}$ de sous-groupes de $G$, l'intersection $\\bigcap_{i \\in I} H_i$ est un sous-groupe de $G$.\\item \\textbf{Réunion :} Soient $H_1$ et $H_2$ deux sous-groupes de $G$. Alors $H_1 \\cup H_2$ est un sous-groupe de $G$ si et seulement si $H_1 \\subset H_2$ ou $H_2 \\subset H_1$.\\end{enumerate}",
+              "illustration": {
+                "id": "fig-4-sous-groupes",
+                "titre": "Intersection, réunion et sous-groupe engendré par une partie",
+                "legende": "Illustration géométrique dans un groupe G : H₁ ∩ H₂ est toujours un sous-groupe, H₁ ∪ H₂ n'en est un que si H₁ ⊂ H₂ ou H₂ ⊂ H₁, et ⟨A⟩ est le plus petit sous-groupe contenant A.",
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 330\" width=\"820\" height=\"330\">\n  <defs>\n    <style>\n      .t4 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #0f172a; }\n      .s4 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1e293b; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"330\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <rect x=\"20\" y=\"20\" width=\"380\" height=\"290\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <text x=\"210\" y=\"45\" text-anchor=\"middle\" class=\"t4\">Intersection vs Réunion de sous-groupes</text>\n  <rect x=\"42\" y=\"62\" width=\"336\" height=\"175\" rx=\"14\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n  <text x=\"60\" y=\"84\" font-weight=\"bold\" font-size=\"13\" fill=\"#334155\">Groupe G</text>\n  <ellipse cx=\"165\" cy=\"150\" rx=\"82\" ry=\"56\" fill=\"#3b82f6\" fill-opacity=\"0.22\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"115\" y=\"118\" font-weight=\"bold\" font-size=\"13\" fill=\"#1d4ed8\">H₁</text>\n  <ellipse cx=\"255\" cy=\"150\" rx=\"82\" ry=\"56\" fill=\"#10b981\" fill-opacity=\"0.22\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"305\" y=\"118\" font-weight=\"bold\" font-size=\"13\" fill=\"#047857\">H₂</text>\n  <circle cx=\"210\" cy=\"150\" r=\"4.5\" fill=\"#dc2626\"/>\n  <text x=\"210\" y=\"140\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" fill=\"#991b1b\">e_G ∈ H₁ ∩ H₂</text>\n  <text x=\"210\" y=\"172\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"bold\" fill=\"#0f172a\">H₁ ∩ H₂ (Sous-groupe)</text>\n  <text x=\"210\" y=\"262\" text-anchor=\"middle\" class=\"s4\">H₁ ∪ H₂ n'est pas stable : si x ∈ H₁\\H₂ et y ∈ H₂\\H₁,</text>\n  <text x=\"210\" y=\"280\" text-anchor=\"middle\" class=\"s4\">alors x ★ y ∉ H₁ ∪ H₂ (ex. : 2ℤ ∪ 3ℤ dans ℤ, 2+3=5).</text>\n  <rect x=\"420\" y=\"20\" width=\"380\" height=\"290\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <text x=\"610\" y=\"45\" text-anchor=\"middle\" class=\"t4\">Sous-groupe engendré ⟨A⟩</text>\n  <rect x=\"442\" y=\"62\" width=\"336\" height=\"175\" rx=\"14\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n  <text x=\"460\" y=\"84\" font-weight=\"bold\" font-size=\"13\" fill=\"#334155\">G</text>\n  <ellipse cx=\"610\" cy=\"150\" rx=\"135\" ry=\"68\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"5,4\"/>\n  <text x=\"715\" y=\"102\" font-size=\"11.5\" fill=\"#475569\">H₂ ⊃ A</text>\n  <ellipse cx=\"610\" cy=\"150\" rx=\"108\" ry=\"56\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"5,4\"/>\n  <text x=\"688\" y=\"115\" font-size=\"11.5\" fill=\"#334155\">H₁ ⊃ A</text>\n  <ellipse cx=\"610\" cy=\"150\" rx=\"78\" ry=\"42\" fill=\"#fef08a\" stroke=\"#ca8a04\" stroke-width=\"2.5\"/>\n  <text x=\"610\" y=\"126\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12.5\" fill=\"#854d0e\">⟨A⟩ = ⋂ H</text>\n  <rect x=\"572\" y=\"138\" width=\"76\" height=\"28\" rx=\"12\" fill=\"#f97316\"/>\n  <text x=\"610\" y=\"157\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12.5\" fill=\"#ffffff\">Partie A</text>\n  <text x=\"610\" y=\"262\" text-anchor=\"middle\" class=\"s4\">Approche descendante : intersection des sous-groupes ⊃ A</text>\n  <text x=\"610\" y=\"280\" text-anchor=\"middle\" class=\"s4\">Approche ascendante : {a₁^ε₁ ★ ⋯ ★ aₖ^εₖ, aᵢ ∈ A, εᵢ ∈ {±1}}</text>\n</svg>"
+              }
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve des deux résultats (intersection quelconque et réunion de deux sous-groupes)",
+              "contenu_latex": "\\begin{enumerate}\\item Posons $H = \\bigcap_{i \\in I} H_i$. Pour chaque $i \\in I$, $H_i$ est un sous-groupe de $G$ donc $e_G \\in H_i$, d'où $e_G \\in H$. Soient $x, y \\in H$. Pour tout $i \\in I$, on a $x \\in H_i$ et $y \\in H_i$, donc $x \\star y^{-1} \\in H_i$ puisque $H_i$ est un sous-groupe. Ainsi $x \\star y^{-1} \\in \\bigcap_{i \\in I} H_i = H$, et $H$ est un sous-groupe de $G$.\\item ($\\Longleftarrow$) Si $H_1 \\subset H_2$ (resp. $H_2 \\subset H_1$), alors $H_1 \\cup H_2 = H_2$ (resp. $H_1$), qui est un sous-groupe de $G$.\\par\\noindent ($\\implies$) Supposons que $H_1 \\cup H_2$ soit un sous-groupe de $G$ et raisonnons par l'absurde en supposant $H_1 \\not\\subset H_2$ et $H_2 \\not\\subset H_1$. Il existe alors $x_1 \\in H_1 \\setminus H_2$ et $x_2 \\in H_2 \\setminus H_1$. Comme $x_1, x_2 \\in H_1 \\cup H_2$ et que $H_1 \\cup H_2$ est un sous-groupe, le produit $x_1 \\star x_2$ appartient à $H_1 \\cup H_2$. \\begin{itemize}\\item Si $x_1 \\star x_2 \\in H_1$, alors comme $x_1^{-1} \\in H_1$, on obtient $x_2 = x_1^{-1} \\star (x_1 \\star x_2) \\in H_1$, contradiction.\\item Si $x_1 \\star x_2 \\in H_2$, alors comme $x_2^{-1} \\in H_2$, on obtient $x_1 = (x_1 \\star x_2) \\star x_2^{-1} \\in H_2$, contradiction.\\end{itemize}Dans les deux cas on aboutit à une absurdité. Donc $H_1 \\subset H_2$ ou $H_2 \\subset H_1$.\\end{enumerate}"
+            },
+            {
+              "type": "theoreme",
+              "titre": "Sous-groupe engendré par une partie (approches descendante et ascendante)",
+              "contenu_latex": "Soit $(G, \\star)$ un groupe et soit $A$ une partie quelconque de $G$.\\begin{enumerate}\\item L'intersection de tous les sous-groupes de $G$ contenant $A$ est le \\textbf{plus petit sous-groupe de $G$ contenant $A$} (au sens de l'inclusion). On le note $\\langle A \\rangle$ et on l'appelle le \\textbf{sous-groupe engendré par $A$}.\\item \\textbf{Description explicite :} Si $A = \\emptyset$, alors $\\langle \\emptyset \\rangle = \\{e_G\\}$. Si $A \\neq \\emptyset$, alors :$$\\langle A \\rangle = \\left\\{ a_1^{\\varepsilon_1} \\star a_2^{\\varepsilon_2} \\star \\cdots \\star a_k^{\\varepsilon_k} \\;\\middle|\\; k \\in \\mathbb{N}^*, \\ (a_1, \\dots, a_k) \\in A^k, \\ (\\varepsilon_1, \\dots, \\varepsilon_k) \\in \\{-1, 1\\}^k \\right\\}.$$\\item En particulier, pour un singleton $A = \\{a\\}$, $\\langle a \\rangle = \\{a^n \\mid n \\in \\mathbb{Z}\\}$ (en notation additive : $\\{na \\mid n \\in \\mathbb{Z}\\} = a\\mathbb{Z}$).\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve de la double description de $\\langle A \rangle$",
+              "contenu_latex": "1. Notons $\\mathcal{H}_A = \\{H \\text{ sous-groupe de } G \\mid A \\subset H\\}$. Cet ensemble est non vide car $G \\in \\mathcal{H}_A$. D'après la proposition précédente, $\\langle A \\rangle = \\bigcap_{H \\in \\mathcal{H}_A} H$ est un sous-groupe de $G$ qui contient $A$. De plus, pour tout sous-groupe $K$ contenant $A$, $K \\in \\mathcal{H}_A$, donc $\\langle A \\rangle \\subset K$.\\medskip\\par\\noindent 2. Si $A = \\emptyset$, $\\{e_G\\}$ est un sous-groupe contenant $\\emptyset$ et contenu dans tout sous-groupe, donc $\\langle \\emptyset \\rangle = \\{e_G\\}$. Supposons désormais $A \\neq \\emptyset$ et notons $M$ l'ensemble des produits finis d'éléments de $A$ et de leurs symétriques.\\begin{itemize}\\item Tout sous-groupe $H$ contenant $A$ contient nécessairement $A^{-1}$ puis tout produit fini d'éléments de $A \\cup A^{-1}$, donc $M \\subset H$. En prenant l'intersection sur tous les $H \\in \\mathcal{H}_A$, il vient $M \\subset \\langle A \\rangle$.\\item Réciproquement, montrons que $M$ est un sous-groupe de $G$ contenant $A$. Pour tout $a \\in A$, $a = a^1 \\in M$, donc $A \\subset M$ et $M \\neq \\emptyset$. Si $x = a_1^{\\varepsilon_1} \\star \\cdots \\star a_k^{\\varepsilon_k} \\in M$ et $y = b_1^{\\eta_1} \\star \\cdots \\star b_m^{\\eta_m} \\in M$, alors :$$x \\star y^{-1} = a_1^{\\varepsilon_1} \\star \\cdots \\star a_k^{\\varepsilon_k} \\star b_m^{-\\eta_m} \\star \\cdots \\star b_1^{-\\eta_1} \\in M,$$car chaque exposant $-\\eta_j$ appartient encore à $\\{-1, 1\\}$. Ainsi $M$ est un sous-groupe de $G$ contenant $A$, d'où $\\langle A \\rangle \\subset M$.\\end{itemize}Par double inclusion, $\\langle A \\rangle = M$."
+            }
+          ]
+        },
+        {
+          "numero": "2.3",
+          "titre": "Sous-groupes de $(\\mathbb{Z}, +)$ et applications arithmétiques",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "titre": "Classification des sous-groupes de $(\\mathbb{Z}, +)$",
+              "contenu_latex": "Les sous-groupes de $(\\mathbb{Z}, +)$ sont exactement les ensembles de la forme $n\\mathbb{Z} = \\{nk \\mid k \\in \\mathbb{Z}\\}$ avec $n \\in \\mathbb{N}$. De plus, cet entier naturel $n$ est \\textbf{unique}."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve par division euclidienne",
+              "contenu_latex": "\\begin{itemize}\\item \\textbf{Sens réciproque :} Pour tout $n \\in \\mathbb{N}$, $n\\mathbb{Z} = \\langle n \\rangle$ est le sous-groupe engendré par $n$ dans $(\\mathbb{Z}, +)$, donc c'est bien un sous-groupe.\\item \\textbf{Sens direct :} Soit $H$ un sous-groupe de $(\\mathbb{Z}, +)$. Si $H = \\{0\\}$, alors $H = 0\\mathbb{Z}$. Supposons désormais $H \\neq \\{0\\}$. Il existe alors $x \\in H \\setminus \\{0\\}$. Comme $H$ est stable par passage à l'opposé, $-x \\in H$ également, et l'un des deux entiers $x$ ou $-x$ appartient à $H \\cap \\mathbb{N}^*$. Ainsi $H \\cap \\mathbb{N}^*$ est une partie non vide de $\\mathbb{N}$ : elle admet donc un plus petit élément, noté $n \\in \\mathbb{N}^*$. Puisque $n \\in H$ et que $H$ est un sous-groupe, on a $\\langle n \\rangle = n\\mathbb{Z} \\subset H$. Réciproquement, soit $x \\in H$. Effectuons la division euclidienne de $x$ par $n \\ge 1$ : il existe $(q, r) \\in \\mathbb{Z}^2$ tel que $x = nq + r$ avec $0 \\le r < n$. Comme $x \\in H$ et $nq \\in n\\mathbb{Z} \\subset H$, on en déduit $r = x - nq \\in H$. Si l'on avait $r > 0$, alors $r$ appartiendrait à $H \\cap \\mathbb{N}^*$ avec $r < n$, ce qui contredirait la minimalité de $n$. Par conséquent $r = 0$, soit $x = nq \\in n\\mathbb{Z}$. D'où $H = n\\mathbb{Z}$.\\item \\textbf{Unicité :} Si $n\\mathbb{Z} = m\\mathbb{Z}$ avec $(n, m) \\in \\mathbb{N}^2$, alors $n \\in m\\mathbb{Z}$ et $m \\in n\\mathbb{Z}$, donc $m \\mid n$ et $n \\mid m$ dans $\\mathbb{N}$, d'où $n = m$.\\end{itemize}"
+            },
+            {
+              "type": "corollaire",
+              "titre": "Retrouvailles avec le PGCD, le PPCM et l'identité de Bézout",
+              "contenu_latex": "Soient $a, b \\in \\mathbb{Z}$.\\begin{enumerate}\\item $a\\mathbb{Z} + b\\mathbb{Z} = \\{au + bv \\mid (u, v) \\in \\mathbb{Z}^2\\}$ est un sous-groupe de $(\\mathbb{Z}, +)$ : il s'écrit donc de manière unique $d\\mathbb{Z}$ avec $d \\in \\mathbb{N}$, où $d = \\operatorname{pgcd}(a, b)$. L'appartenance $d \\in a\\mathbb{Z} + b\\mathbb{Z}$ fournit immédiatement l'identité de Bézout : $\\exists (u, v) \\in \\mathbb{Z}^2, \\ au + bv = d$.\\item $a\\mathbb{Z} \\cap b\\mathbb{Z}$ est un sous-groupe de $(\\mathbb{Z}, +)$ : il s'écrit de manière unique $m\\mathbb{Z}$ avec $m \\in \\mathbb{N}$, où $m = \\operatorname{ppcm}(a, b)$.\\end{enumerate}"
+            }
+          ]
+        },
+        {
+          "numero": "2.4",
+          "titre": "Produit fini de groupes",
+          "blocs": [
+            {
+              "type": "proposition",
+              "titre": "Structure de groupe produit",
+              "contenu_latex": "Soient $(G_1, \\star_1), \\dots, (G_n, \\star_n)$ des groupes d'éléments neutres respectifs $e_1, \\dots, e_n$. Sur le produit cartésien $G = G_1 \\times \\cdots \\times G_n$, on définit la loi produit $\\star$ composante par composante :$$(x_1, \\dots, x_n) \\star (y_1, \\dots, y_n) = (x_1 \\star_1 y_1, \\dots, x_n \\star_n y_n).$$Alors $(G, \\star)$ est un groupe, d'élément neutre $e_G = (e_1, \\dots, e_n)$, et le symétrique de $(x_1, \\dots, x_n)$ est $(x_1^{-1}, \\dots, x_n^{-1})$. De plus, $G$ est abélien si et seulement si chacun des groupes $G_i$ est abélien."
+            },
+            {
+              "type": "attention",
+              "titre": "Tous les sous-groupes d'un produit ne sont pas des produits de sous-groupes !",
+              "contenu_latex": "Si $H_1$ est un sous-groupe de $G_1$ et $H_2$ un sous-groupe de $G_2$, alors $H_1 \\times H_2$ est bien un sous-groupe de $G_1 \\times G_2$. \\textbf{Attention : la réciproque est fausse !} Par exemple, dans $(\\mathbb{Z} \\times \\mathbb{Z}, +)$, la diagonale $\\Delta = \\{(k, k) \\mid k \\in \\mathbb{Z}\\}$ est un sous-groupe qui n'est pas de la forme $H_1 \\times H_2$ (puisque $(1, 1) \\in \\Delta$ imposerait $1 \\in H_1$ et $1 \\in H_2$, donc $(1, 0) \\in H_1 \\times H_2$, or $(1, 0) \\notin \\Delta$)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 3,
+      "titre": "Morphismes de groupes",
+      "introduction": "En mathématiques, étudier des objets isolés ne suffit pas : il faut étudier les applications qui relient ces objets tout en respectant leur structure. Pour les groupes, ce sont les morphismes de groupes. Un morphisme agit comme un « dictionnaire » entre deux groupes $(G, \\star)$ et $(G', \\circledast)$ : il permet de transporter un calcul difficile dans $G$ vers un calcul plus simple dans $G'$. L'exemple historique le plus célèbre est le logarithme népérien $\\ln : (\\mathbb{R}_+^*, \\times) \\to (\\mathbb{R}, +)$, qui transforme les produits en sommes !",
+      "sections": [
+        {
+          "numero": "3.1",
+          "titre": "Définition et propriétés élémentaires",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Morphisme, endomorphisme, isomorphisme et automorphisme de groupes",
+              "contenu_latex": "Soient $(G, \\star)$ et $(G', \\circledast)$ deux groupes.\\begin{itemize}\\item On appelle \\textbf{morphisme de groupes} (ou \\emph{homomorphisme}) de $(G, \\star)$ dans $(G', \\circledast)$ toute application $f : G \\to G'$ telle que :$$\\forall (x, y) \\in G^2, \\quad f(x \\star y) = f(x) \\circledast f(y).$$\\item Lorsque $(G, \\star) = (G', \\circledast)$, un morphisme $f : G \\to G$ est appelé un \\textbf{endomorphisme} de $G$.\\item Un morphisme bijectif $f : G \\to G'$ est appelé un \\textbf{isomorphisme} de groupes. S'il existe un tel isomorphisme, on dit que les groupes $(G, \\star)$ et $(G', \\circledast)$ sont \\textbf{isomorphes}, et on note $G \\simeq G'$ (ou $G \\cong G'$).\\item Un endomorphisme bijectif $f : G \\to G$ est appelé un \\textbf{automorphisme} de $G$. L'ensemble des automorphismes de $G$ est noté $\\operatorname{Aut}(G)$.\\end{itemize}",
+              "illustration": {
+                "id": "fig-5-morphisme",
+                "titre": "Morphismes de groupes : propriété fondamentale, noyau et image",
+                "legende": "Un morphisme f : (G, ★) → (G', ⊛) transporte la loi interne. Son noyau ker(f) = f⁻¹({e_G'}) est un sous-groupe de G et son image Im(f) = f(G) est un sous-groupe de G'.",
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 320\" width=\"820\" height=\"320\">\n  <defs>\n    <marker id=\"arr5\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1d4ed8\"/>\n    </marker>\n    <style>\n      .t5 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #0f172a; }\n      .s5 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1e293b; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"320\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <rect x=\"20\" y=\"20\" width=\"370\" height=\"280\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <text x=\"205\" y=\"45\" text-anchor=\"middle\" class=\"t5\">Diagramme commutatif d'un morphisme</text>\n  <rect x=\"52\" y=\"75\" width=\"96\" height=\"44\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <text x=\"100\" y=\"102\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#1e3a8a\">G × G</text>\n  <rect x=\"255\" y=\"75\" width=\"104\" height=\"44\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n  <text x=\"307\" y=\"102\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#14532d\">G' × G'</text>\n  <rect x=\"52\" y=\"200\" width=\"96\" height=\"44\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <text x=\"100\" y=\"227\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#1e3a8a\">G</text>\n  <rect x=\"255\" y=\"200\" width=\"104\" height=\"44\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n  <text x=\"307\" y=\"227\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#14532d\">G'</text>\n  <line x1=\"148\" y1=\"97\" x2=\"250\" y2=\"97\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#arr5)\"/>\n  <text x=\"200\" y=\"88\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">(f, f)</text>\n  <line x1=\"148\" y1=\"222\" x2=\"250\" y2=\"222\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#arr5)\"/>\n  <text x=\"200\" y=\"213\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">f</text>\n  <line x1=\"100\" y1=\"119\" x2=\"100\" y2=\"195\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#arr5)\"/>\n  <text x=\"86\" y=\"160\" text-anchor=\"end\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">★</text>\n  <line x1=\"307\" y1=\"119\" x2=\"307\" y2=\"195\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#arr5)\"/>\n  <text x=\"320\" y=\"160\" text-anchor=\"start\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">⊛</text>\n  <text x=\"205\" y=\"276\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#0f172a\">f(x ★ y) = f(x) ⊛ f(y)</text>\n  <rect x=\"410\" y=\"20\" width=\"390\" height=\"280\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <text x=\"605\" y=\"45\" text-anchor=\"middle\" class=\"t5\">Noyau ker(f) et Image Im(f)</text>\n  <ellipse cx=\"495\" cy=\"155\" rx=\"64\" ry=\"88\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"495\" y=\"84\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#1e3a8a\">G</text>\n  <ellipse cx=\"495\" cy=\"175\" rx=\"44\" ry=\"42\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n  <text x=\"495\" y=\"165\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" fill=\"#991b1b\">ker(f)</text>\n  <circle cx=\"495\" cy=\"190\" r=\"3.5\" fill=\"#7f1d1d\"/>\n  <text x=\"495\" y=\"205\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#7f1d1d\">e_G</text>\n  <ellipse cx=\"715\" cy=\"155\" rx=\"68\" ry=\"88\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"715\" y=\"84\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#14532d\">G'</text>\n  <ellipse cx=\"715\" cy=\"162\" rx=\"48\" ry=\"52\" fill=\"#bbf7d0\" stroke=\"#15803d\" stroke-width=\"1.8\"/>\n  <text x=\"715\" y=\"130\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" fill=\"#14532d\">Im(f)</text>\n  <circle cx=\"715\" cy=\"185\" r=\"4\" fill=\"#991b1b\"/>\n  <text x=\"715\" y=\"202\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" fill=\"#991b1b\">e_G'</text>\n  <path d=\"M 538 175 L 708 185\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#arr5)\"/>\n  <text x=\"615\" y=\"172\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#991b1b\">écrasé sur e_G'</text>\n  <path d=\"M 545 112 Q 605 90 672 135\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#arr5)\"/>\n  <text x=\"605\" y=\"102\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">f</text>\n  <text x=\"605\" y=\"266\" text-anchor=\"middle\" class=\"s5\">f injective ⇔ ker(f) = {e_G}  |  f surjective ⇔ Im(f) = G'</text>\n  <text x=\"605\" y=\"284\" text-anchor=\"middle\" font-size=\"11\" font-style=\"italic\" fill=\"#475569\">Attention : ce critère d'injectivité est spécifique aux morphismes !</text>\n</svg>"
+              }
+            },
+            {
+              "type": "exemple",
+              "titre": "Morphismes classiques à connaître parfaitement en MPSI",
+              "contenu_latex": "\\begin{enumerate}\\item $\\exp : (\\mathbb{R}, +) \\to (\\mathbb{R}_+^*, \\times)$ et $\\ln : (\\mathbb{R}_+^*, \\times) \\to (\\mathbb{R}, +)$ sont des isomorphismes réciproques l'un de l'autre.\\item Le déterminant $\\det : (\\mathrm{GL}_n(\\mathbb{K}), \\times) \\to (\\mathbb{K}^*, \\times)$ est un morphisme surjectif de groupes.\\item La signature $\\varepsilon : (\\mathfrak{S}_n, \\circ) \\to (\\{-1, 1\\}, \\times)$ est un morphisme surjectif (pour $n \\ge 2$).\\item Le module $|\\cdot| : (\\mathbb{C}^*, \\times) \\to (\\mathbb{R}_+^*, \\times)$ est un morphisme surjectif.\\item Pour tout élément $a$ d'un groupe $(G, \\star)$, l'application $\\varphi_a : (\\mathbb{Z}, +) \\to (G, \\star)$ définie par $\\varphi_a(n) = a^n$ est un morphisme de groupes (car $a^{m+n} = a^m \\star a^n$).\\item La conjugaison par $g \\in G$, définie par $\\gamma_g : x \\mapsto g \\star x \\star g^{-1}$, est un automorphisme de $G$, appelé \\textbf{automorphisme intérieur} de $G$.\\end{enumerate}"
+            },
+            {
+              "type": "proposition",
+              "titre": "Règles de calcul sur un morphisme de groupes",
+              "contenu_latex": "Soit $f : (G, \\star) \\to (G', \\circledast)$ un morphisme de groupes d'éléments neutres respectifs $e_G$ et $e_{G'}$.\\begin{enumerate}\\item $f(e_G) = e_{G'}$.\\item $\\forall x \\in G, \\ f(x^{-1}) = (f(x))^{-1}$.\\item $\\forall x \\in G, \\ \\forall n \\in \\mathbb{Z}, \\ f(x^n) = (f(x))^n$ (en notation additive : $f(nx) = nf(x)$).\\item La composée de deux morphismes de groupes est un morphisme de groupes.\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration",
+              "contenu_latex": "1. On a $f(e_G) \\circledast e_{G'} = f(e_G) = f(e_G \\star e_G) = f(e_G) \\circledast f(e_G)$. Par régularité de $f(e_G)$ dans $G'$, on obtient $f(e_G) = e_{G'}$.\\par\\noindent 2. Soit $x \\in G$. On calcule $f(x) \\circledast f(x^{-1}) = f(x \\star x^{-1}) = f(e_G) = e_{G'}$, et de même $f(x^{-1}) \\circledast f(x) = e_{G'}$. Par unicité du symétrique dans $G'$, il vient $f(x^{-1}) = (f(x))^{-1}$.\\par\\noindent 3. Pour $n = 0$, $f(x^0) = f(e_G) = e_{G'} = (f(x))^0$. Pour $n \\ge 1$, une récurrence immédiate donne $f(x^n) = (f(x))^n$. Pour $n \\le -1$, en posant $m = -n \\ge 1$, $f(x^n) = f((x^{-1})^m) = (f(x^{-1}))^m = ((f(x))^{-1})^m = (f(x))^{-m} = (f(x))^n$.\\par\\noindent 4. Si $f : G \\to G'$ et $g : G' \\to G''$ sont deux morphismes, pour tous $x, y \\in G$, $(g \\circ f)(x \\star y) = g(f(x \\star y)) = g(f(x) \\circledast f(y)) = g(f(x)) \\diamond g(f(y))$."
+            }
+          ]
+        },
+        {
+          "numero": "3.2",
+          "titre": "Image directe, image réciproque, noyau et image",
+          "blocs": [
+            {
+              "type": "proposition",
+              "titre": "Transport des sous-groupes par image directe et image réciproque",
+              "contenu_latex": "Soit $f : (G, \\star) \\to (G', \\circledast)$ un morphisme de groupes.\\begin{enumerate}\\item Si $H$ est un sous-groupe de $G$, alors son image directe $f(H) = \\{f(x) \\mid x \\in H\\}$ est un sous-groupe de $G'$.\\item Si $H'$ est un sous-groupe de $G'$, alors son image réciproque $f^{-1}(H') = \\{x \\in G \\mid f(x) \\in H'\\}$ est un sous-groupe de $G$.\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration",
+              "contenu_latex": "1. Comme $e_G \\in H$, on a $e_{G'} = f(e_G) \\in f(H)$, donc $f(H) \\neq \\emptyset$. Soient $y_1, y_2 \\in f(H)$ : il existe $x_1, x_2 \\in H$ tels que $y_1 = f(x_1)$ et $y_2 = f(x_2)$. Alors $y_1 \\circledast y_2^{-1} = f(x_1) \\circledast (f(x_2))^{-1} = f(x_1 \\star x_2^{-1}) \\in f(H)$ car $x_1 \\star x_2^{-1} \\in H$. Donc $f(H)$ est un sous-groupe de $G'$.\\par\\noindent 2. Comme $e_{G'} \\in H'$ et $f(e_G) = e_{G'}$, on a $e_G \\in f^{-1}(H')$, donc $f^{-1}(H') \\neq \\emptyset$. Soient $x_1, x_2 \\in f^{-1}(H')$. On a $f(x_1) \\in H'$ et $f(x_2) \\in H'$, donc $f(x_1 \\star x_2^{-1}) = f(x_1) \\circledast (f(x_2))^{-1} \\in H'$ puisque $H'$ est un sous-groupe de $G'$. Ainsi $x_1 \\star x_2^{-1} \\in f^{-1}(H')$, ce qui achève la preuve."
+            },
+            {
+              "type": "definition",
+              "titre": "Noyau et image d'un morphisme de groupes",
+              "contenu_latex": "Soit $f : (G, \\star) \\to (G', \\circledast)$ un morphisme de groupes.\\begin{itemize}\\item On appelle \\textbf{noyau} de $f$, noté $\\ker(f)$, l'image réciproque du sous-groupe trivial $\\{e_{G'}\\}$ :$$\\ker(f) = f^{-1}(\\{e_{G'}\\}) = \\{x \\in G \\mid f(x) = e_{G'}\\}.$$\\item On appelle \\textbf{image} de $f$, notée $\\operatorname{Im}(f)$, l'image directe de $G$ par $f$ :$$\\operatorname{Im}(f) = f(G) = \\{f(x) \\mid x \\in G\\}.$$\\end{itemize}D'après la proposition précédente, $\\ker(f)$ est un sous-groupe de $G$ et $\\operatorname{Im}(f)$ est un sous-groupe de $G'$."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Critère fondamental d'injectivité d'un morphisme de groupes",
+              "contenu_latex": "Soit $f : (G, \\star) \\to (G', \\circledast)$ un morphisme de groupes.\\begin{enumerate}\\item $f$ est \\textbf{injectif} si et seulement si $\\ker(f) = \\{e_G\\}$.\\item $f$ est \\textbf{surjectif} si et seulement si $\\operatorname{Im}(f) = G'$.\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve détaillée du critère d'injectivité",
+              "contenu_latex": "($\\implies$) Supposons $f$ injectif. On sait déjà que $e_G \\in \\ker(f)$. Réciproquement, si $x \\in \\ker(f)$, alors $f(x) = e_{G'} = f(e_G)$, d'où $x = e_G$ par injectivité de $f$. Ainsi $\\ker(f) = \\{e_G\\}$.\\medskip\\par\\noindent ($\\Longleftarrow$) Supposons $\\ker(f) = \\{e_G\\}$ et soient $(x, y) \\in G^2$ tels que $f(x) = f(y)$. Alors $f(x \\star y^{-1}) = f(x) \\circledast (f(y))^{-1} = e_{G'}$, ce qui signifie que $x \\star y^{-1} \\in \\ker(f) = \\{e_G\\}$. On en déduit $x \\star y^{-1} = e_G$, soit $x = y$. Donc $f$ est injectif."
+            },
+            {
+              "type": "remarque",
+              "titre": "Méthode : prouver qu'un ensemble est un sous-groupe via un noyau ou une image",
+              "contenu_latex": "C'est l'une des techniques les plus efficaces du programme de MPSI : pour montrer qu'une partie $H$ est un sous-groupe de $G$, il suffit souvent de reconnaître $H$ comme le \\textbf{noyau} d'un morphisme bien choisi ! Par exemple, $\\mathrm{SL}_n(\\mathbb{K}) = \\ker(\\det)$ où $\\det : \\mathrm{GL}_n(\\mathbb{K}) \\to \\mathbb{K}^*$ est un morphisme, et $\\mathfrak{A}_n = \\ker(\\varepsilon)$ où $\\varepsilon : \\mathfrak{S}_n \\to \\{-1, 1\\}$ est la signature : cela prouve en une ligne que $\\mathrm{SL}_n(\\mathbb{K})$ et $\\mathfrak{A}_n$ sont des sous-groupes !"
+            }
+          ]
+        },
+        {
+          "numero": "3.3",
+          "titre": "Isomorphismes et automorphismes de groupes",
+          "blocs": [
+            {
+              "type": "proposition",
+              "titre": "Réciproque d'un isomorphisme et groupe $\\operatorname{Aut}(G)$",
+              "contenu_latex": "\\begin{enumerate}\\item Si $f : (G, \\star) \\to (G', \\circledast)$ est un isomorphisme de groupes, alors sa bijection réciproque $f^{-1} : (G', \\circledast) \\to (G, \\star)$ est également un isomorphisme de groupes.\\item Pour tout groupe $(G, \\star)$, l'ensemble $\\operatorname{Aut}(G)$ des automorphismes de $G$, muni de la composition $\\circ$, est un sous-groupe de $(\\mathfrak{S}(G), \\circ)$, donc un groupe.\\item L'application $\\Gamma : g \\mapsto \\gamma_g$ (où $\\gamma_g(x) = g \\star x \\star g^{-1}$) est un morphisme de groupes de $G$ dans $\\operatorname{Aut}(G)$, dont l'image $\\operatorname{Int}(G)$ est le sous-groupe des automorphismes intérieurs et dont le noyau est le centre $Z(G)$ de $G$.\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration",
+              "contenu_latex": "1. Soient $(y_1, y_2) \\in (G')^2$. Posons $x_1 = f^{-1}(y_1)$ et $x_2 = f^{-1}(y_2)$, de sorte que $f(x_1) = y_1$ et $f(x_2) = y_2$. Comme $f$ est un morphisme, $f(x_1 \\star x_2) = f(x_1) \\circledast f(x_2) = y_1 \\circledast y_2$. En composant par $f^{-1}$, il vient $f^{-1}(y_1 \\circledast y_2) = x_1 \\star x_2 = f^{-1}(y_1) \\star f^{-1}(y_2)$. Donc $f^{-1}$ est un morphisme bijectif.\\par\\noindent 2. $\\mathrm{id}_G \\in \\operatorname{Aut}(G)$ ; la composée de deux automorphismes et la réciproque d'un automorphisme sont encore des automorphismes, d'où la structure de sous-groupe de $\\mathfrak{S}(G)$.\\par\\noindent 3. Pour tous $g, h, x \\in G$, $\\gamma_{g \\star h}(x) = (g \\star h) \\star x \\star (g \\star h)^{-1} = g \\star (h \\star x \\star h^{-1}) \\star g^{-1} = (\\gamma_g \\circ \\gamma_h)(x)$, donc $\\Gamma$ est un morphisme. Enfin, $g \\in \\ker(\\Gamma) \\iff \\gamma_g = \\mathrm{id}_G \\iff \\forall x \\in G, \\ g \\star x \\star g^{-1} = x \\iff \\forall x \\in G, \\ g \\star x = x \\star g \\iff g \\in Z(G)$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 4,
+      "titre": "Groupes monogènes, groupes cycliques, théorème de Lagrange et groupe symétrique",
+      "introduction": "Ce chapitre approfondit la structure interne des groupes. Nous étudions d'abord les groupes les plus simples qui soient : ceux engendrés par un seul élément (groupes monogènes et cycliques), que nous classifions intégralement à isomorphisme près. Nous établissons ensuite le célèbre théorème de Lagrange, pilier de la théorie des groupes finis, ainsi que ses conséquences arithmétiques (petit théorème de Fermat, théorème d'Euler). Enfin, nous présentons les propriétés essentielles du groupe symétrique $\\mathfrak{S}_n$, indispensable en algèbre linéaire pour la théorie des déterminants.",
+      "sections": [
+        {
+          "numero": "4.1",
+          "titre": "Ordre d'un élément dans un groupe",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Ordre d'un élément",
+              "contenu_latex": "Soit $(G, \\star)$ un groupe d'élément neutre $e$ et soit $x \\in G$.\\begin{itemize}\\item On dit que $x$ est d'\\textbf{ordre fini} s'il existe un entier $n \\in \\mathbb{N}^*$ tel que $x^n = e$. Dans ce cas, le plus petit entier strictement positif $d \\in \\mathbb{N}^*$ tel que $x^d = e$ est appelé l'\\textbf{ordre} de $x$, et est noté $\\omega(x)$ (ou $o(x)$) :$$\\omega(x) = \\min \\{n \\in \\mathbb{N}^* \\mid x^n = e\\}.$$\\item S'il n'existe aucun $n \\in \\mathbb{N}^*$ tel que $x^n = e$, on dit que $x$ est d'\\textbf{ordre infini} (on écrit $\\omega(x) = +\\infty$).\\end{itemize}Notons que $\\omega(x) = 1 \\iff x = e$."
+            },
+            {
+              "type": "proposition",
+              "titre": "Caractérisation de l'ordre et divisibilité des exposants annulateurs",
+              "contenu_latex": "Soit $(G, \\star)$ un groupe et $x \\in G$ un élément d'ordre fini $d = \\omega(x) \\in \\mathbb{N}^*$. Alors :\\begin{enumerate}\\item $\\forall k \\in \\mathbb{Z}, \\quad x^k = e \\iff d \\mid k$.\\item $\\forall (k, \\ell) \\in \\mathbb{Z}^2, \\quad x^k = x^\\ell \\iff k \\equiv \\ell \\pmod{d}$.\\item Les éléments $e, x, x^2, \\dots, x^{d-1}$ sont deux à deux distincts et $\\langle x \\rangle = \\{e, x, x^2, \\dots, x^{d-1}\\}$. En particulier, l'ordre de l'élément $x$ coïncide avec l'ordre du sous-groupe qu'il engendre : $\\omega(x) = |\\langle x \\rangle|$.\\item Pour tout $k \\in \\mathbb{Z}$, $x^k$ est d'ordre fini et :$$\\omega(x^k) = \\frac{d}{\\operatorname{pgcd}(k, d)}.$$\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration complète des quatre points",
+              "contenu_latex": "1. ($\\Longleftarrow$) Si $d \\mid k$, écrivons $k = dq$ avec $q \\in \\mathbb{Z}$ ; alors $x^k = (x^d)^q = e^q = e$.\\par\\noindent ($\\implies$) Supposons $x^k = e$. Par division euclidienne de $k \\in \\mathbb{Z}$ par $d \\in \\mathbb{N}^*$, il existe $(q, r) \\in \\mathbb{Z}^2$ tel que $k = dq + r$ avec $0 \\le r < d$. Alors $e = x^k = x^{dq+r} = (x^d)^q \\star x^r = e \\star x^r = x^r$. Par minimalité de $d$ dans $\\{n \\in \\mathbb{N}^* \\mid x^n = e\\}$, on a nécessairement $r = 0$, i.e. $d \\mid k$.\\medskip\\par\\noindent 2. $x^k = x^\\ell \\iff x^{k-\\ell} = e \\iff d \\mid (k - \\ell) \\iff k \\equiv \\ell \\pmod{d}$.\\medskip\\par\\noindent 3. Si $0 \\le i < j \\le d-1$, alors $0 < j - i < d$ donc $d \\nmid (j - i)$, d'où $x^i \\neq x^j$ d'après le point 2. De plus, pour tout $k \\in \\mathbb{Z}$, si $r \\in \\llbracket 0, d-1 \\rrbracket$ est le reste de la division euclidienne de $k$ par $d$, alors $x^k = x^r \\in \\{e, x, \\dots, x^{d-1}\\}$, donc $\\langle x \\rangle = \\{e, x, \\dots, x^{d-1}\\}$ est de cardinal $d$.\\medskip\\par\\noindent 4. Posons $\\delta = \\operatorname{pgcd}(k, d)$ et $m = d/\\delta \\in \\mathbb{N}^*$. On écrit $k = \\delta k'$ et $d = \\delta m$ avec $\\operatorname{pgcd}(k', m) = 1$. Pour tout $n \\in \\mathbb{N}^*$, d'après le point 1 :$$(x^k)^n = e \\iff x^{kn} = e \\iff d \\mid kn \\iff \\delta m \\mid \\delta k' n \\iff m \\mid k' n.$$Comme $\\operatorname{pgcd}(m, k') = 1$, le lemme de Gauss donne $m \\mid k' n \\iff m \\mid n$. Le plus petit entier $n \\in \\mathbb{N}^*$ divisible par $m$ est donc $m = d / \\operatorname{pgcd}(k, d)$."
+            }
+          ]
+        },
+        {
+          "numero": "4.2",
+          "titre": "Groupes monogènes et groupes cycliques : classification à isomorphisme près",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Groupe monogène et groupe cyclique",
+              "contenu_latex": "Un groupe $(G, \\star)$ est dit :\\begin{itemize}\\item \\textbf{monogène} s'il existe $a \\in G$ tel que $G = \\langle a \\rangle$ (on dit alors que $a$ est un \\emph{générateur} de $G$) ;\\item \\textbf{cyclique} s'il est \\textbf{monogène et fini}.\\end{itemize}Tout groupe monogène est abélien, puisque pour tous $m, n \\in \\mathbb{Z}$, $a^m \\star a^n = a^{m+n} = a^{n+m} = a^n \\star a^m$.",
+              "illustration": {
+                "id": "fig-7-cyclique-z6",
+                "titre": "Structure cyclique de (ℤ/6ℤ, +) : ordres des éléments et générateurs",
+                "legende": "Représentation circulaire de ℤ/6ℤ : seuls 1̄ et 5̄ (premiers avec 6) engendrent tout le groupe (φ(6) = 2 générateurs). 2̄ et 4̄ engendrent le sous-groupe d'ordre 3, 3̄ celui d'ordre 2.",
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 310\" width=\"820\" height=\"310\">\n  <defs>\n    <style>\n      .t7 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #0f172a; }\n      .s7 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1e293b; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"310\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <circle cx=\"195\" cy=\"160\" r=\"102\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"4,4\"/>\n  <polygon points=\"195,58 283,211 107,211\" fill=\"#dbeafe\" fill-opacity=\"0.45\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <line x1=\"195\" y1=\"58\" x2=\"195\" y2=\"262\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"6,3\"/>\n  <circle cx=\"195\" cy=\"58\" r=\"20\" fill=\"#1e293b\"/>\n  <text x=\"195\" y=\"63\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#ffffff\">0̄</text>\n  <circle cx=\"283\" cy=\"109\" r=\"20\" fill=\"#16a34a\"/>\n  <text x=\"283\" y=\"114\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#ffffff\">1̄</text>\n  <circle cx=\"283\" cy=\"211\" r=\"20\" fill=\"#2563eb\"/>\n  <text x=\"283\" y=\"216\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#ffffff\">2̄</text>\n  <circle cx=\"195\" cy=\"262\" r=\"20\" fill=\"#dc2626\"/>\n  <text x=\"195\" y=\"267\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#ffffff\">3̄</text>\n  <circle cx=\"107\" cy=\"211\" r=\"20\" fill=\"#2563eb\"/>\n  <text x=\"107\" y=\"216\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#ffffff\">4̄</text>\n  <circle cx=\"107\" cy=\"109\" r=\"20\" fill=\"#16a34a\"/>\n  <text x=\"107\" y=\"114\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#ffffff\">5̄</text>\n  <rect x=\"360\" y=\"24\" width=\"435\" height=\"262\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <text x=\"577\" y=\"50\" text-anchor=\"middle\" class=\"t7\">Classification des éléments de (ℤ/6ℤ, +)</text>\n  <rect x=\"380\" y=\"68\" width=\"395\" height=\"42\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\"/>\n  <text x=\"392\" y=\"86\" font-weight=\"bold\" font-size=\"12.5\" fill=\"#14532d\">• Générateurs (ordre 6) : 1̄ et 5̄   [pgcd(k, 6) = 1]</text>\n  <text x=\"392\" y=\"102\" font-size=\"11.5\" fill=\"#166534\">⟨1̄⟩ = ⟨5̄⟩ = ℤ/6ℤ. Nombre de générateurs : φ(6) = 2.</text>\n  <rect x=\"380\" y=\"120\" width=\"395\" height=\"42\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\"/>\n  <text x=\"392\" y=\"138\" font-weight=\"bold\" font-size=\"12.5\" fill=\"#1e3a8a\">• Éléments d'ordre 3 : 2̄ et 4̄   [6 / pgcd(k, 6) = 3]</text>\n  <text x=\"392\" y=\"154\" font-size=\"11.5\" fill=\"#1e40af\">⟨2̄⟩ = ⟨4̄⟩ = {0̄, 2̄, 4̄} ≅ ℤ/3ℤ (unique sous-groupe d'ordre 3).</text>\n  <rect x=\"380\" y=\"172\" width=\"395\" height=\"42\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n  <text x=\"392\" y=\"190\" font-weight=\"bold\" font-size=\"12.5\" fill=\"#991b1b\">• Élément d'ordre 2 : 3̄   [6 / pgcd(3, 6) = 2]</text>\n  <text x=\"392\" y=\"206\" font-size=\"11.5\" fill=\"#b91c1c\">⟨3̄⟩ = {0̄, 3̄} ≅ ℤ/2ℤ (unique sous-groupe d'ordre 2).</text>\n  <rect x=\"380\" y=\"224\" width=\"395\" height=\"42\" rx=\"6\" fill=\"#f1f5f9\" stroke=\"#64748b\"/>\n  <text x=\"392\" y=\"242\" font-weight=\"bold\" font-size=\"12.5\" fill=\"#0f172a\">• Élément d'ordre 1 : 0̄  (élément neutre)</text>\n  <text x=\"392\" y=\"258\" font-size=\"11.5\" fill=\"#334155\">Identité d'Euler : ∑_{d | n} φ(d) = φ(1)+φ(2)+φ(3)+φ(6) = 1+1+2+2 = 6.</text>\n</svg>"
+              }
+            },
+            {
+              "type": "theoreme",
+              "titre": "Théorème de classification des groupes monogènes",
+              "contenu_latex": "Soit $(G, \\star) = \\langle a \\rangle$ un groupe monogène.\\begin{enumerate}\\item Si $G$ est \\textbf{infini}, alors $(G, \\star)$ est isomorphe à $(\\mathbb{Z}, +)$ (via $n \\mapsto a^n$), et ses seuls générateurs sont $a$ et $a^{-1}$.\\item Si $G$ est \\textbf{fini} d'ordre $n = |G| \\ge 1$, alors $(G, \\star)$ est isomorphe à $(\\mathbb{Z}/n\\mathbb{Z}, +)$ (via $\\overline{k} \\mapsto a^k$), et ses générateurs sont exactement les $a^k$ avec $\\operatorname{pgcd}(k, n) = 1$ (il y en a donc $\\varphi(n)$, où $\\varphi$ est l'indicatrice d'Euler).\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration via le noyau du morphisme $\u000barphi_a : n \\mapsto a^n$",
+              "contenu_latex": "Considérons l'application $\\varphi_a : (\\mathbb{Z}, +) \\to (G, \\star)$ définie par $\\varphi_a(n) = a^n$. C'est un morphisme de groupes, surjectif car $\\operatorname{Im}(\\varphi_a) = \\langle a \\rangle = G$. Son noyau $\\ker(\\varphi_a)$ est un sous-groupe de $(\\mathbb{Z}, +)$ : d'après le théorème de classification des sous-groupes de $\\mathbb{Z}$, il existe un unique $n \\in \\mathbb{N}$ tel que $\\ker(\\varphi_a) = n\\mathbb{Z}$.\\begin{itemize}\\item \\textbf{Premier cas : $n = 0$.} Alors $\\ker(\\varphi_a) = \\{0\\}$, donc $\\varphi_a$ est injectif et surjectif : c'est un isomorphisme de $(\\mathbb{Z}, +)$ sur $(G, \\star)$, ce qui impose que $G$ est infini. Les générateurs de $(\\mathbb{Z}, +)$ étant $1$ et $-1$, ceux de $G$ sont $\\varphi_a(1) = a$ et $\\varphi_a(-1) = a^{-1}$.\\item \\textbf{Second cas : $n \\ge 1$.} Alors $n$ est le plus petit entier strictement positif tel que $a^n = e_G$, donc $\\omega(a) = n$ et $G = \\langle a \\rangle = \\{e_G, a, \\dots, a^{n-1}\\}$ est fini de cardinal $n$. L'application $\\overline{\\varphi}_a : \\mathbb{Z}/n\\mathbb{Z} \\to G$ définie par $\\overline{\\varphi}_a(\\overline{k}) = a^k$ est bien définie (si $k \\equiv \\ell \\pmod{n}$, alors $a^k = a^\\ell$), c'est un morphisme surjectif entre deux ensembles finis de même cardinal $n$, donc un isomorphisme. Enfin, $a^k$ engendre $G$ si et seulement si $\\omega(a^k) = n$, soit $\\frac{n}{\\operatorname{pgcd}(k, n)} = n$, i.e. $\\operatorname{pgcd}(k, n) = 1$.\\end{itemize}"
+            }
+          ]
+        },
+        {
+          "numero": "4.3",
+          "titre": "Théorème de Lagrange et conséquences arithmétiques",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "titre": "Théorème de Lagrange (1771)",
+              "contenu_latex": "Soit $(G, \\star)$ un groupe \\textbf{fini} et soit $H$ un sous-groupe de $G$. Alors l'ordre $|H|$ de $H$ divise l'ordre $|G|$ de $G$. Plus précisément, en notant $[G : H]$ le nombre de classes à gauche modulo $H$ (appelé l'\\textbf{indice} de $H$ dans $G$) :$$|G| = [G : H] \\cdot |H|.$$",
+              "illustration": {
+                "id": "fig-6-lagrange",
+                "titre": "Partition d'un groupe fini G en classes à gauche modulo un sous-groupe H (Théorème de Lagrange)",
+                "legende": "Les classes à gauche xᵢH forment une partition de G et sont toutes équipotentes à H (bijection h ↦ xᵢh). D'où |G| = [G : H] × |H|.",
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 270\" width=\"820\" height=\"270\">\n  <defs>\n    <marker id=\"arr6\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1e3a8a\"/>\n    </marker>\n    <style>\n      .t6 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14.5px; font-weight: bold; fill: #0f172a; }\n      .s6 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1e293b; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"270\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"410\" y=\"28\" text-anchor=\"middle\" class=\"t6\">Partition du groupe fini G = H ⊔ x₂H ⊔ ⋯ ⊔ xᵣH (Théorème de Lagrange)</text>\n  <rect x=\"40\" y=\"50\" width=\"740\" height=\"135\" rx=\"8\" fill=\"#ffffff\" stroke=\"#0f172a\" stroke-width=\"2\"/>\n  <rect x=\"40\" y=\"50\" width=\"148\" height=\"135\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"1.5\"/>\n  <text x=\"114\" y=\"76\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#1e3a8a\">H = e_G H</text>\n  <text x=\"114\" y=\"102\" text-anchor=\"middle\" class=\"s6\">e_G, h₂, …, h_m</text>\n  <text x=\"114\" y=\"165\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" fill=\"#1d4ed8\">Cardinal = |H|</text>\n  <rect x=\"188\" y=\"50\" width=\"148\" height=\"135\" fill=\"#e0e7ff\" stroke=\"#1e3a8a\" stroke-width=\"1.5\"/>\n  <text x=\"262\" y=\"76\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#3730a3\">x₂H</text>\n  <text x=\"262\" y=\"102\" text-anchor=\"middle\" class=\"s6\">x₂, x₂h₂, …, x₂h_m</text>\n  <text x=\"262\" y=\"165\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" fill=\"#4338ca\">Cardinal = |H|</text>\n  <rect x=\"336\" y=\"50\" width=\"148\" height=\"135\" fill=\"#ede9fe\" stroke=\"#1e3a8a\" stroke-width=\"1.5\"/>\n  <text x=\"410\" y=\"76\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#5b21b6\">x₃H</text>\n  <text x=\"410\" y=\"102\" text-anchor=\"middle\" class=\"s6\">x₃, x₃h₂, …, x₃h_m</text>\n  <text x=\"410\" y=\"165\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" fill=\"#6d28d9\">Cardinal = |H|</text>\n  <rect x=\"484\" y=\"50\" width=\"148\" height=\"135\" fill=\"#f3e8ff\" stroke=\"#1e3a8a\" stroke-width=\"1.5\"/>\n  <text x=\"558\" y=\"118\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"18\" fill=\"#6b21a8\">⋯</text>\n  <text x=\"558\" y=\"165\" text-anchor=\"middle\" font-size=\"12\" fill=\"#6b21a8\">r classes au total</text>\n  <rect x=\"632\" y=\"50\" width=\"148\" height=\"135\" fill=\"#fae8ff\" stroke=\"#1e3a8a\" stroke-width=\"1.5\"/>\n  <text x=\"706\" y=\"76\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#86198f\">xᵣH</text>\n  <text x=\"706\" y=\"102\" text-anchor=\"middle\" class=\"s6\">xᵣ, xᵣh₂, …, xᵣh_m</text>\n  <text x=\"706\" y=\"165\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" fill=\"#a21caf\">Cardinal = |H|</text>\n  <path d=\"M 114 115 Q 188 145 258 115\" fill=\"none\" stroke=\"#1e3a8a\" stroke-width=\"1.8\" marker-end=\"url(#arr6)\"/>\n  <text x=\"188\" y=\"143\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#1e3a8a\">bijection h ↦ x₂h</text>\n  <rect x=\"90\" y=\"202\" width=\"640\" height=\"50\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"410\" y=\"224\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13.5\" fill=\"#92400e\">|G| = r × |H|   ⇒   |H| divise |G|   (et pour tout x ∈ G, ω(x) = |⟨x⟩| divise |G|)</text>\n  <text x=\"410\" y=\"242\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#78350f\">Attention : la réciproque du théorème de Lagrange est FAUSSE (ex. : A₄ d'ordre 12 n'a pas de sous-groupe d'ordre 6).</text>\n</svg>"
+              }
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve complète via la relation d'équivalence modulo H",
+              "contenu_latex": "Définissons sur $G$ la relation binaire $\\mathcal{R}$ par :$$\\forall (x, y) \\in G^2, \\quad x \\mathcal{R} y \\iff x^{-1} \\star y \\in H.$$\\begin{enumerate}\\item \\textbf{$\\mathcal{R}$ est une relation d'équivalence sur $G$ :}\\begin{itemize}\\item \\emph{Réflexivité :} pour tout $x \\in G$, $x^{-1} \\star x = e_G \\in H$, donc $x \\mathcal{R} x$.\\item \\emph{Symétrie :} si $x \\mathcal{R} y$, alors $x^{-1} \\star y \\in H$, donc $(x^{-1} \\star y)^{-1} = y^{-1} \\star x \\in H$, d'où $y \\mathcal{R} x$.\\item \\emph{Transitivité :} si $x \\mathcal{R} y$ et $y \\mathcal{R} z$, alors $(x^{-1} \\star y) \\star (y^{-1} \\star z) = x^{-1} \\star z \\in H$, d'où $x \\mathcal{R} z$.\\end{itemize}\\item \\textbf{Identification des classes d'équivalence :} Pour tout $x \\in G$, sa classe d'équivalence est :$$\\operatorname{cl}(x) = \\{y \\in G \\mid x^{-1} \\star y \\in H\\} = \\{y \\in G \\mid \\exists h \\in H, \\ y = x \\star h\\} = xH.$$Les classes à gauche $xH$ forment donc une \\textbf{partition} de $G$.\\item \\textbf{Équipotence des classes à gauche :} Pour tout $x \\in G$, la restriction de la translation à gauche $L_x : h \\mapsto x \\star h$ réalise une bijection de $H$ sur $xH$ (puisque $L_x : G \\to G$ est bijective et $L_x(H) = xH$). Ainsi, chaque classe $xH$ possède exactement $|H|$ éléments.\\item \\textbf{Conclusion :} $G$ étant fini, l'ensemble quotient $G/\\mathcal{R}$ est fini de cardinal $r = [G : H]$. En sommant les cardinaux des $r$ classes disjointes qui partitionnent $G$, on obtient $|G| = r \\cdot |H|$.\\end{enumerate}"
+            },
+            {
+              "type": "corollaire",
+              "titre": "Conséquences majeures du théorème de Lagrange",
+              "contenu_latex": "Soit $G$ un groupe fini d'ordre $n = |G|$.\\begin{enumerate}\\item \\textbf{Ordre d'un élément :} Pour tout $x \\in G$, $x$ est d'ordre fini, $\\omega(x)$ divise $|G|$, et :$$x^{|G|} = e_G.$$\\item \\textbf{Groupes d'ordre premier :} Tout groupe $G$ dont l'ordre $p = |G|$ est un nombre premier est \\textbf{cyclique} (isomorphe à $\\mathbb{Z}/p\\mathbb{Z}$) et n'admet aucun sous-groupe propre non trivial (ses seuls sous-groupes sont $\\{e_G\\}$ et $G$).\\item \\textbf{Théorème d'Euler et Petit théorème de Fermat :} En appliquant le point 1 au groupe des inversibles $((\\mathbb{Z}/n\\mathbb{Z})^\\times, \\times)$ d'ordre $\\varphi(n)$, pour tout $a \\in \\mathbb{Z}$ premier avec $n$, $a^{\\varphi(n)} \\equiv 1 \\pmod{n}$. En particulier, si $p$ est premier et $p \\nmid a$, alors $a^{p-1} \\equiv 1 \\pmod{p}$ (et pour tout $a \\in \\mathbb{Z}$, $a^p \\equiv a \\pmod{p}$).\\end{enumerate}"
+            }
+          ]
+        },
+        {
+          "numero": "4.4",
+          "titre": "Aperçu sur le groupe symétrique $\\mathfrak{S}_n$",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Groupe symétrique, support, cycles et transpositions",
+              "contenu_latex": "Soit $n \\in \\mathbb{N}^*$. L'ensemble des bijections de $\\llbracket 1, n \\rrbracket$ sur lui-même, muni de la composition $\\circ$, est un groupe d'ordre $n!$, appelé \\textbf{groupe symétrique} d'indice $n$ et noté $\\mathfrak{S}_n$ (non abélien dès que $n \\ge 3$).\\begin{itemize}\\item Le \\textbf{support} d'une permutation $\\sigma \\in \\mathfrak{S}_n$ est l'ensemble des points non fixes : $\\operatorname{Supp}(\\sigma) = \\{i \\in \\llbracket 1, n \\rrbracket \\mid \\sigma(i) \\neq i\\}$.\\item Soit $p \\in \\llbracket 2, n \\rrbracket$. On appelle \\textbf{$p$-cycle} (ou cycle de longueur $p$) toute permutation $c \\in \\mathfrak{S}_n$ pour laquelle il existe $p$ éléments deux à deux distincts $a_1, \\dots, a_p \\in \\llbracket 1, n \\rrbracket$ tels que $c(a_1) = a_2, \\dots, c(a_{p-1}) = a_p, c(a_p) = a_1$, et $c(x) = x$ pour tout $x \\notin \\{a_1, \\dots, a_p\\}$. On note $c = (a_1 \\; a_2 \\; \\cdots \\; a_p)$. Un $p$-cycle est d'ordre $p$.\\item Un $2$-cycle $\\tau = (i \\; j)$ ($i \\neq j$) est appelé une \\textbf{transposition} ; c'est une involution ($\\tau^2 = \\mathrm{id}$).\\end{itemize}",
+              "illustration": {
+                "id": "fig-8-cycles-sn",
+                "titre": "Décomposition d'une permutation de 𝔖₇ en produit de cycles à supports disjoints",
+                "legende": "Exemple : σ = (1 4 2)(3 6) ∈ 𝔖₇ (points fixes 5 et 7 omis). Les supports {1,4,2} et {3,6} étant disjoints, les cycles commutent et l'ordre de σ vaut ppcm(3, 2) = 6.",
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 265\" width=\"820\" height=\"265\">\n  <defs>\n    <marker id=\"arr8b\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n    <marker id=\"arr8g\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#059669\"/>\n    </marker>\n    <style>\n      .t8 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #0f172a; }\n      .s8 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1e293b; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"265\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"410\" y=\"28\" text-anchor=\"middle\" class=\"t8\">Orbite et décomposition en cycles disjoints : σ = (1 4 2)(3 6) ∈ 𝔖₇</text>\n  <rect x=\"35\" y=\"48\" width=\"265\" height=\"190\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/>\n  <text x=\"167\" y=\"70\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#1d4ed8\">3-cycle c₁ = (1 4 2)  [ordre 3]</text>\n  <circle cx=\"167\" cy=\"105\" r=\"18\" fill=\"#2563eb\"/>\n  <text x=\"167\" y=\"110\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#fff\">1</text>\n  <circle cx=\"242\" cy=\"195\" r=\"18\" fill=\"#2563eb\"/>\n  <text x=\"242\" y=\"200\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#fff\">4</text>\n  <circle cx=\"92\" cy=\"195\" r=\"18\" fill=\"#2563eb\"/>\n  <text x=\"92\" y=\"200\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#fff\">2</text>\n  <line x1=\"180\" y1=\"120\" x2=\"228\" y2=\"178\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#arr8b)\"/>\n  <line x1=\"222\" y1=\"195\" x2=\"114\" y2=\"195\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#arr8b)\"/>\n  <line x1=\"105\" y1=\"178\" x2=\"153\" y2=\"120\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#arr8b)\"/>\n  <rect x=\"325\" y=\"48\" width=\"235\" height=\"190\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#10b981\" stroke-width=\"1.5\"/>\n  <text x=\"442\" y=\"70\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#047857\">Transposition c₂ = (3 6)  [ordre 2]</text>\n  <circle cx=\"380\" cy=\"152\" r=\"18\" fill=\"#059669\"/>\n  <text x=\"380\" y=\"157\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#fff\">3</text>\n  <circle cx=\"505\" cy=\"152\" r=\"18\" fill=\"#059669\"/>\n  <text x=\"505\" y=\"157\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"14\" fill=\"#fff\">6</text>\n  <path d=\"M 398 140 Q 442 115 487 140\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2\" marker-end=\"url(#arr8g)\"/>\n  <path d=\"M 487 164 Q 442 189 398 164\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2\" marker-end=\"url(#arr8g)\"/>\n  <rect x=\"585\" y=\"48\" width=\"200\" height=\"190\" rx=\"10\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <text x=\"685\" y=\"70\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#334155\">Points fixes &amp; invariants</text>\n  <circle cx=\"645\" cy=\"108\" r=\"16\" fill=\"#64748b\"/>\n  <text x=\"645\" y=\"113\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#fff\">5</text>\n  <circle cx=\"725\" cy=\"108\" r=\"16\" fill=\"#64748b\"/>\n  <text x=\"725\" y=\"113\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#fff\">7</text>\n  <text x=\"685\" y=\"148\" text-anchor=\"middle\" class=\"s8\">• c₁ ∘ c₂ = c₂ ∘ c₁</text>\n  <text x=\"685\" y=\"170\" text-anchor=\"middle\" class=\"s8\">• ω(σ) = ppcm(3, 2) = 6</text>\n  <text x=\"685\" y=\"192\" text-anchor=\"middle\" class=\"s8\">• Décomp. en transpositions :</text>\n  <text x=\"685\" y=\"210\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" fill=\"#991b1b\">σ = (1 4)(4 2)(3 6)</text>\n  <text x=\"685\" y=\"228\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" fill=\"#991b1b\">⇒ ε(σ) = (-1)³ = -1</text>\n</svg>"
+              }
+            },
+            {
+              "type": "theoreme",
+              "titre": "Décomposition en cycles disjoints, génération par transpositions et signature",
+              "contenu_latex": "\\begin{enumerate}\\item \\textbf{Commutation à supports disjoints :} Deux permutations $\\sigma_1, \\sigma_2 \\in \\mathfrak{S}_n$ de supports disjoints ($\\operatorname{Supp}(\\sigma_1) \\cap \\operatorname{Supp}(\\sigma_2) = \\emptyset$) commutent : $\\sigma_1 \\circ \\sigma_2 = \\sigma_2 \\circ \\sigma_1$.\\item \\textbf{Décomposition en cycles :} Toute permutation $\\sigma \\in \\mathfrak{S}_n \\setminus \\{\\mathrm{id}\\}$ se décompose de manière \\textbf{unique} (à l'ordre des facteurs près) en produit de cycles à supports deux à deux disjoints : $\\sigma = c_1 \\circ \\cdots \\circ c_r$. Son ordre vaut alors $\\omega(\\sigma) = \\operatorname{ppcm}(\\ell_1, \\dots, \\ell_r)$, où $\\ell_k$ est la longueur du cycle $c_k$.\\item \\textbf{Génération par les transpositions :} Pour $n \\ge 2$, $\\mathfrak{S}_n$ est engendré par les transpositions (tout $p$-cycle s'écrit $(a_1 \\; a_2 \\; \\cdots \\; a_p) = (a_1 \\; a_2) \\circ (a_2 \\; a_3) \\circ \\cdots \\circ (a_{p-1} \\; a_p)$).\\item \\textbf{Signature :} Il existe un unique morphisme de groupes non trivial $\\varepsilon : (\\mathfrak{S}_n, \\circ) \\to (\\{-1, 1\\}, \\times)$ (pour $n \\ge 2$). Il prend la valeur $-1$ sur toute transposition, et si $\\sigma = \\tau_1 \\circ \\cdots \\circ \\tau_k$ est un produit de $k$ transpositions, alors $\\varepsilon(\\sigma) = (-1)^k$. Le noyau $\\mathfrak{A}_n = \\ker(\\varepsilon)$ est le \\textbf{groupe alterné}, sous-groupe d'ordre $\\frac{n!}{2}$.\\end{enumerate}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 5,
+      "titre": "Structure d'anneau",
+      "introduction": "Les ensembles de nombres usuels ($\\mathbb{Z}, \\mathbb{Q}, \\mathbb{R}, \\mathbb{C}$), mais aussi l'ensemble des polynômes $\\mathbb{K}[X]$ et l'ensemble des matrices carrées $\\mathcal{M}_n(\\mathbb{K})$, sont munis non pas d'une, mais de \\emph{deux} lois de composition interne : une addition $+$ et une multiplication $\\times$, articulées par la distributivité. La structure d'anneau modélise exactement ce cadre. En MPSI (programme officiel des CPGE), tous les anneaux sont supposés \\textbf{unitaires} (ils possèdent un élément neutre $1_A$ pour la multiplication), mais attention : la multiplication n'est pas nécessairement commutative (pensons à $\\mathcal{M}_n(\\mathbb{K})$ pour $n \\ge 2$) et le produit de deux éléments non nuls peut être nul !",
+      "sections": [
+        {
+          "numero": "5.1",
+          "titre": "Définition, exemples fondamentaux et règles de calcul dans un anneau",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Anneau et anneau commutatif",
+              "contenu_latex": "On appelle \\textbf{anneau} tout triplet $(A, +, \\times)$ où $A$ est un ensemble muni de deux lois de composition interne $+$ et $\\times$ telles que :\\begin{enumerate}\\item $(A, +)$ est un \\textbf{groupe abélien} (son élément neutre est noté $0_A$, et le symétrique de $x$ pour $+$ est noté $-x$) ;\\item $(A, \\times)$ est un \\textbf{monoïde}, i.e. $\\times$ est associative et admet un élément neutre, noté $1_A$ ;\\item $\\times$ est \\textbf{distributive par rapport à $+$} à gauche et à droite :$$\\forall (x, y, z) \\in A^3, \\quad x \\times (y + z) = (x \\times y) + (x \\times z) \\quad \\text{et} \\quad (y + z) \\times x = (y \\times x) + (z \\times x).$$\\end{enumerate}Si de plus la multiplication $\\times$ est commutative ($\\forall (x, y) \\in A^2, \\ x \\times y = y \\times x$), on dit que $(A, +, \\times)$ est un \\textbf{anneau commutatif}."
+            },
+            {
+              "type": "remarque",
+              "titre": "L'anneau nul (trivial) : cas $1_A = 0_A$",
+              "contenu_latex": "Dans la définition d'un anneau, on n'impose pas $1_A \\neq 0_A$. Si $1_A = 0_A$, alors pour tout $x \\in A$, $x = x \\times 1_A = x \\times 0_A = 0_A$, donc $A = \\{0_A\\}$ est réduit à un seul élément : on l'appelle l'\\textbf{anneau nul}. Réciproquement, si $A = \\{0_A\\}$, alors $1_A = 0_A$. Ainsi : $A \\neq \\{0_A\\} \\iff 1_A \\neq 0_A$."
+            },
+            {
+              "type": "proposition",
+              "titre": "Règles de calcul élémentaires dans un anneau",
+              "contenu_latex": "Soit $(A, +, \\times)$ un anneau. Pour tous $x, y \\in A$ et tout $n \\in \\mathbb{Z}$ :\\begin{enumerate}\\item \\textbf{Caractère absorbant de $0_A$ :} $0_A \\cdot x = x \\cdot 0_A = 0_A$.\\item \\textbf{Règle des signes :} $(-x) \\cdot y = x \\cdot (-y) = -(x \\cdot y)$ et $(-x) \\cdot (-y) = x \\cdot y$.\\item \\textbf{Distributivité sur la soustraction :} $x(y - z) = xy - xz$ et $(y - z)x = yx - zx$.\\item \\textbf{Linéarité entière :} $(n \\cdot x) y = x (n \\cdot y) = n \\cdot (xy)$.\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration (comment la distributivité lie $0_A$ et $-x$ à la multiplication)",
+              "contenu_latex": "1. Par distributivité, $0_A \\cdot x = (0_A + 0_A) \\cdot x = 0_A \\cdot x + 0_A \\cdot x$. En ajoutant $-(0_A \\cdot x)$ dans le groupe $(A, +)$, on obtient $0_A = 0_A \\cdot x$. De même $x \\cdot 0_A = 0_A$.\\par\\noindent 2. On calcule $x \\cdot y + (-x) \\cdot y = (x + (-x)) \\cdot y = 0_A \\cdot y = 0_A$. Par unicité de l'opposé dans $(A, +)$, $(-x) \\cdot y = -(x \\cdot y)$. De même $x \\cdot (-y) = -(x \\cdot y)$. Enfin, $(-x) \\cdot (-y) = -(x \\cdot (-y)) = -(-(x \\cdot y)) = x \\cdot y$."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Formule du binôme de Newton et factorisation de $a^n - b^n$ dans un anneau",
+              "contenu_latex": "Soit $(A, +, \\times)$ un anneau et soient $a, b \\in A$ deux éléments \\textbf{qui commutent} ($ab = ba$). Alors pour tout entier $n \\in \\mathbb{N}$ (avec la convention $x^0 = 1_A$ pour tout $x \\in A$, y compris $x = 0_A$) :\\begin{enumerate}\\item \\textbf{Formule du binôme de Newton :}$$(a + b)^n = \\sum_{k=0}^n \\binom{n}{k} a^k b^{n-k} = \\sum_{k=0}^n \\binom{n}{k} a^{n-k} b^k.$$\\item \\textbf{Identité de Bernoulli (factorisation de $a^n - b^n$) :} pour tout $n \\in \\mathbb{N}^*$,$$a^n - b^n = (a - b) \\sum_{k=0}^{n-1} a^{n-1-k} b^k = \\left( \\sum_{k=0}^{n-1} a^{n-1-k} b^k \\right) (a - b).$$\\end{enumerate}"
+            },
+            {
+              "type": "attention",
+              "titre": "Vérification obligatoire de la commutation $ab = ba$ !",
+              "contenu_latex": "Dans $\\mathcal{M}_n(\\mathbb{R})$ ($n \\ge 2$), $(A + B)^2 = A^2 + AB + BA + B^2 \\neq A^2 + 2AB + B^2$ si $AB \\neq BA$ ! De même, $A^2 - B^2 = A^2 - AB + BA - B^2 \\neq (A - B)(A + B)$ si $AB \\neq BA$. Avant d'appliquer le binôme de Newton ou $a^n - b^n$ dans un anneau non commutatif (comme $\\mathcal{M}_n(\\mathbb{K})$), \\textbf{écrivez toujours explicitement : « Comme $A$ et $B$ commutent ($AB = BA$)... »} (par exemple lorsque $B = \\lambda I_n$)."
+            }
+          ]
+        },
+        {
+          "numero": "5.2",
+          "titre": "Groupe des inversibles d'un anneau",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Groupe des unités (ou des inversibles) $A^\times$",
+              "contenu_latex": "Soit $(A, +, \\times)$ un anneau. Un élément $x \\in A$ est dit \\textbf{inversible} (ou \\emph{unité}) s'il est symétrisable pour la loi $\\times$, c'est-à-dire s'il existe $y \\in A$ tel que $xy = yx = 1_A$. D'après le chapitre 1 appliqué au monoïde $(A, \\times, 1_A)$, l'ensemble des éléments inversibles de $A$, noté $A^\\times$ (ou $U(A)$), muni de la multiplication $\\times$, est un \\textbf{groupe}, appelé \\textbf{groupe des inversibles} de $A$.",
+              "illustration": {
+                "id": "fig-9-anneau-anatomie",
+                "titre": "Anatomie d'un anneau commutatif non nul A : inversibles, diviseurs de zéro et intégrité",
+                "legende": "Dans un anneau commutatif non nul A, les inversibles A× (en vert) sont toujours réguliers et donc disjoints des diviseurs de zéro (en rouge). A est intègre lorsque la zone rouge est vide, et un corps lorsque la zone verte remplit tout A \\ {0ₐ}.",
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 270\" width=\"820\" height=\"270\">\n  <defs>\n    <style>\n      .t9 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #0f172a; }\n      .s9 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1e293b; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"270\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"410\" y=\"28\" text-anchor=\"middle\" class=\"t9\">Classification des éléments d'un anneau commutatif non nul A (ex. : A = ℤ/6ℤ)</text>\n  <rect x=\"35\" y=\"48\" width=\"750\" height=\"145\" rx=\"12\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"52\" y=\"70\" font-weight=\"bold\" font-size=\"13\" fill=\"#0f172a\">Anneau A</text>\n  <rect x=\"55\" y=\"85\" width=\"110\" height=\"88\" rx=\"8\" fill=\"#1e293b\"/>\n  <text x=\"110\" y=\"118\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"15\" fill=\"#ffffff\">{0ₐ}</text>\n  <text x=\"110\" y=\"140\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#cbd5e1\">Élément absorbant</text>\n  <text x=\"110\" y=\"157\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#94a3b8\">Ex. : 0̄</text>\n  <rect x=\"180\" y=\"85\" width=\"210\" height=\"88\" rx=\"8\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"285\" y=\"110\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#991b1b\">Diviseurs de zéro non nuls</text>\n  <text x=\"285\" y=\"130\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#7f1d1d\">∃b ≠ 0ₐ, a·b = 0ₐ</text>\n  <text x=\"285\" y=\"152\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" fill=\"#991b1b\">Ex. dans ℤ/6ℤ : {2̄, 3̄, 4̄}</text>\n  <rect x=\"405\" y=\"85\" width=\"180\" height=\"88\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"495\" y=\"110\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#92400e\">Réguliers non inversibles</text>\n  <text x=\"495\" y=\"130\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#78350f\">Simplifiables mais ∉ A×</text>\n  <text x=\"495\" y=\"152\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"11.5\" fill=\"#92400e\">Ex. dans ℤ : 2, 3, 5…</text>\n  <rect x=\"600\" y=\"85\" width=\"165\" height=\"88\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"682\" y=\"110\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#14532d\">Inversibles A×</text>\n  <text x=\"682\" y=\"130\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#166534\">Groupe (A×, ×)</text>\n  <text x=\"682\" y=\"152\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" fill=\"#14532d\">Ex. dans ℤ/6ℤ : {1̄, 5̄}</text>\n  <text x=\"410\" y=\"218\" text-anchor=\"middle\" class=\"s9\">• A est intègre ⇔ la zone rouge est vide (ex. : ℤ, 𝕂[X]).</text>\n  <text x=\"410\" y=\"238\" text-anchor=\"middle\" class=\"s9\">• A est un corps ⇔ les zones rouge et jaune sont toutes deux vides : A \\ {0ₐ} = A×.</text>\n  <text x=\"410\" y=\"256\" text-anchor=\"middle\" font-size=\"11.5\" font-style=\"italic\" fill=\"#475569\">Si A est fini et intègre, la zone jaune est nécessairement vide (tout anneau intègre fini est un corps).</text>\n</svg>"
+              }
+            },
+            {
+              "type": "exemple",
+              "titre": "Groupes des inversibles classiques",
+              "contenu_latex": "\\begin{itemize}\\item $\\mathbb{Z}^\\times = \\{-1, 1\\}$.\\item Pour tout corps $\\mathbb{K}$ ($\\mathbb{Q}, \\mathbb{R}, \\mathbb{C}$), $\\mathbb{K}^\\times = \\mathbb{K} \\setminus \\{0\\}$.\\item $(\\mathbb{K}[X])^\\times = \\mathbb{K}^*$ (les polynômes constants non nuls, par additivité des degrés).\\item $(\\mathcal{M}_n(\\mathbb{K}))^\\times = \\mathrm{GL}_n(\\mathbb{K}) = \\{M \\in \\mathcal{M}_n(\\mathbb{K}) \\mid \\det(M) \\neq 0\\}$.\\item $(\\mathbb{Z}/n\\mathbb{Z})^\\times = \\{\\overline{k} \\in \\mathbb{Z}/n\\mathbb{Z} \\mid \\operatorname{pgcd}(k, n) = 1\\}$, d'ordre $\\varphi(n)$ (par théorème de Bézout).\\item Anneau des entiers de Gauss $\\mathbb{Z}[i] = \\{a + ib \\mid (a, b) \\in \\mathbb{Z}^2\\}$ : $(\\mathbb{Z}[i])^\\times = \\{1, -1, i, -i\\}$ (puisque $z \\overline{z} = a^2 + b^2 = 1$ dans $\\mathbb{N}$).\\end{itemize}"
+            }
+          ]
+        },
+        {
+          "numero": "5.3",
+          "titre": "Sous-anneaux et anneaux produits",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Sous-anneau",
+              "contenu_latex": "Soit $(A, +, \\times)$ un anneau. On dit qu'une partie $B \\subset A$ est un \\textbf{sous-anneau} de $A$ si :\\begin{enumerate}\\item $B$ est un sous-groupe de $(A, +)$ ;\\item $B$ est stable par $\\times$ ($\\forall (x, y) \\in B^2, \\ xy \\in B$) ;\\item \\textbf{$1_A \\in B$}. \\end{enumerate}Muni des lois induites, $(B, +, \\times)$ est alors un anneau de même élément unité $1_B = 1_A$."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Caractérisation pratique d'un sous-anneau",
+              "contenu_latex": "Soit $(A, +, \\times)$ un anneau et $B \\subset A$. $B$ est un sous-anneau de $A$ si et seulement si :$$\\begin{cases} 1_A \\in B, \\\\ \\forall (x, y) \\in B^2, \\quad x - y \\in B, \\\\ \\forall (x, y) \\in B^2, \\quad x \\times y \\in B. \\end{cases}$$"
+            },
+            {
+              "type": "attention",
+              "titre": "Pourquoi la condition $1_A \\in B$ est indispensable !",
+              "contenu_latex": "Contrairement aux sous-groupes où $e_G \\in H$ est automatique dès que $H \\neq \\emptyset$, pour les anneaux la condition $1_A \\in B$ \\textbf{ne découle pas} des deux autres ! Contre-exemples incontournables :\\begin{itemize}\\item Dans $(\\mathbb{Z}, +, \\times)$, l'ensemble $2\\mathbb{Z}$ des entiers pairs est un sous-groupe additif stable par multiplication, mais $1 \\notin 2\\mathbb{Z}$ : $2\\mathbb{Z}$ n'est \\textbf{pas} un sous-anneau de $\\mathbb{Z}$.\\item Dans $A = \\mathbb{R} \\times \\mathbb{R}$, la partie $B = \\mathbb{R} \\times \\{0\\}$ est un sous-groupe additif stable par multiplication, et $(B, +, \\times)$ est même un anneau pour son propre neutre $(1, 0)$, mais $(1, 1) = 1_A \\notin B$, donc $B$ n'est \\textbf{pas} un sous-anneau de $\\mathbb{R}^2$ !\\end{itemize}"
+            },
+            {
+              "type": "proposition",
+              "titre": "Anneau produit fini",
+              "contenu_latex": "Si $(A_1, +, \\times), \\dots, (A_n, +, \\times)$ sont des anneaux, alors $A = A_1 \\times \\cdots \\times A_n$ muni des lois composante par composante est un anneau d'élément nul $(0_{A_1}, \\dots, 0_{A_n})$ et d'élément unité $(1_{A_1}, \\dots, 1_{A_n})$. De plus, $(A_1 \\times \\cdots \\times A_n)^\\times = A_1^\\times \\times \\cdots \\times A_n^\\times$."
+            }
+          ]
+        },
+        {
+          "numero": "5.4",
+          "titre": "Anneaux intègres et diviseurs de zéro",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Diviseur de zéro et anneau intègre",
+              "contenu_latex": "Soit $(A, +, \\times)$ un anneau commutatif.\\begin{itemize}\\item On dit qu'un élément $a \\in A \\setminus \\{0_A\\}$ est un \\textbf{diviseur de zéro} s'il existe $b \\in A \\setminus \\{0_A\\}$ tel que $ab = 0_A$.\\item On dit que $A$ est un \\textbf{anneau intègre} (ou \\emph{domaine d'intégrité}) si $A$ est commutatif, \\textbf{non nul} ($1_A \\neq 0_A$), et ne possède aucun diviseur de zéro, c'est-à-dire :$$\\forall (a, b) \\in A^2, \\quad a \\cdot b = 0_A \\implies (a = 0_A \\text{ ou } b = 0_A).$$\\end{itemize}"
+            },
+            {
+              "type": "proposition",
+              "titre": "Simplification dans un anneau intègre et finitude",
+              "contenu_latex": "\\begin{enumerate}\\item Dans un anneau intègre $A$, tout élément non nul $a \\in A \\setminus \\{0_A\\}$ est \\textbf{régulier} pour la multiplication : $\\forall (x, y) \\in A^2, \\ ax = ay \\implies x = y$.\\item \\textbf{Théorème de Wedderburn (version commutative MPSI) :} Tout anneau intègre \\textbf{fini} est un \\textbf{corps}.\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve complète des deux propriétés",
+              "contenu_latex": "1. Si $ax = ay$ avec $a \\neq 0_A$, alors $a(x - y) = 0_A$. Comme $A$ est intègre et $a \\neq 0_A$, il vient $x - y = 0_A$, soit $x = y$.\\medskip\\par\\noindent 2. Soit $A$ un anneau intègre fini et soit $a \\in A \\setminus \\{0_A\\}$. Considérons l'application :$$\\mu_a : \\begin{array}{ccc} A & \\longrightarrow & A \\\\ x & \\longmapsto & a \\cdot x \\end{array}$$D'après le point 1, $\\mu_a$ est \\textbf{injective}. Or $A$ est un ensemble \\textbf{fini} : toute application injective d'un ensemble fini dans lui-même est automatiquement \\textbf{bijective} (donc surjective) ! Comme $1_A \\in A$, il existe donc $b \\in A$ tel que $\\mu_a(b) = ab = 1_A$. Par commutativité de $A$, $ba = ab = 1_A$, donc $a \\in A^\\times$. Ainsi $A^\\times = A \\setminus \\{0_A\\}$, ce qui prouve que $A$ est un corps."
+            },
+            {
+              "type": "corollaire",
+              "titre": "Application majeure à $\\mathbb{Z}/n\\mathbb{Z}$",
+              "contenu_latex": "Pour tout entier $n \\ge 2$, les trois propositions suivantes sont équivalentes :$$\\text{(i) } n \\text{ est premier} \\iff \\text{(ii) } \\mathbb{Z}/n\\mathbb{Z} \\text{ est intègre} \\iff \\text{(iii) } \\mathbb{Z}/n\\mathbb{Z} \\text{ est un corps (noté alors } \\mathbb{F}_p\\text{)}.$$En effet, si $n = ab$ avec $1 < a, b < n$, alors $\\overline{a} \\neq \\overline{0}$, $\\overline{b} \\neq \\overline{0}$, mais $\\overline{a}\\overline{b} = \\overline{n} = \\overline{0}$, donc $\\mathbb{Z}/n\\mathbb{Z}$ n'est pas intègre. Réciproquement, si $n = p$ est premier, le lemme d'Euclide ($p \\mid ab \\implies p \\mid a \\text{ ou } p \\mid b$) montre que $\\mathbb{Z}/p\\mathbb{Z}$ est intègre ; comme il est fini de cardinal $p$, c'est un corps."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 6,
+      "titre": "Morphismes d'anneaux et idéaux d'un anneau commutatif",
+      "introduction": "Tout comme les morphismes de groupes transportent la structure de groupe, les morphismes d'anneaux transportent simultanément l'addition, la multiplication et l'élément unité. Par ailleurs, quel est l'analogue du noyau d'un morphisme de groupes pour les anneaux ? Ce n'est pas un sous-anneau (puisque $1_A$ n'y appartient pas dès que l'anneau d'arrivée est non nul !), mais un \\textbf{idéal}. La théorie des idéaux, introduite par Ernst Kummer et Richard Dedekind, permet d'unifier l'arithmétique des entiers $\\mathbb{Z}$ et celle des polynômes $\\mathbb{K}[X]$ sous une même bannière : celle des anneaux principaux.",
+      "sections": [
+        {
+          "numero": "6.1",
+          "titre": "Morphismes d'anneaux et isomorphismes",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Morphisme d'anneaux",
+              "contenu_latex": "Soient $(A, +, \\times)$ et $(B, +, \\times)$ deux anneaux. On appelle \\textbf{morphisme d'anneaux} de $A$ dans $B$ toute application $f : A \\to B$ vérifiant les trois conditions :\\begin{enumerate}\\item $\\forall (x, y) \\in A^2, \\quad f(x + y) = f(x) + f(y)$ ;\\item $\\forall (x, y) \\in A^2, \\quad f(x \\times y) = f(x) \\times f(y)$ ;\\item \\textbf{$f(1_A) = 1_B$}.\\end{enumerate}Un morphisme d'anneaux bijectif est un \\textbf{isomorphisme d'anneaux} (sa réciproque $f^{-1}$ est alors automatiquement un morphisme d'anneaux)."
+            },
+            {
+              "type": "attention",
+              "titre": "Pourquoi $f(1_A) = 1_B$ doit être exigé dans la définition !",
+              "contenu_latex": "Dans un groupe, $f(e_G) = e_{G'}$ se déduit de $f(xy) = f(x)f(y)$ par simplification. Dans un anneau, $f(1_A)$ vérifie seulement $f(1_A)^2 = f(1_A)$, ce qui n'implique $f(1_A) = 1_B$ que si $f(1_A) \\in B^\\times$ ! Par exemple, l'application $f : \\mathbb{R} \\to \\mathbb{R} \\times \\mathbb{R}$ définie par $f(x) = (x, 0)$ vérifie $f(x+y) = f(x) + f(y)$ et $f(xy) = f(x)f(y)$, mais $f(1) = (1, 0) \\neq (1, 1) = 1_{\\mathbb{R}^2}$ : ce n'est \\textbf{pas} un morphisme d'anneaux !"
+            },
+            {
+              "type": "proposition",
+              "titre": "Propriétés des morphismes d'anneaux",
+              "contenu_latex": "Soit $f : A \\to B$ un morphisme d'anneaux.\\begin{enumerate}\\item $f$ est en particulier un morphisme de groupes de $(A, +)$ dans $(B, +)$, donc $f(0_A) = 0_B$ et $f(-x) = -f(x)$.\\item Pour tout $x \\in A$ et tout $n \\in \\mathbb{N}$, $f(x^n) = (f(x))^n$ (y compris pour $n = 0$ puisque $f(1_A) = 1_B$).\\item Si $x \\in A^\\times$, alors $f(x) \\in B^\\times$ et $f(x^{-1}) = (f(x))^{-1}$.\\item L'image directe d'un sous-anneau de $A$ est un sous-anneau de $B$, et l'image réciproque d'un sous-anneau de $B$ est un sous-anneau de $A$.\\end{enumerate}"
+            },
+            {
+              "type": "exemple",
+              "titre": "Morphismes d'anneaux incontournables en MPSI",
+              "contenu_latex": "\\begin{itemize}\\item La conjugaison complexe $z \\mapsto \\overline{z}$ est un automorphisme de l'anneau $\\mathbb{C}$.\\item Pour tout anneau $A$, il existe un \\textbf{unique} morphisme d'anneaux $\\chi_A : \\mathbb{Z} \\to A$, donné par $\\chi_A(n) = n \\cdot 1_A$.\\item Pour tout $a \\in \\mathbb{K}$ (ou dans une $\\mathbb{K}$-algèbre commutative), l'application d'évaluation $\\operatorname{ev}_a : P \\in \\mathbb{K}[X] \\mapsto P(a) \\in \\mathbb{K}$ est un morphisme d'anneaux surjectif.\\item La projection canonique $\\pi_n : k \\in \\mathbb{Z} \\mapsto \\overline{k} \\in \\mathbb{Z}/n\\mathbb{Z}$ est un morphisme d'anneaux surjectif.\\end{itemize}"
+            }
+          ]
+        },
+        {
+          "numero": "6.2",
+          "titre": "Idéaux d'un anneau commutatif et divisibilité",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Idéal d'un anneau commutatif",
+              "contenu_latex": "Soit $(A, +, \\times)$ un anneau \\textbf{commutatif}. On appelle \\textbf{idéal} de $A$ toute partie $I \\subset A$ telle que :\\begin{enumerate}\\item $I$ est un sous-groupe de $(A, +)$ ;\\item \\textbf{Propriété d'absorption :} $\\forall a \\in A, \\ \\forall x \\in I, \\quad a \\cdot x \\in I$.\\end{enumerate}Tout anneau commutatif $A$ possède toujours les deux idéaux triviaux $\\{0_A\\}$ et $A$.",
+              "illustration": {
+                "id": "fig-10-ideaux-divisibilite",
+                "titre": "Traduction idéaliste de la divisibilité, du PGCD et du PPCM dans un anneau principal",
+                "legende": "Attention au renversement d'inclusion : b divise a équivaut à (a) ⊂ (b). Dans un anneau principal (comme ℤ ou 𝕂[X]), la somme (a) + (b) engendre le PGCD et l'intersection (a) ∩ (b) engendre le PPCM.",
+                "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 285\" width=\"820\" height=\"285\">\n  <defs>\n    <style>\n      .t10 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #0f172a; }\n      .s10 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #1e293b; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"285\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"410\" y=\"28\" text-anchor=\"middle\" class=\"t10\">Dictionnaire Arithmétique ↔ Idéaux principaux (ℤ ou 𝕂[X])</text>\n  <rect x=\"25\" y=\"48\" width=\"365\" height=\"215\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <text x=\"207\" y=\"72\" text-anchor=\"middle\" class=\"t10\">Renversement d'inclusion : b | a ⇔ (a) ⊂ (b)</text>\n  <ellipse cx=\"207\" cy=\"152\" rx=\"145\" ry=\"64\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"207\" y=\"106\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#1e3a8a\">(b) = bA (multiples de b)</text>\n  <ellipse cx=\"207\" cy=\"164\" rx=\"92\" ry=\"38\" fill=\"#fef08a\" stroke=\"#ca8a04\" stroke-width=\"2\"/>\n  <text x=\"207\" y=\"168\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#854d0e\">(a) = aA (multiples de a)</text>\n  <text x=\"207\" y=\"242\" text-anchor=\"middle\" class=\"s10\">Ex. dans ℤ : 3 | 6 ⇔ 6ℤ ⊂ 3ℤ (tout multiple de 6 est multiple de 3)</text>\n  <rect x=\"410\" y=\"48\" width=\"385\" height=\"215\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <text x=\"602\" y=\"72\" text-anchor=\"middle\" class=\"t10\">Somme et intersection d'idéaux principaux</text>\n  <rect x=\"430\" y=\"92\" width=\"345\" height=\"68\" rx=\"7\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.5\"/>\n  <text x=\"602\" y=\"114\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#065f46\">(a) + (b) = (d)   où d = pgcd(a, b)</text>\n  <text x=\"602\" y=\"134\" text-anchor=\"middle\" class=\"s10\">⇒ ∃(u, v) ∈ A², au + bv = d (Identité de Bézout)</text>\n  <text x=\"602\" y=\"151\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#047857\">a ∧ b = 1 ⇔ (a) + (b) = A ⇔ 1ₐ ∈ (a) + (b)</text>\n  <rect x=\"430\" y=\"176\" width=\"345\" height=\"68\" rx=\"7\" fill=\"#f3e8ff\" stroke=\"#7c3aed\" stroke-width=\"1.5\"/>\n  <text x=\"602\" y=\"198\" text-anchor=\"middle\" font-weight=\"bold\" font-size=\"13\" fill=\"#5b21b6\">(a) ∩ (b) = (m)   où m = ppcm(a, b)</text>\n  <text x=\"602\" y=\"218\" text-anchor=\"middle\" class=\"s10\">Les multiples communs à a et b sont les multiples de m.</text>\n  <text x=\"602\" y=\"235\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#6d28d9\">Ex. dans ℤ : 4ℤ + 6ℤ = 2ℤ et 4ℤ ∩ 6ℤ = 12ℤ.</text>\n</svg>"
+              }
+            },
+            {
+              "type": "proposition",
+              "titre": "Idéal contenant un inversible, noyau d'un morphisme et opérations sur les idéaux",
+              "contenu_latex": "Soit $A$ un anneau commutatif.\\begin{enumerate}\\item Soit $I$ un idéal de $A$. Alors $I = A \\iff 1_A \\in I \\iff I \\cap A^\\times \\neq \\emptyset$.\\item Pour tout morphisme d'anneaux $f : A \\to B$, son noyau $\\ker(f) = \\{x \\in A \\mid f(x) = 0_B\\}$ est un \\textbf{idéal} de $A$.\\item Si $I$ et $J$ sont deux idéaux de $A$, alors $I \\cap J$ et $I + J = \\{x + y \\mid x \\in I, \\ y \\in J\\}$ sont encore des idéaux de $A$.\\item Pour tout $a \\in A$, l'ensemble $aA = (a) = \\{ax \\mid x \\in A\\}$ est le plus petit idéal de $A$ contenant $a$ ; on l'appelle l'\\textbf{idéal principal engendré par $a$}.\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration",
+              "contenu_latex": "1. Si $I = A$, alors $1_A \\in I \\cap A^\\times$. Réciproquement, s'il existe $u \\in I \\cap A^\\times$, alors par absorption $1_A = u^{-1} \\cdot u \\in I$ ; puis pour tout $a \\in A$, $a = a \\cdot 1_A \\in I$, donc $I = A$.\\par\\noindent 2. On sait déjà que $\\ker(f)$ est un sous-groupe de $(A, +)$. De plus, si $a \\in A$ et $x \\in \\ker(f)$, alors $f(ax) = f(a)f(x) = f(a) \\cdot 0_B = 0_B$, donc $ax \\in \\ker(f)$.\\par\\noindent 3 et 4. Vérifications immédiates à l'aide de la distributivité et de l'associativité de $\\times$."
+            },
+            {
+              "type": "proposition",
+              "titre": "Dictionnaire divisibilité $\\leftrightarrow$ idéaux principaux",
+              "contenu_latex": "Soit $A$ un anneau commutatif et soient $a, b \\in A$. On note $b \\mid a$ s'il existe $c \\in A$ tel que $a = bc$. Alors :\\begin{enumerate}\\item $b \\mid a \\iff a \\in bA \\iff aA \\subset bA$ (attention au renversement d'inclusion !).\\item Si de plus $A$ est \\textbf{intègre} : $aA = bA \\iff (a \\mid b \\text{ et } b \\mid a) \\iff \\exists u \\in A^\\times, \\ a = ub$ (on dit alors que $a$ et $b$ sont \\textbf{associés}).\\end{enumerate}"
+            }
+          ]
+        },
+        {
+          "numero": "6.3",
+          "titre": "Principalité de $\\mathbb{Z}$ et $\\mathbb{K}[X]$ : théorème de Bézout et lemme de Gauss",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Anneau principal",
+              "contenu_latex": "On appelle \\textbf{anneau principal} tout anneau intègre $A$ dont tous les idéaux sont principaux, c'est-à-dire tel que pour tout idéal $I$ de $A$, il existe $a \\in A$ tel que $I = aA$."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Principalité de $\\mathbb{Z}$ et de $\\mathbb{K}[X]$ (où $\\mathbb{K}$ est un corps)",
+              "contenu_latex": "\\begin{enumerate}\\item L'anneau $(\\mathbb{Z}, +, \\times)$ est principal : tout idéal $I$ de $\\mathbb{Z}$ s'écrit de manière unique $I = n\\mathbb{Z}$ avec $n \\in \\mathbb{N}$.\\item Pour tout corps $\\mathbb{K}$, l'anneau des polynômes $(\\mathbb{K}[X], +, \\times)$ est principal : tout idéal non nul $I$ de $\\mathbb{K}[X]$ s'écrit de manière unique $I = P\\mathbb{K}[X]$ où $P \\in \\mathbb{K}[X]$ est un polynôme \\textbf{unitaire} (celui de plus petit degré dans $I \\setminus \\{0\\}$).\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve unifiée pour $\\mathbb{K}[X]$ (par division euclidienne)",
+              "contenu_latex": "Si $I = \\{0\\}$, alors $I = 0 \\cdot \\mathbb{K}[X]$. Supposons $I \\neq \\{0\\}$. L'ensemble $\\{\\deg(Q) \\mid Q \\in I \\setminus \\{0\\}\\}$ est une partie non vide de $\\mathbb{N}$ : elle admet donc un minimum $d \\in \\mathbb{N}$, atteint en un polynôme $P_0 \\in I \\setminus \\{0\\}$. En divisant $P_0$ par son coefficient dominant $\\lambda \\in \\mathbb{K}^*$, le polynôme $P = \\lambda^{-1} P_0$ appartient encore à $I$ (par absorption), est unitaire et de degré minimal $d$. Par absorption, $P\\mathbb{K}[X] \\subset I$. Réciproquement, pour tout $A \\in I$, la division euclidienne dans $\\mathbb{K}[X]$ donne $A = PQ + R$ avec $\\deg(R) < \\deg(P) = d$. Alors $R = A - PQ \\in I$. Par minimalité de $d$, on a nécessairement $R = 0$, donc $A = PQ \\in P\\mathbb{K}[X]$. Enfin, l'unicité du générateur unitaire découle du fait que deux polynômes associés dans $\\mathbb{K}[X]$ diffèrent d'une constante non nulle de $\\mathbb{K}^*$."
+            },
+            {
+              "type": "corollaire",
+              "titre": "Théorème de Bézout et lemme de Gauss dans un anneau principal",
+              "contenu_latex": "Soit $A$ un anneau principal ($\\mathbb{Z}$ ou $\\mathbb{K}[X]$) et soient $a, b \\in A$ non tous deux nuls.\\begin{enumerate}\\item L'idéal $aA + bA$ est principal : il s'écrit $dA$ où $d = \\operatorname{pgcd}(a, b)$ (choisi dans $\\mathbb{N}^*$ pour $\\mathbb{Z}$, unitaire pour $\\mathbb{K}[X]$). En particulier, $a$ et $b$ sont \\textbf{premiers entre eux} ($a \\wedge b = 1$) si et seulement si :$$aA + bA = A \\iff \\exists (u, v) \\in A^2, \\quad au + bv = 1_A \\quad \\text{(Théorème de Bézout)}.$$\\item \\textbf{Lemme de Gauss :} Si $a \\mid bc$ et $a \\wedge b = 1$, alors $a \\mid c$. \\emph{Preuve en deux lignes :} écrivons $au + bv = 1_A$ ; en multipliant par $c$, il vient $acu + bcv = c$. Comme $a \\mid acu$ et $a \\mid bcv$ (car $a \\mid bc$), on conclut immédiatement que $a \\mid c$.\\end{enumerate}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 7,
+      "titre": "Structure de corps",
+      "introduction": "La structure de corps couronne l'édifice des structures algébriques usuelles : c'est le cadre idéal du calcul algébrique et de l'algèbre linéaire, celui dans lequel on peut additionner, soustraire, multiplier et diviser par tout élément non nul. Conformément au programme officiel des classes préparatoires MPSI, un corps est toujours supposé \\textbf{commutatif}.",
+      "sections": [
+        {
+          "numero": "7.1",
+          "titre": "Définition, exemples et règles de calcul dans un corps",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Corps (commutatif)",
+              "contenu_latex": "On appelle \\textbf{corps} tout anneau commutatif $(K, +, \\times)$ non nul ($1_K \\neq 0_K$) dans lequel tout élément non nul est inversible pour la multiplication, autrement dit :$$K^\\times = K \\setminus \\{0_K\\}.$$Dans un corps $K$, $(K, +)$ est un groupe abélien d'élément neutre $0_K$, $(K \\setminus \\{0_K\\}, \\times)$ est un groupe abélien d'élément neutre $1_K$, et $\\times$ est distributive par rapport à $+$."
+            },
+            {
+              "type": "remarque",
+              "titre": "Convention française vs anglo-saxonne (corps gauche / quaternions)",
+              "contenu_latex": "Dans la littérature française de CPGE, le terme « corps » désigne systématiquement un corps \\textbf{commutatif} (en anglais : \\emph{field}). Un anneau non nul dans lequel tout élément non nul est inversible sans hypothèse de commutativité est appelé un \\emph{anneau à division} ou \\emph{corps gauche} (en anglais : \\emph{skew field} ou \\emph{division ring}). L'exemple historique célèbre est le corps gauche des \\textbf{quaternions d'Hamilton} $\\mathbb{H} = \\mathbb{R} \\oplus \\mathbb{R}i \\oplus \\mathbb{R}j \\oplus \\mathbb{R}k$ (avec $i^2 = j^2 = k^2 = ijk = -1$)."
+            },
+            {
+              "type": "proposition",
+              "titre": "Tout corps est un anneau intègre ; calcul fractionnaire",
+              "contenu_latex": "\\begin{enumerate}\\item Tout corps $(K, +, \\times)$ est un \\textbf{anneau intègre}. En effet, si $ab = 0_K$ avec $a \\neq 0_K$, alors $a$ est inversible et $b = 1_K \\cdot b = (a^{-1}a)b = a^{-1}(ab) = a^{-1} \\cdot 0_K = 0_K$.\\item La réciproque est vraie si $K$ est fini (tout anneau intègre fini est un corps), mais \\textbf{fausse} en général ($\\mathbb{Z}$ et $\\mathbb{K}[X]$ sont intègres mais ne sont pas des corps).\\item Pour $a \\in K$ et $b \\in K^*$, on note $\\frac{a}{b} = a b^{-1} = b^{-1} a$ (l'ordre n'importe pas par commutativité). On retrouve toutes les règles de calcul sur les fractions : $\\frac{a}{b} = \\frac{c}{d} \\iff ad = bc$, $\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}$, $\\frac{a}{b} \\cdot \\frac{c}{d} = \\frac{ac}{bd}$.\\end{enumerate}"
+            },
+            {
+              "type": "exemple",
+              "titre": "Exemples fondamentaux de corps en MPSI",
+              "contenu_latex": "\\begin{itemize}\\item Les corps infinis usuels : $\\mathbb{Q}$, $\\mathbb{R}$, $\\mathbb{C}$.\\item Les corps finis premiers $\\mathbb{F}_p = \\mathbb{Z}/p\\mathbb{Z}$ pour $p$ premier.\\item Le corps des fractions rationnelles $\\mathbb{K}(X)$ (corps des fractions de l'anneau intègre $\\mathbb{K}[X]$).\\item Les corps quadratiques $\\mathbb{Q}[\\sqrt{d}] = \\{a + b\\sqrt{d} \\mid (a, b) \\in \\mathbb{Q}^2\\}$ où $d \\in \\mathbb{Z}$ n'est pas un carré dans $\\mathbb{Q}$ (par exemple $\\mathbb{Q}[\\sqrt{2}]$ ou $\\mathbb{Q}[i]$) : en effet, $(a + b\\sqrt{d})(a - b\\sqrt{d}) = a^2 - db^2 \\neq 0$ dès que $(a, b) \\neq (0, 0)$.\\end{itemize}"
+            }
+          ]
+        },
+        {
+          "numero": "7.2",
+          "titre": "Sous-corps et morphismes de corps",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Sous-corps",
+              "contenu_latex": "Soit $(K, +, \\times)$ un corps. Une partie $L \\subset K$ est appelée un \\textbf{sous-corps} de $K$ si :\\begin{enumerate}\\item $L$ est un sous-anneau de $K$ (en particulier $1_K \\in L$) ;\\item $L \\setminus \\{0_K\\}$ est stable par passage à l'inverse : $\\forall x \\in L \\setminus \\{0_K\\}, \\ x^{-1} \\in L$.\\end{enumerate}Muni des lois induites, $(L, +, \\times)$ est alors un corps. Caractérisation synthétique : $1_K \\in L$, $\\forall (x, y) \\in L^2, \\ x - y \\in L$, et $\\forall (x, y) \\in L \\times (L \\setminus \\{0_K\\}), \\ xy^{-1} \\in L$."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Idéaux d'un corps et injectivité automatique des morphismes issus d'un corps",
+              "contenu_latex": "\\begin{enumerate}\\item Les seuls idéaux d'un corps $K$ sont les deux idéaux triviaux $\\{0_K\\}$ et $K$.\\item \\textbf{Corollaire fondamental :} Soit $K$ un corps, $A$ un anneau \\textbf{non nul} ($1_A \\neq 0_A$), et $f : K \\to A$ un morphisme d'anneaux. Alors $f$ est nécessairement \\textbf{injectif} !\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration",
+              "contenu_latex": "1. Soit $I$ un idéal de $K$. Si $I \\neq \\{0_K\\}$, il existe $x \\in I \\setminus \\{0_K\\}$. Or $K$ est un corps, donc $x \\in K^\\times$. Par la proposition sur les idéaux contenant un inversible, on en déduit $I = K$.\\medskip\\par\\noindent 2. Le noyau $\\ker(f)$ est un idéal du corps $K$, donc $\\ker(f) = \\{0_K\\}$ ou $\\ker(f) = K$. Or $f(1_K) = 1_A \\neq 0_A$ (puisque $A$ est non nul), donc $1_K \\notin \\ker(f)$ et $\\ker(f) \\neq K$. Par conséquent $\\ker(f) = \\{0_K\\}$, ce qui prouve que le morphisme de groupes additifs $f$ est injectif."
+            }
+          ]
+        },
+        {
+          "numero": "7.3",
+          "titre": "Caractéristique d'un corps et morphisme de Frobenius",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "titre": "Caractéristique d'un corps (ou d'un anneau intègre)",
+              "contenu_latex": "Soit $K$ un corps (plus généralement un anneau intègre). Considérons l'unique morphisme d'anneaux $\\chi_K : \\mathbb{Z} \\to K$ défini par $\\chi_K(n) = n \\cdot 1_K$. Son noyau $\\ker(\\chi_K)$ est un idéal de $\\mathbb{Z}$, donc s'écrit de manière unique $p\\mathbb{Z}$ avec $p \\in \\mathbb{N}$. Alors deux cas seulement sont possibles :\\begin{enumerate}\\item $p = 0$ : $\\chi_K$ est injectif, $K$ contient une copie isomorphe de $\\mathbb{Z}$ (et donc de $\\mathbb{Q}$ si $K$ est un corps). On dit que $K$ est de \\textbf{caractéristique nulle} ($\\operatorname{car}(K) = 0$). C'est le cas de $\\mathbb{Q}, \\mathbb{R}, \\mathbb{C}$.\\item $p > 0$ : alors $p$ est nécessairement un \\textbf{nombre premier}, et pour tout $x \\in K$, $p \\cdot x = 0_K$. On dit que $K$ est de \\textbf{caractéristique $p$} ($\\operatorname{car}(K) = p$). C'est le cas de $\\mathbb{F}_p = \\mathbb{Z}/p\\mathbb{Z}$.\\end{enumerate}"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve que $p$ est premier lorsque $p \neq 0$",
+              "contenu_latex": "Supposons $p > 0$. Comme $1_K \\neq 0_K$, on a $1 \\notin \\ker(\\chi_K) = p\\mathbb{Z}$, donc $p \\ge 2$. Si $p = ab$ avec $(a, b) \\in \\mathbb{N}^2$, alors $0_K = \\chi_K(p) = \\chi_K(ab) = \\chi_K(a)\\chi_K(b)$. Comme $K$ est intègre, $\\chi_K(a) = 0_K$ ou $\\chi_K(b) = 0_K$, c'est-à-dire $p \\mid a$ ou $p \\mid b$, d'où $a = p$ ou $b = p$. Ainsi $p$ est un nombre premier."
+            },
+            {
+              "type": "proposition",
+              "titre": "Endomorphisme de Frobenius en caractéristique première $p$",
+              "contenu_latex": "Soit $A$ un anneau commutatif de caractéristique première $p$ (par exemple un corps fini de caractéristique $p$). Alors l'application :$$\\mathrm{Frob}_p : \\begin{array}{ccc} A & \\longrightarrow & A \\\\ x & \\longmapsto & x^p \\end{array}$$est un \\textbf{endomorphisme d'anneaux} de $A$ (appelé \\emph{endomorphisme de Frobenius}). En particulier :$$\\forall (x, y) \\in A^2, \\quad (x + y)^p = x^p + y^p.$$De plus, si $A = K$ est un corps, $\\mathrm{Frob}_p$ est injectif (et donc un \\textbf{automorphisme} de $K$ lorsque $K$ est un corps fini !)."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration via les coefficients binomiaux",
+              "contenu_latex": "On a $\\mathrm{Frob}_p(1_A) = 1_A^p = 1_A$ et $\\mathrm{Frob}_p(xy) = (xy)^p = x^p y^p$ (car $A$ est commutatif). Pour l'additivité, la formule du binôme de Newton dans l'anneau commutatif $A$ donne :$$(x + y)^p = x^p + y^p + \\sum_{k=1}^{p-1} \\binom{p}{k} x^k y^{p-k}.$$Or, pour tout $k \\in \\llbracket 1, p-1 \\rrbracket$, l'égalité $k \\binom{p}{k} = p \\binom{p-1}{k-1}$ montre que le nombre premier $p$ divise $k \\binom{p}{k}$. Comme $1 \\le k \\le p-1$, $p$ est premier avec $k$, donc par le lemme de Gauss, $p$ divise $\\binom{p}{k}$. Comme $\\operatorname{car}(A) = p$, $\\binom{p}{k} \\cdot 1_A = 0_A$ pour tout $k \\in \\llbracket 1, p-1 \\rrbracket$, ce qui laisse $(x+y)^p = x^p + y^p$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 8,
+      "titre": "Synthèse méthodologique, pièges de concours et exercices corrigés niveau LLG",
+      "introduction": "Ce dernier chapitre rassemble les réflexes de rédaction attendus aux écrits et oraux des concours (X-ENS, Centrale-Supélec, Mines-Ponts, CCINP), récapitule les erreurs fatales à éviter absolument, puis propose une sélection d'exercices classiques d'approfondissement entièrement rédigés.",
+      "sections": [
+        {
+          "numero": "8.1",
+          "titre": "Boîte à outils : comment démontrer efficacement une structure algébrique ?",
+          "blocs": [
+            {
+              "type": "methode",
+              "titre": "Réflexes de rédaction selon la structure visée",
+              "contenu_latex": "\\begin{enumerate}\\item \\textbf{Montrer que $(H, \\star)$ est un groupe :} Ne JAMAIS revenir aux axiomes de groupe si $H$ est contenu dans un groupe connu $(G, \\star)$ ! Montrer que $H$ est un \\textbf{sous-groupe} de $G$ (soit via $e_G \\in H$ et $x \\star y^{-1} \\in H$, soit en l'identifiant au noyau $\\ker(f)$ ou à l'image $\\operatorname{Im}(f)$ d'un morphisme de groupes).\\item \\textbf{Montrer que $(B, +, \\times)$ est un anneau :} Identifier un anneau englobant connu $(A, +, \\times)$ (comme $\\mathcal{M}_n(\\mathbb{K})$, $\\mathbb{K}[X]$ ou $\\mathcal{F}(X, A)$) et montrer que $B$ est un \\textbf{sous-anneau} de $A$ : vérifier $1_A \\in B$, puis $\\forall (x, y) \\in B^2, \\ x - y \\in B$ et $xy \\in B$.\\item \\textbf{Montrer que $(L, +, \\times)$ est un corps :}\\begin{itemize}\\item Si $L \\subset K$ avec $K$ corps connu : montrer que $L$ est un \\textbf{sous-corps} de $K$ ($1_K \\in L$, $x - y \\in L$, et $x \\neq 0 \\implies x^{-1} \\in L$).\\item Si $L$ est un anneau commutatif \\textbf{fini} : il suffit de prouver que $L$ est \\textbf{intègre} ($1_L \\neq 0_L$ et $ab = 0 \\implies a=0$ ou $b=0$) !\\end{itemize}\\item \\textbf{Montrer que deux groupes $G$ et $G'$ sont isomorphes :} Construire un morphisme $f : G \\to G'$ et prouver qu'il est bijectif (soit en exhibant son morphisme réciproque $f^{-1}$, soit en montrant $\\ker(f) = \\{e_G\\}$ et $\\operatorname{Im}(f) = G'$, soit en cas fini en montrant $|G| = |G'|$ et $f$ injectif ou surjectif).\\end{enumerate}"
+            },
+            {
+              "type": "attention",
+              "titre": "Top 6 des erreurs fatales en copie de concours",
+              "contenu_latex": "\\begin{enumerate}\\item Appliquer le binôme de Newton ou $a^n - b^n$ à deux matrices $A, B \\in \\mathcal{M}_n(\\mathbb{K})$ sans vérifier que $AB = BA$.\\item Écrire $(xy)^{-1} = x^{-1}y^{-1}$ au lieu de $y^{-1}x^{-1}$ dans un groupe non abélien.\\item Oublier de vérifier $H \\neq \\emptyset$ (ou $e_G \\in H$) pour un sous-groupe, ou oublier $1_A \\in B$ pour un sous-anneau.\\item Oublier de vérifier $f(1_A) = 1_B$ pour un morphisme d'anneaux.\\item Croire que la réciproque du théorème de Lagrange est vraie (dans un groupe fini d'ordre $n$, pour un diviseur $d \\mid n$, il n'existe pas toujours de sous-groupe d'ordre $d$, sauf si $G$ est cyclique !).\\item Simplifier par un élément $a \\neq 0$ dans un anneau sans savoir si $a$ est régulier (ex. : dans $\\mathbb{Z}/6\\mathbb{Z}$, $\\overline{2} \\cdot \\overline{1} = \\overline{2} \\cdot \\overline{4}$ mais $\\overline{1} \\neq \\overline{4}$).\\end{enumerate}"
+            }
+          ]
+        },
+        {
+          "numero": "8.2",
+          "titre": "Exercices types d'approfondissement entièrement corrigés",
+          "blocs": [
+            {
+              "type": "exercice_corrige",
+              "titre": "Exercice 1 (Classique LLG) : Groupes dans lesquels tout élément non neutre est d'ordre 2",
+              "contenu_latex": "\\textbf{Énoncé :} Soit $(G, \\star)$ un groupe d'élément neutre $e$ tel que $\\forall x \\in G, \\ x^2 = e$.\\begin{enumerate}\\item Montrer que $G$ est abélien.\\item On suppose $G$ fini. Montrer que $|G|$ est une puissance de $2$ (on pourra raisonner par récurrence sur $|G|$ ou faire agir $(\\mathbb{Z}/2\\mathbb{Z})$).\\end{enumerate}\\medskip\\par\\noindent\\textbf{Corrigé détaillé :}\\begin{enumerate}\\item Remarquons d'abord que pour tout $x \\in G$, $x \\star x = e$, donc $x^{-1} = x$. Soient $(x, y) \\in G^2$. Appliquons l'hypothèse à l'élément $x \\star y \\in G$ : $(x \\star y)^2 = e$, c'est-à-dire $(x \\star y)^{-1} = x \\star y$. Or, dans tout groupe, $(x \\star y)^{-1} = y^{-1} \\star x^{-1}$. Comme $x^{-1} = x$ et $y^{-1} = y$, on obtient :$$x \\star y = (x \\star y)^{-1} = y^{-1} \\star x^{-1} = y \\star x.$$Ainsi $G$ est abélien.\\item Procédons par récurrence forte sur $n = |G| \\ge 1$. Si $n = 1$, $|G| = 1 = 2^0$. Supposons $n \\ge 2$ et la propriété vraie pour tout groupe vérifiant l'hypothèse de cardinal strictement inférieur à $n$. Comme $n \\ge 2$, il existe $a \\in G \\setminus \\{e\\}$. Le sous-groupe $H = \\langle a \\rangle = \\{e, a\\}$ est d'ordre $2$ (car $a \\neq e$ et $a^2 = e$). Par le théorème de Lagrange, $2 = |H|$ divise $|G| = n$. (Plus finement : si l'on considère un sous-groupe maximal $M$ ou la structure de $\\mathbb{F}_2$-espace vectoriel sur $(G, \\star)$, $G$ est un $\\mathbb{F}_2$-espace vectoriel de dimension finie $d$, d'où $|G| = |\\mathbb{F}_2^d| = 2^d$ !)\\end{enumerate}"
+            },
+            {
+              "type": "exercice_corrige",
+              "titre": "Exercice 2 (Classique concours) : Anneaux de Boole ($x^2 = x$)",
+              "contenu_latex": "\\textbf{Énoncé :} Un anneau $(A, +, \\times)$ est dit \\emph{de Boole} si $\\forall x \\in A, \\ x^2 = x$.\\begin{enumerate}\\item Montrer que $\\forall x \\in A, \\ x + x = 0_A$ (c'est-à-dire $-x = x$).\\item En déduire que $A$ est commutatif.\\item Quels sont les anneaux de Boole intègres ?\\end{enumerate}\\medskip\\par\\noindent\\textbf{Corrigé détaillé :}\\begin{enumerate}\\item Soit $x \\in A$. Appliquons l'hypothèse à $x + x \\in A$ :$$x + x = (x + x)^2 = (x + x)(x + x) = x^2 + x^2 + x^2 + x^2 = x + x + x + x.$$En simplifiant par $x + x$ dans le groupe $(A, +)$, on obtient $x + x = 0_A$, soit $-x = x$.\\item Soient $(x, y) \\in A^2$. Appliquons l'hypothèse à $x + y \\in A$ :$$x + y = (x + y)^2 = (x + y)(x + y) = x^2 + xy + yx + y^2 = x + xy + yx + y.$$En simplifiant par $x$ à gauche et par $y$ à droite dans $(A, +)$, il vient $xy + yx = 0_A$, d'où $xy = -yx = yx$ d'après la question 1. Ainsi $A$ est commutatif.\\item Si $A$ est de Boole et intègre, alors $1_A \\neq 0_A$, et pour tout $x \\in A$, $x^2 - x = x(x - 1_A) = 0_A$. Par intégrité de $A$, on en déduit $x = 0_A$ ou $x = 1_A$. Ainsi $A = \\{0_A, 1_A\\} \\simeq \\mathbb{F}_2$.\\end{enumerate}"
+            },
+            {
+              "type": "exercice_corrige",
+              "titre": "Exercice 3 (Nilpotence et inversibilité dans un anneau)",
+              "contenu_latex": "\\textbf{Énoncé :} Soit $(A, +, \\times)$ un anneau et $x \\in A$ un élément \\emph{nilpotent}, i.e. tel qu'il existe $p \\in \\mathbb{N}^*$ avec $x^p = 0_A$.\\begin{enumerate}\\item Montrer que $1_A - x$ et $1_A + x$ sont inversibles dans $A$ et expliciter leurs inverses.\\item Plus généralement, si $u \\in A^\\times$ commute avec $x$ ($ux = xu$), montrer que $u + x \\in A^\\times$.\\end{enumerate}\\medskip\\par\\noindent\\textbf{Corrigé détaillé :}\\begin{enumerate}\\item Comme $1_A$ et $x$ commutent ($1_A \\cdot x = x \\cdot 1_A = x$), on peut appliquer l'identité de Bernoulli à l'ordre $p$ :$$(1_A - x)\\left(\\sum_{k=0}^{p-1} x^k\\right) = \\left(\\sum_{k=0}^{p-1} x^k\\right)(1_A - x) = 1_A^p - x^p = 1_A - 0_A = 1_A.$$Ainsi $1_A - x \\in A^\\times$ et $(1_A - x)^{-1} = \\sum_{k=0}^{p-1} x^k$. En remplaçant $x$ par $-x$ (qui vérifie $(-x)^p = (-1)^p x^p = 0_A$), on obtient $1_A + x = 1_A - (-x) \\in A^\\times$ avec $(1_A + x)^{-1} = \\sum_{k=0}^{p-1} (-1)^k x^k$.\\item Écrivons $u + x = u(1_A + u^{-1}x)$. Comme $u$ commute avec $x$, $u^{-1}$ commute également avec $x$ (en effet $ux = xu \\implies x u^{-1} = u^{-1} u x u^{-1} = u^{-1} x u u^{-1} = u^{-1} x$). Par suite, $(u^{-1}x)^p = (u^{-1})^p x^p = (u^{-1})^p \\cdot 0_A = 0_A$, donc $y = u^{-1}x$ est nilpotent. D'après le point 1, $1_A + u^{-1}x \\in A^\\times$. Comme $A^\\times$ est un groupe pour $\\times$ et que $u \\in A^\\times$, le produit $u + x = u(1_A + u^{-1}x)$ appartient à $A^\\times$.\\end{enumerate}"
+            },
+            {
+              "type": "exercice_corrige",
+              "titre": "Exercice 4 (Sous-groupes finis de $(\\mathbb{C}^*, \times)$)",
+              "contenu_latex": "\\textbf{Énoncé :} Soit $G$ un sous-groupe fini de $(\\mathbb{C}^*, \\times)$ de cardinal $n = |G| \\ge 1$. Montrer que $G = \\mathbb{U}_n$ (le groupe des racines $n$-ièmes de l'unité) et que $G$ est cyclique.\\medskip\\par\\noindent\\textbf{Corrigé détaillé :}D'après le corollaire du théorème de Lagrange appliqué au groupe fini $G$ d'ordre $n$, pour tout $z \\in G$, on a $z^n = 1$. Ainsi, tout élément $z \\in G$ est une racine $n$-ième de l'unité, ce qui donne l'inclusion $G \\subset \\mathbb{U}_n$. Or, dans le corps $\\mathbb{C}$, le polynôme $X^n - 1$ est de degré $n$ et admet donc au plus $n$ racines (en fait exactement $n$ : les $e^{2ik\\pi/n}$ pour $0 \\le k \\le n-1$), d'où $|\\mathbb{U}_n| = n$. Puisque $G \\subset \\mathbb{U}_n$ et $|G| = n = |\\mathbb{U}_n|$ avec $n$ fini, on en déduit l'égalité $G = \\mathbb{U}_n$. Enfin, $\\mathbb{U}_n = \\langle e^{2i\\pi/n} \\rangle$ est cyclique d'ordre $n$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

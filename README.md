@@ -14,6 +14,11 @@ The original static site has been removed; the editorial seed data now lives in
 `data/medil-editorial.js`. Cloudflare Pages remains the rollback target until
 the Workers deployment is validated.
 
+> **Cloudflare migration:** D1/R2 infrastructure, the Supabase backup and the
+> Drizzle schema are ready. The application still reads/writes Supabase until
+> the later data-layer/auth phases land. See
+> [`docs/cloudflare-migration.md`](docs/cloudflare-migration.md).
+
 ## Stack
 
 - **Next.js 16** (App Router, React 19, TypeScript)

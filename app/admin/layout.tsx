@@ -1,28 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+
 import { Icon } from "@/components/icons";
+import { getSessionUser } from "@/lib/auth/session";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  if (!isSupabaseConfigured()) {
-    return <>{children}</>;
-  }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
   if (!user) redirect("/connexion?next=/admin");
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_admin, name")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (!profile?.is_admin) redirect("/profil");
+  if (!user.isAdmin) redirect("/profil");
 
   const nav = [
     { href: "/admin", label: "Tableau de bord", icon: "home" as const },

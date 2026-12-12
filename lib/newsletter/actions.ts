@@ -1,8 +1,9 @@
 "use server";
 
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { getSupabaseConfig } from "@/lib/supabase/config";
+
+import { newsletterSubscribers } from "@/db/schema";
+import { requireDb } from "@/lib/db";
 
 import type { NewsletterState } from "@/lib/newsletter/state";
 
@@ -21,30 +22,25 @@ export async function subscribeToNewsletter(
     return { status: "error", message: "Adresse e-mail invalide." };
   }
 
-  const config = getSupabaseConfig();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!config || !serviceRoleKey || serviceRoleKey.includes("your-service-role")) {
+  let db;
+  try {
+    db = await requireDb();
+  } catch {
     return {
       status: "error",
-      message: "La newsletter sera disponible dès que Supabase sera connecté.",
+      message: "La newsletter sera disponible dès que la base sera connectée.",
     };
   }
 
-  const supabase = createClient(config.url, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const { error } = await supabase.from("newsletter_subscribers").upsert(
-    {
-      email,
-      status: "pending",
-      source: "footer",
-    },
-    { onConflict: "email", ignoreDuplicates: false },
-  );
-
-  if (error) {
+  try {
+    await db
+      .insert(newsletterSubscribers)
+      .values({ email, status: "pending", source: "footer" })
+      .onConflictDoUpdate({
+        target: newsletterSubscribers.email,
+        set: { status: "pending", source: "footer" },
+      });
+  } catch (error) {
     console.error("[medil] newsletter:", error);
     return {
       status: "error",

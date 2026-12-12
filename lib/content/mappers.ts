@@ -25,7 +25,27 @@ import { asBoolean, asNumber, asString, asStringArray } from "../format";
 
 const CATEGORIES: ForumCategory[] = ["Maths", "Physique", "Informatique", "Concours", "Méthode"];
 
-export function normalizeSubject(value: unknown): Subject {
+/**
+ * Drizzle returns camelCase properties; the content mappers were written for
+ * the old Supabase snake_case rows. Convert the top-level keys once so both
+ * paths share the same validation and normalisation logic.
+ */
+export function toSnakeRecord<T extends Record<string, unknown>>(row: T): Record<string, unknown> {
+  const output: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(row)) {
+    output[key.replace(/[A-Z]/g, (character) => `_${character.toLowerCase()}`)] = value;
+  }
+  return output;
+}
+
+export function mapThreadDb(row: Record<string, unknown>, replyCount = 0): ForumThread {
+  return mapThreadRow({
+    ...(toSnakeRecord(row) as unknown as ForumThreadRow),
+    forum_replies: [{ count: replyCount }],
+  });
+}
+
+function normalizeSubject(value: unknown): Subject {
   return SUBJECTS.includes(value as Subject) ? (value as Subject) : "Maths";
 }
 

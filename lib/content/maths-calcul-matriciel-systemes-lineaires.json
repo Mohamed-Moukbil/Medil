@@ -1,0 +1,555 @@
+{
+  "metadata": {
+    "titre": "Calcul matriciel et systèmes linéaires (sur un corps K et sur l'anneau des entiers relatifs Z)",
+    "sous_titre": "Cours complet de Mathématiques Supérieures — Filière MPSI",
+    "pagination_equivalente": "12 pages (densité académique CPGE)",
+    "synthese_pedagogique": {
+      "style_redactionnel": "Christophe Bertault (Lycée Louis-le-Grand) — transitions fluides, intuition géométrique et algébrique avant l'abstraction, encarts 'En pratique', 'Attention !' et 'Explication'.",
+      "rigueur_formelle": "Alain Troesch (Lycée Louis-le-Grand) — démonstrations exhaustives sans raccourcis, traitement des cas limites (indices vides, anneau non intègre Z), manipulations explicites avec symboles de Kronecker.",
+      "architecture_documentaire": "BibMath.net — découpage hiérarchique progressif en chapitres, sections, définitions, théorèmes, démonstrations, méthodes et exercices corrigés."
+    },
+    "conventions_generales": "Dans tout le cours, K désigne un corps commutatif (en pratique R ou C) et Z désigne l'anneau commutatif unitaire intègre des entiers relatifs. Pour tous entiers naturels a, b, on note [[a, b]] = {k ∈ Z | a ≤ k ≤ b}.",
+    "format_mathematique": "LaTeX standard ($...$ pour les formules en ligne, $$...$$ pour les équations centrées)",
+    "format_illustrations": "Code vectoriel <svg> autonome et validé XML intégré directement dans le champ 'svg'"
+  },
+  "plan_du_cours": [
+    {
+      "chapitre": "I",
+      "titre": "Espaces et anneaux de matrices : M_{n,p}(K) et M_{n,p}(Z)",
+      "sections": [
+        "I.1. Définitions fondamentales, base canonique et opérations linéaires",
+        "I.2. Multiplication matricielle : définition indicielle, propriétés algébriques et non-commutativité",
+        "I.3. Transposition, matrices symétriques, antisymétriques et calcul par blocs"
+      ]
+    },
+    {
+      "chapitre": "II",
+      "titre": "Matrices carrées, inversibilité et groupes linéaires GL_n(K) et GL_n(Z)",
+      "sections": [
+        "II.1. L'anneau M_n(A) : matrices remarquables, binôme de Newton et nilpotence",
+        "II.2. Matrices inversibles : comparaison fondamentale entre GL_n(K) et GL_n(Z)",
+        "II.3. Matrices triangulaires, diagonales et inversibilité sur K et sur Z"
+      ]
+    },
+    {
+      "chapitre": "III",
+      "titre": "Opérations élémentaires et réduction matricielle (Gauss-Jordan et Hermite)",
+      "sections": [
+        "III.1. Matrices élémentaires de transvection, dilatation et permutation",
+        "III.2. Algorithme du pivot de Gauss-Jordan sur un corps K et calcul d'inverse",
+        "III.3. Réduction entière sur Z : algorithme d'Euclide matriciel et forme normale d'Hermite"
+      ]
+    },
+    {
+      "chapitre": "IV",
+      "titre": "Systèmes linéaires sur K et systèmes diophantiens linéaires sur Z",
+      "sections": [
+        "IV.1. Écriture matricielle, compatibilité et structure affine de l'ensemble des solutions",
+        "IV.2. Systèmes de Cramer, rang et théorème de Rouché-Fontené sur K",
+        "IV.3. Résolution complète des systèmes linéaires dans Z^p (théorème de Bézout matriciel et forme de Smith)"
+      ]
+    },
+    {
+      "chapitre": "V",
+      "titre": "Travaux dirigés : Exercices corrigés détaillés (type DS et khôlles MPSI)",
+      "sections": [
+        "V.1. Algèbre matricielle, commutants et puissances de matrices entières",
+        "V.2. Inversibilité dans GL_n(Z) et résolution de systèmes linéaires à paramètres ou à inconnues entières"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "numero": "I",
+      "titre": "Espaces et anneaux de matrices : M_{n,p}(K) et M_{n,p}(Z)",
+      "page_debut_estimee": 1,
+      "introduction_pedagogique": "Pourquoi introduire des tableaux rectangulaires de nombres plutôt que de conserver des systèmes d'équations écrits ligne par ligne ? Parce que la notation matricielle transforme des manipulations algébriques lourdes (substitutions d'inconnues, compositions de transformations géométriques, relations de récurrence couplées) en un véritable calcul algébrique compact. Toute la subtilité de ce chapitre consiste à distinguer soigneusement ce qui relève de la structure additive (qui fonctionne à l'identique sur un corps $\\mathbb{K}$ et sur l'anneau $\\mathbb{Z}$) et ce qui découle de la multiplication, opération non commutative aux propriétés riches et parfois déroutantes.",
+      "sous_sections": [
+        {
+          "numero": "I.1",
+          "titre": "Définitions fondamentales, base canonique et opérations linéaires",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Matrice de format (n, p)",
+              "contenu_latex": "Soient $n, p \\in \\mathbb{N}^*$ et $A$ un anneau commutatif unitaire (en pratique $A = \\mathbb{K} \\in \\{\\mathbb{R}, \\mathbb{C}\\}$ ou $A = \\mathbb{Z}$). On appelle **matrice à $n$ lignes et $p$ colonnes à coefficients dans $A$** toute application $M : \\llbracket 1, n \\rrbracket \\times \\llbracket 1, p \\rrbracket \\to A$. Pour tout $(i, j) \\in \\llbracket 1, n \\rrbracket \\times \\llbracket 1, p \\rrbracket$, l'élément $a_{i,j} = M(i, j)$ est appelé **coefficient d'indice $(i, j)$** de la matrice $M$. On représente usuellement $M$ sous la forme d'un tableau rectangulaire :\n$$M = \\begin{pmatrix} a_{1,1} & a_{1,2} & \\cdots & a_{1,p} \\\\ a_{2,1} & a_{2,2} & \\cdots & a_{2,p} \\\\ \\vdots & \\vdots & \\ddots & \\vdots \\\\ a_{n,1} & a_{n,2} & \\cdots & a_{n,p} \\end{pmatrix} = (a_{i,j})_{1 \\le i \\le n,\\, 1 \\le j \\le p}.$$\nL'ensemble de toutes les matrices à $n$ lignes et $p$ colonnes à coefficients dans $A$ est noté $\\mathcal{M}_{n,p}(A)$. Lorsque $n = p$, on parle de **matrice carrée d'ordre $n$** et l'on note simplement $\\mathcal{M}_n(A) = \\mathcal{M}_{n,n}(A)$."
+            },
+            {
+              "type": "remarque",
+              "titre": "Précision formelle sur les indices et cas dégénérés (esprit A. Troesch)",
+              "contenu_latex": "1. **Ordre des indices** : Le premier indice $i$ désigne **toujours** le numéro de la ligne (de haut en bas) et le second indice $j$ désigne **toujours** le numéro de la colonne (de gauche à droite). Une erreur d'inversion entre $a_{i,j}$ et $a_{j,i}$ rend immédiatement faux tout calcul de produit ou de transposition.\n2. **Cas particuliers de formats** : $\\mathcal{M}_{1,p}(A)$ est l'ensemble des **matrices lignes** à $p$ colonnes, et $\\mathcal{M}_{n,1}(A)$ est l'ensemble des **matrices colonnes** à $n$ lignes. En algèbre linéaire, tout vecteur $x = (x_1, \\dots, x_n) \\in A^n$ est canoniquement identifié au vecteur colonne $X = \\begin{pmatrix} x_1 \\\\ \\vdots \\\\ x_n \\end{pmatrix} \\in \\mathcal{M}_{n,1}(A)$.\n3. **Conventions sur les formats vides** : Bien qu'en MPSI on suppose généralement $n, p \\ge 1$, la définition fonctionnelle $M : \\llbracket 1, n \\rrbracket \\times \\llbracket 1, p \\rrbracket \\to A$ garde un sens si $n=0$ ou $p=0$ : l'ensemble produit étant vide, il existe une unique application vide, de sorte que $\\mathcal{M}_{0,p}(A)$ et $\\mathcal{M}_{n,0}(A)$ sont des singletons réduits à la matrice vide."
+            },
+            {
+              "type": "definition",
+              "titre": "Addition matricielle et multiplication externe par un scalaire",
+              "contenu_latex": "Soient $M = (a_{i,j})_{1 \\le i \\le n,\\, 1 \\le j \\le p}$ et $N = (b_{i,j})_{1 \\le i \\le n,\\, 1 \\le j \\le p}$ deux matrices de **même format** $(n, p)$ dans $\\mathcal{M}_{n,p}(A)$, et soit $\\lambda \\in A$.\n- On définit la **somme** $M + N \\in \\mathcal{M}_{n,p}(A)$ par :\n$$\\forall (i,j) \\in \\llbracket 1, n \\rrbracket \\times \\llbracket 1, p \\rrbracket, \\qquad (M + N)_{i,j} = a_{i,j} + b_{i,j}.$$\n- On définit le **produit externe** $\\lambda M \\in \\mathcal{M}_{n,p}(A)$ par :\n$$\\forall (i,j) \\in \\llbracket 1, n \\rrbracket \\times \\llbracket 1, p \\rrbracket, \\qquad (\\lambda M)_{i,j} = \\lambda a_{i,j}.$$\nL'élément neutre de l'addition est la **matrice nulle** $0_{n,p}$ (ou simplement $0$) dont tous les coefficients sont nuls. L'opposée de $M$ est $-M = (-a_{i,j})$."
+            },
+            {
+              "type": "proposition",
+              "titre": "Structure d'espace vectoriel sur K et de Z-module libre sur Z",
+              "contenu_latex": "1. Si $A = \\mathbb{K}$ est un corps, $(\\mathcal{M}_{n,p}(\\mathbb{K}), +, \\cdot)$ est un $\\mathbb{K}$-espace vectoriel de dimension finie égale à $np$.\n2. Si $A = \\mathbb{Z}$, $(\\mathcal{M}_{n,p}(\\mathbb{Z}), +, \\cdot)$ est un $\\mathbb{Z}$-module libre de rang $np$.\nDans les deux cas, en notant $E_{i,j} = (\\delta_{i,r} \\delta_{j,s})_{1 \\le r \\le n,\\, 1 \\le s \\le p}$ la **matrice élémentaire canonique** dont l'unique coefficient non nul vaut $1$ à la position $(i, j)$ (où $\\delta_{u,v}$ est le symbole de Kronecker), toute matrice $M = (a_{i,j}) \\in \\mathcal{M}_{n,p}(A)$ s'écrit de manière **unique** comme combinaison linéaire :\n$$M = \\sum_{i=1}^n \\sum_{j=1}^p a_{i,j} E_{i,j}.$$\nLa famille $(E_{i,j})_{1 \\le i \\le n,\\, 1 \\le j \\le p}$ est appelée **base canonique** de $\\mathcal{M}_{n,p}(A)$."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve complète de la décomposition unique dans la base canonique",
+              "contenu_latex": "Soit $M = (a_{i,j}) \\in \\mathcal{M}_{n,p}(A)$. Fixons un couple d'indices $(r, s) \\in \\llbracket 1, n \\rrbracket \\times \\llbracket 1, p \\rrbracket$. Calculons le coefficient d'indice $(r, s)$ de la somme double $S = \\sum_{i=1}^n \\sum_{j=1}^p a_{i,j} E_{i,j}$. Par linéarité de l'extraction de coefficient :\n$$S_{r,s} = \\sum_{i=1}^n \\sum_{j=1}^p a_{i,j} (E_{i,j})_{r,s} = \\sum_{i=1}^n \\sum_{j=1}^p a_{i,j} \\delta_{i,r} \\delta_{j,s}.$$\nDans la somme sur $i$, seul le terme $i = r$ est non nul (car $\\delta_{i,r} = 0$ pour $i \\neq r$ et $\\delta_{r,r} = 1$). De même, dans la somme sur $j$, seul le terme $j = s$ subsiste. Il reste donc $S_{r,s} = a_{r,s}$, ce qui prouve l'égalité matricielle $M = S$ (existence).\nPour l'unicité, supposons que $\\sum_{i=1}^n \\sum_{j=1}^p \\lambda_{i,j} E_{i,j} = 0_{n,p}$ pour une famille $(\\lambda_{i,j}) \\in A^{np}$. En évaluant le coefficient d'indice $(r, s)$ des deux membres par le même calcul, on obtient $\\lambda_{r,s} = 0$ pour tout $(r, s) \\in \\llbracket 1, n \\rrbracket \\times \\llbracket 1, p \\rrbracket$. La famille $(E_{i,j})$ est donc libre et génératrice, de cardinal $np$."
+            }
+          ],
+          "illustrations": []
+        },
+        {
+          "numero": "I.2",
+          "titre": "Multiplication matricielle : définition indicielle, propriétés algébriques et non-commutativité",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Produit de deux matrices compatibles",
+              "contenu_latex": "Soient $M = (a_{i,k}) \\in \\mathcal{M}_{n,p}(A)$ et $N = (b_{k,j}) \\in \\mathcal{M}_{p,q}(A)$. On appelle **produit matriciel** de $M$ par $N$, noté $MN$ (ou $M \\times N$), la matrice $P = (c_{i,j}) \\in \\mathcal{M}_{n,q}(A)$ définie par :\n$$\\forall (i, j) \\in \\llbracket 1, n \\rrbracket \\times \\llbracket 1, q \\rrbracket, \\qquad c_{i,j} = \\sum_{k=1}^p a_{i,k} b_{k,j}.$$"
+            },
+            {
+              "type": "en_pratique",
+              "titre": "Comment retenir et effectuer un produit matriciel sans erreur (méthode C. Bertault)",
+              "contenu_latex": "Avant même d'écrire un seul calcul, vérifiez la **règle des dominos** sur les formats : $(n, \\mathbf{p}) \\times (\\mathbf{p}, q) \\longrightarrow (n, q)$. Si le nombre de colonnes de la matrice de gauche ne coïncide pas avec le nombre de lignes de la matrice de droite, le produit $MN$ **n'existe pas**.\nPour calculer $c_{i,j}$, parcourez simultanément la $i$-ème ligne de $M$ de gauche à droite et la $j$-ème colonne de $N$ de haut en bas, en effectuant la somme des produits terme à terme : $a_{i,1}b_{1,j} + a_{i,2}b_{2,j} + \\dots + a_{i,p}b_{p,j}$.\nUne interprétation géométrique fondamentale permet de comprendre immédiatement l'effet d'une multiplication : si l'on note $C_1(M), \\dots, C_p(M)$ les colonnes de $M$, alors la $j$-ème colonne de $MN$ vaut :\n$$C_j(MN) = \\sum_{k=1}^p b_{k,j} C_k(M).$$\nAutrement dit, **multiplier $M$ à droite par $N$ revient à former des combinaisons linéaires des colonnes de $M$**. Symétriquement, **multiplier $N$ à gauche par $M$ revient à former des combinaisons linéaires des lignes de $N$** : $L_i(MN) = \\sum_{k=1}^p a_{i,k} L_k(N)$."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Associativité et bilinéarité du produit matriciel",
+              "contenu_latex": "Sous réserve d'existence des produits considérés :\n1. **Associativité** : Pour toutes matrices $M \\in \\mathcal{M}_{n,p}(A)$, $N \\in \\mathcal{M}_{p,q}(A)$ et $P \\in \\mathcal{M}_{q,r}(A)$, on a $(MN)P = M(NP) \\in \\mathcal{M}_{n,r}(A)$.\n2. **Distributivité à gauche et à droite** : Pour toutes $M, M' \\in \\mathcal{M}_{n,p}(A)$ et $N, N' \\in \\mathcal{M}_{p,q}(A)$, on a $(M + M')N = MN + M'N$ et $M(N + N') = MN + MN'$.\n3. **Compatibilité avec la multiplication externe** : Pour tout $\\lambda \\in A$, $(\\lambda M)N = M(\\lambda N) = \\lambda(MN)$.\n4. **Éléments neutres** : En notant $I_n = (\\delta_{i,j})_{1 \\le i,j \\le n} \\in \\mathcal{M}_n(A)$ la **matrice identité d'ordre $n$**, on a pour toute matrice $M \\in \\mathcal{M}_{n,p}(A)$ :\n$$I_n M = M \\qquad \\text{et} \\qquad M I_p = M.$$"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration rigoureuse de l'associativité par interversion de sommes finies",
+              "contenu_latex": "Notons $M = (a_{i,k})$, $N = (b_{k,\\ell})$ et $P = (c_{\\ell,j})$. D'une part, $MN \\in \\mathcal{M}_{n,q}(A)$ donc $(MN)P \\in \\mathcal{M}_{n,r}(A)$. D'autre part, $NP \\in \\mathcal{M}_{p,r}(A)$ donc $M(NP) \\in \\mathcal{M}_{n,r}(A)$. Les deux matrices ont donc le même format $(n, r)$.\nSoit $(i, j) \\in \\llbracket 1, n \\rrbracket \\times \\llbracket 1, r \\rrbracket$. Calculons le coefficient d'indice $(i, j)$ de $(MN)P$ :\n$$\\big((MN)P\\big)_{i,j} = \\sum_{\\ell=1}^q (MN)_{i,\\ell} c_{\\ell,j} = \\sum_{\\ell=1}^q \\left( \\sum_{k=1}^p a_{i,k} b_{k,\\ell} \\right) c_{\\ell,j}.$$\nPar distributivité de la multiplication dans l'anneau $A$, on fait entrer $c_{\\ell,j}$ dans la somme sur $k$, puis on applique le théorème de Fubini discret (interversion de deux sommes finies sur le rectangle $\\llbracket 1, q \\rrbracket \\times \\llbracket 1, p \\rrbracket$) et l'associativité de la multiplication dans $A$ :\n$$\\big((MN)P\\big)_{i,j} = \\sum_{k=1}^p \\sum_{\\ell=1}^q a_{i,k} (b_{k,\\ell} c_{\\ell,j}) = \\sum_{k=1}^p a_{i,k} \\left( \\sum_{\\ell=1}^q b_{k,\\ell} c_{\\ell,j} \\right) = \\sum_{k=1}^p a_{i,k} (NP)_{k,j} = \\big(M(NP)\\big)_{i,j}.$$\nCeci étant vrai pour tout $(i, j)$, on conclut que $(MN)P = M(NP)$."
+            },
+            {
+              "type": "proposition",
+              "titre": "Produit des matrices élémentaires canoniques",
+              "contenu_latex": "Soient $E_{i,j} \\in \\mathcal{M}_{n,p}(A)$ et $E'_{k,\\ell} \\in \\mathcal{M}_{p,q}(A)$ des matrices élémentaires canoniques. Leur produit dans $\\mathcal{M}_{n,q}(A)$ est donné par la formule fondamentale :\n$$E_{i,j} E'_{k,\\ell} = \\delta_{j,k} E''_{i,\\ell},$$\noù $E''_{i,\\ell}$ désigne la matrice élémentaire canonique de $\\mathcal{M}_{n,q}(A)$."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve indicielle de la règle de produit des E_{i,j}",
+              "contenu_latex": "Pour tout couple $(r, s) \\in \\llbracket 1, n \\rrbracket \\times \\llbracket 1, q \\rrbracket$, le coefficient d'indice $(r, s)$ de $E_{i,j} E'_{k,\\ell}$ vaut :\n$$\\big(E_{i,j} E'_{k,\\ell}\\big)_{r,s} = \\sum_{m=1}^p (E_{i,j})_{r,m} (E'_{k,\\ell})_{m,s} = \\sum_{m=1}^p (\\delta_{i,r} \\delta_{j,m})(\\delta_{k,m} \\delta_{\\ell,s}) = \\delta_{i,r} \\delta_{\\ell,s} \\sum_{m=1}^p \\delta_{j,m} \\delta_{k,m}.$$\nOr, dans la somme $\\sum_{m=1}^p \\delta_{j,m} \\delta_{k,m}$, un terme est non nul si et seulement si $m = j$ et $m = k$, ce qui exige $j = k$ (auquel cas l'unique terme $m = j$ vaut $1$). Ainsi $\\sum_{m=1}^p \\delta_{j,m} \\delta_{k,m} = \\delta_{j,k}$, d'où $\\big(E_{i,j} E'_{k,\\ell}\\big)_{r,s} = \\delta_{j,k} (\\delta_{i,r} \\delta_{\\ell,s}) = \\delta_{j,k} (E''_{i,\\ell})_{r,s}$, ce qui achève la démonstration."
+            },
+            {
+              "type": "attention",
+              "titre": "Les trois pièges mortels du produit matriciel (à ne jamais oublier !)",
+              "contenu_latex": "Contrairement au produit usuel dans $\\mathbb{R}$, $\\mathbb{C}$ ou $\\mathbb{Z}$, le produit matriciel présente dès l'ordre $n = 2$ trois pathologies majeures :\n1. **Non-commutativité** : En général, $MN \\neq NM$ (même lorsque les deux produits existent et ont le même format). Par exemple, dans $\\mathcal{M}_2(\\mathbb{Z})$ :\n$$E_{1,2} E_{2,1} = E_{1,1} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix} \\qquad \\text{alors que} \\qquad E_{2,1} E_{1,2} = E_{2,2} = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}.$$\n2. **Non-intégrité (existence de diviseurs de zéro)** : On peut avoir $MN = 0$ avec $M \\neq 0$ et $N \\neq 0$. Par exemple, $E_{1,2} E_{1,2} = 0$, ou encore :\n$$\\begin{pmatrix} 1 & -1 \\\\ 2 & -2 \\end{pmatrix} \\begin{pmatrix} 3 & 5 \\\\ 3 & 5 \\end{pmatrix} = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}.$$\n3. **Non-simplifiabilité** : L'égalité $MN = MP$ avec $M \\neq 0$ **n'entraîne pas** $N = P$ (il faut impérativement que $M$ soit inversible à gauche pour simplifier)."
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_1_produit_matriciel",
+              "titre": "Schéma du produit matriciel et règle de compatibilité des formats",
+              "legende": "Visualisation de l'extraction de la ligne L_i de A et de la colonne C_j de B pour former le coefficient c_{i,j} de AB.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 340\" width=\"820\" height=\"340\">\n  <defs>\n    <marker id=\"arrow1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1e3a8a\"/>\n    </marker>\n    <style>\n      .title { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 15px; font-weight: bold; fill: #0f172a; }\n      .label { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 13px; fill: #1e293b; }\n      .math { font-family: 'DejaVu Serif', Georgia, serif; font-size: 13px; font-style: italic; fill: #0f172a; }\n      .dim { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 11px; fill: #475569; }\n      .box { fill: #f8fafc; stroke: #334155; stroke-width: 1.8; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"340\" fill=\"#ffffff\" rx=\"8\"/>\n  <text x=\"410\" y=\"28\" text-anchor=\"middle\" class=\"title\">Mécanisme indiciel du produit matriciel : (AB)_{i,j} = Σ_{k=1}^p a_{i,k} b_{k,j}</text>\n  <rect x=\"40\" y=\"75\" width=\"170\" height=\"140\" class=\"box\"/>\n  <rect x=\"40\" y=\"128\" width=\"170\" height=\"28\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"125\" y=\"64\" text-anchor=\"middle\" class=\"title\">Matrice A</text>\n  <text x=\"125\" y=\"233\" text-anchor=\"middle\" class=\"dim\">Format (n, p)</text>\n  <text x=\"56\" y=\"146\" class=\"math\">a_{i,1}</text>\n  <text x=\"115\" y=\"146\" class=\"math\">a_{i,k}</text>\n  <text x=\"168\" y=\"146\" class=\"math\">a_{i,p}</text>\n  <text x=\"22\" y=\"146\" text-anchor=\"end\" class=\"dim\">L_i</text>\n  <text x=\"235\" y=\"150\" text-anchor=\"middle\" class=\"title\">×</text>\n  <rect x=\"260\" y=\"60\" width=\"150\" height=\"170\" class=\"box\"/>\n  <rect x=\"322\" y=\"60\" width=\"36\" height=\"170\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"335\" y=\"48\" text-anchor=\"middle\" class=\"title\">Matrice B</text>\n  <text x=\"335\" y=\"248\" text-anchor=\"middle\" class=\"dim\">Format (p, q)</text>\n  <text x=\"340\" y=\"85\" text-anchor=\"middle\" class=\"math\">b_{1,j}</text>\n  <text x=\"340\" y=\"145\" text-anchor=\"middle\" class=\"math\">b_{k,j}</text>\n  <text x=\"340\" y=\"212\" text-anchor=\"middle\" class=\"math\">b_{p,j}</text>\n  <text x=\"340\" y=\"266\" text-anchor=\"middle\" class=\"dim\">C_j</text>\n  <text x=\"440\" y=\"150\" text-anchor=\"middle\" class=\"title\">=</text>\n  <rect x=\"470\" y=\"75\" width=\"150\" height=\"140\" class=\"box\"/>\n  <line x1=\"470\" y1=\"142\" x2=\"620\" y2=\"142\" stroke=\"#93c5fd\" stroke-width=\"1.2\" stroke-dasharray=\"4,3\"/>\n  <line x1=\"550\" y1=\"75\" x2=\"550\" y2=\"215\" stroke=\"#fcd34d\" stroke-width=\"1.2\" stroke-dasharray=\"4,3\"/>\n  <rect x=\"530\" y=\"128\" width=\"40\" height=\"28\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"545\" y=\"64\" text-anchor=\"middle\" class=\"title\">Produit C = AB</text>\n  <text x=\"545\" y=\"233\" text-anchor=\"middle\" class=\"dim\">Format (n, q)</text>\n  <text x=\"550\" y=\"146\" text-anchor=\"middle\" class=\"math\">c_{i,j}</text>\n  <rect x=\"640\" y=\"75\" width=\"160\" height=\"140\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.2\" rx=\"6\"/>\n  <text x=\"720\" y=\"98\" text-anchor=\"middle\" class=\"title\">Règle de compatibilité</text>\n  <text x=\"720\" y=\"122\" text-anchor=\"middle\" class=\"label\">Colonnes(A) = Lignes(B)</text>\n  <text x=\"720\" y=\"142\" text-anchor=\"middle\" class=\"math\">p = p</text>\n  <text x=\"720\" y=\"170\" text-anchor=\"middle\" class=\"label\">Complexité naïve :</text>\n  <text x=\"720\" y=\"190\" text-anchor=\"middle\" class=\"math\">O(n · p · q) opérations</text>\n  <rect x=\"40\" y=\"282\" width=\"760\" height=\"42\" fill=\"#eff6ff\" stroke=\"#bfdbfe\" rx=\"5\"/>\n  <text x=\"420\" y=\"308\" text-anchor=\"middle\" class=\"label\">Interprétation : la colonne j de AB est la combinaison linéaire des colonnes de A pondérée par C_j(B).</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "numero": "I.3",
+          "titre": "Transposition, matrices symétriques, antisymétriques et calcul par blocs",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Transposée d'une matrice",
+              "contenu_latex": "Soit $M = (a_{i,j}) \\in \\mathcal{M}_{n,p}(A)$. On appelle **transposée** de $M$, notée ${}^t M$ (ou $M^\\top$), la matrice de format $(p, n)$ définie par :\n$$\\forall (i, j) \\in \\llbracket 1, p \\rrbracket \\times \\llbracket 1, n \\rrbracket, \\qquad ({}^t M)_{i,j} = a_{j,i}.$$\nAutrement dit, les lignes de ${}^t M$ sont les colonnes de $M$, et réciproquement."
+            },
+            {
+              "type": "proposition",
+              "titre": "Propriétés algébriques de la transposition",
+              "contenu_latex": "1. **Involutivité et linéarité** : Pour toutes $M, N \\in \\mathcal{M}_{n,p}(A)$ et $\\lambda, \\mu \\in A$, ${}^t({}^t M) = M$ et ${}^t(\\lambda M + \\mu N) = \\lambda {}^t M + \\mu {}^t N$.\n2. **Transposée d'un produit (inversion de l'ordre !)** : Pour toutes $M \\in \\mathcal{M}_{n,p}(A)$ et $N \\in \\mathcal{M}_{p,q}(A)$, on a :\n$${}^t(MN) = {}^t N \\, {}^t M \\in \\mathcal{M}_{q,n}(A).$$\n3. **Transposée d'un inverse** : Si $M \\in \\mathcal{M}_n(A)$ est inversible, alors ${}^t M$ est inversible et $({}^t M)^{-1} = {}^t(M^{-1})$."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration de la formule du produit transposé",
+              "contenu_latex": "Notons $M = (a_{i,k}) \\in \\mathcal{M}_{n,p}(A)$ et $N = (b_{k,j}) \\in \\mathcal{M}_{p,q}(A)$. Les matrices ${}^t(MN)$ et ${}^t N {}^t M$ appartiennent toutes deux à $\\mathcal{M}_{q,n}(A)$. Pour tout $(j, i) \\in \\llbracket 1, q \\rrbracket \\times \\llbracket 1, n \\rrbracket$ :\n$$\\big({}^t(MN)\\big)_{j,i} = (MN)_{i,j} = \\sum_{k=1}^p a_{i,k} b_{k,j}.$$\nPar ailleurs, comme $A$ est un anneau commutatif, $a_{i,k} b_{k,j} = b_{k,j} a_{i,k} = ({}^t N)_{j,k} ({}^t M)_{k,i}$. On obtient donc :\n$$\\big({}^t(MN)\\big)_{j,i} = \\sum_{k=1}^p ({}^t N)_{j,k} ({}^t M)_{k,i} = ({}^t N \\, {}^t M)_{j,i}.$$\nPour l'inversibilité, en transposant $M M^{-1} = I_n = M^{-1} M$, il vient ${}^t(M^{-1}) {}^t M = {}^t I_n = I_n = {}^t M {}^t(M^{-1})$, d'où le résultat."
+            },
+            {
+              "type": "definition",
+              "titre": "Matrices symétriques et antisymétriques",
+              "contenu_latex": "Soit $M = (a_{i,j}) \\in \\mathcal{M}_n(A)$ une matrice carrée d'ordre $n$.\n- On dit que $M$ est **symétrique** si ${}^t M = M$, c'est-à-dire si $\\forall (i, j) \\in \\llbracket 1, n \\rrbracket^2,\\; a_{j,i} = a_{i,j}$. On note $\\mathcal{S}_n(A)$ l'ensemble de ces matrices.\n- On dit que $M$ est **antisymétrique** si ${}^t M = -M$, c'est-à-dire si $\\forall (i, j) \\in \\llbracket 1, n \\rrbracket^2,\\; a_{j,i} = -a_{i,j}$. On note $\\mathcal{A}_n(A)$ l'ensemble de ces matrices."
+            },
+            {
+              "type": "proposition",
+              "titre": "Décomposition canonique dans M_n(K) (caractéristique ≠ 2) vs cas de M_n(Z)",
+              "contenu_latex": "1. Si $M \\in \\mathcal{A}_n(A)$ et que $A$ est sans $2$-torsion (ce qui est le cas de $\\mathbb{R}, \\mathbb{C}, \\mathbb{Q}$ et $\\mathbb{Z}$), alors pour tout $i \\in \\llbracket 1, n \\rrbracket$, $a_{i,i} = -a_{i,i} \\implies 2a_{i,i} = 0 \\implies a_{i,i} = 0$ : la diagonale d'une matrice antisymétrique est nulle.\n2. Sur un corps $\\mathbb{K}$ de caractéristique différente de $2$ (par exemple $\\mathbb{R}$ ou $\\mathbb{C}$), $\\mathcal{M}_n(\\mathbb{K}) = \\mathcal{S}_n(\\mathbb{K}) \\oplus \\mathcal{A}_n(\\mathbb{K})$ : toute matrice $M$ s'écrit de manière unique $M = S + U$ avec $S = \\frac{1}{2}(M + {}^t M) \\in \\mathcal{S}_n(\\mathbb{K})$ et $U = \\frac{1}{2}(M - {}^t M) \\in \\mathcal{A}_n(\\mathbb{K})$.\n3. **Nuance arithmétique sur $\\mathbb{Z}$** : Dans $\\mathcal{M}_n(\\mathbb{Z})$, la somme $\\mathcal{S}_n(\\mathbb{Z}) + \\mathcal{A}_n(\\mathbb{Z})$ est directe mais **strictement incluse** dans $\\mathcal{M}_n(\\mathbb{Z})$ ! En effet, une matrice entière $M$ appartient à $\\mathcal{S}_n(\\mathbb{Z}) \\oplus \\mathcal{A}_n(\\mathbb{Z})$ si et seulement si $M + {}^t M$ a tous ses coefficients pairs (i.e. $a_{i,j} \\equiv a_{j,i} \\pmod 2$ pour tous $i, j$)."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Produit matriciel par blocs",
+              "contenu_latex": "Soient $M \\in \\mathcal{M}_{n,p}(A)$ et $N \\in \\mathcal{M}_{p,q}(A)$ découpées en blocs compatibles, c'est-à-dire que la partition des colonnes de $M$ coïncide avec la partition des lignes de $N$ :\n$$M = \\begin{pmatrix} M_{1,1} & \\cdots & M_{1,s} \\\\ \\vdots & & \\vdots \\\\ M_{r,1} & \\cdots & M_{r,s} \\end{pmatrix} \\quad \\text{et} \\quad N = \\begin{pmatrix} N_{1,1} & \\cdots & N_{1,t} \\\\ \\vdots & & \\vdots \\\\ N_{s,1} & \\cdots & N_{s,t} \\end{pmatrix},$$\noù pour tout $k \\in \\llbracket 1, s \\rrbracket$, le nombre de colonnes de $M_{i,k}$ est égal au nombre de lignes de $N_{k,j}$. Alors le produit $MN$ s'effectue par blocs exactement comme un produit matriciel ordinaire :\n$$MN = \\left( \\sum_{k=1}^s M_{i,k} N_{k,j} \\right)_{1 \\le i \\le r,\\, 1 \\le j \\le t}.$$"
+            }
+          ],
+          "illustrations": []
+        }
+      ]
+    },
+    {
+      "numero": "II",
+      "titre": "Matrices carrées, inversibilité et groupes linéaires GL_n(K) et GL_n(Z)",
+      "page_debut_estimee": 4,
+      "introduction_pedagogique": "Lorsqu'on se restreint aux matrices carrées d'ordre $n$, l'addition et la multiplication deviennent toutes deux des lois de composition internes sur $\\mathcal{M}_n(A)$. On entre alors dans le monde des anneaux non commutatifs. C'est ici qu'apparaît une divergence fascinante entre le calcul sur un corps $\\mathbb{K}$ et le calcul sur l'anneau des entiers relatifs $\\mathbb{Z}$ : alors que sur $\\mathbb{R}$ ou $\\mathbb{C}$ il suffit qu'un déterminant soit non nul pour qu'une matrice soit inversible, dans $\\mathcal{M}_n(\\mathbb{Z})$ l'inverse doit aussi rester à coefficients entiers, ce qui impose la condition drastique $\\det(M) = \\pm 1$.",
+      "sous_sections": [
+        {
+          "numero": "II.1",
+          "titre": "L'anneau M_n(A) : matrices remarquables, binôme de Newton et nilpotence",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "titre": "Structure d'anneau et formule du binôme de Newton",
+              "contenu_latex": "Pour tout $n \\in \\mathbb{N}^*$, $(\\mathcal{M}_n(A), +, \\times)$ est un **anneau unitaire** (d'élément nul $0_n$ et d'élément unité $I_n$), **non commutatif** dès que $n \\ge 2$ et **non intègre** dès que $n \\ge 2$.\nSoient $M, N \\in \\mathcal{M}_n(A)$ deux matrices qui **commutent**, c'est-à-dire vérifiant $MN = NM$. Alors :\n1. Pour tous $r, s \\in \\mathbb{N}$, $M^r$ et $N^s$ commutent.\n2. Pour tout $m \\in \\mathbb{N}$ (avec la convention $M^0 = I_n$), la **formule du binôme de Newton** s'applique :\n$$(M + N)^m = \\sum_{k=0}^m \\binom{m}{k} M^k N^{m-k}.$$\n3. De même, pour tout $m \\in \\mathbb{N}^*$, on dispose de la factorisation de Bernoulli :\n$$M^m - N^m = (M - N) \\sum_{k=0}^{m-1} M^k N^{m-1-k} = \\left( \\sum_{k=0}^{m-1} M^k N^{m-1-k} \\right)(M - N).$$"
+            },
+            {
+              "type": "attention",
+              "titre": "Vérifiez toujours que MN = NM avant d'utiliser le binôme !",
+              "contenu_latex": "En concours, écrire $(M + N)^2 = M^2 + 2MN + N^2$ sans avoir préalablement vérifié et écrit explicitement que $MN = NM$ est immédiatement sanctionné par zéro à la question. En général, $(M + N)^2 = M^2 + MN + NM + N^2$.\nEn revanche, toute matrice $M \\in \\mathcal{M}_n(A)$ commute avec la matrice identité $I_n$ et plus généralement avec toute matrice scalaire $\\lambda I_n$ ($\\lambda \\in A$). Ainsi, l'écriture $M = \\lambda I_n + N$ (décomposition en partie scalaire et partie nilpotente) permet **toujours** d'appliquer la formule du binôme de Newton !"
+            },
+            {
+              "type": "definition",
+              "titre": "Matrices nilpotentes",
+              "contenu_latex": "Une matrice $N \\in \\mathcal{M}_n(A)$ est dite **nilpotente** s'il existe un entier $p \\in \\mathbb{N}^*$ tel que $N^p = 0_n$. Le plus petit entier $p \\ge 1$ vérifiant $N^p = 0_n$ est appelé **indice de nilpotence** de $N$."
+            },
+            {
+              "type": "exemple",
+              "titre": "Calcul de puissance d'une matrice entière par décomposition I_n + N",
+              "contenu_latex": "Soit $M = \\begin{pmatrix} 1 & 2 & 3 \\\\ 0 & 1 & 4 \\\\ 0 & 0 & 1 \\end{pmatrix} \\in \\mathcal{M}_3(\\mathbb{Z})$. Posons $N = M - I_3 = \\begin{pmatrix} 0 & 2 & 3 \\\\ 0 & 0 & 4 \\\\ 0 & 0 & 0 \\end{pmatrix}$. Un calcul direct donne :\n$$N^2 = \\begin{pmatrix} 0 & 0 & 8 \\\\ 0 & 0 & 0 \\\\ 0 & 0 & 0 \\end{pmatrix} \\qquad \\text{et} \\qquad N^3 = 0_3.$$\nAinsi $N$ est nilpotente d'indice $3$. Comme $I_3$ et $N$ commutent, pour tout $m \\in \\mathbb{N}$ (en convenant $\\binom{m}{k} = 0$ si $k > m$) :\n$$M^m = (I_3 + N)^m = I_3 + m N + \\frac{m(m-1)}{2} N^2 = \\begin{pmatrix} 1 & 2m & 3m + 4m(m-1) \\\\ 0 & 1 & 4m \\\\ 0 & 0 & 1 \\end{pmatrix} = \\begin{pmatrix} 1 & 2m & 4m^2 - m \\\\ 0 & 1 & 4m \\\\ 0 & 0 & 1 \\end{pmatrix}.$$\nNotez que tous les coefficients restent automatiquement dans $\\mathbb{Z}$ pour tout $m \\in \\mathbb{N}$."
+            }
+          ],
+          "illustrations": []
+        },
+        {
+          "numero": "II.2",
+          "titre": "Matrices inversibles : comparaison fondamentale entre GL_n(K) et GL_n(Z)",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Matrice inversible et groupe linéaire GL_n(A)",
+              "contenu_latex": "Une matrice $M \\in \\mathcal{M}_n(A)$ est dite **inversible dans $\\mathcal{M}_n(A)$** s'il existe une matrice $N \\in \\mathcal{M}_n(A)$ telle que :\n$$MN = NM = I_n.$$\nLorsqu'elle existe, une telle matrice $N$ est **unique**, appelée **inverse** de $M$ et notée $M^{-1}$. L'ensemble des matrices inversibles de $\\mathcal{M}_n(A)$ est noté $GL_n(A)$ et appelé **groupe linéaire d'ordre $n$ sur $A$**."
+            },
+            {
+              "type": "proposition",
+              "titre": "Propriétés de groupe de GL_n(A)",
+              "contenu_latex": "Pour tout $n \\in \\mathbb{N}^*$, $(GL_n(A), \\times)$ est un groupe (non abélien dès que $n \\ge 2$) :\n1. $I_n \\in GL_n(A)$ et $I_n^{-1} = I_n$.\n2. Si $M \\in GL_n(A)$, alors $M^{-1} \\in GL_n(A)$ et $(M^{-1})^{-1} = M$.\n3. Si $M, N \\in GL_n(A)$, alors $MN \\in GL_n(A)$ et $(MN)^{-1} = N^{-1} M^{-1}$ (attention à l'inversion de l'ordre !).\n4. **Astuce de polynôme annulateur** : Si $M \\in \\mathcal{M}_n(A)$ vérifie une relation polynomiale $a_d M^d + \\dots + a_1 M + a_0 I_n = 0_n$ avec $a_0 \\in A^\\times$ (inversible dans $A$, i.e. $a_0 \\neq 0$ si $A = \\mathbb{K}$, ou $a_0 = \\pm 1$ si $A = \\mathbb{Z}$), alors $M \\in GL_n(A)$ et :\n$$M^{-1} = -a_0^{-1} \\left( a_d M^{d-1} + \\dots + a_1 I_n \\right).$$"
+            },
+            {
+              "type": "theoreme",
+              "titre": "Caractérisation fondamentale de GL_n(K) et de GL_n(Z)",
+              "contenu_latex": "1. **Sur un corps $\\mathbb{K}$** : Pour toute matrice $M \\in \\mathcal{M}_n(\\mathbb{K})$, les assertions suivantes sont équivalentes :\n   - (i) $M \\in GL_n(\\mathbb{K})$ ;\n   - (ii) $M$ est inversible à gauche ($\\exists N \\in \\mathcal{M}_n(\\mathbb{K}),\\; NM = I_n$) ;\n   - (iii) $M$ est inversible à droite ($\\exists N \\in \\mathcal{M}_n(\\mathbb{K}),\\; MN = I_n$) ;\n   - (iv) $\\operatorname{rg}(M) = n$ ;\n   - (v) $\\det(M) \\neq 0$.\n2. **Sur l'anneau des entiers relatifs $\\mathbb{Z}$ (Groupe unimodulaire)** : Pour toute matrice entière $M \\in \\mathcal{M}_n(\\mathbb{Z})$, on a l'équivalence capitale :\n$$M \\in GL_n(\\mathbb{Z}) \\iff M \\in \\mathcal{M}_n(\\mathbb{Z}) \\text{ et } M^{-1} \\in \\mathcal{M}_n(\\mathbb{Z}) \\iff \\det(M) \\in \\{-1, +1\\}.$$"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve complète du critère unimodulaire det(M) = ±1 dans GL_n(Z)",
+              "contenu_latex": "Soit $M \\in \\mathcal{M}_n(\\mathbb{Z})$.\n- **Sens direct ($\\implies$)** : Supposons $M \\in GL_n(\\mathbb{Z})$. Il existe alors $N \\in \\mathcal{M}_n(\\mathbb{Z})$ telle que $MN = I_n$. Comme les coefficients de $M$ et de $N$ sont dans $\\mathbb{Z}$, leurs déterminants sont des entiers relatifs : $\\det(M) \\in \\mathbb{Z}$ et $\\det(N) \\in \\mathbb{Z}$ (par définition du déterminant comme somme de produits de coefficients). Par multiplicativité du déterminant :\n$$\\det(M) \\det(N) = \\det(MN) = \\det(I_n) = 1.$$\nOr les seuls éléments inversibles de l'anneau $\\mathbb{Z}$ sont $-1$ et $+1$. Donc $\\det(M) \\in \\{-1, +1\\}$.\n- **Sens réciproque ($\\Longleftarrow$)** : Supposons $\\det(M) = \\varepsilon \\in \\{-1, +1\\}$. En particulier, $\\det(M) \\neq 0$, donc $M$ est inversible dans $\\mathcal{M}_n(\\mathbb{Q})$ et la formule de la comatrice donne :\n$$M^{-1} = \\frac{1}{\\det(M)} {}^t\\operatorname{Com}(M) = \\varepsilon \\, {}^t\\operatorname{Com}(M).$$\nOr chaque coefficient de la comatrice $\\operatorname{Com}(M)$ est, au signe près, le déterminant d'une sous-matrice extraite d'ordre $n-1$ de $M$, donc un entier relatif. Comme $\\varepsilon \\in \\{-1, +1\\} \\subset \\mathbb{Z}$, on en déduit que $M^{-1} \\in \\mathcal{M}_n(\\mathbb{Z})$, d'où $M \\in GL_n(\\mathbb{Z})$."
+            },
+            {
+              "type": "attention",
+              "titre": "Piège classique : M ∈ M_n(Z) inversible dans M_n(Q) n'est pas forcément dans GL_n(Z) !",
+              "contenu_latex": "Considérons la matrice $M = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix} \\in \\mathcal{M}_2(\\mathbb{Z})$. Son déterminant vaut $\\det(M) = 4 - 1 = 3 \\neq 0$. Elle est donc inversible dans $GL_2(\\mathbb{Q})$ et dans $GL_2(\\mathbb{R})$, d'inverse :\n$$M^{-1} = \\frac{1}{3} \\begin{pmatrix} 2 & -1 \\\\ -1 & 2 \\end{pmatrix} = \\begin{pmatrix} 2/3 & -1/3 \\\\ -1/3 & 2/3 \\end{pmatrix} \\notin \\mathcal{M}_2(\\mathbb{Z}).$$\nAinsi $M \\notin GL_2(\\mathbb{Z})$. En revanche, la matrice de Fibonacci $F = \\begin{pmatrix} 1 & 1 \\\\ 1 & 0 \\end{pmatrix} \\in \\mathcal{M}_2(\\mathbb{Z})$ vérifie $\\det(F) = -1 \\in \\{-1, +1\\}$, donc $F \\in GL_2(\\mathbb{Z})$ avec $F^{-1} = \\begin{pmatrix} 0 & 1 \\\\ 1 & -1 \\end{pmatrix} \\in \\mathcal{M}_2(\\mathbb{Z})$."
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_2_groupes_lineaires",
+              "titre": "Inclusions des anneaux matriciels et des groupes linéaires de Z à R",
+              "legende": "Comparaison structurelle entre les anneaux M_n(A) et leurs groupes d'unités GL_n(A), mettant en évidence la condition unimodulaire det(A) = ±1.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 360\" width=\"820\" height=\"360\">\n  <defs>\n    <style>\n      .title { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 15px; font-weight: bold; fill: #0f172a; }\n      .sub { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 13px; font-weight: bold; fill: #1e3a8a; }\n      .txt { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 12px; fill: #1e293b; }\n      .code { font-family: 'DejaVu Serif', Georgia, serif; font-size: 12px; font-style: italic; fill: #0f172a; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"360\" fill=\"#ffffff\" rx=\"8\"/>\n  <text x=\"410\" y=\"28\" text-anchor=\"middle\" class=\"title\">Hiérarchie des anneaux de matrices et des groupes linéaires : de Z à R</text>\n  <rect x=\"30\" y=\"50\" width=\"365\" height=\"290\" fill=\"#f8fafc\" stroke=\"#334155\" stroke-width=\"1.5\" rx=\"8\"/>\n  <text x=\"212\" y=\"75\" text-anchor=\"middle\" class=\"sub\">Anneaux de matrices carrées (pour +, ×)</text>\n  <rect x=\"50\" y=\"90\" width=\"325\" height=\"230\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"1.5\" rx=\"8\"/>\n  <text x=\"212\" y=\"112\" text-anchor=\"middle\" class=\"sub\">M_n(R) — Corps des réels</text>\n  <rect x=\"70\" y=\"128\" width=\"285\" height=\"175\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.5\" rx=\"8\"/>\n  <text x=\"212\" y=\"150\" text-anchor=\"middle\" class=\"sub\">M_n(Q) — Corps des rationnels</text>\n  <rect x=\"90\" y=\"168\" width=\"245\" height=\"118\" fill=\"#bfdbfe\" stroke=\"#1e3a8a\" stroke-width=\"2\" rx=\"8\"/>\n  <text x=\"212\" y=\"192\" text-anchor=\"middle\" class=\"sub\">M_n(Z) — Anneau des entiers</text>\n  <text x=\"212\" y=\"216\" text-anchor=\"middle\" class=\"txt\">Anneau unitaire non commutatif (n ≥ 2)</text>\n  <text x=\"212\" y=\"236\" text-anchor=\"middle\" class=\"txt\">Non intègre : diviseurs de zéro</text>\n  <text x=\"212\" y=\"256\" text-anchor=\"middle\" class=\"code\">A ∈ M_n(Z) ⇒ det(A) ∈ Z</text>\n  <rect x=\"425\" y=\"50\" width=\"365\" height=\"290\" fill=\"#f8fafc\" stroke=\"#334155\" stroke-width=\"1.5\" rx=\"8\"/>\n  <text x=\"607\" y=\"75\" text-anchor=\"middle\" class=\"sub\">Groupes linéaires (matrices inversibles)</text>\n  <rect x=\"445\" y=\"90\" width=\"325\" height=\"230\" fill=\"#fefce8\" stroke=\"#ca8a04\" stroke-width=\"1.5\" rx=\"8\"/>\n  <text x=\"607\" y=\"112\" text-anchor=\"middle\" class=\"sub\">GL_n(R) = { A ∈ M_n(R) | det(A) ≠ 0 }</text>\n  <rect x=\"465\" y=\"128\" width=\"285\" height=\"175\" fill=\"#fef9c3\" stroke=\"#a16207\" stroke-width=\"1.5\" rx=\"8\"/>\n  <text x=\"607\" y=\"150\" text-anchor=\"middle\" class=\"sub\">GL_n(Q) = { A ∈ M_n(Q) | det(A) ≠ 0 }</text>\n  <text x=\"607\" y=\"168\" text-anchor=\"middle\" class=\"txt\">Ex : 2 I_n ∈ GL_n(Q), inverse (1/2)I_n ∉ M_n(Z)</text>\n  <rect x=\"485\" y=\"182\" width=\"245\" height=\"104\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\" rx=\"8\"/>\n  <text x=\"607\" y=\"204\" text-anchor=\"middle\" class=\"sub\">GL_n(Z) — Groupe unimodulaire</text>\n  <text x=\"607\" y=\"226\" text-anchor=\"middle\" class=\"code\">A ∈ GL_n(Z) ⇔ A ∈ M_n(Z) et A⁻¹ ∈ M_n(Z)</text>\n  <text x=\"607\" y=\"248\" text-anchor=\"middle\" class=\"code\">⇔ det(A) ∈ { -1, +1 }</text>\n  <text x=\"607\" y=\"268\" text-anchor=\"middle\" class=\"txt\">Formule de la comatrice : A⁻¹ = det(A)⁻¹ tCom(A)</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "numero": "II.3",
+          "titre": "Matrices triangulaires, diagonales et inversibilité sur K et sur Z",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Matrices diagonales et triangulaires",
+              "contenu_latex": "Soit $M = (a_{i,j}) \\in \\mathcal{M}_n(A)$.\n- $M$ est dite **triangulaire supérieure** (resp. **triangulaire inférieure**) si $\\forall (i, j) \\in \\llbracket 1, n \\rrbracket^2,\\; i > j \\implies a_{i,j} = 0$ (resp. $i < j \\implies a_{i,j} = 0$). On note $\\mathcal{T}_n^+(A)$ (resp. $\\mathcal{T}_n^-(A)$) l'ensemble de ces matrices.\n- $M$ est dite **diagonale** si elle est à la fois triangulaire supérieure et inférieure, c'est-à-dire $\\forall i \\neq j,\\; a_{i,j} = 0$. On note $\\mathcal{D}_n(A)$ l'ensemble des matrices diagonales, et $\\operatorname{diag}(\\lambda_1, \\dots, \\lambda_n) = \\sum_{i=1}^n \\lambda_i E_{i,i}$."
+            },
+            {
+              "type": "proposition",
+              "titre": "Stabilité et inversibilité des matrices triangulaires sur K et sur Z",
+              "contenu_latex": "1. $\\mathcal{T}_n^+(A)$, $\\mathcal{T}_n^-(A)$ et $\\mathcal{D}_n(A)$ sont des sous-anneaux de $\\mathcal{M}_n(A)$. De plus, le produit de deux matrices triangulaires supérieures $T = (a_{i,j})$ et $T' = (b_{i,j})$ est triangulaire supérieur de coefficients diagonaux $(TT')_{i,i} = a_{i,i} b_{i,i}$.\n2. **Inversibilité sur un corps $\\mathbb{K}$** : Une matrice $T = (a_{i,j}) \\in \\mathcal{T}_n^+(\\mathbb{K})$ est inversible dans $GL_n(\\mathbb{K})$ si et seulement si tous ses coefficients diagonaux sont non nuls ($\\forall i \\in \\llbracket 1, n \\rrbracket,\\; a_{i,i} \\neq 0$). Dans ce cas, son inverse $T^{-1}$ appartient encore à $\\mathcal{T}_n^+(\\mathbb{K})$ et a pour coefficients diagonaux $1/a_{i,i}$.\n3. **Inversibilité sur $\\mathbb{Z}$** : Une matrice triangulaire entière $T = (a_{i,j}) \\in \\mathcal{T}_n^+(\\mathbb{Z})$ appartient à $GL_n(\\mathbb{Z})$ si et seulement si $\\forall i \\in \\llbracket 1, n \\rrbracket,\\; a_{i,i} \\in \\{-1, +1\\}$."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Démonstration constructive par récurrence sur l'ordre n (esprit A. Troesch)",
+              "contenu_latex": "Prouvons le résultat pour $A$ quelconque (en remplaçant « non nul » par « inversible dans $A$ »). Pour $n = 1$, le résultat est immédiat. Supposons la propriété vraie à l'ordre $n - 1$ ($n \\ge 2$) et décomposons $T \\in \\mathcal{T}_n^+(A)$ par blocs sous la forme :\n$$T = \\begin{pmatrix} T' & C \\\\ 0_{1, n-1} & a_{n,n} \\end{pmatrix}, \\qquad \\text{avec } T' \\in \\mathcal{T}_{n-1}^+(A),\\; C \\in \\mathcal{M}_{n-1, 1}(A),\\; a_{n,n} \\in A.$$\n- Si $T$ est inversible d'inverse $U$, décomposons $U = \\begin{pmatrix} U' & V \\\\ L & u_{n,n} \\end{pmatrix}$. L'égalité $TU = I_n$ donne en bas à droite $a_{n,n} u_{n,n} = 1$, donc $a_{n,n} \\in A^\\times$, et en bas à gauche $a_{n,n} L = 0$, d'où $L = 0$ puisque $a_{n,n}$ est inversible. Alors l'égalité $TU = I_n$ et $UT = I_n$ en haut à gauche donne $T' U' = U' T' = I_{n-1}$, d'où $T' \\in GL_{n-1}(A)$ et par hypothèse de récurrence $a_{1,1}, \\dots, a_{n-1,n-1} \\in A^\\times$.\n- Réciproquement, si $a_{1,1}, \\dots, a_{n,n} \\in A^\\times$, alors par récurrence $T' \\in GL_{n-1}(A)$ avec $(T')^{-1} \\in \\mathcal{T}_{n-1}^+(A)$. On vérifie immédiatement par produit par blocs que la matrice triangulaire supérieure :\n$$U = \\begin{pmatrix} (T')^{-1} & -a_{n,n}^{-1} (T')^{-1} C \\\\ 0_{1, n-1} & a_{n,n}^{-1} \\end{pmatrix} \\in \\mathcal{T}_n^+(A)$$\nvérifie $TU = UT = I_n$. D'où $T \\in GL_n(A)$ et $T^{-1} = U \\in \\mathcal{T}_n^+(A)$."
+            }
+          ],
+          "illustrations": []
+        }
+      ]
+    },
+    {
+      "numero": "III",
+      "titre": "Opérations élémentaires et réduction matricielle (Gauss-Jordan et Hermite)",
+      "page_debut_estimee": 6,
+      "introduction_pedagogique": "L'algorithme du pivot de Gauss est l'outil algorithmique numéro un de tout l'algèbre linéaire. En MPSI, on ne se contente plus de l'appliquer mécaniquement : on le modélise matriciellement grâce aux matrices d'opérations élémentaires. Cette traduction matricielle permet non seulement de démontrer les théorèmes théoriques (unicité de la forme échelonnée réduite, invariance du rang, génération de $GL_n(\\mathbb{K})$), mais aussi d'adapter l'algorithme au cas des entiers relatifs $\\mathbb{Z}$ en remplaçant la division dans un corps par l'algorithme d'Euclide.",
+      "sous_sections": [
+        {
+          "numero": "III.1",
+          "titre": "Matrices élémentaires de transvection, dilatation et permutation",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Les trois familles de matrices d'opérations élémentaires d'ordre n",
+              "contenu_latex": "Soit $n \\ge 2$ et soit $A$ un anneau commutatif unitaire ($\\mathbb{K}$ ou $\\mathbb{Z}$). On définit trois familles de matrices dans $\\mathcal{M}_n(A)$ :\n1. **Matrice de transvection** : Pour tous $i \\neq j$ dans $\\llbracket 1, n \\rrbracket$ et tout $\\lambda \\in A$, on pose :\n$$T_{i,j}(\\lambda) = I_n + \\lambda E_{i,j}.$$\n2. **Matrice de dilatation** : Pour tout $i \\in \\llbracket 1, n \\rrbracket$ et tout $\\lambda \\in A^\\times$ (i.e. $\\lambda \\in \\mathbb{K}^*$ sur un corps, ou $\\lambda \\in \\{-1, +1\\}$ sur $\\mathbb{Z}$), on pose :\n$$D_i(\\lambda) = I_n + (\\lambda - 1) E_{i,i} = \\operatorname{diag}(1, \\dots, 1, \\lambda, 1, \\dots, 1).$$\n3. **Matrice de permutation (transposition)** : Pour tous $i \\neq j$ dans $\\llbracket 1, n \\rrbracket$, on pose :\n$$P_{i,j} = I_n - E_{i,i} - E_{j,j} + E_{i,j} + E_{j,i}.$$"
+            },
+            {
+              "type": "proposition",
+              "titre": "Inversibilité et déterminants des matrices d'opérations élémentaires",
+              "contenu_latex": "Toutes les matrices d'opérations élémentaires appartiennent à $GL_n(A)$ (donc en particulier à $GL_n(\\mathbb{Z})$ dès que $\\lambda \\in \\mathbb{Z}$ pour $T_{i,j}(\\lambda)$ et $\\lambda \\in \\{-1, +1\\}$ pour $D_i(\\lambda)$) :\n- $T_{i,j}(\\lambda)^{-1} = T_{i,j}(-\\lambda)$ et $\\det(T_{i,j}(\\lambda)) = 1$ (car $T_{i,j}(\\lambda)$ est triangulaire à diagonale unité, et $E_{i,j}^2 = 0$ pour $i \\neq j$).\n- $D_i(\\lambda)^{-1} = D_i(\\lambda^{-1})$ et $\\det(D_i(\\lambda)) = \\lambda$.\n- $P_{i,j}^{-1} = P_{i,j}$ (involution) et $\\det(P_{i,j}) = -1$.\nDe plus, on dispose de la décomposition utile d'une permutation en produit de transvections et dilatations :\n$$P_{i,j} = T_{i,j}(1) T_{j,i}(-1) T_{i,j}(1) D_j(-1).$$"
+            },
+            {
+              "type": "theoreme",
+              "titre": "Interprétation par multiplication à gauche (lignes) et à droite (colonnes)",
+              "contenu_latex": "Soit $M \\in \\mathcal{M}_{n,p}(A)$ une matrice de lignes $L_1, \\dots, L_n$ et de colonnes $C_1, \\dots, C_p$.\n1. **Action à gauche (matrices de format $n \\times n$)** :\n   - $T_{i,j}(\\lambda) M$ est obtenue à partir de $M$ en effectuant l'opération élémentaire $L_i \\leftarrow L_i + \\lambda L_j$ ($i \\neq j$).\n   - $D_i(\\lambda) M$ est obtenue à partir de $M$ en effectuant l'opération élémentaire $L_i \\leftarrow \\lambda L_i$.\n   - $P_{i,j} M$ est obtenue à partir de $M$ en échangeant les lignes $L_i \\leftrightarrow L_j$.\n2. **Action à droite (matrices de format $p \\times p$)** :\n   - $M T_{i,j}(\\lambda)$ est obtenue à partir de $M$ en effectuant l'opération élémentaire $C_j \\leftarrow C_j + \\lambda C_i$ ($i \\neq j$).\n   - $M D_i(\\lambda)$ est obtenue à partir de $M$ en effectuant l'opération élémentaire $C_i \\leftarrow \\lambda C_i$.\n   - $M P_{i,j}$ est obtenue à partir de $M$ en échangeant les colonnes $C_i \\leftrightarrow C_j$."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Vérification indicielle de la dissymétrie des indices de T_{i,j}(λ) à gauche et à droite",
+              "contenu_latex": "Écrivons $M = \\sum_{r=1}^n \\sum_{s=1}^p a_{r,s} E_{r,s}$.\n- **À gauche** : Par bilinéarité du produit matriciel et d'après la formule $E_{i,j} E_{r,s} = \\delta_{j,r} E_{i,s}$ :\n$$T_{i,j}(\\lambda) M = (I_n + \\lambda E_{i,j}) M = M + \\lambda \\sum_{r=1}^n \\sum_{s=1}^p a_{r,s} \\delta_{j,r} E_{i,s} = M + \\sum_{s=1}^p (\\lambda a_{j,s}) E_{i,s}.$$\nAjouter $\\sum_{s=1}^p (\\lambda a_{j,s}) E_{i,s}$ revient exactement à ajouter $\\lambda a_{j,s}$ au coefficient $(i, s)$ pour tout $s \\in \\llbracket 1, p \\rrbracket$, c'est-à-dire à effectuer $L_i \\leftarrow L_i + \\lambda L_j$.\n- **À droite** : De même, en utilisant $E_{r,s} E_{i,j} = \\delta_{s,i} E_{r,j}$ :\n$$M T_{i,j}(\\lambda) = M (I_p + \\lambda E_{i,j}) = M + \\lambda \\sum_{r=1}^n \\sum_{s=1}^p a_{r,s} \\delta_{s,i} E_{r,j} = M + \\sum_{r=1}^n (\\lambda a_{r,i}) E_{r,j}.$$\nAjouter $\\sum_{r=1}^n (\\lambda a_{r,i}) E_{r,j}$ revient à ajouter $\\lambda a_{r,i}$ au coefficient $(r, j)$ pour tout $r \\in \\llbracket 1, n \\rrbracket$, c'est-à-dire à effectuer $C_j \\leftarrow C_j + \\lambda C_i$."
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_3_operations_elementaires",
+              "titre": "Action des matrices élémentaires à gauche et à droite",
+              "legende": "Synthèse visuelle de l'effet des multiplications à gauche (opérations sur les lignes) et à droite (opérations sur les colonnes), avec condition d'unimodularité sur Z.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 350\" width=\"820\" height=\"350\">\n  <defs>\n    <marker id=\"arr3\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0f172a\"/>\n    </marker>\n    <style>\n      .title { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 15px; font-weight: bold; fill: #0f172a; }\n      .head { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 13px; font-weight: bold; fill: #ffffff; }\n      .txt { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 12px; fill: #1e293b; }\n      .math { font-family: 'DejaVu Serif', Georgia, serif; font-size: 12px; font-style: italic; fill: #0f172a; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"350\" fill=\"#ffffff\" rx=\"8\"/>\n  <text x=\"410\" y=\"28\" text-anchor=\"middle\" class=\"title\">Action matricielle des opérations élémentaires : Gauche (Lignes) vs Droite (Colonnes)</text>\n  <rect x=\"335\" y=\"110\" width=\"150\" height=\"120\" fill=\"#f1f5f9\" stroke=\"#0f172a\" stroke-width=\"2\" rx=\"6\"/>\n  <text x=\"410\" y=\"165\" text-anchor=\"middle\" class=\"title\">Matrice A</text>\n  <text x=\"410\" y=\"188\" text-anchor=\"middle\" class=\"math\">∈ M_{n,p}(A)</text>\n  <text x=\"410\" y=\"208\" text-anchor=\"middle\" class=\"txt\">(A = K ou Z)</text>\n  <rect x=\"25\" y=\"65\" width=\"255\" height=\"210\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"1.8\" rx=\"8\"/>\n  <rect x=\"25\" y=\"65\" width=\"255\" height=\"32\" fill=\"#2563eb\" rx=\"6\"/>\n  <text x=\"152\" y=\"86\" text-anchor=\"middle\" class=\"head\">Multiplication à GAUCHE : E · A</text>\n  <text x=\"152\" y=\"118\" text-anchor=\"middle\" class=\"txt\">Opérations sur les LIGNES de A :</text>\n  <text x=\"40\" y=\"144\" class=\"math\">• T_{i,j}(λ) A  ↔  L_i ← L_i + λ L_j  (i ≠ j)</text>\n  <text x=\"40\" y=\"168\" class=\"math\">• D_i(λ) A    ↔  L_i ← λ L_i</text>\n  <text x=\"40\" y=\"192\" class=\"math\">• P_{i,j} A   ↔  L_i ↔ L_j</text>\n  <line x1=\"40\" y1=\"208\" x2=\"265\" y2=\"208\" stroke=\"#93c5fd\" stroke-width=\"1\"/>\n  <text x=\"152\" y=\"228\" text-anchor=\"middle\" class=\"txt\" font-weight=\"bold\">Validité dans GL_n(Z) :</text>\n  <text x=\"152\" y=\"246\" text-anchor=\"middle\" class=\"txt\">T_{i,j}(λ) avec λ ∈ Z (det = 1)</text>\n  <text x=\"152\" y=\"263\" text-anchor=\"middle\" class=\"txt\">D_i(±1) et P_{i,j} (det = ±1)</text>\n  <line x1=\"280\" y1=\"170\" x2=\"330\" y2=\"170\" stroke=\"#0f172a\" stroke-width=\"2\" marker-end=\"url(#arr3)\"/>\n  <rect x=\"540\" y=\"65\" width=\"255\" height=\"210\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.8\" rx=\"8\"/>\n  <rect x=\"540\" y=\"65\" width=\"255\" height=\"32\" fill=\"#d97706\" rx=\"6\"/>\n  <text x=\"667\" y=\"86\" text-anchor=\"middle\" class=\"head\">Multiplication à DROITE : A · F</text>\n  <text x=\"667\" y=\"118\" text-anchor=\"middle\" class=\"txt\">Opérations sur les COLONNES de A :</text>\n  <text x=\"555\" y=\"144\" class=\"math\">• A T_{i,j}(λ)  ↔  C_j ← C_j + λ C_i  (i ≠ j)</text>\n  <text x=\"555\" y=\"168\" class=\"math\">• A D_i(λ)    ↔  C_i ← λ C_i</text>\n  <text x=\"555\" y=\"192\" class=\"math\">• A P_{i,j}   ↔  C_i ↔ C_j</text>\n  <line x1=\"555\" y1=\"208\" x2=\"780\" y2=\"208\" stroke=\"#fcd34d\" stroke-width=\"1\"/>\n  <text x=\"667\" y=\"228\" text-anchor=\"middle\" class=\"txt\" font-weight=\"bold\">Attention aux indices de T_{i,j}(λ) !</text>\n  <text x=\"667\" y=\"246\" text-anchor=\"middle\" class=\"txt\">À gauche : ligne i modifiée par j.</text>\n  <text x=\"667\" y=\"263\" text-anchor=\"middle\" class=\"txt\">À droite : colonne j modifiée par i.</text>\n  <line x1=\"540\" y1=\"170\" x2=\"490\" y2=\"170\" stroke=\"#0f172a\" stroke-width=\"2\" marker-end=\"url(#arr3)\"/>\n  <rect x=\"25\" y=\"292\" width=\"770\" height=\"42\" fill=\"#f1f5f9\" stroke=\"#64748b\" rx=\"6\"/>\n  <text x=\"410\" y=\"318\" text-anchor=\"middle\" class=\"txt\">Théorème fondamental : GL_n(K) et GL_n(Z) sont engendrés par les matrices de transvection et de dilatation unimodulaire.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "numero": "III.2",
+          "titre": "Algorithme du pivot de Gauss-Jordan sur un corps K et calcul d'inverse",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Matrices échelonnées et matrices échelonnées réduites",
+              "contenu_latex": "Soit $E = (e_{i,j}) \\in \\mathcal{M}_{n,p}(\\mathbb{K})$.\n1. On dit que $E$ est **échelonnée par lignes** s'il existe un entier $r \\in \\llbracket 0, \\min(n, p) \\rrbracket$ et une suite strictement croissante d'indices de colonnes $1 \\le j_1 < j_2 < \\dots < j_r \\le p$ tels que :\n   - Les lignes $L_{r+1}, \\dots, L_n$ sont toutes nulles ;\n   - Pour tout $k \\in \\llbracket 1, r \\rrbracket$, $e_{k, j_k} \\neq 0$ (ce coefficient est appelé **$k$-ième pivot**) et $\\forall j < j_k,\\; e_{k, j} = 0$.\n2. On dit de plus que $E$ est **échelonnée réduite** si :\n   - Chaque pivot vaut $1$ : $\\forall k \\in \\llbracket 1, r \\rrbracket,\\; e_{k, j_k} = 1$ ;\n   - Au-dessus de chaque pivot, tous les coefficients de la colonne sont nuls : $\\forall k \\in \\llbracket 1, r \\rrbracket,\\; \\forall i \\in \\llbracket 1, k-1 \\rrbracket,\\; e_{i, j_k} = 0$."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Théorème de réduction de Gauss-Jordan et unicité de la forme réduite",
+              "contenu_latex": "Soit $M \\in \\mathcal{M}_{n,p}(\\mathbb{K})$.\n1. **Existence** : Il existe une matrice inversible $P \\in GL_n(\\mathbb{K})$, produit fini de matrices d'opérations élémentaires sur les lignes, telle que $E = PM$ soit échelonnée réduite.\n2. **Unicité** : La matrice échelonnée réduite $E$ associée à $M$ est **unique**. De plus, le nombre $r$ de ses lignes non nulles est égal au **rang** de $M$, noté $\\operatorname{rg}(M)$.\n3. **Génération de $GL_n(\\mathbb{K})$** : Tout élément de $GL_n(\\mathbb{K})$ est produit fini de matrices de transvection et de dilatation (et même produit de transvections et d'une seule dilatation $D_n(\\det M)$)."
+            },
+            {
+              "type": "methode",
+              "titre": "Algorithme pratique de Gauss-Jordan pour inverser une matrice A ∈ GL_n(K)",
+              "contenu_latex": "Pour déterminer si $A \\in \\mathcal{M}_n(\\mathbb{K})$ est inversible et calculer $A^{-1}$ :\n1. Former le tableau augmenté $(A \\mid I_n) \\in \\mathcal{M}_{n, 2n}(\\mathbb{K})$.\n2. Appliquer des opérations élémentaires **uniquement sur les lignes** (jamais sur les colonnes !) afin de transformer le bloc de gauche $A$ en sa forme échelonnée réduite $E$ :\n   - Si $E$ possède au moins une ligne nulle (donc $E \\neq I_n$), alors $\\operatorname{rg}(A) < n$ et $A$ **n'est pas inversible**.\n   - Si $E = I_n$, la suite d'opérations élémentaires correspond à une matrice $P \\in GL_n(\\mathbb{K})$ telle que $PA = I_n$. Le bloc de droite vaut alors $P I_n = P = A^{-1}$ !"
+            }
+          ],
+          "illustrations": []
+        },
+        {
+          "numero": "III.3",
+          "titre": "Réduction entière sur Z : algorithme d'Euclide matriciel et forme normale d'Hermite",
+          "blocs": [
+            {
+              "type": "remarque",
+              "titre": "Pourquoi le pivot de Gauss classique échoue-t-il dans M_{n,p}(Z) ?",
+              "contenu_latex": "Dans l'algorithme du pivot de Gauss sur $\\mathbb{K}$, l'élimination d'un coefficient $a_{i, j_k}$ à l'aide du pivot $a_{k, j_k}$ utilise l'opération $L_i \\leftarrow L_i - \\frac{a_{i, j_k}}{a_{k, j_k}} L_k$. Sur $\\mathbb{Z}$, le quotient $\\frac{a_{i, j_k}}{a_{k, j_k}}$ n'est pas entier dès que $a_{k, j_k}$ ne divise pas $a_{i, j_k}$ ! Or, toute opération élémentaire sur les lignes dans $GL_n(\\mathbb{Z})$ n'autorise que des multiplicateurs $\\lambda \\in \\mathbb{Z}$ (et des dilatations par $\\pm 1$). Comment annuler un coefficient entier sans jamais diviser par un entier $\\neq \\pm 1$ ? Grâce à la **division euclidienne** et à l'**algorithme d'Euclide** !"
+            },
+            {
+              "type": "lemme",
+              "titre": "Lemme d'Euclide matriciel sur deux lignes entières",
+              "contenu_latex": "Soient $(a, b) \\in \\mathbb{Z}^2 \\setminus \\{(0, 0)\\}$ et $d = a \\wedge b = \\operatorname{pgcd}(a, b) \\in \\mathbb{N}^*$. Il existe une matrice unimodulaire $U \\in GL_2(\\mathbb{Z})$ (produit de matrices de transvection entières, de permutation et de dilatation par $-1$) telle que :\n$$U \\begin{pmatrix} a \\\\ b \\end{pmatrix} = \\begin{pmatrix} d \\\\ 0 \\end{pmatrix}.$$"
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve constructive par descente euclidienne",
+              "contenu_latex": "Par l'identité de Bézout, il existe $(u, v) \\in \\mathbb{Z}^2$ tel que $au + bv = d$. De plus, en posant $a' = a/d \\in \\mathbb{Z}$ et $b' = b/d \\in \\mathbb{Z}$, on a $a' u + b' v = 1$. Considérons alors la matrice :\n$$U = \\begin{pmatrix} u & v \\\\ -b' & a' \\end{pmatrix} \\in \\mathcal{M}_2(\\mathbb{Z}).$$\nCalculons son déterminant : $\\det(U) = u a' - v (-b') = a' u + b' v = 1$. Donc $U \\in GL_2(\\mathbb{Z})$ ! Et le produit matriciel donne :\n$$U \\begin{pmatrix} a \\\\ b \\end{pmatrix} = \\begin{pmatrix} au + bv \\\\ -b' a + a' b \\end{pmatrix} = \\begin{pmatrix} d \\\\ (-b a + a b)/d \\end{pmatrix} = \\begin{pmatrix} d \\\\ 0 \\end{pmatrix}.$$\nAlgorithmiquement, cette matrice $U$ s'obtient pas à pas en simulant l'algorithme d'Euclide par des opérations élémentaires entières sur les lignes : à chaque division euclidienne $r_{k-1} = q_k r_k + r_{k+1}$, on effectue $L_1 \\leftarrow L_1 - q_k L_2$ puis on échange $L_1 \\leftrightarrow L_2$."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Forme normale d'Hermite (échelonnée réduite sur Z)",
+              "contenu_latex": "Pour toute matrice entière $M \\in \\mathcal{M}_{n,p}(\\mathbb{Z})$, il existe une matrice unimodulaire $P \\in GL_n(\\mathbb{Z})$ telle que $H = PM \\in \\mathcal{M}_{n,p}(\\mathbb{Z})$ soit sous **forme normale d'Hermite** :\n1. $H$ est échelonnée par lignes de rang $r$, avec des colonnes de pivots $1 \\le j_1 < \\dots < j_r \\le p$ ;\n2. Chaque pivot est un entier **strictement positif** : $\\forall k \\in \\llbracket 1, r \\rrbracket,\\; d_k = h_{k, j_k} \\in \\mathbb{N}^*$ ;\n3. Au-dessus de chaque pivot $d_k$, les coefficients sont réduits modulo $d_k$ : $\\forall k \\in \\llbracket 1, r \\rrbracket,\\; \\forall i \\in \\llbracket 1, k-1 \\rrbracket,\\; 0 \\le h_{i, j_k} < d_k$.\nDe plus, la matrice $H$ vérifiant ces trois conditions est **unique**."
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_4_pivot_gauss_echelonnee",
+              "titre": "Comparaison entre forme échelonnée réduite sur K et forme normale d'Hermite sur Z",
+              "legende": "Structure en escalier des pivots : sur un corps K, les pivots valent 1 et les coefficients supérieurs sont annulés ; sur Z, les pivots d_k > 0 sont des PGCD et les coefficients supérieurs sont les restes euclidiens modulo d_k.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 340\" width=\"820\" height=\"340\">\n  <defs>\n    <style>\n      .title { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 15px; font-weight: bold; fill: #0f172a; }\n      .sub { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 13px; font-weight: bold; fill: #1e3a8a; }\n      .cell { font-family: 'DejaVu Mono', monospace; font-size: 14px; fill: #0f172a; }\n      .piv { font-family: 'DejaVu Mono', monospace; font-size: 14px; font-weight: bold; fill: #dc2626; }\n      .zero { font-family: 'DejaVu Mono', monospace; font-size: 14px; fill: #94a3b8; }\n      .txt { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 12px; fill: #334155; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"340\" fill=\"#ffffff\" rx=\"8\"/>\n  <text x=\"410\" y=\"28\" text-anchor=\"middle\" class=\"title\">Anatomie d'une matrice échelonnée réduite sur K vs forme normale d'Hermite sur Z</text>\n  <rect x=\"30\" y=\"50\" width=\"370\" height=\"270\" fill=\"#f8fafc\" stroke=\"#2563eb\" stroke-width=\"1.6\" rx=\"8\"/>\n  <text x=\"215\" y=\"75\" text-anchor=\"middle\" class=\"sub\">Forme échelonnée réduite (Gauss-Jordan sur K)</text>\n  <rect x=\"65\" y=\"95\" width=\"300\" height=\"145\" fill=\"#ffffff\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <polyline points=\"65,125 115,125 115,155 215,155 215,185 265,185 265,215 365,215\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.2\"/>\n  <text x=\"90\" y=\"116\" text-anchor=\"middle\" class=\"piv\">1</text>\n  <text x=\"140\" y=\"116\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"190\" y=\"116\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"240\" y=\"116\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"290\" y=\"116\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"340\" y=\"116\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"90\" y=\"146\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"140\" y=\"146\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"190\" y=\"146\" text-anchor=\"middle\" class=\"piv\">1</text>\n  <text x=\"240\" y=\"146\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"290\" y=\"146\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"340\" y=\"146\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"90\" y=\"176\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"140\" y=\"176\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"190\" y=\"176\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"240\" y=\"176\" text-anchor=\"middle\" class=\"piv\">1</text>\n  <text x=\"290\" y=\"176\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"340\" y=\"176\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"90\" y=\"206\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"140\" y=\"206\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"190\" y=\"206\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"240\" y=\"206\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"290\" y=\"206\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"340\" y=\"206\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"215\" y=\"262\" text-anchor=\"middle\" class=\"txt\">• Pivots égaux à 1 (division autorisée dans K)</text>\n  <text x=\"215\" y=\"280\" text-anchor=\"middle\" class=\"txt\">• Zéros stricts sous ET au-dessus de chaque pivot</text>\n  <text x=\"215\" y=\"298\" text-anchor=\"middle\" class=\"txt\">• Unicité absolue de la forme échelonnée réduite</text>\n  <rect x=\"420\" y=\"50\" width=\"370\" height=\"270\" fill=\"#f8fafc\" stroke=\"#15803d\" stroke-width=\"1.6\" rx=\"8\"/>\n  <text x=\"605\" y=\"75\" text-anchor=\"middle\" class=\"sub\">Forme normale d'Hermite (opérations dans GL_n(Z))</text>\n  <rect x=\"455\" y=\"95\" width=\"300\" height=\"145\" fill=\"#ffffff\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <polyline points=\"455,125 505,125 505,155 605,155 605,185 655,185 655,215 755,215\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/>\n  <text x=\"480\" y=\"116\" text-anchor=\"middle\" class=\"piv\">d_1</text>\n  <text x=\"530\" y=\"116\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"580\" y=\"116\" text-anchor=\"middle\" class=\"cell\">r_{1,2}</text>\n  <text x=\"630\" y=\"116\" text-anchor=\"middle\" class=\"cell\">r_{1,3}</text>\n  <text x=\"680\" y=\"116\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"730\" y=\"116\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"480\" y=\"146\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"530\" y=\"146\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"580\" y=\"146\" text-anchor=\"middle\" class=\"piv\">d_2</text>\n  <text x=\"630\" y=\"146\" text-anchor=\"middle\" class=\"cell\">r_{2,3}</text>\n  <text x=\"680\" y=\"146\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"730\" y=\"146\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"480\" y=\"176\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"530\" y=\"176\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"580\" y=\"176\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"630\" y=\"176\" text-anchor=\"middle\" class=\"piv\">d_3</text>\n  <text x=\"680\" y=\"176\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"730\" y=\"176\" text-anchor=\"middle\" class=\"cell\">*</text>\n  <text x=\"480\" y=\"206\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"530\" y=\"206\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"580\" y=\"206\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"630\" y=\"206\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"680\" y=\"206\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"730\" y=\"206\" text-anchor=\"middle\" class=\"zero\">0</text>\n  <text x=\"605\" y=\"262\" text-anchor=\"middle\" class=\"txt\">• Pivots d_k ∈ N* obtenus par algorithme d'Euclide</text>\n  <text x=\"605\" y=\"280\" text-anchor=\"middle\" class=\"txt\">• Au-dessus de d_k : division euclidienne 0 ≤ r_{i,k} &lt; d_k</text>\n  <text x=\"605\" y=\"298\" text-anchor=\"middle\" class=\"txt\">• Unicité sur Z (sans jamais diviser par un entier ≠ ±1)</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": "IV",
+      "titre": "Systèmes linéaires sur K et systèmes diophantiens linéaires sur Z",
+      "page_debut_estimee": 9,
+      "introduction_pedagogique": "Nous touchons maintenant au cœur opérationnel du chapitre : la résolution complète des systèmes d'équations linéaires. En MPSI, il faut maîtriser deux niveaux de lecture : le niveau calculatoire (savoir résoudre proprement un système à paramètres sans oublier de discussions de cas) et le niveau structurel (comprendre que l'ensemble des solutions est un sous-espace affine $X_0 + \\ker(A)$). Lorsque l'on impose aux inconnues d'être des entiers relatifs ($X \\in \\mathbb{Z}^p$), le problème devient un système diophantien linéaire : l'existence d'une solution réelle ou rationnelle ne suffit plus, il faut tester une condition arithmétique de divisibilité (type Bézout) et décrire le réseau entier des solutions.",
+      "sous_sections": [
+        {
+          "numero": "IV.1",
+          "titre": "Écriture matricielle, compatibilité et structure affine de l'ensemble des solutions",
+          "blocs": [
+            {
+              "type": "definition",
+              "titre": "Système linéaire de n équations à p inconnues",
+              "contenu_latex": "Soit $A = (a_{i,j}) \\in \\mathcal{M}_{n,p}(R)$ (où $R = \\mathbb{K}$ ou $R = \\mathbb{Z}$) et soit $B = \\begin{pmatrix} b_1 \\\\ \\vdots \\\\ b_n \\end{pmatrix} \\in \\mathcal{M}_{n,1}(R)$. Le système linéaire :\n$$(\\mathcal{S}) \\quad \\left\\{ \\begin{array}{ccccccccc} a_{1,1} x_1 & + & a_{1,2} x_2 & + & \\cdots & + & a_{1,p} x_p & = & b_1 \\\\ a_{2,1} x_1 & + & a_{2,2} x_2 & + & \\cdots & + & a_{2,p} x_p & = & b_2 \\\\ \\vdots & & \\vdots & & & & \\vdots & & \\vdots \\\\ a_{n,1} x_1 & + & a_{n,2} x_2 & + & \\cdots & + & a_{n,p} x_p & = & b_n \\end{array} \\right.$$\ns'écrit sous forme matricielle compacte : $AX = B$, d'inconnue $X = \\begin{pmatrix} x_1 \\\\ \\vdots \\\\ x_p \\end{pmatrix} \\in \\mathcal{M}_{p,1}(R)$.\n- La matrice $A$ est la **matrice du système**, $B$ est le **second membre**, et $(A \\mid B) \\in \\mathcal{M}_{n, p+1}(R)$ est la **matrice augmentée**.\n- Le système $(\\mathcal{S}_0) : AX = 0_{n,1}$ est appelé **système homogène associé** à $(\\mathcal{S})$."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Structure de l'ensemble des solutions (Principe de superposition affine)",
+              "contenu_latex": "Notons $\\mathcal{S} = \\{X \\in \\mathcal{M}_{p,1}(R) \\mid AX = B\\}$ l'ensemble des solutions de $(\\mathcal{S})$ et $\\mathcal{S}_0 = \\{X \\in \\mathcal{M}_{p,1}(R) \\mid AX = 0_{n,1}\\} = \\ker_R(A)$ l'ensemble des solutions du système homogène associé.\n1. $\\mathcal{S}_0$ est un sous-espace vectoriel de $\\mathcal{M}_{p,1}(\\mathbb{K})$ (si $R = \\mathbb{K}$) ou un sous-$\\mathbb{Z}$-module de $\\mathcal{M}_{p,1}(\\mathbb{Z})$ (si $R = \\mathbb{Z}$). En particulier, $\\mathcal{S}_0$ n'est jamais vide car $0_{p,1} \\in \\mathcal{S}_0$.\n2. Si $\\mathcal{S} = \\emptyset$, le système est dit **incompatible**.\n3. Si $\\mathcal{S} \\neq \\emptyset$ (système **compatible**) et si $X_0 \\in \\mathcal{S}$ est une **solution particulière** fixée, alors :\n$$\\mathcal{S} = X_0 + \\mathcal{S}_0 = \\{ X_0 + H \\mid H \\in \\mathcal{S}_0 \\}.$$\nAutrement dit : **la solution générale du système avec second membre est la somme d'une solution particulière et de la solution générale du système homogène associé**."
+            },
+            {
+              "type": "demonstration",
+              "titre": "Preuve par double inclusion (valable sur K comme sur Z)",
+              "contenu_latex": "Supposons $\\mathcal{S} \\neq \\emptyset$ et fixons $X_0 \\in \\mathcal{S}$, de sorte que $A X_0 = B$.\n- Soit $X \\in \\mathcal{S}$. Alors $AX = B = AX_0$, d'où par linéarité $A(X - X_0) = AX - AX_0 = 0_{n,1}$. En posant $H = X - X_0 \\in \\mathcal{M}_{p,1}(R)$, on a $H \\in \\mathcal{S}_0$ et $X = X_0 + H \\in X_0 + \\mathcal{S}_0$.\n- Réciproquement, soit $X = X_0 + H$ avec $H \\in \\mathcal{S}_0$. Alors $AX = A(X_0 + H) = AX_0 + AH = B + 0_{n,1} = B$, donc $X \\in \\mathcal{S}$."
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_5_structure_affine_solutions",
+              "titre": "Représentation géométrique de S = X_0 + Ker(A) dans R^n et dans le réseau Z^n",
+              "legende": "Translation du noyau S_0 = Ker(A) par un vecteur solution particulière X_0, illustrant la différence entre un sous-espace affine continu et les points de grille entiers.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 350\" width=\"820\" height=\"350\">\n  <defs>\n    <marker id=\"vec\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n    <marker id=\"vec2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n    <style>\n      .title { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 15px; font-weight: bold; fill: #0f172a; }\n      .txt { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 12px; fill: #1e293b; }\n      .math { font-family: 'DejaVu Serif', Georgia, serif; font-size: 13px; font-style: italic; fill: #0f172a; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"350\" fill=\"#ffffff\" rx=\"8\"/>\n  <text x=\"410\" y=\"28\" text-anchor=\"middle\" class=\"title\">Structure affine de l'ensemble des solutions : S = X_0 + Ker(A) (cas réel vs réseau entier Z^n)</text>\n  <g stroke=\"#e2e8f0\" stroke-width=\"1\">\n    <line x1=\"80\" y1=\"60\" x2=\"80\" y2=\"300\"/>\n    <line x1=\"140\" y1=\"60\" x2=\"140\" y2=\"300\"/>\n    <line x1=\"200\" y1=\"60\" x2=\"200\" y2=\"300\"/>\n    <line x1=\"260\" y1=\"60\" x2=\"260\" y2=\"300\"/>\n    <line x1=\"320\" y1=\"60\" x2=\"320\" y2=\"300\"/>\n    <line x1=\"380\" y1=\"60\" x2=\"380\" y2=\"300\"/>\n    <line x1=\"440\" y1=\"60\" x2=\"440\" y2=\"300\"/>\n    <line x1=\"50\" y1=\"90\" x2=\"470\" y2=\"90\"/>\n    <line x1=\"50\" y1=\"150\" x2=\"470\" y2=\"150\"/>\n    <line x1=\"50\" y1=\"210\" x2=\"470\" y2=\"210\"/>\n    <line x1=\"50\" y1=\"270\" x2=\"470\" y2=\"270\"/>\n  </g>\n  <circle cx=\"140\" cy=\"270\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"122\" y=\"286\" class=\"math\">O (0,0)</text>\n  <line x1=\"60\" y1=\"310\" x2=\"440\" y2=\"120\" stroke=\"#2563eb\" stroke-width=\"2.2\" stroke-dasharray=\"6,4\"/>\n  <text x=\"395\" y=\"112\" class=\"math\" fill=\"#2563eb\">S_0 = Ker(A)</text>\n  <line x1=\"60\" y1=\"220\" x2=\"440\" y2=\"30\" stroke=\"#16a34a\" stroke-width=\"2.5\"/>\n  <text x=\"360\" y=\"55\" class=\"math\" fill=\"#15803d\">S = X_0 + Ker(A)</text>\n  <line x1=\"140\" y1=\"270\" x2=\"197\" y2=\"155\" stroke=\"#dc2626\" stroke-width=\"2.2\" marker-end=\"url(#vec)\"/>\n  <text x=\"150\" y=\"205\" class=\"math\" fill=\"#dc2626\">X_0</text>\n  <circle cx=\"80\" cy=\"210\" r=\"5\" fill=\"#15803d\"/>\n  <circle cx=\"200\" cy=\"150\" r=\"5.5\" fill=\"#dc2626\"/>\n  <text x=\"208\" y=\"164\" class=\"math\">X_0 ∈ Z^n</text>\n  <circle cx=\"320\" cy=\"90\" r=\"5\" fill=\"#15803d\"/>\n  <text x=\"328\" y=\"102\" class=\"math\">X_0 + u</text>\n  <line x1=\"140\" y1=\"270\" x2=\"255\" y2=\"212\" stroke=\"#2563eb\" stroke-width=\"2.2\" marker-end=\"url(#vec2)\"/>\n  <text x=\"205\" y=\"255\" class=\"math\" fill=\"#2563eb\">u ∈ Ker_Z(A)</text>\n  <rect x=\"495\" y=\"60\" width=\"295\" height=\"240\" fill=\"#f8fafc\" stroke=\"#334155\" stroke-width=\"1.5\" rx=\"8\"/>\n  <text x=\"642\" y=\"88\" text-anchor=\"middle\" class=\"title\">Principe de superposition affine</text>\n  <text x=\"512\" y=\"118\" class=\"txt\">1. Si S ≠ ∅, il existe une solution X_0.</text>\n  <text x=\"512\" y=\"144\" class=\"math\">AX = B ⇔ AX = AX_0 ⇔ A(X - X_0) = 0</text>\n  <text x=\"512\" y=\"172\" class=\"txt\">2. Sur un corps K :</text>\n  <text x=\"524\" y=\"192\" class=\"txt\">dim(S) = n - rg(A) (théorème du rang).</text>\n  <text x=\"512\" y=\"220\" class=\"txt\">3. Sur l'anneau Z (points de grille) :</text>\n  <text x=\"524\" y=\"240\" class=\"txt\">S ∩ Z^n peut être vide même si S_R ≠ ∅</text>\n  <text x=\"524\" y=\"258\" class=\"txt\">(condition de divisibilité / Bézout).</text>\n  <text x=\"524\" y=\"280\" class=\"txt\">Si X_0 ∈ Z^n, S_Z = X_0 + (Ker(A) ∩ Z^n).</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "numero": "IV.2",
+          "titre": "Systèmes de Cramer, rang et théorème de Rouché-Fontené sur K",
+          "blocs": [
+            {
+              "type": "proposition",
+              "titre": "Invariance de l'ensemble des solutions par opérations élémentaires sur les lignes",
+              "contenu_latex": "Pour toute matrice inversible $P \\in GL_n(R)$ (et en particulier pour tout produit d'opérations élémentaires sur les lignes), les systèmes $AX = B$ et $(PA)X = PB$ ont **exactement le même ensemble de solutions** dans $\\mathcal{M}_{p,1}(R)$."
+            },
+            {
+              "type": "theoreme",
+              "titre": "Théorème de Rouché-Fontené et dimension de l'espace des solutions sur K",
+              "contenu_latex": "Soit $AX = B$ un système linéaire de $n$ équations à $p$ inconnues à coefficients dans un corps $\\mathbb{K}$. Notons $r = \\operatorname{rg}(A)$.\n1. **Condition de compatibilité** : Le système $AX = B$ est compatible ($\\mathcal{S} \\neq \\emptyset$) si et seulement si $B \\in \\operatorname{Im}(A)$, c'est-à-dire si et seulement si $\\operatorname{rg}(A \\mid B) = \\operatorname{rg}(A)$ (après échelonnement de la matrice augmentée $(A \\mid B)$, les $n - r$ dernières lignes ont un second membre nul).\n2. **Structure de $\\mathcal{S}$ en cas de compatibilité** : Lorsque $\\mathcal{S} \\neq \\emptyset$, $\\mathcal{S}$ est un sous-espace affine de $\\mathcal{M}_{p,1}(\\mathbb{K})$ de dimension :\n$$\\dim(\\mathcal{S}) = \\dim(\\ker A) = p - r.$$\nConcrètement, les $r$ inconnues correspondant aux colonnes de pivots sont appelées **inconnues principales** et s'expriment uniquement en fonction des $p - r$ autres inconnues, appelées **inconnues secondaires (ou paramètres libres)**."
+            },
+            {
+              "type": "definition",
+              "titre": "Systèmes de Cramer",
+              "contenu_latex": "On dit que le système $AX = B$ est un **système de Cramer** s'il est carré ($n = p$) et si sa matrice $A$ est inversible ($A \\in GL_n(\\mathbb{K})$, i.e. $\\operatorname{rg}(A) = n$ ou $\\det(A) \\neq 0$). Un système de Cramer admet pour tout second membre $B \\in \\mathcal{M}_{n,1}(\\mathbb{K})$ une **unique solution**, donnée par $X = A^{-1} B$."
+            }
+          ],
+          "illustrations": []
+        },
+        {
+          "numero": "IV.3",
+          "titre": "Résolution complète des systèmes linéaires dans Z^p (théorème de Bézout matriciel et forme de Smith)",
+          "blocs": [
+            {
+              "type": "theoreme",
+              "titre": "Réduction diagonale entière (Forme normale de Smith) et résolution dans Z^p",
+              "contenu_latex": "Soit $A \\in \\mathcal{M}_{n,p}(\\mathbb{Z})$ une matrice non nulle de rang $r$. Il existe deux matrices unimodulaires $P \\in GL_n(\\mathbb{Z})$ et $Q \\in GL_p(\\mathbb{Z})$ (obtenues par opérations élémentaires entières sur les lignes ET sur les colonnes) telles que :\n$$D = PAQ = \\begin{pmatrix} d_1 & 0 & \\cdots & 0 & 0 & \\cdots & 0 \\\\ 0 & d_2 & \\cdots & 0 & 0 & \\cdots & 0 \\\\ \\vdots & \\vdots & \\ddots & \\vdots & \\vdots & & \\vdots \\\\ 0 & 0 & \\cdots & d_r & 0 & \\cdots & 0 \\\\ 0 & 0 & \\cdots & 0 & 0 & \\cdots & 0 \\\\ \\vdots & \\vdots & & \\vdots & \\vdots & & \\vdots \\\\ 0 & 0 & \\cdots & 0 & 0 & \\cdots & 0 \\end{pmatrix} \\in \\mathcal{M}_{n,p}(\\mathbb{Z}),$$\noù $d_1, \\dots, d_r \\in \\mathbb{N}^*$ sont des entiers strictement positifs vérifiant la chaîne de divisibilité $d_1 \\mid d_2 \\mid \\dots \\mid d_r$ (appelés **facteurs invariants** de $A$)."
+            },
+            {
+              "type": "corollaire",
+              "titre": "Critère exact de résolution d'un système linéaire dans Z^p",
+              "contenu_latex": "Considérons le système diophantien linéaire $AX = B$ d'inconnue $X \\in \\mathbb{Z}^p$, avec $A \\in \\mathcal{M}_{n,p}(\\mathbb{Z})$ et $B \\in \\mathbb{Z}^n$. Avec les notations $PAQ = D$ précédentes, posons $Y = Q^{-1} X \\in \\mathbb{Z}^p$ (bijection linéaire unimodulaire de $\\mathbb{Z}^p$ sur $\\mathbb{Z}^p$ car $Q \\in GL_p(\\mathbb{Z})$) et $C = PB = \\begin{pmatrix} c_1 \\\\ \\vdots \\\\ c_n \\end{pmatrix} \\in \\mathbb{Z}^n$. Alors :\n$$AX = B \\iff PAX = PB \\iff (PAQ)(Q^{-1}X) = PB \\iff DY = C \\iff \\left\\{ \\begin{array}{ll} d_1 y_1 = c_1, \\\\ \\quad \\vdots \\\\ d_r y_r = c_r, \\\\ 0 = c_{r+1} = \\dots = c_n. \\end{array} \\right.$$\nPar conséquent, le système possède des solutions entières dans $\\mathbb{Z}^p$ **si et seulement si** :\n1. Pour tout $i \\in \\llbracket r+1, n \\rrbracket$, $c_i = 0$ (compatibilité sur $\\mathbb{Q}$) ;\n2. Pour tout $k \\in \\llbracket 1, r \\rrbracket$, $d_k$ divise $c_k$ dans $\\mathbb{Z}$ ($d_k \\mid c_k$).\nLorsque ces conditions sont réunies, en notant $C_1(Q), \\dots, C_p(Q)$ les colonnes de $Q$, l'ensemble des solutions entières est donné explicitement par :\n$$\\mathcal{S}_{\\mathbb{Z}} = X_0 + \\bigoplus_{k=r+1}^p \\mathbb{Z} C_k(Q), \\qquad \\text{où } X_0 = \\sum_{k=1}^r \\frac{c_k}{d_k} C_k(Q) \\in \\mathbb{Z}^p.$$"
+            },
+            {
+              "type": "exemple",
+              "titre": "Résolution complète d'un système linéaire sur Z par réduction unimodulaire",
+              "contenu_latex": "Résolvons dans $\\mathbb{Z}^3$ le système :\n$$(\\mathcal{S}) \\quad \\left\\{ \\begin{array}{rcrcrcl} 2x & + & 4y & + & 6z & = & 8 \\\\ 3x & + & 9y & + & 15z & = & 21 \\end{array} \\right.$$\nLa matrice du système est $A = \\begin{pmatrix} 2 & 4 & 6 \\\\ 3 & 9 & 15 \\end{pmatrix}$ et $B = \\begin{pmatrix} 8 \\\\ 21 \\end{pmatrix}$.\n- **Étape 1 (Opérations sur les lignes dans $GL_2(\\mathbb{Z})$)** : On effectue $L_2 \\leftarrow L_2 - L_1$ (on obtient $\\begin{pmatrix} 2 & 4 & 6 \\\\ 1 & 5 & 9 \\end{pmatrix}$), puis $L_1 \\leftrightarrow L_2$ (on obtient $\\begin{pmatrix} 1 & 5 & 9 \\\\ 2 & 4 & 6 \\end{pmatrix}$), puis $L_2 \\leftarrow L_2 - 2L_1$ :\n$$P A = \\begin{pmatrix} 1 & 5 & 9 \\\\ 0 & -6 & -12 \\end{pmatrix}, \\qquad \\text{avec } P = \\begin{pmatrix} -1 & 1 \\\\ 3 & -2 \\end{pmatrix} \\in GL_2(\\mathbb{Z}) \\quad (\\det P = -1).$$\nLe second membre transformé vaut $C = PB = \\begin{pmatrix} -8 + 21 \\\\ 24 - 42 \\end{pmatrix} = \\begin{pmatrix} 13 \\\\ -18 \\end{pmatrix}$.\n- **Étape 2 (Opérations sur les colonnes dans $GL_3(\\mathbb{Z})$)** : Sur la matrice $PA$, on annule le $5$ et le $9$ de la première ligne par $C_2 \\leftarrow C_2 - 5C_1$ et $C_3 \\leftarrow C_3 - 9C_1$, puis on annule le $-12$ de la deuxième ligne par $C_3 \\leftarrow C_3 - 2C_2$, et enfin on change le signe de $C_2$ ($C_2 \\leftarrow -C_2$). En appliquant exactement ces mêmes opérations colonnes à $I_3$, on obtient :\n$$D = PAQ = \\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & 6 & 0 \\end{pmatrix}, \\qquad Q = \\begin{pmatrix} 1 & 5 & -1 \\\\ 0 & -1 & 2 \\\\ 0 & 0 & -1 \\end{pmatrix} \\in GL_3(\\mathbb{Z}) \\quad (\\det Q = 1).$$\n- **Étape 3 (Test de divisibilité et lecture des solutions)** : Le système $DY = C$ s'écrit $1 \\cdot y_1 = 13$ et $6 \\cdot y_2 = -18$, avec $y_3 = t \\in \\mathbb{Z}$ libre. Comme $1 \\mid 13$ et $6 \\mid -18$, le système est compatible dans $\\mathbb{Z}^3$ et donne $y_1 = 13$, $y_2 = -3$, $y_3 = t$. On remonte à $X = QY$ :\n$$X = \\begin{pmatrix} 1 & 5 & -1 \\\\ 0 & -1 & 2 \\\\ 0 & 0 & -1 \\end{pmatrix} \\begin{pmatrix} 13 \\\\ -3 \\\\ t \\end{pmatrix} = \\begin{pmatrix} -2 - t \\\\ 3 + 2t \\\\ -t \\end{pmatrix} = \\begin{pmatrix} -2 \\\\ 3 \\\\ 0 \\end{pmatrix} + t \\begin{pmatrix} -1 \\\\ 2 \\\\ -1 \\end{pmatrix}, \\qquad t \\in \\mathbb{Z}.$$"
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "fig_6_arbre_decision_resolution",
+              "titre": "Logigramme décisionnel complet pour la résolution d'un système AX = B",
+              "legende": "Comparaison opérationnelle entre la méthode du pivot de Gauss sur un corps K et la réduction unimodulaire sur l'anneau Z.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 380\" width=\"820\" height=\"380\">\n  <defs>\n    <marker id=\"arr6\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#334155\"/>\n    </marker>\n    <style>\n      .title { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 15px; font-weight: bold; fill: #0f172a; }\n      .boxt { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 12px; font-weight: bold; fill: #0f172a; }\n      .txt { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 11px; fill: #1e293b; }\n    </style>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"380\" fill=\"#ffffff\" rx=\"8\"/>\n  <text x=\"410\" y=\"26\" text-anchor=\"middle\" class=\"title\">Logigramme méthodologique : Résolution d'un système linéaire AX = B</text>\n  <rect x=\"270\" y=\"42\" width=\"280\" height=\"44\" fill=\"#1e3a8a\" rx=\"6\"/>\n  <text x=\"410\" y=\"68\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial\" font-size=\"13\" font-weight=\"bold\" fill=\"#ffffff\">Système linéaire AX = B (n équations, p inconnues)</text>\n  <line x1=\"340\" y1=\"86\" x2=\"210\" y2=\"120\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#arr6)\"/>\n  <line x1=\"480\" y1=\"86\" x2=\"610\" y2=\"120\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#arr6)\"/>\n  <rect x=\"60\" y=\"122\" width=\"300\" height=\"44\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.6\" rx=\"6\"/>\n  <text x=\"210\" y=\"148\" text-anchor=\"middle\" class=\"boxt\">Cas 1 : Scalaires dans un corps K (R ou C)</text>\n  <line x1=\"210\" y1=\"166\" x2=\"210\" y2=\"195\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#arr6)\"/>\n  <rect x=\"60\" y=\"197\" width=\"300\" height=\"54\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"1.4\" rx=\"6\"/>\n  <text x=\"210\" y=\"218\" text-anchor=\"middle\" class=\"boxt\">Pivot de Gauss sur matrice augmentée (A | B)</text>\n  <text x=\"210\" y=\"238\" text-anchor=\"middle\" class=\"txt\">Test d'incompatibilité : ligne (0 ... 0 | b'_i) avec b'_i ≠ 0 ⇒ S = ∅</text>\n  <line x1=\"210\" y1=\"251\" x2=\"210\" y2=\"280\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#arr6)\"/>\n  <rect x=\"60\" y=\"282\" width=\"300\" height=\"76\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.6\" rx=\"6\"/>\n  <text x=\"210\" y=\"302\" text-anchor=\"middle\" class=\"boxt\">Si compatible : r = rg(A) = rg(A | B)</text>\n  <text x=\"210\" y=\"320\" text-anchor=\"middle\" class=\"txt\">• r = p (Cramer) : solution unique X = A⁻¹B</text>\n  <text x=\"210\" y=\"338\" text-anchor=\"middle\" class=\"txt\">• r &lt; p : p - r paramètres libres, dim(S) = p - r</text>\n  <rect x=\"460\" y=\"122\" width=\"300\" height=\"44\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.6\" rx=\"6\"/>\n  <text x=\"610\" y=\"148\" text-anchor=\"middle\" class=\"boxt\">Cas 2 : Inconnues entières X ∈ Z^p (A ∈ M_{n,p}(Z))</text>\n  <line x1=\"610\" y1=\"166\" x2=\"610\" y2=\"195\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#arr6)\"/>\n  <rect x=\"460\" y=\"197\" width=\"300\" height=\"54\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"1.4\" rx=\"6\"/>\n  <text x=\"610\" y=\"218\" text-anchor=\"middle\" class=\"boxt\">Opérations unimodulaires (GL_n(Z) et GL_p(Z))</text>\n  <text x=\"610\" y=\"238\" text-anchor=\"middle\" class=\"txt\">Algorithme d'Euclide / Hermite / Smith (sans fraction)</text>\n  <line x1=\"610\" y1=\"251\" x2=\"610\" y2=\"280\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#arr6)\"/>\n  <rect x=\"460\" y=\"282\" width=\"300\" height=\"76\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.6\" rx=\"6\"/>\n  <text x=\"610\" y=\"302\" text-anchor=\"middle\" class=\"boxt\">Condition de Bézout / divisibilité</text>\n  <text x=\"610\" y=\"320\" text-anchor=\"middle\" class=\"txt\">• Facteurs invariants d_k divisent les seconds membres</text>\n  <text x=\"610\" y=\"338\" text-anchor=\"middle\" class=\"txt\">• S_Z = X_0 + Vect_Z(u_1, ..., u_{p-r})</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "numero": "V",
+      "titre": "Travaux dirigés : Exercices corrigés détaillés (type DS et khôlles MPSI)",
+      "page_debut_estimee": 11,
+      "introduction_pedagogique": "Pour ancrer durablement les réflexes de calcul et de rédaction attendus aux concours, cette dernière partie propose quatre exercices classiques de MPSI entièrement rédigés. Chaque correction distingue l'analyse au brouillon de la rédaction rigoureuse.",
+      "sous_sections": [
+        {
+          "numero": "V.1",
+          "titre": "Algèbre matricielle, commutants et puissances de matrices entières",
+          "blocs": [
+            {
+              "type": "exercice_corrige",
+              "titre": "Exercice 1 — Détermination du commutant d'une matrice et inversibilité sur Z",
+              "contenu_latex": "**Énoncé** : Soit $A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 3 \\end{pmatrix} \\in \\mathcal{M}_2(\\mathbb{Z})$.\n1. Déterminer l'ensemble $\\mathcal{C}_{\\mathbb{Z}}(A) = \\{M \\in \\mathcal{M}_2(\\mathbb{Z}) \\mid AM = MA\\}$ des matrices entières qui commutent avec $A$.\n2. Déterminer l'intersection $\\mathcal{C}_{\\mathbb{Z}}(A) \\cap GL_2(\\mathbb{Z})$.\n\n**Correction détaillée** :\n1. Soit $M = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} \\in \\mathcal{M}_2(\\mathbb{Z})$. Calculons les deux produits :\n$$AM = \\begin{pmatrix} 1 & 2 \\\\ 0 & 3 \\end{pmatrix} \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = \\begin{pmatrix} a + 2c & b + 2d \\\\ 3c & 3d \\end{pmatrix}, \\qquad MA = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} \\begin{pmatrix} 1 & 2 \\\\ 0 & 3 \\end{pmatrix} = \\begin{pmatrix} a & 2a + 3b \\\\ c & 2c + 3d \\end{pmatrix}.$$\nPar identification coefficient par coefficient, $AM = MA$ équivaut au système linéaire homogène :\n$$\\left\\{ \\begin{array}{rcl} a + 2c & = & a \\\\ b + 2d & = & 2a + 3b \\\\ 3c & = & c \\\\ 3d & = & 2c + 3d \\end{array} \\right. \\iff \\left\\{ \\begin{array}{rcl} 2c & = & 0 \\\\ 2d - 2a - 2b & = & 0 \\end{array} \\right. \\iff \\left\\{ \\begin{array}{rcl} c & = & 0 \\\\ d & = & a + b \\end{array} \\right.$$\n(car $\\mathbb{Z}$ est sans $2$-torsion). Ainsi :\n$$\\mathcal{C}_{\\mathbb{Z}}(A) = \\left\\{ \\begin{pmatrix} a & b \\\\ 0 & a + b \\end{pmatrix} \\;\\middle|\\; (a, b) \\in \\mathbb{Z}^2 \\right\\} = \\operatorname{Vect}_{\\mathbb{Z}}(I_2, A).$$\n2. Soit $M = \\begin{pmatrix} a & b \\\\ 0 & a + b \\end{pmatrix} \\in \\mathcal{C}_{\\mathbb{Z}}(A)$. D'après le théorème de caractérisation de $GL_2(\\mathbb{Z})$, $M \\in GL_2(\\mathbb{Z}) \\iff \\det(M) = \\pm 1$. Or $\\det(M) = a(a + b)$. Comme $a \\in \\mathbb{Z}$ et $a + b \\in \\mathbb{Z}$, leur produit vaut $\\pm 1$ si et seulement si $a \\in \\{-1, +1\\}$ et $a + b \\in \\{-1, +1\\}$, ce qui fournit exactement **quatre** matrices unimodulaires dans le commutant :\n$$\\mathcal{C}_{\\mathbb{Z}}(A) \\cap GL_2(\\mathbb{Z}) = \\left\\{ \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix},\\; \\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix},\\; \\begin{pmatrix} 1 & -2 \\\\ 0 & -1 \\end{pmatrix},\\; \\begin{pmatrix} -1 & 2 \\\\ 0 & 1 \\end{pmatrix} \\right\\}.$$"
+            },
+            {
+              "type": "exercice_corrige",
+              "titre": "Exercice 2 — Polynôme annulateur, calcul de A^n et inversibilité",
+              "contenu_latex": "**Énoncé** : Soit $A = \\begin{pmatrix} 2 & -1 & 1 \\\\ -1 & 2 & -1 \\\\ 1 & -1 & 2 \\end{pmatrix} \\in \\mathcal{M}_3(\\mathbb{Z})$.\n1. Calculer $A^2 - 5A + 4I_3$. En déduire que $A$ est inversible dans $GL_3(\\mathbb{Q})$ mais pas dans $GL_3(\\mathbb{Z})$, et exprimer $A^{-1}$.\n2. Pour tout $n \\in \\mathbb{N}$, déterminer l'expression explicite de $A^n$ par division euclidienne de $X^n$ par $X^2 - 5X + 4$.\n\n**Correction détaillée** :\n1. Un calcul direct donne :\n$$A^2 = \\begin{pmatrix} 6 & -5 & 5 \\\\ -5 & 6 & -5 \\\\ 5 & -5 & 6 \\end{pmatrix}, \\qquad 5A - 4I_3 = \\begin{pmatrix} 6 & -5 & 5 \\\\ -5 & 6 & -5 \\\\ 5 & -5 & 6 \\end{pmatrix}.$$\nAinsi $A^2 - 5A + 4I_3 = 0_3$, soit $A(5I_3 - A) = 4I_3$. En divisant par $4 \\in \\mathbb{Q}^*$, on en déduit que $A \\in GL_3(\\mathbb{Q})$ avec :\n$$A^{-1} = \\frac{1}{4}(5I_3 - A) = \\frac{1}{4} \\begin{pmatrix} 3 & 1 & -1 \\\\ 1 & 3 & 1 \\\\ -1 & 1 & 3 \\end{pmatrix} \\notin \\mathcal{M}_3(\\mathbb{Z}).$$\nComme l'inverse dans $\\mathcal{M}_3(\\mathbb{Q})$ est unique et n'appartient pas à $\\mathcal{M}_3(\\mathbb{Z})$, $A \\notin GL_3(\\mathbb{Z})$ (d'ailleurs, $\\det(A) = 4 \\notin \\{-1, +1\\}$).\n2. Pour tout $n \\in \\mathbb{N}$, effectuons la division euclidienne dans $\\mathbb{R}[X]$ de $X^n$ par $P(X) = X^2 - 5X + 4 = (X - 1)(X - 4)$ : il existe $Q_n \\in \\mathbb{R}[X]$ et $(\\alpha_n, \\beta_n) \\in \\mathbb{R}^2$ tels que :\n$$X^n = (X^2 - 5X + 4) Q_n(X) + \\alpha_n X + \\beta_n.$$\nEn évaluant en les racines $X = 1$ et $X = 4$ de $P$, il vient $\\alpha_n + \\beta_n = 1$ et $4\\alpha_n + \\beta_n = 4^n$, d'où $\\alpha_n = \\frac{4^n - 1}{3}$ et $\\beta_n = \\frac{4 - 4^n}{3}$. En substituant $X = A$ (puisque $P(A) = 0_3$) :\n$$A^n = \\frac{4^n - 1}{3} A + \\frac{4 - 4^n}{3} I_3 = \\frac{1}{3} \\begin{pmatrix} 4^n + 2 & 1 - 4^n & 4^n - 1 \\\\ 1 - 4^n & 4^n + 2 & 1 - 4^n \\\\ 4^n - 1 & 1 - 4^n & 4^n + 2 \\end{pmatrix}.$$\n(Remarque : par le petit théorème de Fermat, $4^n \\equiv 1 \\pmod 3$, donc tous les coefficients de $A^n$ sont bien des entiers relatifs !)"
+            }
+          ],
+          "illustrations": []
+        },
+        {
+          "numero": "V.2",
+          "titre": "Inversibilité dans GL_n(Z) et résolution de systèmes linéaires à paramètres ou à inconnues entières",
+          "blocs": [
+            {
+              "type": "exercice_corrige",
+              "titre": "Exercice 3 — Système linéaire à paramètre réel m ∈ R",
+              "contenu_latex": "**Énoncé** : Discuter et résoudre suivant les valeurs du paramètre $m \\in \\mathbb{R}$ le système :\n$$(\\mathcal{S}_m) \\quad \\left\\{ \\begin{array}{rcrcrcl} x & + & my & + & z & = & 1 \\\\ mx & + & y & + & z & = & m \\\\ x & + & y & + & mz & = & m^2 \\end{array} \\right.$$\n\n**Correction détaillée** :\nÉcrivons la matrice augmentée et appliquons l'algorithme du pivot de Gauss en choisissant le coefficient $1$ en position $(1,1)$ pour éviter toute division par $m$ :\n$$\\left(\\begin{array}{ccc|c} 1 & m & 1 & 1 \\\\ m & 1 & 1 & m \\\\ 1 & 1 & m & m^2 \\end{array}\\right) \\xrightarrow{\\substack{L_2 \\leftarrow L_2 - mL_1 \\\\ L_3 \\leftarrow L_3 - L_1}} \\left(\\begin{array}{ccc|c} 1 & m & 1 & 1 \\\\ 0 & 1 - m^2 & 1 - m & 0 \\\\ 0 & 1 - m & m - 1 & m^2 - 1 \\end{array}\\right).$$\nÉchangeons $L_2$ et $L_3$ pour faire apparaître le facteur $(1 - m)$ en position de pivot :\n$$\\left(\\begin{array}{ccc|c} 1 & m & 1 & 1 \\\\ 0 & 1 - m & m - 1 & m^2 - 1 \\\\ 0 & (1 - m)(1 + m) & 1 - m & 0 \\end{array}\\right) \\xrightarrow{L_3 \\leftarrow L_3 - (1 + m)L_2} \\left(\\begin{array}{ccc|c} 1 & m & 1 & 1 \\\\ 0 & 1 - m & -(1 - m) & -(1 - m)(1 + m) \\\\ 0 & 0 & (1 - m)(m + 2) & (1 - m)(1 + m)^2 \\end{array}\\right).$$\nOn discute alors selon les valeurs d'annulation des pivots $1 - m$ et $m + 2$ :\n- **Cas 1 : $m \\notin \\{1, -2\\}$** : Les trois pivots sont non nuls (système de Cramer). La dernière ligne donne $z = \\frac{(m+1)^2}{m+2}$. La deuxième ligne donne $y - z = -(m+1)$, d'où $y = \\frac{(m+1)^2}{m+2} - (m+1) = \\frac{-(m+1)}{m+2}$. La première ligne donne $x = 1 - my - z = 1 + \\frac{m(m+1) - (m+1)^2}{m+2} = \\frac{1}{m+2}$. Ainsi $\\mathcal{S}_m = \\left\\{ \\left( \\frac{1}{m+2}, \\frac{-(m+1)}{m+2}, \\frac{(m+1)^2}{m+2} \\right) \\right\\}$.\n- **Cas 2 : $m = -2$** : La dernière équation devient $0 \\cdot z = 3 \\cdot (-1)^2 = 3$, absurde ! Le système est **incompatible** : $\\mathcal{S}_{-2} = \\emptyset$.\n- **Cas 3 : $m = 1$** : Les deux dernières lignes sont identiques à $(0 \\; 0 \\; 0 \\mid 0)$ et le système se réduit à l'unique équation $x + y + z = 1$ (rang $1$, deux paramètres libres $y, z$). Ainsi :\n$$\\mathcal{S}_1 = \\left\\{ (1 - y - z, y, z) \\;\\middle|\\; (y, z) \\in \\mathbb{R}^2 \\right\\} = (1, 0, 0) + \\operatorname{Vect}\\big((-1, 1, 0), (-1, 0, 1)\\big).$$"
+            },
+            {
+              "type": "exercice_corrige",
+              "titre": "Exercice 4 — Matrice unimodulaire de GL_3(Z) et système diophantien à 3 inconnues",
+              "contenu_latex": "**Énoncé** : On considère la matrice entière $M = \\begin{pmatrix} 2 & 3 & 1 \\\\ 1 & 2 & 1 \\\\ 3 & 5 & 3 \\end{pmatrix} \\in \\mathcal{M}_3(\\mathbb{Z})$.\n1. Montrer que $M \\in GL_3(\\mathbb{Z})$ et calculer $M^{-1}$ par opérations élémentaires entières sur les lignes.\n2. En déduire l'unique solution entière $X \\in \\mathbb{Z}^3$ du système $MX = \\begin{pmatrix} 5 \\\\ 3 \\\\ 9 \\end{pmatrix}$.\n\n**Correction détaillée** :\n1. Appliquons l'algorithme de Gauss-Jordan entier au tableau augmenté $(M \\mid I_3)$ en commençant par échanger $L_1 \\leftrightarrow L_2$ pour placer le pivot $1$ en haut à gauche :\n$$\\left(\\begin{array}{ccc|ccc} 1 & 2 & 1 & 0 & 1 & 0 \\\\ 2 & 3 & 1 & 1 & 0 & 0 \\\\ 3 & 5 & 3 & 0 & 0 & 1 \\end{array}\\right) \\xrightarrow{\\substack{L_2 \\leftarrow L_2 - 2L_1 \\\\ L_3 \\leftarrow L_3 - 3L_1}} \\left(\\begin{array}{ccc|ccc} 1 & 2 & 1 & 0 & 1 & 0 \\\\ 0 & -1 & -1 & 1 & -2 & 0 \\\\ 0 & -1 & 0 & 0 & -3 & 1 \\end{array}\\right).$$\nEffectuons $L_3 \\leftarrow L_3 - L_2$ puis $L_2 \\leftarrow -L_2$ :\n$$\\left(\\begin{array}{ccc|ccc} 1 & 2 & 1 & 0 & 1 & 0 \\\\ 0 & 1 & 1 & -1 & 2 & 0 \\\\ 0 & 0 & 1 & -1 & -1 & 1 \\end{array}\\right).$$\nOn remonte ensuite pour annuler au-dessus de la diagonale ($L_2 \\leftarrow L_2 - L_3$, $L_1 \\leftarrow L_1 - L_3$, puis $L_1 \\leftarrow L_1 - 2L_2$) :\n$$\\left(\\begin{array}{ccc|ccc} 1 & 2 & 0 & 1 & 2 & -1 \\\\ 0 & 1 & 0 & 0 & 3 & -1 \\\\ 0 & 0 & 1 & -1 & -1 & 1 \\end{array}\\right) \\xrightarrow{L_1 \\leftarrow L_1 - 2L_2} \\left(\\begin{array}{ccc|ccc} 1 & 0 & 0 & 1 & -4 & 1 \\\\ 0 & 1 & 0 & 0 & 3 & -1 \\\\ 0 & 0 & 1 & -1 & -1 & 1 \\end{array}\\right).$$\nComme aucune division autre que par $-1$ n'a été utilisée, $M$ est inversible dans $GL_3(\\mathbb{Z})$ et :\n$$M^{-1} = \\begin{pmatrix} 1 & -4 & 1 \\\\ 0 & 3 & -1 \\\\ -1 & -1 & 1 \\end{pmatrix} \\in \\mathcal{M}_3(\\mathbb{Z}).$$\n2. Comme $M \\in GL_3(\\mathbb{Z})$, l'unique solution dans $\\mathbb{Z}^3$ est donnée directement par :\n$$X = M^{-1} \\begin{pmatrix} 5 \\\\ 3 \\\\ 9 \\end{pmatrix} = \\begin{pmatrix} 1 & -4 & 1 \\\\ 0 & 3 & -1 \\\\ -1 & -1 & 1 \\end{pmatrix} \\begin{pmatrix} 5 \\\\ 3 \\\\ 9 \\end{pmatrix} = \\begin{pmatrix} 5 - 12 + 9 \\\\ 0 + 9 - 9 \\\\ -5 - 3 + 9 \\end{pmatrix} = \\begin{pmatrix} 2 \\\\ 0 \\\\ 1 \\end{pmatrix} \\in \\mathbb{Z}^3.$$"
+            }
+          ],
+          "illustrations": []
+        }
+      ]
+    }
+  ],
+  "synthese_et_formulaire": {
+    "titre": "Formulaire récapitulatif et tableau comparatif : Corps K vs Anneau des entiers relatifs Z",
+    "page_estimee": 12,
+    "tableau_comparatif": [
+      {
+        "notion": "Structure de M_{n,p}(A)",
+        "sur_corps_K": "K-espace vectoriel de dimension np",
+        "sur_anneau_Z": "Z-module libre de rang np"
+      },
+      {
+        "notion": "Inversibilité (GL_n(A))",
+        "sur_corps_K": "det(A) ≠ 0 ⇔ rg(A) = n",
+        "sur_anneau_Z": "det(A) ∈ {-1, +1} (matrices unimodulaires)"
+      },
+      {
+        "notion": "Dilatations élémentaires D_i(λ)",
+        "sur_corps_K": "Tout scalaire λ ∈ K*",
+        "sur_anneau_Z": "Uniquement λ ∈ {-1, +1}"
+      },
+      {
+        "notion": "Forme échelonnée réduite",
+        "sur_corps_K": "Gauss-Jordan : pivots égaux à 1, zéros au-dessus",
+        "sur_anneau_Z": "Hermite : pivots d_k ∈ N* (PGCD), restes modulo d_k au-dessus"
+      },
+      {
+        "notion": "Compatibilité de AX = B",
+        "sur_corps_K": "rg(A | B) = rg(A) (Rouché-Fontené)",
+        "sur_anneau_Z": "rg(A | B) = rg(A) ET divisibilité par les facteurs invariants d_k | c_k"
+      },
+      {
+        "notion": "Ensemble des solutions S",
+        "sur_corps_K": "Sous-espace affine X_0 + Ker(A) de dimension p - r",
+        "sur_anneau_Z": "Réseau affine entier X_0 + ⊕_{k=r+1}^p Z C_k(Q) si compatible"
+      }
+    ],
+    "conseils_redaction_concours": [
+      "Toujours préciser le format des matrices avant d'effectuer un produit ou une somme.",
+      "Toujours justifier la commutation (AB = BA) avant d'appliquer la formule du binôme de Newton.",
+      "Dans une résolution de système linéaire, ne jamais mélanger opérations sur les lignes et opérations sur les colonnes.",
+      "Pour un système entier sur Z, vérifier systématiquement à la fin que la solution trouvée appartient bien à Z^p et satisfait les équations initiales."
+    ]
+  }
+}

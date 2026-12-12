@@ -1,7 +1,11 @@
 "use server";
 
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+
+import { userSaves } from "@/db/schema";
+import { getSessionUser } from "@/lib/auth/session";
+import { requireDb } from "@/lib/db";
 
 const saveSchema = z.object({
   itemType: z.enum(["course", "exercise"]),
@@ -17,40 +21,77 @@ export async function toggleSave(input: unknown): Promise<SaveResult> {
   const parsed = saveSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "database" };
 
-  let supabase;
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "auth" };
+
+  let db;
   try {
-    supabase = await createClient();
+    db = await requireDb();
   } catch {
     return { ok: false, error: "config" };
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { ok: false, error: "auth" };
-
   const { itemType, itemId, saved } = parsed.data;
 
-  if (saved) {
-    const { error } = await supabase.from("user_saves").upsert(
-      { user_id: user.id, item_type: itemType, item_id: itemId },
-      { onConflict: "user_id,item_type,item_id" },
-    );
-    if (error) {
-      console.error("[medil] save:", error);
-      return { ok: false, error: "database" };
+  try {
+    if (saved) {
+      await db
+        .insert(userSaves)
+        .values({ userId: user.id, itemType, itemId })
+        .onConflictDoNothing();
+    } else {
+      await db
+        .delete(userSaves)
+        .where(
+          and(
+            eq(userSaves.userId, user.id),
+            eq(userSaves.itemType, itemType),
+            eq(userSaves.itemId, itemId),
+          ),
+        );
     }
-  } else {
-    const { error } = await supabase
-      .from("user_saves")
-      .delete()
-      .match({ user_id: user.id, item_type: itemType, item_id: itemId });
-    if (error) {
-      console.error("[medil] unsave:", error);
-      return { ok: false, error: "database" };
-    }
+  } catch (error) {
+    console.error("[medil] save:", error);
+    return { ok: false, error: "database" };
   }
 
   return { ok: true, saved };
+}
+
+export type SaveStateResult =
+  | { ok: true; authenticated: boolean; saved: boolean }
+  | { ok: false; error: "config" | "database" };
+
+/** Server-side read used by the save button to hydrate its state. */
+export async function getSaveState(
+  itemType: "course" | "exercise",
+  itemId: string,
+): Promise<SaveStateResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: true, authenticated: false, saved: false };
+
+  let db;
+  try {
+    db = await requireDb();
+  } catch {
+    return { ok: false, error: "config" };
+  }
+
+  try {
+    const [row] = await db
+      .select({ itemId: userSaves.itemId })
+      .from(userSaves)
+      .where(
+        and(
+          eq(userSaves.userId, user.id),
+          eq(userSaves.itemType, itemType),
+          eq(userSaves.itemId, itemId),
+        ),
+      )
+      .limit(1);
+    return { ok: true, authenticated: true, saved: Boolean(row) };
+  } catch (error) {
+    console.error("[medil] save state:", error);
+    return { ok: false, error: "database" };
+  }
 }

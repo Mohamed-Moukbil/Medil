@@ -3,8 +3,9 @@ import type { MathsCourseChapter } from "./maths-commun-types";
 /**
  * Programme commun MPSI / MP2I — second semestre.
  *
- * Même structure que le premier semestre : trois sections par chapitre,
- * une formule centrale et un point de vigilance.
+ * Les chapitres 11 et 12 utilisent le format riche chargé à la demande
+ * via `loadMathsRichChapter` ; les suivants gardent le format compact
+ * (trois sections, une formule centrale et un point de vigilance).
  */
 export const MATHS_SEMESTER_2: MathsCourseChapter[] = [
   {
@@ -18,44 +19,8 @@ export const MATHS_SEMESTER_2: MathsCourseChapter[] = [
       "Calculer un développement limité et l’utiliser pour lever une indétermination.",
       "Déterminer une asymptote et la position relative d’une courbe.",
     ],
-    sections: [
-      {
-        id: "comparaisons-locales",
-        kicker: "01 · Le socle",
-        title: "Comparaisons locales",
-        paragraphs: [
-          String.raw`Les relations <span class="inline-tex" data-tex="o"></span>, <span class="inline-tex" data-tex="O"></span> et <span class="inline-tex" data-tex="\sim"></span> comparent des fonctions au voisinage d’un point. Ce ne sont pas des égalités : ce sont des classes de comportement.`,
-          String.raw`Une équivalence se multiplie et se compose, mais ne s’additionne pas. Les développements limités sont l’outil propre pour additionner des comportements.`,
-        ],
-        formula: String.raw`f\sim g\iff f=g+o(g)`,
-        note: String.raw`Ne somme jamais des équivalents. <span class="inline-tex" data-tex="e^x-(1+x)\sim x^2/2"></span> ne s’obtient pas en remplaçant chaque terme par son équivalent.`,
-      },
-      {
-        id: "developpements-limites",
-        kicker: "02 · La machine",
-        title: "Développements limités",
-        paragraphs: [
-          String.raw`Un DL à l’ordre <span class="inline-tex" data-tex="n"></span> est un polynôme qui approche <span class="inline-tex" data-tex="f"></span> avec une erreur <span class="inline-tex" data-tex="o(x^n)"></span>. Les DL usuels et les opérations permettent de tout calculer.`,
-          String.raw`Taylor-Young fournit le DL d’une fonction assez dérivable ; l’intégration et la dérivation décalent l’ordre. Attention aux conditions de validité au voisinage du point.`,
-          String.raw`<strong>Théorème.</strong> Soit <span class="inline-tex" data-tex="f"></span> une fonction de classe <span class="inline-tex" data-tex="\mathcal{C}^n"></span> au voisinage de <span class="inline-tex" data-tex="0"></span>. Alors <span class="inline-tex" data-tex="f(h)=f(0)+f'(0)h+\frac{f''(0)}{2}h^2+\cdots+\frac{f^{(n)}(0)}{n!}h^n+o(h^n)"></span>. C'est la formule de Taylor-Young, valable sans hypothèse de régularité sur tout un intervalle.`,
-          String.raw`<strong>Démonstration.</strong> Posons <span class="inline-tex" data-tex="g(h)=f(h)-f(0)-f'(0)h-\cdots-\frac{f^{(n)}(0)}{n!}h^n"></span>. Alors <span class="inline-tex" data-tex="g(0)=g'(0)=\cdots=g^{(n-1)}(0)=0"></span> et <span class="inline-tex" data-tex="g^{(n)}(h)=f^{(n)}(h)-f^{(n)}(0)\to0"></span> quand <span class="inline-tex" data-tex="h\to0"></span>. En intégrant successivement <span class="inline-tex" data-tex="n"></span> fois, on obtient <span class="inline-tex" data-tex="g(h)=o(h^n)"></span>.`,
-        ],
-        formula: String.raw`e^x=1+x+\frac{x^2}{2}+\frac{x^3}{6}+o(x^3)`,
-        note: String.raw`Un DL s’écrit toujours avec le terme d’erreur. Sans <span class="inline-tex" data-tex="o(\cdot)"></span>, ce n’est qu’un polynôme, pas une approximation contrôlée.`,
-      },
-      {
-        id: "applications-asymptotiques",
-        kicker: "03 · En pratique",
-        title: "Limites, asymptotes et positions relatives",
-        paragraphs: [
-          String.raw`Les DL calculent des limites, des positions relatives et des asymptotes. Ils remplacent avantageusement les formes indéterminées et les factorisations hasardeuses.`,
-          String.raw`Pour les suites, on se ramène souvent à un DL en <span class="inline-tex" data-tex="1/n"></span>. Le changement de variable est la première étape.`,
-          String.raw`<strong>Exemple.</strong> Le DL <span class="inline-tex" data-tex="\cos x=1-\frac{x^2}{2}+o(x^2)"></span> donne immédiatement <span class="inline-tex" data-tex="\frac{1-\cos x}{x^2}\to\frac12"></span> et <span class="inline-tex" data-tex="\cos x-1\sim-\frac{x^2}{2}"></span>. Il ne faut pas remplacer <span class="inline-tex" data-tex="\cos x"></span> par <span class="inline-tex" data-tex="1"></span> dans une somme : le terme d'ordre <span class="inline-tex" data-tex="2"></span> est précisément celui qui porte l'information.`,
-        ],
-        formula: String.raw`(1+x)^\alpha=1+\alpha x+\frac{\alpha(\alpha-1)}{2}x^2+o(x^2)`,
-        note: String.raw`Pour une asymptote, il faut un développement du type <span class="inline-tex" data-tex="f(x)=ax+b+o(1)"></span>. Un simple équivalent ne donne pas toujours la position relative.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 6,
   },
   {
     id: "espaces-vectoriels-applications-lineaires",
@@ -69,45 +34,8 @@ export const MATHS_SEMESTER_2: MathsCourseChapter[] = [
       "Utiliser les notions de famille libre, génératrice et de base.",
       "Appliquer le théorème du rang et décrire un sous-espace affine.",
     ],
-    sections: [
-      {
-        id: "espaces-vectoriels",
-        kicker: "01 · Le socle",
-        title: "Espaces vectoriels et sous-espaces",
-        paragraphs: [
-          String.raw`Un espace vectoriel est un groupe additif muni d’une multiplication par les scalaires, avec les axiomes de distributivité. Les sous-espaces sont les parties stables par combinaison linéaire.`,
-          String.raw`La somme de deux sous-espaces est directe lorsque l’intersection est nulle ; tout vecteur s’écrit alors de façon unique. C’est la décomposition qui rend les calculs possibles.`,
-        ],
-        formula: String.raw`E=F\oplus G\iff E=F+G\ \text{et}\ F\cap G=\{0\}`,
-        note: String.raw`Une réunion de sous-espaces n’est pas un sous-espace en général. Utilise la somme, pas l’union.`,
-        figure: "vector-plane",
-      },
-      {
-        id: "dimension-finie",
-        kicker: "02 · La dimension",
-        title: "Familles libres, génératrices et bases",
-        paragraphs: [
-          String.raw`Une famille est libre si toute combinaison linéaire nulle a tous ses coefficients nuls ; génératrice si elle engendre l’espace ; base si elle est les deux.`,
-          String.raw`En dimension finie, toutes les bases ont le même cardinal. Le théorème de la base incomplète permet de compléter une famille libre, ou d’extraire une base d’une famille génératrice.`,
-          String.raw`<strong>Théorème.</strong> Si <span class="inline-tex" data-tex="F"></span> et <span class="inline-tex" data-tex="G"></span> sont deux sous-espaces de dimension finie d'un même espace, alors <span class="inline-tex" data-tex="\dim(F+G)=\dim F+\dim G-\dim(F\cap G)"></span>. En particulier, <span class="inline-tex" data-tex="F"></span> et <span class="inline-tex" data-tex="G"></span> sont en somme directe si et seulement si <span class="inline-tex" data-tex="\dim(F+G)=\dim F+\dim G"></span>.`,
-          String.raw`<strong>Démonstration.</strong> On choisit une base <span class="inline-tex" data-tex="(e_1,\dots,e_r)"></span> de <span class="inline-tex" data-tex="F\cap G"></span>, qu'on complète en une base <span class="inline-tex" data-tex="(e_1,\dots,e_r,f_1,\dots,f_p)"></span> de <span class="inline-tex" data-tex="F"></span> et en une base <span class="inline-tex" data-tex="(e_1,\dots,e_r,g_1,\dots,g_q)"></span> de <span class="inline-tex" data-tex="G"></span>. On montre que la famille <span class="inline-tex" data-tex="(e_1,\dots,e_r,f_1,\dots,f_p,g_1,\dots,g_q)"></span> est une base de <span class="inline-tex" data-tex="F+G"></span> : elle est génératrice, et toute relation linéaire nulle se ramène à un vecteur de <span class="inline-tex" data-tex="F\cap G"></span>, donc à ses coefficients nuls.`,
-        ],
-        formula: String.raw`\dim(F+G)=\dim F+\dim G-\dim(F\cap G)`,
-        note: String.raw`Une famille de <span class="inline-tex" data-tex="n"></span> vecteurs dans un espace de dimension <span class="inline-tex" data-tex="n"></span> est une base si et seulement si elle est libre, ou si et seulement si elle est génératrice. Pas besoin des deux.`,
-      },
-      {
-        id: "applications-affines",
-        kicker: "03 · En pratique",
-        title: "Applications linéaires et sous-espaces affines",
-        paragraphs: [
-          String.raw`Une application linéaire respecte les combinaisons linéaires. Son noyau et son image sont des sous-espaces, et le théorème du rang relie leurs dimensions.`,
-          String.raw`Un sous-espace affine est un translaté d’un sous-espace vectoriel. Sa direction est unique, son point de passage ne l’est pas.`,
-          String.raw`<strong>Exemple.</strong> Dans <span class="inline-tex" data-tex="\mathbb{R}^3"></span>, posons <span class="inline-tex" data-tex="F=\operatorname{Vect}(e_1,e_2)"></span> et <span class="inline-tex" data-tex="G=\operatorname{Vect}(e_2,e_3)"></span>. Alors <span class="inline-tex" data-tex="F\cap G=\operatorname{Vect}(e_2)"></span> et <span class="inline-tex" data-tex="F+G=\mathbb{R}^3"></span> : la formule donne bien <span class="inline-tex" data-tex="2+2-1=3"></span>. Les deux plans ne sont pas supplémentaires, mais leur somme remplit l'espace.`,
-        ],
-        formula: String.raw`\dim E=\dim\ker u+\operatorname{rg}u`,
-        note: String.raw`Une application affine n’est pas linéaire sauf si elle passe par l’origine. Ne confonds pas <span class="inline-tex" data-tex="f(0)=0"></span> et linéarité.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 6,
   },
   {
     id: "matrices-applications-lineaires",

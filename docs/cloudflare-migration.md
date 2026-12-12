@@ -1,0 +1,191 @@
+# Cloudflare migration — D1 + R2
+
+Status: **phases 0 and 2 complete; phase 1 mostly complete**, 12 December 2026.
+D1 and `BETTER_AUTH_SECRET` are ready. R2 must be enabled before the
+`medil-files` bucket can be created, and the OAuth/Resend values are still
+missing. The app still reads/writes Supabase; this document records the
+infrastructure, backup and schema work that the later application rewrite will
+use.
+
+## Phase 0 — audit and backup
+
+Export: `backups/phase0-20261212-001743/` (gitignored, contains personal data).
+
+| Table | Rows |
+| --- | ---: |
+| profiles | 4 |
+| courses | 21 |
+| exercises | 26 |
+| papers | 827 |
+| daily_challenges | 2 |
+| forum_threads | 8 |
+| forum_replies | 15 |
+| newsletter_subscribers | 0 |
+| user_saves | 3 |
+| user_completed | 1 |
+| user_likes | 7 |
+| challenge_completions | 0 |
+
+- **Auth users: 4.** Three signed up with Google/GitHub OAuth and one with
+  email/password. `profiles` and `auth.users` match 1:1. OAuth provider IDs are
+  in `auth-users.json` (`user_metadata.provider_id`, plus linked identities for
+  the owner account); the email/password account has no exportable password
+  hash.
+- Forum content is all seeded editorial content (`author_id = null`); there is
+  no user-generated forum data yet. It is still included in the export.
+- The largest exported row is **4.5 KB**, so no content needs splitting for
+  D1's 2 MB row limit. Run `npm run check:d1-rows` to re-check the editorial
+  source and the latest export.
+- Auth users are exported **without password hashes**; the Auth Admin API does
+  not expose them. After cutover the email/password user needs a password
+  reset; the three OAuth users can sign in with the same provider.
+- Storage exports contain object metadata, not file bytes. Both buckets are
+  public:
+  - `covers`: empty (only `.emptyFolderPlaceholder`).
+  - `papers`: 742 PDFs under `annales/` (664.5 MB) plus a placeholder. The
+    827 paper rows contain 819 PDF URLs (76 duplicates); all but one resolve
+    to an object. The stale reference is
+    `papers/1795829049599-tanlao.pdf`.
+
+The PostgREST export is a logical backup. For a byte-exact Postgres dump,
+`pg_dump` with the database password (or the Supabase CLI) is still required.
+
+Re-run the audit with:
+
+```bash
+python3 scripts/audit-supabase.py              # new backups/phase0-<stamp>/
+python3 scripts/audit-supabase.py --resume     # continue the latest export
+python3 scripts/audit-supabase.py --skip-storage
+```
+
+The script reads `.env.local` / `.env.seed`, never prints secrets, and writes
+one NDJSON file per table plus auth and storage metadata.
+
+## Phase 1 — Cloudflare resources
+
+| Resource | Name | Binding | Status |
+| --- | --- | --- | --- |
+| D1 | `medil-db` (`01687599-ceb4-44be-bd2c-577e353ca690`, WEUR) | `DB` | created, migrations applied |
+| R2 | `medil-files` | `FILES` | **blocked** — R2 is not enabled on the account |
+| Worker | `medil` | — | existing deployment |
+
+Wrangler config (`wrangler.jsonc`) now declares `DB` with
+`migrations_dir: "drizzle/migrations"` and `FILES`.
+
+Secrets:
+
+| Secret | Status |
+| --- | --- |
+| `BETTER_AUTH_SECRET` | set (generated) |
+| `SUPABASE_SERVICE_ROLE_KEY` | set (legacy, remove after cutover) |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | **not set** |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | **not set** |
+| `RESEND_API_KEY` | **not set** |
+
+R2 is not enabled on the account yet (Wrangler returns code `10042`). Enable it
+in the Cloudflare dashboard (`R2 Object Storage` → enable), then create the
+bucket:
+
+```bash
+npx wrangler r2 bucket create medil-files
+npx wrangler r2 bucket list
+```
+
+Set the remaining secrets with `npx wrangler secret put <NAME>`.
+
+A local `.dev.vars` (gitignored, mode `600`) was created for Workers preview
+with a separate generated `BETTER_AUTH_SECRET` and the existing Supabase
+development values.
+
+## Phase 2 — Drizzle schema for D1
+
+Schema: `db/schema/` (auth, content, forum, personal, search).
+Migrations: `drizzle/migrations/0000`–`0003`, applied both locally and remotely.
+
+### Type mapping
+
+| Supabase/Postgres | D1/SQLite |
+| --- | --- |
+| `uuid` | `text` (UUID string, SQL default) |
+| `timestamptz` | `text` (ISO-8601 UTC) |
+| `jsonb` | `text` JSON (`mode: "json"`) |
+| `text[]` | `text` JSON array |
+| `boolean` | `integer` 0/1 (`mode: "boolean"`) |
+| `numeric` | `real` |
+| `date` | `text` (`YYYY-MM-DD`) |
+
+`profiles` is merged into Better Auth's `user` table. The extra columns are
+`is_admin`, `grade` and `avatar_url`; `created_by` / `author_id` now reference
+`user.id`. Auth dates (`user`, `session`, `account`, `verification`) use
+millisecond integers because that is what the Better Auth Drizzle adapter
+expects.
+
+### Search
+
+`0001_fts_search.sql` creates `search_content` as an FTS5 table with:
+
+```sql
+tokenize = 'unicode61 remove_diacritics 2'
+```
+
+Triggers keep it in sync with published courses, exercises, papers and forum
+threads. "reduction" matches "réduction" without pg_trgm/unaccent. Query input
+is normalized and quoted by `lib/search/normalize.ts` (`toFts5Query`), which is
+also used by the local-fallback search path.
+
+Ranking uses:
+
+```sql
+order by bm25(search_content, 0, 0, 5.0, 0, 1.0)
+```
+
+(title weighted 5×, body 1×; lower scores are better).
+
+### Triggers and limits
+
+- `0002_updated_at_triggers.sql` ports `set_updated_at()`.
+- `0003_forum_likes_triggers.sql` ports the upvote counters.
+- JSON columns have a 1.9 MB `CHECK` safety budget below D1's 2 MB row cap.
+- `npm run check:d1-rows` validates both `data/medil-editorial.js` and the
+  latest phase 0 export.
+
+Validated locally with the full phase 0 content export (899 rows):
+
+- all rows inserted under the D1 constraints;
+- 881 FTS rows for 21 courses, 26 exercises, 826 published papers and 8
+  threads;
+- `reduction`, `algebre`, `methode` and `endomorphismes` matched their accented
+  French equivalents;
+- the test rows were removed afterwards, leaving the local database empty.
+
+## Apply / verify
+
+```bash
+npx drizzle-kit generate
+npx wrangler d1 migrations apply medil-db --local
+npx wrangler d1 migrations apply medil-db --remote
+npx wrangler d1 execute medil-db --local --command "SELECT count(*) FROM search_content"
+```
+
+## Not done yet (next phases)
+
+1. Enable R2 and create `medil-files`; copy `covers/*` and `papers/*` from
+   Supabase Storage using the same prefixes.
+2. Import the phase 0 auth/forum/personal rows into D1 (editorial rows can be
+   reseeded from `data/medil-editorial.js`).
+3. Replace the Supabase data layer with Drizzle/D1 and add the Better Auth
+   config, routes, Google/GitHub providers and Resend email.
+4. Replace Supabase Storage calls with the `FILES` R2 binding.
+5. Remove Supabase env vars/dependencies after the cutover is validated.
+
+## Security notes
+
+- D1 has no RLS. Every personal query must include `user_id = session.user.id`;
+  admin checks must use `user.is_admin`. The old policies in
+  `supabase/migrations/0006_rls_policies.sql` are now an application-layer
+  checklist, not an enforced boundary.
+- `user.email` is no longer in a separate profile table. Never expose the
+  `user` table through a public query or API response.
+- R2 objects are private by default at the bucket level; public covers/papers
+  should be served through the Worker or a custom domain, not by making the
+  whole bucket public.

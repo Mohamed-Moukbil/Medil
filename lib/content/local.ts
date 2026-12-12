@@ -1,6 +1,6 @@
 import "server-only";
 
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getDb } from "@/lib/db";
 
 export type LocalEditorial = {
   version: number;
@@ -15,14 +15,28 @@ export type LocalEditorial = {
 let cached: LocalEditorial | null = null;
 
 /**
- * Development-only fallback used before Supabase is connected.
+ * Local editorial fallback.
  *
- * Set MEDIL_LOCAL_CONTENT=1 to force it even when Supabase is configured,
- * which is handy for UI work. It is always disabled in production.
+ * - `MEDIL_LOCAL_CONTENT=1` forces it everywhere, handy for UI work.
+ * - In development it is used when the D1 binding is unavailable.
+ * - During `next build` it keeps static pages populated when the build host
+ *   has no D1 access. Set `MEDIL_BUILD_FROM_D1=1` to build from D1 instead.
+ *
+ * At runtime in production the database is always the source of truth.
  */
 export async function getLocalEditorial(): Promise<LocalEditorial | null> {
-  if (process.env.NODE_ENV === "production") return null;
-  if (isSupabaseConfigured() && process.env.MEDIL_LOCAL_CONTENT !== "1") return null;
+  const forced = process.env.MEDIL_LOCAL_CONTENT === "1";
+  const building = process.env.NEXT_PHASE === "phase-production-build";
+  const production = process.env.NODE_ENV === "production";
+
+  if (production && !forced) {
+    if (!building || process.env.MEDIL_BUILD_FROM_D1 === "1") return null;
+  }
+
+  if (!forced) {
+    const db = await getDb();
+    if (db) return null;
+  }
 
   if (!cached) {
     const loaded = await import("./fallback.json");

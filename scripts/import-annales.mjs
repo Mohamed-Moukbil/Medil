@@ -10,8 +10,8 @@
  *   1. découvre les sujets sur les pages officielles ;
  *   2. déduplique les épreuves mutualisées ;
  *   3. télécharge et valide chaque PDF (%PDF) ;
- *   4. le miroir dans le bucket public Supabase `papers`, sous une clé SHA-256 ;
- *   5. publie/met à jour la ligne `papers` avec l'URL publique.
+ *   4. le miroir dans le bucket R2 `medil-files`, sous une clé SHA-256 ;
+ *   5. publie/met à jour la ligne `papers` D1 avec l'URL publique.
  *
  * Usage :
  *   npm run import:annales -- --dry-run
@@ -21,6 +21,7 @@
  *
  * Options :
  *   --dry-run              découvre et affiche, sans télécharger ni écrire
+ *   --local                écrit dans la D1 locale (défaut : distante)
  *   --school=...           ccinp,mines,centrale,xens,e3a (défaut : toutes)
  *   --track=...            MP,MPI,PC,PSI (défaut : toutes)
  *   --subject=...          Maths,Physique,Informatique (défaut : toutes)
@@ -31,9 +32,15 @@
  *   --report=chemin.json   écrit un rapport détaillé
  */
 
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { mkdtemp, readFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
-import { createClient } from "@supabase/supabase-js";
+import {
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 
 import {
   BUCKET,
@@ -80,6 +87,9 @@ const ADAPTERS = {
 const DEFAULT_CONCURRENCY = 4;
 const BATCH_SIZE = 150;
 const REPORT_PATH = path.join(ROOT, ".cache", "annales", "last-import.json");
+const D1_DATABASE = process.env.D1_DATABASE_NAME || "medil-db";
+const DEFAULT_PUBLIC_FILES_URL = "https://files.medil.io";
+const R2_BUCKET = process.env.R2_BUCKET || "medil-files";
 
 function fail(message) {
   console.error(`\n✖ ${message}\n`);
@@ -94,6 +104,7 @@ function parseArgs(argv) {
   const options = {
     dryRun: false,
     refresh: false,
+    local: false,
     school: null,
     track: null,
     subject: null,
@@ -121,6 +132,9 @@ function parseArgs(argv) {
         break;
       case "refresh":
         options.refresh = true;
+        break;
+      case "local":
+        options.local = true;
         break;
       case "school":
         options.school = takeValue();
@@ -162,6 +176,7 @@ function parseArgs(argv) {
             "  --limit=N            limite le nombre de sujets",
             "  --concurrency=N      parallélisme (défaut : 4)",
             "  --refresh            ignore le cache local",
+            "  --local              écrit dans la D1 locale (défaut : distante)",
             "  --report=chemin      rapport JSON détaillé",
           ].join("\n"),
         );
@@ -203,45 +218,99 @@ async function loadEnvFiles() {
   }
 }
 
-function supabaseConfig() {
-  return {
-    url: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
-  };
-}
+function r2Config() {
+  const accountId = process.env.R2_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID;
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+  const endpoint =
+    process.env.R2_ENDPOINT ||
+    (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : null);
+  const publicBase = (
+    process.env.FILES_PUBLIC_URL ||
+    process.env.NEXT_PUBLIC_FILES_URL ||
+    DEFAULT_PUBLIC_FILES_URL
+  ).replace(/\/+$/, "");
 
-function createSupabase() {
-  const { url, serviceKey } = supabaseConfig();
-  if (!url || !serviceKey) {
+  if (!endpoint || !accessKeyId || !secretAccessKey) {
     throw new Error(
-      "NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont requis pour écrire dans Supabase.",
+      "R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY et R2_ACCOUNT_ID (ou CLOUDFLARE_ACCOUNT_ID) " +
+        "sont requis pour téléverser les PDF. Renseigne .env.seed, ou lance avec --dry-run.",
     );
   }
-  return createClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
+
+  return { bucket: R2_BUCKET, endpoint, accessKeyId, secretAccessKey, publicBase };
+}
+
+function createS3Client(config) {
+  return new S3Client({
+    region: "auto",
+    endpoint: config.endpoint,
+    forcePathStyle: true,
+    credentials: {
+      accessKeyId: config.accessKeyId,
+      secretAccessKey: config.secretAccessKey,
+    },
   });
 }
 
-async function fetchExistingPapers(supabase) {
-  const rows = [];
-  const pageSize = 1000;
-  let from = 0;
+function runWrangler(args, { capture = false } = {}) {
+  const command = process.platform === "win32" ? "npx.cmd" : "npx";
+  const result = spawnSync(
+    command,
+    ["--no-install", "wrangler", "d1", "execute", D1_DATABASE, ...args],
+    {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: capture ? ["ignore", "pipe", "pipe"] : "inherit",
+      maxBuffer: 128 * 1024 * 1024,
+      env: process.env,
+    },
+  );
 
-  while (true) {
-    const { data, error } = await supabase
-      .from("papers")
-      .select("id, school, year, subject, title, track, pdf_url, content, status")
-      .order("id", { ascending: true })
-      .range(from, from + pageSize - 1);
-
-    if (error) throw new Error(`Lecture des sujets existants impossible : ${error.message}`);
-    const page = data ?? [];
-    rows.push(...page);
-    if (page.length < pageSize) break;
-    from += pageSize;
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    const details = capture ? `${result.stdout}\n${result.stderr}` : "";
+    throw new Error(`wrangler d1 execute a échoué (code ${result.status}). ${details}`.trim());
   }
 
+  return result.stdout ?? "";
+}
+
+async function d1QueryJson(sql, { local = false } = {}) {
+  const output = runWrangler([local ? "--local" : "--remote", "--json", "--command", sql], {
+    capture: true,
+  });
+  const start = output.indexOf("[");
+  if (start === -1) return [];
+  const parsed = JSON.parse(output.slice(start));
+  return parsed.flatMap((entry) => entry.results ?? []);
+}
+
+async function fetchExistingPapers({ local = false } = {}) {
+  const rows = await d1QueryJson(
+    "SELECT id, school, year, subject, title, track, pdf_url, content, status FROM papers ORDER BY id",
+    { local },
+  );
   return rows;
+}
+
+async function executeD1(sql, { local = false } = {}) {
+  const directory = await mkdtemp(path.join(tmpdir(), "medil-annales-"));
+  const statements = sql
+    .split(/;\s*\n/)
+    .map((statement) => statement.trim())
+    .filter(Boolean);
+
+  try {
+    for (let index = 0; index < statements.length; index += BATCH_SIZE) {
+      const batch = statements.slice(index, index + BATCH_SIZE);
+      const file = path.join(directory, `batch-${index / BATCH_SIZE}.sql`);
+      await writeFile(file, `${batch.join(";\n")};\n`, "utf8");
+      runWrangler([local ? "--local" : "--remote", "--file", file]);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 }
 
 function contentObject(value) {
@@ -275,47 +344,59 @@ function sameSource(existingSource, candidate) {
   return false;
 }
 
-function publicUrlFor(supabaseUrl, key) {
-  return `${String(supabaseUrl).replace(/\/+$/, "")}/storage/v1/object/public/${BUCKET}/${key}`;
+function publicUrlFor(publicBase, key) {
+  return `${String(publicBase).replace(/\/+$/, "")}/${key}`;
 }
 
-function isCurrentPublicUrl(url, supabaseUrl) {
+function isCurrentPublicUrl(url, publicBase) {
   if (!url) return false;
   try {
     const value = new URL(url);
-    const base = new URL(supabaseUrl);
-    return value.origin === base.origin && value.pathname.includes(`/storage/v1/object/public/${BUCKET}/`);
+    const base = new URL(publicBase);
+    return value.origin === base.origin && value.pathname.includes("/annales/");
   } catch {
     return false;
   }
 }
 
-function chunk(items, size) {
-  const chunks = [];
-  for (let index = 0; index < items.length; index += size) {
-    chunks.push(items.slice(index, index + size));
-  }
-  return chunks;
+function sqlString(value) {
+  return `'${String(value).replace(/'/g, "''")}'`;
 }
 
-async function upsertBatches(supabase, rows) {
-  for (const batch of chunk(rows, BATCH_SIZE)) {
-    const { error } = await supabase.from("papers").upsert(batch, { onConflict: "id" });
-    if (error) throw new Error(`Écriture des sujets impossible : ${error.message}`);
-  }
+function sqlValue(value) {
+  if (value === null || value === undefined) return "NULL";
+  if (typeof value === "number") return Number.isFinite(value) ? String(value) : "NULL";
+  if (typeof value === "boolean") return value ? "1" : "0";
+  if (typeof value === "object") return sqlString(JSON.stringify(value));
+  return sqlString(value);
 }
 
-/**
- * Les fiches existantes ne reçoivent que `pdf_url` et `content.source` : un
- * `update` ciblé évite de réinsérer les colonnes éditoriales non fournies
- * (school, year, subject…), qui sont NOT NULL.
- */
-async function updateBatches(supabase, rows) {
-  await mapLimit(rows, 4, async (row) => {
-    const { id, ...patch } = row;
-    const { error } = await supabase.from("papers").update(patch).eq("id", id);
-    if (error) throw new Error(`Mise à jour de ${id} impossible : ${error.message}`);
+function insertSql(rows) {
+  if (rows.length === 0) return [];
+  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
+  const quotedColumns = columns.map((column) => `"${column}"`).join(", ");
+  const updates = columns
+    .filter((column) => column !== "id")
+    .map((column) => `"${column}" = excluded."${column}"`)
+    .join(", ");
+
+  return rows.map((row) => {
+    const values = columns.map((column) => sqlValue(row[column])).join(", ");
+    return `INSERT INTO "papers" (${quotedColumns}) VALUES (${values}) ON CONFLICT ("id") DO UPDATE SET ${updates}`;
   });
+}
+
+function updateSql(rows) {
+  return rows.map(
+    (row) =>
+      `UPDATE "papers" SET "pdf_url" = ${sqlValue(row.pdf_url)}, "content" = ${sqlValue(row.content)} WHERE "id" = ${sqlValue(row.id)}`,
+  );
+}
+
+async function writePaperRows(inserts, updates, { local = false } = {}) {
+  const statements = [...insertSql(inserts), ...updateSql(updates)];
+  if (statements.length === 0) return;
+  await executeD1(`${statements.join(";\n")};\n`, { local });
 }
 
 function mergeContent(existingContent, source) {
@@ -446,49 +527,61 @@ async function extractMinesArchives(candidates, { refresh }) {
   return results;
 }
 
-/** Liste les PDF déjà miroités pour ne pas les renvoyer à chaque relance. */
-async function listMirroredPdfs(supabase, supabaseUrl) {
+/** Liste les PDF déjà miroités sur R2 pour ne pas les renvoyer à chaque relance. */
+async function listMirroredPdfs(s3, bucket, publicBase) {
   const map = new Map();
-  const pageSize = 1000;
+  let token;
 
-  for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await supabase.storage
-      .from(BUCKET)
-      .list("annales", { limit: pageSize, offset });
-    if (error) throw new Error(`Lecture du bucket impossible : ${error.message}`);
+  do {
+    const response = await s3.send(
+      new ListObjectsV2Command({
+        Bucket: bucket,
+        Prefix: "annales/",
+        ContinuationToken: token,
+      }),
+    );
 
-    for (const object of data ?? []) {
-      const match = /^([a-f0-9]{64})\.pdf$/i.exec(object.name);
-      if (match) map.set(match[1].toLowerCase(), publicUrlFor(supabaseUrl, `annales/${object.name}`));
+    for (const object of response.Contents ?? []) {
+      const match = /^annales\/([a-f0-9]{64})\.pdf$/i.exec(object.Key ?? "");
+      if (match) {
+        const sha = match[1].toLowerCase();
+        map.set(sha, publicUrlFor(publicBase, `annales/${sha}.pdf`));
+      }
     }
 
-    if (!data || data.length < pageSize) break;
-  }
+    token = response.IsTruncated ? response.NextContinuationToken : undefined;
+  } while (token);
 
   return map;
 }
 
-async function uploadPdfs(supabase, shaPaths, shaToUrl, { concurrency, supabaseUrl }) {  const pending = [...shaPaths.entries()].filter(([sha]) => !shaToUrl.has(sha));
+async function uploadPdfs(s3, bucket, shaPaths, shaToUrl, { concurrency, publicBase }) {
+  const pending = [...shaPaths.entries()].filter(([sha]) => !shaToUrl.has(sha));
   let done = 0;
 
   await mapLimit(pending, concurrency, async ([sha, localPath]) => {
     const key = `annales/${sha}.pdf`;
     const buffer = await readCachedPdf(localPath);
-    const { error } = await supabase.storage.from(BUCKET).upload(key, buffer, {
-      contentType: "application/pdf",
-      cacheControl: "31536000",
-      upsert: true,
-    });
-    if (error) {
-      const message = String(error.message ?? error);
+    try {
+      await s3.send(
+        new PutObjectCommand({
+          Bucket: bucket,
+          Key: key,
+          Body: buffer,
+          ContentType: "application/pdf",
+          CacheControl: "public, max-age=31536000, immutable",
+        }),
+      );
+    } catch (error) {
+      const message = String(error?.message ?? error);
       if (/quota|exceeded|maximum|too large|payload/i.test(message)) {
-        const quotaError = new Error(`Stockage Supabase saturé ou PDF trop volumineux : ${message}`);
+        const quotaError = new Error(`Stockage R2 saturé ou PDF trop volumineux : ${message}`);
         quotaError.code = "STORAGE_QUOTA";
         throw quotaError;
       }
       throw new Error(`Upload ${key} impossible : ${message}`);
     }
-    shaToUrl.set(sha, publicUrlFor(supabaseUrl, key));
+    shaToUrl.set(sha, publicUrlFor(publicBase, key));
     done += 1;
     if (done % 25 === 0 || done === pending.length) {
       log(`    Uploads : ${done}/${pending.length}`);
@@ -498,7 +591,7 @@ async function uploadPdfs(supabase, shaPaths, shaToUrl, { concurrency, supabaseU
   return done;
 }
 
-function buildRows(items, { supabaseUrl, shaToUrl }) {
+function buildRows(items, { publicBase, shaToUrl }) {
   const inserts = [];
   const updates = [];
   const skipped = [];
@@ -511,7 +604,7 @@ function buildRows(items, { supabaseUrl, shaToUrl }) {
       publicUrl = shaToUrl.get(candidate.sha256);
     } else if (
       existing?.pdf_url &&
-      isCurrentPublicUrl(existing.pdf_url, supabaseUrl) &&
+      isCurrentPublicUrl(existing.pdf_url, publicBase) &&
       sameSource(previousSource, candidate)
     ) {
       publicUrl = existing.pdf_url;
@@ -582,30 +675,19 @@ async function main() {
   log(`  filières : ${tracks.join(", ")}`);
   log(`  matières : ${subjects.join(", ")}`);
   log(`  années : ${options.year ?? "toutes"}`);
-  log(`  mode : ${options.dryRun ? "dry-run" : "écriture Supabase"}`);
+  log(`  base : ${D1_DATABASE} (${options.local ? "locale" : "distante"})`);
+  log(`  mode : ${options.dryRun ? "dry-run" : "écriture D1 + R2"}`);
 
-  const { url: supabaseUrl, serviceKey } = supabaseConfig();
-  let supabase = null;
   let existingRows = [];
-
-  if (!options.dryRun) {
-    if (!supabaseUrl || !serviceKey) {
-      fail(
-        "NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont requis. " +
-          "Renseigne .env.seed ou lance avec --dry-run.",
-      );
+  try {
+    log("\n▶ Lecture des sujets déjà présents dans D1…");
+    existingRows = await fetchExistingPapers({ local: options.local });
+    log(`  ${existingRows.length} lignes existantes`);
+  } catch (error) {
+    if (!options.dryRun) {
+      fail(`Lecture de D1 impossible : ${error.message}`);
     }
-    supabase = createSupabase();
-    log("\n▶ Lecture des sujets déjà présents dans Supabase…");
-    existingRows = await fetchExistingPapers(supabase);
-    log(`  ${existingRows.length} lignes existantes`);
-  } else if (supabaseUrl && serviceKey) {
-    supabase = createSupabase();
-    log("\n▶ Lecture des sujets déjà présents dans Supabase…");
-    existingRows = await fetchExistingPapers(supabase);
-    log(`  ${existingRows.length} lignes existantes`);
-  } else {
-    log("\n⚠ Pas de clé Supabase : le dry-run ne pourra pas montrer les correspondances.");
+    log(`\n⚠ D1 injoignable pour le dry-run : ${error.message}`);
   }
 
   log("\n▶ Découverte des sujets officiels…");

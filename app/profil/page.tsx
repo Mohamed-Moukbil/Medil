@@ -1,11 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { Icon } from "@/components/icons";
+import { and, count, desc, eq } from "drizzle-orm";
+
+import { userCompleted, userLikes, userSaves } from "@/db/schema";
+import { signOut } from "@/lib/auth/actions";
+import { getSessionUser } from "@/lib/auth/session";
+import { getDb } from "@/lib/db";
 import { getCourses } from "@/lib/content/public";
 import { CourseCard } from "@/components/content/course-card";
+import { Icon } from "@/components/icons";
 import { ProfileSettings } from "@/components/profile/profile-settings";
 import { buildMetadata } from "@/lib/seo";
 
@@ -17,56 +21,57 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function ProfilePage() {
-  if (!isSupabaseConfigured()) {
-    return (
-      <section className="section">
-        <div className="container">
-          <h1>Mon espace</h1>
-          <p style={{ color: "var(--ink-muted)", marginTop: 12 }}>
-            Connecte Supabase pour activer ton espace personnel.
-          </p>
-        </div>
-      </section>
-    );
-  }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getSessionUser();
   if (!user) redirect("/connexion?next=/profil");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("name, grade, avatar_url, is_admin")
-    .eq("id", user.id)
-    .maybeSingle();
+  const db = await getDb();
 
-  const [{ count: savesCount }, { count: completedCount }, { count: likesCount }] = await Promise.all([
-    supabase.from("user_saves").select("*", { count: "exact", head: true }).eq("user_id", user.id),
-    supabase.from("user_completed").select("*", { count: "exact", head: true }).eq("user_id", user.id),
-    supabase.from("user_likes").select("*", { count: "exact", head: true }).eq("user_id", user.id),
-  ]);
+  let savesCount = 0;
+  let completedCount = 0;
+  let likesCount = 0;
+  let savedCourseIds: string[] = [];
 
-  const { data: savedRows } = await supabase
-    .from("user_saves")
-    .select("item_id, created_at")
-    .eq("user_id", user.id)
-    .eq("item_type", "course")
-    .order("created_at", { ascending: false });
+  if (db) {
+    try {
+      const [saves, completed, likes, savedRows] = await Promise.all([
+        db
+          .select({ value: count() })
+          .from(userSaves)
+          .where(eq(userSaves.userId, user.id)),
+        db
+          .select({ value: count() })
+          .from(userCompleted)
+          .where(eq(userCompleted.userId, user.id)),
+        db
+          .select({ value: count() })
+          .from(userLikes)
+          .where(eq(userLikes.userId, user.id)),
+        db
+          .select({ itemId: userSaves.itemId })
+          .from(userSaves)
+          .where(and(eq(userSaves.userId, user.id), eq(userSaves.itemType, "course")))
+          .orderBy(desc(userSaves.createdAt)),
+      ]);
+
+      savesCount = saves[0]?.value ?? 0;
+      completedCount = completed[0]?.value ?? 0;
+      likesCount = likes[0]?.value ?? 0;
+      savedCourseIds = savedRows.map((row) => row.itemId);
+    } catch (error) {
+      console.error("[profil] stats:", error);
+    }
+  }
 
   const allCourses = await getCourses();
-  const savedCourses = (savedRows ?? [])
-    .map((row) => allCourses.find((course) => course.id === row.item_id))
+  const coursesById = new Map(allCourses.map((course) => [course.id, course]));
+  const savedCourses = savedCourseIds
+    .map((id) => coursesById.get(id))
     .filter((course): course is (typeof allCourses)[number] => Boolean(course));
 
-  const name = profile?.name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Taupin MEDIL";
-  const grade = profile?.grade || user.user_metadata?.grade || "Membre MEDIL";
-  const isAdmin = Boolean(profile?.is_admin);
-  const avatarUrl = String(
-    profile?.avatar_url || user.user_metadata?.avatar_url || user.user_metadata?.picture || "",
-  ).trim();
+  const name = user.name || user.email?.split("@")[0] || "Taupin MEDIL";
+  const grade = user.grade || "Membre MEDIL";
+  const isAdmin = Boolean(user.isAdmin);
+  const avatarUrl = String(user.avatarUrl || user.image || "").trim();
 
   return (
     <section className="section">
@@ -91,15 +96,15 @@ export default async function ProfilePage() {
           </div>
           <div className="profile-stats">
             <div>
-              <strong>{savesCount ?? 0}</strong>
+              <strong>{savesCount}</strong>
               <span>ressources sauvegardées</span>
             </div>
             <div>
-              <strong>{completedCount ?? 0}</strong>
+              <strong>{completedCount}</strong>
               <span>cours terminés</span>
             </div>
             <div>
-              <strong>{likesCount ?? 0}</strong>
+              <strong>{likesCount}</strong>
               <span>réactions</span>
             </div>
           </div>
@@ -143,7 +148,7 @@ export default async function ProfilePage() {
             ) : null}
           </div>
           <div className="profile-footer">
-            <form action="/auth/signout" method="post">
+            <form action={signOut}>
               <button className="btn btn--outline" type="submit">
                 <Icon name="logout" /> Se déconnecter
               </button>

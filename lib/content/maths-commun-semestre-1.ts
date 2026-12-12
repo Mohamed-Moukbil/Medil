@@ -4,7 +4,7 @@ import type { MathsCourseChapter } from "./maths-commun-types";
  * Programme commun MPSI / MP2I — premier semestre.
  *
  * Les chapitres suivent l'ordre officiel du programme de mathématiques.
- * Les chapitres 1 à 7 utilisent le format riche (parties, sous-parties,
+ * Les chapitres 1 à 10 utilisent le format riche (parties, sous-parties,
  * blocs typés) chargé à la demande via `loadMathsRichChapter` — ici on ne
  * stocke que `richSectionCount` ; les autres gardent la structure compacte.
  */
@@ -120,44 +120,8 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Utiliser le théorème de Lagrange et l’ordre d’un élément.",
       "Calculer un noyau, une image et un quotient.",
     ],
-    sections: [
-      {
-        id: "groupes",
-        kicker: "01 · Le socle",
-        title: "Groupes et sous-groupes",
-        paragraphs: [
-          String.raw`Un groupe est un ensemble muni d’une loi associative, d’un neutre et d’inverses. Les exemples à garder en tête : <span class="inline-tex" data-tex="(\mathbb{Z},+)"></span>, <span class="inline-tex" data-tex="(\mathbb{R}^*,\times)"></span>, <span class="inline-tex" data-tex="\mathrm{GL}_n(\mathbb{R})"></span>, <span class="inline-tex" data-tex="\mathbb{Z}/n\mathbb{Z}"></span>.`,
-          String.raw`Un sous-groupe se teste par la stabilité et l’inverse. L’ordre d’un élément divise l’ordre du groupe lorsque le groupe est fini, par le théorème de Lagrange.`,
-        ],
-        formula: String.raw`(xy)^{-1}=y^{-1}x^{-1}`,
-        note: String.raw`La loi n’est pas nécessairement commutative. Écris les produits dans le bon ordre, surtout dans les groupes de matrices.`,
-      },
-      {
-        id: "anneaux-corps",
-        kicker: "02 · La structure",
-        title: "Anneaux, idéaux et corps",
-        paragraphs: [
-          String.raw`Un anneau ajoute une multiplication distributive. Un corps est un anneau où tout élément non nul est inversible.`,
-          String.raw`<span class="inline-tex" data-tex="\mathbb{Z}/n\mathbb{Z}"></span> est un corps si et seulement si <span class="inline-tex" data-tex="n"></span> est premier. Les idéaux de <span class="inline-tex" data-tex="\mathbb{Z}"></span> sont les <span class="inline-tex" data-tex="n\mathbb{Z}"></span>, ce qui explique la structure des quotients.`,
-          String.raw`<strong>Théorème.</strong> L'anneau <span class="inline-tex" data-tex="\mathbb{Z}/n\mathbb{Z}"></span> est un corps si et seulement si <span class="inline-tex" data-tex="n"></span> est premier.`,
-          String.raw`<strong>Démonstration.</strong> Si <span class="inline-tex" data-tex="n"></span> est composé, <span class="inline-tex" data-tex="n=ab"></span> avec <span class="inline-tex" data-tex="1<a,b<n"></span> : les classes <span class="inline-tex" data-tex="\bar a"></span> et <span class="inline-tex" data-tex="\bar b"></span> sont non nulles et leur produit est nul, donc l'anneau n'est pas intègre. Si <span class="inline-tex" data-tex="n"></span> est premier et <span class="inline-tex" data-tex="a\not\equiv0"></span>, alors <span class="inline-tex" data-tex="a\wedge n=1"></span> ; le théorème de Bézout donne <span class="inline-tex" data-tex="au+nv=1"></span>, donc <span class="inline-tex" data-tex="\bar a\bar u=\bar1"></span> : toute classe non nulle est inversible.`,
-        ],
-        formula: String.raw`(a+b)^p\equiv a^p+b^p\pmod p`,
-        note: String.raw`Dans un anneau non intègre, un produit peut être nul sans qu’aucun facteur le soit. C’est le cas dans <span class="inline-tex" data-tex="\mathbb{Z}/6\mathbb{Z}"></span>.`,
-      },
-      {
-        id: "morphismes",
-        kicker: "03 · En pratique",
-        title: "Morphismes, noyau et image",
-        paragraphs: [
-          String.raw`Un morphisme respecte les lois. Son noyau mesure le défaut d’injectivité, son image le défaut de surjectivité.`,
-          String.raw`Le premier théorème d’isomorphisme permet de remplacer un quotient par une image. C’est l’outil de calcul structural par excellence.`,
-          String.raw`<strong>Exemple.</strong> Dans <span class="inline-tex" data-tex="\mathbb{Z}/6\mathbb{Z}"></span>, <span class="inline-tex" data-tex="\bar2\cdot\bar3=\bar0"></span> alors que <span class="inline-tex" data-tex="\bar2"></span> et <span class="inline-tex" data-tex="\bar3"></span> sont non nuls : l'anneau n'est pas intègre. Dans <span class="inline-tex" data-tex="\mathbb{Z}/7\mathbb{Z}"></span>, l'inverse de <span class="inline-tex" data-tex="\bar3"></span> est <span class="inline-tex" data-tex="\bar5"></span>, car <span class="inline-tex" data-tex="3\cdot5=15\equiv1\pmod7"></span>.`,
-        ],
-        formula: String.raw`G/\ker f\simeq\operatorname{Im}f`,
-        note: String.raw`Pour montrer qu’un morphisme est injectif, calcule son noyau. Pour la surjectivité, décris l’image, pas seulement un élément générique.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 8,
   },
   {
     id: "calcul-matriciel-systemes-lineaires",
@@ -170,45 +134,8 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Échelonner un système et discuter l’existence des solutions.",
       "Inverser une matrice et résoudre plusieurs seconds membres.",
     ],
-    sections: [
-      {
-        id: "operations-matricielles",
-        kicker: "01 · Le socle",
-        title: "Matrices : opérations et inversibilité",
-        paragraphs: [
-          String.raw`Une matrice est un tableau de scalaires. Le produit matriciel compose les applications linéaires : il n’est pas commutatif et sa définition impose la compatibilité des dimensions.`,
-          String.raw`Les puissances, la transposition et l’inverse ont des règles qu’il faut connaître par cœur. Une matrice inversible représente un isomorphisme.`,
-        ],
-        formula: String.raw`(AB)_{ij}=\sum_{k=1}^{n}a_{ik}b_{kj}`,
-        note: String.raw`<span class="inline-tex" data-tex="AB=0"></span> n’implique pas <span class="inline-tex" data-tex="A=0"></span> ou <span class="inline-tex" data-tex="B=0"></span>. Les matrices ne forment pas un anneau intègre en général.`,
-      },
-      {
-        id: "systemes-gauss",
-        kicker: "02 · La méthode",
-        title: "Systèmes linéaires et pivot de Gauss",
-        paragraphs: [
-          String.raw`Un système linéaire s’écrit <span class="inline-tex" data-tex="AX=B"></span>. Le pivot de Gauss transforme la matrice augmentée en forme échelonnée sans changer l’ensemble des solutions.`,
-          String.raw`Le rang compare le nombre d’inconnues et le nombre d’équations indépendantes. Un système homogène a toujours au moins la solution nulle.`,
-          String.raw`<strong>Théorème.</strong> Soit <span class="inline-tex" data-tex="A\in\mathrm{M}_{n,p}(\mathbb{R})"></span> et <span class="inline-tex" data-tex="B\in\mathrm{M}_{n,1}(\mathbb{R})"></span>. Le système <span class="inline-tex" data-tex="AX=B"></span> est compatible si et seulement si <span class="inline-tex" data-tex="\operatorname{rg}(A)=\operatorname{rg}(A\mid B)"></span>. S'il est compatible, l'ensemble des solutions est un sous-espace affine de dimension <span class="inline-tex" data-tex="p-\operatorname{rg}(A)"></span>.`,
-          String.raw`<strong>Démonstration.</strong> L'image de l'application linéaire associée à <span class="inline-tex" data-tex="A"></span> est le sous-espace engendré par les colonnes de <span class="inline-tex" data-tex="A"></span>. Dire que <span class="inline-tex" data-tex="B"></span> est dans cette image revient à dire que l'ajout de la colonne <span class="inline-tex" data-tex="B"></span> ne fait pas augmenter le rang. Si <span class="inline-tex" data-tex="X_0"></span> est une solution, toute autre solution s'écrit <span class="inline-tex" data-tex="X_0+H"></span> avec <span class="inline-tex" data-tex="AH=0"></span> ; le théorème du rang donne <span class="inline-tex" data-tex="\dim\ker A=p-\operatorname{rg}A"></span>.`,
-        ],
-        formula: String.raw`AX=B,\qquad \operatorname{rg}(A)=\operatorname{rg}(A\mid B)\ \text{pour la compatibilité}`,
-        note: String.raw`Un système peut avoir une infinité de solutions : la réponse doit alors décrire l’ensemble des solutions, pas seulement un exemple.`,
-        figure: "linear-system",
-      },
-      {
-        id: "inverse-resolution",
-        kicker: "03 · En pratique",
-        title: "Inverser et résoudre",
-        paragraphs: [
-          String.raw`L’inverse d’une matrice carrée se calcule par Gauss-Jordan ou par la comatrice. En petite dimension, la formule explicite fait gagner du temps.`,
-          String.raw`Pour résoudre plusieurs seconds membres, on inverse une seule fois ou on échelonne la matrice augmentée avec plusieurs colonnes.`,
-          String.raw`<strong>Exemple.</strong> Le système <span class="inline-tex" data-tex="x+y+z=2"></span>, <span class="inline-tex" data-tex="x-y=0"></span> a une infinité de solutions. En posant <span class="inline-tex" data-tex="y=x=t"></span>, on obtient <span class="inline-tex" data-tex="z=2-2t"></span> : l'ensemble des solutions est la droite affine <span class="inline-tex" data-tex="\{(t,t,2-2t)\mid t\in\mathbb{R}\}"></span>. Un système de deux équations à trois inconnues ne peut pas avoir une solution unique en général.`,
-        ],
-        formula: String.raw`\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}`,
-        note: String.raw`Vérifie toujours <span class="inline-tex" data-tex="AA^{-1}=I"></span>. Une erreur de signe dans la comatrice est la faute la plus fréquente.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 6,
   },
   {
     id: "polynomes-fractions-rationnelles",
@@ -221,43 +148,7 @@ export const MATHS_SEMESTER_1: MathsCourseChapter[] = [
       "Utiliser les relations coefficients-racines et factoriser sur R ou C.",
       "Décomposer une fraction rationnelle en éléments simples.",
     ],
-    sections: [
-      {
-        id: "division-racines",
-        kicker: "01 · Le socle",
-        title: "Division euclidienne et racines",
-        paragraphs: [
-          String.raw`Un polynôme est une suite finie de coefficients. La division euclidienne et la notion de racine structurent tout le chapitre.`,
-          String.raw`Le reste de la division par <span class="inline-tex" data-tex="X-a"></span> est <span class="inline-tex" data-tex="P(a)"></span>. La multiplicité d’une racine se lit dans les dérivées successives.`,
-        ],
-        formula: String.raw`P=(X-a)Q\iff P(a)=0`,
-        note: String.raw`Un polynôme de degré <span class="inline-tex" data-tex="n"></span> a au plus <span class="inline-tex" data-tex="n"></span> racines dans un corps, mais peut en avoir davantage dans un anneau non intègre. Reste dans <span class="inline-tex" data-tex="\mathbb{R}"></span> ou <span class="inline-tex" data-tex="\mathbb{C}"></span>.`,
-      },
-      {
-        id: "coefficients-racines",
-        kicker: "02 · La structure",
-        title: "Relations coefficients-racines et factorisation",
-        paragraphs: [
-          String.raw`Les relations coefficients-racines permettent de calculer des sommes et produits de racines sans les expliciter.`,
-          String.raw`Sur <span class="inline-tex" data-tex="\mathbb{C}"></span>, tout polynôme est scindé. Sur <span class="inline-tex" data-tex="\mathbb{R}"></span>, on factorise en irréductibles de degré <span class="inline-tex" data-tex="1"></span> ou <span class="inline-tex" data-tex="2"></span>.`,
-          String.raw`<strong>Théorème.</strong> Soit <span class="inline-tex" data-tex="P=a_nX^n+\cdots+a_0"></span> de degré <span class="inline-tex" data-tex="n"></span>, scindé sur <span class="inline-tex" data-tex="\mathbb{C}"></span> : <span class="inline-tex" data-tex="P=a_n\prod_{i=1}^{n}(X-\lambda_i)"></span>. Alors <span class="inline-tex" data-tex="\sum_i\lambda_i=-\frac{a_{n-1}}{a_n}"></span> et <span class="inline-tex" data-tex="\prod_i\lambda_i=(-1)^n\frac{a_0}{a_n}"></span>. Plus généralement, le coefficient de <span class="inline-tex" data-tex="X^{n-k}"></span> vaut <span class="inline-tex" data-tex="(-1)^k a_n e_k(\lambda_1,\dots,\lambda_n)"></span>, où <span class="inline-tex" data-tex="e_k"></span> est la somme des produits de <span class="inline-tex" data-tex="k"></span> racines distinctes.`,
-          String.raw`<strong>Démonstration.</strong> On développe le produit <span class="inline-tex" data-tex="a_n\prod_{i=1}^{n}(X-\lambda_i)"></span>. Le terme de degré <span class="inline-tex" data-tex="n-1"></span> s'obtient en choisissant <span class="inline-tex" data-tex="X"></span> dans <span class="inline-tex" data-tex="n-1"></span> facteurs et <span class="inline-tex" data-tex="-\lambda_i"></span> dans le dernier : son coefficient est <span class="inline-tex" data-tex="-a_n\sum_i\lambda_i"></span>. Le terme constant est <span class="inline-tex" data-tex="a_n(-1)^n\prod_i\lambda_i"></span>. On identifie avec les coefficients de <span class="inline-tex" data-tex="P"></span>.`,
-        ],
-        formula: String.raw`\sum_{i=1}^{n}\lambda_i=-\frac{a_{n-1}}{a_n},\qquad \prod_{i=1}^{n}\lambda_i=(-1)^n\frac{a_0}{a_n}`,
-        note: String.raw`Les relations de Viète comptent les racines avec multiplicité. C’est indispensable pour les contrôles de cohérence.`,
-      },
-      {
-        id: "elements-simples",
-        kicker: "03 · En pratique",
-        title: "Fractions rationnelles et éléments simples",
-        paragraphs: [
-          String.raw`Une fraction rationnelle se décompose en éléments simples après factorisation du dénominateur. La partie polynomiale s’obtient par division euclidienne.`,
-          String.raw`Sur <span class="inline-tex" data-tex="\mathbb{R}"></span>, les pôles complexes conjugués donnent des termes du second degré. La méthode des coefficients indéterminés est systématique.`,
-          String.raw`<strong>Exemple.</strong> Le polynôme <span class="inline-tex" data-tex="X^2-3X+2"></span> a pour racines <span class="inline-tex" data-tex="1"></span> et <span class="inline-tex" data-tex="2"></span> : leur somme vaut bien <span class="inline-tex" data-tex="3"></span> et leur produit <span class="inline-tex" data-tex="2"></span>. Le polynôme de degré <span class="inline-tex" data-tex="2"></span> ayant pour racines <span class="inline-tex" data-tex="1+\sqrt2"></span> et <span class="inline-tex" data-tex="1-\sqrt2"></span> est <span class="inline-tex" data-tex="X^2-2X-1"></span>, car la somme vaut <span class="inline-tex" data-tex="2"></span> et le produit <span class="inline-tex" data-tex="-1"></span>.`,
-        ],
-        formula: String.raw`\frac{P}{Q}=E+\sum_i\frac{a_i}{X-\alpha_i}\quad\text{pour des pôles simples}`,
-        note: String.raw`La décomposition dépend du corps de base. Sur <span class="inline-tex" data-tex="\mathbb{C}"></span>, seuls les pôles simples apparaissent ; sur <span class="inline-tex" data-tex="\mathbb{R}"></span>, les pôles complexes se regroupent.`,
-      },
-    ],
+    sections: [],
+    richSectionCount: 7,
   },
 ];

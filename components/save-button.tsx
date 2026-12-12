@@ -3,9 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
-import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { toggleSave } from "@/lib/personal/actions";
+import { getSaveState, toggleSave } from "@/lib/personal/actions";
 import { useAuthModal } from "@/components/auth/auth-modal-provider";
 
 type SaveButtonProps = {
@@ -13,44 +11,31 @@ type SaveButtonProps = {
   itemId: string;
   title: string;
   className?: string;
+  initialSaved?: boolean;
 };
 
-export function SaveButton({ itemType, itemId, title, className = "icon-button" }: SaveButtonProps) {
+export function SaveButton({
+  itemType,
+  itemId,
+  title,
+  className = "icon-button",
+  initialSaved,
+}: SaveButtonProps) {
   const router = useRouter();
-  const [saved, setSaved] = useState(false);
-  const [ready, setReady] = useState(() => !isSupabaseConfigured());
+  const [saved, setSaved] = useState(initialSaved ?? false);
+  const [ready, setReady] = useState(initialSaved !== undefined);
   const [pending, startTransition] = useTransition();
   const { openAuth } = useAuthModal();
 
   useEffect(() => {
-    const supabase = createClient();
-    if (!supabase) {
-      return;
-    }
+    if (initialSaved !== undefined) return;
 
     let mounted = true;
-
-    supabase.auth
-      .getUser()
-      .then(async ({ data }) => {
+    getSaveState(itemType, itemId)
+      .then((result) => {
         if (!mounted) return;
-        if (!data.user) {
-          setReady(true);
-          return;
-        }
-
-        const { data: row } = await supabase
-          .from("user_saves")
-          .select("item_id")
-          .eq("user_id", data.user.id)
-          .eq("item_type", itemType)
-          .eq("item_id", itemId)
-          .maybeSingle();
-
-        if (mounted) {
-          setSaved(Boolean(row));
-          setReady(true);
-        }
+        if (result.ok) setSaved(result.saved);
+        setReady(true);
       })
       .catch(() => {
         if (mounted) setReady(true);
@@ -59,7 +44,7 @@ export function SaveButton({ itemType, itemId, title, className = "icon-button" 
     return () => {
       mounted = false;
     };
-  }, [itemId, itemType]);
+  }, [initialSaved, itemId, itemType]);
 
   const onClick = () => {
     startTransition(async () => {

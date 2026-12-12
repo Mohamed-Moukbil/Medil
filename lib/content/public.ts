@@ -1,8 +1,28 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { getSupabaseConfig } from "@/lib/supabase/config";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  getTableColumns,
+  gte,
+  lte,
+  sql,
+} from "drizzle-orm";
+
+import {
+  courses as coursesTable,
+  dailyChallenges,
+  exercises as exercisesTable,
+  forumReplies,
+  forumThreads,
+  papers as papersTable,
+} from "@/db/schema";
+import { getDb } from "@/lib/db";
+import { normalizeSearch, toFts5Query } from "@/lib/search/normalize";
 import { getLocalEditorial } from "./local";
 import {
   mapCourseRow,
@@ -16,7 +36,8 @@ import {
   mapLocalThread,
   mapPaperRow,
   mapReplyRow,
-  mapThreadRow,
+  mapThreadDb,
+  toSnakeRecord,
 } from "./mappers";
 import type {
   Course,
@@ -29,7 +50,6 @@ import type {
   ForumReply,
   ForumReplyRow,
   ForumThread,
-  ForumThreadRow,
   Level,
   Paper,
   PaperRow,
@@ -40,30 +60,32 @@ import type {
 
 const CACHE_SECONDS = 300;
 
-let publicClient: SupabaseClient | null | undefined;
-
-function getPublicClient(): SupabaseClient | null {
-  if (publicClient !== undefined) return publicClient;
-
-  const config = getSupabaseConfig();
-  if (!config) {
-    publicClient = null;
-    return publicClient;
-  }
-
-  publicClient = createClient(config.url, config.anonKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-    },
-  });
-
-  return publicClient;
-}
-
 function logQueryError(label: string, error: unknown) {
   console.error(`[medil] ${label}:`, error);
+}
+
+function mapCourse(row: typeof coursesTable.$inferSelect): Course {
+  return mapCourseRow(toSnakeRecord(row) as unknown as CourseRow);
+}
+
+function mapExercise(row: typeof exercisesTable.$inferSelect): Exercise {
+  return mapExerciseRow(toSnakeRecord(row) as unknown as ExerciseRow);
+}
+
+function mapPaper(row: typeof papersTable.$inferSelect): Paper {
+  return mapPaperRow(toSnakeRecord(row) as unknown as PaperRow);
+}
+
+function mapDaily(row: typeof dailyChallenges.$inferSelect): DailyChallenge {
+  return mapDailyRow(toSnakeRecord(row) as unknown as DailyChallengeRow);
+}
+
+function mapReply(row: typeof forumReplies.$inferSelect): ForumReply {
+  return mapReplyRow(toSnakeRecord(row) as unknown as ForumReplyRow);
+}
+
+function mapThread(row: typeof forumThreads.$inferSelect, replyCount: number): ForumThread {
+  return mapThreadDb(row as unknown as Record<string, unknown>, replyCount);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -90,24 +112,27 @@ async function fetchCourses(filters: CourseFilters = {}): Promise<Course[]> {
       });
   }
 
-  const supabase = getPublicClient();
-  if (!supabase) return [];
+  const db = await getDb();
+  if (!db) return [];
 
-  let query = supabase.from("courses").select("*").eq("status", "published");
-  if (filters.subject) query = query.eq("subject", filters.subject);
-  if (filters.level) query = query.eq("level", filters.level);
-  if (filters.featured !== undefined) query = query.eq("featured", filters.featured);
+  const conditions = [eq(coursesTable.status, "published")];
+  if (filters.subject) conditions.push(eq(coursesTable.subject, filters.subject));
+  if (filters.level) conditions.push(eq(coursesTable.level, filters.level));
+  if (filters.featured !== undefined) {
+    conditions.push(eq(coursesTable.featured, filters.featured));
+  }
 
-  const { data, error } = await query
-    .order("featured", { ascending: false })
-    .order("title", { ascending: true });
-
-  if (error) {
+  try {
+    const rows = await db
+      .select()
+      .from(coursesTable)
+      .where(and(...conditions))
+      .orderBy(desc(coursesTable.featured), asc(coursesTable.title));
+    return rows.map(mapCourse);
+  } catch (error) {
     logQueryError("courses", error);
     return [];
   }
-
-  return (data as unknown as CourseRow[]).map(mapCourseRow);
 }
 
 export const getCourses = unstable_cache(fetchCourses, ["courses"], {
@@ -122,22 +147,20 @@ async function fetchCourse(id: string): Promise<Course | null> {
     return match ? mapLocalCourse(match) : null;
   }
 
-  const supabase = getPublicClient();
-  if (!supabase) return null;
+  const db = await getDb();
+  if (!db) return null;
 
-  const { data, error } = await supabase
-    .from("courses")
-    .select("*")
-    .eq("id", id)
-    .eq("status", "published")
-    .maybeSingle();
-
-  if (error) {
+  try {
+    const rows = await db
+      .select()
+      .from(coursesTable)
+      .where(and(eq(coursesTable.id, id), eq(coursesTable.status, "published")))
+      .limit(1);
+    return rows[0] ? mapCourse(rows[0]) : null;
+  } catch (error) {
     logQueryError(`course ${id}`, error);
     return null;
   }
-
-  return data ? mapCourseRow(data as unknown as CourseRow) : null;
 }
 
 export const getCourse = unstable_cache(fetchCourse, ["course"], {
@@ -166,24 +189,27 @@ async function fetchExercises(filters: ExerciseFilters = {}): Promise<Exercise[]
       .sort((a, b) => b.stars - a.stars || a.title.localeCompare(b.title, "fr"));
   }
 
-  const supabase = getPublicClient();
-  if (!supabase) return [];
+  const db = await getDb();
+  if (!db) return [];
 
-  let query = supabase.from("exercises").select("*").eq("status", "published");
-  if (filters.subject) query = query.eq("subject", filters.subject);
-  if (filters.level) query = query.eq("level", filters.level);
-  if (filters.minStars !== undefined) query = query.gte("stars", filters.minStars);
+  const conditions = [eq(exercisesTable.status, "published")];
+  if (filters.subject) conditions.push(eq(exercisesTable.subject, filters.subject));
+  if (filters.level) conditions.push(eq(exercisesTable.level, filters.level));
+  if (filters.minStars !== undefined) {
+    conditions.push(gte(exercisesTable.stars, filters.minStars));
+  }
 
-  const { data, error } = await query
-    .order("stars", { ascending: false })
-    .order("title", { ascending: true });
-
-  if (error) {
+  try {
+    const rows = await db
+      .select()
+      .from(exercisesTable)
+      .where(and(...conditions))
+      .orderBy(desc(exercisesTable.stars), asc(exercisesTable.title));
+    return rows.map(mapExercise);
+  } catch (error) {
     logQueryError("exercises", error);
     return [];
   }
-
-  return (data as unknown as ExerciseRow[]).map(mapExerciseRow);
 }
 
 export const getExercises = unstable_cache(fetchExercises, ["exercises"], {
@@ -198,22 +224,20 @@ async function fetchExercise(id: string): Promise<Exercise | null> {
     return match ? mapLocalExercise(match) : null;
   }
 
-  const supabase = getPublicClient();
-  if (!supabase) return null;
+  const db = await getDb();
+  if (!db) return null;
 
-  const { data, error } = await supabase
-    .from("exercises")
-    .select("*")
-    .eq("id", id)
-    .eq("status", "published")
-    .maybeSingle();
-
-  if (error) {
+  try {
+    const rows = await db
+      .select()
+      .from(exercisesTable)
+      .where(and(eq(exercisesTable.id, id), eq(exercisesTable.status, "published")))
+      .limit(1);
+    return rows[0] ? mapExercise(rows[0]) : null;
+  } catch (error) {
     logQueryError(`exercise ${id}`, error);
     return null;
   }
-
-  return data ? mapExerciseRow(data as unknown as ExerciseRow) : null;
 }
 
 export const getExercise = unstable_cache(fetchExercise, ["exercise"], {
@@ -232,6 +256,8 @@ export type PaperFilters = {
   track?: string;
 };
 
+type PaperSchool = typeof papersTable.$inferSelect["school"];
+
 async function fetchPapers(filters: PaperFilters = {}): Promise<Paper[]> {
   const local = await getLocalEditorial();
   if (local) {
@@ -244,25 +270,26 @@ async function fetchPapers(filters: PaperFilters = {}): Promise<Paper[]> {
       .sort((a, b) => b.year - a.year || a.school.localeCompare(b.school, "fr"));
   }
 
-  const supabase = getPublicClient();
-  if (!supabase) return [];
+  const db = await getDb();
+  if (!db) return [];
 
-  let query = supabase.from("papers").select("*").eq("status", "published");
-  if (filters.school) query = query.eq("school", filters.school);
-  if (filters.subject) query = query.eq("subject", filters.subject);
-  if (filters.year) query = query.eq("year", filters.year);
-  if (filters.track) query = query.eq("track", filters.track);
+  const conditions = [eq(papersTable.status, "published")];
+  if (filters.school) conditions.push(eq(papersTable.school, filters.school as PaperSchool));
+  if (filters.subject) conditions.push(eq(papersTable.subject, filters.subject));
+  if (filters.year) conditions.push(eq(papersTable.year, filters.year));
+  if (filters.track) conditions.push(eq(papersTable.track, filters.track));
 
-  const { data, error } = await query
-    .order("year", { ascending: false })
-    .order("school", { ascending: true });
-
-  if (error) {
+  try {
+    const rows = await db
+      .select()
+      .from(papersTable)
+      .where(and(...conditions))
+      .orderBy(desc(papersTable.year), asc(papersTable.school));
+    return rows.map(mapPaper);
+  } catch (error) {
     logQueryError("papers", error);
     return [];
   }
-
-  return (data as unknown as PaperRow[]).map(mapPaperRow);
 }
 
 export const getPapers = unstable_cache(fetchPapers, ["papers"], {
@@ -277,22 +304,20 @@ async function fetchPaper(id: string): Promise<Paper | null> {
     return match ? mapLocalPaper(match) : null;
   }
 
-  const supabase = getPublicClient();
-  if (!supabase) return null;
+  const db = await getDb();
+  if (!db) return null;
 
-  const { data, error } = await supabase
-    .from("papers")
-    .select("*")
-    .eq("id", id)
-    .eq("status", "published")
-    .maybeSingle();
-
-  if (error) {
+  try {
+    const rows = await db
+      .select()
+      .from(papersTable)
+      .where(and(eq(papersTable.id, id), eq(papersTable.status, "published")))
+      .limit(1);
+    return rows[0] ? mapPaper(rows[0]) : null;
+  } catch (error) {
     logQueryError(`paper ${id}`, error);
     return null;
   }
-
-  return data ? mapPaperRow(data as unknown as PaperRow) : null;
 }
 
 export const getPaper = unstable_cache(fetchPaper, ["paper"], {
@@ -319,24 +344,26 @@ async function fetchDailyChallenge(): Promise<DailyChallenge | null> {
   const local = await getLocalEditorial();
   if (local) return mapLocalDaily(local.dailyChallenge);
 
-  const supabase = getPublicClient();
-  if (!supabase) return null;
+  const db = await getDb();
+  if (!db) return null;
 
-  const { data, error } = await supabase
-    .from("daily_challenges")
-    .select("*")
-    .eq("status", "published")
-    .lte("date", todayInParis())
-    .order("date", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (error) {
+  try {
+    const rows = await db
+      .select()
+      .from(dailyChallenges)
+      .where(
+        and(
+          eq(dailyChallenges.status, "published"),
+          lte(dailyChallenges.date, todayInParis()),
+        ),
+      )
+      .orderBy(desc(dailyChallenges.date))
+      .limit(1);
+    return rows[0] ? mapDaily(rows[0]) : null;
+  } catch (error) {
     logQueryError("daily challenge", error);
     return null;
   }
-
-  return data ? mapDailyRow(data as unknown as DailyChallengeRow) : null;
 }
 
 export const getDailyChallenge = unstable_cache(fetchDailyChallenge, ["daily-challenge"], {
@@ -367,27 +394,36 @@ async function fetchThreads(filters: ThreadFilters = {}): Promise<ForumThread[]>
     return typeof filters.limit === "number" ? threads.slice(0, filters.limit) : threads;
   }
 
-  const supabase = getPublicClient();
-  if (!supabase) return [];
+  const db = await getDb();
+  if (!db) return [];
 
-  let query = supabase
-    .from("forum_threads")
-    .select("*, forum_replies(count)")
-    .eq("status", "published");
+  const conditions = [eq(forumThreads.status, "published")];
+  if (filters.category) conditions.push(eq(forumThreads.category, filters.category));
 
-  if (filters.category) query = query.eq("category", filters.category);
+  try {
+    const query = db
+      .select({
+        ...getTableColumns(forumThreads),
+        replyCount: count(forumReplies.id),
+      })
+      .from(forumThreads)
+      .leftJoin(
+        forumReplies,
+        and(
+          eq(forumReplies.threadId, forumThreads.id),
+          eq(forumReplies.status, "published"),
+        ),
+      )
+      .where(and(...conditions))
+      .groupBy(forumThreads.id)
+      .orderBy(desc(forumThreads.pinned), desc(forumThreads.createdAt));
 
-  query = query.order("pinned", { ascending: false }).order("created_at", { ascending: false });
-  if (typeof filters.limit === "number") query = query.limit(filters.limit);
-
-  const { data, error } = await query;
-
-  if (error) {
+    const rows = typeof filters.limit === "number" ? await query.limit(filters.limit) : await query;
+    return rows.map((row) => mapThread(row, row.replyCount));
+  } catch (error) {
     logQueryError("forum threads", error);
     return [];
   }
-
-  return (data as unknown as ForumThreadRow[]).map(mapThreadRow);
 }
 
 export const getThreads = unstable_cache(fetchThreads, ["forum-threads"], {
@@ -402,23 +438,32 @@ async function fetchThread(id: string): Promise<ForumThread | null> {
     return match ? mapLocalThread(match) : null;
   }
 
-  const supabase = getPublicClient();
-  if (!supabase) return null;
+  const db = await getDb();
+  if (!db) return null;
 
-  const { data, error } = await supabase
-    .from("forum_threads")
-    .select("*, forum_replies(count)")
-    .eq("id", id)
-    .eq("status", "published")
-    .maybeSingle();
+  try {
+    const rows = await db
+      .select({
+        ...getTableColumns(forumThreads),
+        replyCount: count(forumReplies.id),
+      })
+      .from(forumThreads)
+      .leftJoin(
+        forumReplies,
+        and(
+          eq(forumReplies.threadId, forumThreads.id),
+          eq(forumReplies.status, "published"),
+        ),
+      )
+      .where(and(eq(forumThreads.id, id), eq(forumThreads.status, "published")))
+      .groupBy(forumThreads.id)
+      .limit(1);
 
-  if (error) {
+    return rows[0] ? mapThread(rows[0], rows[0].replyCount) : null;
+  } catch (error) {
     logQueryError(`thread ${id}`, error);
     return null;
   }
-  if (!data) return null;
-
-  return mapThreadRow(data as unknown as ForumThreadRow);
 }
 
 export const getThread = unstable_cache(fetchThread, ["forum-thread"], {
@@ -427,32 +472,44 @@ export const getThread = unstable_cache(fetchThread, ["forum-thread"], {
 });
 
 export async function incrementThreadViews(id: string): Promise<void> {
-  const supabase = getPublicClient();
-  if (!supabase) return;
-  const { error } = await supabase.rpc("increment_thread_views", { thread_id: id });
-  if (error) logQueryError(`increment views ${id}`, error);
+  const db = await getDb();
+  if (!db) return;
+  try {
+    await db
+      .update(forumThreads)
+      .set({ views: sql`${forumThreads.views} + 1` })
+      .where(eq(forumThreads.id, id));
+  } catch (error) {
+    logQueryError(`increment views ${id}`, error);
+  }
 }
 
 export async function getThreadViews(id: string): Promise<number | null> {
-  const supabase = getPublicClient();
-  if (!supabase) return null;
-  const { data, error } = await supabase
-    .from("forum_threads")
-    .select("views")
-    .eq("id", id)
-    .maybeSingle();
-  if (error || !data) return null;
-  return (data as { views: number }).views ?? null;
+  const db = await getDb();
+  if (!db) return null;
+  try {
+    const rows = await db
+      .select({ views: forumThreads.views })
+      .from(forumThreads)
+      .where(eq(forumThreads.id, id))
+      .limit(1);
+    return rows[0]?.views ?? null;
+  } catch (error) {
+    logQueryError(`thread views ${id}`, error);
+    return null;
+  }
 }
 
 export async function getThreadViewsMap(): Promise<Map<string, number>> {
-  const supabase = getPublicClient();
   const map = new Map<string, number>();
-  if (!supabase) return map;
-  const { data, error } = await supabase.from("forum_threads").select("id, views");
-  if (error || !data) return map;
-  for (const row of data as Array<{ id: string; views: number }>) {
-    map.set(row.id, row.views ?? 0);
+  const db = await getDb();
+  if (!db) return map;
+
+  try {
+    const rows = await db.select({ id: forumThreads.id, views: forumThreads.views }).from(forumThreads);
+    for (const row of rows) map.set(row.id, row.views ?? 0);
+  } catch (error) {
+    logQueryError("thread views", error);
   }
   return map;
 }
@@ -464,22 +521,22 @@ async function fetchReplies(threadId: string): Promise<ForumReply[]> {
     return match ? mapLocalReplies(match) : [];
   }
 
-  const supabase = getPublicClient();
-  if (!supabase) return [];
+  const db = await getDb();
+  if (!db) return [];
 
-  const { data, error } = await supabase
-    .from("forum_replies")
-    .select("*")
-    .eq("thread_id", threadId)
-    .eq("status", "published")
-    .order("created_at", { ascending: true });
-
-  if (error) {
+  try {
+    const rows = await db
+      .select()
+      .from(forumReplies)
+      .where(
+        and(eq(forumReplies.threadId, threadId), eq(forumReplies.status, "published")),
+      )
+      .orderBy(asc(forumReplies.createdAt));
+    return rows.map(mapReply);
+  } catch (error) {
     logQueryError(`replies ${threadId}`, error);
     return [];
   }
-
-  return (data as unknown as ForumReplyRow[]).map(mapReplyRow);
 }
 
 export const getReplies = unstable_cache(fetchReplies, ["forum-replies"], {
@@ -491,12 +548,13 @@ export const getReplies = unstable_cache(fetchReplies, ["forum-replies"], {
 /* Search                                                                     */
 /* -------------------------------------------------------------------------- */
 
-function normalizeSearch(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
+type SearchRow = {
+  result_type: SearchResult["type"];
+  result_id: string;
+  title: string;
+  meta: string | null;
+  rank: number;
+};
 
 async function fetchSearchResults(query: string): Promise<SearchResult[]> {
   const trimmed = query.trim();
@@ -566,25 +624,37 @@ async function fetchSearchResults(query: string): Promise<SearchResult[]> {
     return results.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title, "fr")).slice(0, 30);
   }
 
-  const supabase = getPublicClient();
-  if (!supabase) return [];
+  const db = await getDb();
+  if (!db) return [];
 
-  const { data, error } = await supabase.rpc("search_content", { search_query: trimmed });
+  const ftsQuery = toFts5Query(trimmed);
+  if (!ftsQuery) return [];
 
-  if (error) {
-    logQueryError("search", error);
-    return [];
-  }
+  try {
+    const rows = await db.all<SearchRow>(sql`
+      SELECT
+        result_type,
+        result_id,
+        title,
+        coalesce(meta, '') AS meta,
+        bm25(search_content, 0, 0, 5.0, 0, 1.0) AS rank
+      FROM search_content
+      WHERE search_content MATCH ${ftsQuery}
+      ORDER BY rank ASC
+      LIMIT 30
+    `);
 
-  return (data as Array<{ result_type: SearchResult["type"]; result_id: string; title: string; meta: string; score: number }>).map(
-    (row) => ({
+    return rows.map((row) => ({
       type: row.result_type,
       id: row.result_id,
       title: row.title,
-      meta: row.meta,
-      score: row.score,
-    }),
-  );
+      meta: row.meta ?? "",
+      score: -row.rank,
+    }));
+  } catch (error) {
+    logQueryError("search", error);
+    return [];
+  }
 }
 
 export const searchContent = unstable_cache(fetchSearchResults, ["search"], {
@@ -608,26 +678,46 @@ async function fetchSiteStats(): Promise<SiteStats> {
     };
   }
 
-  const supabase = getPublicClient();
-  if (!supabase) {
+  const db = await getDb();
+  if (!db) {
     return { courses: 0, exercises: 0, papers: 0, threads: 0, schools: 0 };
   }
 
-  const [courses, exercises, papers, threads, schools] = await Promise.all([
-    supabase.from("courses").select("*", { count: "exact", head: true }).eq("status", "published"),
-    supabase.from("exercises").select("*", { count: "exact", head: true }).eq("status", "published"),
-    supabase.from("papers").select("*", { count: "exact", head: true }).eq("status", "published"),
-    supabase.from("forum_threads").select("*", { count: "exact", head: true }).eq("status", "published"),
-    supabase.from("papers").select("school").eq("status", "published"),
-  ]);
+  try {
+    const [coursesCount, exercisesCount, papersCount, threadsCount, schools] = await Promise.all([
+      db
+        .select({ value: count() })
+        .from(coursesTable)
+        .where(eq(coursesTable.status, "published")),
+      db
+        .select({ value: count() })
+        .from(exercisesTable)
+        .where(eq(exercisesTable.status, "published")),
+      db
+        .select({ value: count() })
+        .from(papersTable)
+        .where(eq(papersTable.status, "published")),
+      db
+        .select({ value: count() })
+        .from(forumThreads)
+        .where(eq(forumThreads.status, "published")),
+      db
+        .selectDistinct({ school: papersTable.school })
+        .from(papersTable)
+        .where(eq(papersTable.status, "published")),
+    ]);
 
-  return {
-    courses: courses.count ?? 0,
-    exercises: exercises.count ?? 0,
-    papers: papers.count ?? 0,
-    threads: threads.count ?? 0,
-    schools: new Set((schools.data ?? []).map((row: { school: string }) => row.school)).size,
-  };
+    return {
+      courses: coursesCount[0]?.value ?? 0,
+      exercises: exercisesCount[0]?.value ?? 0,
+      papers: papersCount[0]?.value ?? 0,
+      threads: threadsCount[0]?.value ?? 0,
+      schools: new Set(schools.map((row) => row.school)).size,
+    };
+  } catch (error) {
+    logQueryError("site stats", error);
+    return { courses: 0, exercises: 0, papers: 0, threads: 0, schools: 0 };
+  }
 }
 
 export const getSiteStats = unstable_cache(fetchSiteStats, ["site-stats"], {
