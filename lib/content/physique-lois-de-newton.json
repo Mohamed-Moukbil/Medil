@@ -1,0 +1,534 @@
+{
+  "metadata": {
+    "titre": "Les Lois de Newton — Dynamique du point matériel",
+    "niveau": "CPGE — MPSI (Physique)",
+    "programme": "Mécanique du point matériel en référentiel galiléen et introduction aux référentiels non galiléens",
+    "nombre_pages": 15,
+    "encodage_math": "LaTeX ($...$ et $$...$$)",
+    "format_illustrations": "SVG vectoriel embarqué + schémas descriptifs",
+    "format_animations": "Spécifications paramétriques et équations différentielles d'évolution"
+  },
+  "pages": [
+    {
+      "page": 1,
+      "chapitre": "Chapitre I — Cadre spatio-temporel et cinématique",
+      "titre": "Espace, temps absolu et bases de projection en mécanique newtonienne",
+      "objectif_pedagogique": "Maîtriser le cadre axiomatique de la mécanique classique et exprimer les vecteurs vitesse et accélération dans les repères usuels.",
+      "contenu_cours": "En mécanique newtonienne, l'espace physique est modélisé par un espace affine euclidien $\\mathcal{E}_3$ de dimension 3, supposé homogène et isotrope. Le temps est une grandeur scalaire absolue $t \\in \\mathbb{R}$, indépendante du référentiel d'observation : pour deux événements $E_1$ et $E_2$, l'intervalle $\\Delta t = t_2 - t_1$ est invariant par changement de référentiel.\n\nUn **référentiel** $\\mathcal{R}$ est constitué d'un solide de référence (repère d'espace $(O, \\vec{u}_x, \\vec{u}_y, \\vec{u}_z)$) muni d'une horloge. Un **point matériel** $M$ est un système dont les dimensions caractéristiques sont négligeables devant les distances caractéristiques du mouvement.\n\n**Expressions cinématiques fondamentales :**\n- En coordonnées cartésiennes : $\\overrightarrow{OM} = x\\vec{u}_x + y\\vec{u}_y + z\\vec{u}_z$, $\\vec{v}(M/\\mathcal{R}) = \\dot{x}\\vec{u}_x + \\dot{y}\\vec{u}_y + \\dot{z}\\vec{u}_z$, $\\vec{a}(M/\\mathcal{R}) = \\ddot{x}\\vec{u}_x + \\ddot{y}\\vec{u}_y + \\ddot{z}\\vec{u}_z$.\n- En coordonnées polaires $(r, \\theta)$ dans le plan $(Oxy)$ : $$\\overrightarrow{OM} = r\\vec{u}_r, \\qquad \\vec{v}(M/\\mathcal{R}) = \\dot{r}\\vec{u}_r + r\\dot{\\theta}\\vec{u}_\\theta$$ $$\\vec{a}(M/\\mathcal{R}) = (\\ddot{r} - r\\dot{\\theta}^2)\\vec{u}_r + (r\\ddot{\\theta} + 2\\dot{r}\\dot{\\theta})\\vec{u}_\\theta$$",
+      "illustration": {
+        "titre": "Base polaire mobile et décomposition des vecteurs vitesse et accélération",
+        "type": "schema_vectoriel_svg",
+        "description": "Trajectoire courbe d'un point M avec le repère fixe (O, ux, uy) et la base locale polaire (ur, utheta) tournée d'un angle theta.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><line x1=\"50\" y1=\"190\" x2=\"350\" y2=\"190\" stroke=\"#334155\" stroke-width=\"1.5\"/><line x1=\"70\" y1=\"210\" x2=\"70\" y2=\"20\" stroke=\"#334155\" stroke-width=\"1.5\"/><path d=\"M 110 180 Q 220 150 290 50\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"5,5\"/><line x1=\"70\" y1=\"190\" x2=\"230\" y2=\"110\" stroke=\"#0284c7\" stroke-width=\"2\"/><circle cx=\"230\" cy=\"110\" r=\"5\" fill=\"#dc2626\"/><line x1=\"230\" y1=\"110\" x2=\"275\" y2=\"87\" stroke=\"#0284c7\" stroke-width=\"2.5\"/><line x1=\"230\" y1=\"110\" x2=\"207\" y2=\"65\" stroke=\"#16a34a\" stroke-width=\"2.5\"/><text x=\"238\" y=\"125\" font-size=\"13\" fill=\"#dc2626\">M(r,θ)</text><text x=\"278\" y=\"85\" font-size=\"12\" fill=\"#0284c7\">u_r</text><text x=\"190\" y=\"60\" font-size=\"12\" fill=\"#16a34a\">u_θ</text><text x=\"125\" y=\"182\" font-size=\"12\" fill=\"#334155\">θ</text></svg>"
+      },
+      "animation": {
+        "titre": "Rotation de la base polaire locale le long d'une trajectoire",
+        "type": "simulation_interactive_2d",
+        "description": "Le point M parcourt une ellipse r(theta) = p / (1 + e cos(theta)). Les vecteurs unitaires ur et utheta pivotent en temps réel tandis que les composantes radiale et orthoradiale de v et a s'ajustent.",
+        "parametres": [
+          { "nom": "Excentricité e", "symbole": "e", "unite": "sans unité", "plage": [0.0, 0.8] },
+          { "nom": "Vitesse angulaire moyenne", "symbole": "\\omega", "unite": "rad/s", "plage": [0.5, 3.0] }
+        ],
+        "equations_pilotes": [
+          "\\frac{\\mathrm{d}\\vec{u}_r}{\\mathrm{d}t} = \\dot{\\theta}\\vec{u}_\\theta",
+          "\\frac{\\mathrm{d}\\vec{u}_\\theta}{\\mathrm{d}t} = -\\dot{\\theta}\\vec{u}_r"
+        ],
+        "etapes_cles": [
+          "t = 0 : passage au péricentre (vitesse orthoradiale maximale, vitesse radiale nulle)",
+          "t = T/4 : composante radiale positive, accélération de Coriolis 2 r_dot theta_dot visible",
+          "t = T/2 : passage à l'apocentre (rayon maximal)"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Un point M décrit une spirale logarithmique d'équation polaire $r(\\theta) = r_0 e^{k\\theta}$ avec une vitesse angulaire constante $\\dot{\\theta} = \\omega_0$. Exprimer $\\vec{v}(M/\\mathcal{R})$ et $\\vec{a}(M/\\mathcal{R})$ en fonction de $r$, $k$ et $\\omega_0$.",
+        "resolution_latex": "On a $\\dot{r} = k r \\dot{\\theta} = k \\omega_0 r$ et $\\ddot{r} = k \\omega_0 \\dot{r} = k^2 \\omega_0^2 r$. Ainsi : $$\\vec{v} = \\omega_0 r (k\\vec{u}_r + \\vec{u}_\\theta), \\qquad \\vec{a} = \\omega_0^2 r \\left[(k^2 - 1)\\vec{u}_r + 2k\\vec{u}_\\theta\\right]$$"
+      }
+    },
+    {
+      "page": 2,
+      "chapitre": "Chapitre I — Grandeurs dynamiques fondamentales",
+      "titre": "Masse inertielle, quantité de mouvement et centre d'inertie",
+      "objectif_pedagogique": "Définir la masse inerte, le vecteur quantité de mouvement d'un point puis d'un système, et établir le lien avec le centre de masse.",
+      "contenu_cours": "Tout corps matériel est caractérisé par une grandeur scalaire intrinsèque, positive, additive et invariante en mécanique classique : sa **masse inertielle** $m$ (exprimée en kilogrammes, $\\text{kg}$). Elle mesure l'inertie du corps, c'est-à-dire sa résistance aux variations de son vecteur vitesse.\n\n**Quantité de mouvement d'un point matériel :**\nDans un référentiel $\\mathcal{R}$, le vecteur quantité de mouvement (ou impulsion) d'un point matériel $M$ de masse $m$ animé d'une vitesse $\\vec{v}(M/\\mathcal{R})$ est défini par : $$\\vec{p}(M/\\mathcal{R}) = m\\,\\vec{v}(M/\\mathcal{R}) \\qquad (\\text{en } \\text{kg}\\cdot\\text{m}\\cdot\\text{s}^{-1})$$\n\n**Extension à un système matériel $\\mathcal{S}$ :**\nPour un système discret de $N$ points matériels $\\{M_i(m_i)\\}_{1 \\le i \\le N}$ de masse totale $M_{\\text{tot}} = \\sum_{i=1}^N m_i$, le **centre d'inertie** (ou centre de masse) $G$ est l'unique point défini par : $$\\sum_{i=1}^N m_i \\overrightarrow{GM_i} = \\vec{0} \\iff \\overrightarrow{OG} = \\frac{1}{M_{\\text{tot}}}\\sum_{i=1}^N m_i \\overrightarrow{OM_i}$$\nEn dérivant par rapport au temps dans $\\mathcal{R}$, on établit la relation fondamentale : $$\\vec{P}(\\mathcal{S}/\\mathcal{R}) = \\sum_{i=1}^N m_i \\vec{v}(M_i/\\mathcal{R}) = M_{\\text{tot}}\\,\\vec{v}(G/\\mathcal{R})$$",
+      "illustration": {
+        "titre": "Barycentre et résultante des quantités de mouvement d'un système discret",
+        "type": "schema_vectoriel_svg",
+        "description": "Deux masses m1 et m2 reliées par une droite, position du centre d'inertie G plus proche de la masse la plus lourde, et vecteur quantité de mouvement totale P = M_tot v(G).",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><line x1=\"90\" y1=\"150\" x2=\"310\" y2=\"90\" stroke=\"#64748b\" stroke-width=\"2\"/><circle cx=\"90\" cy=\"150\" r=\"8\" fill=\"#0284c7\"/><circle cx=\"310\" cy=\"90\" r=\"14\" fill=\"#0284c7\"/><circle cx=\"236\" cy=\"110\" r=\"6\" fill=\"#dc2626\"/><line x1=\"236\" y1=\"110\" x2=\"280\" y2=\"65\" stroke=\"#dc2626\" stroke-width=\"2.5\"/><text x=\"75\" y=\"178\" font-size=\"12\" fill=\"#0f172a\">M1 (m1)</text><text x=\"295\" y=\"120\" font-size=\"12\" fill=\"#0f172a\">M2 (m2 = 2m1)</text><text x=\"225\" y=\"132\" font-size=\"13\" font-weight=\"bold\" fill=\"#dc2626\">G</text><text x=\"284\" y=\"65\" font-size=\"12\" fill=\"#dc2626\">P_tot = M v(G)</text></svg>"
+      },
+      "animation": {
+        "titre": "Mouvement du centre d'inertie d'un système binaire isolé",
+        "type": "simulation_interactive_2d",
+        "description": "Deux masses m1 et m2 orbitent l'une autour de l'autre tout en dérivant globalement. Le centre de masse G suit une trajectoire parfaitement rectiligne uniforme.",
+        "parametres": [
+          { "nom": "Rapport des masses m2/m1", "symbole": "\\mu_r", "unite": "sans unité", "plage": [1.0, 5.0] },
+          { "nom": "Vitesse du centre de masse", "symbole": "v_G", "unite": "m/s", "plage": [0.0, 5.0] }
+        ],
+        "equations_pilotes": [
+          "m_1 \\overrightarrow{GM_1} + m_2 \\overrightarrow{GM_2} = \\vec{0}",
+          "\\vec{P}_{\\text{tot}} = (m_1 + m_2)\\vec{v}(G/\\mathcal{R}) = \\overrightarrow{\\text{cte}}"
+        ],
+        "etapes_cles": [
+          "Trajectoire complexe en cycloïde pour M1 et M2 dans le référentiel du laboratoire",
+          "Trajectoire rectiligne uniforme pour le point G",
+          "Colinéarité constante des vecteurs GM1 et GM2 en sens opposés"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Une tige homogène de longueur $L$ et de masse $M$ est munie à son extrémité $B$ d'une masselotte ponctuelle de masse $m = M/2$. Déterminer la position de son centre d'inertie $G$ par rapport à l'extrémité libre $A$.",
+        "resolution_latex": "Le centre d'inertie de la tige seule est en $x_1 = L/2$ (masse $M$) et celui de la masselotte en $x_2 = L$ (masse $M/2$). Par associativité du barycentre : $$x_G = \\frac{M(L/2) + (M/2)L}{M + M/2} = \\frac{ML}{\\frac{3}{2}M} = \\frac{2}{3}L$$"
+      }
+    },
+    {
+      "page": 3,
+      "chapitre": "Chapitre I — Modélisation des actions mécaniques",
+      "titre": "Concept de force, superposition et interactions fondamentales",
+      "objectif_pedagogique": "Modéliser toute action mécanique par un vecteur force et distinguer les interactions fondamentales des forces phénoménologiques macroscopiques.",
+      "contenu_cours": "Une **force** $\\vec{F}$ est la modélisation mathématique d'une action mécanique exercée par un système extérieur sur un point matériel $M$. Elle est entièrement déterminée par quatre caractéristiques : son **point d'application** $M$, sa **direction**, son **sens** et son **intensité** (norme exprimée en newtons, $1\\,\\text{N} = 1\\,\\text{kg}\\cdot\\text{m}\\cdot\\text{s}^{-2}$).\n\n**Principe de superposition :**\nSi un point matériel $M$ est soumis simultanément à plusieurs actions mécaniques représentées par les vecteurs $\\vec{F}_1, \\vec{F}_2, \\dots, \\vec{F}_n$, leur effet dynamique global est rigoureusement identique à celui d'une force unique appelée **résultante des forces** : $$\\vec{F}_{\\text{rés}} = \\sum_{k=1}^n \\vec{F}_k$$\n\n**Hiérarchie des quatre interactions fondamentales :**\n1. **Interaction gravitationnelle** (portée infinie, toujours attractive) : $\\vec{F}_{1 \\to 2} = -\\mathcal{G}\\frac{m_1 m_2}{r^2}\\vec{u}_{12}$ avec $\\mathcal{G} = 6{,}674 \\times 10^{-11}\\,\\text{N}\\cdot\\text{m}^2\\cdot\\text{kg}^{-2}$.\n2. **Interaction électromagnétique** (portée infinie, attractive ou répulsive) : loi de Coulomb $\\vec{F}_{1 \\to 2} = \\frac{q_1 q_2}{4\\pi\\varepsilon_0 r^2}\\vec{u}_{12}$ et force de Lorentz $\\vec{F} = q(\\vec{E} + \\vec{v}\\wedge\\vec{B})$.\n3. **Interaction nucléaire forte** (portée $\\sim 10^{-15}\\,\\text{m}$, cohésion des nucléons et quarks).\n4. **Interaction nucléaire faible** (portée $\\sim 10^{-18}\\,\\text{m}$, radioactivité $\\beta$).\n\nToutes les forces macroscopiques de contact (réaction d'un support, tension d'un fil, frottements, pression) émergent collectivement de l'interaction électromagnétique à l'échelle atomique.",
+      "illustration": {
+        "titre": "Principe de superposition vectorielle des forces en un point matériel",
+        "type": "schema_vectoriel_svg",
+        "description": "Construction géométrique de la somme vectorielle F_res = F1 + F2 + F3 appliquée au point matériel M.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><circle cx=\"110\" cy=\"150\" r=\"6\" fill=\"#0f172a\"/><line x1=\"110\" y1=\"150\" x2=\"210\" y2=\"150\" stroke=\"#0284c7\" stroke-width=\"2.5\"/><line x1=\"110\" y1=\"150\" x2=\"150\" y2=\"70\" stroke=\"#16a34a\" stroke-width=\"2.5\"/><line x1=\"110\" y1=\"150\" x2=\"250\" y2=\"70\" stroke=\"#dc2626\" stroke-width=\"3\"/><line x1=\"210\" y1=\"150\" x2=\"250\" y2=\"70\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/><line x1=\"150\" y1=\"70\" x2=\"250\" y2=\"70\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/><text x=\"95\" y=\"168\" font-size=\"13\" fill=\"#0f172a\">M</text><text x=\"160\" y=\"168\" font-size=\"12\" fill=\"#0284c7\">F1</text><text x=\"115\" y=\"105\" font-size=\"12\" fill=\"#16a34a\">F2</text><text x=\"255\" y=\"68\" font-size=\"13\" font-weight=\"bold\" fill=\"#dc2626\">F_rés = F1 + F2</text></svg>"
+      },
+      "animation": {
+        "titre": "Équilibre dynamique de trois forces concourantes",
+        "type": "simulation_interactive_2d",
+        "description": "Modification interactive de l'angle et de la norme de deux forces F1 et F2 avec calcul automatique de la force équilibrante F3 = -(F1 + F2).",
+        "parametres": [
+          { "nom": "Norme de F1", "symbole": "F_1", "unite": "N", "plage": [1, 20] },
+          { "nom": "Angle entre F1 et F2", "symbole": "\\theta_{12}", "unite": "degrés", "plage": [0, 180] }
+        ],
+        "equations_pilotes": [
+          "\\|\\vec{F}_{\\text{rés}}\\| = \\sqrt{F_1^2 + F_2^2 + 2 F_1 F_2 \\cos\\theta_{12}}"
+        ],
+        "etapes_cles": [
+          "Angle nul : addition algébrique maximale F1 + F2",
+          "Angle droit : théorème de Pythagore F_res = sqrt(F1^2 + F2^2)",
+          "Angle 180 degrés : soustraction |F1 - F2|"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Comparer l'intensité de l'interaction électrostatique et de l'interaction gravitationnelle entre un proton et un électron dans l'atome d'hydrogène (distance $r = 5{,}3 \\times 10^{-11}\\,\\text{m}$).",
+        "resolution_latex": "Le rapport des normes est indépendant de la distance $r$ : $$\\frac{F_{\\text{élec}}}{F_{\\text{grav}}} = \\frac{e^2 / (4\\pi\\varepsilon_0)}{\\mathcal{G} m_p m_e} \\approx \\frac{2{,}3 \\times 10^{-28}}{1{,}0 \\times 10^{-67}} \\approx 2{,}3 \\times 10^{39}$$ La gravitation est totalement négligeable à l'échelle atomique."
+      }
+    },
+    {
+      "page": 4,
+      "chapitre": "Chapitre II — Les trois lois de Newton",
+      "titre": "Première loi de Newton : Principe d'inertie et référentiels galiléens",
+      "objectif_pedagogique": "Énoncer le principe d'inertie, comprendre son rôle dans la définition des référentiels galiléens et évaluer les approximations usuelles (Copernic, géocentrique, terrestre).",
+      "contenu_cours": "**Énoncé de la première loi de Newton (Principe d'inertie, 1687) :**\n> Il existe une classe privilégiée de référentiels, appelés **référentiels galiléens** (ou inertiels), dans lesquels tout point matériel mécaniquement isolé (soumis à aucune force extérieure) ou pseudo-isolé ($\\sum \\vec{F}_{\\text{ext}} = \\vec{0}$) possède un mouvement **rectiligne uniforme** : $$\\sum \\vec{F}_{\\text{ext}} = \\vec{0} \\iff \\vec{v}(M/\\mathcal{R}_g) = \\overrightarrow{\\text{cte}}$$\n\n**Portée épistémologique :**\nCette loi n'est pas un simple cas particulier de la deuxième loi : elle postule l'existence même des cadres de référence dans lesquels les lois de la dynamique prennent leur forme canonique.\n\n**Classe des référentiels galiléens :**\nSi $\\mathcal{R}_g$ est galiléen, alors tout référentiel $\\mathcal{R}'$ animé d'un mouvement de **translation rectiligne uniforme** par rapport à $\\mathcal{R}_g$ est également galiléen.\n\n**Hiérarchie des référentiels utilisés en MPSI :**\n1. **Référentiel de Copernic** $\\mathcal{R}_C$ : origine au centre d'inertie du système solaire, axes pointant vers trois étoiles fixes lointaines. Meilleur référentiel galiléen en mécanique céleste.\n2. **Référentiel géocentrique** $\\mathcal{R}_G$ : origine au centre de la Terre, axes parallèles à ceux de $\\mathcal{R}_C$. En translation quasi-circulaire autour du Soleil ($T = 365{,}25\\,\\text{j}$), galiléen sur des durées très inférieures à l'année (mouvement des satellites, marées).\n3. **Référentiel terrestre** $\\mathcal{R}_T$ : lié à un point de la surface terrestre. En rotation autour de l'axe des pôles ($T_{\\text{sid}} = 86164\\,\\text{s}$), galiléen pour les expériences courtes devant la journée.",
+      "illustration": {
+        "titre": "Hiérarchie des référentiels galiléens approchés",
+        "type": "schema_vectoriel_svg",
+        "description": "Représentation emboîtée du référentiel de Copernic (Soleil), du référentiel géocentrique (Terre en translation circulaire) et du référentiel terrestre local.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><circle cx=\"110\" cy=\"120\" r=\"18\" fill=\"#f59e0b\"/><ellipse cx=\"190\" cy=\"120\" rx=\"140\" ry=\"75\" fill=\"none\" stroke=\"#94a3b8\" stroke-dasharray=\"5,5\"/><circle cx=\"280\" cy=\"70\" r=\"12\" fill=\"#0284c7\"/><line x1=\"280\" y1=\"70\" x2=\"320\" y2=\"70\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><line x1=\"280\" y1=\"70\" x2=\"280\" y2=\"30\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"120\" x2=\"150\" y2=\"120\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"120\" x2=\"110\" y2=\"80\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><text x=\"75\" y=\"155\" font-size=\"12\" fill=\"#b45309\">Copernic (R_C)</text><text x=\"255\" y=\"98\" font-size=\"12\" fill=\"#0369a1\">Géocentrique (R_G)</text></svg>"
+      },
+      "animation": {
+        "titre": "Invariance galiléenne : observation dans un train en translation uniforme vs accélérée",
+        "type": "simulation_interactive_2d",
+        "description": "Une bille lâchée verticalement dans un wagon tombe à la verticale du point de lâcher si le wagon est en translation rectiligne uniforme, mais est déviée vers l'arrière si le wagon accélère.",
+        "parametres": [
+          { "nom": "Accélération du wagon", "symbole": "a_{\\text{wagon}}", "unite": "m/s²", "plage": [0.0, 4.0] },
+          { "nom": "Vitesse du wagon", "symbole": "v_{\\text{wagon}}", "unite": "m/s", "plage": [0.0, 30.0] }
+        ],
+        "equations_pilotes": [
+          "x_{\\text{sol}}(t) = v_{\\text{wagon}} t",
+          "x_{\\text{wagon}}(t) = -\\frac{1}{2} a_{\\text{wagon}} t^2"
+        ],
+        "etapes_cles": [
+          "a_wagon = 0 : trajectoire parabolique au sol, chute rectiligne verticale dans le wagon (référentiel galiléen)",
+          "a_wagon > 0 : violation apparente du principe d'inertie dans le wagon (référentiel non galiléen)"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Évaluer l'accélération d'entraînement du centre de la Terre dans le référentiel de Copernic (orbite quasi-circulaire de rayon $R = 1{,}50 \\times 10^{11}\\,\\text{m}$ parcourue en $T = 365{,}25\\,\\text{jours}$) et la comparer à $g = 9{,}81\\,\\text{m}\\cdot\\text{s}^{-2}$.",
+        "resolution_latex": "$$a_G = \\omega^2 R = \\left(\\frac{2\\pi}{T}\\right)^2 R = \\left(\\frac{2\\pi}{3{,}156 \\times 10^7}\\right)^2 \\times 1{,}50 \\times 10^{11} \\approx 5{,}9 \\times 10^{-3}\\,\\text{m}\\cdot\\text{s}^{-2}$$ Soit environ $6 \\times 10^{-4}\\,g$, justifiant l'approximation galiléenne du référentiel géocentrique."
+      }
+    },
+    {
+      "page": 5,
+      "chapitre": "Chapitre II — Les trois lois de Newton",
+      "titre": "Deuxième loi de Newton : Principe Fondamental de la Dynamique (PFD)",
+      "objectif_pedagogique": "Formuler le PFD pour un point matériel et le Théorème du Centre d'Inertie (TCI) pour un système quelconque, en maîtrisant le cas des systèmes à masse variable.",
+      "contenu_cours": "**Énoncé de la deuxième loi de Newton (PFD) :**\nDans un référentiel galiléen $\\mathcal{R}_g$, la dérivée temporelle du vecteur quantité de mouvement d'un point matériel $M$ est égale à la résultante des forces extérieures qui lui sont appliquées : $$\\left.\\frac{\\mathrm{d}\\vec{p}(M/\\mathcal{R}_g)}{\\mathrm{d}t}\\right|_{\\mathcal{R}_g} = \\sum \\vec{F}_{\\text{ext}}$$\n\nPour un point matériel fermé (masse $m$ constante), cette relation s'écrit sous sa forme opérationnelle la plus courante : $$m\\,\\vec{a}(M/\\mathcal{R}_g) = \\sum \\vec{F}_{\\text{ext}}$$\n\n**Piège fondamental en MPSI — Systèmes ouverts à masse variable :**\nPour une fusée éjectant des gaz ou une goutte de pluie accrétant de la vapeur d'eau, il est **faux** d'écrire directement $\\frac{\\mathrm{d}(m(t)\\vec{v})}{\\mathrm{d}t} = \\sum \\vec{F}_{\\text{ext}}$ (cette formule violerait l'invariance galiléenne !). Il faut appliquer le PFD à un **système fermé** $\\mathcal{S}^*$ composé du corps à l'instant $t$ et de la masse élémentaire $\\mathrm{d}m$ éjectée ou absorbée entre $t$ et $t + \\mathrm{d}t$, ce qui conduit à : $$m(t)\\frac{\\mathrm{d}\\vec{v}}{\\mathrm{d}t} = \\sum \\vec{F}_{\\text{ext}} + \\vec{u}_{\\text{rel}}\\frac{\\mathrm{d}m}{\\mathrm{d}t}$$\noù $\\vec{u}_{\\text{rel}}$ est la vitesse relative de la matière éjectée par rapport au corps.\n\n**Théorème du Centre d'Inertie (TCI) :**\nPour tout système matériel fermé $\\mathcal{S}$ de masse totale $M_{\\text{tot}}$ et de centre d'inertie $G$, dans un référentiel galiléen $\\mathcal{R}_g$ : $$M_{\\text{tot}}\\,\\vec{a}(G/\\mathcal{R}_g) = \\sum \\vec{F}_{\\text{ext}}$$",
+      "illustration": {
+        "titre": "Passage d'un système déformable au point matériel fictif G via le TCI",
+        "type": "schema_vectoriel_svg",
+        "description": "Système étendu S soumis aux forces extérieures F_ext et intérieures f_int, équivalent pour le mouvement de G à un point matériel unique de masse M_tot soumis à la somme des forces extérieures.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><ellipse cx=\"110\" cy=\"125\" rx=\"65\" ry=\"45\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"/><circle cx=\"110\" cy=\"125\" r=\"5\" fill=\"#dc2626\"/><line x1=\"80\" y1=\"90\" x2=\"50\" y2=\"50\" stroke=\"#0284c7\" stroke-width=\"2\"/><line x1=\"150\" y1=\"145\" x2=\"185\" y2=\"175\" stroke=\"#0284c7\" stroke-width=\"2\"/><text x=\"195\" y=\"130\" font-size=\"18\" fill=\"#0f172a\">⇒ TCI</text><circle cx=\"295\" cy=\"125\" r=\"8\" fill=\"#dc2626\"/><line x1=\"295\" y1=\"125\" x2=\"365\" y2=\"85\" stroke=\"#dc2626\" stroke-width=\"3\"/><text x=\"98\" y=\"142\" font-size=\"12\" fill=\"#dc2626\">G</text><text x=\"282\" y=\"152\" font-size=\"12\" fill=\"#0f172a\">G (M_tot)</text><text x=\"315\" y=\"78\" font-size=\"12\" fill=\"#dc2626\">Σ F_ext</text></svg>"
+      },
+      "animation": {
+        "titre": "Propulsion d'une fusée par éjection continue de gaz (équation de Tsiolkovski)",
+        "type": "simulation_interactive_2d",
+        "description": "Animation de l'accélération d'une fusée en espace libre montrant la diminution progressive de sa masse m(t) et l'augmentation non linéaire de sa vitesse v(t).",
+        "parametres": [
+          { "nom": "Vitesse d'éjection des gaz", "symbole": "u_e", "unite": "m/s", "plage": [1000, 4500] },
+          { "nom": "Rapport masse initiale / masse finale", "symbole": "m_0 / m_f", "unite": "sans unité", "plage": [1.5, 10.0] }
+        ],
+        "equations_pilotes": [
+          "m(t)\\frac{\\mathrm{d}v}{\\mathrm{d}t} = -u_e \\frac{\\mathrm{d}m}{\\mathrm{d}t}",
+          "\\Delta v = u_e \\ln\\left(\\frac{m_0}{m_f}\\right)"
+        ],
+        "etapes_cles": [
+          "Allumage : poussée constante F_p = D_m * u_e",
+          "Allègement : accélération croissante a(t) = F_p / m(t)",
+          "Extinction : vitesse finale atteinte selon la loi logarithmique de Tsiolkovski"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Une fusée de masse initiale $m_0$ décolle verticalement dans un champ de pesanteur uniforme $\\vec{g} = -g\\vec{u}_z$ en éjectant des gaz à débit massique constant $D_m = -\\dot{m} > 0$ et à vitesse relative $u_e$ vers le bas. Établir l'équation différentielle du mouvement et la vitesse $v(t)$.",
+        "resolution_latex": "Le bilan de quantité de mouvement sur le système fermé $\\{\\text{fusée}(t) + \\mathrm{d}m\\}$ donne : $$(m - \\mathrm{d}m)(v + \\mathrm{d}v) + \\mathrm{d}m(v - u_e) - mv = -mg\\,\\mathrm{d}t \\implies m\\frac{\\mathrm{d}v}{\\mathrm{d}t} = D_m u_e - mg$$ Avec $m(t) = m_0 - D_m t$, on intègre : $$v(t) = u_e \\ln\\left(\\frac{m_0}{m_0 - D_m t}\\right) - gt$$"
+      }
+    },
+    {
+      "page": 6,
+      "chapitre": "Chapitre II — Les trois lois de Newton",
+      "titre": "Troisième loi de Newton : Principe des actions réciproques",
+      "objectif_pedagogique": "Appliquer le principe des actions réciproques, justifier l'annulation de la somme des forces intérieures d'un système et connaître les limites relativistes.",
+      "contenu_cours": "**Énoncé de la troisième loi de Newton (Principe d'action-réaction) :**\n> Lorsque deux points matériels $A$ et $B$ interagissent, la force $\\vec{F}_{A \\to B}$ exercée par $A$ sur $B$ et la force $\\vec{F}_{B \\to A}$ exercée par $B$ sur $A$ sont **opposées** et portées par la droite $(AB)$ (postulat fort des actions centrales) : $$\\vec{F}_{A \\to B} = -\\vec{F}_{B \\to A} \\qquad \\text{et} \\qquad \\overrightarrow{AB} \\wedge \\vec{F}_{A \\to B} = \\vec{0}$$\n\n**Conséquence fondamentale pour un système de points matériels :**\nLa somme de toutes les forces intérieures d'un système $\\mathcal{S} = \\{M_i\\}_{1 \\le i \\le N}$ est identiquement nulle : $$\\sum_{\\text{int}} \\vec{F} = \\sum_{i=1}^N \\sum_{j \\neq i} \\vec{F}_{j \\to i} = \\sum_{1 \\le i < j \\le N} \\left(\\vec{F}_{j \\to i} + \\vec{F}_{i \\to j}\\right) = \\vec{0}$$\nC'est cette propriété qui permet d'éliminer les forces intérieures dans le Théorème du Centre d'Inertie : un système isolé ne peut pas modifier le mouvement de son propre centre d'inertie sans prendre appui sur l'extérieur.\n\n**Limites de validité :**\nLa troisième loi de Newton est valable quel que soit le référentiel (galiléen ou non) pour les interactions instantanées à distance (gravitation newtonienne, électrostatique) et pour les forces de contact. En revanche, en électrodynamique relativiste (charges en mouvement rapide), la propagation finie des champs à la célérité $c$ entraîne une non-simultanéité : c'est alors la quantité de mouvement totale $\\vec{P}_{\\text{particules}} + \\vec{P}_{\\text{champ EM}}$ qui se conserve.",
+      "illustration": {
+        "titre": "Actions réciproques colinéaires et opposées entre deux corps A et B",
+        "type": "schema_vectoriel_svg",
+        "description": "Deux corps A et B reliés par l'axe (AB) avec les vecteurs forces F_{B->A} et F_{A->B} de même norme, même support (AB) et sens opposés.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><line x1=\"40\" y1=\"120\" x2=\"360\" y2=\"120\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"6,4\"/><circle cx=\"130\" cy=\"120\" r=\"16\" fill=\"#0284c7\"/><circle cx=\"270\" cy=\"120\" r=\"16\" fill=\"#16a34a\"/><line x1=\"130\" y1=\"120\" x2=\"65\" y2=\"120\" stroke=\"#dc2626\" stroke-width=\"3\"/><line x1=\"270\" y1=\"120\" x2=\"335\" y2=\"120\" stroke=\"#dc2626\" stroke-width=\"3\"/><text x=\"125\" y=\"152\" font-size=\"13\" fill=\"#0f172a\">A</text><text x=\"265\" y=\"152\" font-size=\"13\" fill=\"#0f172a\">B</text><text x=\"55\" y=\"105\" font-size=\"12\" fill=\"#dc2626\">F_{B→A}</text><text x=\"285\" y=\"105\" font-size=\"12\" fill=\"#dc2626\">F_{A→B}</text></svg>"
+      },
+      "animation": {
+        "titre": "Conservation de la quantité de mouvement lors d'un choc frontal",
+        "type": "simulation_interactive_2d",
+        "description": "Deux palets sur coussin d'air entrent en collision élastique. Pendant la brève phase de contact, les forces d'interaction sont égales et opposées à chaque instant, conservant P1 + P2.",
+        "parametres": [
+          { "nom": "Masse palet A", "symbole": "m_A", "unite": "kg", "plage": [0.5, 5.0] },
+          { "nom": "Masse palet B", "symbole": "m_B", "unite": "kg", "plage": [0.5, 5.0] },
+          { "nom": "Vitesse initiale A", "symbole": "v_{A0}", "unite": "m/s", "plage": [1.0, 10.0] }
+        ],
+        "equations_pilotes": [
+          "m_A \\vec{v}_A + m_B \\vec{v}_B = m_A \\vec{v}_A' + m_B \\vec{v}_B'",
+          "\\int_{t_1}^{t_2} \\vec{F}_{B \\to A}(t)\\,\\mathrm{d}t = -\\int_{t_1}^{t_2} \\vec{F}_{A \\to B}(t)\\,\\mathrm{d}t"
+        ],
+        "etapes_cles": [
+          "Avant le choc : approche à vitesse constante",
+          "Pendant le choc : pic symétrique de forces réciproques sur le graphe F(t)",
+          "Après le choc : échange de vitesses (si m_A = m_B, A s'arrête et B repart à v_A0)"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Deux patineurs $A$ (masse $m_A = 70\\,\\text{kg}$) et $B$ (masse $m_B = 50\\,\\text{kg}$), initialement immobiles sur une glace sans frottement, se repoussent mutuellement. Si $A$ acquiert une vitesse $v_A = 1{,}5\\,\\text{m}\\cdot\\text{s}^{-1}$, quelle est la vitesse $v_B$ acquise par $B$ ?",
+        "resolution_latex": "Le système $\\{A + B\\}$ est pseudo-isolé horizontalement ($\\vec{P}_A + \\vec{P}_B + \\vec{R}_A + \\vec{R}_B = \\vec{0}$). Par conservation de la quantité de mouvement horizontale : $$m_A \\vec{v}_A + m_B \\vec{v}_B = \\vec{0} \\implies v_B = \\frac{m_A}{m_B} v_A = \\frac{70}{50} \\times 1{,}5 = 2{,}1\\,\\text{m}\\cdot\\text{s}^{-1}$$ en sens opposé à $A$."
+      }
+    },
+    {
+      "page": 7,
+      "chapitre": "Chapitre III — Méthodologie de résolution",
+      "titre": "Protocole canonique de résolution d'un problème de dynamique en MPSI",
+      "objectif_pedagogique": "Structurer rigoureusement toute rédaction de dynamique selon les exigences des jurys de concours (X-ENS, Mines-Ponts, Centrale-Supélec, CCINP).",
+      "contenu_cours": "Toute résolution d'un problème de dynamique du point matériel en MPSI doit impérativement suivre les **six étapes canoniques** suivantes :\n\n1. **Définition précise du système étudié :** Préciser s'il s'agit d'un point matériel $M$ de masse $m$ ou d'un système composé $\\mathcal{S}$ de centre d'inertie $G$.\n2. **Choix du référentiel d'étude :** Nommer explicitement le référentiel $\\mathcal{R}$ (ex. : référentiel terrestre supposé galiléen sur la durée de l'expérience).\n3. **Bilan des forces extérieures et schéma :** Énumérer toutes les actions mécaniques extérieures (forces à distance d'abord, puis forces de contact) et réaliser un schéma clair et lisible faisant figurer les vecteurs forces et les vecteurs unitaires de la base choisie.\n4. **Choix de la base de projection :** Adapter le repère à la géométrie du problème (base cartésienne pour un mouvement rectiligne ou parabolique, base polaire pour un mouvement circulaire ou plan à symétrie centrale, base de Frenet pour l'étude locale de la courbure et des réactions normales).\n5. **Application du PFD et projection scalaire :** Écrire la loi vectorielle $m\\vec{a}(M/\\mathcal{R}_g) = \\sum \\vec{F}_{\\text{ext}}$, puis projeter rigoureusement sur chaque vecteur de base en veillant aux signes.\n6. **Intégration et critique physique :** Résoudre les équations différentielles obtenues en exploitant les conditions initiales $(x_0, v_0)$, puis vérifier systématiquement **l'homogénéité**, le **signe** et les **cas limites** ($t \\to 0$, $t \\to +\\infty$, $\\alpha \\to 0$).",
+      "illustration": {
+        "titre": "Chaîne logique de résolution en dynamique du point",
+        "type": "schema_vectoriel_svg",
+        "description": "Diagramme séquentiel des 6 étapes méthodologiques de l'énoncé jusqu'à la validation physique du résultat.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><rect x=\"20\" y=\"25\" width=\"105\" height=\"42\" rx=\"6\" fill=\"#e0f2fe\" stroke=\"#0284c7\"/><rect x=\"148\" y=\"25\" width=\"105\" height=\"42\" rx=\"6\" fill=\"#e0f2fe\" stroke=\"#0284c7\"/><rect x=\"275\" y=\"25\" width=\"105\" height=\"42\" rx=\"6\" fill=\"#e0f2fe\" stroke=\"#0284c7\"/><rect x=\"20\" y=\"135\" width=\"105\" height=\"42\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\"/><rect x=\"148\" y=\"135\" width=\"105\" height=\"42\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\"/><rect x=\"275\" y=\"135\" width=\"105\" height=\"42\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\"/><text x=\"32\" y=\"50\" font-size=\"11\" fill=\"#0f172a\">1. Système</text><text x=\"158\" y=\"50\" font-size=\"11\" fill=\"#0f172a\">2. Référentiel</text><text x=\"285\" y=\"50\" font-size=\"11\" fill=\"#0f172a\">3. Bilan Forces</text><text x=\"32\" y=\"160\" font-size=\"11\" fill=\"#0f172a\">4. Projection</text><text x=\"158\" y=\"160\" font-size=\"11\" fill=\"#0f172a\">5. Équa. Diff.</text><text x=\"285\" y=\"160\" font-size=\"11\" fill=\"#0f172a\">6. Validation</text><line x1=\"125\" y1=\"46\" x2=\"148\" y2=\"46\" stroke=\"#475569\" stroke-width=\"1.5\"/><line x1=\"253\" y1=\"46\" x2=\"275\" y2=\"46\" stroke=\"#475569\" stroke-width=\"1.5\"/><line x1=\"125\" y1=\"156\" x2=\"148\" y2=\"156\" stroke=\"#475569\" stroke-width=\"1.5\"/><line x1=\"253\" y1=\"156\" x2=\"275\" y2=\"156\" stroke=\"#475569\" stroke-width=\"1.5\"/></svg>"
+      },
+      "animation": {
+        "titre": "Constructeur interactif de diagramme des forces (Free-Body Diagram)",
+        "type": "simulation_interactive_2d",
+        "description": "Sélection du système (bloc seul vs bloc + chariot) mettant en évidence la frontière du système et le basculement des forces intérieures en forces extérieures.",
+        "parametres": [
+          { "nom": "Choix de la frontière du système", "symbole": "\\mathcal{S}", "unite": "choix", "plage": [1, 2] }
+        ],
+        "equations_pilotes": [
+          "m_1 \\vec{a}_1 = \\vec{P}_1 + \\vec{R}_{2 \\to 1}",
+          "(m_1 + m_2)\\vec{a}_G = \\vec{P}_1 + \\vec{P}_2 + \\vec{R}_{\\text{sol} \\to 2}"
+        ],
+        "etapes_cles": [
+          "Système {Bloc 1} : la réaction R_{2->1} est une force extérieure",
+          "Système {Bloc 1 + Chariot 2} : R_{2->1} et R_{1->2} deviennent intérieures et s'annulent"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Un bloc de masse $m_1$ est posé sur un chariot de masse $m_2$ roulant sans frottement sur un sol horizontal sous l'action d'une force horizontale $\\vec{F}$. Le frottement statique entre le bloc et le chariot a pour coefficient $f_s$. Quelle est la valeur maximale $F_{\\max}$ permettant au bloc de ne pas glisser sur le chariot ?",
+        "resolution_latex": "1) Pour le système global $\\{m_1 + m_2\\}$ sans glissement, l'accélération commune est $a = \\frac{F}{m_1 + m_2}$.\n2) Pour le bloc $m_1$ seul : verticalement $R_N = m_1 g$, horizontalement $R_T = m_1 a$. La condition de non-glissement $R_T \\le f_s R_N$ donne : $$m_1 \\frac{F}{m_1 + m_2} \\le f_s m_1 g \\implies F_{\\max} = f_s (m_1 + m_2) g$$"
+      }
+    },
+    {
+      "page": 8,
+      "chapitre": "Chapitre IV — Forces de contact et de liaison",
+      "titre": "Réaction d'un support et lois de Coulomb du frottement solide",
+      "objectif_pedagogique": "Maîtriser la décomposition de la réaction d'un support, les trois lois de Coulomb du frottement sec et les conditions de glissement et de décollement.",
+      "contenu_cours": "Lorsqu'un solide $M$ est en contact ponctuel avec un support fixe $\\Sigma$, l'action mécanique de contact exercée par le support sur $M$ est modélisée par un vecteur force unique $\\vec{R}$, décomposé en une composante **normale** $\\vec{R}_N$ (perpendiculaire au plan tangent commun) et une composante **tangentielle** $\\vec{R}_T$ (dans le plan tangent) : $$\\vec{R} = \\vec{R}_N + \\vec{R}_T$$\n\nEn l'absence de liaison bilatérale (contact unilatéral), le support ne peut que repousser le solide : la condition de maintien du contact s'écrit $\\vec{R}_N \\cdot \\vec{n}_{\\text{ext}} \\ge 0$ (le décollement se produit lorsque $R_N$ s'annule).\n\n**Lois empiriques de Coulomb du frottement solide (1781) :**\nSoit $\\vec{v}_g = \\vec{v}(M \\in \\text{solide} / \\text{support})$ la vitesse de glissement au point de contact.\n1. **Situation d'équilibre (non-glissement, $\\vec{v}_g = \\vec{0}$) :** La composante tangentielle s'ajuste pour empêcher le mouvement tant que sa norme reste inférieure à un seuil proportionnel à $R_N$ : $$\\|\\vec{R}_T\\| \\le f_s \\|\\vec{R}_N\\|$$\nGéométriquement, le vecteur $\\vec{R}$ demeure à l'intérieur du **cône de frottement statique** de demi-angle au sommet $\\varphi_s$ tel que $\\tan\\varphi_s = f_s$.\n2. **Situation de glissement ($\\vec{v}_g \\neq \\vec{0}$) :** La force de frottement tangentielle est colinéaire et de **sens opposé** à la vitesse de glissement $\\vec{v}_g$, et sa norme vérifie : $$\\vec{R}_T = -f_d \\|\\vec{R}_N\\| \\frac{\\vec{v}_g}{\\|\\vec{v}_g\\|}$$\n3. **Indépendance :** Les coefficients $f_s$ (statique) et $f_d$ (dynamique, avec $f_d \\le f_s$, souvent confondus en un unique coefficient $f$ en MPSI) sont indépendants de l'aire apparente de contact et de la norme de $\\vec{v}_g$.",
+      "illustration": {
+        "titre": "Cône de frottement de Coulomb et décomposition de la réaction R",
+        "type": "schema_vectoriel_svg",
+        "description": "Solide sur un plan incliné d'angle alpha, montrant le poids P, la réaction normale RN, la force de frottement RT et le cône de demi-angle phi_s.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><polygon points=\"50,200 350,200 350,90\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"/><rect x=\"185\" y=\"118\" width=\"34\" height=\"24\" transform=\"rotate(-20 200 135)\" fill=\"#0284c7\"/><line x1=\"202\" y1=\"132\" x2=\"202\" y2=\"205\" stroke=\"#dc2626\" stroke-width=\"2.5\"/><line x1=\"202\" y1=\"132\" x2=\"178\" y2=\"65\" stroke=\"#16a34a\" stroke-width=\"2.5\"/><line x1=\"202\" y1=\"132\" x2=\"240\" y2=\"118\" stroke=\"#d97706\" stroke-width=\"2.5\"/><text x=\"210\" y=\"195\" font-size=\"12\" fill=\"#dc2626\">P = mg</text><text x=\"152\" y=\"75\" font-size=\"12\" fill=\"#16a34a\">R_N</text><text x=\"245\" y=\"115\" font-size=\"12\" fill=\"#d97706\">R_T</text><text x=\"95\" y=\"193\" font-size=\"12\" fill=\"#334155\">α</text></svg>"
+      },
+      "animation": {
+        "titre": "Plan incliné à pente variable et rupture d'équilibre de Coulomb",
+        "type": "simulation_interactive_2d",
+        "description": "L'utilisateur augmente progressivement l'angle alpha du plan incliné. Le vecteur R reste vertical (opposé à P) tant que alpha < arctan(fs), puis le bloc décroche et accélère.",
+        "parametres": [
+          { "nom": "Angle du plan incliné", "symbole": "\\alpha", "unite": "degrés", "plage": [0, 60] },
+          { "nom": "Coefficient de frottement", "symbole": "f", "unite": "sans unité", "plage": [0.0, 0.8] }
+        ],
+        "equations_pilotes": [
+          "\\text{Équilibre : } \\tan\\alpha \\le f_s",
+          "\\text{Glissement : } a = g(\\sin\\alpha - f_d\\cos\\alpha)"
+        ],
+        "etapes_cles": [
+          "alpha < alpha_c : accélération nulle, RT = mg sin(alpha)",
+          "alpha = alpha_c = arctan(fs) : limite de rupture d'équilibre",
+          "alpha > alpha_c : mouvement rectiligne uniformément accéléré vers le bas"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Un palet est lancé vers le haut le long d'un plan incliné d'angle $\\alpha$ avec une vitesse initiale $v_0 > 0$. Le coefficient de frottement dynamique est $f_d$. Déterminer la distance $d$ parcourue avant l'arrêt et la condition pour que le palet reste bloqué au sommet.",
+        "resolution_latex": "Lors de la montée ($v > 0$), $\\vec{R}_T$ est dirigé vers le bas du plan : $$m a = -mg\\sin\\alpha - f_d mg\\cos\\alpha \\implies a = -g(\\sin\\alpha + f_d\\cos\\alpha)$$ La distance d'arrêt vaut $d = \\frac{v_0^2}{2|a|} = \\frac{v_0^2}{2g(\\sin\\alpha + f_d\\cos\\alpha)}$. À l'arrêt ($v=0$), le palet reste immobile si $\\tan\\alpha \\le f_s$."
+      }
+    },
+    {
+      "page": 9,
+      "chapitre": "Chapitre IV — Forces de contact et de liaison",
+      "titre": "Fils idéaux, ressorts linéaires et loi de Hooke",
+      "objectif_pedagogique": "Modéliser la tension d'un fil inextensible et la force de rappel élastique d'un ressort, et déterminer la raideur équivalente d'associations de ressorts.",
+      "contenu_cours": "**1. Fil idéal (inextensible et de masse négligeable) :**\nUn fil attaché à un point matériel $M$ ne peut exercer qu'une force de traction dirigée selon le fil vers l'attache : $$\\vec{T} = T\\,\\vec{u}_{\\text{fil}} \\qquad \\text{avec la condition de fil tendu : } T \\ge 0$$\nSi $T$ venait à s'annuler, le fil deviendrait mou et la liaison cinématique d'inextensibilité ($\\ell = \\text{cte}$) cesserait d'être vérifiée.\n\n**2. Ressort hélicoïdal idéal (Loi de Hooke) :**\nUn ressort idéal de masse négligeable, de longueur à vide $\\ell_0$ et de constante de raideur $k > 0$ (en $\\text{N}\\cdot\\text{m}^{-1}$), exerce à son extrémité mobile $M$ (de vecteur position $\\overrightarrow{OM} = \\ell\\,\\vec{u}$) une force de rappel élastique linéaire : $$\\vec{F}_{\\text{el}} = -k(\\ell - \\ell_0)\\vec{u}$$\nCette loi n'est valable que dans le domaine élastique linéaire (déformations modérées).\n\n**3. Associations de ressorts idéaux :**\n- **En parallèle** (même allongement $\\Delta \\ell$) : $k_{\\text{eq}} = k_1 + k_2$.\n- **En série** (même tension $T$, addition des allongements $\\Delta \\ell = \\Delta \\ell_1 + \\Delta \\ell_2$) : $$\\frac{1}{k_{\\text{eq}}} = \\frac{1}{k_1} + \\frac{1}{k_2} \\iff k_{\\text{eq}} = \\frac{k_1 k_2}{k_1 + k_2}$$",
+      "illustration": {
+        "titre": "Oscillateur masse-ressort horizontal et force de rappel de Hooke",
+        "type": "schema_vectoriel_svg",
+        "description": "Bâti fixe à gauche, ressort de raideur k et longueur à vide l0 relié à une masse m, repérage de l'écart à l'équilibre x = l - l0 et vecteur force F_el = -kx ux.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><line x1=\"40\" y1=\"160\" x2=\"360\" y2=\"160\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"40\" y1=\"70\" x2=\"40\" y2=\"160\" stroke=\"#475569\" stroke-width=\"4\"/><polyline points=\"40,130 65,130 75,115 95,145 115,115 135,145 155,115 175,145 195,115 210,130 235,130\" fill=\"none\" stroke=\"#0284c7\" stroke-width=\"2.5\"/><rect x=\"235\" y=\"105\" width=\"45\" height=\"55\" fill=\"#0ea5e9\" stroke=\"#0369a1\" stroke-width=\"2\"/><line x1=\"180\" y1=\"160\" x2=\"180\" y2=\"185\" stroke=\"#94a3b8\" stroke-dasharray=\"4,4\"/><line x1=\"257\" y1=\"160\" x2=\"257\" y2=\"185\" stroke=\"#94a3b8\" stroke-dasharray=\"4,4\"/><line x1=\"235\" y1=\"130\" x2=\"175\" y2=\"130\" stroke=\"#dc2626\" stroke-width=\"2.5\"/><text x=\"175\" y=\"198\" font-size=\"12\" fill=\"#475569\">x=0 (l0)</text><text x=\"252\" y=\"198\" font-size=\"12\" fill=\"#0f172a\">x</text><text x=\"165\" y=\"118\" font-size=\"12\" fill=\"#dc2626\">F_el = -kx u_x</text></svg>"
+      },
+      "animation": {
+        "titre": "Oscillation harmonique libre d'un système masse-ressort",
+        "type": "simulation_interactive_2d",
+        "description": "Simulation d'une masse m oscillant sans frottement autour de sa position d'équilibre x=0 avec affichage simultané du vecteur force F_el(t) et de la sinusoïde x(t).",
+        "parametres": [
+          { "nom": "Constante de raideur", "symbole": "k", "unite": "N/m", "plage": [5, 100] },
+          { "nom": "Masse du mobile", "symbole": "m", "unite": "kg", "plage": [0.2, 5.0] },
+          { "nom": "Amplitude initiale", "symbole": "X_m", "unite": "m", "plage": [0.05, 0.5] }
+        ],
+        "equations_pilotes": [
+          "\\ddot{x} + \\omega_0^2 x = 0 \\quad \\text{avec} \\quad \\omega_0 = \\sqrt{\\frac{k}{m}}",
+          "x(t) = X_m \\cos(\\omega_0 t + \\varphi)"
+        ],
+        "etapes_cles": [
+          "Elongation maximale x = +Xm : vitesse nulle, force de rappel maximale vers la gauche",
+          "Passage à l'équilibre x = 0 : force nulle, vitesse maximale +/- Xm omega_0",
+          "Compression maximale x = -Xm : force de rappel maximale vers la droite"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Une masse $m$ est suspendue verticalement à un ressort de raideur $k$ et de longueur à vide $\\ell_0$. Déterminer la longueur d'équilibre $\\ell_{\\text{éq}}$ puis montrer que le mouvement autour de cette position reste un oscillateur harmonique de même pulsation $\\omega_0 = \\sqrt{k/m}$.",
+        "resolution_latex": "À l'équilibre : $mg - k(\\ell_{\\text{éq}} - \\ell_0) = 0 \\implies \\ell_{\\text{éq}} = \\ell_0 + \\frac{mg}{k}$. En posant $z = \\ell - \\ell_{\\text{éq}}$, le PFD projeté selon l'axe vertical descendant donne : $$m\\ddot{z} = mg - k(z + \\ell_{\\text{éq}} - \\ell_0) = -kz \\implies \\ddot{z} + \\frac{k}{m}z = 0$$"
+      }
+    },
+    {
+      "page": 10,
+      "chapitre": "Chapitre V — Applications classiques de la dynamique du point",
+      "titre": "Frottements fluides et chute verticale dans un milieu visqueux",
+      "objectif_pedagogique": "Distinguer les régimes laminaire et turbulent de traînée fluide, résoudre l'équation différentielle de chute verticale et interpréter physiquement la vitesse limite et le temps caractéristique.",
+      "contenu_cours": "Lorsqu'un solide se déplace à la vitesse $\\vec{v}$ dans un fluide au repos (masse volumique $\\rho_f$, viscosité dynamique $\\eta$), il subit deux actions hydrodynamiques :\n1. **La poussée d'Archimède** $\\vec{\\Pi}_A = -\\rho_f V \\vec{g}$ (opposée au poids du volume $V$ de fluide déplacé).\n2. **La force de frottement fluide** (ou traînée) $\\vec{f}$, toujours opposée au vecteur vitesse $\\vec{v}$ :\n   - **Régime laminaire** (faible vitesse, petit objet, fluide visqueux ; nombre de Reynolds $\\text{Re} = \\frac{\\rho_f v L}{\\eta} \\ll 1$) : loi de Stokes linéaire $$\\vec{f} = -\\alpha \\vec{v} \\qquad \\text{avec} \\qquad \\alpha = 6\\pi \\eta R \\quad (\\text{pour une sphère de rayon } R)$$\n   - **Régime turbulent** (grande vitesse ; $\\text{Re} \\gg 1$) : traînée quadratique $$\\vec{f} = -\\beta v \\vec{v} \\qquad \\text{avec} \\qquad \\beta = \\frac{1}{2}\\rho_f S C_x$$\n\n**Résolution en régime linéaire (chute verticale selon $Oz$ descendant) :**\nEn posant $m^* = m - \\rho_f V$ la masse apparente, le PFD donne : $$m\\frac{\\mathrm{d}v}{\\mathrm{d}t} + \\alpha v = m^* g \\iff \\frac{\\mathrm{d}v}{\\mathrm{d}t} + \\frac{v}{\\tau} = \\frac{v_{\\text{lim}}}{\\tau}$$\navec le **temps caractéristique** $\\tau = \\frac{m}{\\alpha}$ et la **vitesse limite** $v_{\\text{lim}} = \\frac{m^* g}{\\alpha}$. Pour $v(0) = 0$ : $$v(t) = v_{\\text{lim}}\\left(1 - e^{-t/\\tau}\\right)$$\nLe régime permanent est atteint à $99\\%$ au bout d'une durée $t \\approx 5\\tau$.",
+      "illustration": {
+        "titre": "Évolution temporelle de la vitesse lors d'une chute avec frottement fluide",
+        "type": "schema_vectoriel_svg",
+        "description": "Graphe de v(t) montrant la tangente à l'origine de pente g* = v_lim/tau, l'asymptote horizontale v = v_lim et le point caractéristique v(tau) = 0,63 v_lim.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><line x1=\"50\" y1=\"190\" x2=\"360\" y2=\"190\" stroke=\"#334155\" stroke-width=\"1.5\"/><line x1=\"50\" y1=\"200\" x2=\"50\" y2=\"30\" stroke=\"#334155\" stroke-width=\"1.5\"/><line x1=\"50\" y1=\"60\" x2=\"350\" y2=\"60\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-dasharray=\"5,5\"/><line x1=\"50\" y1=\"190\" x2=\"130\" y2=\"60\" stroke=\"#16a34a\" stroke-width=\"1.5\" stroke-dasharray=\"3,3\"/><path d=\"M 50 190 Q 110 85 350 62\" fill=\"none\" stroke=\"#0284c7\" stroke-width=\"3\"/><line x1=\"130\" y1=\"60\" x2=\"130\" y2=\"190\" stroke=\"#94a3b8\" stroke-dasharray=\"3,3\"/><text x=\"125\" y=\"205\" font-size=\"12\" fill=\"#0f172a\">τ</text><text x=\"355\" y=\"195\" font-size=\"12\" fill=\"#0f172a\">t</text><text x=\"15\" y=\"65\" font-size=\"12\" fill=\"#dc2626\">v_lim</text><text x=\"180\" y=\"110\" font-size=\"12\" fill=\"#0284c7\">v(t) = v_lim(1 - e^{-t/τ})</text></svg>"
+      },
+      "animation": {
+        "titre": "Chute comparée d'une bille dans l'air et dans un liquide visqueux",
+        "type": "simulation_interactive_2d",
+        "description": "Deux éprouvettes virtuelles montrent la croissance de la flèche de traînée f(t) jusqu'à ce qu'elle compense exactement le poids apparent P - Pi_A.",
+        "parametres": [
+          { "nom": "Viscosité du fluide", "symbole": "\\eta", "unite": "Pa.s", "plage": [0.001, 1.5] },
+          { "nom": "Rayon de la bille", "symbole": "R", "unite": "mm", "plage": [1, 20] }
+        ],
+        "equations_pilotes": [
+          "\\tau = \\frac{2 \\rho_{\\text{bille}} R^2}{9 \\eta}",
+          "v_{\\text{lim}} = \\frac{2 (\\rho_{\\text{bille}} - \\rho_f) g R^2}{9 \\eta}"
+        ],
+        "etapes_cles": [
+          "t = 0 : traînée nulle, accélération initiale maximale a(0) = g(1 - rho_f/rho_bille)",
+          "t = tau : vitesse égale à 63,2% de v_lim",
+          "t > 5 tau : équilibre dynamique des forces, chute à vitesse constante v_lim"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Résoudre l'équation de la chute verticale en régime quadratique $m\\frac{\\mathrm{d}v}{\\mathrm{d}t} = mg - \\beta v^2$ avec $v(0) = 0$ en introduisant $v_{\\text{lim}} = \\sqrt{\\frac{mg}{\\beta}}$ et $\\tau_q = \\frac{v_{\\text{lim}}}{g}$.",
+        "resolution_latex": "Par séparation des variables : $$\\frac{\\mathrm{d}v}{1 - (v/v_{\\text{lim}})^2} = g\\,\\mathrm{d}t \\implies v_{\\text{lim}}\\,\\text{argth}\\left(\\frac{v}{v_{\\text{lim}}}\\right) = gt \\implies v(t) = v_{\\text{lim}}\\tanh\\left(\\frac{t}{\\tau_q}\\right)$$"
+      }
+    },
+    {
+      "page": 11,
+      "chapitre": "Chapitre V — Applications classiques de la dynamique du point",
+      "titre": "Mouvement balistique dans un champ de pesanteur uniforme",
+      "objectif_pedagogique": "Établir les équations horaires, l'équation cartésienne de la trajectoire, la portée, la flèche et l'équation de la parabole de sûreté.",
+      "contenu_cours": "On lance un projectile ponctuel $M$ depuis l'origine $O$ à $t=0$ avec un vecteur vitesse initiale $\\vec{v}_0$ faisant un angle $\\alpha \\in ]0, \\pi/2[$ avec l'horizontale $(Ox)$, dans un champ de pesanteur uniforme $\\vec{g} = -g\\vec{u}_z$, en négligeant les frottements de l'air.\n\n**Équations horaires et trajectoire :**\nLe PFD $m\\vec{a} = m\\vec{g}$ s'intègre deux fois : $$\\begin{cases} x(t) = (v_0 \\cos\\alpha) t \\\\ z(t) = -\\frac{1}{2}gt^2 + (v_0 \\sin\\alpha) t \\end{cases} \\implies z(x) = -\\frac{g}{2v_0^2 \\cos^2\\alpha} x^2 + x\\tan\\alpha$$\nLa trajectoire est une **parabole** située dans le plan vertical $(O, \\vec{v}_0, \\vec{g})$.\n\n**Grandeurs caractéristiques du tir :**\n- **Flèche** (altitude maximale, atteinte en $t_s = \\frac{v_0\\sin\\alpha}{g}$) : $z_{\\max} = \\frac{v_0^2 \\sin^2\\alpha}{2g}$.\n- **Portée** (abscisse d'impact sur le plan $z=0$) : $x_P = \\frac{v_0^2 \\sin(2\\alpha)}{g}$. Elle est maximale pour $\\alpha = \\frac{\\pi}{4}$ et vaut $x_{\\max} = \\frac{v_0^2}{g}$.\n\n**Parabole de sûreté (enveloppe des trajectoires) :**\nEn posant $u = \\tan\\alpha$ et utilisant $\\frac{1}{\\cos^2\\alpha} = 1 + u^2$, l'équation $z(x)$ devient un trinôme du second degré en $u$ : $$\\frac{gx^2}{2v_0^2} u^2 - x u + \\left(z + \\frac{gx^2}{2v_0^2}\\right) = 0$$\nUne cible $(x, z)$ est atteignable à vitesse $v_0$ fixée si et seulement si le discriminant $\\Delta \\ge 0$, ce qui définit la **parabole de sûreté** : $$z \\le z_s(x) = \\frac{v_0^2}{2g} - \\frac{g}{2v_0^2} x^2$$",
+      "illustration": {
+        "titre": "Faisceau de trajectoires balistiques et parabole de sûreté",
+        "type": "schema_vectoriel_svg",
+        "description": "Trois trajectoires paraboliques pour différents angles de tir à v0 fixé, toutes inscrites sous l'enveloppe extérieure constituant la parabole de sûreté.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><line x1=\"40\" y1=\"200\" x2=\"360\" y2=\"200\" stroke=\"#334155\" stroke-width=\"1.5\"/><line x1=\"40\" y1=\"210\" x2=\"40\" y2=\"25\" stroke=\"#334155\" stroke-width=\"1.5\"/><path d=\"M 40 40 Q 210 40 340 200\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"6,4\"/><path d=\"M 40 200 Q 190 30 340 200\" fill=\"none\" stroke=\"#0284c7\" stroke-width=\"2.5\"/><path d=\"M 40 200 Q 120 45 200 200\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2\"/><path d=\"M 40 200 Q 150 110 260 200\" fill=\"none\" stroke=\"#d97706\" stroke-width=\"2\"/><text x=\"245\" y=\"75\" font-size=\"12\" fill=\"#dc2626\">Parabole de sûreté</text><text x=\"330\" y=\"215\" font-size=\"12\" fill=\"#0284c7\">x_max (45°)</text></svg>"
+      },
+      "animation": {
+        "titre": "Simulateur de tir balistique et balayage angulaire",
+        "type": "simulation_interactive_2d",
+        "description": "Visualisation de la trajectoire d'un projectile avec décomposition continue du vecteur vitesse (vx constant, vz linéaire) et tracé progressif de l'enveloppe de sûreté.",
+        "parametres": [
+          { "nom": "Angle de tir", "symbole": "\\alpha", "unite": "degrés", "plage": [5, 85] },
+          { "nom": "Vitesse initiale", "symbole": "v_0", "unite": "m/s", "plage": [10, 50] }
+        ],
+        "equations_pilotes": [
+          "v_x(t) = v_0 \\cos\\alpha = \\text{cte}",
+          "v_z(t) = -gt + v_0 \\sin\\alpha"
+        ],
+        "etapes_cles": [
+          "Sommet de la trajectoire : vz = 0, vitesse purement horizontale v = v0 cos(alpha)",
+          "Symétrie temporelle : temps de montée égal au temps de descente sur sol horizontal",
+          "Deux angles complémentaires alpha et (90° - alpha) donnent la même portée"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Déterminer la portée maximale d'un projectile lancé depuis le sommet d'une falaise de hauteur $h$ au-dessus de la mer avec une vitesse initiale $v_0$.",
+        "resolution_latex": "À l'impact en $z = -h$, on a $x = v_0 t \\cos\\alpha$ et $-h = -\\frac{1}{2}gt^2 + v_0 t \\sin\\alpha$. En éliminant $t$ et en maximisant $x$ par rapport à $\\alpha$ (ou par intersection avec la parabole de sûreté décalée), on obtient : $$x_{\\max} = \\frac{v_0}{g}\\sqrt{v_0^2 + 2gh}$$"
+      }
+    },
+    {
+      "page": 12,
+      "chapitre": "Chapitre V — Applications classiques de la dynamique du point",
+      "titre": "Le pendule simple : oscillateur non linéaire et tension du fil",
+      "objectif_pedagogique": "Établir l'équation différentielle du pendule simple, linéariser dans l'approximation des petits angles et calculer la tension du fil pour éviter le décrochage.",
+      "contenu_cours": "Un **pendule simple** est constitué d'un point matériel $M$ de masse $m$ suspendu à un point fixe $O$ par un fil inextensible sans masse de longueur $\\ell$, mobile dans le plan vertical $(Oxy)$ repéré par l'angle $\\theta$ avec la verticale descendante.\n\n**Équation différentielle du mouvement :**\nEn coordonnées polaires $(r = \\ell, \\theta)$ avec $\\vec{a} = -\\ell\\dot{\\theta}^2\\vec{u}_r + \\ell\\ddot{\\theta}\\vec{u}_\\theta$, le PFD $m\\vec{a} = m\\vec{g} + \\vec{T}$ donne par projection :\n- **Selon $\\vec{u}_\\theta$ (orthoradial) :** $$m\\ell\\ddot{\\theta} = -mg\\sin\\theta \\iff \\ddot{\\theta} + \\omega_0^2 \\sin\\theta = 0 \\qquad \\text{avec} \\qquad \\omega_0 = \\sqrt{\\frac{g}{\\ell}}$$\n- **Selon $\\vec{u}_r$ (radial) :** $$-m\\ell\\dot{\\theta}^2 = mg\\cos\\theta - T \\implies T(\\theta) = m\\ell\\dot{\\theta}^2 + mg\\cos\\theta$$\n\n**Approximation des petits angles ($|\\theta| \\ll 1\\,\\text{rad}$) :**\nEn utilisant le développement limité $\\sin\\theta = \\theta - \\frac{\\theta^3}{6} + o(\\theta^3)$, l'équation se linéarise en un oscillateur harmonique : $$\\ddot{\\theta} + \\omega_0^2 \\theta = 0 \\implies T_0 = \\frac{2\\pi}{\\omega_0} = 2\\pi\\sqrt{\\frac{\\ell}{g}}$$\nLa période $T_0$ est indépendante de l'amplitude $\\theta_0$ (**isochronisme des petites oscillations**). Au-delà des petits angles, la **formule de Borda** donne la correction au premier ordre : $T(\\theta_0) \\approx T_0\\left(1 + \\frac{\\theta_0^2}{16}\\right)$.",
+      "illustration": {
+        "titre": "Paramétrage polaire et bilan des forces sur le pendule simple",
+        "type": "schema_vectoriel_svg",
+        "description": "Point fixe O, fil de longueur l incliné d'un angle theta, masse m soumise au poids vertical P et à la tension T colinéaire au fil, avec les vecteurs unitaires ur et utheta.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><line x1=\"140\" y1=\"25\" x2=\"260\" y2=\"25\" stroke=\"#334155\" stroke-width=\"3\"/><line x1=\"200\" y1=\"25\" x2=\"200\" y2=\"210\" stroke=\"#94a3b8\" stroke-dasharray=\"4,4\"/><line x1=\"200\" y1=\"25\" x2=\"275\" y2=\"155\" stroke=\"#0f172a\" stroke-width=\"2\"/><circle cx=\"275\" cy=\"155\" r=\"8\" fill=\"#0284c7\"/><line x1=\"275\" y1=\"155\" x2=\"275\" y2=\"220\" stroke=\"#dc2626\" stroke-width=\"2.5\"/><line x1=\"275\" y1=\"155\" x2=\"242\" y2=\"98\" stroke=\"#16a34a\" stroke-width=\"2.5\"/><text x=\"208\" y=\"75\" font-size=\"12\" fill=\"#334155\">θ</text><text x=\"282\" y=\"215\" font-size=\"12\" fill=\"#dc2626\">P = mg</text><text x=\"225\" y=\"105\" font-size=\"12\" fill=\"#16a34a\">T</text><text x=\"288\" y=\"158\" font-size=\"12\" fill=\"#0f172a\">M(m)</text></svg>"
+      },
+      "animation": {
+        "titre": "Anharmonicité du pendule simple : petits angles vs grandes amplitudes",
+        "type": "simulation_interactive_2d",
+        "description": "Deux pendules superposés lâchés du même angle theta_0 : l'un obéit à l'équation linéaire (isochrone) et l'autre à l'équation exacte en sin(theta), illustrant le retard de phase progressif.",
+        "parametres": [
+          { "nom": "Amplitude angulaire initiale", "symbole": "\\theta_0", "unite": "degrés", "plage": [5, 160] },
+          { "nom": "Longueur du fil", "symbole": "\\ell", "unite": "m", "plage": [0.2, 2.0] }
+        ],
+        "equations_pilotes": [
+          "\\ddot{\\theta}_{\\text{exact}} + \\frac{g}{\\ell}\\sin\\theta_{\\text{exact}} = 0",
+          "\\ddot{\\theta}_{\\text{lin}} + \\frac{g}{\\ell}\\theta_{\\text{lin}} = 0"
+        ],
+        "etapes_cles": [
+          "theta_0 < 15° : superposition quasi parfaite des deux pendules",
+          "theta_0 = 90° : le pendule réel prend du retard (T = 1,18 T0)",
+          "theta_0 -> 180° : divergence logarithmique de la période"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Un pendule simple de longueur $\\ell$ est lancé depuis sa position d'équilibre $\\theta = 0$ avec une vitesse horizontale $v_0$. Quelle valeur minimale $v_{0,\\min}$ faut-il lui communiquer pour qu'il effectue un tour complet sans que le fil ne détende ?",
+        "resolution_latex": "Par conservation de l'énergie mécanique, $\\frac{1}{2}m\\ell^2\\dot{\\theta}^2 + mg\\ell(1 - \\cos\\theta) = \\frac{1}{2}mv_0^2$. La tension au point le plus haut ($\\theta = \\pi$) vaut : $$T(\\pi) = m\\ell\\dot{\\theta}^2(\\pi) - mg = \\frac{mv_0^2}{\\ell} - 5mg$$ La condition $T(\\pi) \\ge 0$ impose $v_0 \\ge \\sqrt{5g\\ell}$."
+      }
+    },
+    {
+      "page": 13,
+      "chapitre": "Chapitre V — Applications classiques de la dynamique du point",
+      "titre": "Mouvement circulaire uniforme et dynamique en base de Frenet",
+      "objectif_pedagogique": "Utiliser la base de Frenet pour analyser les mouvements curvilignes, le pendule conique et les conditions de non-décollement sur piste circulaire.",
+      "contenu_cours": "Pour un point matériel $M$ décrivant une trajectoire plane orientée de rayon de courbure local $R$, la **base de Frenet** $(\\vec{T}, \\vec{N})$ est constituée du vecteur unitaire tangent $\\vec{T}$ orienté dans le sens du mouvement et du vecteur unitaire normal $\\vec{N}$ orienté vers le centre de courbure.\n\n**Expression intrinsèque de l'accélération :** $$\\vec{a}(M/\\mathcal{R}) = \\frac{\\mathrm{d}v}{\\mathrm{d}t}\\vec{T} + \\frac{v^2}{R}\\vec{N}$$\n- La composante tangentielle $a_T = \\dot{v}$ modifie la **norme** de la vitesse.\n- La composante normale centripète $a_N = \\frac{v^2}{R} \\ge 0$ modifie la **direction** du vecteur vitesse.\n\n**Application 1 — Pendule conique :**\nUn pendule de longueur $\\ell$ tourne à vitesse angulaire constante $\\omega$ autour de l'axe vertical descendant $(Oz)$ en faisant un angle constant $\\alpha$. Le rayon de la trajectoire horizontale est $r = \\ell\\sin\\alpha$. Le PFD projeté selon la verticale et selon l'horizontale centripète donne : $$\\begin{cases} T\\cos\\alpha - mg = 0 \\\\ T\\sin\\alpha = m\\omega^2 (\\ell\\sin\\alpha) \\end{cases}$$\nOutre la solution triviale $\\alpha = 0$, une solution inclinée existe si et seulement si $\\omega > \\omega_c = \\sqrt{\\frac{g}{\\ell}}$, avec : $$\\cos\\alpha = \\frac{g}{\\ell\\omega^2}$$\n\n**Application 2 — Virage relevé sans frottement :**\nSur une route inclinée transversalement d'un angle $\\alpha$, un véhicule de vitesse $v$ prend un virage de rayon $R$ sans glisser latéralement lorsque la composante horizontale de la réaction normale $\\vec{R}_N$ fournit l'accélération centripète : $\\tan\\alpha = \\frac{v^2}{Rg}$.",
+      "illustration": {
+        "titre": "Pendule conique et équilibre dynamique en rotation uniforme",
+        "type": "schema_vectoriel_svg",
+        "description": "Pendule décrivant un cercle horizontal de rayon r = l sin(alpha), soumis à son poids P vertical et à la tension T inclinée dont la composante horizontale crée l'accélération centripète.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><line x1=\"200\" y1=\"20\" x2=\"200\" y2=\"215\" stroke=\"#94a3b8\" stroke-dasharray=\"5,5\"/><ellipse cx=\"200\" cy=\"165\" rx=\"95\" ry=\"22\" fill=\"none\" stroke=\"#0284c7\" stroke-width=\"1.5\"/><line x1=\"200\" y1=\"25\" x2=\"295\" y2=\"165\" stroke=\"#0f172a\" stroke-width=\"2\"/><circle cx=\"295\" cy=\"165\" r=\"7\" fill=\"#0284c7\"/><line x1=\"295\" y1=\"165\" x2=\"295\" y2=\"225\" stroke=\"#dc2626\" stroke-width=\"2.5\"/><line x1=\"295\" y1=\"165\" x2=\"245\" y2=\"92\" stroke=\"#16a34a\" stroke-width=\"2.5\"/><line x1=\"295\" y1=\"165\" x2=\"230\" y2=\"165\" stroke=\"#d97706\" stroke-width=\"2\" stroke-dasharray=\"3,3\"/><text x=\"208\" y=\"70\" font-size=\"12\" fill=\"#334155\">α</text><text x=\"302\" y=\"220\" font-size=\"12\" fill=\"#dc2626\">P</text><text x=\"232\" y=\"95\" font-size=\"12\" fill=\"#16a34a\">T</text><text x=\"240\" y=\"158\" font-size=\"11\" fill=\"#d97706\">a_N = ω²r</text></svg>"
+      },
+      "animation": {
+        "titre": "Bifurcation du pendule conique en fonction de la vitesse de rotation",
+        "type": "simulation_interactive_2d",
+        "description": "Augmentation continue de la vitesse angulaire omega : tant que omega <= sqrt(g/l), le pendule reste vertical ; au-delà du seuil critique, l'angle alpha s'ouvre selon arccos(g / (l omega^2)).",
+        "parametres": [
+          { "nom": "Vitesse angulaire", "symbole": "\\omega", "unite": "rad/s", "plage": [0.0, 10.0] },
+          { "nom": "Longueur du pendule", "symbole": "\\ell", "unite": "m", "plage": [0.5, 2.0] }
+        ],
+        "equations_pilotes": [
+          "\\omega_c = \\sqrt{\\frac{g}{\\ell}}",
+          "\\alpha(\\omega) = \\arccos\\left(\\frac{g}{\\ell\\omega^2}\\right) \\quad (\\omega > \\omega_c)"
+        ],
+        "etapes_cles": [
+          "omega < omega_c : position verticale stable alpha = 0",
+          "omega = omega_c : bifurcation fourche (seuil de décollement de la verticale)",
+          "omega >> omega_c : angle alpha tend asymptotiquement vers 90 degrés"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Une bille glisse sans frottement à l'intérieur d'un cerceau vertical de rayon $R$. Elle part du point le plus bas avec une vitesse $v_0$. Déterminer l'angle $\\theta$ (repéré depuis la verticale descendante) où la bille quitte le cerceau lorsque $\\sqrt{2gR} < v_0 < \\sqrt{5gR}$.",
+        "resolution_latex": "En projection sur le vecteur normal intérieur $\\vec{N} = -\\vec{u}_r$, $m\\frac{v^2}{R} = R_N + mg\\cos\\theta$. Avec $v^2 = v_0^2 - 2gR(1 - \\cos\\theta)$, le décollement ($R_N = 0$) a lieu pour : $$\\cos\\theta_{\\text{déc}} = \\frac{2gR - v_0^2}{3gR} < 0$$ ce qui correspond bien à la moitié supérieure du cerceau ($\\theta_{\\text{déc}} \\in ]\\pi/2, \\pi[$)."
+      }
+    },
+    {
+      "page": 14,
+      "chapitre": "Chapitre VI — Ouverture : Référentiels non galiléens",
+      "titre": "Composition des accélérations et forces d'inertie",
+      "objectif_pedagogique": "Écrire le PFD dans un référentiel non galiléen en introduisant les forces d'inertie d'entraînement et de Coriolis et interpréter leurs effets physiques.",
+      "contenu_cours": "Soit $\\mathcal{R}_g$ un référentiel galiléen et $\\mathcal{R}'$ un référentiel en mouvement quelconque par rapport à $\\mathcal{R}_g$ (origine $O'$, vecteur rotation instantané $\\vec{\\Omega}_{\\mathcal{R}'/\\mathcal{R}_g}$).\n\n**Théorème de composition des accélérations (Coriolis) :** $$\\vec{a}(M/\\mathcal{R}_g) = \\vec{a}(M/\\mathcal{R}') + \\vec{a}_e(M) + \\vec{a}_c(M)$$\navec :\n- L'**accélération d'entraînement** : $\\vec{a}_e(M) = \\vec{a}(O'/\\mathcal{R}_g) + \\frac{\\mathrm{d}\\vec{\\Omega}}{\\mathrm{d}t}\\wedge\\overrightarrow{O'M} + \\vec{\\Omega}\\wedge(\\vec{\\Omega}\\wedge\\overrightarrow{O'M})$.\n- L'**accélération de Coriolis** : $\\vec{a}_c(M) = 2\\,\\vec{\\Omega}_{\\mathcal{R}'/\\mathcal{R}_g} \\wedge \\vec{v}(M/\\mathcal{R}')$.\n\n**PFD dans un référentiel non galiléen $\\mathcal{R}'$ :**\nEn multipliant par $m$ et en isolant $m\\vec{a}(M/\\mathcal{R}')$, on retrouve formellement la structure du PFD en ajoutant deux **pseudo-forces** (ou forces d'inertie) qui ne dérivent pas d'une interaction matérielle (elles ne vérifient donc pas la 3e loi de Newton) : $$m\\,\\vec{a}(M/\\mathcal{R}') = \\sum \\vec{F}_{\\text{ext}} + \\vec{F}_{\\text{ie}} + \\vec{F}_{\\text{ic}}$$\noù :\n1. **Force d'inertie d'entraînement** : $\\vec{F}_{\\text{ie}} = -m\\,\\vec{a}_e(M)$ (dans un référentiel en rotation uniforme autour d'un axe fixe $\\Delta$, elle se réduit à la force centrifuge $\\vec{F}_{\\text{ie}} = m\\omega^2 \\overrightarrow{HM}$, $H$ étant le projeté orthogonal de $M$ sur $\\Delta$).\n2. **Force d'inertie de Coriolis** : $\\vec{F}_{\\text{ic}} = -2m\\,\\vec{\\Omega} \\wedge \\vec{v}(M/\\mathcal{R}')$. Elle dévie les corps en mouvement vers la droite dans l'hémisphère Nord (déviation vers l'est en chute libre, sens d'enroulement des dépressions atmosphériques, précession du pendule de Foucault).",
+      "illustration": {
+        "titre": "Forces d'inertie centrifuge et de Coriolis dans un référentiel tournant",
+        "type": "schema_vectoriel_svg",
+        "description": "Plateau en rotation autour de l'axe vertical Omega, point mobile M de vitesse relative v_rel subissant la force centrifuge radiale F_ie et la force de Coriolis perpendiculaire F_ic.",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><ellipse cx=\"200\" cy=\"130\" rx=\"130\" ry=\"65\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"1.5\"/><line x1=\"200\" y1=\"25\" x2=\"200\" y2=\"215\" stroke=\"#334155\" stroke-width=\"2\"/><circle cx=\"265\" cy=\"130\" r=\"6\" fill=\"#dc2626\"/><line x1=\"265\" y1=\"130\" x2=\"325\" y2=\"130\" stroke=\"#0284c7\" stroke-width=\"2.5\"/><line x1=\"265\" y1=\"130\" x2=\"265\" y2=\"85\" stroke=\"#16a34a\" stroke-width=\"2.5\"/><line x1=\"265\" y1=\"130\" x2=\"295\" y2=\"165\" stroke=\"#d97706\" stroke-width=\"2.5\"/><text x=\"208\" y=\"40\" font-size=\"12\" fill=\"#334155\">Ω</text><text x=\"328\" y=\"134\" font-size=\"12\" fill=\"#0284c7\">F_ie (centrifuge)</text><text x=\"272\" y=\"85\" font-size=\"12\" fill=\"#16a34a\">v_rel</text><text x=\"298\" y=\"172\" font-size=\"12\" fill=\"#d97706\">F_ic (Coriolis)</text></svg>"
+      },
+      "animation": {
+        "titre": "Double point de vue : trajectoire sur un manège en rotation",
+        "type": "simulation_interactive_2d",
+        "description": "Affichage synchronisé du lancement radial d'une bille sur un plateau tournant : ligne droite dans le référentiel galiléen externe, spirale incurvée dans le référentiel lié au plateau.",
+        "parametres": [
+          { "nom": "Vitesse angulaire du plateau", "symbole": "\\Omega", "unite": "rad/s", "plage": [0.2, 2.5] },
+          { "nom": "Vitesse radiale de lancement", "symbole": "v_0", "unite": "m/s", "plage": [0.5, 3.0] }
+        ],
+        "equations_pilotes": [
+          "m\\vec{a}_{\\text{rel}} = m\\Omega^2 \\vec{r} - 2m\\vec{\\Omega}\\wedge\\vec{v}_{\\text{rel}}"
+        ],
+        "etapes_cles": [
+          "Vue galiléenne : la bille isolée va tout droit à vitesse constante",
+          "Vue tournante : la bille est incurvée dans le sens opposé à la rotation par Coriolis"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Un pendule est suspendu au plafond d'un wagon accélérant horizontalement avec une accélération constante $\\vec{a}_0 = a_0\\vec{u}_x$. Déterminer son angle d'inclinaison d'équilibre $\\alpha$ par rapport à la verticale.",
+        "resolution_latex": "Dans le référentiel non galiléen du wagon, le pendule est soumis au poids $m\\vec{g}$ et à la force d'inertie d'entraînement $\\vec{F}_{\\text{ie}} = -m\\vec{a}_0$. Tout se passe comme si la pesanteur apparente était $\\vec{g}_{\\text{eff}} = \\vec{g} - \\vec{a}_0$. À l'équilibre, le fil s'aligne sur $\\vec{g}_{\\text{eff}}$, soit : $$\\tan\\alpha = \\frac{a_0}{g}$$"
+      }
+    },
+    {
+      "page": 15,
+      "chapitre": "Chapitre VII — Synthèse et bilan concours",
+      "titre": "Formulaire récapitulatif MPSI et pièges classiques aux concours",
+      "objectif_pedagogique": "Consolider l'ensemble des théorèmes de la dynamique du point et éviter les erreurs méthodologiques les plus fréquentes aux écrits et oraux de CPGE.",
+      "contenu_cours": "**Tableau de synthèse des lois fondamentales :**\n- **1re Loi (Inertie) :** $\\sum \\vec{F}_{\\text{ext}} = \\vec{0} \\iff \\vec{v}(M/\\mathcal{R}_g) = \\overrightarrow{\\text{cte}}$.\n- **2e Loi (PFD) :** $\\left.\\frac{\\mathrm{d}\\vec{p}}{\\mathrm{d}t}\\right|_{\\mathcal{R}_g} = \\sum \\vec{F}_{\\text{ext}}$ (soit $m\\vec{a} = \\sum \\vec{F}_{\\text{ext}}$ à masse constante).\n- **3e Loi (Actions réciproques) :** $\\vec{F}_{A \\to B} = -\\vec{F}_{B \\to A}$ et $\\overrightarrow{AB} \\wedge \\vec{F}_{A \\to B} = \\vec{0}$.\n- **TCI (Système fermé) :** $M_{\\text{tot}}\\,\\vec{a}(G/\\mathcal{R}_g) = \\sum \\vec{F}_{\\text{ext}}$.\n- **Coulomb (Contact sec) :** $\\|\\vec{R}_T\\| \\le f_s R_N$ (équilibre) ; $\\vec{R}_T = -f_d R_N \\frac{\\vec{v}_g}{\\|\\vec{v}_g\\|}$ (glissement).\n- **Hooke (Ressort) :** $\\vec{F}_{\\text{el}} = -k(\\ell - \\ell_0)\\vec{u}$.\n\n**Les 7 pièges fatals à éviter en concours MPSI :**\n1. Appliquer le PFD sans mentionner explicitement le **référentiel** et son caractère galiléen.\n2. Confondre la direction du **vecteur vitesse** $\\vec{v}$ et celle du **vecteur accélération** $\\vec{a}$ (en mouvement circulaire uniforme, $\\vec{v} \\perp \\vec{a}$).\n3. Écrire $F_T = f_s R_N$ en situation statique alors que la loi de Coulomb est une **inégalité** ($F_T \\le f_s R_N$) ; l'égalité n'est atteinte qu'à la limite exacte du glissement.\n4. Oublier de vérifier la condition de liaison unilatérale ($R_N \\ge 0$ pour un support, $T \\ge 0$ pour un fil).\n5. Se tromper de signe dans le produit vectoriel de Coriolis $-2m\\vec{\\Omega} \\wedge \\vec{v}_{\\text{rel}}$ ou dans l'accélération radiale polaire $\\ddot{r} - r\\dot{\\theta}^2$.\n6. Dériver $\\frac{\\mathrm{d}(m\\vec{v})}{\\mathrm{d}t} = \\sum \\vec{F}_{\\text{ext}}$ sur un système ouvert à masse variable (fusée, chaîne qui tombe).\n7. Oublier le test final d'**homogénéité dimensionnelle** et les cas limites ($f \\to 0$, $\\alpha \\to 0$, $m \\to \\infty$).",
+      "illustration": {
+        "titre": "Architecture conceptuelle de la dynamique newtonienne en MPSI",
+        "type": "schema_vectoriel_svg",
+        "description": "Carte récapitulative reliant les trois lois de Newton aux forces d'interaction, forces de liaison et prolongements énergétiques (travail et puissance).",
+        "svg": "<svg viewBox=\"0 0 400 240\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"400\" height=\"240\" fill=\"#f8fafc\"/><rect x=\"135\" y=\"20\" width=\"130\" height=\"40\" rx=\"8\" fill=\"#0284c7\"/><text x=\"152\" y=\"45\" font-size=\"13\" font-weight=\"bold\" fill=\"#ffffff\">3 Lois de Newton</text><line x1=\"200\" y1=\"60\" x2=\"80\" y2=\"105\" stroke=\"#475569\" stroke-width=\"1.5\"/><line x1=\"200\" y1=\"60\" x2=\"200\" y2=\"105\" stroke=\"#475569\" stroke-width=\"1.5\"/><line x1=\"200\" y1=\"60\" x2=\"320\" y2=\"105\" stroke=\"#475569\" stroke-width=\"1.5\"/><rect x=\"20\" y=\"105\" width=\"120\" height=\"45\" rx=\"6\" fill=\"#e0f2fe\" stroke=\"#0284c7\"/><rect x=\"145\" y=\"105\" width=\"110\" height=\"45\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\"/><rect x=\"265\" y=\"105\" width=\"115\" height=\"45\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\"/><text x=\"32\" y=\"132\" font-size=\"11\" fill=\"#0f172a\">Équations horaires</text><text x=\"162\" y=\"132\" font-size=\"11\" fill=\"#0f172a\">Liaisons &amp; Seuils</text><text x=\"278\" y=\"132\" font-size=\"11\" fill=\"#0f172a\">Énergie &amp; Puissance</text><rect x=\"95\" y=\"175\" width=\"210\" height=\"38\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\"/><text x=\"115\" y=\"198\" font-size=\"11\" fill=\"#991b1b\">Validation : Homogénéité &amp; Limites</text></svg>"
+      },
+      "animation": {
+        "titre": "Banc d'essai dynamique multi-régimes (équilibre, glissement, oscillation)",
+        "type": "simulation_interactive_2d",
+        "description": "Simulation globale combinant un bloc sur plan incliné relié à un ressort et soumis aux frottements de Coulomb et fluides, permettant de visualiser l'ensemble des régimes dynamiques.",
+        "parametres": [
+          { "nom": "Inclinaison alpha", "symbole": "\\alpha", "unite": "degrés", "plage": [0, 45] },
+          { "nom": "Frottement sec f", "symbole": "f", "unite": "sans unité", "plage": [0.0, 0.6] },
+          { "nom": "Raideur ressort k", "symbole": "k", "unite": "N/m", "plage": [0, 50] }
+        ],
+        "equations_pilotes": [
+          "m\\ddot{x} + \\alpha_f \\dot{x} + k x = mg\\sin\\alpha \\pm f mg\\cos\\alpha"
+        ],
+        "etapes_cles": [
+          "Zone morte statique due au frottement solide de Coulomb",
+          "Régime pseudo-périodique amorti par frottement fluide",
+          "Convergence vers la bande d'équilibre statique"
+        ]
+      },
+      "application_mpsi": {
+        "enonce": "Un bloc de masse $m$ attaché à un ressort horizontal de raideur $k$ repose sur un plan horizontal avec un coefficient de frottement sec $f$. On l'écarte d'une distance $X_0 > \\frac{fmg}{k}$ et on le lâche sans vitesse initiale. Déterminer l'amplitude après une demi-oscillation.",
+        "resolution_latex": "Tant que $\\dot{x} < 0$, $m\\ddot{x} + kx = +fmg$, soit un oscillateur centré en $x_{\\text{éq},1} = +\\frac{fmg}{k}$. Au premier arrêt ($t = \\pi/\\omega_0$), la position symétrique par rapport à $x_{\\text{éq},1}$ vaut : $$x_1 = 2x_{\\text{éq},1} - X_0 = -\\left(X_0 - \\frac{2fmg}{k}\\right)$$ L'amplitude décroît arithmétiquement de $\\frac{2fmg}{k}$ à chaque demi-période jusqu'à l'arrêt dans la zone morte $[-\\frac{fmg}{k}, +\\frac{fmg}{k}]$."
+      }
+    }
+  ]
+}

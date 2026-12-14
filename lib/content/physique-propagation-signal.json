@@ -1,0 +1,1055 @@
+{
+  "metadata": {
+    "titre": "Propagation d'un signal — Cours complet de Physique MPSI",
+    "niveau": "Classes Préparatoires aux Grandes Écoles (CPGE) — 1re année MPSI",
+    "matiere": "Physique",
+    "chapitre": "Signaux physiques et propagation des ondes",
+    "langue": "fr",
+    "format_mathematique": "LaTeX ($...$ et $$...$$)",
+    "format_illustrations": "SVG vectoriel embarqué (svg_code) + code TikZ LaTeX",
+    "format_animations": "SVG animé natif SMIL (svg_anime) + simulation interactive HTML5 Canvas/JS",
+    "nombre_pages": 15
+  },
+  "sommaire": [
+    {
+      "page": 1,
+      "titre": "Signaux physiques, grandeur vibratoire et analyse spectrale",
+      "sous_titre": "Introduction générale aux signaux périodiques et apériodiques en physique"
+    },
+    {
+      "page": 2,
+      "titre": "Propagation unidimensionnelle non dispersive sans atténuation",
+      "sous_titre": "Formalisme mathématique de l'onde progressive et retard temporel"
+    },
+    {
+      "page": 3,
+      "titre": "Ondes longitudinales, transversales et ordres de grandeur",
+      "sous_titre": "Classification géométrique, célérités caractéristiques et domaines spectraux"
+    },
+    {
+      "page": 4,
+      "titre": "Équation d'onde de d'Alembert unidimensionnelle",
+      "sous_titre": "Établissement sur la corde vibrante et la ligne électrique, et résolution générale"
+    },
+    {
+      "page": 5,
+      "titre": "Onde progressive harmonique (OPH) et double périodicité",
+      "sous_titre": "Période temporelle T, longueur d'onde λ, vecteur d'onde k et notation complexe"
+    },
+    {
+      "page": 6,
+      "titre": "Phase, déphasage et mesure expérimentale de célérité",
+      "sous_titre": "Signaux en phase, en opposition de phase, en quadrature et TP ultrasons"
+    },
+    {
+      "page": 7,
+      "titre": "Superposition de deux ondes harmoniques et interférences",
+      "sous_titre": "Formule de Fresnel, différence de marche δ, ordre d'interférence et contraste"
+    },
+    {
+      "page": 8,
+      "titre": "Battements et superposition d'ondes de fréquences voisines",
+      "sous_titre": "Modulation d'amplitude naturelle, fréquence de battement et applications"
+    },
+    {
+      "page": 9,
+      "titre": "Ondes stationnaires et modes propres de vibration",
+      "sous_titre": "Superposition d'ondes contra-propagatives, nœuds, ventres et quantification"
+    },
+    {
+      "page": 10,
+      "titre": "Réflexion et transmission d'une onde à une interface",
+      "sous_titre": "Rupture d'impédance, coefficients de Fresnel r et t et conservation de la puissance"
+    },
+    {
+      "page": 11,
+      "titre": "Milieux dispersifs, vitesse de phase et vitesse de groupe",
+      "sous_titre": "Relation de dispersion ω(k), étalement d'un paquet d'ondes et formule de Rayleigh"
+    },
+    {
+      "page": 12,
+      "titre": "Effet Doppler non relativiste",
+      "sous_titre": "Décalage fréquentiel par mouvement relatif émetteur-récepteur et applications"
+    },
+    {
+      "page": 13,
+      "titre": "Diffraction des ondes et limite de l'optique géométrique",
+      "sous_titre": "Écart angulaire θ = λ/a, profil d'intensité et critère de résolution de Rayleigh"
+    },
+    {
+      "page": 14,
+      "titre": "Méthodologie MPSI et formulaire de synthèse du chapitre",
+      "sous_titre": "Récapitulatif des relations fondamentales, méthodes de résolution et pièges à éviter"
+    },
+    {
+      "page": 15,
+      "titre": "Exercices d'entraînement et problème type concours MPSI",
+      "sous_titre": "Énoncés progressifs et corrigés détaillés"
+    }
+  ],
+  "pages": [
+    {
+      "page_numero": 1,
+      "titre_page": "Signaux physiques, grandeur vibratoire et analyse spectrale",
+      "sous_titre": "Introduction générale aux signaux périodiques et apériodiques en physique",
+      "objectifs_pedagogiques": [
+        "Identifier la grandeur physique pertinente associée à différents types de signaux (acoustique, mécanique, électromagnétique).",
+        "Distinguer un signal périodique d'un signal apériodique et définir période $T$, fréquence $f$ et pulsation $\\omega$.",
+        "Calculer la valeur moyenne et la valeur efficace d'un signal périodique.",
+        "Interpréter le spectre en fréquence d'un signal via la décomposition en série de Fourier."
+      ],
+      "contenu": [
+        {
+          "type": "introduction",
+          "titre": "1.1 Qu'est-ce qu'un signal physique ?",
+          "texte": "En physique, un signal est la variation spatio-temporelle d'une grandeur mesurable permettant de transporter de l'énergie ou de l'information d'une source (émetteur) vers un capteur (récepteur). On note généralement cette perturbation $s(M, t)$ ou $s(x, t)$ en géométrie unidimensionnelle. Selon la nature du phénomène physique, la grandeur vibratoire diffère : il s'agit de la surpression acoustique $\\Delta P(x,t) = P(x,t) - P_0$ pour une onde sonore dans un fluide, du déplacement transversal $y(x,t)$ pour une corde vibrante, du champ électrique $\\vec{E}(M,t)$ pour une onde électromagnétique, ou encore d'une tension électrique $u(x,t)$ le long d'un câble coaxial."
+        },
+        {
+          "type": "definition",
+          "titre": "1.2 Caractéristiques d'un signal temporel périodique",
+          "texte": "Un signal $s(t)$ observé en un point fixe est dit périodique de période $T > 0$ si $T$ est le plus petit réel strictement positif tel que :\n$$\\forall t \\in \\mathbb{R}, \\quad s(t + T) = s(t)$$\nOn lui associe sa fréquence $f$ (en hertz, $\\text{Hz} = \\text{s}^{-1}$) et sa pulsation $\\omega$ (en $\\text{rad}\\cdot\\text{s}^{-1}$) :\n$$f = \\frac{1}{T}, \\qquad \\omega = \\frac{2\\pi}{T} = 2\\pi f$$\nLa valeur moyenne $\\langle s \\rangle$ et la valeur efficace $S_{\\text{eff}}$ (ou RMS) sur une période $T$ sont définies par :\n$$\\langle s \\rangle = \\frac{1}{T} \\int_{t_0}^{t_0 + T} s(t)\\,\\mathrm{d}t, \\qquad S_{\\text{eff}} = \\sqrt{\\langle s^2 \\rangle} = \\sqrt{\\frac{1}{T} \\int_{t_0}^{t_0 + T} s^2(t)\\,\\mathrm{d}t}$$"
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "1.3 Analyse spectrale : théorème de Fourier",
+          "texte": "Tout signal périodique $s(t)$ de fréquence $f_1 = 1/T$ vérifiant les conditions de Dirichlet peut s'écrire comme une somme de fonctions sinusoïdales (décomposition en série de Fourier) :\n$$s(t) = c_0 + \\sum_{n=1}^{+\\infty} c_n \\cos\\left(n\\omega_1 t + \\varphi_n\\right)$$\noù $c_0 = \\langle s \\rangle$ est la composante continue, le terme $n=1$ (fréquence $f_1$) est le fondamental, et les termes $n \\ge 2$ (fréquences $f_n = n f_1$) sont les harmoniques de rang $n$. Le spectre d'un signal périodique est donc un spectre de raies discrètes. Par le théorème de Parseval, la puissance moyenne est la somme des puissances des harmoniques :\n$$S_{\\text{eff}}^2 = c_0^2 + \\sum_{n=1}^{+\\infty} \\frac{c_n^2}{2}$$"
+        },
+        {
+          "type": "exemple_physique",
+          "titre": "1.4 Signal sinusoïdal et signal créneau",
+          "texte": "Pour un signal sinusoïdal pur $s(t) = A\\cos(\\omega t + \\varphi)$, on a $\\langle s \\rangle = 0$ et $S_{\\text{eff}} = \\frac{A}{\\sqrt{2}}$. Pour un signal créneau symétrique d'amplitude $A$ (prenant les valeurs $+A$ sur $[0, T/2[$ et $-A$ sur $[T/2, T[$), sa décomposition s'écrit :\n$$s(t) = \\frac{4A}{\\pi} \\sum_{p=0}^{+\\infty} \\frac{1}{2p+1} \\sin\\left((2p+1)\\omega_1 t\\right)$$\nIl ne contient que des harmoniques impairs dont l'amplitude décroît en $1/(2p+1)$, et sa valeur efficace vaut $S_{\\text{eff}} = A$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p1_fourier",
+          "titre": "Signal créneau et son spectre en fréquence",
+          "legende": "À gauche : représentation temporelle s(t) d'un signal créneau de période T et d'amplitude A. À droite : spectre discret des amplitudes c_n en fonction de la fréquence f = n f_1.",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Signal créneau et spectre de Fourier</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"200\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Représentation temporelle s(t)</text><line x1=\"40\" y1=\"170\" x2=\"360\" y2=\"170\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#arrowCyan)\"/><line x1=\"70\" y1=\"290\" x2=\"70\" y2=\"55\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#arrowCyan)\"/><text x=\"365\" y=\"175\" fill=\"#94a3b8\" font-size=\"12\">t</text><text x=\"52\" y=\"55\" fill=\"#94a3b8\" font-size=\"12\">s(t)</text><polyline points=\"70,95 160,95 160,245 250,245 250,95 340,95\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\"/><line x1=\"70\" y1=\"75\" x2=\"250\" y2=\"75\" stroke=\"#fbbf24\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/><text x=\"160\" y=\"68\" fill=\"#fbbf24\" font-size=\"12\" text-anchor=\"middle\">Période T</text><text x=\"48\" y=\"100\" fill=\"#38bdf8\" font-size=\"12\">+A</text><text x=\"48\" y=\"248\" fill=\"#38bdf8\" font-size=\"12\">-A</text><line x1=\"410\" y1=\"40\" x2=\"410\" y2=\"300\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"605\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Spectre discret des harmoniques c_n</text><line x1=\"440\" y1=\"265\" x2=\"765\" y2=\"265\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#arrowCyan)\"/><line x1=\"465\" y1=\"280\" x2=\"465\" y2=\"55\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#arrowCyan)\"/><text x=\"770\" y=\"270\" fill=\"#94a3b8\" font-size=\"12\">f</text><text x=\"448\" y=\"55\" fill=\"#94a3b8\" font-size=\"12\">c_n</text><line x1=\"515\" y1=\"265\" x2=\"515\" y2=\"85\" stroke=\"#34d399\" stroke-width=\"5\"/><circle cx=\"515\" cy=\"85\" r=\"4\" fill=\"#34d399\"/><text x=\"515\" y=\"283\" fill=\"#cbd5e1\" font-size=\"11\" text-anchor=\"middle\">f₁</text><text x=\"515\" y=\"74\" fill=\"#34d399\" font-size=\"11\" text-anchor=\"middle\">4A/π</text><line x1=\"595\" y1=\"265\" x2=\"595\" y2=\"205\" stroke=\"#34d399\" stroke-width=\"5\"/><circle cx=\"595\" cy=\"205\" r=\"4\" fill=\"#34d399\"/><text x=\"595\" y=\"283\" fill=\"#cbd5e1\" font-size=\"11\" text-anchor=\"middle\">3f₁</text><text x=\"595\" y=\"194\" fill=\"#34d399\" font-size=\"11\" text-anchor=\"middle\">4A/3π</text><line x1=\"675\" y1=\"265\" x2=\"675\" y2=\"229\" stroke=\"#34d399\" stroke-width=\"5\"/><circle cx=\"675\" cy=\"229\" r=\"4\" fill=\"#34d399\"/><text x=\"675\" y=\"283\" fill=\"#cbd5e1\" font-size=\"11\" text-anchor=\"middle\">5f₁</text><text x=\"675\" y=\"218\" fill=\"#34d399\" font-size=\"11\" text-anchor=\"middle\">4A/5π</text><line x1=\"735\" y1=\"265\" x2=\"735\" y2=\"240\" stroke=\"#34d399\" stroke-width=\"5\"/><text x=\"735\" y=\"283\" fill=\"#cbd5e1\" font-size=\"11\" text-anchor=\"middle\">7f₁</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\draw[->] (0,0) -- (5,0) node[right]{$t$};\n  \\draw[->] (0,-1.5) -- (0,1.5) node[above]{$s(t)$};\n  \\draw[thick,blue] (0,1) -- (2,1) -- (2,-1) -- (4,-1) -- (4,1);\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p1_synthese_fourier",
+          "titre": "Synthèse de Fourier : construction d'un signal périodique par ajout d'harmoniques",
+          "description_pedagogique": "Visualise le vecteur tournant de Fresnel et la génération simultanée de la sinusoïde fondamentale.",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation vecteur de Fresnel</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Vecteur de Fresnel tournant et génération d'un signal sinusoïdal</text><circle cx=\"180\" cy=\"180\" r=\"85\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/><line x1=\"80\" y1=\"180\" x2=\"740\" y2=\"180\" stroke=\"#64748b\" stroke-width=\"1\"/><line x1=\"180\" y1=\"75\" x2=\"180\" y2=\"285\" stroke=\"#64748b\" stroke-width=\"1\"/><g>  <line x1=\"180\" y1=\"180\" x2=\"265\" y2=\"180\" stroke=\"#fbbf24\" stroke-width=\"3\">    <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 180 180\" to=\"-360 180 180\" dur=\"4s\" repeatCount=\"indefinite\"/>  </line>  <circle cx=\"265\" cy=\"180\" r=\"5\" fill=\"#fbbf24\">    <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 180 180\" to=\"-360 180 180\" dur=\"4s\" repeatCount=\"indefinite\"/>  </circle></g><path d=\"M 300 180 Q 345 95, 390 180 T 480 180 T 570 180 T 660 180 T 750 180\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\"/><circle cx=\"300\" cy=\"180\" r=\"5\" fill=\"#34d399\">  <animate attributeName=\"cy\" values=\"180;95;180;265;180\" keyTimes=\"0;0.25;0.5;0.75;1\" dur=\"4s\" repeatCount=\"indefinite\"/></circle><text x=\"180\" y=\"310\" fill=\"#fbbf24\" font-size=\"12\" text-anchor=\"middle\">Phase ωt</text><text x=\"520\" y=\"310\" fill=\"#38bdf8\" font-size=\"12\" text-anchor=\"middle\">s(t) = A sin(ωt)</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "s_N(t) = \\frac{4A}{\\pi}\\sum_{p=0}^{N-1} \\frac{\\sin((2p+1)\\omega t)}{2p+1}",
+            "parametres_interactifs": [
+              {
+                "nom": "N_harmoniques",
+                "label": "Nombre d'harmoniques N",
+                "min": 1,
+                "max": 25,
+                "pas": 1,
+                "defaut": 5
+              },
+              {
+                "nom": "frequence",
+                "label": "Fréquence f₁ (Hz)",
+                "min": 1,
+                "max": 10,
+                "pas": 0.5,
+                "defaut": 2
+              }
+            ],
+            "code_js_canvas": "function drawFourier(ctx, width, height, N, f1, t) {\n  ctx.clearRect(0, 0, width, height);\n  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();\n  for (let x = 0; x < width; x++) {\n    let time = t + (x / width) * (2 / f1);\n    let yVal = 0;\n    for (let p = 0; p < N; p++) {\n      let k = 2 * p + 1;\n      yVal += (4 / (Math.PI * k)) * Math.sin(2 * Math.PI * k * f1 * time);\n    }\n    let py = height / 2 - yVal * (height * 0.35);\n    if (x === 0) ctx.moveTo(x, py); else ctx.lineTo(x, py);\n  }\n  ctx.stroke();\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 2,
+      "titre_page": "Propagation unidimensionnelle non dispersive sans atténuation",
+      "sous_titre": "Formalisme mathématique de l'onde progressive et retard temporel",
+      "objectifs_pedagogiques": [
+        "Écrire la forme générale d'une onde progressive 1D se propageant dans le sens des x croissants ou décroissants.",
+        "Relier le décalage spatial au retard temporel τ = (x - x₀)/c.",
+        "Comprendre l'atténuation géométrique des ondes circulaires (2D) et sphériques (3D) par conservation de l'énergie."
+      ],
+      "contenu": [
+        {
+          "type": "definition",
+          "titre": "2.1 Onde progressive unidimensionnelle sans déformation",
+          "texte": "Une onde progressive est la propagation d'une perturbation dans un milieu matériel ou dans le vide, s'accompagnant d'un transport d'énergie et de quantité de mouvement sans transport global de matière. Dans un milieu unidimensionnel homogène, non dispersif et sans amortissement, une perturbation initialement décrite à $t = 0$ par le profil spatial $s(x, 0) = F(x)$ se retrouve à l'instant $t$ identique à elle-même mais translatée de $c t$ selon l'axe $(Ox)$ :\n$$s(x, t) = F(x - ct) = f\\left(t - \\frac{x}{c}\\right)$$\noù $c > 0$ (en $\\text{m}\\cdot\\text{s}^{-1}$) est la célérité de l'onde. Inversement, une onde régressive se propageant dans le sens des $x$ décroissants s'écrit :\n$$s(x, t) = G(x + ct) = g\\left(t + \\frac{x}{c}\\right)$$"
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "2.2 Interprétation physique : retard temporel",
+          "texte": "Considérons deux points $M_1$ d'abscisse $x_1$ et $M_2$ d'abscisse $x_2 > x_1$ sur le trajet d'une onde progressive se propageant dans le sens $+Ox$. L'état vibratoire en $M_2$ à l'instant $t$ reproduit exactement celui qu'avait $M_1$ à l'instant antérieur $t - \\tau$ :\n$$s(x_2, t) = f\\left(t - \\frac{x_2}{c}\\right) = f\\left(\\left(t - \\frac{x_2 - x_1}{c}\\right) - \\frac{x_1}{c}\\right) = s(x_1, t - \\tau)$$\noù $\\tau = \\frac{x_2 - x_1}{c} > 0$ est le retard de propagation entre $M_1$ et $M_2$."
+        },
+        {
+          "type": "remarque_methode",
+          "titre": "2.3 Atténuation géométrique en dimension 2 et 3",
+          "texte": "Dans un milieu à 2 ou 3 dimensions (onde circulaire à la surface de l'eau, onde sonore ou lumineuse sphérique), même en l'absence de dissipation thermique, l'amplitude décroît avec la distance $r$ à la source par conservation de la puissance moyenne $\\mathcal{P}$ traversant une surface fermée :\n- En 1D (guide d'onde, corde) : amplitude constante $s(x,t) = f(t - x/c)$.\n- En 2D (onde circulaire, périmètre $2\\pi r$) : la puissance surfacique décroît en $1/r$, donc l'amplitude décroît en $1/\\sqrt{r}$ :\n$$s(r, t) = \\frac{A}{\\sqrt{r}} f\\left(t - \\frac{r}{c}\\right)$$\n- En 3D (onde sphérique, surface $4\\pi r^2$) : l'intensité $I = \\mathcal{P}/(4\\pi r^2)$ décroît en $1/r^2$, donc l'amplitude décroît en $1/r$ :\n$$s(r, t) = \\frac{A}{r} f\\left(t - \\frac{r}{c}\\right)$$"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p2_propagation",
+          "titre": "Translation spatiale d'une impulsion et retard temporel",
+          "legende": "Profil spatial s(x, t) à deux instants t₁ et t₂ > t₁ montrant le déplacement Δx = c(t₂ - t₁) sans déformation.",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Propagation d'une impulsion 1D</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Propagation 1D sans déformation : s(x, t) = F(x - ct)</text><line x1=\"60\" y1=\"260\" x2=\"750\" y2=\"260\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#arrowCyan)\"/><line x1=\"90\" y1=\"290\" x2=\"90\" y2=\"55\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#arrowCyan)\"/><text x=\"758\" y=\"265\" fill=\"#94a3b8\" font-size=\"13\">x</text><text x=\"65\" y=\"55\" fill=\"#94a3b8\" font-size=\"13\">s(x,t)</text><path d=\"M 120 260 Q 175 260, 200 180 T 240 100 T 280 180 Q 305 260, 360 260\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\"/><text x=\"240\" y=\"85\" fill=\"#38bdf8\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">t = t₁</text><line x1=\"240\" y1=\"100\" x2=\"240\" y2=\"260\" stroke=\"#38bdf8\" stroke-width=\"1\" stroke-dasharray=\"4,4\"/><text x=\"240\" y=\"278\" fill=\"#38bdf8\" font-size=\"12\" text-anchor=\"middle\">x₁</text><path d=\"M 380 260 Q 435 260, 460 180 T 500 100 T 540 180 Q 565 260, 620 260\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"3\"/><text x=\"500\" y=\"85\" fill=\"#fbbf24\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">t = t₂ &gt; t₁</text><line x1=\"500\" y1=\"100\" x2=\"500\" y2=\"260\" stroke=\"#fbbf24\" stroke-width=\"1\" stroke-dasharray=\"4,4\"/><text x=\"500\" y=\"278\" fill=\"#fbbf24\" font-size=\"12\" text-anchor=\"middle\">x₂</text><line x1=\"245\" y1=\"145\" x2=\"495\" y2=\"145\" stroke=\"#34d399\" stroke-width=\"2\" marker-end=\"url(#arrowEmerald)\"/><text x=\"370\" y=\"135\" fill=\"#34d399\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Δx = x₂ - x₁ = c(t₂ - t₁)</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\draw[->] (0,0) -- (8,0) node[right]{$x$};\n  \\draw[->] (0,0) -- (0,2.5) node[above]{$s(x,t)$};\n  \\draw[thick,cyan] plot[domain=0.5:3.5,samples=80] (\\x,{2*exp(-2*(\\x-2)^2)});\n  \\draw[thick,orange] plot[domain=3.5:6.5,samples=80] (\\x,{2*exp(-2*(\\x-5)^2)});\n  \\draw[->,green!60!black] (2,1.5) -- (5,1.5) node[midway,above]{$c(t_2-t_1)$};\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p2_pulse",
+          "titre": "Déplacement d'un paquet gaussien à la célérité c",
+          "description_pedagogique": "Observe la translation rigide de l'impulsion s(x,t) = A exp(-(x - ct)² / 2σ²) vers la droite.",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation impulsion gaussienne</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Impulsion progressive se propageant à la vitesse c</text><line x1=\"50\" y1=\"250\" x2=\"750\" y2=\"250\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><g>  <path d=\"M -80 250 Q -30 250, -15 170 T 0 90 T 15 170 Q 30 250, 80 250\" fill=\"rgba(56,189,248,0.2)\" stroke=\"#38bdf8\" stroke-width=\"3\">    <animateTransform attributeName=\"transform\" type=\"translate\" from=\"120 0\" to=\"680 0\" dur=\"3.5s\" repeatCount=\"indefinite\"/>  </path></g><line x1=\"400\" y1=\"70\" x2=\"400\" y2=\"270\" stroke=\"#fb7185\" stroke-width=\"1.5\" stroke-dasharray=\"5,5\"/><text x=\"400\" y=\"290\" fill=\"#fb7185\" font-size=\"12\" text-anchor=\"middle\">Capteur fixe en x₀ : mesure s(x₀, t)</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "s(x,t) = A \\exp\\left(-\\frac{(x - x_0 - ct)^2}{2\\sigma^2}\\right)",
+            "parametres_interactifs": [
+              {
+                "nom": "celerite",
+                "label": "Célérité c (m/s)",
+                "min": 1,
+                "max": 20,
+                "pas": 0.5,
+                "defaut": 5
+              },
+              {
+                "nom": "largeur",
+                "label": "Largeur σ (m)",
+                "min": 0.2,
+                "max": 2.0,
+                "pas": 0.1,
+                "defaut": 0.6
+              }
+            ],
+            "code_js_canvas": "function drawPulse(ctx, width, height, c, sigma, t) {\n  ctx.clearRect(0, 0, width, height);\n  let xCenter = (c * t) % 12;\n  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();\n  for (let px = 0; px < width; px++) {\n    let x = (px / width) * 12;\n    let y = Math.exp(-Math.pow(x - xCenter, 2) / (2 * sigma * sigma));\n    let py = height * 0.8 - y * (height * 0.6);\n    if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n  }\n  ctx.stroke();\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 3,
+      "titre_page": "Ondes longitudinales, transversales et ordres de grandeur",
+      "sous_titre": "Classification géométrique, célérités caractéristiques et domaines spectraux",
+      "objectifs_pedagogiques": [
+        "Distinguer une onde longitudinale d'une onde transversale.",
+        "Connaître les expressions et ordres de grandeur des célérités dans les principaux milieux (corde, gaz, liquide, solide, vide).",
+        "Situer les principaux domaines des ondes électromagnétiques et acoustiques en fréquence et longueur d'onde."
+      ],
+      "contenu": [
+        {
+          "type": "definition",
+          "titre": "3.1 Polarisation géométrique : ondes transversales vs longitudinales",
+          "texte": "La direction de la perturbation locale permet de classer les ondes mécaniques et électromagnétiques :\n- **Onde transversale** : la perturbation s'effectue perpendiculairement à la direction de propagation. Exemples : onde le long d'une corde tendue, houle à la surface de l'eau (en première approximation), ondes sismiques S, ondes électromagnétiques dans le vide ($\\vec{E} \\perp \\vec{u}$ et $\\vec{B} \\perp \\vec{u}$).\n- **Onde longitudinale** : la perturbation s'effectue parallèlement à la direction de propagation (zones successives de compression et de dilatation). Exemples : onde acoustique dans un fluide, compression d'un ressort à spires non jointives, ondes sismiques P."
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "3.2 Expressions et ordres de grandeur des célérités",
+          "texte": "La célérité d'une onde mécanique dépend uniquement des propriétés inertielles et élastiques du milieu de propagation :\n- **Corde tendue** de tension $T_0$ (en $\\text{N}$) et de masse linéique $\\mu$ (en $\\text{kg}\\cdot\\text{m}^{-1}$) :\n$$c = \\sqrt{\\frac{T_0}{\\mu}} \\quad (\\text{ordre de grandeur : } 10\\text{ à } 500\\text{ m}\\cdot\\text{s}^{-1})$$\n- **Onde acoustique dans un fluide** de masse volumique $\\rho$ et de coefficient de compressibilité isentropique $\\chi_S$ :\n$$c = \\frac{1}{\\sqrt{\\rho \\chi_S}}$$\nDans le cas d'un gaz parfait de masse molaire $M$ et de coefficient adiabatique $\\gamma = C_P/C_V$ à la température absolue $T$ :\n$$c = \\sqrt{\\frac{\\gamma R T}{M}} \\approx 340\\text{ m}\\cdot\\text{s}^{-1} \\text{ dans l'air à } 20^\\circ\\text{C}$$\n- **Milieux condensés** : $c_{\\text{eau}} \\approx 1480\\text{ m}\\cdot\\text{s}^{-1}$, $c_{\\text{acier}} \\approx 5000\\text{ à } 6000\\text{ m}\\cdot\\text{s}^{-1}$.\n- **Ondes électromagnétiques** : dans le vide $c_0 = 2{,}998 \\times 10^8\\text{ m}\\cdot\\text{s}^{-1}$, et dans un milieu transparent d'indice $n$ : $v = \\frac{c_0}{n}$."
+        },
+        {
+          "type": "exemple_physique",
+          "titre": "3.3 Domaines spectraux à connaître en MPSI",
+          "texte": "- **Ondes acoustiques** : infrasons ($f < 20\\text{ Hz}$), sons audibles ($20\\text{ Hz} \\le f \\le 20\\text{ kHz}$, soit $\\lambda \\in [1{,}7\\text{ cm}, 17\\text{ m}]$ dans l'air), ultrasons ($f > 20\\text{ kHz}$, typiquement $40\\text{ kHz}$ en TP et $1\\text{ à }15\\text{ MHz}$ en échographie médicale).\n- **Ondes électromagnétiques (dans le vide)** : ondes radio ($\\lambda > 1\\text{ m}$), micro-ondes ($1\\text{ mm} < \\lambda < 1\\text{ m}$), infrarouge ($800\\text{ nm} < \\lambda < 1\\text{ mm}$), lumière visible ($400\\text{ nm [violet]} \\le \\lambda \\le 800\\text{ nm [rouge]}$, soit $f \\in [3{,}75\\times 10^{14}\\text{ Hz}, 7{,}5\\times 10^{14}\\text{ Hz}]$), ultraviolet ($10\\text{ nm} < \\lambda < 400\\text{ nm}$), rayons X et $\\gamma$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p3_trans_long",
+          "titre": "Comparaison entre onde transversale et onde longitudinale",
+          "legende": "En haut : onde transversale (perturbation perpendiculaire à la propagation). En bas : onde longitudinale (zones de compression et dilatation parallèles à la propagation).",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Onde transversale et longitudinale</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"26\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Géométrie de la perturbation : Transversale vs Longitudinale</text><text x=\"50\" y=\"60\" fill=\"#38bdf8\" font-size=\"13\" font-weight=\"bold\">1. Onde transversale (ex : corde vibrante)</text><line x1=\"50\" y1=\"115\" x2=\"730\" y2=\"115\" stroke=\"#475569\" stroke-width=\"1\" stroke-dasharray=\"4,4\"/><path d=\"M 60 115 Q 115 55, 170 115 T 280 115 T 390 115 T 500 115 T 610 115 T 720 115\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\"/><line x1=\"115\" y1=\"115\" x2=\"115\" y2=\"75\" stroke=\"#fb7185\" stroke-width=\"2\" marker-end=\"url(#arrowRose)\"/><text x=\"125\" y=\"75\" fill=\"#fb7185\" font-size=\"11\">Perturbation ⊥</text><line x1=\"580\" y1=\"55\" x2=\"710\" y2=\"55\" stroke=\"#34d399\" stroke-width=\"2\" marker-end=\"url(#arrowEmerald)\"/><text x=\"645\" y=\"48\" fill=\"#34d399\" font-size=\"11\" text-anchor=\"middle\">Propagation c</text><line x1=\"40\" y1=\"175\" x2=\"760\" y2=\"175\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"50\" y=\"205\" fill=\"#fbbf24\" font-size=\"13\" font-weight=\"bold\">2. Onde longitudinale (ex : onde acoustique dans un tuyau)</text><rect x=\"60\" y=\"225\" width=\"660\" height=\"75\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"1.5\"/><g fill=\"#fbbf24\">  <circle cx=\"80\" cy=\"245\" r=\"3\"/><circle cx=\"80\" cy=\"262\" r=\"3\"/><circle cx=\"80\" cy=\"280\" r=\"3\"/>  <circle cx=\"115\" cy=\"245\" r=\"3\"/><circle cx=\"115\" cy=\"262\" r=\"3\"/><circle cx=\"115\" cy=\"280\" r=\"3\"/>  <circle cx=\"145\" cy=\"245\" r=\"3\"/><circle cx=\"145\" cy=\"262\" r=\"3\"/><circle cx=\"145\" cy=\"280\" r=\"3\"/>  <circle cx=\"160\" cy=\"245\" r=\"3\"/><circle cx=\"160\" cy=\"262\" r=\"3\"/><circle cx=\"160\" cy=\"280\" r=\"3\"/>  <circle cx=\"170\" cy=\"245\" r=\"3\"/><circle cx=\"170\" cy=\"262\" r=\"3\"/><circle cx=\"170\" cy=\"280\" r=\"3\"/>  <circle cx=\"180\" cy=\"245\" r=\"3\"/><circle cx=\"180\" cy=\"262\" r=\"3\"/><circle cx=\"180\" cy=\"280\" r=\"3\"/>  <circle cx=\"195\" cy=\"245\" r=\"3\"/><circle cx=\"195\" cy=\"262\" r=\"3\"/><circle cx=\"195\" cy=\"280\" r=\"3\"/>  <circle cx=\"235\" cy=\"245\" r=\"3\"/><circle cx=\"235\" cy=\"262\" r=\"3\"/><circle cx=\"235\" cy=\"280\" r=\"3\"/>  <circle cx=\"285\" cy=\"245\" r=\"3\"/><circle cx=\"285\" cy=\"262\" r=\"3\"/><circle cx=\"285\" cy=\"280\" r=\"3\"/>  <circle cx=\"335\" cy=\"245\" r=\"3\"/><circle cx=\"335\" cy=\"262\" r=\"3\"/><circle cx=\"335\" cy=\"280\" r=\"3\"/>  <circle cx=\"370\" cy=\"245\" r=\"3\"/><circle cx=\"370\" cy=\"262\" r=\"3\"/><circle cx=\"370\" cy=\"280\" r=\"3\"/>  <circle cx=\"385\" cy=\"245\" r=\"3\"/><circle cx=\"385\" cy=\"262\" r=\"3\"/><circle cx=\"385\" cy=\"280\" r=\"3\"/>  <circle cx=\"395\" cy=\"245\" r=\"3\"/><circle cx=\"395\" cy=\"262\" r=\"3\"/><circle cx=\"395\" cy=\"280\" r=\"3\"/>  <circle cx=\"405\" cy=\"245\" r=\"3\"/><circle cx=\"405\" cy=\"262\" r=\"3\"/><circle cx=\"405\" cy=\"280\" r=\"3\"/>  <circle cx=\"420\" cy=\"245\" r=\"3\"/><circle cx=\"420\" cy=\"262\" r=\"3\"/><circle cx=\"420\" cy=\"280\" r=\"3\"/></g><text x=\"175\" y=\"318\" fill=\"#fb7185\" font-size=\"11\" text-anchor=\"middle\">Compression</text><text x=\"285\" y=\"318\" fill=\"#94a3b8\" font-size=\"11\" text-anchor=\"middle\">Dilatation</text><text x=\"395\" y=\"318\" fill=\"#fb7185\" font-size=\"11\" text-anchor=\"middle\">Compression</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\draw[->] (0,0) -- (6,0) node[right]{$x$};\n  \\draw[thick,blue] plot[domain=0:5.5,samples=100] (\\x,{0.6*sin(2*pi*\\x/2 r)});\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p3_tranches_fluide",
+          "titre": "Oscillation longitudinale des tranches d'air dans une onde sonore",
+          "description_pedagogique": "Montre comment les tranches d'air oscillent autour de leur position d'équilibre tandis que la surpression se propage.",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation onde acoustique longitudinale</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Oscillation longitudinale d'une tranche d'air</text><rect x=\"80\" y=\"110\" width=\"640\" height=\"120\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"200\" y1=\"115\" x2=\"200\" y2=\"225\" stroke=\"#38bdf8\" stroke-width=\"4\">  <animate attributeName=\"x1\" values=\"180;220;180\" dur=\"2s\" repeatCount=\"indefinite\"/>  <animate attributeName=\"x2\" values=\"180;220;180\" dur=\"2s\" repeatCount=\"indefinite\"/></line><line x1=\"350\" y1=\"115\" x2=\"350\" y2=\"225\" stroke=\"#fbbf24\" stroke-width=\"4\">  <animate attributeName=\"x1\" values=\"370;330;370\" dur=\"2s\" repeatCount=\"indefinite\"/>  <animate attributeName=\"x2\" values=\"370;330;370\" dur=\"2s\" repeatCount=\"indefinite\"/></line><line x1=\"500\" y1=\"115\" x2=\"500\" y2=\"225\" stroke=\"#34d399\" stroke-width=\"4\">  <animate attributeName=\"x1\" values=\"480;520;480\" dur=\"2s\" repeatCount=\"indefinite\"/>  <animate attributeName=\"x2\" values=\"480;520;480\" dur=\"2s\" repeatCount=\"indefinite\"/></line><text x=\"400\" y=\"275\" fill=\"#cbd5e1\" font-size=\"12\" text-anchor=\"middle\">Chaque tranche oscille horizontalement autour de x_eq : ξ(x,t) = ξ₀ cos(ωt - kx)</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "\\xi(x,t) = \\xi_0 \\cos(\\omega t - kx), \\qquad \\Delta P(x,t) = -\\frac{1}{\\chi_S}\\frac{\\partial \\xi}{\\partial x}",
+            "parametres_interactifs": [
+              {
+                "nom": "amplitude",
+                "label": "Amplitude ξ₀",
+                "min": 5,
+                "max": 30,
+                "pas": 1,
+                "defaut": 15
+              },
+              {
+                "nom": "k_onde",
+                "label": "Nombre d'onde k",
+                "min": 0.02,
+                "max": 0.1,
+                "pas": 0.01,
+                "defaut": 0.04
+              }
+            ],
+            "code_js_canvas": "function drawLongitudinal(ctx, width, height, amp, k, t) {\n  ctx.clearRect(0, 0, width, height);\n  for (let x0 = 40; x0 < width - 40; x0 += 20) {\n    let x = x0 + amp * Math.cos(3 * t - k * x0);\n    ctx.strokeStyle = '#38bdf8'; ctx.beginPath();\n    ctx.moveTo(x, height * 0.25); ctx.lineTo(x, height * 0.75); ctx.stroke();\n  }\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 4,
+      "titre_page": "Équation d'onde de d'Alembert unidimensionnelle",
+      "sous_titre": "Établissement sur la corde vibrante et la ligne électrique, et résolution générale",
+      "objectifs_pedagogiques": [
+        "Établir l'équation d'onde de d'Alembert sur une corde tendue dans l'approximation des petits angles.",
+        "Établir l'équation de propagation le long d'une ligne de transmission sans perte (modèle LC).",
+        "Résoudre l'équation de d'Alembert 1D par le changement de variables u = x - ct et v = x + ct."
+      ],
+      "contenu": [
+        {
+          "type": "demonstration",
+          "titre": "4.1 Établissement sur la corde vibrante (approximation linéaire)",
+          "texte": "Considérons une corde homogène de masse linéique $\\mu$ tendue selon $(Ox)$ sous une tension uniforme $T_0$. On étudie de petits mouvements transverses $y(x,t)$ dans le plan $(xOy)$ en négligeant la pesanteur et la raideur : l'angle $\\alpha(x,t)$ que fait la tangente à la corde avec $(Ox)$ reste faible ($|\\alpha| \\ll 1$, soit $\\tan\\alpha = \\frac{\\partial y}{\\partial x} \\ll 1$, $\\sin\\alpha \\approx \\frac{\\partial y}{\\partial x}$ et $\\cos\\alpha \\approx 1$).\nIsolons un tronçon infinitésimal de corde compris entre $x$ et $x + \\mathrm{d}x$, de masse $\\mathrm{d}m = \\mu\\,\\mathrm{d}x$. Le principe fondamental de la dynamique projeté sur $(Oy)$ s'écrit :\n$$\\mathrm{d}m \\frac{\\partial^2 y}{\\partial t^2} = T(x+\\mathrm{d}x)\\sin\\alpha(x+\\mathrm{d}x, t) - T(x)\\sin\\alpha(x, t)$$\nAvec $T(x) \\approx T_0$ et $\\sin\\alpha \\approx \\frac{\\partial y}{\\partial x}$, un développement de Taylor à l'ordre 1 donne :\n$$\\mu\\,\\mathrm{d}x \\frac{\\partial^2 y}{\\partial t^2} = T_0 \\left(\\left.\\frac{\\partial y}{\\partial x}\\right|_{x+\\mathrm{d}x} - \\left.\\frac{\\partial y}{\\partial x}\\right|_x\\right) = T_0 \\frac{\\partial^2 y}{\\partial x^2}\\,\\mathrm{d}x$$\nOn obtient l'équation de d'Alembert unidimensionnelle :\n$$\\frac{\\partial^2 y}{\\partial x^2} - \\frac{1}{c^2} \\frac{\\partial^2 y}{\\partial t^2} = 0 \\qquad \\text{avec} \\qquad c = \\sqrt{\\frac{T_0}{\\mu}}$$"
+        },
+        {
+          "type": "demonstration",
+          "titre": "4.2 Analogie électrocinétique : ligne de transmission sans perte",
+          "texte": "Un câble coaxial sans perte est modélisé par une succession de cellules infinitésimales de longueur $\\mathrm{d}x$ comportant une inductance $\\Lambda\\,\\mathrm{d}x$ en série et une capacité $\\Gamma\\,\\mathrm{d}x$ en parallèle ($\\Lambda$ en $\\text{H}\\cdot\\text{m}^{-1}$, $\\Gamma$ en $\\text{F}\\cdot\\text{m}^{-1}$). Les lois de Kirchhoff appliquées entre $x$ et $x + \\mathrm{d}x$ donnent les équations couplées des télégraphistes :\n$$\\frac{\\partial u}{\\partial x} = -\\Lambda \\frac{\\partial i}{\\partial t}, \\qquad \\frac{\\partial i}{\\partial x} = -\\Gamma \\frac{\\partial u}{\\partial t}$$\nEn dérivant la première par rapport à $x$ et la seconde par rapport à $t$ (théorème de Schwarz), on découple $u(x,t)$ :\n$$\\frac{\\partial^2 u}{\\partial x^2} - \\Lambda\\Gamma \\frac{\\partial^2 u}{\\partial t^2} = 0 \\implies c = \\frac{1}{\\sqrt{\\Lambda \\Gamma}}$$"
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "4.3 Résolution générale de l'équation de d'Alembert 1D",
+          "texte": "En effectuant le changement de variables $u = x - ct$ et $v = x + ct$, l'opérateur différentiel se factorise :\n$$\\left(\\frac{\\partial}{\\partial x} - \\frac{1}{c}\\frac{\\partial}{\\partial t}\\right)\\left(\\frac{\\partial}{\\partial x} + \\frac{1}{c}\\frac{\\partial}{\\partial t}\\right)s = 0 \\iff \\frac{\\partial^2 s}{\\partial u\\,\\partial v} = 0$$\nAprès deux intégrations successives, toute solution de classe $\\mathcal{C}^2$ est la superposition d'une onde progressive et d'une onde régressive :\n$$s(x, t) = F(x - ct) + G(x + ct)$$"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p4_dalembert",
+          "titre": "Modélisation locale : élément de corde vibrante et cellule LC",
+          "legende": "À gauche : bilan des tensions aux extrémités d'un élément dx de corde vibrante. À droite : cellule élémentaire (Λ dx, Γ dx) d'un câble coaxial.",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Modélisation équation de d'Alembert</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"200\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Élément de corde [x, x+dx]</text><path d=\"M 80 230 Q 200 185, 320 110\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"4\"/><circle cx=\"145\" cy=\"202\" r=\"4\" fill=\"#fbbf24\"/><circle cx=\"255\" cy=\"148\" r=\"4\" fill=\"#fbbf24\"/><line x1=\"145\" y1=\"202\" x2=\"85\" y2=\"230\" stroke=\"#fb7185\" stroke-width=\"2.5\" marker-end=\"url(#arrowRose)\"/><text x=\"72\" y=\"218\" fill=\"#fb7185\" font-size=\"12\">T(x)</text><line x1=\"255\" y1=\"148\" x2=\"315\" y2=\"108\" stroke=\"#34d399\" stroke-width=\"2.5\" marker-end=\"url(#arrowEmerald)\"/><text x=\"305\" y=\"96\" fill=\"#34d399\" font-size=\"12\">T(x+dx)</text><line x1=\"255\" y1=\"148\" x2=\"325\" y2=\"148\" stroke=\"#94a3b8\" stroke-width=\"1\" stroke-dasharray=\"3,3\"/><text x=\"315\" y=\"135\" fill=\"#cbd5e1\" font-size=\"11\">α(x+dx)</text><line x1=\"400\" y1=\"40\" x2=\"400\" y2=\"300\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"600\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Cellule LC de longueur dx</text><line x1=\"440\" y1=\"120\" x2=\"500\" y2=\"120\" stroke=\"#38bdf8\" stroke-width=\"2\"/><path d=\"M 500 120 Q 510 95, 520 120 Q 530 95, 540 120 Q 550 95, 560 120 Q 570 95, 580 120\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2.5\"/><line x1=\"580\" y1=\"120\" x2=\"740\" y2=\"120\" stroke=\"#38bdf8\" stroke-width=\"2\"/><text x=\"540\" y=\"88\" fill=\"#fbbf24\" font-size=\"12\" text-anchor=\"middle\">Λ dx</text><line x1=\"650\" y1=\"120\" x2=\"650\" y2=\"175\" stroke=\"#38bdf8\" stroke-width=\"2\"/><line x1=\"630\" y1=\"175\" x2=\"670\" y2=\"175\" stroke=\"#34d399\" stroke-width=\"3\"/><line x1=\"630\" y1=\"190\" x2=\"670\" y2=\"190\" stroke=\"#34d399\" stroke-width=\"3\"/><line x1=\"650\" y1=\"190\" x2=\"650\" y2=\"250\" stroke=\"#38bdf8\" stroke-width=\"2\"/><line x1=\"440\" y1=\"250\" x2=\"740\" y2=\"250\" stroke=\"#38bdf8\" stroke-width=\"2\"/><text x=\"695\" y=\"187\" fill=\"#34d399\" font-size=\"12\">Γ dx</text><text x=\"455\" y=\"188\" fill=\"#cbd5e1\" font-size=\"12\">u(x,t)</text><text x=\"725\" y=\"188\" fill=\"#cbd5e1\" font-size=\"12\">u(x+dx,t)</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\draw[thick] (0,0) to[out=20,in=210] (4,2);\n  \\draw[->,red] (1,0.4) -- (0.2,0.1) node[left]{$\\vec{T}(x)$};\n  \\draw[->,blue] (3,1.4) -- (3.8,1.9) node[right]{$\\vec{T}(x+\\mathrm{d}x)$};\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p4_croisement",
+          "titre": "Principe de superposition : croisement de deux impulsions contraires",
+          "description_pedagogique": "Illustre la linéarité de l'équation de d'Alembert : s(x,t) = F(x-ct) + G(x+ct).",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation croisement de deux impulsions</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Croisement linéaire de deux ondes F(x-ct) et G(x+ct)</text><line x1=\"60\" y1=\"240\" x2=\"740\" y2=\"240\" stroke=\"#64748b\" stroke-width=\"1.5\"/><path d=\"M -50 240 Q -20 240, 0 150 Q 20 240, 50 240\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\">  <animateTransform attributeName=\"transform\" type=\"translate\" from=\"120 0\" to=\"680 0\" dur=\"4s\" repeatCount=\"indefinite\"/></path><path d=\"M -50 240 Q -20 240, 0 150 Q 20 240, 50 240\" fill=\"none\" stroke=\"#fb7185\" stroke-width=\"3\">  <animateTransform attributeName=\"transform\" type=\"translate\" from=\"680 0\" to=\"120 0\" dur=\"4s\" repeatCount=\"indefinite\"/></path><text x=\"400\" y=\"285\" fill=\"#cbd5e1\" font-size=\"12\" text-anchor=\"middle\">Au croisement, les amplitudes s'additionnent algébriquement sans déformation ultérieure.</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "s(x,t) = A_1 e^{-(x - x_1 - ct)^2} + A_2 e^{-(x - x_2 + ct)^2}",
+            "parametres_interactifs": [
+              {
+                "nom": "A2",
+                "label": "Amplitude A₂ (+1 ou -1)",
+                "min": -1,
+                "max": 1,
+                "pas": 0.5,
+                "defaut": 1
+              },
+              {
+                "nom": "c",
+                "label": "Célérité c",
+                "min": 1,
+                "max": 10,
+                "pas": 1,
+                "defaut": 4
+              }
+            ],
+            "code_js_canvas": "function drawSuperposition(ctx, width, height, A2, c, t) {\n  ctx.clearRect(0, 0, width, height);\n  let p1 = 2 + (c * t) % 8, p2 = 10 - (c * t) % 8;\n  ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3; ctx.beginPath();\n  for (let px = 0; px < width; px++) {\n    let x = (px / width) * 12;\n    let y = Math.exp(-Math.pow(x - p1, 2) * 2) + A2 * Math.exp(-Math.pow(x - p2, 2) * 2);\n    let py = height * 0.6 - y * (height * 0.25);\n    if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n  }\n  ctx.stroke();\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 5,
+      "titre_page": "Onde progressive harmonique (OPH) et double périodicité",
+      "sous_titre": "Période temporelle T, longueur d'onde λ, vecteur d'onde k et notation complexe",
+      "objectifs_pedagogiques": [
+        "Écrire l'expression réelle et complexe d'une onde progressive harmonique (OPH).",
+        "Maîtriser la double périodicité spatiale (λ) et temporelle (T) et la relation λ = cT.",
+        "Manipuler le vecteur d'onde k et la relation de dispersion dans un milieu non dispersif."
+      ],
+      "contenu": [
+        {
+          "type": "definition",
+          "titre": "5.1 Expression d'une Onde Progressive Harmonique (OPH)",
+          "texte": "Une onde progressive harmonique (ou monochromatique) unidimensionnelle se propageant dans le sens des $x$ croissants à la célérité $c$ est associée à une source oscillant sinusoïdalement à la pulsation $\\omega = 2\\pi f$. En $x = 0$, $s(0, t) = A\\cos(\\omega t + \\varphi_0)$. En tout point $x$, le signal est retardé de $\\tau = x/c$ :\n$$s(x, t) = A \\cos\\left(\\omega\\left(t - \\frac{x}{c}\\right) + \\varphi_0\\right) = A \\cos\\left(\\omega t - k x + \\varphi_0\\right)$$\noù $A > 0$ est l'amplitude, $\\varphi_0$ la phase à l'origine ($x=0, t=0$), et $k$ le nombre d'onde (en $\\text{rad}\\cdot\\text{m}^{-1}$) défini par :\n$$k = \\frac{\\omega}{c} = \\frac{2\\pi}{c T} = \\frac{2\\pi}{\\lambda}$$"
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "5.2 Double périodicité spatiale et temporelle",
+          "texte": "L'OPH présente simultanément deux périodicités indépendantes :\n1. **Périodicité temporelle $T$** : à position $x_0$ fixée, $s(x_0, t + T) = s(x_0, t)$. Un capteur ponctuel enregistre une sinusoïde de période $T = \\frac{2\\pi}{\\omega}$.\n2. **Périodicité spatiale $\\lambda$ (longueur d'onde)** : à instant $t_0$ fixé (« photographie » de l'onde), $s(x + \\lambda, t_0) = s(x, t_0)$. La longueur d'onde $\\lambda$ est la distance parcourue par l'onde pendant une période temporelle $T$ :\n$$\\lambda = c T = \\frac{c}{f} = \\frac{2\\pi}{k}$$\nOn peut alors réécrire l'OPH sous la forme symétrique très pratique :\n$$s(x, t) = A \\cos\\left(2\\pi\\left(\\frac{t}{T} - \\frac{x}{\\lambda}\\right) + \\varphi_0\\right)$$"
+        },
+        {
+          "type": "remarque_methode",
+          "titre": "5.3 Représentation complexe d'une OPH",
+          "texte": "Grâce à la linéarité de l'équation d'onde, on associe au signal réel $s(x, t)$ la grandeur complexe :\n$$\\underline{s}(x, t) = \\underline{A} e^{i(\\omega t - kx)} \\quad \\text{avec} \\quad \\underline{A} = A e^{i\\varphi_0} \\quad \\text{et} \\quad s(x, t) = \\operatorname{Re}\\left(\\underline{s}(x, t)\\right)$$\nEn notation complexe, les dérivations partielles deviennent de simples multiplications algébriques :\n$$\\frac{\\partial \\underline{s}}{\\partial t} = i\\omega \\underline{s}, \\qquad \\frac{\\partial \\underline{s}}{\\partial x} = -ik \\underline{s}$$\nEn injectant dans l'équation de d'Alembert, on retrouve immédiatement : $(-ik)^2 - \\frac{1}{c^2}(i\\omega)^2 = 0 \\iff k^2 = \\frac{\\omega^2}{c^2}$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p5_double_periodicite",
+          "titre": "Double périodicité spatiale (λ) et temporelle (T) d'une OPH",
+          "legende": "Haut : profil spatial s(x, t₀) à t₀ fixé montrant la longueur d'onde λ. Bas : évolution temporelle s(x₀, t) à x₀ fixé montrant la période T.",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Double périodicité spatiale et temporelle</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"24\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Double périodicité d'une onde progressive harmonique</text><text x=\"60\" y=\"52\" fill=\"#38bdf8\" font-size=\"12\" font-weight=\"bold\">Photographie à t = t₀ fixé : s(x, t₀)</text><line x1=\"60\" y1=\"115\" x2=\"730\" y2=\"115\" stroke=\"#94a3b8\" stroke-width=\"1\" marker-end=\"url(#arrowCyan)\"/><path d=\"M 80 115 Q 130 55, 180 115 T 280 115 T 380 115 T 480 115 T 580 115 T 680 115\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><line x1=\"130\" y1=\"85\" x2=\"130\" y2=\"62\" stroke=\"#fbbf24\" stroke-width=\"1.5\"/><line x1=\"330\" y1=\"85\" x2=\"330\" y2=\"62\" stroke=\"#fbbf24\" stroke-width=\"1.5\"/><line x1=\"130\" y1=\"68\" x2=\"330\" y2=\"68\" stroke=\"#fbbf24\" stroke-width=\"2\" marker-start=\"url(#arrowAmber)\" marker-end=\"url(#arrowAmber)\"/><text x=\"230\" y=\"62\" fill=\"#fbbf24\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Longueur d'onde λ</text><text x=\"740\" y=\"119\" fill=\"#94a3b8\" font-size=\"12\">x</text><line x1=\"40\" y1=\"175\" x2=\"760\" y2=\"175\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"60\" y=\"202\" fill=\"#34d399\" font-size=\"12\" font-weight=\"bold\">Oscillogramme en x = x₀ fixé : s(x₀, t)</text><line x1=\"60\" y1=\"265\" x2=\"730\" y2=\"265\" stroke=\"#94a3b8\" stroke-width=\"1\" marker-end=\"url(#arrowCyan)\"/><path d=\"M 80 265 Q 130 205, 180 265 T 280 265 T 380 265 T 480 265 T 580 265 T 680 265\" fill=\"none\" stroke=\"#34d399\" stroke-width=\"2.5\"/><line x1=\"330\" y1=\"235\" x2=\"330\" y2=\"212\" stroke=\"#fb7185\" stroke-width=\"1.5\"/><line x1=\"530\" y1=\"235\" x2=\"530\" y2=\"212\" stroke=\"#fb7185\" stroke-width=\"1.5\"/><line x1=\"330\" y1=\"218\" x2=\"530\" y2=\"218\" stroke=\"#fb7185\" stroke-width=\"2\" marker-start=\"url(#arrowRose)\" marker-end=\"url(#arrowRose)\"/><text x=\"430\" y=\"212\" fill=\"#fb7185\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Période temporelle T</text><text x=\"740\" y=\"269\" fill=\"#94a3b8\" font-size=\"12\">t</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\draw[->] (0,0) -- (6.5,0) node[right]{$x$};\n  \\draw[thick,blue] plot[domain=0:6,samples=100] (\\x,{sin(pi*\\x r)});\n  \\draw[<->,red] (0.5,1.2) -- (2.5,1.2) node[midway,above]{$\\lambda$};\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p5_oph_particule",
+          "titre": "Propagation d'une OPH et mouvement vertical d'un point du milieu",
+          "description_pedagogique": "Montre que l'onde avance horizontalement à la célérité c tandis qu'un point matériel fixé en x₀ oscille verticalement.",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation OPH et point matériel</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Onde progressive harmonique et point matériel fixe</text><line x1=\"50\" y1=\"180\" x2=\"750\" y2=\"180\" stroke=\"#64748b\" stroke-width=\"1\"/><line x1=\"350\" y1=\"75\" x2=\"350\" y2=\"285\" stroke=\"#475569\" stroke-width=\"1\" stroke-dasharray=\"4,4\"/><g>  <path d=\"M -200 180 Q -150 90, -100 180 T 0 180 T 100 180 T 200 180 T 300 180 T 400 180 T 500 180 T 600 180 T 700 180 T 800 180 T 900 180\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\">    <animateTransform attributeName=\"transform\" type=\"translate\" from=\"0 0\" to=\"200 0\" dur=\"2.5s\" repeatCount=\"indefinite\"/>  </path></g><circle cx=\"350\" cy=\"180\" r=\"7\" fill=\"#fb7185\">  <animate attributeName=\"cy\" values=\"180;225;180;135;180\" keyTimes=\"0;0.25;0.5;0.75;1\" dur=\"2.5s\" repeatCount=\"indefinite\"/></circle><text x=\"350\" y=\"305\" fill=\"#fb7185\" font-size=\"12\" text-anchor=\"middle\">Point matériel en x₀ : oscillation purement verticale</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "s(x,t) = A \\cos\\left(\\frac{2\\pi}{T}t - \\frac{2\\pi}{\\lambda}x\\right)",
+            "parametres_interactifs": [
+              {
+                "nom": "lambda",
+                "label": "Longueur d'onde λ (m)",
+                "min": 1,
+                "max": 6,
+                "pas": 0.2,
+                "defaut": 3
+              },
+              {
+                "nom": "frequence",
+                "label": "Fréquence f (Hz)",
+                "min": 0.5,
+                "max": 4,
+                "pas": 0.1,
+                "defaut": 1
+              }
+            ],
+            "code_js_canvas": "function drawOPH(ctx, width, height, lambda, f, t) {\n  ctx.clearRect(0, 0, width, height);\n  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();\n  for (let px = 0; px < width; px++) {\n    let x = (px / width) * 10;\n    let y = Math.cos(2 * Math.PI * (f * t - x / lambda));\n    let py = height / 2 - y * (height * 0.35);\n    if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n  }\n  ctx.stroke();\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 6,
+      "titre_page": "Phase, déphasage et mesure expérimentale de célérité",
+      "sous_titre": "Signaux en phase, en opposition de phase, en quadrature et TP ultrasons",
+      "objectifs_pedagogiques": [
+        "Calculer le déphasage ΔΦ entre deux points d'un même train d'onde.",
+        "Identifier les conditions géométriques de phase (d = pλ) et d'opposition de phase (d = (p + 1/2)λ).",
+        "Exploiter la méthode de déplacement d'un récepteur à l'oscilloscope pour mesurer λ et c."
+      ],
+      "contenu": [
+        {
+          "type": "definition",
+          "titre": "6.1 Phase instantanée et déphasage entre deux points",
+          "texte": "Pour une OPH $s(x, t) = A\\cos(\\omega t - kx + \\varphi_0)$, l'argument du cosinus est la phase instantanée :\n$$\\Phi(x, t) = \\omega t - kx + \\varphi_0$$\nEntre deux récepteurs $R_1$ (en $x_1$) et $R_2$ (en $x_2 > x_1$), le signal en $R_2$ est en retard de $\\tau = \\frac{x_2 - x_1}{c}$ sur $R_1$. Le déphasage $\\Delta\\Phi = \\Phi(x_1, t) - \\Phi(x_2, t)$ est indépendant du temps :\n$$\\Delta\\Phi = k(x_2 - x_1) = \\frac{2\\pi}{\\lambda}(x_2 - x_1) = \\omega \\tau = 2\\pi f \\tau$$"
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "6.2 États de phase remarquables",
+          "texte": "Soit $d = x_2 - x_1 > 0$ la distance séparant deux capteurs le long de la direction de propagation :\n- **Signaux en phase** : leurs maxima coïncident simultanément à l'oscilloscope :\n$$\\Delta\\Phi = 2p\\pi \\quad (p \\in \\mathbb{N}) \\iff d = p\\lambda$$\n- **Signaux en opposition de phase** : le maximum de l'un coïncide avec le minimum de l'autre :\n$$\\Delta\\Phi = (2p + 1)\\pi \\quad (p \\in \\mathbb{N}) \\iff d = \\left(p + \\frac{1}{2}\\right)\\lambda$$\n- **Signaux en quadrature de phase** : $\\Delta\\Phi = \\frac{\\pi}{2} + p\\pi \\iff d = \\left(2p + 1\\right)\\frac{\\lambda}{4}$."
+        },
+        {
+          "type": "remarque_methode",
+          "titre": "6.3 Protocole expérimental MPSI : mesure de la célérité des ultrasons",
+          "texte": "En travaux pratiques, un émetteur ultrasonore ($f \\approx 40{,}0\\text{ kHz}$) émet une onde vers deux récepteurs $R_1$ (fixe) et $R_2$ (mobile sur une règle graduée). Pour gagner en précision (réduction de l'incertitude relative), on repère une position $x_0$ où les deux sinusoïdes sont en phase (ou en mode XY, une ellipse dégénérée en segment de droite de pente positive), puis on déplace $R_2$ jusqu'à observer $N = 10$ retours consécutifs en phase sur une distance $D = x_{10} - x_0$ :\n$$D = N\\lambda \\implies \\lambda = \\frac{D}{N} \\implies c = \\lambda f = \\frac{D f}{N}$$"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p6_dephasage",
+          "titre": "Mesure de longueur d'onde par déplacement d'un récepteur ultrasonore",
+          "legende": "Banc de mesure avec émetteur E et deux récepteurs R₁ et R₂ séparés de d = pλ (signaux en phase sur l'oscilloscope).",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Mesure de célérité et déphasage</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"26\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Déphasage ΔΦ = 2πd/λ entre deux récepteurs R₁ et R₂</text><rect x=\"50\" y=\"85\" width=\"45\" height=\"60\" rx=\"6\" fill=\"#38bdf8\"/><text x=\"72\" y=\"120\" fill=\"#0f172a\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">E</text><line x1=\"95\" y1=\"115\" x2=\"730\" y2=\"115\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/><path d=\"M 110 115 Q 140 75, 170 115 T 230 115 T 290 115 T 350 115 T 410 115 T 470 115 T 530 115 T 590 115 T 650 115\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2\"/><rect x=\"220\" y=\"65\" width=\"20\" height=\"35\" rx=\"3\" fill=\"#34d399\"/><text x=\"230\" y=\"55\" fill=\"#34d399\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">R₁ (x₁)</text><rect x=\"460\" y=\"65\" width=\"20\" height=\"35\" rx=\"3\" fill=\"#fbbf24\"/><text x=\"470\" y=\"55\" fill=\"#fbbf24\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">R₂ (x₂)</text><line x1=\"230\" y1=\"150\" x2=\"470\" y2=\"150\" stroke=\"#fb7185\" stroke-width=\"2\" marker-start=\"url(#arrowRose)\" marker-end=\"url(#arrowRose)\"/><text x=\"350\" y=\"168\" fill=\"#fb7185\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">d = x₂ - x₁ = 2λ (ΔΦ = 4π : en phase)</text><rect x=\"180\" y=\"195\" width=\"440\" height=\"125\" rx=\"8\" fill=\"#1e293b\" stroke=\"#475569\" stroke-width=\"1.5\"/><text x=\"400\" y=\"214\" fill=\"#cbd5e1\" font-size=\"12\" text-anchor=\"middle\">Écran d'oscilloscope : Voie 1 (R₁) et Voie 2 (R₂)</text><path d=\"M 210 265 Q 250 220, 290 265 T 370 265 T 450 265 T 530 265 T 590 265\" fill=\"none\" stroke=\"#34d399\" stroke-width=\"2.5\"/><path d=\"M 210 272 Q 250 227, 290 272 T 370 272 T 450 272 T 530 272 T 590 272\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2.5\" stroke-dasharray=\"5,3\"/></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\node[draw,fill=blue!20] (E) at (0,0) {E};\n  \\draw[->] (E) -- (6,0);\n  \\node[draw,fill=green!20] (R1) at (2,0.5) {$R_1$};\n  \\node[draw,fill=orange!20] (R2) at (4.5,0.5) {$R_2$};\n  \\draw[<->] (2,-0.4) -- (4.5,-0.4) node[midway,below]{$d = p\\lambda$};\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p6_lissajous",
+          "titre": "Évolution du déphasage ΔΦ et figure de Lissajous en mode XY",
+          "description_pedagogique": "Montre le passage continu de ΔΦ = 0 (droite), ΔΦ = π/2 (cercle/ellipse) à ΔΦ = π (droite inversée).",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation déphasage et Lissajous</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Déphasage entre deux signaux et figure de Lissajous (XY)</text><line x1=\"60\" y1=\"180\" x2=\"430\" y2=\"180\" stroke=\"#64748b\" stroke-width=\"1\"/><path d=\"M 80 180 Q 130 100, 180 180 T 280 180 T 380 180\" fill=\"none\" stroke=\"#34d399\" stroke-width=\"3\"/><path d=\"M 80 180 Q 130 100, 180 180 T 280 180 T 380 180\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"3\">  <animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0; 50 0; 100 0; 50 0; 0 0\" dur=\"5s\" repeatCount=\"indefinite\"/></path><rect x=\"490\" y=\"75\" width=\"230\" height=\"210\" rx=\"8\" fill=\"#1e293b\" stroke=\"#475569\"/><ellipse cx=\"605\" cy=\"180\" rx=\"75\" ry=\"15\" transform=\"rotate(-45 605 180)\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\">  <animate attributeName=\"ry\" values=\"2;75;2;75;2\" dur=\"5s\" repeatCount=\"indefinite\"/></ellipse><text x=\"605\" y=\"305\" fill=\"#38bdf8\" font-size=\"12\" text-anchor=\"middle\">Mode XY (Lissajous)</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "\\Delta\\Phi = \\frac{2\\pi d}{\\lambda}, \\qquad X(t)=A\\cos(\\omega t), \\quad Y(t)=A\\cos(\\omega t - \\Delta\\Phi)",
+            "parametres_interactifs": [
+              {
+                "nom": "d_sur_lambda",
+                "label": "Rapport d / λ",
+                "min": 0,
+                "max": 2,
+                "pas": 0.05,
+                "defaut": 0.25
+              }
+            ],
+            "code_js_canvas": "function drawLissajous(ctx, width, height, ratio) {\n  ctx.clearRect(0, 0, width, height);\n  let dPhi = 2 * Math.PI * ratio;\n  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();\n  for (let a = 0; a <= 2 * Math.PI + 0.05; a += 0.03) {\n    let px = width / 2 + Math.cos(a) * (width * 0.35);\n    let py = height / 2 - Math.cos(a - dPhi) * (height * 0.35);\n    if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n  }\n  ctx.stroke();\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 7,
+      "titre_page": "Superposition de deux ondes harmoniques et interférences",
+      "sous_titre": "Formule de Fresnel, différence de marche δ, ordre d'interférence et contraste",
+      "objectifs_pedagogiques": [
+        "Énoncer les conditions d'obtention d'interférences stationnaires (synchronisme et cohérence).",
+        "Établir la formule de Fresnel donnant l'intensité résultante de la superposition de deux ondes.",
+        "Déterminer les lieux d'interférences constructives et destructives à partir de la différence de chemin optique δ."
+      ],
+      "contenu": [
+        {
+          "type": "definition",
+          "titre": "7.1 Conditions d'interférences",
+          "texte": "Deux ondes harmoniques $s_1(M, t) = A_1\\cos(\\omega_1 t - \\varphi_1(M))$ et $s_2(M, t) = A_2\\cos(\\omega_2 t - \\varphi_2(M))$ se superposant en un point $M$ produisent un phénomène d'interférences observables si elles sont :\n1. **Synchrones** : elles possèdent exactement la même pulsation ($\\omega_1 = \\omega_2 = \\omega$).\n2. **Cohérentes** : leur déphasage $\\Delta\\Phi(M) = \\varphi_2(M) - \\varphi_1(M)$ reste constant au cours du temps (sur la durée de mesure du capteur). En pratique, on obtient deux sources cohérentes par division du front d'onde (trous d'Young) ou par division d'amplitude (interféromètre de Michelson) à partir d'une même source primaire."
+        },
+        {
+          "type": "demonstration",
+          "titre": "7.2 Établissement de la formule de Fresnel",
+          "texte": "En notation complexe, l'amplitude complexe résultante en $M$ vaut $\\underline{A}(M) = A_1 e^{-i\\varphi_1(M)} + A_2 e^{-i\\varphi_2(M)}$. L'intensité (ou éclairement) $I(M)$ étant proportionnelle à $|\\underline{A}(M)|^2$ (avec $I_1 \\propto A_1^2$ et $I_2 \\propto A_2^2$) :\n$$|\\underline{A}(M)|^2 = \\underline{A}(M)\\underline{A}^*(M) = \\left(A_1 e^{-i\\varphi_1} + A_2 e^{-i\\varphi_2}\\right)\\left(A_1 e^{i\\varphi_1} + A_2 e^{i\\varphi_2}\\right)$$\n$$|\\underline{A}(M)|^2 = A_1^2 + A_2^2 + 2 A_1 A_2 \\cos(\\varphi_2 - \\varphi_1)$$\nOn en déduit la formule de Fresnel :\n$$I(M) = I_1 + I_2 + 2\\sqrt{I_1 I_2}\\cos\\left(\\Delta\\Phi(M)\\right)$$\nDans le cas fréquent de deux ondes d'égale intensité $I_1 = I_2 = I_0$ :\n$$I(M) = 2I_0\\left(1 + \\cos\\Delta\\Phi(M)\\right) = 4I_0 \\cos^2\\left(\\frac{\\Delta\\Phi(M)}{2}\\right)$$"
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "7.3 Différence de chemin optique, ordre d'interférence et contraste",
+          "texte": "Pour deux ondes issues en phase d'une source unique et parcourant des chemins optiques $(SM)_1$ et $(SM)_2$, la différence de marche $\\delta(M)$ et le déphasage sont liés par :\n$$\\delta(M) = (SM)_2 - (SM)_1, \\qquad \\Delta\\Phi(M) = \\frac{2\\pi \\delta(M)}{\\lambda_0} = 2\\pi p(M)$$\noù $p(M) = \\frac{\\delta(M)}{\\lambda_0}$ est l'ordre d'interférence :\n- **Interférences constructives (frange brillante)** : $\\Delta\\Phi = 2m\\pi \\iff \\delta = m\\lambda_0 \\iff p = m \\in \\mathbb{Z}$. Alors $I_{\\max} = (\\sqrt{I_1} + \\sqrt{I_2})^2$ ($4I_0$ si $I_1 = I_2$).\n- **Interférences destructives (frange sombre)** : $\\Delta\\Phi = (2m+1)\\pi \\iff \\delta = \\left(m + \\frac{1}{2}\\right)\\lambda_0 \\iff p = m + \\frac{1}{2}$. Alors $I_{\\min} = (\\sqrt{I_1} - \\sqrt{I_2})^2$ ($0$ si $I_1 = I_2$).\n- **Contraste (visibilité)** : $V = \\frac{I_{\\max} - I_{\\min}}{I_{\\max} + I_{\\min}} = \\frac{2\\sqrt{I_1 I_2}}{I_1 + I_2} \\in [0, 1]$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p7_fresnel_intensite",
+          "titre": "Construction de Fresnel et profil d'intensité d'interférences",
+          "legende": "À gauche : somme vectorielle de Fresnel d'amplitudes A₁ et A₂ déphasées de ΔΦ. À droite : intensité I(ΔΦ) = 4I₀ cos²(ΔΦ/2).",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Construction de Fresnel et interférences</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"200\" y=\"26\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Construction vectorielle de Fresnel</text><line x1=\"70\" y1=\"240\" x2=\"210\" y2=\"240\" stroke=\"#38bdf8\" stroke-width=\"3\" marker-end=\"url(#arrowCyan)\"/><text x=\"140\" y=\"260\" fill=\"#38bdf8\" font-size=\"13\" text-anchor=\"middle\">A₁</text><line x1=\"210\" y1=\"240\" x2=\"310\" y2=\"140\" stroke=\"#34d399\" stroke-width=\"3\" marker-end=\"url(#arrowEmerald)\"/><text x=\"278\" y=\"198\" fill=\"#34d399\" font-size=\"13\">A₂</text><line x1=\"210\" y1=\"240\" x2=\"320\" y2=\"240\" stroke=\"#64748b\" stroke-width=\"1\" stroke-dasharray=\"4,4\"/><text x=\"258\" y=\"228\" fill=\"#fb7185\" font-size=\"12\">ΔΦ</text><line x1=\"70\" y1=\"240\" x2=\"310\" y2=\"140\" stroke=\"#fbbf24\" stroke-width=\"3\" marker-end=\"url(#arrowAmber)\"/><text x=\"175\" y=\"175\" fill=\"#fbbf24\" font-size=\"13\" font-weight=\"bold\">A_tot</text><line x1=\"395\" y1=\"40\" x2=\"395\" y2=\"300\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"600\" y=\"26\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Intensité I(ΔΦ) = 4I₀ cos²(ΔΦ/2)</text><line x1=\"430\" y1=\"260\" x2=\"765\" y2=\"260\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#arrowCyan)\"/><line x1=\"450\" y1=\"280\" x2=\"450\" y2=\"60\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#arrowCyan)\"/><path d=\"M 450 80 C 485 80, 495 260, 530 260 C 565 260, 575 80, 610 80 C 645 80, 655 260, 690 260 C 725 260, 735 80, 760 80\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"3\"/><text x=\"432\" y=\"85\" fill=\"#fbbf24\" font-size=\"11\">4I₀</text><text x=\"450\" y=\"278\" fill=\"#cbd5e1\" font-size=\"11\" text-anchor=\"middle\">0</text><text x=\"530\" y=\"278\" fill=\"#fb7185\" font-size=\"11\" text-anchor=\"middle\">π</text><text x=\"610\" y=\"278\" fill=\"#34d399\" font-size=\"11\" text-anchor=\"middle\">2π</text><text x=\"690\" y=\"278\" fill=\"#fb7185\" font-size=\"11\" text-anchor=\"middle\">3π</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\draw[->,thick,blue] (0,0) -- (2,0) node[midway,below]{$A_1$};\n  \\draw[->,thick,green!60!black] (2,0) -- (3.4,1.4) node[midway,right]{$A_2$};\n  \\draw[->,thick,red] (0,0) -- (3.4,1.4) node[midway,above left]{$A_{\\text{tot}}$};\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p7_interferences_2sources",
+          "titre": "Interférences constructives et destructives de deux sources cohérentes",
+          "description_pedagogique": "Affiche la somme dynamique de deux ondes en phase (amplitude doublée) et en opposition de phase (annulation).",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation interférences constructives et destructives</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Somme de deux ondes cohérentes (constructif vs destructif)</text><text x=\"210\" y=\"58\" fill=\"#34d399\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">ΔΦ = 0 : Interférence constructive (2A)</text><line x1=\"50\" y1=\"180\" x2=\"370\" y2=\"180\" stroke=\"#64748b\" stroke-width=\"1\"/><path d=\"M 60 180 Q 100 70, 140 180 T 220 180 T 300 180 T 360 180\" fill=\"none\" stroke=\"#34d399\" stroke-width=\"3\">  <animate attributeName=\"opacity\" values=\"0.5;1;0.5\" dur=\"2s\" repeatCount=\"indefinite\"/></path><line x1=\"400\" y1=\"45\" x2=\"400\" y2=\"305\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"590\" y=\"58\" fill=\"#fb7185\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">ΔΦ = π : Interférence destructive (0)</text><line x1=\"430\" y1=\"180\" x2=\"750\" y2=\"180\" stroke=\"#64748b\" stroke-width=\"1\"/><path d=\"M 440 180 Q 480 125, 520 180 T 600 180 T 680 180 T 740 180\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2\" stroke-dasharray=\"4,4\"/><path d=\"M 440 180 Q 480 235, 520 180 T 600 180 T 680 180 T 740 180\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2\" stroke-dasharray=\"4,4\"/><line x1=\"440\" y1=\"180\" x2=\"740\" y2=\"180\" stroke=\"#fb7185\" stroke-width=\"3.5\"/></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "I(x) = 4 I_0 \\cos^2\\left(\\frac{\\pi a x}{\\lambda D}\\right)",
+            "parametres_interactifs": [
+              {
+                "nom": "ecart_a",
+                "label": "Écartement des sources a (mm)",
+                "min": 0.2,
+                "max": 2.0,
+                "pas": 0.1,
+                "defaut": 0.5
+              },
+              {
+                "nom": "lambda_nm",
+                "label": "Longueur d'onde λ (nm)",
+                "min": 400,
+                "max": 750,
+                "pas": 10,
+                "defaut": 600
+              }
+            ],
+            "code_js_canvas": "function drawFringes(ctx, width, height, a_mm, lambda_nm) {\n  ctx.clearRect(0, 0, width, height);\n  let interfrange = (lambda_nm * 1e-9 * 1.0) / (a_mm * 1e-3);\n  for (let px = 0; px < width; px++) {\n    let x = ((px - width / 2) / width) * 0.01;\n    let I = Math.pow(Math.cos(Math.PI * x / interfrange), 2);\n    let b = Math.floor(255 * I);\n    ctx.fillStyle = `rgb(${b}, ${Math.floor(b*0.8)}, 50)`;\n    ctx.fillRect(px, 0, 1, height);\n  }\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 8,
+      "titre_page": "Battements et superposition d'ondes de fréquences voisines",
+      "sous_titre": "Modulation d'amplitude naturelle, fréquence de battement et applications",
+      "objectifs_pedagogiques": [
+        "Factoriser la somme de deux signaux sinusoïdaux de fréquences voisines f₁ et f₂.",
+        "Identifier la fréquence de la porteuse rapide et la fréquence des battements f_batt = |f₁ - f₂|.",
+        "Appliquer le phénomène de battements à l'accordage acoustique et à la vélocimétrie."
+      ],
+      "contenu": [
+        {
+          "type": "demonstration",
+          "titre": "8.1 Expression mathématique du phénomène de battements",
+          "texte": "Lorsque deux ondes harmoniques de même amplitude $A$ mais de pulsations légèrement différentes $\\omega_1$ et $\\omega_2$ ($|\\omega_1 - \\omega_2| \\ll \\frac{\\omega_1 + \\omega_2}{2}$) se superposent en un point fixe, le signal résultant vaut :\n$$s(t) = A\\cos(\\omega_1 t) + A\\cos(\\omega_2 t)$$\nEn utilisant la formule trigonométrique $\\cos p + \\cos q = 2\\cos\\left(\\frac{p-q}{2}\\right)\\cos\\left(\\frac{p+q}{2}\\right)$, il vient :\n$$s(t) = \\underbrace{2A \\cos\\left(\\frac{\\omega_1 - \\omega_2}{2} t\\right)}_{\\text{Enveloppe lente } E(t)} \\cos\\left(\\underbrace{\\frac{\\omega_1 + \\omega_2}{2}}_{\\bar{\\omega}} t\\right)$$"
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "8.2 Fréquence de la porteuse et fréquence des battements",
+          "texte": "- **Onde porteuse rapide** : elle oscille à la pulsation moyenne $\\bar{\\omega} = \\frac{\\omega_1 + \\omega_2}{2}$, soit la fréquence moyenne $\\bar{f} = \\frac{f_1 + f_2}{2}$.\n- **Enveloppe lente** : l'amplitude modulée $|E(t)| = 2A\\left|\\cos\\left(\\pi(f_1 - f_2)t\\right)\\right|$ s'annule deux fois par période du cosinus lent ! Ainsi, la puissance acoustique ou lumineuse instantanée $I(t) \\propto E^2(t) = 4A^2 \\cos^2\\left(\\pi(f_1 - f_2)t\\right)$ oscille à la **fréquence des battements** :\n$$f_{\\text{batt}} = |f_1 - f_2|, \\qquad T_{\\text{batt}} = \\frac{1}{|f_1 - f_2|}$$"
+        },
+        {
+          "type": "exemple_physique",
+          "titre": "8.3 Applications physiques et expérimentales",
+          "texte": "- **Accordage d'un instrument de musique** : un accordeur frappe un diapason étalon ($f_1 = 440{,}0\\text{ Hz}$) simultanément avec une corde ($f_2$). S'il entend 3 battements par seconde ($f_{\\text{batt}} = 3\\text{ Hz}$), la corde est à $437\\text{ Hz}$ ou $443\\text{ Hz}$. L'accord est parfait lorsque les battements disparaissent ($f_{\\text{batt}} \\to 0$).\n- **Détection hétérodyne / Radar Doppler** : le mélange de l'onde émise ($f_e$) et de l'onde réfléchie décalée par effet Doppler ($f_r$) produit un signal de battement de basse fréquence $f_{\\text{batt}} = |f_r - f_e|$ directement mesurable par électronique."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p8_battements",
+          "titre": "Signal de battements : porteuse haute fréquence et enveloppe lente",
+          "legende": "Tracé de s(t) = 2A cos(πΔf t) cos(2π f_moy t) montrant les fuseaux de battement séparés de T_batt = 1/|f₁ - f₂|.",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Battements acoustiques et enveloppe</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"26\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Phénomène de battements : porteuse f_moy modulée par enveloppe T_batt</text><line x1=\"50\" y1=\"175\" x2=\"750\" y2=\"175\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#arrowCyan)\"/><path d=\"M 70 175 Q 155 75, 240 175 Q 325 275, 410 175 Q 495 75, 580 175 Q 665 275, 730 175\" fill=\"none\" stroke=\"#fb7185\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/><path d=\"M 70 175 Q 155 275, 240 175 Q 325 75, 410 175 Q 495 275, 580 175 Q 665 75, 730 175\" fill=\"none\" stroke=\"#fb7185\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/><path d=\"M 70 175 L 82 152 L 94 198 L 106 135 L 118 215 L 130 120 L 142 230 L 155 112 L 168 230 L 180 120 L 192 215 L 204 135 L 216 198 L 228 152 L 240 175 L 252 198 L 264 152 L 276 215 L 288 135 L 300 230 L 312 120 L 325 238 L 338 120 L 350 230 L 362 135 L 374 215 L 386 152 L 398 198 L 410 175 L 422 152 L 434 198 L 446 135 L 458 215 L 470 120 L 482 230 L 495 112 L 508 230 L 520 120 L 532 215 L 544 135 L 556 198 L 568 152 L 580 175\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.2\"/><line x1=\"155\" y1=\"95\" x2=\"325\" y2=\"95\" stroke=\"#fbbf24\" stroke-width=\"2\" marker-start=\"url(#arrowAmber)\" marker-end=\"url(#arrowAmber)\"/><text x=\"240\" y=\"85\" fill=\"#fbbf24\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">T_batt = 1 / |f₁ - f₂|</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\draw[->] (0,0) -- (7,0) node[right]{$t$};\n  \\draw[thick,blue] plot[domain=0:6.5,samples=300] (\\x,{1.2*cos(pi*\\x/3 r)*cos(12*pi*\\x/3 r)});\n  \\draw[dashed,red] plot[domain=0:6.5,samples=100] (\\x,{1.2*cos(pi*\\x/3 r)});\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p8_battements_live",
+          "titre": "Défilement temporel d'un paquet de battements",
+          "description_pedagogique": "Visualise le défilement des oscillations rapides à l'intérieur des fuseaux d'amplitude modulée.",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation battements</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Défilement temporel des battements</text><line x1=\"50\" y1=\"180\" x2=\"750\" y2=\"180\" stroke=\"#64748b\" stroke-width=\"1\"/><g>  <path d=\"M -100 180 Q -15 75, 70 180 Q 155 285, 240 180 Q 325 75, 410 180 Q 495 285, 580 180 Q 665 75, 750 180 Q 835 285, 920 180\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2.5\">    <animateTransform attributeName=\"transform\" type=\"translate\" from=\"0 0\" to=\"340 0\" dur=\"4s\" repeatCount=\"indefinite\"/>  </path></g><text x=\"400\" y=\"305\" fill=\"#cbd5e1\" font-size=\"12\" text-anchor=\"middle\">Les maxima d'amplitude se succèdent toutes les T_batt = 1 / |f₁ - f₂| secondes.</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "s(t) = A\\cos(2\\pi f_1 t) + A\\cos(2\\pi f_2 t)",
+            "parametres_interactifs": [
+              {
+                "nom": "f1",
+                "label": "Fréquence f₁ (Hz)",
+                "min": 10,
+                "max": 30,
+                "pas": 0.5,
+                "defaut": 20
+              },
+              {
+                "nom": "f2",
+                "label": "Fréquence f₂ (Hz)",
+                "min": 10,
+                "max": 30,
+                "pas": 0.5,
+                "defaut": 22
+              }
+            ],
+            "code_js_canvas": "function drawBeats(ctx, width, height, f1, f2) {\n  ctx.clearRect(0, 0, width, height);\n  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();\n  for (let px = 0; px < width; px++) {\n    let t = (px / width) * 1.5;\n    let y = 0.5 * (Math.cos(2 * Math.PI * f1 * t) + Math.cos(2 * Math.PI * f2 * t));\n    let py = height / 2 - y * (height * 0.4);\n    if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n  }\n  ctx.stroke();\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 9,
+      "titre_page": "Ondes stationnaires et modes propres de vibration",
+      "sous_titre": "Superposition d'ondes contra-propagatives, nœuds, ventres et quantification",
+      "objectifs_pedagogiques": [
+        "Établir l'expression d'une onde stationnaire par superposition de deux OPH contra-propagatives.",
+        "Déterminer la position des nœuds et des ventres de vibration.",
+        "Quantifier les longueurs d'onde et fréquences propres d'une corde vibrante (ou d'un tuyau sonore)."
+      ],
+      "contenu": [
+        {
+          "type": "demonstration",
+          "titre": "9.1 Superposition de deux OPH contra-propagatives",
+          "texte": "Considérons la superposition d'une OPH incidente se propageant selon $+Ox$ et d'une OPH réfléchie de même amplitude $A$ et même pulsation $\\omega$ se propageant selon $-Ox$ :\n$$y(x, t) = A\\cos(\\omega t - kx) + A\\cos(\\omega t + kx)$$\nPar factorisation trigonométrique, on obtient une onde stationnaire :\n$$y(x, t) = 2A \\cos(kx) \\cos(\\omega t)$$\nContrairement à une onde progressive, les variables d'espace et de temps sont séparées : il n'y a plus de terme de propagation $(\\omega t \\pm kx)$, et le flux moyen d'énergie est nul."
+        },
+        {
+          "type": "definition",
+          "titre": "9.2 Nœuds et ventres de vibration",
+          "texte": "L'amplitude locale de vibration en un point $x$ vaut $A_{\\text{loc}}(x) = 2A |\\cos(kx)|$ :\n- **Nœuds de vibration** : points constamment immobiles ($y(x,t) = 0$ $\\forall t$) :\n$$\\cos(kx) = 0 \\iff kx = \\frac{\\pi}{2} + p\\pi \\iff x_p = \\left(2p + 1\\right)\\frac{\\lambda}{4} \\quad (p \\in \\mathbb{Z})$$\n- **Ventres de vibration** : points où l'amplitude est maximale ($A_{\\text{loc}} = 2A$) :\n$$|\\cos(kx)| = 1 \\iff kx = p\\pi \\iff x_p = p\\frac{\\lambda}{2} \\quad (p \\in \\mathbb{Z})$$\nDeux nœuds consécutifs (ou deux ventres consécutifs) sont toujours espacés d'une demi-longueur d'onde $\\frac{\\lambda}{2}$."
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "9.3 Modes propres d'une corde fixée à ses deux extrémités",
+          "texte": "Pour une corde de longueur $L$ fixée en $x = 0$ et $x = L$, les conditions aux limites imposent deux nœuds aux extrémités :\n$$\\forall t, \\quad y(0, t) = 0 \\quad \\text{et} \\quad y(L, t) = 0$$\nEn prenant $y_n(x,t) = A_n \\sin(k_n x)\\cos(\\omega_n t)$, la condition en $x = L$ impose $\\sin(k_n L) = 0 \\iff k_n L = n\\pi$ ($n \\in \\mathbb{N}^*$). Les longueurs d'onde et fréquences propres sont quantifiées :\n$$\\lambda_n = \\frac{2L}{n}, \\qquad f_n = n \\frac{c}{2L} = n f_1 \\qquad \\text{avec} \\qquad f_1 = \\frac{1}{2L}\\sqrt{\\frac{T_0}{\\mu}}$$\nLe mode $n=1$ est le **fondamental** (1 fuseau), et les modes $n \\ge 2$ sont les **harmoniques** ($n$ fuseaux)."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p9_modes_propres",
+          "titre": "Modes propres de vibration d'une corde fixée en x = 0 et x = L",
+          "legende": "Représentation des trois premiers modes propres (n = 1 fondamental, n = 2 et n = 3 harmoniques) avec nœuds N et ventres V.",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Modes propres d'une corde vibrante</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"24\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Modes propres d'une corde fixée aux extrémités (L = n λ_n / 2)</text><text x=\"65\" y=\"75\" fill=\"#38bdf8\" font-size=\"12\" font-weight=\"bold\">n = 1 (f₁ = c/2L)</text><path d=\"M 210 72 Q 460 22, 710 72\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><path d=\"M 210 72 Q 460 122, 710 72\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/><circle cx=\"210\" cy=\"72\" r=\"4\" fill=\"#fb7185\"/><circle cx=\"710\" cy=\"72\" r=\"4\" fill=\"#fb7185\"/><text x=\"460\" y=\"55\" fill=\"#34d399\" font-size=\"11\" text-anchor=\"middle\">Ventre V</text><text x=\"65\" y=\"175\" fill=\"#fbbf24\" font-size=\"12\" font-weight=\"bold\">n = 2 (f₂ = 2f₁)</text><path d=\"M 210 172 Q 335 122, 460 172 T 710 172\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2.5\"/><path d=\"M 210 172 Q 335 222, 460 172 T 710 172\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/><circle cx=\"210\" cy=\"172\" r=\"4\" fill=\"#fb7185\"/><circle cx=\"460\" cy=\"172\" r=\"4\" fill=\"#fb7185\"/><circle cx=\"710\" cy=\"172\" r=\"4\" fill=\"#fb7185\"/><text x=\"460\" y=\"158\" fill=\"#fb7185\" font-size=\"11\" text-anchor=\"middle\">Nœud N</text><text x=\"65\" y=\"275\" fill=\"#34d399\" font-size=\"12\" font-weight=\"bold\">n = 3 (f₃ = 3f₁)</text><path d=\"M 210 272 Q 293 222, 376 272 T 543 272 T 710 272\" fill=\"none\" stroke=\"#34d399\" stroke-width=\"2.5\"/><path d=\"M 210 272 Q 293 322, 376 272 T 543 272 T 710 272\" fill=\"none\" stroke=\"#34d399\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/><circle cx=\"210\" cy=\"272\" r=\"4\" fill=\"#fb7185\"/><circle cx=\"376\" cy=\"272\" r=\"4\" fill=\"#fb7185\"/><circle cx=\"543\" cy=\"272\" r=\"4\" fill=\"#fb7185\"/><circle cx=\"710\" cy=\"272\" r=\"4\" fill=\"#fb7185\"/></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\draw[thick,blue] plot[domain=0:6,samples=100] (\\x,{0.8*sin(2*pi*\\x/6 r)});\n  \\draw[dashed,blue] plot[domain=0:6,samples=100] (\\x,{-0.8*sin(2*pi*\\x/6 r)});\n  \\fill[red] (0,0) circle (2pt) (3,0) circle (2pt) (6,0) circle (2pt);\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p9_onde_stationnaire",
+          "titre": "Vibration d'une corde sur l'harmonique n = 2",
+          "description_pedagogique": "Montre le battement sur place des deux fuseaux séparés par un nœud fixe au centre.",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation onde stationnaire</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Onde stationnaire (mode harmonique n = 2)</text><line x1=\"120\" y1=\"180\" x2=\"680\" y2=\"180\" stroke=\"#475569\" stroke-width=\"1\" stroke-dasharray=\"4,4\"/><path d=\"M 120 180 Q 260 60, 400 180 T 680 180\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3.5\">  <animate attributeName=\"d\" values=\"M 120 180 Q 260 60, 400 180 T 680 180; M 120 180 Q 260 180, 400 180 T 680 180; M 120 180 Q 260 300, 400 180 T 680 180; M 120 180 Q 260 180, 400 180 T 680 180; M 120 180 Q 260 60, 400 180 T 680 180\" dur=\"2.2s\" repeatCount=\"indefinite\"/></path><circle cx=\"120\" cy=\"180\" r=\"6\" fill=\"#fb7185\"/><circle cx=\"400\" cy=\"180\" r=\"6\" fill=\"#fb7185\"/><circle cx=\"680\" cy=\"180\" r=\"6\" fill=\"#fb7185\"/><text x=\"400\" y=\"205\" fill=\"#fb7185\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Nœud central immobile</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "y_n(x,t) = A \\sin\\left(\\frac{n\\pi x}{L}\\right)\\cos(2\\pi n f_1 t)",
+            "parametres_interactifs": [
+              {
+                "nom": "mode_n",
+                "label": "Rang de l'harmonique n",
+                "min": 1,
+                "max": 6,
+                "pas": 1,
+                "defaut": 2
+              },
+              {
+                "nom": "f1",
+                "label": "Fréquence fondamentale f₁ (Hz)",
+                "min": 0.5,
+                "max": 3,
+                "pas": 0.1,
+                "defaut": 1
+              }
+            ],
+            "code_js_canvas": "function drawStandingWave(ctx, width, height, n, f1, t) {\n  ctx.clearRect(0, 0, width, height);\n  let cosT = Math.cos(2 * Math.PI * n * f1 * t);\n  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();\n  for (let px = 40; px <= width - 40; px++) {\n    let u = (px - 40) / (width - 80);\n    let y = Math.sin(n * Math.PI * u) * cosT;\n    let py = height / 2 - y * (height * 0.35);\n    if (px === 40) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n  }\n  ctx.stroke();\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 10,
+      "titre_page": "Réflexion et transmission d'une onde à une interface",
+      "sous_titre": "Rupture d'impédance, coefficients de Fresnel r et t et conservation de la puissance",
+      "objectifs_pedagogiques": [
+        "Écrire les relations de passage (continuité) à la jonction entre deux milieux.",
+        "Calculer les coefficients de réflexion r et de transmission t en amplitude.",
+        "Analyser les cas limites d'une extrémité fixe (r = -1) et d'une extrémité libre (r = +1)."
+      ],
+      "contenu": [
+        {
+          "type": "demonstration",
+          "titre": "10.1 Coefficients de réflexion et de transmission sur une corde composite",
+          "texte": "Considérons en $x = 0$ la jonction entre deux cordes semi-infinies soumises à la même tension $T_0$, de masses linéiques $\\mu_1$ ($x < 0$, célérité $c_1$) et $\\mu_2$ ($x > 0$, célérité $c_2$). Une onde incidente $y_i(x,t) = f_i(t - x/c_1)$ donne naissance à une onde réfléchie $y_r(x,t) = f_r(t + x/c_1)$ et à une onde transmise $y_t(x,t) = f_t(t - x/c_2)$. Les deux conditions de continuité en $x = 0$ sont :\n1. Continuité de la corde : $y_i(0, t) + y_r(0, t) = y_t(0, t) \\implies f_i(t) + f_r(t) = f_t(t)$.\n2. Continuité de la composante verticale de la tension $T_0 \\frac{\\partial y}{\\partial x}$ (masse nulle au nœud) :\n$$-\\frac{1}{c_1}f_i'(t) + \\frac{1}{c_1}f_r'(t) = -\\frac{1}{c_2}f_t'(t) \\implies f_i(t) - f_r(t) = \\frac{c_1}{c_2} f_t(t)$$\nEn introduisant l'impédance mécanique $Z = \\frac{T_0}{c} = \\sqrt{T_0\\mu}$, on résout ce système linéaire :"
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "10.2 Expressions de r, t et bilan énergétique",
+          "texte": "Les coefficients de réflexion $r = f_r/f_i$ et de transmission $t = f_t/f_i$ en amplitude s'écrivent :\n$$r = \\frac{Z_1 - Z_2}{Z_1 + Z_2} = \\frac{c_2 - c_1}{c_2 + c_1}, \\qquad t = \\frac{2 Z_1}{Z_1 + Z_2} = \\frac{2 c_2}{c_2 + c_1}$$\n- **Cas d'une extrémité fixe ($Z_2 \\to +\\infty$, mur rigide)** : $r = -1$ et $t = 0$. L'onde réfléchie subit un renversement de signe (déphasage de $\\pi$).\n- **Cas d'une extrémité libre ($Z_2 \\to 0$, anneau coulissant sans frottement)** : $r = +1$ et $t = 2$. L'onde réfléchie revient sans changement de signe.\n- **Adaptation d'impédance ($Z_1 = Z_2$)** : $r = 0$ et $t = 1$, toute l'énergie est transmise sans réflexion.\nEn puissance moyenne ($\\mathcal{P} = \\frac{1}{2} Z \\omega^2 A^2$), les facteurs de réflexion $R$ et de transmission $T_{\\text{en}}$ vérifient la conservation de l'énergie :\n$$R = r^2 = \\left(\\frac{Z_1 - Z_2}{Z_1 + Z_2}\\right)^2, \\qquad T_{\\text{en}} = \\frac{Z_2}{Z_1} t^2 = \\frac{4 Z_1 Z_2}{(Z_1 + Z_2)^2}, \\qquad R + T_{\\text{en}} = 1$$"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p10_reflexion",
+          "titre": "Réflexion et transmission d'une impulsion à la jonction Z₁ → Z₂",
+          "legende": "Haut : onde incidente arrivant en x = 0. Bas : pour Z₂ > Z₁ (corde plus lourde), l'onde réfléchie est inversée (r < 0) et l'onde transmise est réduite (0 < t < 1).",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Réflexion et transmission à une jonction</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"24\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Réflexion et transmission à une interface x = 0 (cas Z₂ &gt; Z₁)</text><line x1=\"400\" y1=\"45\" x2=\"400\" y2=\"310\" stroke=\"#fb7185\" stroke-width=\"2\" stroke-dasharray=\"5,5\"/><text x=\"220\" y=\"52\" fill=\"#38bdf8\" font-size=\"12\" text-anchor=\"middle\">Milieu (1) : impédance Z₁</text><text x=\"580\" y=\"52\" fill=\"#34d399\" font-size=\"12\" text-anchor=\"middle\">Milieu (2) : impédance Z₂ &gt; Z₁</text><line x1=\"60\" y1=\"120\" x2=\"740\" y2=\"120\" stroke=\"#64748b\" stroke-width=\"1.5\"/><path d=\"M 130 120 Q 175 120, 195 75 Q 215 120, 260 120\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\"/><text x=\"195\" y=\"65\" fill=\"#38bdf8\" font-size=\"11\" text-anchor=\"middle\">Incidente (t &lt; 0)</text><line x1=\"60\" y1=\"245\" x2=\"740\" y2=\"245\" stroke=\"#64748b\" stroke-width=\"1.5\"/><path d=\"M 150 245 Q 190 245, 210 272 Q 230 245, 270 245\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"3\"/><text x=\"210\" y=\"292\" fill=\"#fbbf24\" font-size=\"11\" text-anchor=\"middle\">Réfléchie inversée (r &lt; 0)</text><path d=\"M 460 245 Q 490 245, 505 212 Q 520 245, 550 245\" fill=\"none\" stroke=\"#34d399\" stroke-width=\"3.5\"/><text x=\"505\" y=\"198\" fill=\"#34d399\" font-size=\"11\" text-anchor=\"middle\">Transmise (t &gt; 0)</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\draw[dashed] (3,-1.2) -- (3,1.5) node[above]{$x=0$};\n  \\draw[->] (0,0) -- (6,0);\n  \\draw[thick,orange] (1,0) .. controls (1.5,-0.8) .. (2,0) node[midway,below]{$r<0$};\n  \\draw[thick,green!60!black] (4,0) .. controls (4.4,0.6) .. (4.8,0) node[midway,above]{$t>0$};\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p10_reflexion_mur",
+          "titre": "Réflexion d'une impulsion sur une extrémité fixe (inversion de phase)",
+          "description_pedagogique": "Montre le rebond avec renversement de signe r = -1 sur un mur rigide en x = L.",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation réflexion extrémité fixe</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Réflexion sur une extrémité fixe (r = -1)</text><line x1=\"80\" y1=\"180\" x2=\"660\" y2=\"180\" stroke=\"#64748b\" stroke-width=\"1.5\"/><rect x=\"660\" y=\"80\" width=\"20\" height=\"200\" fill=\"#fb7185\"/><path d=\"M -50 180 Q -20 180, 0 110 Q 20 180, 50 180\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\">  <animateTransform attributeName=\"transform\" type=\"translate\" values=\"140 0; 610 0; 610 0\" keyTimes=\"0;0.5;1\" dur=\"4s\" repeatCount=\"indefinite\"/>  <animate attributeName=\"opacity\" values=\"1;1;0;0\" keyTimes=\"0;0.49;0.5;1\" dur=\"4s\" repeatCount=\"indefinite\"/></path><path d=\"M -50 180 Q -20 180, 0 250 Q 20 180, 50 180\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"3\">  <animateTransform attributeName=\"transform\" type=\"translate\" values=\"610 0; 610 0; 140 0\" keyTimes=\"0;0.5;1\" dur=\"4s\" repeatCount=\"indefinite\"/>  <animate attributeName=\"opacity\" values=\"0;0;1;1\" keyTimes=\"0;0.5;0.51;1\" dur=\"4s\" repeatCount=\"indefinite\"/></path><text x=\"670\" y=\"302\" fill=\"#fb7185\" font-size=\"12\" text-anchor=\"middle\">Extrémité fixe</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "r = \\frac{Z_1 - Z_2}{Z_1 + Z_2}, \\qquad t = \\frac{2Z_1}{Z_1 + Z_2}",
+            "parametres_interactifs": [
+              {
+                "nom": "rapport_Z",
+                "label": "Rapport d'impédances Z₂ / Z₁",
+                "min": 0.1,
+                "max": 10,
+                "pas": 0.1,
+                "defaut": 3.0
+              }
+            ],
+            "code_js_canvas": "function drawReflection(ctx, width, height, ratioZ, t) {\n  ctx.clearRect(0, 0, width, height);\n  let r = (1 - ratioZ) / (1 + ratioZ), tr = 2 / (1 + ratioZ);\n  let mid = width / 2;\n  ctx.strokeStyle = '#fb7185'; ctx.beginPath(); ctx.moveTo(mid, 20); ctx.lineTo(mid, height - 20); ctx.stroke();\n  let pos = (t * 140) % (width * 0.9);\n  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();\n  for (let px = 0; px < width; px++) {\n    let y = 0;\n    if (px < mid) {\n      if (pos < mid) y += Math.exp(-Math.pow((px - pos) / 25, 2));\n      else y += r * Math.exp(-Math.pow((px - (width - pos)) / 25, 2));\n    } else if (pos >= mid) {\n      y += tr * Math.exp(-Math.pow((px - (mid + (pos - mid) / ratioZ)) / (25 / ratioZ), 2));\n    }\n    let py = height / 2 - y * (height * 0.3);\n    if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n  }\n  ctx.stroke();\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 11,
+      "titre_page": "Milieux dispersifs, vitesse de phase et vitesse de groupe",
+      "sous_titre": "Relation de dispersion ω(k), étalement d'un paquet d'ondes et formule de Rayleigh",
+      "objectifs_pedagogiques": [
+        "Définir un milieu dispersif à partir de la relation de dispersion ω = f(k).",
+        "Calculer et distinguer la vitesse de phase v_φ = ω/k et la vitesse de groupe v_g = dω/dk.",
+        "Appliquer ces notions à la propagation dans un plasma ionosphérique et dans un verre optique."
+      ],
+      "contenu": [
+        {
+          "type": "definition",
+          "titre": "11.1 Dispersion et vitesse de phase",
+          "texte": "Dans un milieu matériel réel (verre optique, plasma, guide d'onde, houle en eau profonde), la relation entre $\\omega$ et $k$, appelée **relation de dispersion** $\\omega = f(k)$, n'est plus linéaire. La célérité de propagation d'une OPH monochromatique, nommée **vitesse de phase** $v_\\varphi$, dépend alors de la pulsation $\\omega$ (ou de la fréquence) :\n$$v_\\varphi(\\omega) = \\frac{\\omega}{k(\\omega)}$$\nConséquence fondamentale : un signal non monochromatique (paquet d'ondes composé de plusieurs fréquences) se déforme et s'étale au cours de sa propagation, car ses différentes composantes harmoniques ne voyagent pas à la même vitesse."
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "11.2 Paquet d'ondes et vitesse de groupe",
+          "texte": "Considérons un paquet d'ondes étroit spectralement autour d'une pulsation centrale $\\omega_0$ (nombre d'onde central $k_0$). Un développement limité à l'ordre 1 de $\\omega(k)$ autour de $k_0$ donne :\n$$\\omega(k) \\approx \\omega_0 + \\left.\\frac{\\mathrm{d}\\omega}{\\mathrm{d}k}\\right|_{k_0} (k - k_0)$$\nL'intégrale de Fourier montre que le signal s'écrit sous la forme d'une onde porteuse oscillant à la vitesse de phase $v_\\varphi = \\frac{\\omega_0}{k_0}$, modulée par une enveloppe qui se propage sans déformation à l'ordre 1 à la **vitesse de groupe** $v_g$ :\n$$v_g = \\left.\\frac{\\mathrm{d}\\omega}{\\mathrm{d}k}\\right|_{k_0}$$\nLa vitesse de groupe est la vitesse de propagation de l'enveloppe, de l'information et de l'énergie. En dérivant $\\omega = k v_\\varphi(k)$, on obtient la **relation de Rayleigh** :\n$$v_g = v_\\varphi + k \\frac{\\mathrm{d}v_\\varphi}{\\mathrm{d}k} = v_\\varphi - \\lambda \\frac{\\mathrm{d}v_\\varphi}{\\mathrm{d}\\lambda}$$"
+        },
+        {
+          "type": "exemple_physique",
+          "titre": "11.3 Deux exemples incontournables aux concours",
+          "texte": "1. **Plasma dilué (ionosphère terrestre)** : la relation de dispersion des ondes électromagnétiques transverses s'écrit $\\omega^2 = \\omega_p^2 + c_0^2 k^2$ (où $\\omega_p$ est la pulsation plasma, fréquence de coupure en dessous de laquelle l'onde est évanescente). Pour $\\omega > \\omega_p$ :\n$$v_\\varphi = \\frac{\\omega}{k} = \\frac{c_0}{\\sqrt{1 - \\omega_p^2/\\omega^2}} > c_0, \\qquad v_g = \\frac{\\mathrm{d}\\omega}{\\mathrm{d}k} = \\frac{c_0^2 k}{\\omega} = c_0\\sqrt{1 - \\frac{\\omega_p^2}{\\omega^2}} < c_0$$\nOn vérifie $v_\\varphi v_g = c_0^2$ : bien que $v_\\varphi > c_0$, l'énergie et l'information voyagent à $v_g < c_0$, en plein accord avec la relativité restreinte !\n2. **Loi de Cauchy en optique** : dans un verre transparent, $n(\\lambda) = A + \\frac{B}{\\lambda^2}$ ($B > 0$), d'où $v_\\varphi(\\lambda) = \\frac{c_0}{n(\\lambda)}$ : le rouge ($\\lambda$ grand) va plus vite que le violet ($\\lambda$ petit), ce qui explique la dispersion par un prisme."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p11_dispersion",
+          "titre": "Paquet d'ondes (v_φ vs v_g) et relation de dispersion ω(k)",
+          "legende": "À gauche : paquet d'ondes distinguant la porteuse (v_φ) et l'enveloppe (v_g). À droite : courbe ω(k) d'un plasma (pente sécante v_φ et pente tangente v_g).",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Vitesse de phase et vitesse de groupe</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"200\" y=\"26\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Paquet d'ondes : v_φ vs v_g</text><line x1=\"40\" y1=\"180\" x2=\"375\" y2=\"180\" stroke=\"#94a3b8\" stroke-width=\"1\"/><path d=\"M 60 180 Q 210 65, 360 180\" fill=\"none\" stroke=\"#fb7185\" stroke-width=\"2\" stroke-dasharray=\"4,4\"/><path d=\"M 60 180 Q 210 295, 360 180\" fill=\"none\" stroke=\"#fb7185\" stroke-width=\"2\" stroke-dasharray=\"4,4\"/><path d=\"M 60 180 L 90 155 L 120 205 L 150 130 L 180 230 L 210 122 L 240 230 L 270 130 L 300 205 L 330 155 L 360 180\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><line x1=\"210\" y1=\"100\" x2=\"310\" y2=\"100\" stroke=\"#fb7185\" stroke-width=\"2\" marker-end=\"url(#arrowRose)\"/><text x=\"260\" y=\"92\" fill=\"#fb7185\" font-size=\"11\" text-anchor=\"middle\">Enveloppe : v_g</text><line x1=\"210\" y1=\"145\" x2=\"310\" y2=\"145\" stroke=\"#38bdf8\" stroke-width=\"2\" marker-end=\"url(#arrowCyan)\"/><text x=\"260\" y=\"138\" fill=\"#38bdf8\" font-size=\"11\" text-anchor=\"middle\">Porteuse : v_φ</text><line x1=\"400\" y1=\"40\" x2=\"400\" y2=\"300\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"600\" y=\"26\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Relation de dispersion ω(k) d'un plasma</text><line x1=\"440\" y1=\"265\" x2=\"765\" y2=\"265\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#arrowCyan)\"/><line x1=\"465\" y1=\"280\" x2=\"465\" y2=\"55\" stroke=\"#94a3b8\" stroke-width=\"1.5\" marker-end=\"url(#arrowCyan)\"/><text x=\"770\" y=\"270\" fill=\"#94a3b8\" font-size=\"12\">k</text><text x=\"448\" y=\"55\" fill=\"#94a3b8\" font-size=\"12\">ω</text><line x1=\"465\" y1=\"265\" x2=\"735\" y2=\"85\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/><text x=\"735\" y=\"75\" fill=\"#94a3b8\" font-size=\"11\">ω = c₀k</text><path d=\"M 465 215 Q 550 205, 735 72\" fill=\"none\" stroke=\"#34d399\" stroke-width=\"3\"/><text x=\"446\" y=\"218\" fill=\"#34d399\" font-size=\"11\">ω_p</text><circle cx=\"600\" cy=\"148\" r=\"5\" fill=\"#fbbf24\"/><line x1=\"465\" y1=\"265\" x2=\"600\" y2=\"148\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"515\" y=\"185\" fill=\"#38bdf8\" font-size=\"11\">pente = v_φ</text><line x1=\"530\" y1=\"192\" x2=\"680\" y2=\"98\" stroke=\"#fb7185\" stroke-width=\"2\"/><text x=\"645\" y=\"152\" fill=\"#fb7185\" font-size=\"11\">tangente = v_g</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\draw[->] (0,0) -- (4.5,0) node[right]{$k$};\n  \\draw[->] (0,0) -- (0,3.5) node[above]{$\\omega$};\n  \\draw[dashed] (0,0) -- (4,3.2) node[right]{$\\omega=c_0 k$};\n  \\draw[thick,blue] plot[domain=0:3.8,samples=80] (\\x,{sqrt(1 + 0.64*\\x^2)});\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p11_paquet_dispersif",
+          "titre": "Glissement de la phase à l'intérieur de l'enveloppe d'un paquet d'ondes",
+          "description_pedagogique": "Montre comment les maxima de la porteuse traversent l'enveloppe gaussienne lorsque v_φ > v_g.",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation paquet d'ondes dispersif</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Paquet d'ondes dispersif (v_φ &gt; v_g)</text><line x1=\"50\" y1=\"180\" x2=\"750\" y2=\"180\" stroke=\"#64748b\" stroke-width=\"1\"/><g>  <path d=\"M -140 180 Q 0 50, 140 180\" fill=\"none\" stroke=\"#fb7185\" stroke-width=\"2.5\" stroke-dasharray=\"5,4\">    <animateTransform attributeName=\"transform\" type=\"translate\" from=\"180 0\" to=\"580 0\" dur=\"4.5s\" repeatCount=\"indefinite\"/>  </path>  <path d=\"M -140 180 Q 0 310, 140 180\" fill=\"none\" stroke=\"#fb7185\" stroke-width=\"2.5\" stroke-dasharray=\"5,4\">    <animateTransform attributeName=\"transform\" type=\"translate\" from=\"180 0\" to=\"580 0\" dur=\"4.5s\" repeatCount=\"indefinite\"/>  </path></g><circle cx=\"180\" cy=\"180\" r=\"6\" fill=\"#38bdf8\">  <animate attributeName=\"cx\" values=\"140;640\" dur=\"4.5s\" repeatCount=\"indefinite\"/></circle><text x=\"400\" y=\"305\" fill=\"#cbd5e1\" font-size=\"12\" text-anchor=\"middle\">Le point bleu (crête de phase v_φ) rattrape et dépasse le sommet de l'enveloppe (v_g).</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "s(x,t) = \\exp\\left(-\\frac{(x - v_g t)^2}{2\\sigma^2}\\right)\\cos\\left(k_0(x - v_\\varphi t)\\right)",
+            "parametres_interactifs": [
+              {
+                "nom": "v_phi",
+                "label": "Vitesse de phase v_φ",
+                "min": 1,
+                "max": 8,
+                "pas": 0.5,
+                "defaut": 5
+              },
+              {
+                "nom": "v_g",
+                "label": "Vitesse de groupe v_g",
+                "min": 1,
+                "max": 8,
+                "pas": 0.5,
+                "defaut": 2.5
+              }
+            ],
+            "code_js_canvas": "function drawWavePacket(ctx, width, height, vPhi, vg, t) {\n  ctx.clearRect(0, 0, width, height);\n  let xg = (vg * t) % 12, xphi = (vPhi * t) % 12;\n  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.beginPath();\n  for (let px = 0; px < width; px++) {\n    let x = (px / width) * 12;\n    let env = Math.exp(-Math.pow(x - xg, 2) / 1.5);\n    let y = env * Math.cos(8 * (x - xphi));\n    let py = height / 2 - y * (height * 0.35);\n    if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n  }\n  ctx.stroke();\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 12,
+      "titre_page": "Effet Doppler non relativiste",
+      "sous_titre": "Décalage fréquentiel par mouvement relatif émetteur-récepteur et applications",
+      "objectifs_pedagogiques": [
+        "Démontrer la relation entre fréquence reçue f_r et fréquence émise f_e lorsque la source ou le récepteur est en mouvement.",
+        "Appliquer la formule générale algébrique de l'effet Doppler non relativiste.",
+        "Traiter l'effet Doppler par réflexion (radar routier, échographie Doppler) et en astrophysique."
+      ],
+      "contenu": [
+        {
+          "type": "demonstration",
+          "titre": "12.1 Démonstration cinématique de l'effet Doppler",
+          "texte": "Soit une source $S$ émettant des fronts d'onde périodiques de période $T_e = 1/f_e$ dans un milieu au repos où la célérité de l'onde vaut $c$. Supposons que $S$ se rapproche à la vitesse constante $v_s < c$ d'un récepteur $R$ fixe le long de l'axe $(SR)$ :\n- À $t = 0$, la source en $x = 0$ émet un premier bip qui atteint $R$ (situé en $x = D$) à $t_1 = \\frac{D}{c}$.\n- À $t = T_e$, la source a avancé en $x = v_s T_e$ et émet un second bip qui parcourt la distance $D - v_s T_e$ à la célérité $c$. Il atteint $R$ à l'instant :\n$$t_2 = T_e + \\frac{D - v_s T_e}{c}$$\nLa période de réception mesurée par $R$ vaut donc :\n$$T_r = t_2 - t_1 = T_e\\left(1 - \\frac{v_s}{c}\\right) \\implies f_r = \\frac{1}{T_r} = f_e \\frac{c}{c - v_s} > f_e$$\nLa fréquence perçue est plus élevée (son plus aigu) lorsque la source se rapproche, car les fronts d'onde sont comprimés ($\\lambda_r = (c - v_s)T_e < \\lambda_e$)."
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "12.2 Formule générale algébrique et approximation des faibles vitesses",
+          "texte": "En projetant les vitesses $v_S$ de la source et $v_R$ du récepteur sur l'axe orienté de la source $S$ vers le récepteur $R$ (avec $|v_S| < c$ et $|v_R| < c$) :\n$$f_r = f_e \\frac{c - v_R}{c - v_S}$$\nLorsque les vitesses sont très inférieures à la célérité de l'onde ($|v_S| \\ll c$ et $|v_R| \\ll c$), un développement limité à l'ordre 1 donne :\n$$\\frac{\\Delta f}{f_e} = \\frac{f_r - f_e}{f_e} \\approx \\frac{v_S - v_R}{c} = \\frac{v_{\\text{rapprochement}}}{c}$$"
+        },
+        {
+          "type": "exemple_physique",
+          "titre": "12.3 Double effet Doppler (radar) et décalage spectral en astrophysique",
+          "texte": "- **Radar routier / échographie Doppler** : un véhicule se déplace à la vitesse $v$ vers un radar fixe émettant à $f_e$. Le véhicule joue d'abord le rôle de récepteur mobile ($f' = f_e\\frac{c+v}{c}$), puis réémet par réflexion l'onde comme une source mobile ($f_r = f'\\frac{c}{c-v}$). Pour $v \\ll c$, il apparaît un **facteur 2** caractéristique de l'aller-retour :\n$$f_r = f_e \\frac{c + v}{c - v} \\approx f_e\\left(1 + \\frac{2v}{c}\\right) \\implies \\Delta f = f_r - f_e \\approx \\frac{2v}{c} f_e$$\n- **Astrophysique** : le décalage vers le rouge (redshift $z = \\frac{\\lambda_r - \\lambda_e}{\\lambda_e} \\approx \\frac{v_{\\text{éloignement}}}{c}$) permet de mesurer la vitesse radiale des étoiles et des galaxies."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p12_doppler",
+          "titre": "Compression et dilatation des fronts d'onde par effet Doppler",
+          "legende": "Une source S se déplaçant vers la droite à v_s < c comprime les fronts d'onde à l'avant (λ_avant < λ₀, fréquence plus élevée) et les étire à l'arrière (λ_arrière > λ₀).",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Compression des fronts d'onde par effet Doppler</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"24\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Effet Doppler : asymétrie des fronts d'onde sphériques (v_s &lt; c)</text><circle cx=\"400\" cy=\"175\" r=\"135\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.5\" opacity=\"0.5\"/><circle cx=\"430\" cy=\"175\" r=\"102\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.8\" opacity=\"0.7\"/><circle cx=\"460\" cy=\"175\" r=\"68\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2\" opacity=\"0.85\"/><circle cx=\"490\" cy=\"175\" r=\"34\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><circle cx=\"520\" cy=\"175\" r=\"7\" fill=\"#fb7185\"/><line x1=\"528\" y1=\"175\" x2=\"585\" y2=\"175\" stroke=\"#fb7185\" stroke-width=\"2.5\" marker-end=\"url(#arrowRose)\"/><text x=\"556\" y=\"164\" fill=\"#fb7185\" font-size=\"12\" font-weight=\"bold\">v_s</text><rect x=\"75\" y=\"160\" width=\"24\" height=\"30\" rx=\"4\" fill=\"#34d399\"/><text x=\"87\" y=\"150\" fill=\"#34d399\" font-size=\"11\" text-anchor=\"middle\">R₁ (éloignement)</text><text x=\"180\" y=\"295\" fill=\"#34d399\" font-size=\"12\" text-anchor=\"middle\">λ_arrière = (c + v_s)T_e &gt; λ₀ (f_r &lt; f_e)</text><rect x=\"695\" y=\"160\" width=\"24\" height=\"30\" rx=\"4\" fill=\"#fbbf24\"/><text x=\"707\" y=\"150\" fill=\"#fbbf24\" font-size=\"11\" text-anchor=\"middle\">R₂ (approche)</text><text x=\"615\" y=\"295\" fill=\"#fbbf24\" font-size=\"12\" text-anchor=\"middle\">λ_avant = (c - v_s)T_e &lt; λ₀ (f_r &gt; f_e)</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\foreach \\r/\\x in {0.5/1.2, 1.0/0.8, 1.5/0.4, 2.0/0.0}\n    \\draw[blue] (\\x,0) circle (\\r);\n  \\fill[red] (1.6,0) circle (2pt) node[above]{$S$};\n  \\draw[->,red] (1.6,0) -- (2.3,0) node[right]{$\\vec{v}_s$};\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p12_doppler_source",
+          "titre": "Émission continue d'ondes par une source en mouvement",
+          "description_pedagogique": "Visualise le déplacement de la source S vers la droite pendant l'expansion des fronts d'onde.",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation effet Doppler</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Source sonore en mouvement vers un récepteur fixe</text><circle cx=\"340\" cy=\"175\" r=\"20\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2\">  <animate attributeName=\"r\" from=\"10\" to=\"140\" dur=\"3s\" repeatCount=\"indefinite\"/>  <animate attributeName=\"opacity\" from=\"1\" to=\"0\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><circle cx=\"400\" cy=\"175\" r=\"20\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2\">  <animate attributeName=\"r\" from=\"10\" to=\"140\" begin=\"1s\" dur=\"3s\" repeatCount=\"indefinite\"/>  <animate attributeName=\"opacity\" from=\"1\" to=\"0\" begin=\"1s\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><circle cx=\"460\" cy=\"175\" r=\"20\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2\">  <animate attributeName=\"r\" from=\"10\" to=\"140\" begin=\"2s\" dur=\"3s\" repeatCount=\"indefinite\"/>  <animate attributeName=\"opacity\" from=\"1\" to=\"0\" begin=\"2s\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><circle cx=\"320\" cy=\"175\" r=\"7\" fill=\"#fb7185\">  <animate attributeName=\"cx\" from=\"280\" to=\"520\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><rect x=\"680\" y=\"155\" width=\"24\" height=\"40\" rx=\"4\" fill=\"#fbbf24\"/><text x=\"692\" y=\"145\" fill=\"#fbbf24\" font-size=\"12\" text-anchor=\"middle\">Récepteur</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "f_r = f_e \\frac{c}{c - v_s}",
+            "parametres_interactifs": [
+              {
+                "nom": "mach",
+                "label": "Rapport v_s / c (Nombre de Mach)",
+                "min": 0,
+                "max": 1.5,
+                "pas": 0.05,
+                "defaut": 0.4
+              }
+            ],
+            "code_js_canvas": "function drawDoppler(ctx, width, height, mach, t) {\n  ctx.clearRect(0, 0, width, height);\n  let c = 80, vs = mach * c;\n  let sx = width * 0.25 + (vs * t) % (width * 0.55);\n  let sy = height / 2;\n  for (let i = 1; i <= 8; i++) {\n    let age = i * 0.35;\n    let ex = sx - vs * age;\n    ctx.strokeStyle = 'rgba(56,189,248,0.6)'; ctx.lineWidth = 2;\n    ctx.beginPath(); ctx.arc(ex, sy, c * age, 0, 2 * Math.PI); ctx.stroke();\n  }\n  ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(sx, sy, 6, 0, 2 * Math.PI); ctx.fill();\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 13,
+      "titre_page": "Diffraction des ondes et limite de l'optique géométrique",
+      "sous_titre": "Écart angulaire θ = λ/a, profil d'intensité et critère de résolution de Rayleigh",
+      "objectifs_pedagogiques": [
+        "Identifier les conditions d'observation du phénomène de diffraction (a ~ λ).",
+        "Connaître et appliquer la relation du demi-angle de diffraction θ = λ/a pour une fente de largeur a.",
+        "Relier la diffraction à la limite de validité de l'optique géométrique et au pouvoir de résolution des instruments."
+      ],
+      "contenu": [
+        {
+          "type": "definition",
+          "titre": "13.1 Phénomène de diffraction",
+          "texte": "La diffraction est la modification de la direction de propagation d'une onde (écart à la propagation rectiligne) lorsqu'elle rencontre un obstacle ou une ouverture de dimension caractéristique $a$ du même ordre de grandeur ou inférieure à sa longueur d'onde $\\lambda$ ($a \\lesssim 100\\lambda$). Ce phénomène universel affecte toutes les ondes (lumineuses, sonores, ultrasonores, ondes de surface sur l'eau, ondes de matière) et s'explique par le principe de Huygens-Fresnel : chaque point de l'ouverture éclairée se comporte comme une source secondaire cohérente."
+        },
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "13.2 Diffraction par une fente rectangulaire de largeur a",
+          "texte": "Une onde plane monochromatique de longueur d'onde $\\lambda$ éclaire sous incidence normale une fente fine de largeur $a$. On observe sur un écran situé à grande distance $D \\gg a$ (diffraction de Fraunhofer) une figure constituée d'une tache centrale brillante entourée de taches secondaires moins intenses.\n- **Demi-angle de la tache centrale $\\theta$** (repérant le premier minimum nul d'intensité) :\n$$\\sin\\theta = \\frac{\\lambda}{a} \\qquad \\xrightarrow{\\theta \\ll 1} \\qquad \\theta \\approx \\frac{\\lambda}{a} \\quad (\\text{en radians})$$\n- **Largeur $L$ de la tache centrale sur l'écran** :\n$$L = 2 D \\tan\\theta \\approx 2 D \\theta = \\frac{2 \\lambda D}{a}$$\nPlus la fente est étroite ($a$ petit), plus la figure de diffraction est large ($\\theta$ grand).\n- **Profil d'intensité** : $I(\\theta) = I_0 \\left(\\frac{\\sin u}{u}\\right)^2 = I_0 \\operatorname{sinc}^2(u)$ avec $u = \\frac{\\pi a \\sin\\theta}{\\lambda}$."
+        },
+        {
+          "type": "remarque_methode",
+          "titre": "13.3 Ouverture circulaire, critère de Rayleigh et optique géométrique",
+          "texte": "- **Diffraction par une ouverture circulaire de diamètre $D_0$** (pupille de l'œil, objectif d'un télescope) : la figure obtenue est la tache d'Airy, dont le demi-angle du premier anneau sombre vaut :\n$$\\sin\\theta \\approx \\theta = 1{,}22 \\frac{\\lambda}{D_0}$$\nSelon le **critère de Rayleigh**, deux sources ponctuelles distantes angulairement de $\\alpha$ sont résolues (séparées) par l'instrument si $\\alpha \\ge \\theta_{\\text{Airy}} = 1{,}22\\frac{\\lambda}{D_0}$.\n- **Limite de l'optique géométrique** : lorsque $a \\gg \\lambda$, l'angle de diffraction $\\theta \\approx \\lambda/a \\to 0$ : l'onde se propage en ligne droite selon les lois de Descartes."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p13_diffraction",
+          "titre": "Diffraction d'un faisceau laser par une fente de largeur a",
+          "legende": "Étalement angulaire θ = λ/a après traversée d'une fente de largeur a et répartition d'intensité I(x) = I₀ sinc²(πax/λD) sur l'écran à distance D.",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Diffraction par une fente</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"24\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Diffraction par une fente de largeur a : θ ≈ λ / a et L ≈ 2λD / a</text><line x1=\"60\" y1=\"145\" x2=\"210\" y2=\"145\" stroke=\"#fb7185\" stroke-width=\"2\"/><line x1=\"60\" y1=\"165\" x2=\"210\" y2=\"165\" stroke=\"#fb7185\" stroke-width=\"3\"/><line x1=\"60\" y1=\"185\" x2=\"210\" y2=\"185\" stroke=\"#fb7185\" stroke-width=\"2\"/><text x=\"125\" y=\"132\" fill=\"#fb7185\" font-size=\"11\" text-anchor=\"middle\">Onde plane λ</text><line x1=\"210\" y1=\"55\" x2=\"210\" y2=\"152\" stroke=\"#94a3b8\" stroke-width=\"5\"/><line x1=\"210\" y1=\"178\" x2=\"210\" y2=\"275\" stroke=\"#94a3b8\" stroke-width=\"5\"/><text x=\"195\" y=\"169\" fill=\"#38bdf8\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"end\">a</text><line x1=\"210\" y1=\"165\" x2=\"570\" y2=\"165\" stroke=\"#64748b\" stroke-width=\"1\" stroke-dasharray=\"4,4\"/><line x1=\"210\" y1=\"165\" x2=\"570\" y2=\"90\" stroke=\"#fb7185\" stroke-width=\"2\"/><line x1=\"210\" y1=\"165\" x2=\"570\" y2=\"240\" stroke=\"#fb7185\" stroke-width=\"2\"/><text x=\"330\" y=\"152\" fill=\"#fbbf24\" font-size=\"12\" font-weight=\"bold\">θ = λ / a</text><line x1=\"570\" y1=\"45\" x2=\"570\" y2=\"285\" stroke=\"#cbd5e1\" stroke-width=\"2\"/><path d=\"M 570 55 Q 585 68, 570 80 Q 585 85, 570 90 C 660 115, 660 215, 570 240 Q 585 245, 570 250 Q 585 262, 570 275\" fill=\"rgba(251,113,133,0.25)\" stroke=\"#fb7185\" stroke-width=\"2.5\"/><line x1=\"555\" y1=\"90\" x2=\"555\" y2=\"240\" stroke=\"#34d399\" stroke-width=\"2\" marker-start=\"url(#arrowEmerald)\" marker-end=\"url(#arrowEmerald)\"/><text x=\"530\" y=\"169\" fill=\"#34d399\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"end\">L = 2λD/a</text><line x1=\"210\" y1=\"295\" x2=\"570\" y2=\"295\" stroke=\"#38bdf8\" stroke-width=\"1.5\" marker-start=\"url(#arrowCyan)\" marker-end=\"url(#arrowCyan)\"/><text x=\"390\" y=\"312\" fill=\"#38bdf8\" font-size=\"12\" text-anchor=\"middle\">Distance D ≫ a</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\draw[ultra thick] (0,0.3) -- (0,1.5) (0,-0.3) -- (0,-1.5);\n  \\draw[dashed] (0,0) -- (5,0);\n  \\draw[red] (0,0) -- (5,1.2) (0,0) -- (5,-1.2);\n  \\draw (5,-1.8) -- (5,1.8);\n  \\node at (2.2,0.25) {$\\theta = \\lambda/a$};\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p13_fente_variable",
+          "titre": "Élargissement de la tache de diffraction lorsque la fente a rétrécit",
+          "description_pedagogique": "Illustre la loi inverse θ = λ/a : plus l'ouverture se resserre, plus le faisceau diffracté diverge.",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation diffraction fente variable</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Influence de la largeur de fente a sur l'angle θ = λ/a</text><line x1=\"220\" y1=\"50\" x2=\"220\" y2=\"155\" stroke=\"#94a3b8\" stroke-width=\"6\">  <animate attributeName=\"y2\" values=\"145;168;145\" dur=\"4s\" repeatCount=\"indefinite\"/></line><line x1=\"220\" y1=\"195\" x2=\"220\" y2=\"300\" stroke=\"#94a3b8\" stroke-width=\"6\">  <animate attributeName=\"y1\" values=\"205;182;205\" dur=\"4s\" repeatCount=\"indefinite\"/></line><polygon points=\"220,175 640,120 640,230\" fill=\"rgba(251,113,133,0.25)\" stroke=\"#fb7185\" stroke-width=\"2\">  <animate attributeName=\"points\" values=\"220,175 640,130 640,220; 220,175 640,65 640,285; 220,175 640,130 640,220\" dur=\"4s\" repeatCount=\"indefinite\"/></polygon><line x1=\"640\" y1=\"50\" x2=\"640\" y2=\"300\" stroke=\"#cbd5e1\" stroke-width=\"2\"/><text x=\"430\" y=\"315\" fill=\"#fbbf24\" font-size=\"12\" text-anchor=\"middle\">Fente étroite ⇔ Tache centrale large</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "I(x) = I_0 \\left(\\frac{\\sin(\\pi a x / \\lambda D)}{\\pi a x / \\lambda D}\\right)^2",
+            "parametres_interactifs": [
+              {
+                "nom": "a_um",
+                "label": "Largeur de fente a (μm)",
+                "min": 20,
+                "max": 200,
+                "pas": 5,
+                "defaut": 60
+              },
+              {
+                "nom": "lambda_nm",
+                "label": "Longueur d'onde λ (nm)",
+                "min": 400,
+                "max": 700,
+                "pas": 10,
+                "defaut": 633
+              }
+            ],
+            "code_js_canvas": "function drawDiffractionProfile(ctx, width, height, a_um, lambda_nm) {\n  ctx.clearRect(0, 0, width, height);\n  let a = a_um * 1e-6, lam = lambda_nm * 1e-9, D = 1.5;\n  ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 3; ctx.beginPath();\n  for (let px = 0; px < width; px++) {\n    let x = ((px - width / 2) / width) * 0.08;\n    let u = (Math.PI * a * x) / (lam * D);\n    let I = Math.abs(u) < 1e-5 ? 1 : Math.pow(Math.sin(u) / u, 2);\n    let py = height * 0.85 - I * (height * 0.7);\n    if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n  }\n  ctx.stroke();\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 14,
+      "titre_page": "Méthodologie MPSI et formulaire de synthèse du chapitre",
+      "sous_titre": "Récapitulatif des relations fondamentales, méthodes de résolution et pièges à éviter",
+      "objectifs_pedagogiques": [
+        "Mobiliser instantanément l'ensemble des formules du chapitre sur la propagation d'un signal.",
+        "Appliquer une démarche rigoureuse face aux quatre grands types de questions de DS et de concours.",
+        "Éviter les erreurs de signe et d'unités les plus fréquentes."
+      ],
+      "contenu": [
+        {
+          "type": "theoreme_ou_loi",
+          "titre": "14.1 Formulaire récapitulatif complet",
+          "texte": "- **Onde progressive 1D** : $s(x,t) = F(x - ct) = f(t - x/c)$ (sens $+Ox$), $s(x,t) = G(x + ct)$ (sens $-Ox$).\n- **Équation de d'Alembert 1D** : $\\frac{\\partial^2 s}{\\partial x^2} - \\frac{1}{c^2}\\frac{\\partial^2 s}{\\partial t^2} = 0$, avec $c_{\\text{corde}} = \\sqrt{\\frac{T_0}{\\mu}}$, $c_{\\text{ligne}} = \\frac{1}{\\sqrt{\\Lambda\\Gamma}}$, $c_{\\text{gaz}} = \\sqrt{\\frac{\\gamma RT}{M}}$.\n- **OPH & double périodicité** : $s(x,t) = A\\cos(\\omega t - kx + \\varphi_0)$, $\\omega = 2\\pi f = \\frac{2\\pi}{T}$, $k = \\frac{2\\pi}{\\lambda} = \\frac{\\omega}{c}$, $\\lambda = cT$.\n- **Déphasage & interférences** : $\\Delta\\Phi = \\frac{2\\pi\\delta}{\\lambda_0} = \\omega\\tau$ ; $I = I_1 + I_2 + 2\\sqrt{I_1 I_2}\\cos\\Delta\\Phi$.\n- **Battements** : $f_{\\text{batt}} = |f_1 - f_2|$, $f_{\\text{porteuse}} = \\frac{f_1 + f_2}{2}$.\n- **Ondes stationnaires (corde fixée)** : $y(x,t) = 2A\\sin(kx)\\cos(\\omega t)$, $\\lambda_n = \\frac{2L}{n}$, $f_n = n\\frac{c}{2L}$ ($n \\in \\mathbb{N}^*$).\n- **Dispersion** : $v_\\varphi = \\frac{\\omega}{k}$, $v_g = \\frac{\\mathrm{d}\\omega}{\\mathrm{d}k} = v_\\varphi - \\lambda\\frac{\\mathrm{d}v_\\varphi}{\\mathrm{d}\\lambda}$.\n- **Effet Doppler & diffraction** : $f_r = f_e \\frac{c - v_R}{c - v_S}$ ; $\\theta_{\\text{fente}} = \\frac{\\lambda}{a}$, $\\theta_{\\text{Airy}} = 1{,}22\\frac{\\lambda}{D_0}$."
+        },
+        {
+          "type": "remarque_methode",
+          "titre": "14.2 Les 4 réflexes méthodologiques en devoir surveillé",
+          "texte": "1. **Sens de propagation** : vérifier les signes devant $t$ et $x$ dans la phase $\\Phi(x,t)$. Si les coefficients de $t$ et $x$ sont de **signes opposés** ($\\omega t - kx$ ou $kx - \\omega t$), l'onde se propage vers les $x$ **croissants** ($+Ox$). S'ils sont de **même signe** ($\\omega t + kx$), vers les $x$ **décroissants** ($-Ox$).\n2. **Analyse dimensionnelle systématique** : avant de valider une célérité $c$, vérifier qu'elle a la dimension $\\text{L}\\cdot\\text{T}^{-1}$ (ex : $[T_0/\\mu] = \\frac{\\text{M}\\cdot\\text{L}\\cdot\\text{T}^{-2}}{\\text{M}\\cdot\\text{L}^{-1}} = \\text{L}^2\\cdot\\text{T}^{-2}$).\n3. **Conditions aux limites d'un résonateur** : un bout fixe (ou extrémité fermée d'un tuyau pour le déplacement $\\xi$) est un **nœud** ($\\sin(kL)=0$), tandis qu'une extrémité libre (ou ouverte d'un tuyau pour le déplacement $\\xi$) est un **ventre** ($\\cos(kL)=0 \\implies L = (2n+1)\\frac{\\lambda}{4}$).\n4. **Effet Doppler par réflexion** : ne jamais oublier le facteur $2$ dans $\\Delta f \\approx \\frac{2v}{c}f_e$ lorsque l'onde effectue un aller-retour."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p14_mindmap",
+          "titre": "Architecture globale du chapitre Propagation d'un signal (MPSI)",
+          "legende": "Carte conceptuelle reliant l'équation de d'Alembert aux phénomènes ondulatoires fondamentaux.",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Carte mentale Propagation d'un signal</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"24\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Carte mentale : Propagation d'un signal en MPSI</text><rect x=\"305\" y=\"135\" width=\"190\" height=\"55\" rx=\"10\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><text x=\"400\" y=\"160\" fill=\"#38bdf8\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Équation de d'Alembert</text><text x=\"400\" y=\"178\" fill=\"#cbd5e1\" font-size=\"11\" text-anchor=\"middle\">∂²s/∂x² - (1/c²)∂²s/∂t² = 0</text><line x1=\"305\" y1=\"150\" x2=\"185\" y2=\"85\" stroke=\"#34d399\" stroke-width=\"2\"/><rect x=\"45\" y=\"55\" width=\"175\" height=\"45\" rx=\"8\" fill=\"#1e293b\" stroke=\"#34d399\" stroke-width=\"2\"/><text x=\"132\" y=\"82\" fill=\"#34d399\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">OPH &amp; Phase (λ, T, k, ω)</text><line x1=\"495\" y1=\"150\" x2=\"615\" y2=\"85\" stroke=\"#fbbf24\" stroke-width=\"2\"/><rect x=\"580\" y=\"55\" width=\"175\" height=\"45\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"667\" y=\"82\" fill=\"#fbbf24\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Interférences &amp; Battements</text><line x1=\"305\" y1=\"175\" x2=\"185\" y2=\"245\" stroke=\"#fb7185\" stroke-width=\"2\"/><rect x=\"45\" y=\"225\" width=\"175\" height=\"45\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fb7185\" stroke-width=\"2\"/><text x=\"132\" y=\"252\" fill=\"#fb7185\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Ondes stationnaires (f_n)</text><line x1=\"495\" y1=\"175\" x2=\"615\" y2=\"245\" stroke=\"#a78bfa\" stroke-width=\"2\"/><rect x=\"580\" y=\"225\" width=\"175\" height=\"45\" rx=\"8\" fill=\"#1e293b\" stroke=\"#a78bfa\" stroke-width=\"2\"/><text x=\"667\" y=\"252\" fill=\"#a78bfa\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Dispersion, Doppler, Diffraction</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\node[draw,rounded corners] (C) at (0,0) {d'Alembert};\n  \\node[draw] (A) at (-3,1.5) {OPH};\n  \\node[draw] (B) at (3,1.5) {Interférences};\n  \\draw[->] (C) -- (A); \\draw[->] (C) -- (B);\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p14_synthese",
+          "titre": "Transition visuelle : onde progressive → interférences → onde stationnaire",
+          "description_pedagogique": "Récapitule visuellement la différence entre une propagation pure et un régime stationnaire.",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation synthèse</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Synthèse animée : Propagation vs Stationnarité</text><circle cx=\"200\" cy=\"175\" r=\"55\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\">  <animate attributeName=\"r\" values=\"20;75;20\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><text x=\"200\" y=\"275\" fill=\"#38bdf8\" font-size=\"12\" text-anchor=\"middle\">Onde progressive : transport d'énergie</text><circle cx=\"600\" cy=\"175\" r=\"55\" fill=\"none\" stroke=\"#fb7185\" stroke-width=\"3\" stroke-dasharray=\"12,8\">  <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 600 175\" to=\"360 600 175\" dur=\"4s\" repeatCount=\"indefinite\"/></circle><text x=\"600\" y=\"275\" fill=\"#fb7185\" font-size=\"12\" text-anchor=\"middle\">Onde stationnaire : énergie confinée</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "s(x,t) = A\\cos(\\omega t - kx) + r A\\cos(\\omega t + kx)",
+            "parametres_interactifs": [
+              {
+                "nom": "coeff_r",
+                "label": "Coefficient de réflexion r (0 = progressive, 1 = stationnaire)",
+                "min": 0,
+                "max": 1,
+                "pas": 0.1,
+                "defaut": 0.5
+              }
+            ],
+            "code_js_canvas": "function drawRegimeTransition(ctx, width, height, r, t) {\n  ctx.clearRect(0, 0, width, height);\n  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();\n  for (let px = 0; px < width; px++) {\n    let x = (px / width) * 4 * Math.PI;\n    let y = Math.cos(3 * t - x) + r * Math.cos(3 * t + x);\n    let py = height / 2 - y * (height * 0.2);\n    if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);\n  }\n  ctx.stroke();\n}"
+          }
+        }
+      ]
+    },
+    {
+      "page_numero": 15,
+      "titre_page": "Exercices d'entraînement et problème type concours MPSI",
+      "sous_titre": "Énoncés progressifs et corrigés détaillés",
+      "objectifs_pedagogiques": [
+        "Résoudre des exercices d'application directe sur les ondes acoustiques, les modes propres et l'effet Doppler.",
+        "Traiter un problème de synthèse de niveau concours sur la propagation dispersive dans un plasma ionosphérique."
+      ],
+      "contenu": [
+        {
+          "type": "exercice_application",
+          "titre": "Exercice 1 : Résonance d'un tuyau sonore ouvert-fermé (Tube de Kundt)",
+          "enonce": "Un tuyau cylindrique vertical de longueur $L = 68{,}0\\text{ cm}$ est fermé à son extrémité inférieure ($x = 0$) et ouvert à l'air libre à son sommet ($x = L$). Un haut-parleur placé près de l'ouverture émet un son sinusoïdal de fréquence réglable $f$.\n1. Justifier que $x = 0$ est un nœud de déplacement acoustique $\\xi(x,t)$ et que $x = L$ est un ventre de déplacement.\n2. En déduire l'expression des fréquences propres $f_n$ du tuyau en fonction de $c$, $L$ et d'un entier naturel $n$.\n3. Sachant que $c = 340\\text{ m}\\cdot\\text{s}^{-1}$, calculer la fréquence fondamentale $f_0$ et les deux premiers harmoniques excitables.",
+          "correction_detaillee": "1. Au fond rigide en $x = 0$, les tranches d'air ne peuvent pas se déplacer : $\\xi(0, t) = 0$ (nœud de déplacement). À l'extrémité ouverte $x = L$, la pression reste égale à la pression atmosphérique $P_0$ ($\\Delta P(L, t) = 0$), ce qui correspond par $\\Delta P = -\\frac{1}{\\chi_S}\\frac{\\partial\\xi}{\\partial x}$ à un extrémum de $\\xi$, donc un ventre de déplacement.\n2. L'onde stationnaire s'écrit $\\xi(x,t) = A\\sin(kx)\\cos(\\omega t)$. La condition de ventre en $x = L$ impose $|\\sin(kL)| = 1 \\iff k_n L = \\frac{\\pi}{2} + n\\pi = (2n+1)\\frac{\\pi}{2}$ ($n \\in \\mathbb{N}$). Comme $k_n = \\frac{2\\pi f_n}{c}$, il vient :\n$$f_n = (2n + 1) \\frac{c}{4L} \\quad (n \\in \\mathbb{N})$$\nSeuls les harmoniques impairs du fondamental $f_0 = \\frac{c}{4L}$ existent.\n3. Application numérique : $f_0 = \\frac{340}{4 \\times 0{,}680} = 125\\text{ Hz}$. Les deux fréquences suivantes sont $f_1 = 3 f_0 = 375\\text{ Hz}$ et $f_2 = 5 f_0 = 625\\text{ Hz}$."
+        },
+        {
+          "type": "exercice_application",
+          "titre": "Exercice 2 : Vélocimétrie Doppler d'une exoplanète",
+          "enonce": "Une étoile semblable au Soleil tourne autour du centre de masse du système qu'elle forme avec une exoplanète géante proche (Jupiter chaud). La raie spectrale $H_\\alpha$ de l'hydrogène, émise au repos à la longueur d'onde $\\lambda_0 = 656{,}280\\text{ nm}$, oscille périodiquement entre $\\lambda_{\\min} = 656{,}27956\\text{ nm}$ et $\\lambda_{\\max} = 656{,}28044\\text{ nm}$.\n1. Expliquer l'origine physique de cette variation périodique.\n2. Calculer l'amplitude $v_r$ de la vitesse radiale de l'étoile ($c_0 = 3{,}00 \\times 10^8\\text{ m}\\cdot\\text{s}^{-1}$).",
+          "correction_detaillee": "1. Par conservation de la quantité de mouvement, l'étoile décrit une petite orbite autour du barycentre étoile-planète. Lorsqu'elle se rapproche de la Terre, la longueur d'onde reçue diminue (blueshift, $\\lambda_{\\min}$) par effet Doppler ; lorsqu'elle s'éloigne, elle augmente (redshift, $\\lambda_{\\max}$).\n2. Pour $v_r \\ll c_0$, le décalage relatif en longueur d'onde vaut $\\frac{\\Delta\\lambda}{\\lambda_0} = \\frac{\\lambda_{\\max} - \\lambda_0}{\\lambda_0} \\approx \\frac{v_r}{c_0}$.\nIci, $\\Delta\\lambda = 4{,}4 \\times 10^{-4}\\text{ nm} = 4{,}4 \\times 10^{-13}\\text{ m}$. On obtient :\n$$v_r = c_0 \\frac{\\Delta\\lambda}{\\lambda_0} = 3{,}00 \\times 10^8 \\times \\frac{4{,}4 \\times 10^{-4}}{656{,}280} \\approx 2{,}0 \\times 10^2\\text{ m}\\cdot\\text{s}^{-1} = 200\\text{ m}\\cdot\\text{s}^{-1}$$"
+        },
+        {
+          "type": "exercice_application",
+          "titre": "Problème de synthèse : Propagation dans l'ionosphère et échos radio",
+          "enonce": "L'ionosphère terrestre est modélisée par un plasma dilué contenant $N_e = 1{,}0 \\times 10^{11}\\text{ électrons}\\cdot\\text{m}^{-3}$. La pulsation plasma vaut $\\omega_p = \\sqrt{\\frac{N_e e^2}{m_e \\varepsilon_0}} \\approx 1{,}78 \\times 10^7\\text{ rad}\\cdot\\text{s}^{-1}$. L'équation de propagation du champ électrique transverse s'écrit (équation de Klein-Gordon) :\n$$\\frac{\\partial^2 E}{\\partial x^2} - \\frac{1}{c_0^2}\\frac{\\partial^2 E}{\\partial t^2} - \\frac{\\omega_p^2}{c_0^2} E = 0$$\n1. Injecter une OPH $\\underline{E}(x,t) = E_0 e^{i(\\omega t - kx)}$ et retrouver la relation de dispersion.\n2. Calculer la fréquence critique $f_p = \\frac{\\omega_p}{2\\pi}$. Que se passe-t-il pour une onde radio AM ($f = 1{,}0\\text{ MHz}$) ? Et pour un signal satellite ($f = 1{,}5\\text{ GHz}$) ?\n3. Calculer $v_\\varphi$ et $v_g$ pour une onde de fréquence $f = 10\\text{ MHz}$.",
+          "correction_detaillee": "1. En remplaçant $\\frac{\\partial^2}{\\partial x^2} \\to -k^2$ et $\\frac{\\partial^2}{\\partial t^2} \\to -\\omega^2$, on obtient :\n$$-k^2 + \\frac{\\omega^2}{c_0^2} - \\frac{\\omega_p^2}{c_0^2} = 0 \\iff \\omega^2 = \\omega_p^2 + c_0^2 k^2$$\n2. $f_p = \\frac{1{,}78 \\times 10^7}{2\\pi} \\approx 2{,}83\\text{ MHz}$.\n- Pour $f = 1{,}0\\text{ MHz} < f_p$, $k^2 < 0 \\implies k = \\pm i\\kappa$ imaginaire pur : l'onde est évanescente dans le plasma et subit une réflexion totale vers le sol (ce qui permet les communications radio longue distance par rebond sur l'ionosphère).\n- Pour $f = 1{,}5\\text{ GHz} \\gg f_p$, $k \\in \\mathbb{R}$ : l'onde traverse l'ionosphère (liaisons GPS et satellites).\n3. Pour $f = 10\\text{ MHz}$, $\\sqrt{1 - (f_p/f)^2} = \\sqrt{1 - (2{,}83/10)^2} \\approx 0{,}959$.\nOn trouve $v_g = 0{,}959\\,c_0 \\approx 2{,}88 \\times 10^8\\text{ m}\\cdot\\text{s}^{-1}$ et $v_\\varphi = \\frac{c_0}{0{,}959} \\approx 3{,}13 \\times 10^8\\text{ m}\\cdot\\text{s}^{-1}$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_p15_exercices",
+          "titre": "Schémas des montages : tuyau ouvert-fermé et rebond ionosphérique",
+          "legende": "À gauche : mode fondamental (n = 0, L = λ/4) d'un tuyau ouvert-fermé. À droite : réflexion d'une onde radio f < f_p sur l'ionosphère.",
+          "type": "svg_vectoriel",
+          "svg_code": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Schémas des exercices de synthèse</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"200\" y=\"24\" fill=\"#f8fafc\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Ex. 1 : Tuyau ouvert-fermé (L = λ/4)</text><rect x=\"130\" y=\"65\" width=\"140\" height=\"190\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><line x1=\"130\" y1=\"255\" x2=\"270\" y2=\"255\" stroke=\"#fb7185\" stroke-width=\"5\"/><text x=\"200\" y=\"275\" fill=\"#fb7185\" font-size=\"11\" text-anchor=\"middle\">Fond fermé : Nœud ξ = 0</text><text x=\"200\" y=\"55\" fill=\"#34d399\" font-size=\"11\" text-anchor=\"middle\">Sommet ouvert : Ventre ξ</text><path d=\"M 200 255 Q 150 155, 138 65\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><path d=\"M 200 255 Q 250 155, 262 65\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.5\" stroke-dasharray=\"4,4\"/><line x1=\"400\" y1=\"40\" x2=\"400\" y2=\"300\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"600\" y=\"24\" fill=\"#f8fafc\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Problème : Réflexion sur l'ionosphère</text><rect x=\"430\" y=\"65\" width=\"330\" height=\"55\" fill=\"rgba(56,189,248,0.18)\" stroke=\"#38bdf8\"/><text x=\"595\" y=\"96\" fill=\"#38bdf8\" font-size=\"12\" text-anchor=\"middle\">Ionosphère (plasma f_p ≈ 2,83 MHz)</text><line x1=\"430\" y1=\"265\" x2=\"760\" y2=\"265\" stroke=\"#34d399\" stroke-width=\"3\"/><polyline points=\"465,265 555,120 645,265\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2.5\" marker-end=\"url(#arrowAmber)\"/><text x=\"555\" y=\"285\" fill=\"#fbbf24\" font-size=\"11\" text-anchor=\"middle\">Onde AM (f &lt; f_p) réfléchie</text><line x1=\"650\" y1=\"265\" x2=\"735\" y2=\"48\" stroke=\"#fb7185\" stroke-width=\"2\" stroke-dasharray=\"4,3\" marker-end=\"url(#arrowRose)\"/><text x=\"720\" y=\"160\" fill=\"#fb7185\" font-size=\"11\">GPS (f &gt; f_p)</text></svg>",
+          "code_tikz_latex": "\\begin{tikzpicture}\n  \\draw (0,0) -- (0,3) (1.5,0) -- (1.5,3);\n  \\draw[ultra thick] (0,0) -- (1.5,0);\n  \\draw[blue] (0.75,0) to[out=90,in=-60] (0.2,3);\n\\end{tikzpicture}"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p15_rebond_ionosphere",
+          "titre": "Simulation du rebond d'une onde radio sur l'ionosphère",
+          "description_pedagogique": "Illustre le trajet d'un paquet d'onde radio réfléchi par l'ionosphère vers un récepteur lointain.",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 340\" width=\"100%\" height=\"auto\" style=\"background:#0f172a;border-radius:10px;font-family:Inter,Arial,sans-serif;\"><title>Animation rebond ionosphérique</title><defs><marker id=\"arrowCyan\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#38bdf8\"/></marker><marker id=\"arrowAmber\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fbbf24\"/></marker><marker id=\"arrowEmerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#34d399\"/></marker><marker id=\"arrowRose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#fb7185\"/></marker></defs><text x=\"400\" y=\"28\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Communication radio longue portée par rebond ionosphérique</text><rect x=\"70\" y=\"65\" width=\"660\" height=\"45\" fill=\"rgba(56,189,248,0.2)\" stroke=\"#38bdf8\"/><text x=\"400\" y=\"92\" fill=\"#38bdf8\" font-size=\"12\" text-anchor=\"middle\">Couche ionosphérique (réflexion totale pour f &lt; f_p)</text><line x1=\"70\" y1=\"270\" x2=\"730\" y2=\"270\" stroke=\"#34d399\" stroke-width=\"3\"/><polyline points=\"140,270 400,110 660,270\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"5,5\"/><circle cx=\"140\" cy=\"270\" r=\"8\" fill=\"#fbbf24\">  <animate attributeName=\"cx\" values=\"140;400;660\" dur=\"3.5s\" repeatCount=\"indefinite\"/>  <animate attributeName=\"cy\" values=\"270;110;270\" dur=\"3.5s\" repeatCount=\"indefinite\"/></circle><text x=\"140\" y=\"292\" fill=\"#cbd5e1\" font-size=\"11\" text-anchor=\"middle\">Émetteur</text><text x=\"660\" y=\"292\" fill=\"#cbd5e1\" font-size=\"11\" text-anchor=\"middle\">Récepteur</text></svg>",
+          "simulation_interactive": {
+            "equation_modelee": "v_g = c_0 \\sqrt{1 - \\left(\\frac{f_p}{f}\\right)^2}, \\qquad v_\\varphi = \\frac{c_0}{\\sqrt{1 - (f_p/f)^2}}",
+            "parametres_interactifs": [
+              {
+                "nom": "freq_MHz",
+                "label": "Fréquence de l'onde f (MHz)",
+                "min": 3.0,
+                "max": 30.0,
+                "pas": 0.5,
+                "defaut": 10.0
+              }
+            ],
+            "code_js_canvas": "function computePlasmaVelocities(f_MHz) {\n  const fp = 2.83, c0 = 2.998e8;\n  if (f_MHz <= fp) return { regime: 'evanescent', v_phi: Infinity, v_g: 0 };\n  const factor = Math.sqrt(1 - Math.pow(fp / f_MHz, 2));\n  return { regime: 'propagatif', v_phi: c0 / factor, v_g: c0 * factor };\n}"
+          }
+        }
+      ]
+    }
+  ]
+}

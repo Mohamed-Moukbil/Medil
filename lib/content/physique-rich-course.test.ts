@@ -9,6 +9,15 @@ import { PHYSIQUE_CIRCUITS_PREMIER_ORDRE_CONTENT } from "./physique-circuits-pre
 import { PHYSIQUE_DESCRIPTION_MOUVEMENT_CONTENT } from "./physique-description-mouvement";
 import { PHYSIQUE_OSCILLATEURS_CONTENT } from "./physique-oscillateurs";
 import { PHYSIQUE_FILTRAGE_CONTENT } from "./physique-filtrage";
+import { PHYSIQUE_PROPAGATION_SIGNAL_CONTENT } from "./physique-propagation-signal";
+import { PHYSIQUE_LOIS_DE_NEWTON_CONTENT } from "./physique-lois-de-newton";
+import { PHYSIQUE_APPROCHE_ENERGETIQUE_CONTENT } from "./physique-approche-energetique";
+import { PHYSIQUE_PARTICULES_CHARGEES_CONTENT } from "./physique-particules-chargees";
+import { PHYSIQUE_TRANSFORMATIONS_MATIERE_CONTENT } from "./physique-transformations-matiere";
+import { PHYSIQUE_DESCRIPTION_SYSTEME_CONTENT } from "./physique-description-systeme";
+import { PHYSIQUE_EVOLUTION_TEMPORELLE_CHIMIQUE_CONTENT } from "./physique-evolution-temporelle-chimique";
+import { PHYSIQUE_STRUCTURE_ENTITES_CHIMIQUES_CONTENT } from "./physique-structure-entites-chimiques";
+import { PHYSIQUE_RELATIONS_STRUCTURE_PROPRIETES_CONTENT } from "./physique-relations-structure-proprietes";
 import { loadPhysiqueRichChapter } from "./physique-rich-chapters";
 import { PHYSIQUE_CHIMIE_MPSI_CHAPTERS } from "./physique-chimie-mpsi";
 import { PHYSIQUE_CHIMIE_PCSI_CHAPTERS } from "./physique-chimie-pcsi";
@@ -70,7 +79,7 @@ describe("chapitre riche « Formation des images » (physique)", () => {
     await expect(loadPhysiqueRichChapter("formation-des-images")).resolves.toBe(
       PHYSIQUE_FORMATION_DES_IMAGES_CONTENT,
     );
-    await expect(loadPhysiqueRichChapter("lois-de-newton")).resolves.toBeNull();
+    await expect(loadPhysiqueRichChapter("moment-cinetique")).resolves.toBeNull();
   });
 
   it("conserve les 15 parties et les 40 sous-sections du JSON", () => {
@@ -293,6 +302,200 @@ describe("chapitres riches de physique (ARQS, circuits, oscillateurs, filtrage, 
 
   it("ne laisse aucune syntaxe brute dans les textes des nouveaux chapitres", () => {
     for (const { content } of RICH_PHYSIQUE_CHAPTERS) {
+      for (const text of collectText({ sections: content.sections })) {
+        const output = renderCourseText(text);
+        expect(output).not.toContain("$");
+        expect(output).not.toContain("**");
+      }
+    }
+  });
+});
+
+const RICH_PHYSIQUE_CHAPTERS_2 = [
+  {
+    id: "propagation-d-un-signal",
+    content: PHYSIQUE_PROPAGATION_SIGNAL_CONTENT,
+    sections: 15,
+    subsections: 44,
+  },
+  {
+    id: "lois-de-newton",
+    content: PHYSIQUE_LOIS_DE_NEWTON_CONTENT,
+    sections: 15,
+    subsections: 30,
+  },
+  {
+    id: "approche-energetique-mouvement",
+    content: PHYSIQUE_APPROCHE_ENERGETIQUE_CONTENT,
+    sections: 5,
+    subsections: 15,
+  },
+  {
+    id: "particules-chargees-champs",
+    content: PHYSIQUE_PARTICULES_CHARGEES_CONTENT,
+    sections: 7,
+    subsections: 20,
+  },
+  {
+    id: "transformations-de-la-matiere",
+    content: PHYSIQUE_TRANSFORMATIONS_MATIERE_CONTENT,
+    sections: 7,
+    subsections: 16,
+  },
+  {
+    id: "description-systeme-etat-final",
+    content: PHYSIQUE_DESCRIPTION_SYSTEME_CONTENT,
+    sections: 7,
+    subsections: 20,
+  },
+  {
+    id: "evolution-temporelle-systeme-chimique",
+    content: PHYSIQUE_EVOLUTION_TEMPORELLE_CHIMIQUE_CONTENT,
+    sections: 15,
+    subsections: 38,
+  },
+  {
+    id: "structure-entites-chimiques",
+    content: PHYSIQUE_STRUCTURE_ENTITES_CHIMIQUES_CONTENT,
+    sections: 15,
+    subsections: 42,
+  },
+  {
+    id: "relations-structure-proprietes",
+    content: PHYSIQUE_RELATIONS_STRUCTURE_PROPRIETES_CONTENT,
+    sections: 15,
+    subsections: 37,
+  },
+] as const;
+
+describe("chapitres riches de physique-chimie MPSI (propagation, Newton, énergétique, particules, chimie)", () => {
+  it("remplacent les sections compactes en MPSI et leurs réutilisations PCSI/MP2I", async () => {
+    for (const { id, content, sections } of RICH_PHYSIQUE_CHAPTERS_2) {
+      const chapter = PHYSIQUE_CHIMIE_MPSI_CHAPTERS.find((entry) => entry.id === id);
+      expect(chapter?.sections).toEqual([]);
+      expect(chapter?.richContent).toBeUndefined();
+      expect(chapter?.richSectionCount).toBe(sections);
+      await expect(loadPhysiqueRichChapter(id)).resolves.toBe(content);
+    }
+
+    for (const { id } of RICH_PHYSIQUE_CHAPTERS_2) {
+      if (id === "transformations-de-la-matiere") continue;
+      const pcsi = PHYSIQUE_CHIMIE_PCSI_CHAPTERS.find((entry) => entry.id === id);
+      expect(pcsi?.sections).toEqual([]);
+    }
+
+    for (const { id } of RICH_PHYSIQUE_CHAPTERS_2) {
+      const mp2i = PHYSIQUE_CHIMIE_MP2I_CHAPTERS.find((entry) => entry.id === id);
+      expect(mp2i?.sections).toEqual([]);
+    }
+  });
+
+  it("conservent les parties et sous-parties des neuf JSON", () => {
+    for (const { content, sections, subsections } of RICH_PHYSIQUE_CHAPTERS_2) {
+      expect(content.sections).toHaveLength(sections);
+      expect(content.sections.map((section) => section.id)).toEqual(
+        Array.from({ length: sections }, (_, index) => String(index + 1)),
+      );
+      expect(subsectionsOf(content)).toHaveLength(subsections);
+      for (const subsection of subsectionsOf(content)) {
+        expect(subsection.blocks.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("conservent les illustrations et animations SVG binaires des JSON", () => {
+    expect(
+      blocksOf(PHYSIQUE_PROPAGATION_SIGNAL_CONTENT).filter(
+        (block) => block.type === "illustration" && block.svg,
+      ),
+    ).toHaveLength(15);
+    expect(
+      blocksOf(PHYSIQUE_PROPAGATION_SIGNAL_CONTENT).filter(
+        (block) => block.type === "animation" && block.svg,
+      ),
+    ).toHaveLength(15);
+    expect(
+      blocksOf(PHYSIQUE_LOIS_DE_NEWTON_CONTENT).filter(
+        (block) => block.type === "illustration" && block.svg,
+      ),
+    ).toHaveLength(15);
+    expect(blocksOf(PHYSIQUE_APPROCHE_ENERGETIQUE_CONTENT).filter((block) => block.svg)).toHaveLength(
+      7,
+    );
+    expect(
+      blocksOf(PHYSIQUE_PARTICULES_CHARGEES_CONTENT).filter(
+        (block) => block.type === "illustration" && block.svg,
+      ),
+    ).toHaveLength(6);
+    expect(
+      blocksOf(PHYSIQUE_PARTICULES_CHARGEES_CONTENT).filter(
+        (block) => block.type === "animation" && block.svg,
+      ),
+    ).toHaveLength(3);
+    expect(blocksOf(PHYSIQUE_TRANSFORMATIONS_MATIERE_CONTENT).filter((block) => block.svg)).toHaveLength(
+      12,
+    );
+    expect(blocksOf(PHYSIQUE_DESCRIPTION_SYSTEME_CONTENT).filter((block) => block.svg)).toHaveLength(
+      10,
+    );
+    expect(
+      blocksOf(PHYSIQUE_EVOLUTION_TEMPORELLE_CHIMIQUE_CONTENT).filter(
+        (block) => block.type === "illustration" && block.svg,
+      ),
+    ).toHaveLength(10);
+    expect(
+      blocksOf(PHYSIQUE_STRUCTURE_ENTITES_CHIMIQUES_CONTENT).filter((block) => block.svg),
+    ).toHaveLength(15);
+    expect(
+      blocksOf(PHYSIQUE_RELATIONS_STRUCTURE_PROPRIETES_CONTENT).filter(
+        (block) => block.type === "illustration" && block.svg,
+      ),
+    ).toHaveLength(15);
+  });
+
+  it("gardent tableaux, exercices et formules clés des nouveaux chapitres", () => {
+    const propagation = blocksOf(PHYSIQUE_PROPAGATION_SIGNAL_CONTENT);
+    expect(propagation.filter((block) => block.type === "exercise")).toHaveLength(3);
+    expect(propagation.filter((block) => block.type === "proof")).toHaveLength(7);
+
+    const newton = blocksOf(PHYSIQUE_LOIS_DE_NEWTON_CONTENT);
+    expect(newton.filter((block) => block.type === "exercise")).toHaveLength(15);
+
+    const energetique = blocksOf(PHYSIQUE_APPROCHE_ENERGETIQUE_CONTENT);
+    expect(energetique.filter((block) => block.type === "exercise")).toHaveLength(2);
+    expect(energetique.filter((block) => block.type === "theorem")).toHaveLength(6);
+
+    const particules = blocksOf(PHYSIQUE_PARTICULES_CHARGEES_CONTENT);
+    expect(particules.filter((block) => block.type === "truth_table")).toHaveLength(1);
+    expect(particules.filter((block) => block.type === "exercise")).toHaveLength(3);
+
+    const transformations = blocksOf(PHYSIQUE_TRANSFORMATIONS_MATIERE_CONTENT);
+    expect(transformations.filter((block) => block.type === "warning")).toHaveLength(2);
+    expect(transformations.filter((block) => block.type === "example")).toHaveLength(3);
+
+    const description = blocksOf(PHYSIQUE_DESCRIPTION_SYSTEME_CONTENT);
+    expect(description.filter((block) => block.type === "truth_table")).toHaveLength(3);
+    expect(description.filter((block) => block.type === "exercise")).toHaveLength(4);
+    expect(description.filter((block) => block.type === "warning")).toHaveLength(6);
+
+    const evolution = blocksOf(PHYSIQUE_EVOLUTION_TEMPORELLE_CHIMIQUE_CONTENT);
+    expect(
+      evolution.filter((block) => block.type === "method" && block.title === "Formules clés"),
+    ).toHaveLength(31);
+
+    const structure = blocksOf(PHYSIQUE_STRUCTURE_ENTITES_CHIMIQUES_CONTENT);
+    expect(structure.filter((block) => block.type === "example")).toHaveLength(4);
+    expect(
+      structure.filter((block) => block.type === "warning" && block.title === "Pièges classiques"),
+    ).toHaveLength(5);
+
+    const relations = blocksOf(PHYSIQUE_RELATIONS_STRUCTURE_PROPRIETES_CONTENT);
+    expect(relations.filter((block) => block.type === "truth_table")).toHaveLength(7);
+    expect(relations.filter((block) => block.type === "exercise")).toHaveLength(3);
+  });
+
+  it("ne laisse aucune syntaxe brute dans les textes des neuf nouveaux chapitres", () => {
+    for (const { content } of RICH_PHYSIQUE_CHAPTERS_2) {
       for (const text of collectText({ sections: content.sections })) {
         const output = renderCourseText(text);
         expect(output).not.toContain("$");

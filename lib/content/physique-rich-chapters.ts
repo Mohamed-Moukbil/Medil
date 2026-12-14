@@ -33,6 +33,41 @@ const RICH_CHAPTER_LOADERS: Record<
     content: (await import("./physique-description-mouvement"))
       .PHYSIQUE_DESCRIPTION_MOUVEMENT_CONTENT,
   }),
+  "propagation-d-un-signal": async () => ({
+    content: (await import("./physique-propagation-signal"))
+      .PHYSIQUE_PROPAGATION_SIGNAL_CONTENT,
+  }),
+  "lois-de-newton": async () => ({
+    content: (await import("./physique-lois-de-newton")).PHYSIQUE_LOIS_DE_NEWTON_CONTENT,
+  }),
+  "approche-energetique-mouvement": async () => ({
+    content: (await import("./physique-approche-energetique"))
+      .PHYSIQUE_APPROCHE_ENERGETIQUE_CONTENT,
+  }),
+  "particules-chargees-champs": async () => ({
+    content: (await import("./physique-particules-chargees"))
+      .PHYSIQUE_PARTICULES_CHARGEES_CONTENT,
+  }),
+  "transformations-de-la-matiere": async () => ({
+    content: (await import("./physique-transformations-matiere"))
+      .PHYSIQUE_TRANSFORMATIONS_MATIERE_CONTENT,
+  }),
+  "description-systeme-etat-final": async () => ({
+    content: (await import("./physique-description-systeme"))
+      .PHYSIQUE_DESCRIPTION_SYSTEME_CONTENT,
+  }),
+  "evolution-temporelle-systeme-chimique": async () => ({
+    content: (await import("./physique-evolution-temporelle-chimique"))
+      .PHYSIQUE_EVOLUTION_TEMPORELLE_CHIMIQUE_CONTENT,
+  }),
+  "structure-entites-chimiques": async () => ({
+    content: (await import("./physique-structure-entites-chimiques"))
+      .PHYSIQUE_STRUCTURE_ENTITES_CHIMIQUES_CONTENT,
+  }),
+  "relations-structure-proprietes": async () => ({
+    content: (await import("./physique-relations-structure-proprietes"))
+      .PHYSIQUE_RELATIONS_STRUCTURE_PROPRIETES_CONTENT,
+  }),
   // Variante MP2I « premier et deuxième ordre » : le cours du premier ordre,
   // augmenté des parties « oscillateur harmonique amorti » (mise en équation
   // et trois régimes) du chapitre Oscillateurs, renumérotées en partie 16.
