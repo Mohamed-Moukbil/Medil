@@ -47,7 +47,9 @@ const sections: MathsRichChapterContent["sections"] = source.pages.map(
     const subsections = (page.sections ?? []).map((section, index) => ({
       id: `${pageIndex + 1}.${index + 1}`,
       title: stripNumbering(section.heading ?? ""),
-      blocks: [{ type: "text" as const, content: norm(section.content_latex) }],
+      blocks: [
+        { type: "text", content: norm(section.content_latex) },
+      ] as MathsRichBlock[],
     }));
 
     const tail: MathsRichBlock[] = [];

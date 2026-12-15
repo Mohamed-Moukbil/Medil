@@ -211,7 +211,7 @@ if (source.formulaire_recapitulatif?.length) {
 const plancheIllustrations: MathsRichBlock[] = [];
 const plancheAnimations: MathsRichBlock[] = [];
 for (const chapitre of discardedChapters) {
-  for (const media of chapitreMedia(chapitre)) {
+  for (const media of chapterMedia(chapitre)) {
     if (media.type === "illustration") plancheIllustrations.push(media);
     else plancheAnimations.push(media);
   }
