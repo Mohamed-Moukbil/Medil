@@ -119,30 +119,9 @@ const regimeSinusoidalForce: PhysicsCourseChapter = {
     "Utiliser les impédances complexes des composants linéaires.",
     "Interpréter une résonance et le facteur de qualité.",
   ],
-  sections: [
-    {
-      id: "reponse-forcee",
-      kicker: "01 · La réponse",
-      title: "La réponse permanente à une excitation sinusoïdale",
-      paragraphs: [
-        String.raw`Lorsqu’un circuit linéaire est soumis à une excitation sinusoïdale, le régime transitoire s’éteint et le régime permanent est sinusoïdal de même pulsation. Son amplitude et son déphasage dépendent de la pulsation d’excitation.`,
-        String.raw`L’impédance complexe d’un dipôle généralise la loi d’Ohm en régime sinusoïdal. Les associations en série et en parallèle se calculent comme celles des résistances, ce qui permet de résoudre les circuits sans équation différentielle.`,
-      ],
-      formula: String.raw`\underline{Z}_R=R,\qquad \underline{Z}_L=jL\omega,\qquad \underline{Z}_C=\frac{1}{jC\omega}`,
-      note: String.raw`À basse fréquence, un condensateur se comporte comme un circuit ouvert et une bobine comme un fil ; c’est l’inverse à haute fréquence.`,
-    },
-    {
-      id: "resonance",
-      kicker: "02 · Résonance",
-      title: "Oscillations forcées et résonance",
-      paragraphs: [
-        String.raw`Lorsque l’excitation est sinusoïdale, l’oscillateur atteint un régime forcé de même pulsation. L’amplitude passe par un maximum à la résonance, d’autant plus marquée que l’amortissement est faible.`,
-        String.raw`Le facteur de qualité mesure l’acuité de la résonance : il est grand lorsque l’amortissement est petit. En électricité, il est égal au rapport entre la pulsation propre et la largeur de la bande passante.`,
-      ],
-      formula: String.raw`Q=\frac{1}{2\xi}=\frac{\omega_0}{\Delta\omega}`,
-      note: String.raw`Pour un circuit RLC série, <span class="inline-tex" data-tex="\omega_0=1/\sqrt{LC}"></span> et <span class="inline-tex" data-tex="Q=\frac{1}{R}\sqrt{L/C}"></span>.`,
-    },
-  ],
+  // Contenu riche chargé à la demande via `loadPhysiqueRichChapter`.
+  sections: [],
+  richSectionCount: 15,
 };
 
 const filtrage: PhysicsCourseChapter = {
@@ -179,30 +158,9 @@ const transitionsPhases: PhysicsCourseChapter = {
     "Lire un diagramme de phases d’un corps pur.",
     "Relier pression saturante et température.",
   ],
-  sections: [
-    {
-      id: "changement-phase",
-      kicker: "01 · Les transitions",
-      title: "Changements d’état et enthalpie de transition",
-      paragraphs: [
-        String.raw`Une transition de phase fait passer un corps d’un état physique à un autre : fusion, solidification, vaporisation, liquéfaction ou sublimation. Sous pression donnée, elle se produit à température constante.`,
-        String.raw`L’énergie nécessaire au changement d’état est l’enthalpie de transition. Elle est proportionnelle à la masse transformée et ne modifie pas la température tant que les deux phases coexistent.`,
-      ],
-      formula: String.raw`Q=m\,L_{\mathrm{transition}}=n\,\Delta_{\mathrm{transition}}H`,
-      note: String.raw`La vaporisation demande beaucoup plus d’énergie que la fusion : il faut séparer complètement les entités, et pas seulement détruire l’ordre cristallin.`,
-    },
-    {
-      id: "diagramme-phases",
-      kicker: "02 · Le diagramme",
-      title: "Diagramme de phases et équilibre liquide-vapeur",
-      paragraphs: [
-        String.raw`Le diagramme pression-température d’un corps pur délimite les domaines solide, liquide et gazeux. Les trois courbes d’équilibre se rencontrent au point triple, où les trois phases coexistent.`,
-        String.raw`La courbe de vaporisation s’arrête au point critique, au-delà duquel liquide et gaz ne sont plus distincts. La pression de vapeur saturante augmente avec la température.`,
-      ],
-      formula: String.raw`\frac{\mathrm{d}P}{\mathrm{d}T}=\frac{\Delta_{\mathrm{transition}}H}{T\,\Delta_{\mathrm{transition}}V}`,
-      note: String.raw`L’équation de Clapeyron donne la pente des courbes du diagramme. Pour l’équilibre liquide-vapeur, elle conduit à la loi de Clausius-Clapeyron.`,
-    },
-  ],
+  // Contenu riche chargé à la demande via `loadPhysiqueRichChapter`.
+  sections: [],
+  richSectionCount: 16,
 };
 
 const inductionParent = physique("induction-forces-laplace");

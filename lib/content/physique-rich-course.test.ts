@@ -43,6 +43,9 @@ import { PHYSIQUE_STRUCTURE_PROPRIETES_SOLIDES_CONTENT } from "./physique-struct
 import { PHYSIQUE_TRANSFORMATIONS_SOLUTION_AQUEUSE_CONTENT } from "./physique-transformations-solution-aqueuse";
 import { PHYSIQUE_ACIDE_BASE_PRECIPITATION_CONTENT } from "./physique-acide-base-precipitation";
 import { PHYSIQUE_OXYDOREDUCTION_CONTENT } from "./physique-oxydoreduction";
+import { PHYSIQUE_STRUCTURE_PROPRIETES_MACROSCOPIQUES_CONTENT } from "./physique-structure-proprietes-macroscopiques";
+import { PHYSIQUE_REGIME_SINUSOIDAL_FORCE_CONTENT } from "./physique-regime-sinusoidal-force";
+import { PHYSIQUE_TRANSITIONS_DE_PHASES_CONTENT } from "./physique-transitions-de-phases";
 import { loadPhysiqueRichChapter } from "./physique-rich-chapters";
 import { PHYSIQUE_CHIMIE_MPSI_CHAPTERS } from "./physique-chimie-mpsi";
 import { PHYSIQUE_CHIMIE_PCSI_CHAPTERS } from "./physique-chimie-pcsi";
@@ -303,7 +306,7 @@ describe("chapitres riches de physique (ARQS, circuits, oscillateurs, filtrage, 
     ).toBe(true);
   });
 
-  it("composent le chapitre MP2I « deux ordres » et préservent le régime sinusoïdal forcé compact", async () => {
+  it("composent le chapitre MP2I « deux ordres » et chargent le régime sinusoïdal forcé riche", async () => {
     const content = await loadPhysiqueRichChapter("circuit-lineaire-deux-ordres");
     expect(content?.sections).toHaveLength(16);
     expect(content?.sections[15]?.id).toBe("16");
@@ -319,12 +322,11 @@ describe("chapitres riches de physique (ARQS, circuits, oscillateurs, filtrage, 
     const regimeSinusoidal = PHYSIQUE_CHIMIE_MP2I_CHAPTERS.find(
       (entry) => entry.id === "regime-sinusoidal-force",
     );
-    expect(regimeSinusoidal?.sections).toHaveLength(2);
-    expect(
-      regimeSinusoidal?.sections.every(
-        (section) => section && section.paragraphs.length > 0,
-      ),
-    ).toBe(true);
+    expect(regimeSinusoidal?.sections).toEqual([]);
+    expect(regimeSinusoidal?.richSectionCount).toBe(15);
+    await expect(
+      loadPhysiqueRichChapter("regime-sinusoidal-force"),
+    ).resolves.toBe(PHYSIQUE_REGIME_SINUSOIDAL_FORCE_CONTENT);
   });
 
   it("ne laisse aucune syntaxe brute dans les textes des nouveaux chapitres", () => {
@@ -688,6 +690,97 @@ describe("chapitres riches de physique-chimie MPSI — deuxième semestre (19 ch
     ];
     for (const content of contents) {
       if (!content) throw new Error("Contenu riche introuvable");
+      for (const text of collectText({ sections: content.sections })) {
+        const output = renderCourseText(text);
+        expect(output).not.toContain("$");
+        expect(output).not.toContain("**");
+      }
+    }
+  });
+});
+
+const RICH_PHYSIQUE_CHAPTERS_4 = [
+  { id: "structure-proprietes-macroscopiques", content: PHYSIQUE_STRUCTURE_PROPRIETES_MACROSCOPIQUES_CONTENT, sections: 15, subsections: 30, illustrations: 15, animations: 15 },
+  { id: "regime-sinusoidal-force", content: PHYSIQUE_REGIME_SINUSOIDAL_FORCE_CONTENT, sections: 15, subsections: 44, illustrations: 9, animations: 7 },
+  { id: "transitions-de-phases", content: PHYSIQUE_TRANSITIONS_DE_PHASES_CONTENT, sections: 16, subsections: 46, illustrations: 15, animations: 15 },
+] as const;
+
+describe("chapitres riches ajoutés : structure macroscopique MPSI, régime sinusoïdal forcé et transitions de phases MP2I", () => {
+  it("remplacent les sections compactes en MPSI/MP2I, chargés à la demande", async () => {
+    const parent = PHYSIQUE_CHIMIE_MPSI_CHAPTERS.find(
+      (entry) => entry.id === "structure-proprietes-macroscopiques",
+    );
+    expect(parent?.sections).toEqual([]);
+    expect(parent?.richContent).toBeUndefined();
+    expect(parent?.richSectionCount).toBe(15);
+    expect(parent?.parts).toEqual([
+      "structure-entites-chimiques",
+      "relations-structure-proprietes",
+    ]);
+
+    for (const { id, content, sections } of RICH_PHYSIQUE_CHAPTERS_4) {
+      await expect(loadPhysiqueRichChapter(id)).resolves.toBe(content);
+      expect(content.sections).toHaveLength(sections);
+    }
+
+    for (const id of [
+      "structure-proprietes-macroscopiques",
+      "regime-sinusoidal-force",
+      "transitions-de-phases",
+    ]) {
+      const mp2i = PHYSIQUE_CHIMIE_MP2I_CHAPTERS.find((entry) => entry.id === id);
+      expect(mp2i?.sections).toEqual([]);
+    }
+    expect(
+      PHYSIQUE_CHIMIE_MP2I_CHAPTERS.find(
+        (entry) => entry.id === "transitions-de-phases",
+      )?.richSectionCount,
+    ).toBe(16);
+  });
+
+  it("conservent parties, sous-parties, illustrations et animations SMIL", () => {
+    for (const { content, sections, subsections, illustrations, animations } of RICH_PHYSIQUE_CHAPTERS_4) {
+      expect(content.sections.map((section) => section.id)).toEqual(
+        Array.from({ length: sections }, (_, index) => String(index + 1)),
+      );
+      expect(subsectionsOf(content)).toHaveLength(subsections);
+      for (const subsection of subsectionsOf(content)) {
+        expect(subsection.blocks.length).toBeGreaterThan(0);
+      }
+
+      const blocks = blocksOf(content);
+      expect(blocks.every((block) => KNOWN_BLOCK_TYPES.includes(block.type))).toBe(true);
+      const ills = blocks.filter((block) => block.type === "illustration");
+      const anims = blocks.filter((block) => block.type === "animation");
+      expect(ills).toHaveLength(illustrations);
+      expect(anims).toHaveLength(animations);
+      expect(ills.every((block) => Boolean(block.svg))).toBe(true);
+      expect(
+        anims.every(
+          (block) =>
+            Boolean(block.svg) &&
+            block.svg?.startsWith("<svg") &&
+            block.svg.includes("<animate"),
+        ),
+      ).toBe(true);
+    }
+
+    const structure = blocksOf(PHYSIQUE_STRUCTURE_PROPRIETES_MACROSCOPIQUES_CONTENT);
+    expect(structure.filter((block) => block.type === "truth_table")).toHaveLength(15);
+    expect(structure.filter((block) => block.type === "example")).toHaveLength(15);
+
+    const transitions = blocksOf(PHYSIQUE_TRANSITIONS_DE_PHASES_CONTENT);
+    expect(
+      transitions.filter((block) => block.type === "remark" && block.title === "Points clés à retenir"),
+    ).toHaveLength(15);
+    expect(transitions.filter((block) => block.type === "exercise")).toHaveLength(4);
+
+    const regime = blocksOf(PHYSIQUE_REGIME_SINUSOIDAL_FORCE_CONTENT);
+    expect(regime.filter((block) => block.type === "exercise")).toHaveLength(3);
+  });
+
+  it("ne laisse aucune syntaxe brute dans les textes des trois nouveaux chapitres", () => {
+    for (const { content } of RICH_PHYSIQUE_CHAPTERS_4) {
       for (const text of collectText({ sections: content.sections })) {
         const output = renderCourseText(text);
         expect(output).not.toContain("$");

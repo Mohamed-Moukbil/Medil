@@ -248,18 +248,9 @@ export const PHYSIQUE_CHIMIE_SEMESTER_1: PhysicsCourseChapter[] = [
       "Identifier les interactions intermoléculaires mises en jeu.",
       "Expliquer une propriété macroscopique par la cohésion du milieu.",
     ],
-    sections: [
-      {
-        id: "structure-proprietes",
-        kicker: "01 · Vue d’ensemble",
-        title: "De la structure aux propriétés",
-        paragraphs: [
-          String.raw`Les propriétés macroscopiques d’un corps dépendent de la nature des entités qui le constituent et des interactions entre elles. La géométrie, la polarité et les liaisons hydrogène expliquent la cohésion, la solubilité et les températures de changement d’état.`,
-          String.raw`Deux entités de même formule brute peuvent avoir des propriétés très différentes : c’est le cas des isomères, dont la structure et donc les interactions varient.`,
-        ],
-        note: String.raw`Cette fiche rassemble deux sections du programme. Chacune a sa page détaillée ci-dessous.`,
-      },
-    ],
+    // Contenu riche chargé à la demande via `loadPhysiqueRichChapter`.
+    sections: [],
+    richSectionCount: 15,
     parts: ["structure-entites-chimiques", "relations-structure-proprietes"],
   },
   {

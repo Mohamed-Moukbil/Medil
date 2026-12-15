@@ -69,6 +69,18 @@ const RICH_CHAPTER_LOADERS: Record<
     content: (await import("./physique-relations-structure-proprietes"))
       .PHYSIQUE_RELATIONS_STRUCTURE_PROPRIETES_CONTENT,
   }),
+  "structure-proprietes-macroscopiques": async () => ({
+    content: (await import("./physique-structure-proprietes-macroscopiques"))
+      .PHYSIQUE_STRUCTURE_PROPRIETES_MACROSCOPIQUES_CONTENT,
+  }),
+  "regime-sinusoidal-force": async () => ({
+    content: (await import("./physique-regime-sinusoidal-force"))
+      .PHYSIQUE_REGIME_SINUSOIDAL_FORCE_CONTENT,
+  }),
+  "transitions-de-phases": async () => ({
+    content: (await import("./physique-transitions-de-phases"))
+      .PHYSIQUE_TRANSITIONS_DE_PHASES_CONTENT,
+  }),
   // Variante MP2I « premier et deuxième ordre » : le cours du premier ordre,
   // augmenté des parties « oscillateur harmonique amorti » (mise en équation
   // et trois régimes) du chapitre Oscillateurs, renumérotées en partie 16.
