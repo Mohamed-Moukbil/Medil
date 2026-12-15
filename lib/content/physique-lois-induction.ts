@@ -37,7 +37,8 @@ type RawMedia = {
 type RawPage = {
   page_number?: number;
   page?: number;
-  title: string;
+  titre?: string;
+  title?: string;
   contenu?: RawBlock[];
   illustrations?: RawMedia[];
   animations?: RawMedia[];
@@ -54,9 +55,13 @@ function subsectionTitle(block: RawBlock, pageTitle: string): string {
 
 function buildSections(pages: RawPage[]): MathsRichChapterContent["sections"] {
   return pages.map((page, pageIndex) => {
+    const pageTitle =
+      page.titre ??
+      page.title ??
+      `Page ${page.page_number ?? page.page ?? pageIndex + 1}`;
     const subsections = (page.contenu ?? []).map((block, index) => ({
       id: `${pageIndex + 1}.${index + 1}`,
-      title: subsectionTitle(block, page.title),
+      title: subsectionTitle(block, pageTitle),
       blocks: typedBlocks(block),
     }));
 
@@ -78,7 +83,7 @@ function buildSections(pages: RawPage[]): MathsRichChapterContent["sections"] {
 
     return {
       id: String(pageIndex + 1),
-      title: page.title,
+      title: pageTitle,
       subsections,
     };
   });
