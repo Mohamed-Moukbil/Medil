@@ -36,7 +36,8 @@ describe("rich text inline maths", () => {
     expect(out).toContain('class="katex"');
     expect(out).not.toContain("data-tex");
     expect(out).not.toContain("inline-tex");
-    expect(out).not.toContain("&gt;");
-    expect(out).not.toContain("&lt;");
+    // Les signes > et < décodés sont rendus par KaTeX (classe mrel) :
+    // leurs entités HTML dans le rendu mathématique sont attendues.
+    expect(out).toContain('class="mrel"');
   });
 });
