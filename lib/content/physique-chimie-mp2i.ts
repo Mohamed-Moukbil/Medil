@@ -18,10 +18,6 @@ function findChapter(id: string): PhysicsCourseChapter {
   return chapter;
 }
 
-function sectionsOf(id: string) {
-  return findChapter(id).sections;
-}
-
 const ONDES = "Ondes et signaux";
 const ENERGIE = "L’énergie : conversions et transferts";
 const MATIERE = "Constitution et transformations de la matière";
@@ -75,24 +71,15 @@ const particulesChargees = physique("particules-chargees-champs");
 
 const equilibreThermodynamique: PhysicsCourseChapter = {
   ...physique("descriptions-systeme-equilibre"),
+  // Identifiant propre : contenu riche composé dans
+  // `physique-rich-chapters.ts` (cours MPSI + phase condensée en partie 7).
+  id: "descriptions-systeme-equilibre-mp2i",
   number: "3.1",
   semester: 1,
   title:
     "Descriptions microscopique et macroscopique d’un système : modèle du gaz parfait et de la phase condensée incompressible indilatable",
-  sections: [
-    ...sectionsOf("descriptions-systeme-equilibre"),
-    {
-      id: "phase-condensee",
-      kicker: "03 · Phase condensée",
-      title: "Le modèle de la phase condensée incompressible indilatable",
-      paragraphs: [
-        String.raw`Une phase condensée, solide ou liquide, est souvent modélisée comme incompressible et indilatable : son volume ne dépend pratiquement ni de la pression ni de la température, et sa masse volumique reste constante.`,
-        String.raw`Dans ce modèle, le travail des forces de pression est négligeable devant les transferts thermiques. L’énergie interne et l’enthalpie ne dépendent alors que de la température.`,
-      ],
-      formula: String.raw`\mathrm{d}V=0,\qquad \Delta U=\Delta H=mc\,\Delta T`,
-      note: String.raw`La capacité thermique massique de l’eau liquide vaut environ <span class="inline-tex" data-tex="4{,}18\ \mathrm{kJ\,kg^{-1}\,K^{-1}}"></span>.`,
-    },
-  ],
+  sections: [],
+  richSectionCount: 7,
 };
 
 const bilanEnergie: PhysicsCourseChapter = {
@@ -108,10 +95,11 @@ const bilanEnergie: PhysicsCourseChapter = {
     "Appliquer le premier principe à un système fermé.",
     "Utiliser l’enthalpie et les capacités thermiques.",
   ],
-  sections: [
-    ...sectionsOf("energie-echangee-transformation"),
-    sectionsOf("premier-principe-bilans-energie")[0],
-  ],
+  // Contenu riche composé dans `physique-rich-chapters.ts` : cours
+  // « Énergie échangée… » (8 parties) + première partie du « Premier
+  // principe » (renumérotée en partie 9).
+  sections: [],
+  richSectionCount: 9,
 };
 
 /* ------------------------------------------------------------------ */

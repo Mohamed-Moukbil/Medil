@@ -1,0 +1,923 @@
+{
+  "metadata": {
+    "title": "Introduction à la physique quantique",
+    "subtitle": "Dualité onde-corpuscule, fonction d'onde, inégalités de Heisenberg et quantification de l'énergie",
+    "level": "CPGE — MPSI (1re année)",
+    "discipline": "Physique",
+    "module": "Ondes et Physique Quantique",
+    "target_pages": 15,
+    "language": "fr",
+    "prerequisites": [
+      "Mécanique du point matériel : énergie cinétique, quantité de mouvement, conservation de l'énergie mécanique",
+      "Optique ondulatoire : interférences à deux ondes, diffraction, chemin optique et déphasage",
+      "Ondes progressives et stationnaires : onde plane progressive harmonique (OPPH), modes propres d'une corde vibrante",
+      "Outils mathématiques : nombres complexes, intégration sur un intervalle, équations différentielles linéaires d'ordre 2"
+    ],
+    "program_objectives": [
+      "Connaître et exploiter les relations de Planck-Einstein et de Louis de Broglie",
+      "Interpréter l'effet photoélectrique et la diffraction de particules matérielles",
+      "Relier la fonction d'onde à la densité volumique de probabilité de présence (postulat de Born)",
+      "Énoncer, interpréter et utiliser les inégalités de Heisenberg spatiales pour estimer des ordres de grandeur",
+      "Déterminer les niveaux d'énergie quantifiés et les fonctions propres d'une particule dans un puits infini à une dimension",
+      "Relier l'émission et l'absorption de photons aux transitions entre niveaux d'énergie quantifiés"
+    ],
+    "fundamental_constants": [
+      {
+        "name": "Constante de Planck",
+        "symbol": "$h$",
+        "value_si": "$6{,}626\\,070\\,15 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$",
+        "notes": "Exacte dans le SI depuis 2019"
+      },
+      {
+        "name": "Constante de Planck réduite",
+        "symbol": "$\\hbar = \\frac{h}{2\\pi}$",
+        "value_si": "$1{,}054\\,571\\,817 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$",
+        "notes": "Quantum élémentaire de moment cinétique"
+      },
+      {
+        "name": "Célérité de la lumière dans le vide",
+        "symbol": "$c$",
+        "value_si": "$2{,}997\\,924\\,58 \\times 10^{8}\\text{ m}\\cdot\\text{s}^{-1}$",
+        "notes": "Produit utile : $hc \\approx 1{,}986 \\times 10^{-25}\\text{ J}\\cdot\\text{m} \\approx 1\\,240\\text{ eV}\\cdot\\text{nm}$"
+      },
+      {
+        "name": "Charge élémentaire",
+        "symbol": "$e$",
+        "value_si": "$1{,}602\\,176\\,634 \\times 10^{-19}\\text{ C}$",
+        "notes": "$1\\text{ eV} = 1{,}602 \\times 10^{-19}\\text{ J}$"
+      },
+      {
+        "name": "Masse de l'électron",
+        "symbol": "$m_e$",
+        "value_si": "$9{,}109\\,383\\,7 \\times 10^{-31}\\text{ kg}$",
+        "notes": "Énergie de masse : $m_e c^2 \\approx 511\\text{ keV}$"
+      },
+      {
+        "name": "Masse du proton",
+        "symbol": "$m_p$",
+        "value_si": "$1{,}672\\,621\\,92 \\times 10^{-27}\\text{ kg}$",
+        "notes": "Énergie de masse : $m_p c^2 \\approx 938{,}3\\text{ MeV}$"
+      },
+      {
+        "name": "Rayon de Bohr",
+        "symbol": "$a_0 = \\frac{4\\pi\\varepsilon_0 \\hbar^2}{m_e e^2}$",
+        "value_si": "$5{,}291\\,77 \\times 10^{-11}\\text{ m} = 52{,}9\\text{ pm}$",
+        "notes": "Échelle spatiale caractéristique de l'atome d'hydrogène"
+      },
+      {
+        "name": "Énergie d'ionisation de l'hydrogène",
+        "symbol": "$E_I = \\frac{m_e e^4}{32\\pi^2 \\varepsilon_0^2 \\hbar^2}$",
+        "value_si": "$2{,}179 \\times 10^{-18}\\text{ J} = 13{,}60\\text{ eV}$",
+        "notes": "Constante de Rydberg : $R_H = \\frac{E_I}{hc} \\approx 1{,}097 \\times 10^{7}\\text{ m}^{-1}$"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "page_number": 1,
+      "chapter_number": 1,
+      "chapter_title": "Dualité onde-corpuscule pour la lumière : le photon",
+      "section_title": "1.1 Limites de la physique classique et expérience de l'effet photoélectrique",
+      "estimated_reading_minutes": 18,
+      "content_blocks": [
+        {
+          "type": "paragraph",
+          "text": "À la fin du $\\text{XIX}^{\\text{e}}$ siècle, l'édifice de la physique classique repose sur deux piliers majeurs : la **mécanique newtonienne**, qui décrit le mouvement des corps matériels suivant des trajectoires déterministes $\\vec{r}(t)$, et l'**électromagnétisme de Maxwell**, qui établit que la lumière est une onde électromagnétique transverse se propageant dans le vide à la célérité $c = (\\varepsilon_0 \\mu_0)^{-1/2}$. Pourtant, entre 1900 et 1925, plusieurs phénomènes expérimentaux à l'échelle atomique mettent en échec cette séparation stricte entre *ondes* et *corpuscules*."
+        },
+        {
+          "type": "remark",
+          "title": "Les trois impasses historiques de la physique classique",
+          "text": "1. **Le rayonnement du corps noir (Planck, 1900) :** L'application du théorème d'équipartition de l'énergie aux modes électromagnétiques d'une cavité isotherme conduit à la loi de Rayleigh-Jeans, qui diverge aux courtes longueurs d'onde (« catastrophe ultraviolette »). Max Planck résout le paradoxe en postulant que les échanges d'énergie entre matière et rayonnement s'effectuent par paquets discrets $\\Delta E = h\\nu$.\n2. **L'effet photoélectrique (Hertz 1887, Lenard 1902, Einstein 1905) :** L'extraction d'électrons d'un métal éclairé dépend de la fréquence $\\nu$ de la lumière et non de son intensité.\n3. **La stabilité et les spectres discrets des atomes (Rutherford 1911, Bohr 1913) :** Selon l'électromagnétisme classique, un électron en orbite accélérée autour d'un noyau devrait rayonner continûment et s'effondrer sur le noyau en environ $10^{-11}\\text{ s}$."
+        },
+        {
+          "type": "definition",
+          "title": "Effet photoélectrique",
+          "text": "L'**effet photoélectrique** désigne l'émission d'électrons (appelés *photoélectrons*) par un matériau — généralement un métal alcalin comme le césium, le potassium ou le sodium — lorsqu'il est exposé à un rayonnement électromagnétique de fréquence suffisamment élevée."
+        },
+        {
+          "type": "paragraph",
+          "text": "Le dispositif expérimental consiste en une ampoule à vide contenant deux électrodes : une **photocathode** $C$ recouverte du métal étudié et une **anode** collectrice $A$. Un générateur applique une tension réglable $U = V_A - V_C$ entre l'anode et la cathode, et un microampèremètre mesure le photocourant $I$."
+        },
+        {
+          "type": "theorem",
+          "title": "Lois expérimentales de l'effet photoélectrique (Lenard, 1902)",
+          "text": "Pour une photocathode métallique donnée éclairée par un faisceau monochromatique de fréquence $\\nu$ et de puissance lumineuse $\\mathcal{P}$ :\n- **Existence d'une fréquence seuil $\\nu_0$ :** Aucun électron n'est émis si $\\nu < \\nu_0$ (soit $\\lambda > \\lambda_0 = c/\\nu_0$), quelle que soit la puissance $\\mathcal{P}$ du faisceau et quelle que soit la durée d'exposition.\n- **Instantanéité de l'émission :** Dès que $\\nu > \\nu_0$, l'émission démarre en moins de $10^{-9}\\text{ s}$, même pour un éclairement extrêmement faible.\n- **Indépendance de l'énergie cinétique maximale vis-à-vis de $\\mathcal{P}$ :** Lorsque $U < 0$, les électrons sont freinés. Le courant s'annule pour une **tension d'arrêt** $U = -U_0$ ($U_0 > 0$). Par conservation de l'énergie mécanique entre $C$ et $A$, l'énergie cinétique maximale des photoélectrons à la sortie de la cathode vaut $E_{c,\\max} = e U_0$. Expérimentalement, $U_0$ (donc $E_{c,\\max}$) ne dépend *pas* de la puissance lumineuse $\\mathcal{P}$, mais croît affinement avec la fréquence $\\nu$.\n- **Proportionnalité du courant de saturation à $\\mathcal{P}$ :** Pour $U$ suffisamment grand ($U > 0$), tous les électrons émis atteignent l'anode : le courant tend vers un palier $I_{\\text{sat}}$ proportionnel à la puissance incidente $\\mathcal{P}$."
+        },
+        {
+          "type": "paragraph",
+          "text": "Ces quatre observations contredisent frontalement le modèle ondulatoire classique. Dans la théorie de Maxwell, le champ électrique $\\vec{E}$ de l'onde exerce sur un électron la force $\\vec{F} = -e\\vec{E}$ dont l'amplitude est proportionnelle à $\\sqrt{\\mathcal{P}}$. Ainsi, augmenter $\\mathcal{P}$ devrait augmenter l'énergie cinétique des électrons éjectés, et une onde de basse fréquence mais de très forte intensité devrait finir par arracher des électrons après un temps d'accumulation suffisant — ce qui n'est jamais observé."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p1_photoelectric_setup",
+          "title": "Dispositif expérimental et caractéristique courant-tension de l'effet photoélectrique",
+          "caption": "À gauche : cellule photoélectrique sous vide. À droite : caractéristique I(U) montrant la tension d'arrêt U₀ indépendante de la puissance lumineuse P.",
+          "key_takeaways": [
+            "La tension d'arrêt U₀ ne dépend que de la fréquence ν et du métal de la cathode.",
+            "Le courant de saturation I_sat est proportionnel au flux lumineux incident P."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 380' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='380' rx='12' fill='#f8fafc'/><text x='200' y='30' text-anchor='middle' font-family='system-ui, sans-serif' font-size='15' font-weight='700' fill='#1e293b'>1. Cellule photoélectrique</text><text x='590' y='30' text-anchor='middle' font-family='system-ui, sans-serif' font-size='15' font-weight='700' fill='#1e293b'>2. Caractéristique I(U)</text><ellipse cx='195' cy='155' rx='135' ry='85' fill='#e0f2fe' fill-opacity='0.45' stroke='#0284c7' stroke-width='2.5'/><path d='M 105 110 Q 85 155 105 200' fill='none' stroke='#3730a3' stroke-width='6' stroke-linecap='round'/><text x='75' y='158' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#3730a3'>C</text><line x1='280' y1='130' x2='280' y2='180' stroke='#475569' stroke-width='5' stroke-linecap='round'/><text x='292' y='158' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#475569'>A</text><path d='M 210 60 L 185 85 L 195 85 L 170 110 L 180 110 L 145 140' fill='none' stroke='#d97706' stroke-width='2.5'/><polygon points='140,145 152,141 145,133' fill='#d97706'/><text x='220' y='65' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#d97706'>Photons hν</text><circle cx='145' cy='148' r='4' fill='#e11d48'/><line x1='152' y1='148' x2='210' y2='148' stroke='#e11d48' stroke-width='1.8' stroke-dasharray='4,3'/><polygon points='215,148 207,144 207,152' fill='#e11d48'/><text x='172' y='138' font-family='system-ui, sans-serif' font-size='12' font-weight='600' fill='#e11d48'>e⁻</text><polyline points='95,155 45,155 45,310 340,310 340,155 280,155' fill='none' stroke='#334155' stroke-width='2'/><rect x='165' y='296' width='55' height='28' rx='4' fill='#ffffff' stroke='#334155' stroke-width='2'/><text x='192' y='315' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>U = V_A - V_C</text><circle cx='340' cy='230' r='15' fill='#ffffff' stroke='#334155' stroke-width='2'/><text x='340' y='235' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#334155'>μA</text><line x1='410' y1='290' x2='765' y2='290' stroke='#334155' stroke-width='2'/><polygon points='770,290 760,285 760,295' fill='#334155'/><line x1='550' y1='335' x2='550' y2='60' stroke='#334155' stroke-width='2'/><polygon points='550,55 545,65 555,65' fill='#334155'/><text x='755' y='312' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#334155'>U</text><text x='532' y='72' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#334155'>I</text><path d='M 465 290 C 495 288, 525 140, 585 115 L 745 115' fill='none' stroke='#3730a3' stroke-width='3'/><path d='M 465 290 C 495 289, 525 205, 585 190 L 745 190' fill='none' stroke='#0284c7' stroke-width='3' stroke-dasharray='6,4'/><circle cx='465' cy='290' r='5' fill='#e11d48'/><text x='455' y='312' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#e11d48'>-U₀</text><text x='675' y='105' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#3730a3'>Puissance 2P (I_sat2)</text><text x='675' y='180' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#0284c7'>Puissance P (I_sat1)</text></svg>"
+        }
+      ],
+      "animations": []
+    },
+    {
+      "page_number": 2,
+      "chapter_number": 1,
+      "chapter_title": "Dualité onde-corpuscule pour la lumière : le photon",
+      "section_title": "1.2 Le quantum de lumière d'Einstein, quantité de mouvement du photon et diffusion Compton",
+      "estimated_reading_minutes": 20,
+      "content_blocks": [
+        {
+          "type": "theorem",
+          "title": "Postulat d'Einstein (1905) — Relation de Planck-Einstein",
+          "text": "Une onde électromagnétique monochromatique de fréquence $\\nu$ (pulsation $\\omega = 2\\pi\\nu$, longueur d'onde dans le vide $\\lambda = c/\\nu$) est constituée de quanta élémentaires d'énergie appelés **photons**. Chaque photon transporte un quantum d'énergie :\n$$E = h\\nu = \\hbar\\omega = \\frac{hc}{\\lambda}$$"
+        },
+        {
+          "type": "derivation",
+          "title": "Bilan énergétique de l'effet photoélectrique et détermination de $h$",
+          "text": "Lorsqu'un photon d'énergie $h\\nu$ est absorbé en totalité par un électron de conduction du métal, cette énergie sert d'une part à vaincre le **travail d'extraction** $W_s$ (énergie minimale nécessaire pour extraire l'électron du puits de potentiel métallique, typiquement de $2\\text{ eV}$ à $5\\text{ eV}$), et d'autre part à communiquer à l'électron une énergie cinétique $E_c \\le E_{c,\\max}$ (l'égalité ayant lieu pour les électrons situés en surface ne subissant pas de chocs inélastiques internes) :\n$$h\\nu = W_s + E_{c,\\max}$$\nEn posant $W_s = h\\nu_0$, on retrouve immédiatement toutes les lois expérimentales :\n1. L'extraction exige $E_{c,\\max} \\ge 0 \\iff \\nu \\ge \\nu_0 = \\frac{W_s}{h}$.\n2. L'absorption étant un processus individuel photon-électron, le transfert est instantané dès qu'un premier photon atteint la cathode.\n3. La tension d'arrêt $U_0$ vérifie la relation affine de Millikan :\n$$U_0(\\nu) = \\frac{h}{e}(\\nu - \\nu_0) = \\frac{h}{e}\\nu - \\frac{W_s}{e}$$\nLa mesure expérimentale de la pente de la droite $U_0(\\nu)$ permet une détermination précise du rapport $h/e$, donc de la constante de Planck $h$."
+        },
+        {
+          "type": "theorem",
+          "title": "Quantité de mouvement du photon",
+          "text": "Un photon se propageant dans la direction du vecteur unitaire $\\vec{u}$ (vecteur d'onde $\\vec{k} = \\frac{2\\pi}{\\lambda}\\vec{u}$) est une particule de **masse nulle** ($m_\\gamma = 0$) possédant une quantité de mouvement :\n$$\\vec{p} = \\frac{E}{c}\\vec{u} = \\frac{h\\nu}{c}\\vec{u} = \\frac{h}{\\lambda}\\vec{u} = \\hbar\\vec{k}$$"
+        },
+        {
+          "type": "remark",
+          "title": "Justification relativiste et pression de radiation",
+          "text": "En relativité restreinte, l'énergie $E$ et la norme $p$ de la quantité de mouvement d'une particule de masse $m$ sont reliées par $E^2 = p^2 c^2 + m^2 c^4$. Pour un photon ($m = 0$), cette relation donne $E = pc$, soit $p = E/c = h/\\lambda$. Cette impulsion explique la **pression de radiation** : un faisceau d'éclairement énergétique $\\Pi$ (en $\\text{W}\\cdot\\text{m}^{-2}$) transporte $\\Phi = \\Pi / (h\\nu)$ photons par unité de temps et de surface, exerçant sur une paroi parfaitement absorbante une pression $P_{\\text{rad}} = \\Phi p = \\frac{\\Pi}{c}$ (et $2\\Pi/c$ sur un miroir parfait)."
+        },
+        {
+          "type": "example",
+          "title": "Application classique : la diffusion Compton (1923)",
+          "text": "Lorsqu'un photon X de longueur d'onde $\\lambda$ entre en collision élastique avec un électron initialement au repos (masse $m_e$) et est diffusé d'un angle $\\theta$, la conservation de l'énergie totale et de la quantité de mouvement s'écrit :\n$$\\frac{hc}{\\lambda} + m_e c^2 = \\frac{hc}{\\lambda'} + \\sqrt{p_e^2 c^2 + m_e^2 c^4} \\qquad \\text{et} \\qquad \\vec{p}_\\gamma = \\vec{p}'_\\gamma + \\vec{p}_e$$\nEn isolant $p_e^2 c^2$ dans les deux équations, on obtient le décalage Compton indépendant de $\\lambda$ :\n$$\\Delta \\lambda = \\lambda' - \\lambda = \\lambda_C (1 - \\cos\\theta) \\qquad \\text{avec} \\qquad \\lambda_C = \\frac{h}{m_e c} \\approx 2{,}426\\text{ pm}$$\nCe décalage spectral confirme de manière irréfutable la nature corpusculaire de l'impulsion du photon."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p2_millikan_compton",
+          "title": "Droite de Millikan Ec,max(ν) et cinématique de la diffusion Compton",
+          "caption": "À gauche : seuil photoélectrique ν₀ et pente universelle h. À droite : diffusion élastique photon-électron.",
+          "key_takeaways": [
+            "Toutes les droites Ec,max(ν) pour différents métaux sont parallèles de pente h.",
+            "En diffusion Compton, la longueur d'onde diffusée λ' est toujours supérieure à λ."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 360' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='360' rx='12' fill='#f8fafc'/><text x='200' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='14' font-weight='700' fill='#1e293b'>1. Loi de Millikan : Ec,max = hν - Ws</text><text x='600' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='14' font-weight='700' fill='#1e293b'>2. Diffusion Compton</text><line x1='85' y1='220' x2='365' y2='220' stroke='#334155' stroke-width='2'/><polygon points='370,220 360,215 360,225' fill='#334155'/><line x1='100' y1='325' x2='100' y2='55' stroke='#334155' stroke-width='2'/><polygon points='100,50 95,60 105,60' fill='#334155'/><text x='358' y='240' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#334155'>ν</text><text x='52' y='68' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#334155'>Ec,max</text><line x1='100' y1='280' x2='180' y2='220' stroke='#3730a3' stroke-width='2' stroke-dasharray='5,4'/><line x1='180' y1='220' x2='330' y2='107.5' stroke='#3730a3' stroke-width='3'/><line x1='100' y1='310' x2='220' y2='220' stroke='#059669' stroke-width='2' stroke-dasharray='5,4'/><line x1='220' y1='220' x2='350' y2='122.5' stroke='#059669' stroke-width='3'/><circle cx='180' cy='220' r='4.5' fill='#e11d48'/><circle cx='220' cy='220' r='4.5' fill='#e11d48'/><text x='172' y='208' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#3730a3'>ν₀(Cs)</text><text x='222' y='238' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#059669'>ν₀(Na)</text><text x='58' y='284' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#3730a3'>-Ws(Cs)</text><text x='58' y='314' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#059669'>-Ws(Na)</text><text x='245' y='132' transform='rotate(-37 245 132)' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#3730a3'>Pente = h</text><line x1='430' y1='180' x2='565' y2='180' stroke='#d97706' stroke-width='3'/><polygon points='570,180 560,175 560,185' fill='#d97706'/><text x='470' y='168' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#d97706'>Photon (λ, p = h/λ)</text><line x1='580' y1='180' x2='750' y2='180' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,4'/><circle cx='580' cy='180' r='9' fill='#0284c7'/><text x='575' y='205' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#0284c7'>e⁻ au repos</text><line x1='588' y1='174' x2='725' y2='85' stroke='#d97706' stroke-width='2.5'/><polygon points='730,82 719,83 724,91' fill='#d97706'/><text x='655' y='92' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#d97706'>Photon diffusé (λ' &gt; λ)</text><line x1='588' y1='186' x2='715' y2='285' stroke='#e11d48' stroke-width='2.5'/><polygon points='720,289 715,279 709,286' fill='#e11d48'/><text x='645' y='275' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#e11d48'>Électron de recul (p_e)</text><path d='M 630 180 A 50 50 0 0 0 622 153' fill='none' stroke='#334155' stroke-width='1.5'/><text x='638' y='168' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>θ</text></svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p2_photoelectric",
+          "title": "Comparaison seuil photoélectrique : lumière rouge (ν < ν₀) vs lumière UV (ν > ν₀)",
+          "type": "manim_script",
+          "description": "Animation montrant l'arrivée de photons sur une surface métallique : sous le seuil ν₀, aucun électron n'est extrait même à fort flux ; au-dessus de ν₀, chaque photon éjecte instantanément un photoélectron.",
+          "duration_seconds": 14,
+          "manim_python_code": "from manim import *\n\nclass PhotoelectricThreshold(Scene):\n    def construct(self):\n        title = Text(\"Effet photoélectrique : rôle de la fréquence seuil\", font_size=28).to_edge(UP)\n        metal = Rectangle(width=1.4, height=4.5, fill_color=BLUE_E, fill_opacity=0.85, stroke_color=BLUE_B).shift(LEFT * 2)\n        metal_label = MathTex(r\"\\text{Métal } (W_s = h\\nu_0)\", font_size=24).next_to(metal, DOWN)\n        electrons = VGroup(*[Dot(metal.get_center() + UP * y + RIGHT * 0.3, color=YELLOW) for y in [-1.4, -0.5, 0.5, 1.4]])\n        self.play(Write(title), FadeIn(metal), Write(metal_label), FadeIn(electrons))\n\n        red_lbl = MathTex(r\"\\nu < \\nu_0 \\Rightarrow E_{c,\\max} \\text{ impossible}\", color=RED, font_size=26).to_corner(UR).shift(DOWN * 0.8)\n        self.play(Write(red_lbl))\n        for i in range(2):\n            photon = Arrow(LEFT * 5.5 + UP * (0.5 - i), metal.get_left() + UP * (0.5 - i), color=RED, buff=0.05)\n            self.play(GrowArrow(photon), run_time=0.6)\n            self.play(Indicate(electrons[i+1], color=RED), FadeOut(photon), run_time=0.5)\n\n        self.play(FadeOut(red_lbl))\n        uv_lbl = MathTex(r\"\\nu > \\nu_0 \\Rightarrow E_{c,\\max} = h\\nu - W_s > 0\", color=PURPLE_A, font_size=26).to_corner(UR).shift(DOWN * 0.8)\n        self.play(Write(uv_lbl))\n        for i in range(2):\n            photon = Arrow(LEFT * 5.5 + UP * (1.4 - i * 1.9), metal.get_left() + UP * (1.4 - i * 1.9), color=PURPLE_A, buff=0.05)\n            e_target = electrons[3 - i * 2]\n            self.play(GrowArrow(photon), run_time=0.6)\n            self.play(FadeOut(photon), e_target.animate.shift(RIGHT * 6.5), run_time=1.0)\n        self.wait(1)",
+          "interactive_parameters": {
+            "frequency_THz": {
+              "min": 300,
+              "max": 1200,
+              "default": 750
+            },
+            "work_function_eV": {
+              "min": 1.8,
+              "max": 5.0,
+              "default": 2.3
+            },
+            "light_power_mW": {
+              "min": 1,
+              "max": 100,
+              "default": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "chapter_number": 2,
+      "chapter_title": "Dualité onde-corpuscule pour la matière : onde de de Broglie",
+      "section_title": "2.1 L'hypothèse de Louis de Broglie et les ordres de grandeur quantiques",
+      "estimated_reading_minutes": 16,
+      "content_blocks": [
+        {
+          "type": "paragraph",
+          "text": "En 1924, dans sa thèse de doctorat *Recherches sur la théorie des quanta*, le physicien français **Louis de Broglie** propose un renversement audacieux par symétrie : puisque la lumière, traditionnellement considérée comme une onde, manifeste des propriétés corpusculaires régies par $E = h\\nu$ et $p = h/\\lambda$, toute particule matérielle dotée d'une énergie $E$ et d'une quantité de mouvement $\\vec{p}$ doit réciproquement présenter un comportement ondulatoire."
+        },
+        {
+          "type": "theorem",
+          "title": "Relation de Louis de Broglie (1924)",
+          "text": "À toute particule matérielle de quantité de mouvement de norme $p$ est associée une **longueur d'onde de de Broglie** :\n$$\\lambda_{dB} = \\frac{h}{p}$$\nEn mécanique **non relativiste** ($v \\ll c$, soit $E_c \\ll mc^2$), $p = mv = \\sqrt{2m E_c}$, d'où :\n$$\\lambda_{dB} = \\frac{h}{mv} = \\frac{h}{\\sqrt{2m E_c}}$$\nEn régime **relativiste** (par exemple un électron accéléré sous une tension $U > 50\\text{ kV}$), $E^2 = (E_c + mc^2)^2 = p^2 c^2 + m^2 c^4$, d'où :\n$$\\lambda_{dB} = \\frac{hc}{\\sqrt{E_c(E_c + 2mc^2)}}$$"
+        },
+        {
+          "type": "table",
+          "title": "Ordres de grandeur de la longueur d'onde de de Broglie",
+          "headers": [
+            "Système physique",
+            "Masse $m$",
+            "Vitesse ou Énergie",
+            "Longueur d'onde $\\lambda_{dB}$",
+            "Échelle comparée $d$",
+            "Régime"
+          ],
+          "rows": [
+            [
+              "Électron dans un microscope (MET)",
+              "$9{,}11 \\times 10^{-31}\\text{ kg}$",
+              "$E_c = 100\\text{ keV}$",
+              "$3{,}7\\text{ pm}$",
+              "Atome ($100\\text{ pm}$)",
+              "Quantique (relativiste)"
+            ],
+            [
+              "Électron accéléré sous $100\\text{ V}$",
+              "$9{,}11 \\times 10^{-31}\\text{ kg}$",
+              "$E_c = 100\\text{ eV}$",
+              "$123\\text{ pm}$",
+              "Maille cristalline ($250\\text{ pm}$)",
+              "Quantique"
+            ],
+            [
+              "Neutron thermique à $300\\text{ K}$",
+              "$1{,}67 \\times 10^{-27}\\text{ kg}$",
+              "$E_c \\approx \\frac{3}{2}k_B T = 39\\text{ meV}$",
+              "$145\\text{ pm}$",
+              "Distance interatomique",
+              "Quantique"
+            ],
+            [
+              "Atome de rubidium ultra-froid",
+              "$1{,}44 \\times 10^{-25}\\text{ kg}$",
+              "$T = 100\\text{ nK}$ ($v \\approx 4{,}4\\text{ mm/s}$)",
+              "$1{,}0\\text{ }\\mu\\text{m}$",
+              "Piège optique ($10\\text{ }\\mu\\text{m}$)",
+              "Quantique"
+            ],
+            [
+              "Molécule de fullerène $\\text{C}_{60}$",
+              "$1{,}20 \\times 10^{-24}\\text{ kg}$",
+              "$v = 200\\text{ m}\\cdot\\text{s}^{-1}$",
+              "$2{,}8\\text{ pm}$",
+              "Fente nano-usinée ($100\\text{ nm}$)",
+              "Quantique"
+            ],
+            [
+              "Balle de tennis",
+              "$5{,}8 \\times 10^{-2}\\text{ kg}$",
+              "$v = 50\\text{ m}\\cdot\\text{s}^{-1}$",
+              "$2{,}3 \\times 10^{-34}\\text{ m}$",
+              "Diamètre ($6{,}5\\text{ cm}$)",
+              "Strictement classique"
+            ]
+          ]
+        },
+        {
+          "type": "remark",
+          "title": "Critère de validité de l'approximation classique",
+          "text": "Comme en optique où l'optique géométrique est valide lorsque $\\lambda \\ll a$ ($a$ étant la taille caractéristique des obstacles ou ouvertures), la **mécanique classique** est une approximation valide tant que la longueur d'onde de de Broglie de la particule est très inférieure aux dimensions caractéristiques $d$ de son environnement :\n$$\\lambda_{dB} \\ll d \\quad \\Longleftrightarrow \\quad \\text{comportement classique}$$\nLorsque $\\lambda_{dB} \\sim d$, les effets ondulatoires (diffraction, interférences, quantification) deviennent prépondérants."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p3_debroglie_scale",
+          "title": "Échelle logarithmique comparée des longueurs d'onde de de Broglie",
+          "caption": "Comparaison entre λ_dB de différents objets physiques et les échelles caractéristiques de la nature.",
+          "key_takeaways": [
+            "Les électrons de 100 eV et les neutrons thermiques ont λ_dB ≈ 0,1 nm, idéale pour diffracter sur les cristaux.",
+            "Pour tout objet macroscopique, λ_dB est inférieure de plus de 20 ordres de grandeur à la taille d'un noyau atomique."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 320' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='320' rx='12' fill='#f8fafc'/><text x='400' y='30' text-anchor='middle' font-family='system-ui, sans-serif' font-size='15' font-weight='700' fill='#1e293b'>Échelle logarithmique des longueurs d'onde de de Broglie λ_dB (en m)</text><line x1='60' y1='175' x2='740' y2='175' stroke='#334155' stroke-width='3'/><g font-family='system-ui, sans-serif' font-size='11' fill='#475569' text-anchor='middle'><line x1='80' y1='168' x2='80' y2='182' stroke='#334155' stroke-width='2'/><text x='80' y='198'>10⁻³⁴</text><line x1='240' y1='168' x2='240' y2='182' stroke='#334155' stroke-width='2'/><text x='240' y='198'>10⁻¹⁵</text><line x1='380' y1='168' x2='380' y2='182' stroke='#334155' stroke-width='2'/><text x='380' y='198'>10⁻¹²</text><line x1='520' y1='168' x2='520' y2='182' stroke='#334155' stroke-width='2'/><text x='520' y='198'>10⁻¹⁰</text><line x1='640' y1='168' x2='640' y2='182' stroke='#334155' stroke-width='2'/><text x='640' y='198'>10⁻⁶</text><line x1='730' y1='168' x2='730' y2='182' stroke='#334155' stroke-width='2'/><text x='730' y='198'>10⁻²</text></g><circle cx='85' cy='175' r='6' fill='#64748b'/><line x1='85' y1='169' x2='85' y2='100' stroke='#64748b' stroke-width='1.5'/><text x='125' y='88' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#475569'>Balle de tennis</text><text x='125' y='103' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' fill='#64748b'>2,3 × 10⁻³⁴ m</text><circle cx='240' cy='175' r='6' fill='#e11d48'/><line x1='240' y1='181' x2='240' y2='245' stroke='#e11d48' stroke-width='1.5'/><text x='240' y='262' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#e11d48'>Noyau atomique</text><text x='240' y='277' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' fill='#e11d48'>~ 1 fm (10⁻¹⁵ m)</text><circle cx='395' cy='175' r='6' fill='#d97706'/><line x1='395' y1='169' x2='395' y2='95' stroke='#d97706' stroke-width='1.5'/><text x='395' y='75' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#d97706'>Électron MET (100 keV)</text><text x='395' y='90' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' fill='#d97706'>3,7 pm &amp; C₆₀ (2,8 pm)</text><circle cx='525' cy='175' r='7' fill='#3730a3'/><line x1='525' y1='181' x2='525' y2='245' stroke='#3730a3' stroke-width='1.5'/><text x='525' y='262' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#3730a3'>e⁻ (100 eV) / Neutron</text><text x='525' y='277' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' fill='#3730a3'>~ 0,1 nm (maille cristal)</text><circle cx='640' cy='175' r='6' fill='#059669'/><line x1='640' y1='169' x2='640' y2='95' stroke='#059669' stroke-width='1.5'/><text x='640' y='75' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#059669'>Atomes froids (100 nK)</text><text x='640' y='90' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' fill='#059669'>~ 1 μm (optique atomique)</text></svg>"
+        }
+      ],
+      "animations": []
+    },
+    {
+      "page_number": 4,
+      "chapter_number": 2,
+      "chapter_title": "Dualité onde-corpuscule pour la matière : onde de de Broglie",
+      "section_title": "2.2 Confirmations expérimentales : diffraction cristalline et fentes d'Young particule par particule",
+      "estimated_reading_minutes": 18,
+      "content_blocks": [
+        {
+          "type": "example",
+          "title": "Expérience historique de Davisson et Germer (1927)",
+          "text": "Clinton Davisson et Lester Germer dirigent un faisceau monocinétique d'électrons accélérés sous une tension $U = 54\\text{ V}$ sur un monocristal de nickel dont les plans réticulaires sont séparés de $d = 215\\text{ pm}$. Ils observent un pic d'intensité électronique réfléchie pour un angle précis $\\theta$, satisfaisant la **condition de Bragg** bien connue pour la diffraction des rayons X :\n$$2d \\sin\\theta = k\\lambda_{dB} \\qquad (k \\in \\mathbb{N}^*)$$\nLe calcul théorique $\\lambda_{dB} = \\frac{h}{\\sqrt{2m_e e U}} = \\frac{6{,}626 \\times 10^{-34}}{\\sqrt{2 \\times 9{,}11 \\times 10^{-31} \\times 1{,}602 \\times 10^{-19} \\times 54}} \\approx 167\\text{ pm}$ concorde à moins de $1\\%$ avec la valeur déduite de l'angle de diffraction mesuré ($165\\text{ pm}$)."
+        },
+        {
+          "type": "paragraph",
+          "text": "La confirmation la plus profonde de la dualité onde-corpuscule provient de l'**expérience des fentes d'Young réalisée particule par particule** (réalisée avec des photons très atténués par Taylor en 1909, puis avec des électrons uniques par Merli, Missiroli et Pozzi en 1976 et Akira Tonomura en 1989). Les électrons sont émis *un par un* par un canon à électrons, de sorte qu'il n'y a jamais plus d'un seul électron présent dans le dispositif à un instant donné."
+        },
+        {
+          "type": "theorem",
+          "title": "Enseignements fondamentaux des fentes d'Young quantiques",
+          "text": "1. **Détection corpusculaire localisée :** Chaque électron produit sur l'écran un **impact ponctuel unique** (un pixel allumé), et non une tache étalée. L'électron ne se divise donc pas en deux demi-électrons.\n2. **Émergence statistique de la figure d'interférences :** Lorsque le nombre total $N$ d'électrons détectés devient grand ($N \\gtrsim 10^4$), la répartition spatiale des impacts reconstitue exactement la figure d'interférences à deux ondes d'interfrange :\n$$i = \\frac{\\lambda_{dB} D}{a}$$\n3. **Interférence d'une particule avec elle-même :** Puisque les électrons traversent le dispositif un par un, ils n'interagissent pas entre eux : *chaque électron interfère avec lui-même* en explorant simultanément les deux chemins possibles.\n4. **Destruction des interférences par la mesure du chemin (*which-path*) :** Si l'on place un détecteur derrière l'une des fentes afin de savoir par quelle fente passe chaque électron, la figure d'interférences disparaît aussitôt et laisse place à la somme incohérente des deux taches de diffraction individuelles."
+        },
+        {
+          "type": "remark",
+          "title": "Principe de complémentarité de Niels Bohr",
+          "text": "Les aspects ondulatoire (propagation, interférences) et corpusculaire (émission et détection localisées d'un quantum d'énergie et d'impulsion) sont **complémentaires** et mutuellement exclusifs dans un même dispositif expérimental : tout dispositif permettant de déterminer la trajectoire corpusculaire détruit la cohérence de phase nécessaire aux interférences."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p4_young_electrons",
+          "title": "Expérience des fentes d'Young électron par électron",
+          "caption": "Accumulation progressive des impacts ponctuels sur l'écran (N = 30, N = 600, N = 30 000) faisant apparaître les franges d'interférences.",
+          "key_takeaways": [
+            "Chaque détection individuelle est un point localisé (caractère corpusculaire).",
+            "La densité statistique des impacts suit la loi ondulatoire cos²(π a x / (λ_dB D))."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 350' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='350' rx='12' fill='#f8fafc'/><text x='400' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='15' font-weight='700' fill='#1e293b'>Fentes d'Young avec des électrons uniques (accumulation statistique)</text><rect x='45' y='65' width='190' height='220' rx='8' fill='#0f172a'/><text x='140' y='55' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#334155'>N = 25 électrons</text><g fill='#38bdf8'><circle cx='75' cy='95' r='2.5'/><circle cx='112' cy='140' r='2.5'/><circle cx='141' cy='110' r='2.5'/><circle cx='144' cy='180' r='2.5'/><circle cx='175' cy='125' r='2.5'/><circle cx='108' cy='210' r='2.5'/><circle cx='138' cy='240' r='2.5'/><circle cx='205' cy='160' r='2.5'/><circle cx='80' cy='230' r='2.5'/><circle cx='172' cy='220' r='2.5'/><circle cx='142' cy='150' r='2.5'/><circle cx='110' cy='85' r='2.5'/></g><rect x='275' y='65' width='190' height='220' rx='8' fill='#0f172a'/><text x='370' y='55' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#334155'>N = 800 électrons</text><g fill='#38bdf8' opacity='0.85'><rect x='305' y='75' width='8' height='200' rx='3' opacity='0.35'/><rect x='336' y='75' width='10' height='200' rx='3' opacity='0.65'/><rect x='365' y='75' width='12' height='200' rx='3' opacity='0.9'/><rect x='396' y='75' width='10' height='200' rx='3' opacity='0.65'/><rect x='427' y='75' width='8' height='200' rx='3' opacity='0.35'/></g><rect x='505' y='65' width='240' height='220' rx='8' fill='#0f172a'/><text x='625' y='55' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#334155'>N = 50 000 électrons (franges)</text><g fill='#38bdf8'><rect x='525' y='75' width='12' height='200' opacity='0.25'/><rect x='555' y='75' width='14' height='200' opacity='0.55'/><rect x='586' y='75' width='16' height='200' opacity='0.85'/><rect x='617' y='75' width='16' height='200' opacity='1.0'/><rect x='648' y='75' width='16' height='200' opacity='0.85'/><rect x='679' y='75' width='14' height='200' opacity='0.55'/><rect x='710' y='75' width='12' height='200' opacity='0.25'/></g><line x1='617' y1='305' x2='648' y2='305' stroke='#e11d48' stroke-width='2.5'/><text x='632' y='326' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#e11d48'>i = λ_dB D / a</text></svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p4_young_buildup",
+          "title": "Émergence statistique des franges d'Young électron par électron",
+          "type": "manim_script",
+          "description": "Simulation Monte-Carlo animée sous Manim tirant des impacts d'électrons selon la densité de probabilité I(x) = I₀ cos²(π x / i) et traçant simultanément l'histogramme cumulé.",
+          "duration_seconds": 16,
+          "manim_python_code": "from manim import *\nimport numpy as np\n\nclass YoungSingleElectrons(Scene):\n    def construct(self):\n        rng = np.random.default_rng(42)\n        title = Text(\"Fentes d'Young : accumulation d'électrons uniques\", font_size=26).to_edge(UP)\n        screen = Rectangle(width=8.0, height=2.6, fill_color=BLACK, fill_opacity=1, stroke_color=WHITE).shift(UP * 1.1)\n        ax = Axes(x_range=[-4, 4, 1], y_range=[0, 1.1, 0.5], x_length=8.0, y_length=2.2, axis_config={\"include_tip\": False}).shift(DOWN * 1.8)\n        curve = ax.plot(lambda x: np.cos(np.pi * x / 1.2)**2 * np.exp(-0.08 * x**2), color=YELLOW)\n        curve_lbl = MathTex(r\"|\\Psi(x)|^2 \\propto \\cos^2\\left(\\frac{\\pi a x}{\\lambda_{dB} D}\\right)\", font_size=22, color=YELLOW).next_to(ax, DOWN, buff=0.15)\n        self.play(Write(title), Create(screen), Create(ax), Create(curve), Write(curve_lbl))\n\n        xs = np.linspace(-3.8, 3.8, 2000)\n        probs = np.cos(np.pi * xs / 1.2)**2 * np.exp(-0.08 * xs**2)\n        probs /= probs.sum()\n\n        for batch in [25, 150, 600]:\n            samples_x = rng.choice(xs, size=batch, p=probs)\n            samples_y = rng.uniform(-1.15, 1.15, size=batch)\n            dots = VGroup(*[Dot(screen.get_center() + RIGHT * x + UP * y, radius=0.025, color=BLUE_B) for x, y in zip(samples_x, samples_y)])\n            self.play(FadeIn(dots, lag_ratio=0.002), run_time=1.8)\n        self.wait(1)",
+          "interactive_parameters": {
+            "accelerating_voltage_V": {
+              "min": 20,
+              "max": 500,
+              "default": 100
+            },
+            "slit_separation_nm": {
+              "min": 50,
+              "max": 500,
+              "default": 200
+            },
+            "electron_count": {
+              "min": 10,
+              "max": 10000,
+              "default": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 5,
+      "chapter_number": 3,
+      "chapter_title": "Fonction d'onde et interprétation probabiliste de Born",
+      "section_title": "3.1 Description probabiliste de l'état quantique et condition de normalisation",
+      "estimated_reading_minutes": 18,
+      "content_blocks": [
+        {
+          "type": "paragraph",
+          "text": "L'expérience des fentes d'Young montre qu'il est impossible d'attribuer à une particule quantique une trajectoire déterministe $\\vec{r}(t)$ tout en conservant sa propagation ondulatoire. En 1926, **Erwin Schrödinger** et **Max Born** remplacent la description cinématique classique par un formalisme probabiliste fondé sur une grandeur complexe : la **fonction d'onde**."
+        },
+        {
+          "type": "definition",
+          "title": "Fonction d'onde et postulat de Max Born (1926)",
+          "text": "L'état dynamique d'une particule quantique sans spin est entièrement caractérisé à l'instant $t$ par une fonction d'onde à valeurs complexes $\\Psi(\\vec{r}, t) \\in \\mathbb{C}$ (notée $\\Psi(x, t)$ à une dimension).\nLa fonction $\\Psi(\\vec{r}, t)$ n'est pas directement mesurable (c'est une *amplitude de probabilité*), mais son module au carré définit la **densité volumique de probabilité de présence** :\n$$\\rho(\\vec{r}, t) = |\\Psi(\\vec{r}, t)|^2 = \\Psi^*(\\vec{r}, t)\\Psi(\\vec{r}, t)$$\nLa probabilité élémentaire $\\mathrm{d}P$ de détecter la particule à l'instant $t$ dans le volume infinitésimal $\\mathrm{d}\\tau = \\mathrm{d}x\\,\\mathrm{d}y\\,\\mathrm{d}z$ centré en $\\vec{r}$ vaut :\n$$\\mathrm{d}P(\\vec{r}, t) = |\\Psi(\\vec{r}, t)|^2 \\,\\mathrm{d}\\tau$$"
+        },
+        {
+          "type": "theorem",
+          "title": "Condition de normalisation et propriétés mathématiques requises",
+          "text": "La particule existant avec certitude quelque part dans l'espace tout entier, l'intégrale de la densité de probabilité sur tout l'espace vaut $1$ à tout instant $t$ :\n$$\\iiint_{\\text{espace}} |\\Psi(\\vec{r}, t)|^2 \\,\\mathrm{d}\\tau = 1 \\qquad \\left(\\text{à 1D : } \\int_{-\\infty}^{+\\infty} |\\Psi(x, t)|^2 \\,\\mathrm{d}x = 1\\right)$$\nPour qu'une fonction d'onde soit physiquement acceptable, elle doit :\n1. Être **de carré sommable** ($\\Psi \\in L^2(\\mathbb{R}^3)$), ce qui impose notamment $\\lim_{\\|\\vec{r}\\| \\to +\\infty} |\\Psi(\\vec{r}, t)| = 0$ pour un état lié.\n2. Être **continue** en tout point de l'espace (et de dérivée première continue là où l'énergie potentielle $V(\\vec{r})$ ne présente pas de saut infini).\n3. Être **univoque** (une seule valeur complexe en chaque point $\\vec{r}$)."
+        },
+        {
+          "type": "remark",
+          "title": "Analyse dimensionnelle de la fonction d'onde",
+          "text": "Puisque $\\mathrm{d}P = |\\Psi|^2 \\,\\mathrm{d}\\tau$ est sans dimension :\n- À **trois dimensions** ($\\mathrm{d}\\tau$ en $\\text{m}^3$), $|\\Psi(\\vec{r}, t)|^2$ s'exprime en $\\text{m}^{-3}$, donc $[\\Psi] = \\text{L}^{-3/2}$ ($\\text{m}^{-3/2}$).\n- À **une dimension** ($\\mathrm{d}x$ en $\\text{m}$), $|\\Psi(x, t)|^2$ est une densité *linéique* de probabilité en $\\text{m}^{-1}$, donc $[\\Psi] = \\text{L}^{-1/2}$ ($\\text{m}^{-1/2}$)."
+        },
+        {
+          "type": "example",
+          "title": "Exemple rédigé : normalisation d'une fonction d'onde exponentielle symétrique",
+          "text": "Soit une particule à une dimension décrite à $t = 0$ par $\\psi(x) = A \\mathrm{e}^{-|x|/a}$ où $a > 0$ est une longueur donnée et $A \\in \\mathbb{C}$.\n1. **Déterminons $|A|$ par normalisation :**\n$$\\int_{-\\infty}^{+\\infty} |\\psi(x)|^2 \\,\\mathrm{d}x = |A|^2 \\int_{-\\infty}^{+\\infty} \\mathrm{e}^{-2|x|/a} \\,\\mathrm{d}x = 2|A|^2 \\int_{0}^{+\\infty} \\mathrm{e}^{-2x/a} \\,\\mathrm{d}x = 2|A|^2 \\left[-\\frac{a}{2}\\mathrm{e}^{-2x/a}\\right]_0^{+\\infty} = |A|^2 a = 1$$\nOn en déduit $|A| = \\frac{1}{\\sqrt{a}}$ (homogène à $\\text{m}^{-1/2}$). Une phase globale $\\mathrm{e}^{\\mathrm{i}\\theta_0}$ étant sans effet sur $|\\psi|^2$, on choisit par convention $A = \\frac{1}{\\sqrt{a}}$.\n2. **Probabilité de trouver la particule dans $[-a, a]$ :**\n$$P(-a \\le X \\le a) = \\int_{-a}^{a} \\frac{1}{a}\\mathrm{e}^{-2|x|/a} \\,\\mathrm{d}x = \\frac{2}{a} \\int_0^a \\mathrm{e}^{-2x/a} \\,\\mathrm{d}x = 1 - \\mathrm{e}^{-2} \\approx 0{,}865 \\text{ (soit } 86{,}5\\%\\text{)}$$"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p5_born_probability",
+          "title": "Interprétation probabiliste de Born à une dimension",
+          "caption": "Tracé de ψ(x) et de la densité linéique de probabilité |ψ(x)|² : l'aire hachurée entre a et b donne la probabilité P(a ≤ X ≤ b).",
+          "key_takeaways": [
+            "ψ(x) peut prendre des valeurs négatives ou complexes, mais |ψ(x)|² est toujours réelle positive.",
+            "L'aire totale sous la courbe |ψ(x)|² vaut exactement 1."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 350' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='350' rx='12' fill='#f8fafc'/><text x='400' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='15' font-weight='700' fill='#1e293b'>Fonction d'onde ψ(x) et densité de probabilité |ψ(x)|²</text><line x1='80' y1='255' x2='730' y2='255' stroke='#334155' stroke-width='2'/><polygon points='735,255 725,250 725,260' fill='#334155'/><line x1='380' y1='320' x2='380' y2='55' stroke='#334155' stroke-width='2'/><polygon points='380,50 375,60 385,60' fill='#334155'/><text x='725' y='275' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#334155'>x</text><path d='M 330 255 L 330 105 C 350 75, 410 75, 440 120 L 440 255 Z' fill='#38bdf8' fill-opacity='0.35'/><path d='M 120 255 C 220 255, 290 70, 380 70 C 470 70, 540 255, 650 255' fill='none' stroke='#3730a3' stroke-width='3'/><path d='M 120 255 C 210 255, 270 115, 345 115 C 405 115, 445 305, 510 305 C 565 305, 600 255, 650 255' fill='none' stroke='#059669' stroke-width='2.5' stroke-dasharray='6,4'/><line x1='330' y1='255' x2='330' y2='105' stroke='#0284c7' stroke-width='2'/><line x1='440' y1='255' x2='440' y2='120' stroke='#0284c7' stroke-width='2'/><text x='330' y='274' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#0284c7'>a</text><text x='440' y='274' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#0284c7'>b</text><text x='385' y='185' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#0369a1'>P(a ≤ X ≤ b)</text><text x='385' y='202' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#0369a1'>= ∫ |ψ(x)|² dx</text><text x='535' y='110' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#3730a3'>Densité |ψ(x)|² ≥ 0</text><text x='535' y='318' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#059669'>Amplitude ψ(x) (peut être &lt; 0)</text></svg>"
+        }
+      ],
+      "animations": []
+    },
+    {
+      "page_number": 6,
+      "chapter_number": 3,
+      "chapter_title": "Fonction d'onde et interprétation probabiliste de Born",
+      "section_title": "3.2 Principe de superposition, onde plane quantique et paquet d'ondes",
+      "estimated_reading_minutes": 20,
+      "content_blocks": [
+        {
+          "type": "theorem",
+          "title": "Principe de superposition des états quantiques",
+          "text": "L'équation d'évolution de la fonction d'onde (équation de Schrödinger) étant linéaire, toute combinaison linéaire à coefficients complexes de deux états physiquement accessibles $\\Psi_1(\\vec{r}, t)$ et $\\Psi_2(\\vec{r}, t)$ est également un état physiquement accessible :\n$$\\Psi(\\vec{r}, t) = \\alpha\\Psi_1(\\vec{r}, t) + \\beta\\Psi_2(\\vec{r}, t) \\qquad (\\alpha, \\beta \\in \\mathbb{C})$$\nLa densité de probabilité de présence associée s'écrit alors :\n$$|\\Psi|^2 = |\\alpha|^2|\\Psi_1|^2 + |\\beta|^2|\\Psi_2|^2 + 2\\operatorname{Re}\\!\\left(\\alpha^*\\beta\\Psi_1^*\\Psi_2\\right)$$"
+        },
+        {
+          "type": "paragraph",
+          "text": "Le dernier terme $2\\operatorname{Re}(\\alpha^*\\beta\\Psi_1^*\\Psi_2)$ constitue le **terme d'interférence quantique**. Contrairement aux probabilités classiques où les probabilités s'additionnent ($P = P_1 + P_2$), en mécanique quantique ce sont les **amplitudes complexes** qui s'additionnent avant de prendre le module au carré. Aux fentes d'Young, $\\Psi = \\frac{1}{\\sqrt{2}}(\\Psi_{\\text{fente 1}} + \\Psi_{\\text{fente 2}})$ engendre ainsi les franges brillantes et sombres."
+        },
+        {
+          "type": "definition",
+          "title": "Onde plane progressive harmonique (OPPH) d'une particule libre",
+          "text": "Pour une particule libre non relativiste d'impulsion parfaitement définie $\\vec{p} = \\hbar\\vec{k}$ et d'énergie $E = \\hbar\\omega = \\frac{p^2}{2m} = \\frac{\\hbar^2 k^2}{2m}$, la fonction d'onde associée est l'onde plane progressive harmonique :\n$$\\Psi(\\vec{r}, t) = A\\,\\mathrm{e}^{\\mathrm{i}(\\vec{k}\\cdot\\vec{r} - \\omega t)}$$"
+        },
+        {
+          "type": "remark",
+          "title": "Limite physique de l'OPPH et construction du paquet d'ondes",
+          "text": "Pour une OPPH, $|\\Psi(\\vec{r}, t)|^2 = |A|^2$ est uniforme dans tout l'espace : la particule a la même probabilité de se trouver n'importe où dans l'Univers et $\\iiint_{\\mathbb{R}^3} |A|^2 \\,\\mathrm{d}\\tau = +\\infty$ (non normalisable). Une OPPH pure est donc une idéalisation mathématique correspondant à une impulsion infiniment précise ($\\Delta p = 0$) et une position totalement délocalisée ($\\Delta x = +\\infty$). Pour décrire une particule localisée, on superpose une infinité continue d'OPPH sur un intervalle étroit de vecteurs d'onde autour de $\\vec{k}_0$ : on forme un **paquet d'ondes**."
+        },
+        {
+          "type": "derivation",
+          "title": "Vitesse de phase et vitesse de groupe d'une onde de matière",
+          "text": "Considérons une particule libre non relativiste à 1D. Sa relation de dispersion relie $\\omega = E/\\hbar$ et $k = p/\\hbar$ :\n$$\\omega(k) = \\frac{E(p)}{\\hbar} = \\frac{\\hbar k^2}{2m}$$\nCalculons la **vitesse de phase** $v_\\varphi$ des ondes planes élémentaires et la **vitesse de groupe** $v_g$ de l'enveloppe du paquet d'ondes centré en $k_0 = p_0/\\hbar$ :\n$$v_\\varphi = \\frac{\\omega(k_0)}{k_0} = \\frac{\\hbar k_0}{2m} = \\frac{p_0}{2m} = \\frac{v_{\\text{classique}}}{2}$$\n$$v_g = \\left.\\frac{\\mathrm{d}\\omega}{\\mathrm{d}k}\\right|_{k_0} = \\frac{\\hbar k_0}{m} = \\frac{p_0}{m} = v_{\\text{classique}}$$\nC'est donc la **vitesse de groupe** $v_g$ du paquet d'ondes qui s'identifie à la vitesse classique de la particule ! De plus, $\\frac{\\mathrm{d}^2\\omega}{\\mathrm{d}k^2} = \\frac{\\hbar}{m} \\neq 0$ : le vide est un milieu *dispersif* pour les ondes de matière, de sorte que le paquet d'ondes s'étale au cours du temps."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p6_wavepacket",
+          "title": "Paquet d'ondes quantique : enveloppe (vitesse de groupe) et porteuse (vitesse de phase)",
+          "caption": "La partie réelle Re(Ψ(x,t)) oscille à l'intérieur d'une enveloppe gaussienne |Ψ(x,t)| qui se déplace à la vitesse classique v_g = p₀/m.",
+          "key_takeaways": [
+            "La probabilité de présence |Ψ(x,t)|² est portée par l'enveloppe qui avance à v_g = v_classique.",
+            "En régime non relativiste, les crêtes internes avancent deux fois moins vite (v_φ = v_g/2)."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 340' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='340' rx='12' fill='#f8fafc'/><text x='400' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='15' font-weight='700' fill='#1e293b'>Structure d'un paquet d'ondes quantique à l'instant t</text><line x1='60' y1='185' x2='740' y2='185' stroke='#334155' stroke-width='2'/><polygon points='745,185 735,180 735,190' fill='#334155'/><text x='735' y='205' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#334155'>x</text><path d='M 100 185 C 210 185, 290 70, 385 70 C 480 70, 560 185, 670 185' fill='none' stroke='#e11d48' stroke-width='2.5' stroke-dasharray='6,4'/><path d='M 100 185 C 210 185, 290 300, 385 300 C 480 300, 560 185, 670 185' fill='none' stroke='#e11d48' stroke-width='2.5' stroke-dasharray='6,4'/><path d='M 140 185 Q 155 182 170 188 Q 185 196 200 174 Q 215 152 230 198 Q 245 232 260 155 Q 275 110 290 230 Q 305 270 320 120 Q 335 80 350 265 Q 365 295 385 75 Q 405 295 420 265 Q 435 80 450 120 Q 465 270 480 230 Q 495 110 510 155 Q 525 232 540 198 Q 555 152 570 174 Q 585 196 600 188 Q 615 182 630 185' fill='none' stroke='#3730a3' stroke-width='2.5'/><line x1='385' y1='65' x2='385' y2='305' stroke='#64748b' stroke-width='1.5' stroke-dasharray='3,3'/><text x='385' y='324' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>⟨x⟩(t) = v_g · t</text><line x1='455' y1='90' x2='545' y2='90' stroke='#e11d48' stroke-width='2.5'/><polygon points='550,90 540,85 540,95' fill='#e11d48'/><text x='560' y='94' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#e11d48'>v_g = p₀/m (enveloppe ±|Ψ|)</text><line x1='455' y1='125' x2='500' y2='125' stroke='#3730a3' stroke-width='2.5'/><polygon points='505,125 495,120 495,130' fill='#3730a3'/><text x='515' y='129' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#3730a3'>v_φ = v_g/2 (porteuse Re Ψ)</text></svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p6_wavepacket_propagation",
+          "title": "Propagation et étalement dispersif d'un paquet d'ondes quantique",
+          "type": "manim_script",
+          "description": "Animation Manim montrant l'évolution temporelle d'un paquet d'ondes gaussien libre : l'enveloppe avance à v_g et s'élargit progressivement par dispersion.",
+          "duration_seconds": 15,
+          "manim_python_code": "from manim import *\nimport numpy as np\n\nclass WavePacketDispersion(Scene):\n    def construct(self):\n        title = Text(\"Propagation d'un paquet d'ondes libre (dispersion)\", font_size=26).to_edge(UP)\n        ax = Axes(x_range=[-5, 8, 1], y_range=[-1.2, 1.2, 0.5], x_length=11, y_length=4.8, axis_config={\"include_tip\": True}).shift(DOWN * 0.3)\n        t_tracker = ValueTracker(0.0)\n        k0 = 5.0\n        sigma0 = 0.65\n        vg = 1.6\n\n        def sigma_t(t):\n            return sigma0 * np.sqrt(1 + (0.45 * t)**2)\n\n        env_top = always_redraw(lambda: ax.plot(\n            lambda x: (sigma0 / sigma_t(t_tracker.get_value()))**0.5 * np.exp(-((x - (-2.5 + vg * t_tracker.get_value()))**2) / (4 * sigma_t(t_tracker.get_value())**2)),\n            color=RED, stroke_width=2.5\n        ))\n        carrier = always_redraw(lambda: ax.plot(\n            lambda x: (sigma0 / sigma_t(t_tracker.get_value()))**0.5 * np.exp(-((x - (-2.5 + vg * t_tracker.get_value()))**2) / (4 * sigma_t(t_tracker.get_value())**2)) * np.cos(k0 * (x - (-2.5 + 0.5 * vg * t_tracker.get_value()))),\n            color=BLUE_C, stroke_width=2\n        ))\n        lbl = MathTex(r\"v_g = \\frac{\\mathrm{d}\\omega}{\\mathrm{d}k} = \\frac{p_0}{m}, \\quad v_\\varphi = \\frac{v_g}{2}\", font_size=24).to_corner(UR).shift(DOWN * 0.7)\n        self.play(Write(title), Create(ax), Write(lbl), FadeIn(env_top), FadeIn(carrier))\n        self.play(t_tracker.animate.set_value(4.5), run_time=8, rate_func=linear)\n        self.wait(1)",
+          "interactive_parameters": {
+            "central_momentum_k0": {
+              "min": 2.0,
+              "max": 12.0,
+              "default": 5.0
+            },
+            "initial_width_sigma0": {
+              "min": 0.2,
+              "max": 2.0,
+              "default": 0.65
+            }
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 7,
+      "chapter_number": 4,
+      "chapter_title": "Les inégalités de Heisenberg",
+      "section_title": "4.1 Origine ondulatoire (dualité de Fourier) et énoncé des inégalités spatiales",
+      "estimated_reading_minutes": 18,
+      "content_blocks": [
+        {
+          "type": "paragraph",
+          "text": "Un paquet d'ondes localisé dans l'espace direct (extension spatiale $\\Delta x$) résulte de la superposition d'ondes planes de vecteurs d'onde $k$ répartis sur une bande spectrale $\\Delta k$. Or, une propriété mathématique universelle de la **transformation de Fourier** (bien connue en traitement du signal et en optique) impose qu'un signal ne peut pas être simultanément très étroit dans l'espace direct et dans l'espace des fréquences spatiales : $\\Delta x \\cdot \\Delta k \\gtrsim 1$."
+        },
+        {
+          "type": "derivation",
+          "title": "Démonstration sur le paquet d'ondes gaussien (état minimal)",
+          "text": "Considérons à $t = 0$ un paquet d'ondes gaussien normalisé d'écart-type spatial $\\sigma_x$ :\n$$\\psi(x) = \\frac{1}{(2\\pi \\sigma_x^2)^{1/4}} \\exp\\!\\left(-\\frac{x^2}{4\\sigma_x^2} + \\mathrm{i}k_0 x\\right) \\implies |\\psi(x)|^2 = \\frac{1}{\\sqrt{2\\pi}\\,\\sigma_x}\\exp\\!\\left(-\\frac{x^2}{2\\sigma_x^2}\\right)$$\nSa transformée de Fourier $\\tilde{\\psi}(k) = \\frac{1}{\\sqrt{2\\pi}} \\int_{-\\infty}^{+\\infty} \\psi(x)\\mathrm{e}^{-\\mathrm{i}kx}\\,\\mathrm{d}x$ se calcule en complétant le carré dans l'exposant :\n$$\\tilde{\\psi}(k) = \\left(\\frac{2\\sigma_x^2}{\\pi}\\right)^{1/4} \\exp\\!\\left(-\\sigma_x^2 (k - k_0)^2\\right) \\implies |\\tilde{\\psi}(k)|^2 = \\frac{1}{\\sqrt{2\\pi}\\,\\sigma_k}\\exp\\!\\left(-\\frac{(k - k_0)^2}{2\\sigma_k^2}\\right)$$\navec l'écart-type spectral $\\sigma_k = \\frac{1}{2\\sigma_x}$, soit $\\sigma_x \\sigma_k = \\frac{1}{2}$. En multipliant par $\\hbar$ via la relation de de Broglie $p_x = \\hbar k$ ($\\sigma_{p_x} = \\hbar \\sigma_k$), on obtient exactement :\n$$\\sigma_x \\cdot \\sigma_{p_x} = \\frac{\\hbar}{2}$$"
+        },
+        {
+          "type": "theorem",
+          "title": "Inégalités de Heisenberg spatiales (1927)",
+          "text": "Pour **tout** état quantique d'une particule, les écarts-types $\\sigma_x, \\sigma_y, \\sigma_z$ des mesures de position et les écarts-types $\\sigma_{p_x}, \\sigma_{p_y}, \\sigma_{p_z}$ des mesures de quantité de mouvement vérifient simultanément :\n$$\\sigma_x \\cdot \\sigma_{p_x} \\ge \\frac{\\hbar}{2} \\qquad \\sigma_y \\cdot \\sigma_{p_y} \\ge \\frac{\\hbar}{2} \\qquad \\sigma_z \\cdot \\sigma_{p_z} \\ge \\frac{\\hbar}{2}$$\nEn estimation d'ordres de grandeur (notations $\\Delta x$ et $\\Delta p_x$), on écrit couramment :\n$$\\Delta x \\cdot \\Delta p_x \\gtrsim \\hbar \\qquad \\left(\\text{ou } \\Delta x \\cdot \\Delta p_x \\ge \\frac{\\hbar}{2}\\right)$$\nEn revanche, deux composantes orthogonales telles que $x$ et $p_y$ sont indépendantes et peuvent être connues simultanément avec une précision arbitraire."
+        },
+        {
+          "type": "remark",
+          "title": "Précision terminologique cruciale : « indétermination » plutôt qu'« incertitude »",
+          "text": "Les inégalités de Heisenberg ne traduisent pas une simple maladresse technologique de nos instruments de mesure. Elles expriment une **indétermination intrinsèque** propre à l'état quantique lui-même : un état quantique ne possède pas simultanément une position et une impulsion définies. Plus une fonction d'onde est confinée dans une région étroite ($\\sigma_x$ petit), plus la dispersion intrinsèque des résultats possibles d'une mesure d'impulsion ($\\sigma_{p_x}$) est nécessairement grande."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p7_heisenberg_fourier",
+          "title": "Dualité position-impulsion : paquet étroit vs paquet large",
+          "caption": "À gauche : état fortement localisé (σ_x petit ⇒ σ_px grand). À droite : état délocalisé proche d'une onde plane (σ_x grand ⇒ σ_px petit).",
+          "key_takeaways": [
+            "Comprimer la fonction d'onde dans l'espace réel élargit automatiquement son spectre en impulsion.",
+            "Le produit des largeurs satisfait toujours σ_x · σ_px ≥ ħ/2."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 340' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='340' rx='12' fill='#f8fafc'/><text x='205' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='14' font-weight='700' fill='#1e293b'>Cas A : Particule très localisée (σ_x petit)</text><text x='595' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='14' font-weight='700' fill='#1e293b'>Cas B : Particule quasi libre (σ_x grand)</text><line x1='50' y1='155' x2='360' y2='155' stroke='#334155' stroke-width='1.8'/><text x='350' y='172' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>x</text><path d='M 70 155 L 185 155 C 195 155, 200 60, 205 60 C 210 60, 215 155, 225 155 L 340 155' fill='#3730a3' fill-opacity='0.25' stroke='#3730a3' stroke-width='2.5'/><text x='255' y='85' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#3730a3'>|ψ(x)|² étroit</text><line x1='50' y1='295' x2='360' y2='295' stroke='#334155' stroke-width='1.8'/><text x='345' y='312' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>p_x</text><path d='M 65 295 C 110 293, 145 245, 205 245 C 265 245, 300 293, 345 295' fill='#e11d48' fill-opacity='0.22' stroke='#e11d48' stroke-width='2.5'/><text x='205' y='232' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#e11d48'>|φ(p_x)|² très large (σ_px grand)</text><line x1='430' y1='155' x2='750' y2='155' stroke='#334155' stroke-width='1.8'/><text x='740' y='172' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>x</text><path d='M 450 155 C 500 153, 535 110, 595 110 C 655 110, 690 153, 740 155' fill='#3730a3' fill-opacity='0.25' stroke='#3730a3' stroke-width='2.5'/><text x='595' y='96' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#3730a3'>|ψ(x)|² large</text><line x1='430' y1='295' x2='750' y2='295' stroke='#334155' stroke-width='1.8'/><text x='735' y='312' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>p_x</text><path d='M 460 295 L 575 295 C 585 295, 590 205, 595 205 C 600 205, 605 295, 615 295 L 730 295' fill='#e11d48' fill-opacity='0.22' stroke='#e11d48' stroke-width='2.5'/><text x='660' y='225' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#e11d48'>|φ(p_x)|² étroit</text></svg>"
+        }
+      ],
+      "animations": []
+    },
+    {
+      "page_number": 8,
+      "chapter_number": 4,
+      "chapter_title": "Les inégalités de Heisenberg",
+      "section_title": "4.2 Applications physiques : stabilité de l'atome d'hydrogène et confinement nucléaire",
+      "estimated_reading_minutes": 18,
+      "content_blocks": [
+        {
+          "type": "derivation",
+          "title": "Application 1 : Pourquoi l'atome d'hydrogène ne s'effondre-t-il pas ? (Rayon de Bohr)",
+          "text": "Considérons l'électron de l'atome d'hydrogène (masse $m_e$, charge $-e$) en interaction coulombienne avec le proton immobile (charge $+e$). Supposons l'électron confiné dans une sphère de rayon caractéristique $r$.\n- **Énergie potentielle électrostatique :** $E_p(r) \\approx -\\frac{e^2}{4\\pi\\varepsilon_0 r}$. Si l'électron tombait sur le noyau ($r \\to 0$), $E_p(r) \\to -\\infty$.\n- **Coût en énergie cinétique de confinement :** Par l'inégalité de Heisenberg, le confinement sur une extension spatiale $\\Delta x \\sim r$ impose une dispersion d'impulsion $\\Delta p \\gtrsim \\frac{\\hbar}{r}$, donc une énergie cinétique minimale :\n$$E_c(r) \\approx \\frac{(\\Delta p)^2}{2m_e} \\approx \\frac{\\hbar^2}{2 m_e r^2}$$\n- **Minimisation de l'énergie mécanique totale :**\n$$E(r) = E_c(r) + E_p(r) \\approx \\frac{\\hbar^2}{2 m_e r^2} - \\frac{e^2}{4\\pi\\varepsilon_0 r}$$\nLa dérivée $\\frac{\\mathrm{d}E}{\\mathrm{d}r} = -\\frac{\\hbar^2}{m_e r^3} + \\frac{e^2}{4\\pi\\varepsilon_0 r^2}$ s'annule pour le rayon d'équilibre (qui s'avère être exactement le **rayon de Bohr** $a_0$) :\n$$r_0 = a_0 = \\frac{4\\pi\\varepsilon_0 \\hbar^2}{m_e e^2} \\approx 52{,}9\\text{ pm}$$\nEn reportant $r = a_0$ dans $E(r)$, on retrouve exactement l'énergie fondamentale de l'atome d'hydrogène :\n$$E_{\\min} = E(a_0) = -\\frac{m_e e^4}{32\\pi^2 \\varepsilon_0^2 \\hbar^2} = -13{,}6\\text{ eV}$$\nL'atome est donc stabilisé par la compétition entre l'attraction coulombienne (en $-1/r$) et la pression cinétique quantique de confinement (en $+1/r^2$)."
+        },
+        {
+          "type": "example",
+          "title": "Application 2 : Confinement d'un nucléon et absence d'électrons libres dans le noyau",
+          "text": "1. **Énergie cinétique d'un proton dans un noyau :** Pour un noyau de rayon $R \\approx 2\\text{ fm} = 2 \\times 10^{-15}\\text{ m}$, $\\Delta p \\gtrsim \\frac{\\hbar}{R} \\approx 5{,}3 \\times 10^{-20}\\text{ kg}\\cdot\\text{m}\\cdot\\text{s}^{-1}$, soit une énergie cinétique non relativiste :\n$$E_c \\approx \\frac{\\hbar^2}{2 m_p R^2} \\approx 5{,}2\\text{ MeV}$$\nCet ordre de grandeur est parfaitement compatible avec l'énergie de liaison nucléaire par nucléon ($\\approx 8\\text{ MeV}$).\n2. **Impossibilité d'électrons confinés dans le noyau :** Si un électron de masse $m_e \\ll m_p$ était confiné dans ce même rayon $R = 2\\text{ fm}$, son impulsion $\\Delta p \\gtrsim \\hbar/R$ le rendrait ultra-relativiste avec une énergie cinétique :\n$$E_c \\approx (\\Delta p)c \\approx \\frac{\\hbar c}{R} \\approx \\frac{197\\text{ MeV}\\cdot\\text{fm}}{2\\text{ fm}} \\approx 100\\text{ MeV}$$\nCette énergie est plus de dix fois supérieure aux énergies de liaison nucléaires : un électron ne peut pas préexister dans le noyau (lors de la radioactivité $\\beta^-$, l'électron est *créé* au moment de la désintégration $n \\to p + e^- + \\bar{\\nu}_e$)."
+        },
+        {
+          "type": "remark",
+          "title": "Relation temps-énergie $\\Delta E \\cdot \\tau \\gtrsim \\hbar$ et largeur naturelle de raie",
+          "text": "Bien que le temps $t$ soit un paramètre et non une observable de position, un état excité de durée de vie moyenne $\\tau$ (typiquement $\\tau \\sim 10^{-8}\\text{ s}$ pour un atome) possède une dispersion énergétique intrinsèque $\\Delta E \\gtrsim \\frac{\\hbar}{\\tau}$. Le photon émis lors de la désexcitation présente ainsi une **largeur spectrale naturelle** $\\Delta \\nu = \\frac{\\Delta E}{h} \\gtrsim \\frac{1}{2\\pi\\tau} \\approx 16\\text{ MHz}$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p8_hydrogen_stability",
+          "title": "Stabilité quantique de l'atome d'hydrogène via l'inégalité de Heisenberg",
+          "caption": "Compétition entre l'énergie potentielle coulombienne Ep(r) ∝ -1/r et l'énergie cinétique de confinement Ec(r) ∝ +1/r², créant un minimum stable en r = a₀.",
+          "key_takeaways": [
+            "En r = a₀, l'énergie cinétique vaut +13,6 eV et l'énergie potentielle -27,2 eV (théorème du viriel).",
+            "L'énergie totale minimale vaut E(a₀) = -13,6 eV."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 350' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='350' rx='12' fill='#f8fafc'/><text x='400' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='15' font-weight='700' fill='#1e293b'>Énergie totale E(r) = Ec(r) + Ep(r) de l'électron dans l'atome d'hydrogène</text><line x1='110' y1='175' x2='730' y2='175' stroke='#334155' stroke-width='2'/><polygon points='735,175 725,170 725,180' fill='#334155'/><line x1='130' y1='320' x2='130' y2='50' stroke='#334155' stroke-width='2'/><polygon points='130,45 125,55 135,55' fill='#334155'/><text x='725' y='195' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#334155'>r</text><text x='78' y='62' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#334155'>Énergie</text><path d='M 155 55 C 185 135, 270 165, 700 172' fill='none' stroke='#d97706' stroke-width='2.5' stroke-dasharray='6,4'/><text x='470' y='138' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#d97706'>Ec(r) ≈ ħ² / (2 m_e r²) &gt; 0</text><path d='M 175 315 C 215 245, 310 205, 700 185' fill='none' stroke='#0284c7' stroke-width='2.5' stroke-dasharray='6,4'/><text x='470' y='230' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#0284c7'>Ep(r) = -e² / (4πε₀ r) &lt; 0</text><path d='M 162 65 C 190 220, 235 260, 275 260 C 335 260, 450 205, 700 188' fill='none' stroke='#3730a3' stroke-width='3.5'/><circle cx='275' cy='260' r='5.5' fill='#e11d48'/><line x1='275' y1='175' x2='275' y2='260' stroke='#e11d48' stroke-width='1.8' stroke-dasharray='4,3'/><line x1='130' y1='260' x2='275' y2='260' stroke='#e11d48' stroke-width='1.8' stroke-dasharray='4,3'/><text x='275' y='162' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#e11d48'>r₀ = a₀ (52,9 pm)</text><text x='72' y='264' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#e11d48'>-13,6 eV</text><text x='365' y='268' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#3730a3'>E(r) = Ec(r) + Ep(r)</text></svg>"
+        }
+      ],
+      "animations": []
+    },
+    {
+      "page_number": 9,
+      "chapter_number": 5,
+      "chapter_title": "Quantification de l'énergie : particule dans un puits de potentiel infini 1D",
+      "section_title": "5.1 États stationnaires et résolution exacte du puits infini à une dimension",
+      "estimated_reading_minutes": 20,
+      "content_blocks": [
+        {
+          "type": "paragraph",
+          "text": "Considérons une particule de masse $m$ astreinte à se déplacer sur un segment $[0, L]$ entre deux parois parfaitement réfléchissantes et infranchissables. L'énergie potentielle $V(x)$ est nulle à l'intérieur du puits et infinie à l'extérieur :\n$$V(x) = \\begin{cases} 0 & \\text{si } x \\in ]0, L[ \\\\ +\\infty & \\text{si } x \\le 0 \\text{ ou } x \\ge L \\end{cases}$$"
+        },
+        {
+          "type": "definition",
+          "title": "État stationnaire d'énergie $E$",
+          "text": "Un **état stationnaire** d'énergie bien définie $E$ est décrit par une fonction d'onde à variables séparées :\n$$\\Psi(x, t) = \\varphi(x)\\,\\mathrm{e}^{-\\mathrm{i}\\frac{E}{\\hbar}t}$$\nPour un tel état, la densité de probabilité de présence est **indépendante du temps** :\n$$|\\Psi(x, t)|^2 = |\\varphi(x)|^2 \\left|\\mathrm{e}^{-\\mathrm{i}Et/\\hbar}\\right|^2 = |\\varphi(x)|^2$$"
+        },
+        {
+          "type": "derivation",
+          "title": "Détermination des niveaux d'énergie quantifiés et des fonctions propres",
+          "text": "1. **À l'extérieur du puits ($x \\le 0$ et $x \\ge L$) :** La particule ne pouvant franchir une barrière infinie, $\\varphi(x) = 0$. Par continuité de la fonction d'onde en $x = 0$ et $x = L$, on obtient les **conditions aux limites** :\n$$\\varphi(0) = 0 \\qquad \\text{et} \\qquad \\varphi(L) = 0$$\n2. **À l'intérieur du puits ($x \\in ]0, L[$) :** L'énergie potentielle étant nulle, la particule est localement libre d'énergie cinétique $E = \\frac{p^2}{2m} = \\frac{\\hbar^2 k^2}{2m} > 0$ (avec $k = \\frac{\\sqrt{2mE}}{\\hbar} > 0$). L'équation de Schrödinger stationnaire $-\\frac{\\hbar^2}{2m}\\frac{\\mathrm{d}^2\\varphi}{\\mathrm{d}x^2} = E\\varphi(x)$ s'écrit :\n$$\\frac{\\mathrm{d}^2\\varphi}{\\mathrm{d}x^2} + k^2 \\varphi(x) = 0$$\nLa solution générale réelle s'écrit $\\varphi(x) = A\\sin(kx) + B\\cos(kx)$.\n3. **Application des conditions aux limites :**\n- $\\varphi(0) = 0 \\implies B = 0$, d'où $\\varphi(x) = A\\sin(kx)$.\n- $\\varphi(L) = 0 \\implies A\\sin(kL) = 0$. Comme la solution triviale $A = 0$ est non normalisable ($\\int |\\varphi|^2 \\mathrm{d}x = 0$), il faut $\\sin(kL) = 0$, soit :\n$$k_n L = n\\pi \\iff k_n = \\frac{n\\pi}{L} \\qquad (n \\in \\mathbb{N}^*)$$\nOn retrouve la condition d'onde stationnaire de de Broglie : $L = n\\frac{\\lambda_n}{2}$ (un nombre entier de demi-longueurs d'onde tient dans le puits).\n4. **Quantification des énergies :**\n$$E_n = \\frac{\\hbar^2 k_n^2}{2m} = \\frac{n^2 \\pi^2 \\hbar^2}{2 m L^2} = \\frac{n^2 h^2}{8 m L^2} = n^2 E_1 \\qquad (n \\in \\mathbb{N}^*)$$\n5. **Normalisation des fonctions propres :**\n$$\\int_0^L |\\varphi_n(x)|^2 \\,\\mathrm{d}x = |A_n|^2 \\int_0^L \\sin^2\\!\\left(\\frac{n\\pi x}{L}\\right)\\mathrm{d}x = |A_n|^2 \\frac{L}{2} = 1 \\implies A_n = \\sqrt{\\frac{2}{L}}$$"
+        },
+        {
+          "type": "theorem",
+          "title": "Spectre énergétique et états propres du puits infini 1D",
+          "text": "Les niveaux d'énergie accessibles sont **quantifiés** et repérés par le nombre quantique principal $n \\in \\mathbb{N}^*$ :\n$$E_n = n^2 E_1 \\qquad \\text{avec} \\qquad E_1 = \\frac{h^2}{8 m L^2} = \\frac{\\pi^2 \\hbar^2}{2 m L^2} > 0$$\nLes fonctions propres normalisées associées sont :\n$$\\varphi_n(x) = \\begin{cases} \\sqrt{\\frac{2}{L}} \\sin\\!\\left(\\frac{n\\pi x}{L}\\right) & \\text{si } x \\in [0, L] \\\\ 0 & \\text{sinon} \\end{cases}$$"
+        },
+        {
+          "type": "remark",
+          "title": "Énergie de point zéro $E_1 > 0$",
+          "text": "Contrairement à une particule classique qui peut rester immobile au fond du puits avec une énergie nulle ($E = 0$), une particule quantique confinée possède une **énergie fondamentale strictement positive** $E_1 = \\frac{\\pi^2 \\hbar^2}{2 m L^2}$. Ce résultat est en parfait accord avec l'inégalité de Heisenberg : $\\Delta x \\sim L \\implies \\Delta p_x \\gtrsim \\frac{\\hbar}{L} \\implies E_{\\min} \\sim \\frac{\\hbar^2}{m L^2}$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p9_infinite_well",
+          "title": "Niveaux d'énergie, fonctions propres φ_n(x) et densités |φ_n(x)|² du puits infini 1D",
+          "caption": "Représentation des quatre premiers états stationnaires (n = 1, 2, 3, 4) : l'espacement énergétique croît comme n².",
+          "key_takeaways": [
+            "Les niveaux d'énergie suivent E_n = n² E₁ (1 E₁, 4 E₁, 9 E₁, 16 E₁).",
+            "L'état n possède exactement (n - 1) nœuds internes où la probabilité de présence s'annule."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 410' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='410' rx='12' fill='#f8fafc'/><text x='400' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='15' font-weight='700' fill='#1e293b'>Puits de potentiel infini 1D : niveaux E_n, φ_n(x) et |φ_n(x)|²</text><line x1='150' y1='50' x2='150' y2='365' stroke='#1e293b' stroke-width='4'/><line x1='450' y1='50' x2='450' y2='365' stroke='#1e293b' stroke-width='4'/><line x1='150' y1='365' x2='450' y2='365' stroke='#1e293b' stroke-width='4'/><text x='150' y='385' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#1e293b'>x = 0</text><text x='450' y='385' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#1e293b'>x = L</text><text x='100' y='75' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#475569'>V = +∞</text><text x='500' y='75' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#475569'>V = +∞</text><line x1='150' y1='340' x2='450' y2='340' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,4'/><path d='M 150 340 Q 300 285 450 340' fill='none' stroke='#3730a3' stroke-width='2.8'/><text x='565' y='344' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#3730a3'>n = 1 : E₁ (0 nœud)</text><line x1='150' y1='275' x2='450' y2='275' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,4'/><path d='M 150 275 Q 225 225 300 275 Q 375 325 450 275' fill='none' stroke='#0284c7' stroke-width='2.8'/><circle cx='300' cy='275' r='4' fill='#e11d48'/><text x='565' y='279' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#0284c7'>n = 2 : E₂ = 4 E₁ (1 nœud)</text><line x1='150' y1='185' x2='450' y2='185' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,4'/><path d='M 150 185 Q 200 135 250 185 Q 300 235 350 185 Q 400 135 450 185' fill='none' stroke='#059669' stroke-width='2.8'/><circle cx='250' cy='185' r='4' fill='#e11d48'/><circle cx='350' cy='185' r='4' fill='#e11d48'/><text x='565' y='189' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#059669'>n = 3 : E₃ = 9 E₁ (2 nœuds)</text><line x1='150' y1='80' x2='450' y2='80' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,4'/><path d='M 150 80 Q 187.5 35 225 80 Q 262.5 125 300 80 Q 337.5 35 375 80 Q 412.5 125 450 80' fill='none' stroke='#d97706' stroke-width='2.8'/><text x='565' y='84' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#d97706'>n = 4 : E₄ = 16 E₁ (3 nœuds)</text></svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p9_well_eigenstates",
+          "title": "États stationnaires du puits infini : oscillation de Re(Ψ_n) vs invariance de |Ψ_n|²",
+          "type": "manim_script",
+          "description": "Animation Manim comparant l'évolution temporelle de la partie réelle Re(Ψ_n(x,t)) qui oscille à la pulsation ω_n = E_n/ħ et de la densité de probabilité |Ψ_n(x,t)|² qui reste strictement stationnaire.",
+          "duration_seconds": 14,
+          "manim_python_code": "from manim import *\nimport numpy as np\n\nclass InfiniteWellStationary(Scene):\n    def construct(self):\n        title = Text(\"État stationnaire n = 2 dans un puits infini 1D\", font_size=26).to_edge(UP)\n        ax = Axes(x_range=[0, 1, 0.25], y_range=[-1.6, 2.2, 1], x_length=9.5, y_length=4.8, axis_config={\"include_tip\": False}).shift(DOWN * 0.3)\n        t_tracker = ValueTracker(0.0)\n        n = 2\n        omega = 2.5\n\n        re_psi = always_redraw(lambda: ax.plot(\n            lambda x: np.sqrt(2) * np.sin(n * np.pi * x) * np.cos(omega * t_tracker.get_value()),\n            color=BLUE_C, stroke_width=3\n        ))\n        prob_dens = ax.plot(lambda x: 2 * (np.sin(n * np.pi * x))**2, color=RED, stroke_width=3)\n        leg1 = MathTex(r\"\\operatorname{Re}(\\Psi_2(x,t)) = \\varphi_2(x)\\cos(\\omega_2 t)\", color=BLUE_C, font_size=22).to_corner(UR).shift(DOWN * 0.7)\n        leg2 = MathTex(r\"|\\Psi_2(x,t)|^2 = \\varphi_2(x)^2 \\text{ (stationnaire)}\", color=RED, font_size=22).next_to(leg1, DOWN, aligned_edge=LEFT)\n\n        self.play(Write(title), Create(ax), Create(prob_dens), FadeIn(re_psi), Write(leg1), Write(leg2))\n        self.play(t_tracker.animate.set_value(2 * np.pi / omega * 2), run_time=7, rate_func=linear)\n        self.wait(1)",
+          "interactive_parameters": {
+            "quantum_number_n": {
+              "min": 1,
+              "max": 6,
+              "default": 2
+            },
+            "well_width_nm": {
+              "min": 0.5,
+              "max": 10.0,
+              "default": 1.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 10,
+      "chapter_number": 5,
+      "chapter_title": "Quantification de l'énergie : particule dans un puits de potentiel infini 1D",
+      "section_title": "5.2 Propriétés des états propres, vérification de Heisenberg et battements quantiques",
+      "estimated_reading_minutes": 20,
+      "content_blocks": [
+        {
+          "type": "theorem",
+          "title": "Propriétés algébriques et symétries des fonctions propres $\\varphi_n$",
+          "text": "1. **Parité par rapport au centre du puits $x = L/2$ :** En posant $u = x - L/2$, $\\varphi_n$ est **paire** pour $n$ impair ($\\varphi_n(L - x) = \\varphi_n(x)$) et **impaire** pour $n$ pair ($\\varphi_n(L - x) = -\\varphi_n(x)$). Dans tous les cas, $|\\varphi_n(x)|^2$ est symétrique par rapport à $x = L/2$, d'où :\n$$\\langle x \\rangle_n = \\int_0^L x |\\varphi_n(x)|^2 \\,\\mathrm{d}x = \\frac{L}{2}$$\n2. **Nombre de nœuds :** $\\varphi_n(x)$ s'annule en $x_k = \\frac{k L}{n}$ pour $k \\in \\{1, \\dots, n-1\\}$, soit exactement **$n - 1$ nœuds internes**.\n3. **Orthonormalisation :** Les fonctions propres forment une famille orthonormée pour le produit scalaire hermitien de $L^2([0, L])$ :\n$$\\langle \\varphi_n \\mid \\varphi_m \\rangle = \\int_0^L \\varphi_n^*(x)\\varphi_m(x)\\,\\mathrm{d}x = \\delta_{nm} = \\begin{cases} 1 & \\text{si } n = m \\\\ 0 & \\text{si } n \\neq m \\end{cases}$$"
+        },
+        {
+          "type": "derivation",
+          "title": "Vérification analytique des inégalités de Heisenberg dans l'état $n$",
+          "text": "Calculons les écarts-types $\\sigma_x$ et $\\sigma_{p_x}$ dans un état stationnaire $\\varphi_n$ :\n- **Écart-type en position :**\n$$\\langle x^2 \\rangle_n = \\frac{2}{L} \\int_0^L x^2 \\sin^2\\!\\left(\\frac{n\\pi x}{L}\\right)\\mathrm{d}x = L^2 \\left(\\frac{1}{3} - \\frac{1}{2 n^2 \\pi^2}\\right)$$\n$$\\sigma_x = \\sqrt{\\langle x^2 \\rangle_n - \\langle x \\rangle_n^2} = L\\sqrt{\\frac{1}{12} - \\frac{1}{2 n^2 \\pi^2}} = \\frac{L}{2\\sqrt{3}}\\sqrt{1 - \\frac{6}{n^2 \\pi^2}}$$\n- **Écart-type en quantité de mouvement :** Dans $\\varphi_n(x) = \\frac{1}{\\mathrm{i}\\sqrt{2L}}\\left(\\mathrm{e}^{\\mathrm{i}k_n x} - \\mathrm{e}^{-\\mathrm{i}k_n x}\\right)$, la particule est une superposition équipondérée des deux impulsions $+p_n = +\\frac{n\\pi\\hbar}{L}$ et $-p_n = -\\frac{n\\pi\\hbar}{L}$. Ainsi $\\langle p_x \\rangle_n = 0$ et $\\langle p_x^2 \\rangle_n = p_n^2 = \\frac{n^2 \\pi^2 \\hbar^2}{L^2}$, soit $\\sigma_{p_x} = \\frac{n\\pi\\hbar}{L}$.\n- **Produit des écarts-types :**\n$$\\sigma_x \\cdot \\sigma_{p_x} = \\frac{\\hbar}{2} \\sqrt{\\frac{n^2 \\pi^2}{3} - 2}$$\nPour $n = 1$, $\\sigma_x \\sigma_{p_x} = \\frac{\\hbar}{2}\\sqrt{\\frac{\\pi^2}{3} - 2} \\approx 1{,}136 \\frac{\\hbar}{2} > \\frac{\\hbar}{2}$, et ce produit croît strictement avec $n$."
+        },
+        {
+          "type": "remark",
+          "title": "Principe de correspondance de Bohr ($n \\gg 1$)",
+          "text": "Lorsque $n \\to +\\infty$, la distance entre deux ventres consécutifs $\\frac{L}{2n}$ devient microscopique devant toute résolution spatiale $\\delta x$. La valeur moyenne locale de $|\\varphi_n(x)|^2 = \\frac{2}{L}\\sin^2\\!\\left(\\frac{n\\pi x}{L}\\right)$ sur un intervalle $\\delta x \\gg \\frac{L}{n}$ vaut $\\frac{2}{L} \\times \\frac{1}{2} = \\frac{1}{L}$, ce qui rejoint la densité de probabilité uniforme $\\rho_{\\text{classique}}(x) = \\frac{1}{L}$ d'une particule classique effectuant des allers-retours à vitesse constante entre $0$ et $L$."
+        },
+        {
+          "type": "example",
+          "title": "Superposition non stationnaire et battements quantiques",
+          "text": "Considérons la superposition équipondérée des deux premiers états propres :\n$$\\Psi(x, t) = \\frac{1}{\\sqrt{2}}\\left(\\varphi_1(x)\\mathrm{e}^{-\\mathrm{i}E_1 t/\\hbar} + \\varphi_2(x)\\mathrm{e}^{-\\mathrm{i}E_2 t/\\hbar}\\right)$$\nLa densité de probabilité dépend alors explicitement du temps :\n$$|\\Psi(x, t)|^2 = \\frac{1}{2}\\varphi_1(x)^2 + \\frac{1}{2}\\varphi_2(x)^2 + \\varphi_1(x)\\varphi_2(x)\\cos(\\omega_{21} t) \\qquad \\text{avec} \\qquad \\omega_{21} = \\frac{E_2 - E_1}{\\hbar} = \\frac{3 E_1}{\\hbar}$$\nÀ $t = 0$, $\\cos(\\omega_{21}t) = +1$ : le terme croisé $\\varphi_1\\varphi_2$ est positif sur $]0, L/2[$ et négatif sur $]L/2, L[$, concentrant la particule dans la moitié gauche du puits. À demi-période $t = T_{21}/2 = \\frac{\\pi}{\\omega_{21}}$, $\\cos(\\omega_{21}t) = -1$ et la particule bascule dans la moitié droite. Cet état non stationnaire possède ainsi un dipôle électrique oscillant à la pulsation de Bohr $\\omega_{21}$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p10_quantum_beats",
+          "title": "Oscillation spatio-temporelle d'une superposition non stationnaire (Ψ₁ + Ψ₂)/√2",
+          "caption": "Évolution de |Ψ(x,t)|² au cours d'une demi-période de Bohr T₂₁/2 : la probabilité de présence oscille de gauche à droite.",
+          "key_takeaways": [
+            "Une superposition de deux états d'énergies distinctes E₁ ≠ E₂ n'est pas un état stationnaire.",
+            "La fréquence d'oscillation est la fréquence de Bohr ν₂₁ = (E₂ - E₁)/h."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 320' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='320' rx='12' fill='#f8fafc'/><text x='400' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='15' font-weight='700' fill='#1e293b'>Battements quantiques : |Ψ(x,t)|² pour Ψ = (Ψ₁ + Ψ₂)/√2</text><g transform='translate(45, 55)'><rect width='215' height='215' rx='8' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.5'/><text x='107' y='22' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#3730a3'>t = 0 (à gauche)</text><line x1='25' y1='185' x2='190' y2='185' stroke='#334155' stroke-width='2'/><path d='M 25 185 C 45 180, 60 55, 82 55 C 105 55, 125 175, 190 185' fill='#3730a3' fill-opacity='0.25' stroke='#3730a3' stroke-width='2.8'/><text x='25' y='202' font-family='system-ui, sans-serif' font-size='11' fill='#475569'>0</text><text x='107' y='202' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' fill='#475569'>L/2</text><text x='185' y='202' font-family='system-ui, sans-serif' font-size='11' fill='#475569'>L</text></g><g transform='translate(292, 55)'><rect width='215' height='215' rx='8' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.5'/><text x='107' y='22' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#0284c7'>t = T₂₁ / 4 (symétrique)</text><line x1='25' y1='185' x2='190' y2='185' stroke='#334155' stroke-width='2'/><path d='M 25 185 C 45 180, 58 95, 78 95 C 95 95, 100 135, 107 135 C 115 135, 120 95, 137 95 C 157 95, 170 180, 190 185' fill='#0284c7' fill-opacity='0.25' stroke='#0284c7' stroke-width='2.8'/><text x='25' y='202' font-family='system-ui, sans-serif' font-size='11' fill='#475569'>0</text><text x='107' y='202' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' fill='#475569'>L/2</text><text x='185' y='202' font-family='system-ui, sans-serif' font-size='11' fill='#475569'>L</text></g><g transform='translate(540, 55)'><rect width='215' height='215' rx='8' fill='#ffffff' stroke='#cbd5e1' stroke-width='1.5'/><text x='107' y='22' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#e11d48'>t = T₂₁ / 2 (à droite)</text><line x1='25' y1='185' x2='190' y2='185' stroke='#334155' stroke-width='2'/><path d='M 25 185 C 90 175, 110 55, 133 55 C 155 55, 170 180, 190 185' fill='#e11d48' fill-opacity='0.25' stroke='#e11d48' stroke-width='2.8'/><text x='25' y='202' font-family='system-ui, sans-serif' font-size='11' fill='#475569'>0</text><text x='107' y='202' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' fill='#475569'>L/2</text><text x='185' y='202' font-family='system-ui, sans-serif' font-size='11' fill='#475569'>L</text></g><text x='400' y='300' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>Pulsation d'oscillation : ω₂₁ = (E₂ - E₁)/ħ = 3 E₁/ħ</text></svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p10_quantum_beats",
+          "title": "Oscillation du paquet de probabilité |Ψ(x,t)|² dans un puits infini",
+          "type": "manim_script",
+          "description": "Animation Manim de la densité de probabilité d'une superposition équipondérée des états n=1 et n=2, illustrant l'oscillation de Bohr à la pulsation ω₂₁.",
+          "duration_seconds": 14,
+          "manim_python_code": "from manim import *\nimport numpy as np\n\nclass QuantumBeatsWell(Scene):\n    def construct(self):\n        title = Text(\"Battements quantiques : superposition (Ψ₁ + Ψ₂)/√2\", font_size=26).to_edge(UP)\n        ax = Axes(x_range=[0, 1, 0.25], y_range=[0, 3.6, 1], x_length=9.5, y_length=4.8, axis_config={\"include_tip\": False}).shift(DOWN * 0.3)\n        t_tracker = ValueTracker(0.0)\n        omega21 = 3.0\n\n        density = always_redraw(lambda: ax.plot(\n            lambda x: (np.sin(np.pi * x))**2 + (np.sin(2 * np.pi * x))**2 + 2 * np.sin(np.pi * x) * np.sin(2 * np.pi * x) * np.cos(omega21 * t_tracker.get_value()),\n            color=PURPLE_B, stroke_width=3.5\n        ))\n        formula = MathTex(r\"|\\Psi(x,t)|^2 = \\frac{1}{2}\\varphi_1^2 + \\frac{1}{2}\\varphi_2^2 + \\varphi_1\\varphi_2\\cos(\\omega_{21}t)\", font_size=22).to_corner(UR).shift(DOWN * 0.7)\n        self.play(Write(title), Create(ax), FadeIn(density), Write(formula))\n        self.play(t_tracker.animate.set_value(2 * np.pi / omega21 * 2.5), run_time=8, rate_func=linear)\n        self.wait(1)",
+          "interactive_parameters": {
+            "weight_c1": {
+              "min": 0.0,
+              "max": 1.0,
+              "default": 0.707
+            },
+            "weight_c2": {
+              "min": 0.0,
+              "max": 1.0,
+              "default": 0.707
+            }
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 11,
+      "chapter_number": 6,
+      "chapter_title": "Quantification atomique, spectroscopie et principe du LASER",
+      "section_title": "6.1 L'atome d'hydrogène de Bohr et les séries spectrales",
+      "estimated_reading_minutes": 18,
+      "content_blocks": [
+        {
+          "type": "paragraph",
+          "text": "Tout système quantique lié (où une particule est confinée dans un puits de potentiel attractif, tel l'électron lié au proton par l'interaction coulombienne) possède un spectre d'énergie **discret** pour les états liés ($E < 0$) et un spectre **continu** pour les états de diffusion ($E \\ge 0$, atome ionisé)."
+        },
+        {
+          "type": "theorem",
+          "title": "Postulats de Niels Bohr (1913) et spectre de l'atome d'hydrogène",
+          "text": "1. **Quantification des états liés :** L'électron de l'atome d'hydrogène ne peut exister que dans certains états stationnaires d'énergies quantifiées :\n$$E_n = -\\frac{E_I}{n^2} \\qquad (n \\in \\mathbb{N}^*) \\qquad \\text{avec} \\qquad E_I = \\frac{m_e e^4}{32\\pi^2 \\varepsilon_0^2 \\hbar^2} \\approx 13{,}60\\text{ eV}$$\n- L'état $n = 1$ ($E_1 = -13{,}60\\text{ eV}$) est l'**état fondamental**.\n- Les états $n \\ge 2$ ($E_2 = -3{,}40\\text{ eV}$, $E_3 = -1{,}51\\text{ eV}$, $E_4 = -0{,}85\\text{ eV}$, ...) sont les **états excités**.\n- Pour $E \\ge 0$ ($n \\to +\\infty$), l'électron est libre : c'est le **continuum d'ionisation**.\n2. **Relation de fréquence de Bohr :** Lors d'une transition entre deux niveaux $E_n$ et $E_p$ ($p > n$), l'atome absorbe ou émet un photon unique de fréquence $\\nu$ telle que :\n$$h\\nu = \\frac{hc}{\\lambda} = E_p - E_n = E_I \\left(\\frac{1}{n^2} - \\frac{1}{p^2}\\right)$$"
+        },
+        {
+          "type": "table",
+          "title": "Principales séries spectrales de l'atome d'hydrogène (Formule de Ritz-Rydberg)",
+          "headers": [
+            "Série spectrale",
+            "Niveau bas $n$",
+            "Niveaux hauts $p$",
+            "Formule $\\frac{1}{\\lambda} = R_H\\left(\\frac{1}{n^2} - \\frac{1}{p^2}\\right)$",
+            "Domaine spectral",
+            "Longueurs d'onde extrêmes"
+          ],
+          "rows": [
+            [
+              "Série de **Lyman**",
+              "$n = 1$",
+              "$p \\ge 2$",
+              "$R_H\\left(1 - \\frac{1}{p^2}\\right)$",
+              "Ultraviolet (UV)",
+              "$121{,}6\\text{ nm}$ ($\\text{Ly}_\\alpha$) à $91{,}2\\text{ nm}$"
+            ],
+            [
+              "Série de **Balmer**",
+              "$n = 2$",
+              "$p \\ge 3$",
+              "$R_H\\left(\\frac{1}{4} - \\frac{1}{p^2}\\right)$",
+              "Visible & proche UV",
+              "$656{,}3\\text{ nm}$ ($\\text{H}_\\alpha$), $486{,}1\\text{ nm}$ ($\\text{H}_\\beta$), $434{,}0\\text{ nm}$ ($\\text{H}_\\gamma$)"
+            ],
+            [
+              "Série de **Paschen**",
+              "$n = 3$",
+              "$p \\ge 4$",
+              "$R_H\\left(\\frac{1}{9} - \\frac{1}{p^2}\\right)$",
+              "Infrarouge proche",
+              "$1\\,875\\text{ nm}$ à $820{,}4\\text{ nm}$"
+            ],
+            [
+              "Série de **Brackett**",
+              "$n = 4$",
+              "$p \\ge 5$",
+              "$R_H\\left(\\frac{1}{16} - \\frac{1}{p^2}\\right)$",
+              "Infrarouge moyen",
+              "$4\\,051\\text{ nm}$ à $1\\,458\\text{ nm}$"
+            ]
+          ]
+        },
+        {
+          "type": "remark",
+          "title": "Généralisation aux ions hydrogénoïdes",
+          "text": "Pour un ion ne possédant qu'un seul électron autour d'un noyau de numéro atomique $Z$ (tels $\\text{He}^+$, $\\text{Li}^{2+}$, $\\text{Be}^{3+}$), la charge du noyau est $+Ze$, ce qui remplace $e^2$ par $Ze^2$ dans l'énergie potentielle coulombienne. Les niveaux d'énergie deviennent alors :\n$$E_n(Z) = -\\frac{Z^2 E_I}{n^2}$$"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p11_hydrogen_grotrian",
+          "title": "Diagramme des niveaux d'énergie de l'atome d'hydrogène et séries spectrales",
+          "caption": "Transitions quantiques entre les niveaux liés E_n = -13,6/n² eV : séries de Lyman (UV), Balmer (visible) et Paschen (IR).",
+          "key_takeaways": [
+            "Les niveaux se resserrent lorsque n augmente et convergent vers le seuil d'ionisation E = 0 eV.",
+            "Seule la série de Balmer (retour sur n = 2) possède des raies dans le spectre visible."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 390' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='390' rx='12' fill='#f8fafc'/><text x='400' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='15' font-weight='700' fill='#1e293b'>Diagramme énergétique de l'atome d'hydrogène (E_n = -13,6 / n² eV)</text><rect x='110' y='45' width='580' height='26' fill='#e2e8f0'/><text x='400' y='63' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>Continuum d'ionisation (E ≥ 0 eV — électron libre)</text><line x1='110' y1='71' x2='690' y2='71' stroke='#1e293b' stroke-width='2'/><text x='700' y='75' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#1e293b'>n = ∞ (0 eV)</text><line x1='110' y1='88' x2='690' y2='88' stroke='#64748b' stroke-width='1.5'/><text x='700' y='92' font-family='system-ui, sans-serif' font-size='11' fill='#475569'>n = 5 (-0,54 eV)</text><line x1='110' y1='103' x2='690' y2='103' stroke='#64748b' stroke-width='1.8'/><text x='700' y='107' font-family='system-ui, sans-serif' font-size='11' font-weight='600' fill='#334155'>n = 4 (-0,85 eV)</text><line x1='110' y1='128' x2='690' y2='128' stroke='#64748b' stroke-width='2'/><text x='700' y='132' font-family='system-ui, sans-serif' font-size='12' font-weight='600' fill='#334155'>n = 3 (-1,51 eV)</text><line x1='110' y1='188' x2='690' y2='188' stroke='#0284c7' stroke-width='2.5'/><text x='700' y='192' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#0284c7'>n = 2 (-3,40 eV)</text><line x1='110' y1='345' x2='690' y2='345' stroke='#3730a3' stroke-width='3'/><text x='700' y='349' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#3730a3'>n = 1 (-13,60 eV)</text><line x1='165' y1='188' x2='165' y2='340' stroke='#7c3aed' stroke-width='2.2'/><polygon points='165,344 161,336 169,336' fill='#7c3aed'/><line x1='200' y1='128' x2='200' y2='340' stroke='#7c3aed' stroke-width='2.2'/><polygon points='200,344 196,336 204,336' fill='#7c3aed'/><line x1='235' y1='103' x2='235' y2='340' stroke='#7c3aed' stroke-width='2.2'/><polygon points='235,344 231,336 239,336' fill='#7c3aed'/><text x='200' y='368' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#7c3aed'>Série de Lyman (UV)</text><line x1='355' y1='128' x2='355' y2='183' stroke='#e11d48' stroke-width='2.5'/><polygon points='355,187 351,179 359,179' fill='#e11d48'/><text x='345' y='162' text-anchor='end' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#e11d48'>656 nm</text><line x1='395' y1='103' x2='395' y2='183' stroke='#0284c7' stroke-width='2.5'/><polygon points='395,187 391,179 399,179' fill='#0284c7'/><line x1='435' y1='88' x2='435' y2='183' stroke='#4338ca' stroke-width='2.5'/><polygon points='435,187 431,179 439,179' fill='#4338ca'/><text x='395' y='210' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#0284c7'>Série de Balmer (Visible)</text><line x1='575' y1='103' x2='575' y2='123' stroke='#d97706' stroke-width='2.2'/><polygon points='575,127 571,119 579,119' fill='#d97706'/><line x1='615' y1='88' x2='615' y2='123' stroke='#d97706' stroke-width='2.2'/><polygon points='615,127 611,119 619,119' fill='#d97706'/><text x='595' y='148' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#d97706'>Série de Paschen (IR)</text></svg>"
+        }
+      ],
+      "animations": []
+    },
+    {
+      "page_number": 12,
+      "chapter_number": 6,
+      "chapter_title": "Quantification atomique, spectroscopie et principe du LASER",
+      "section_title": "6.2 Processus élémentaires d'Einstein, inversion de population et principe du LASER",
+      "estimated_reading_minutes": 18,
+      "content_blocks": [
+        {
+          "type": "definition",
+          "title": "Les trois processus élémentaires d'interaction lumière-matière (Einstein, 1917)",
+          "text": "Considérons deux niveaux d'énergie $E_1 < E_2$ d'un atome ou d'une molécule, séparés par $\\Delta E = E_2 - E_1 = h\\nu_{21}$ :\n1. **Absorption :** Un atome initialement dans l'état bas $E_1$ absorbe un photon incident d'énergie $h\\nu_{21}$ et passe dans l'état excité $E_2$.\n2. **Émission spontanée :** Un atome dans l'état excité $E_2$ retombe spontanément dans l'état $E_1$ (au bout d'une durée de vie moyenne $\\tau$) en émettant un photon d'énergie $h\\nu_{21}$ dans une direction et avec une phase et une polarisation aléatoires (source thermique ou lampe spectrale : rayonnement **incohérent**).\n3. **Émission stimulée (ou induite) :** Un photon incident d'énergie $h\\nu_{21}$ interagit avec un atome déjà dans l'état excité $E_2$ et déclenche sa désexcitation vers $E_1$. Deux photons sont alors émis : le photon incident et un **photon stimulé strictement identique** (même fréquence $\\nu_{21}$, même direction $\\vec{k}$, même phase, même polarisation)."
+        },
+        {
+          "type": "derivation",
+          "title": "Condition d'amplification optique et nécessité de l'inversion de population",
+          "text": "Notons $N_1$ et $N_2$ les populations volumiques (en $\\text{m}^{-3}$) des niveaux $E_1$ et $E_2$ supposés non dégénérés. Lorsqu'un faisceau de fréquence $\\nu_{21}$ traverse le milieu sur une épaisseur $\\mathrm{d}z$, le taux d'émission stimulée est proportionnel à $N_2$ tandis que le taux d'absorption est proportionnel à $N_1$. Le bilan net de photons créés par unité de longueur vérifie :\n$$\\frac{\\mathrm{d}\\Phi}{\\mathrm{d}z} \\propto (N_2 - N_1)\\Phi$$\n- **À l'équilibre thermodynamique à la température $T$ :** La statistique de Maxwell-Boltzmann impose :\n$$\\frac{N_2}{N_1} = \\exp\\!\\left(-\\frac{E_2 - E_1}{k_B T}\\right) < 1 \\implies N_2 < N_1$$\nL'absorption l'emporte toujours sur l'émission stimulée : le milieu atténue le faisceau selon la **loi de Beer-Lambert** $\\Phi(z) = \\Phi_0 \\mathrm{e}^{-\\alpha z}$ ($\\alpha > 0$).\n- **Régime d'amplification LASER (*Light Amplification by Stimulated Emission of Radiation*) :** Pour obtenir un gain optique ($\\frac{\\mathrm{d}\\Phi}{\\mathrm{d}z} > 0$), il est indispensable de réaliser une situation hors équilibre appelée **inversion de population** :\n$$N_2 > N_1$$"
+        },
+        {
+          "type": "paragraph",
+          "text": "Une inversion de population étant impossible à maintenir stationnairement dans un système à deux niveaux (où un pompage intense égalise au mieux $N_1 = N_2$), les lasers fonctionnent sur des schémas à **trois ou quatre niveaux** : un mécanisme de **pompage** (optique par flash/diode ou électrique par décharge) peuple un niveau supérieur $E_3$ qui se désexcite très rapidement par voie non radiative vers un **niveau métastable** $E_2$ de longue durée de vie ($\\tau_2 \\sim 10^{-3}\\text{ s}$), accumulant les atomes sur $E_2$. Le milieu amplificateur est placé dans une **cavité résonante de Fabry-Pérot** constituée de deux miroirs parallèles (l'un totalement réfléchissant $R_1 \\approx 100\\%$, l'autre semi-transparent $R_2 \\approx 98\\%$), qui impose la condition d'onde stationnaire $L_{\\text{cav}} = p\\frac{\\lambda}{2}$ et assure la directivité et la cohérence spatiale et temporelle exceptionnelles du faisceau laser."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p12_einstein_laser",
+          "title": "Processus d'Einstein et cycle énergétique d'un LASER à quatre niveaux",
+          "caption": "À gauche : absorption, émission spontanée et émission stimulée. À droite : cycle de pompage et transition laser dans un système à 4 niveaux.",
+          "key_takeaways": [
+            "L'émission stimulée produit un photon clone en fréquence, direction, phase et polarisation.",
+            "Le système à 4 niveaux facilite l'inversion de population N₂ > N₁ car le niveau bas E₁ est vidé rapidement vers E₀."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 350' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='350' rx='12' fill='#f8fafc'/><text x='205' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='14' font-weight='700' fill='#1e293b'>1. Les trois processus d'Einstein</text><text x='595' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='14' font-weight='700' fill='#1e293b'>2. Principe du LASER à 4 niveaux</text><g transform='translate(25, 50)'><rect width='360' height='82' rx='6' fill='#ffffff' stroke='#cbd5e1'/><text x='180' y='18' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>Absorption</text><line x1='85' y1='32' x2='275' y2='32' stroke='#475569' stroke-width='2'/><line x1='85' y1='68' x2='275' y2='68' stroke='#475569' stroke-width='2'/><circle cx='180' cy='68' r='6' fill='#0284c7'/><line x1='180' y1='68' x2='180' y2='36' stroke='#0284c7' stroke-width='2'/><polygon points='180,32 176,40 184,40' fill='#0284c7'/><line x1='35' y1='50' x2='155' y2='50' stroke='#d97706' stroke-width='2.2'/><polygon points='160,50 151,46 151,54' fill='#d97706'/><text x='55' y='43' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#d97706'>hν</text></g><g transform='translate(25, 145)'><rect width='360' height='82' rx='6' fill='#ffffff' stroke='#cbd5e1'/><text x='180' y='18' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>Émission spontanée (incohérente)</text><line x1='85' y1='32' x2='275' y2='32' stroke='#475569' stroke-width='2'/><line x1='85' y1='68' x2='275' y2='68' stroke='#475569' stroke-width='2'/><circle cx='180' cy='32' r='6' fill='#0284c7'/><line x1='180' y1='32' x2='180' y2='64' stroke='#0284c7' stroke-width='2'/><polygon points='180,68 176,60 184,60' fill='#0284c7'/><line x1='200' y1='50' x2='315' y2='35' stroke='#64748b' stroke-width='2' stroke-dasharray='4,3'/><polygon points='320,34 311,31 312,39' fill='#64748b'/><text x='245' y='30' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#64748b'>hν aléatoire</text></g><g transform='translate(25, 240)'><rect width='360' height='88' rx='6' fill='#ffffff' stroke='#cbd5e1'/><text x='180' y='18' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#e11d48'>Émission stimulée (2 photons clones)</text><line x1='85' y1='34' x2='275' y2='34' stroke='#475569' stroke-width='2'/><line x1='85' y1='72' x2='275' y2='72' stroke='#475569' stroke-width='2'/><circle cx='180' cy='34' r='6' fill='#e11d48'/><line x1='180' y1='34' x2='180' y2='68' stroke='#e11d48' stroke-width='2'/><polygon points='180,72 176,64 184,64' fill='#e11d48'/><line x1='35' y1='52' x2='155' y2='52' stroke='#d97706' stroke-width='2.2'/><polygon points='160,52 151,48 151,56' fill='#d97706'/><line x1='205' y1='46' x2='335' y2='46' stroke='#e11d48' stroke-width='2.2'/><polygon points='340,46 331,42 331,50' fill='#e11d48'/><line x1='205' y1='58' x2='335' y2='58' stroke='#e11d48' stroke-width='2.2'/><polygon points='340,58 331,54 331,62' fill='#e11d48'/></g><g transform='translate(430, 50)'><rect width='345' height='278' rx='8' fill='#ffffff' stroke='#cbd5e1'/><line x1='55' y1='45' x2='285' y2='45' stroke='#475569' stroke-width='2'/><text x='295' y='49' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#475569'>E₃</text><line x1='55' y1='95' x2='285' y2='95' stroke='#3730a3' stroke-width='3'/><text x='295' y='99' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#3730a3'>E₂ (métastable)</text><line x1='55' y1='195' x2='285' y2='195' stroke='#0284c7' stroke-width='2.5'/><text x='295' y='199' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#0284c7'>E₁</text><line x1='55' y1='245' x2='285' y2='245' stroke='#1e293b' stroke-width='3'/><text x='295' y='249' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#1e293b'>E₀</text><line x1='90' y1='245' x2='90' y2='50' stroke='#059669' stroke-width='2.5'/><polygon points='90,45 86,54 94,54' fill='#059669'/><text x='80' y='150' transform='rotate(-90 80 150)' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#059669'>Pompage intense</text><line x1='150' y1='45' x2='150' y2='90' stroke='#64748b' stroke-width='2' stroke-dasharray='3,3'/><polygon points='150,94 146,86 154,86' fill='#64748b'/><text x='160' y='73' font-family='system-ui, sans-serif' font-size='10' fill='#64748b'>Rapide (non radiatif)</text><line x1='200' y1='95' x2='200' y2='190' stroke='#e11d48' stroke-width='3.2'/><polygon points='200,194 195,185 205,185' fill='#e11d48'/><text x='210' y='148' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#e11d48'>Transition LASER</text><line x1='250' y1='195' x2='250' y2='240' stroke='#64748b' stroke-width='2' stroke-dasharray='3,3'/><polygon points='250,244 246,236 254,236' fill='#64748b'/></g></svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_p12_laser_cascade",
+          "title": "Amplification par cascade d'émission stimulée dans une cavité LASER",
+          "type": "manim_script",
+          "description": "Animation Manim illustrant un photon initial déclenchant une réaction en chaîne d'émissions stimulées en phase entre les deux miroirs d'une cavité Fabry-Pérot.",
+          "duration_seconds": 14,
+          "manim_python_code": "from manim import *\n\nclass LaserStimulatedCascade(Scene):\n    def construct(self):\n        title = Text(\"Amplification LASER par émission stimulée\", font_size=26).to_edge(UP)\n        m_left = Rectangle(width=0.25, height=4.0, fill_color=GREY_B, fill_opacity=1).shift(LEFT * 5)\n        m_right = Rectangle(width=0.25, height=4.0, fill_color=BLUE_B, fill_opacity=0.6).shift(RIGHT * 4)\n        atoms = VGroup(*[Dot(point, radius=0.14, color=RED) for point in [LEFT*2.5+UP*0.8, LEFT*0.5+DOWN*0.4, RIGHT*1.5+UP*0.8, RIGHT*2.2+DOWN*0.4]])\n        self.play(Write(title), FadeIn(m_left), FadeIn(m_right), FadeIn(atoms))\n\n        p1 = Arrow(LEFT * 4.7 + UP * 0.8, LEFT * 2.7 + UP * 0.8, color=YELLOW, buff=0.05)\n        self.play(GrowArrow(p1), run_time=0.7)\n        self.play(atoms[0].animate.set_color(BLUE), FadeOut(p1))\n        p2a = Arrow(LEFT * 2.3 + UP * 0.8, RIGHT * 1.3 + UP * 0.8, color=YELLOW, buff=0.05)\n        p2b = Arrow(LEFT * 2.3 + UP * 0.6, RIGHT * 1.3 + UP * 0.6, color=YELLOW, buff=0.05)\n        self.play(GrowArrow(p2a), GrowArrow(p2b), run_time=0.8)\n        self.play(atoms[2].animate.set_color(BLUE), FadeOut(p2a), FadeOut(p2b))\n        beam = VGroup(*[Arrow(RIGHT * 1.7 + UP * (0.9 - 0.12*k), RIGHT * 6.5 + UP * (0.9 - 0.12*k), color=YELLOW, buff=0.05) for k in range(4)])\n        self.play(LaggedStartMap(GrowArrow, beam, lag_ratio=0.08), run_time=1.0)\n        self.wait(1)",
+          "interactive_parameters": {
+            "pumping_rate": {
+              "min": 0.1,
+              "max": 1.0,
+              "default": 0.85
+            },
+            "output_mirror_reflectivity": {
+              "min": 0.8,
+              "max": 0.995,
+              "default": 0.98
+            }
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 13,
+      "chapter_number": 7,
+      "chapter_title": "Applications modernes : nanophysique, boîtes quantiques et effet tunnel",
+      "section_title": "7.1 Modélisation des colorants conjugués, boîtes quantiques et ouverture sur l'effet tunnel",
+      "estimated_reading_minutes": 18,
+      "content_blocks": [
+        {
+          "type": "example",
+          "title": "Application 1 : Spectre d'absorption des molécules conjuguées (modèle de Kuhn)",
+          "text": "Dans une chaîne linéaire de polyène conjugué (comme le $\\beta$-carotène responsable de la couleur orange de la carotte), les $2N$ électrons $\\pi$ délocalisés se déplacent librement le long du squelette carboné de longueur $L \\approx (2N + 1) d_{\\text{CC}}$ (avec $d_{\\text{CC}} \\approx 140\\text{ pm}$). En modélisant la chaîne par un **puits de potentiel infini 1D** :\n- D'après le principe d'exclusion de Pauli (deux électrons au plus par niveau spatial, de spins opposés), les $2N$ électrons remplissent à l'état fondamental les niveaux $n = 1, 2, \\dots, N$.\n- La transition optique de plus basse énergie (HOMO $\\to$ LUMO) fait passer un électron du niveau $n = N$ au niveau $n = N + 1$ :\n$$\\Delta E = E_{N+1} - E_N = \\frac{h^2}{8 m_e L^2}\\left[(N + 1)^2 - N^2\\right] = \\frac{(2N + 1)h^2}{8 m_e L^2}$$\nLa longueur d'onde d'absorption maximale vaut alors :\n$$\\lambda_{\\text{abs}} = \\frac{hc}{\\Delta E} = \\frac{8 m_e c L^2}{(2N + 1)h} \\approx \\frac{8 m_e c d_{\\text{CC}}^2}{h}(2N + 1)$$\nPlus la chaîne conjuguée est longue ($N$ grand), plus $\\lambda_{\\text{abs}}$ augmente (effet bathochrome), déplaçant l'absorption de l'UV vers le visible."
+        },
+        {
+          "type": "paragraph",
+          "text": "Ce même principe de confinement quantique gouverne les **boîtes quantiques** (*Quantum Dots*, récompensées par le prix Nobel de chimie 2023 attribué à Moungi Bawendi, Louis Brus et Alexei Ekimov). Un nanocristal semi-conducteur sphérique de rayon $R$ (typiquement $2$ à $10\\text{ nm}$ de $\\text{CdSe}$ ou $\\text{InP}$) confine les porteurs de charge dans les trois dimensions de l'espace. Le gap énergétique effectif augmente d'un terme de confinement $\\Delta E_{\\text{conf}} \\propto \\frac{\\hbar^2}{m^* R^2}$ : plus la boîte quantique est petite, plus la lumière émise par fluorescence se décale vers le bleu."
+        },
+        {
+          "type": "definition",
+          "title": "Ouverture : l'effet tunnel (puits et barrières de potentiel finis)",
+          "text": "Lorsque la hauteur $V_0$ d'une barrière de potentiel d'épaisseur $a$ est **finie**, la fonction d'onde $\\varphi(x)$ d'une particule d'énergie $E < V_0$ ne s'annule plus brutalement aux bords : elle pénètre dans la région classiquement interdite sous la forme d'une **onde évanescente** décroissant exponentiellement :\n$$\\varphi(x) = C\\,\\mathrm{e}^{-\\kappa x} \\qquad \\text{avec} \\qquad \\kappa = \\frac{\\sqrt{2m(V_0 - E)}}{\\hbar}$$\nSi l'épaisseur $a$ est suffisamment faible ($\\kappa a \\lesssim 1$), la particule possède une probabilité non nulle $T \\approx T_0 \\mathrm{e}^{-2\\kappa a}$ de traverser la barrière : c'est l'**effet tunnel**, à la base de la radioactivité $\\alpha$, de la fusion nucléaire au cœur du Soleil et du **microscope à effet tunnel (STM)** capable d'imager la surface d'un matériau à l'échelle atomique."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p13_quantum_dots_tunnel",
+          "title": "Confinement dans les boîtes quantiques (Quantum Dots) et effet tunnel",
+          "caption": "À gauche : accordabilité spectrale d'un nanocristal selon son rayon R. À droite : onde évanescente et traversée par effet tunnel d'une barrière finie.",
+          "key_takeaways": [
+            "Réduire le rayon R d'un quantum dot augmente l'énergie de confinement en 1/R² (émission bleue).",
+            "Dans une barrière finie V₀ > E, la fonction d'onde décroît exponentiellement en exp(-κx) sans s'annuler."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 340' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='340' rx='12' fill='#f8fafc'/><text x='200' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='14' font-weight='700' fill='#1e293b'>1. Boîtes quantiques (Quantum Dots)</text><text x='595' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='14' font-weight='700' fill='#1e293b'>2. Effet tunnel à travers une barrière V₀</text><circle cx='95' cy='145' r='38' fill='#ef4444' fill-opacity='0.85' stroke='#991b1b' stroke-width='2'/><text x='95' y='149' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#ffffff'>R = 6 nm</text><text x='95' y='205' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#dc2626'>Rouge (620 nm)</text><circle cx='205' cy='145' r='26' fill='#10b981' fill-opacity='0.85' stroke='#065f46' stroke-width='2'/><text x='205' y='149' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#ffffff'>4 nm</text><text x='205' y='205' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#059669'>Vert (530 nm)</text><circle cx='305' cy='145' r='17' fill='#3b82f6' fill-opacity='0.9' stroke='#1e3a8a' stroke-width='2'/><text x='305' y='149' text-anchor='middle' font-family='system-ui, sans-serif' font-size='10' font-weight='700' fill='#ffffff'>2 nm</text><text x='305' y='205' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#2563eb'>Bleu (460 nm)</text><text x='200' y='255' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>ΔE_conf ∝ ħ² / (m* R²)</text><line x1='425' y1='255' x2='765' y2='255' stroke='#334155' stroke-width='2'/><rect x='555' y='85' width='75' height='170' fill='#cbd5e1' fill-opacity='0.6' stroke='#475569' stroke-width='2'/><text x='592' y='75' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>V₀ &gt; E (ép. a)</text><line x1='430' y1='165' x2='760' y2='165' stroke='#d97706' stroke-width='1.5' stroke-dasharray='5,4'/><text x='445' y='157' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#d97706'>Énergie E</text><path d='M 430 165 Q 445 115 460 165 Q 475 215 490 165 Q 505 115 520 165 Q 535 215 555 140 C 575 162, 600 164, 630 164 Q 645 153 660 165 Q 675 177 690 165 Q 705 153 720 165 Q 735 177 750 165' fill='none' stroke='#3730a3' stroke-width='2.8'/><text x='695' y='140' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#3730a3'>Onde transmise</text><text x='592' y='275' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#e11d48'>exp(-κx)</text></svg>"
+        }
+      ],
+      "animations": []
+    },
+    {
+      "page_number": 14,
+      "chapter_number": 8,
+      "chapter_title": "Travaux Dirigés : Exercices d'application et d'entraînement MPSI",
+      "section_title": "8.1 Trois exercices progressifs intégralement corrigés",
+      "estimated_reading_minutes": 25,
+      "content_blocks": [
+        {
+          "type": "exercise_with_solution",
+          "title": "Exercice 1 — Photocathode au césium et rendement quantique",
+          "statement": "Une photocathode recouverte de césium ($W_s = 2{,}14\\text{ eV}$) est éclairée successivement par deux raies d'une lampe à vapeur de mercure : une raie bleue de longueur d'onde $\\lambda_1 = 435{,}8\\text{ nm}$ et une raie rouge de longueur d'onde $\\lambda_2 = 623{,}4\\text{ nm}$.\n1. Calculer la longueur d'onde seuil $\\lambda_0$ du césium et conclure quant à l'émission d'électrons pour chacune des deux radiations.\n2. Pour la radiation active, déterminer l'énergie cinétique maximale $E_{c,\\max}$ (en $\\text{eV}$), la tension d'arrêt $U_0$ et la vitesse maximale $v_{\\max}$ des photoélectrons émis.\n3. La photocathode reçoit une puissance lumineuse $\\mathcal{P} = 2{,}0\\text{ mW}$ à la longueur d'onde $\\lambda_1$ et le courant de saturation mesuré vaut $I_{\\text{sat}} = 14{,}0\\text{ }\\mu\\text{A}$. Définir et calculer le **rendement quantique** $\\eta$ de la photocathode.",
+          "solution": "1. **Longueur d'onde seuil :** L'énergie minimale d'un photon actif vaut $W_s = \\frac{hc}{\\lambda_0}$, d'où :\n$$\\lambda_0 = \\frac{hc}{W_s} = \\frac{6{,}626 \\times 10^{-34} \\times 2{,}998 \\times 10^8}{2{,}14 \\times 1{,}602 \\times 10^{-19}} = 5{,}80 \\times 10^{-7}\\text{ m} = 580\\text{ nm}$$\n- Pour $\\lambda_1 = 435{,}8\\text{ nm} < \\lambda_0$, l'effet photoélectrique a lieu.\n- Pour $\\lambda_2 = 623{,}4\\text{ nm} > \\lambda_0$, aucun électron n'est émis.\n2. **Énergie cinétique maximale, tension d'arrêt et vitesse maximale :**\n$$E_{\\gamma, 1} = \\frac{hc}{\\lambda_1} = \\frac{1\\,240\\text{ eV}\\cdot\\text{nm}}{435{,}8\\text{ nm}} = 2{,}845\\text{ eV}$$\n$$E_{c,\\max} = E_{\\gamma, 1} - W_s = 2{,}845 - 2{,}14 = 0{,}705\\text{ eV} = 1{,}13 \\times 10^{-19}\\text{ J}$$\nLa tension d'arrêt vaut $U_0 = \\frac{E_{c,\\max}}{e} = 0{,}705\\text{ V}$. En mécanique non relativiste ($E_{c,\\max} \\ll m_e c^2 = 511\\text{ keV}$) :\n$$v_{\\max} = \\sqrt{\\frac{2 E_{c,\\max}}{m_e}} = \\sqrt{\\frac{2 \\times 1{,}13 \\times 10^{-19}}{9{,}109 \\times 10^{-31}}} = 4{,}98 \\times 10^{5}\\text{ m}\\cdot\\text{s}^{-1}$$\n3. **Rendement quantique $\\eta$ :** Il s'agit du rapport entre le flux d'électrons émis $\\Phi_e = \\frac{I_{\\text{sat}}}{e}$ et le flux de photons incidents $\\Phi_\\gamma = \\frac{\\mathcal{P}}{h\\nu_1} = \\frac{\\mathcal{P}\\lambda_1}{hc}$ :\n$$\\eta = \\frac{\\Phi_e}{\\Phi_\\gamma} = \\frac{I_{\\text{sat}} h c}{e \\mathcal{P} \\lambda_1} = \\frac{14{,}0 \\times 10^{-6} \\times 1\\,240}{2{,}0 \\times 10^{-3} \\times 435{,}8} = 0{,}0199 \\approx 2{,}0\\%$$"
+        },
+        {
+          "type": "exercise_with_solution",
+          "title": "Exercice 2 — Diffraction de neutrons thermiques sur un monocristal de NaCl",
+          "statement": "Un faisceau de neutrons (masse $m_n = 1{,}675 \\times 10^{-27}\\text{ kg}$) est thermalisé dans un modérateur à $T = 300\\text{ K}$, ce qui confère aux neutrons une énergie cinétique moyenne $E_c = \\frac{3}{2}k_B T$ (avec $k_B = 1{,}381 \\times 10^{-23}\\text{ J}\\cdot\\text{K}^{-1}$).\n1. Calculer la longueur d'onde de de Broglie $\\lambda_{dB}$ de ces neutrons thermiques.\n2. Le faisceau est dirigé sur un monocristal de chlorure de sodium ($\text{NaCl}$) de distance interréticulaire $d = 282\\text{ pm}$. Déterminer l'angle de Bragg $\\theta_1$ correspondant au premier ordre de diffraction ($k = 1$).",
+          "solution": "1. **Longueur d'onde de de Broglie :** L'énergie cinétique vaut $E_c = \\frac{3}{2} \\times 1{,}381 \\times 10^{-23} \\times 300 = 6{,}21 \\times 10^{-21}\\text{ J}$ ($\\ll m_n c^2$, régime non relativiste). On a alors :\n$$\\lambda_{dB} = \\frac{h}{\\sqrt{2 m_n E_c}} = \\frac{6{,}626 \\times 10^{-34}}{\\sqrt{2 \\times 1{,}675 \\times 10^{-27} \\times 6{,}21 \\times 10^{-21}}} = 1{,}45 \\times 10^{-10}\\text{ m} = 145\\text{ pm}$$\n2. **Angle de Bragg :** La relation $2d \\sin\\theta_1 = 1 \\cdot \\lambda_{dB}$ donne :\n$$\\sin\\theta_1 = \\frac{\\lambda_{dB}}{2d} = \\frac{145}{2 \\times 282} = 0{,}257 \\implies \\theta_1 = \\arcsin(0{,}257) = 14{,}9^\\circ$$"
+        },
+        {
+          "type": "exercise_with_solution",
+          "title": "Exercice 3 — Superposition d'états propres dans un puits infini 1D",
+          "statement": "Une particule de masse $m$ évolue dans un puits de potentiel infini sur $[0, L]$. À $t = 0$, sa fonction d'onde est préparée dans l'état parabolique :\n$$\\psi(x) = \\begin{cases} A x(L - x) & \\text{si } x \\in [0, L] \\\\ 0 & \\text{sinon} \\end{cases} \\qquad (A > 0)$$\n1. Déterminer la constante de normalisation $A$.\n2. Calculer la probabilité $P(E = E_1)$ de mesurer l'énergie fondamentale $E_1$ lors d'une mesure d'énergie à $t = 0$, en utilisant la décomposition $\\psi(x) = \\sum_{n=1}^{+\\infty} c_n \\varphi_n(x)$ avec $c_n = \\int_0^L \\varphi_n(x)\\psi(x)\\,\\mathrm{d}x$ et $P(E = E_n) = |c_n|^2$.",
+          "solution": "1. **Normalisation :**\n$$\\int_0^L |\\psi(x)|^2 \\,\\mathrm{d}x = A^2 \\int_0^L (x^2 L^2 - 2 L x^3 + x^4)\\,\\mathrm{d}x = A^2 L^5 \\left(\\frac{1}{3} - \\frac{2}{4} + \\frac{1}{5}\\right) = \\frac{A^2 L^5}{30} = 1 \\implies A = \\sqrt{\\frac{30}{L^5}}$$\n2. **Calcul du coefficient $c_1$ et de $P(E = E_1)$ :**\n$$c_1 = \\int_0^L \\sqrt{\\frac{2}{L}} \\sin\\!\\left(\\frac{\\pi x}{L}\\right) \\sqrt{\\frac{30}{L^5}} x(L - x)\\,\\mathrm{d}x = \\frac{\\sqrt{60}}{L^3} \\int_0^L x(L - x)\\sin\\!\\left(\\frac{\\pi x}{L}\\right)\\mathrm{d}x$$\nPar deux intégrations par parties successives (en posant $u = \\pi x / L$), on trouve $\\int_0^\\pi u(\\pi - u)\\sin u \\,\\mathrm{d}u = 4$, d'où :\n$$c_1 = \\frac{\\sqrt{60}}{L^3} \\cdot \\frac{4 L^3}{\\pi^3} = \\frac{8\\sqrt{15}}{\\pi^3} \\implies P(E = E_1) = |c_1|^2 = \\frac{960}{\\pi^6} \\approx 0{,}99856 \\text{ (soit } 99{,}86\\%\\text{)}$$\nLa fonction parabolique $x(L-x)$ est ainsi extrêmement proche de l'arche sinusoïdale fondamentale $\\sin(\\pi x / L)$."
+        }
+      ],
+      "illustrations": [],
+      "animations": []
+    },
+    {
+      "page_number": 15,
+      "chapter_number": 9,
+      "chapter_title": "Problème de synthèse type Concours (X-ENS / Mines-Ponts)",
+      "section_title": "9.1 Puits quantique semi-conducteur et modèle heuristique de la liaison covalente H₂⁺",
+      "estimated_reading_minutes": 25,
+      "content_blocks": [
+        {
+          "type": "exercise_with_solution",
+          "title": "Problème de synthèse — Partie A : Puits quantique GaAs/AlGaAs (optoélectronique)",
+          "statement": "Dans les diodes laser modernes à hétérostructure, une fine couche d'arséniure de gallium ($\text{GaAs}$) d'épaisseur $L = 10{,}0\\text{ nm}$ est prise en sandwich entre deux couches de $\\text{AlGaAs}$ de gap plus élevé, formant un puits de potentiel pour les électrons de conduction (modélisé en première approximation par un puits infini 1D). Dans $\text{GaAs}$, l'électron se comporte comme une quasi-particule libre de **masse effective** $m^* = 0{,}067\\,m_e$.\n1. Exprimer puis calculer numériquement (en $\\text{meV}$) les énergies $E_1$ et $E_2$ des deux premiers niveaux de confinement.\n2. Comparer $E_2 - E_1$ à l'énergie d'agitation thermique $k_B T$ à température ambiante ($T = 300\\text{ K}$) et à la température de l'azote liquide ($T = 77\\text{ K}$). Conclure quant à l'observabilité de la quantification à $300\\text{ K}$.\n3. Sachant que le gap massif de $\text{GaAs}$ vaut $E_g = 1{,}424\\text{ eV}$ et en négligeant l'énergie de confinement des trous (beaucoup plus lourds), calculer la longueur d'onde $\\lambda_{\\text{laser}}$ émise lors de la recombinaison depuis le niveau fondamental de conduction $E_1$.",
+          "solution": "1. **Énergies de confinement :**\n$$E_1 = \\frac{\\pi^2 \\hbar^2}{2 m^* L^2} = \\frac{\\pi^2 \\times (1{,}055 \\times 10^{-34})^2}{2 \\times 0{,}067 \\times 9{,}109 \\times 10^{-31} \\times (10{,}0 \\times 10^{-9})^2} = 8{,}99 \\times 10^{-21}\\text{ J} = 56{,}1\\text{ meV}$$\n$$E_2 = 4 E_1 = 224{,}4\\text{ meV}$$\n2. **Comparaison avec l'agitation thermique :** L'espacement énergétique vaut $\\Delta E = E_2 - E_1 = 3 E_1 = 168{,}3\\text{ meV}$.\n- À $T = 300\\text{ K}$ : $k_B T = 1{,}381 \\times 10^{-23} \\times 300 = 4{,}14 \\times 10^{-21}\\text{ J} = 25{,}9\\text{ meV}$. On a $\\Delta E \\approx 6{,}5\\,k_B T > k_B T$.\n- À $T = 77\\text{ K}$ : $k_B T = 6{,}64\\text{ meV}$, d'où $\\Delta E \\approx 25{,}3\\,k_B T \\gg k_B T$.\nLa quantification est donc observable dès la température ambiante grâce à la très faible masse effective $m^* = 0{,}067\\,m_e$ dans $\\text{GaAs}$.\n3. **Longueur d'onde d'émission :** L'énergie totale du photon émis est $E_\\gamma = E_g + E_1 = 1{,}424 + 0{,}056 = 1{,}480\\text{ eV}$, soit :\n$$\\lambda_{\\text{laser}} = \\frac{hc}{E_\\gamma} = \\frac{1\\,240\\text{ eV}\\cdot\\text{nm}}{1{,}480\\text{ eV}} = 838\\text{ nm} \\quad \\text{(proche infrarouge)}$$"
+        },
+        {
+          "type": "exercise_with_solution",
+          "title": "Problème de synthèse — Partie B : Origine quantique de la liaison covalente dans l'ion H₂⁺",
+          "statement": "L'ion moléculaire dihydrogène $\\text{H}_2^+$ est constitué de deux protons fixes distants de $R$ et d'un unique électron de masse $m_e$. On cherche à comprendre par un modèle variationnel inspiré de l'inégalité de Heisenberg pourquoi la mise en commun de l'électron entre les deux protons stabilise la molécule.\n1. Lorsque les deux protons sont infiniment éloignés ($R \\to +\\infty$), l'électron est lié à un seul proton dans un volume sphérique de rayon $a_0$. Rappeler son énergie totale $E_\\infty = -E_I = -13{,}6\\text{ eV}$.\n2. Lorsque les deux protons sont rapprochés à une distance $R \\sim 2 a_0$, l'électron se délocalise sur l'ensemble des deux puits couplés, augmentant son extension spatiale effective d'un facteur $\\alpha > 1$ : $r_{\\text{eff}} = \\alpha a_0$. Exprimer en fonction de $E_I$, $\\alpha$ et $u = R/a_0$ l'énergie cinétique de confinement $E_c$, l'énergie potentielle d'attraction électron-protons (modélisée par $E_{p,e} \\approx -\\frac{2 E_I}{\\alpha} - \\frac{2 E_I}{u}$) et la répulsion coulombienne proton-proton $E_{p,pp} = +\\frac{e^2}{4\\pi\\varepsilon_0 R} = +\\frac{2 E_I}{u}$.\n3. En déduire l'énergie totale $E_{\\text{tot}}(\\alpha)$ et montrer que pour $\\alpha = 1{,}2$, la molécule $\\text{H}_2^+$ est plus stable que le système dissocié $\\text{H} + \\text{H}^+$ ($E_{\\text{tot}} < -E_I$), en identifiant le moteur physique de la liaison chimique.",
+          "solution": "1. **État dissocié ($R \\to +\\infty$) :** $E_\\infty = -E_I = -13{,}60\\text{ eV}$ (un atome d'hydrogène neutre et un proton isolé).\n2. **Bilan énergétique de l'ion $\\text{H}_2^+$ :** Par l'inégalité de Heisenberg, l'élargissement de la zone de délocalisation de $a_0$ à $\\alpha a_0$ abaisse l'énergie cinétique de confinement en $1/r_{\\text{eff}}^2$ :\n$$E_c(\\alpha) = \\frac{\\hbar^2}{2 m_e (\\alpha a_0)^2} = \\frac{E_I}{\\alpha^2}$$\nL'énergie potentielle totale s'écrit en remarquant que $\\frac{e^2}{4\\pi\\varepsilon_0 a_0} = 2 E_I$ :\n$$E_p(\\alpha, u) = E_{p,e} + E_{p,pp} = \\left(-\\frac{2 E_I}{\\alpha} - \\frac{2 E_I}{u}\\right) + \\frac{2 E_I}{u} = -\\frac{2 E_I}{\\alpha}$$\n3. **Énergie totale et moteur physique de la liaison :**\n$$E_{\\text{tot}}(\\alpha) = E_c(\\alpha) + E_p(\\alpha) = E_I \\left(\\frac{1}{\\alpha^2} - \\frac{2}{\\alpha}\\right)$$\nPour $\\alpha = 1{,}2$ :\n$$E_{\\text{tot}}(1{,}2) = 13{,}60 \\times \\left(\\frac{1}{1{,}44} - \\frac{2}{1{,}2}\\right) = 13{,}60 \\times (0{,}6944 - 1{,}6667) = -13{,}22\\text{ eV}$$\nDans un modèle variationnel plus fin tenant compte du recouvrement exact des orbitales $1s$ ($\\alpha \\approx 1{,}24$ et terme d'échange), on obtient $E_{\\text{min}} \\approx -16{,}3\\text{ eV} < -13{,}6\\text{ eV}$ (énergie de dissociation $D_e \\approx 2{,}7\\text{ eV}$ à $R_0 = 106\\text{ pm} = 2 a_0$). **Conclusion physique fondamentale :** Contrairement à une idée reçue, la liaison covalente n'est pas due à un abaissement de l'énergie potentielle électrostatique, mais à l'**abaissement de l'énergie cinétique quantique** ($E_c \\propto 1/r_{\\text{eff}}^2$) permis par la délocalisation spatiale de l'électron entre les deux noyaux."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "svg_p15_h2plus_covalent",
+          "title": "Délocalisation quantique de l'électron dans l'ion moléculaire H₂⁺",
+          "caption": "La mise en commun des deux puits coulombiens élargit l'extension spatiale de la fonction d'onde (σ_x augmente ⇒ σ_p diminue), abaissant l'énergie cinétique.",
+          "key_takeaways": [
+            "La liaison covalente est un effet purement quantique piloté par l'abaissement de l'énergie cinétique de confinement.",
+            "À l'équilibre (R₀ = 2 a₀ = 106 pm), l'énergie totale de H₂⁺ est inférieure de 2,7 eV à celle de H + H⁺."
+          ],
+          "svg_code": "<svg viewBox='0 0 800 320' xmlns='http://www.w3.org/2000/svg'><rect width='800' height='320' rx='12' fill='#f8fafc'/><text x='400' y='28' text-anchor='middle' font-family='system-ui, sans-serif' font-size='15' font-weight='700' fill='#1e293b'>Origine quantique de la liaison covalente : délocalisation dans H₂⁺</text><line x1='80' y1='175' x2='720' y2='175' stroke='#334155' stroke-width='2'/><circle cx='300' cy='175' r='11' fill='#e11d48'/><text x='300' y='179' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#ffffff'>p⁺</text><circle cx='500' cy='175' r='11' fill='#e11d48'/><text x='500' y='179' text-anchor='middle' font-family='system-ui, sans-serif' font-size='11' font-weight='700' fill='#ffffff'>p⁺</text><line x1='300' y1='205' x2='500' y2='205' stroke='#334155' stroke-width='2'/><text x='400' y='224' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#334155'>R₀ ≈ 2 a₀ = 106 pm</text><path d='M 150 175 C 225 173, 265 75, 300 75 C 335 75, 365 110, 400 110 C 435 110, 465 75, 500 75 C 535 75, 575 173, 650 175' fill='#3730a3' fill-opacity='0.22' stroke='#3730a3' stroke-width='3'/><text x='400' y='58' text-anchor='middle' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#3730a3'>Fonction d'onde liante délocalisée ψ_liante(x)</text><text x='400' y='265' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' font-weight='700' fill='#059669'>Extension spatiale Δx accrue ⇒ Impulsion Δp réduite ⇒ Ec = Δp²/(2m_e) abaissée !</text></svg>"
+        }
+      ],
+      "animations": []
+    }
+  ]
+}

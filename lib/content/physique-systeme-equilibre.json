@@ -1,0 +1,633 @@
+{
+  "metadata": {
+    "course_id": "MPSI-PHYS-THERMO-01",
+    "title": "Descriptions microscopique et macroscopique d'un système à l'équilibre",
+    "subtitle": "Fondements de la thermodynamique classique et statistique — Programme officiel CPGE MPSI",
+    "level": "CPGE 1ère année (MPSI)",
+    "discipline": "Physique — Thermodynamique",
+    "chapter_number": 1,
+    "estimated_pages": 15,
+    "language": "fr",
+    "prerequisites": [
+      "Mécanique du point matériel (quantité de mouvement, énergie cinétique, théorème de la résultante cinétique)",
+      "Outils mathématiques de base (calcul différentiel à plusieurs variables, dérivées partielles, intégration)",
+      "Notions élémentaires de probabilités et moyennes statistiques"
+    ],
+    "learning_objectives": [
+      "Distinguer les trois échelles de description de la matière (microscopique, mésoscopique, macroscopique) et justifier l'hypothèse de milieu continu via le libre parcours moyen.",
+      "Établir l'expression de la pression cinétique d'un gaz parfait monoatomique et relier la température absolue T à l'énergie cinétique moyenne d'agitation thermique.",
+      "Connaître et exploiter l'expression de l'énergie interne U d'un gaz parfait (monoatomique et diatomique) et d'une phase condensée idéale.",
+      "Interpréter microscopiquement les trois états de la matière (gaz, liquide, solide) à partir de la compétition entre agitation thermique k_B T et énergie d'interaction ε.",
+      "Identifier les variables d'état extensives et intensives, définir l'équilibre thermodynamique et manipuler les coefficients thermoélastiques (α, χ_T).",
+      "Analyser les transitions de phase d'un corps pur sur les diagrammes (P, T) et de Clapeyron (P, v) et appliquer rigoureusement le théorème des moments."
+    ]
+  },
+  "table_of_contents": [
+    {
+      "section_id": "S1",
+      "title": "1. Les échelles de description de la matière et l'agitation thermique"
+    },
+    {
+      "section_id": "S2",
+      "title": "2. Modèle cinétique du gaz parfait : pression, température et énergie interne"
+    },
+    {
+      "section_id": "S3",
+      "title": "3. États de la matière : interactions intermoléculaires et énergie interne"
+    },
+    {
+      "section_id": "S4",
+      "title": "4. Grandeurs macroscopiques, équilibre thermodynamique et équations d'état"
+    },
+    {
+      "section_id": "S5",
+      "title": "5. Corps pur diphasé en équilibre : diagrammes d'état et théorème des moments"
+    },
+    {
+      "section_id": "S6",
+      "title": "6. Synthèse méthodologique, pièges de concours et exercices corrigés"
+    }
+  ],
+  "sections": [
+    {
+      "section_id": "S1",
+      "title": "1. Les échelles de description de la matière et l'agitation thermique",
+      "introduction": "La thermodynamique a pour ambition de décrire les propriétés physiques d'assemblées macroscopiques constituées d'un nombre gigantesque d'entités microscopiques (atomes, molécules, ions, électrons), typiquement de l'ordre du nombre d'Avogadro $N_A = 6,022 \\times 10^{23}\\,\\text{mol}^{-1}$. Résoudre les $6 N_A \\approx 3,6 \\times 10^{24}$ équations différentielles couplées de la mécanique classique (ou l'équation de Schrödinger à $N$ corps) est non seulement impossible techniquement, mais également inutile : les grandeurs mesurables à notre échelle résultent d'un effet de moyenne statistique sur un très grand nombre de particules.",
+      "subsections": [
+        {
+          "id": "S1.1",
+          "title": "1.1. Hiérarchie des trois échelles spatiales : microscopique, mésoscopique et macroscopique",
+          "content": [
+            {
+              "type": "definition",
+              "label": "Échelle microscopique",
+              "text": "L'échelle microscopique est l'échelle caractéristique des constituants élémentaires de la matière (atomes ou molécules). La taille typique d'une molécule simple est $a \\sim 10^{-10}\\,\\text{m}$ ($1\\,\\text{\\AA}$). À cette échelle, la matière est fondamentalement discontinue (lacunaire dans les gaz, structurée en mailles dans les cristaux) et les grandeurs physiques fluctuent violemment dans l'espace et dans le temps."
+            },
+            {
+              "type": "definition",
+              "label": "Échelle macroscopique",
+              "text": "L'échelle macroscopique est celle de l'observateur et des instruments de mesure usuels (manomètre, thermomètre, débitmètre). Sa longueur caractéristique $L$ vérifie $L \\gtrsim 10^{-3}\\,\\text{m}$ (du millimètre au mètre). À cette échelle, la matière apparaît comme un milieu continu dont les propriétés sont régies par un petit nombre de variables d'état (pression $P$, température $T$, volume $V$, quantité de matière $n$)."
+            },
+            {
+              "type": "definition",
+              "label": "Échelle mésoscopique (volume élémentaire représentatif)",
+              "text": "L'échelle mésoscopique constitue le pont mathématique entre le microscopique et le macroscopique. On appelle volume mésoscopique $d\\tau$ centré en un point $M$ un domaine spatial de dimension caractéristique $\\delta = d\\tau^{1/3}$ satisfaisant la double inégalité fondamentale : $$a \\ll \\ell \\ll \\delta \\ll L$$ où $\\ell$ désigne le libre parcours moyen des particules. Ce volume $d\\tau$ est suffisamment petit devant $L^3$ pour être assimilé à un point géométrique $M$ à l'échelle macroscopique, et suffisamment grand devant $\\ell^3$ pour contenir un très grand nombre $dN \\gg 1$ de particules, garantissant la convergence des moyennes statistiques (fluctuations relatives en $1/\\sqrt{dN} \\ll 1$)."
+            },
+            {
+              "type": "example",
+              "label": "Ordres de grandeur numériques dans l'air atmosphérique",
+              "text": "Considérons de l'air dans les conditions normales ($T = 300\\,\\text{K}$, $P = 1,013 \\times 10^5\\,\\text{Pa}$). La densité particulaire vaut $n^* = \\frac{N}{V} = \\frac{P}{k_B T} \\approx 2,45 \\times 10^{25}\\,\\text{m}^{-3}$. La distance intermoléculaire moyenne est $d_{\\text{moy}} = (n^*)^{-1/3} \\approx 3,4\\,\\text{nm}$, tandis que le diamètre moléculaire est $a \\approx 0,3\\,\\text{nm}$ et le libre parcours moyen vaut $\\ell \\approx 68\\,\\text{nm}$. Un cube mésoscopique d'arête $\\delta = 1\\,\\mu\\text{m} = 10^{-6}\\,\\text{m}$ contient alors $dN = n^* \\delta^3 \\approx 2,45 \\times 10^7$ molécules : les fluctuations relatives d'une grandeur moyenne y sont de l'ordre de $1/\\sqrt{dN} \\approx 2 \\times 10^{-4}$ ($0,02\\%$), tout en restant ponctuel devant une enceinte de taille $L = 10\\,\\text{cm}$."
+            }
+          ]
+        },
+        {
+          "id": "S1.2",
+          "title": "1.2. Libre parcours moyen et limite de validité de la description continue",
+          "content": [
+            {
+              "type": "theorem",
+              "label": "Expression du libre parcours moyen d'un gaz de sphères dures",
+              "statement": "Dans un gaz dilué de densité particulaire $n^*$ constitué de molécules assimilées à des sphères dures de diamètre $d$ (section efficace de collision $\\sigma = \\pi d^2$), la distance moyenne parcourue par une molécule entre deux chocs successifs, appelée libre parcours moyen $\\ell$, est donnée par : $$\\ell = \\frac{1}{\\sqrt{2}\\, n^* \\sigma} = \\frac{1}{\\sqrt{2}\\, n^* \\pi d^2}$$"
+            },
+            {
+              "type": "proof",
+              "label": "Démonstration heuristique (modèle du cylindre de collision)",
+              "steps": [
+                "Considérons une molécule test $M_0$ de diamètre $d$ se déplaçant à la vitesse moyenne $\\bar{v}$ dans un référentiel où les autres molécules seraient immobiles. Une collision se produit dès que le centre d'une molécule cible se trouve à une distance inférieure à $d$ de la trajectoire de $M_0$.",
+                "Pendant une durée $\\Delta t$, le centre de $M_0$ balaie donc un cylindre d'axe sa trajectoire, de section $\\sigma = \\pi d^2$ et de longueur $\\bar{v}\\Delta t$, soit un volume $\\Delta V = \\sigma \\bar{v} \\Delta t$.",
+                "Le nombre moyen de collisions subies pendant $\\Delta t$ est $\\mathcal{N}_{\\text{chocs}} = n^* \\Delta V = n^* \\sigma \\bar{v} \\Delta t$. La distance moyenne entre deux chocs serait alors $\\ell_0 = \\frac{\\bar{v}\\Delta t}{\\mathcal{N}_{\\text{chocs}}} = \\frac{1}{n^* \\sigma}$.",
+                "En réalité, les molécules cibles sont elles-mêmes en mouvement isotrope. La vitesse relative moyenne entre deux molécules de vitesses $\\vec{v}_1$ et $\\vec{v}_2$ vérifie $\\langle v_{\\text{rel}}^2 \\rangle = \\langle (\\vec{v}_1 - \\vec{v}_2)^2 \\rangle = \\langle v_1^2 \\rangle + \\langle v_2^2 \\rangle - 2 \\langle \\vec{v}_1 \\cdot \\vec{v}_2 \\rangle = 2 \\langle v^2 \\rangle$ par indépendance et isotropie, d'où $v_{\\text{rel}}^* = \\sqrt{2}\\, v^*$. Le cylindre balayé en vitesse relative est donc $\\sqrt{2}$ fois plus long, ce qui divise $\\ell_0$ par $\\sqrt{2}$ et donne $\\ell = \\frac{1}{\\sqrt{2}\\, n^* \\pi d^2}$."
+              ]
+            },
+            {
+              "type": "remark",
+              "label": "Nombre de Knudsen et régimes physiques",
+              "text": "On introduit le nombre sans dimension de Knudsen $Kn = \\frac{\\ell}{L}$. Lorsque $Kn \\ll 1$ (gaz dense ou à pression atmosphérique dans un récipient macroscopique), les collisions intermoléculaires dominent très largement devant les chocs contre les parois : le gaz est en régime hydrodynamique continu et l'équilibre thermodynamique local est assuré. À l'inverse, dans un vide poussé ($P \\sim 10^{-6}\\,\\text{Pa}$), $\\ell \\sim 10\\,\\text{m} > L$ ($Kn > 1$) : on entre dans le régime moléculaire libre (ou régime de Knudsen), où les molécules rebondissent d'une paroi à l'autre sans se rencontrer."
+            }
+          ]
+        },
+        {
+          "id": "S1.3",
+          "title": "1.3. Agitation thermique : vitesse moyenne et vitesse quadratique moyenne",
+          "content": [
+            {
+              "type": "paragraph",
+              "text": "À l'échelle microscopique, les molécules d'un fluide au repos macroscopique sont animées d'un mouvement incessant, désordonné et isotrope appelé agitation thermique. Chaque particule $i$ ($1 \\le i \\le N$) possède à l'instant $t$ un vecteur vitesse $\\vec{v}_i(t)$ dans le référentiel du laboratoire."
+            },
+            {
+              "type": "definition",
+              "label": "Vitesse vectorielle moyenne et vitesse quadratique moyenne",
+              "text": "1. **Vitesse vectorielle moyenne** : pour un système globalement au repos (sans écoulement d'ensemble), l'isotropie de l'agitation thermique impose : $$\\langle \\vec{v} \\rangle = \\frac{1}{N} \\sum_{i=1}^N \\vec{v}_i = \\vec{0}$$ Ainsi, en moyenne, autant de particules se déplacent vers la droite que vers la gauche selon n'importe quel axe.\\n2. **Vitesse quadratique moyenne** $v^*$ (ou $u$) : pour caractériser l'intensité de l'agitation thermique sans annulation par symétrie, on définit la moyenne des carrés des normes des vitesses : $$v^* = \\sqrt{\\langle v^2 \\rangle} = \\sqrt{\\frac{1}{N} \\sum_{i=1}^N \\|\\vec{v}_i\\|^2}$$"
+            },
+            {
+              "type": "remark",
+              "label": "Propriété d'isotropie des composantes cartésiennes",
+              "text": "Dans un repère orthonormé $(Oxyz)$, la norme au carré s'écrit $v_i^2 = v_{ix}^2 + v_{iy}^2 + v_{iz}^2$. Par linéarité de la moyenne statistique : $$\\langle v^2 \\rangle = \\langle v_x^2 \\rangle + \\langle v_y^2 \\rangle + \\langle v_z^2 \\rangle$$ L'agitation thermique étant isotrope (aucune direction de l'espace n'est privilégiée), les trois directions jouent des rôles strictement équivalents : $$\\langle v_x^2 \\rangle = \\langle v_y^2 \\rangle = \\langle v_z^2 \\rangle = \\frac{1}{3} \\langle v^2 \\rangle = \\frac{1}{3} v^{*2}$$"
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ILL-01",
+          "title": "Comparaison des trois échelles de description de la matière",
+          "caption": "Passage de la description discrète (échelle microscopique a et libre parcours moyen ℓ) à la description continue (échelle mésoscopique dτ puis macroscopique L).",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 340\" width=\"900\" height=\"340\">\n  <defs>\n    <marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#1e293b\"/>\n    </marker>\n    <marker id=\"arrow-blue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n  </defs>\n  <rect width=\"900\" height=\"340\" fill=\"#f8fafc\" rx=\"12\"/>\n  <text x=\"450\" y=\"32\" font-family=\"sans-serif\" font-size=\"18\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Les trois échelles de description de la matière (a &lt;&lt; dτ¹/³ &lt;&lt; L)</text>\n\n  <!-- Échelle Microscopique -->\n  <rect x=\"30\" y=\"55\" width=\"250\" height=\"230\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"2\" rx=\"10\"/>\n  <text x=\"155\" y=\"80\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#2563eb\" text-anchor=\"middle\">1. Échelle Microscopique</text>\n  <text x=\"155\" y=\"100\" font-family=\"sans-serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">a ~ 10⁻¹⁰ m | Libre parcours ℓ ~ 10⁻⁷ m</text>\n  <!-- Trajectoire brisée -->\n  <polyline points=\"70,150 130,130 185,180 120,225 215,245\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"4,3\"/>\n  <circle cx=\"70\" cy=\"150\" r=\"7\" fill=\"#2563eb\"/>\n  <circle cx=\"130\" cy=\"130\" r=\"7\" fill=\"#ef4444\"/>\n  <circle cx=\"185\" cy=\"180\" r=\"7\" fill=\"#ef4444\"/>\n  <circle cx=\"120\" cy=\"225\" r=\"7\" fill=\"#ef4444\"/>\n  <circle cx=\"215\" cy=\"245\" r=\"7\" fill=\"#2563eb\"/>\n  <line x1=\"130\" y1=\"130\" x2=\"180\" y2=\"175\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#arrow-blue)\"/>\n  <text x=\"168\" y=\"145\" font-family=\"serif\" font-style=\"italic\" font-size=\"14\" fill=\"#2563eb\">ℓ</text>\n  <text x=\"155\" y=\"272\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#334155\" text-anchor=\"middle\">Suivi individuel (N ~ 10²³ particules)</text>\n\n  <!-- Flèche transition 1 -> 2 -->\n  <line x1=\"288\" y1=\"170\" x2=\"318\" y2=\"170\" stroke=\"#1e293b\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n\n  <!-- Échelle Mésoscopique -->\n  <rect x=\"325\" y=\"55\" width=\"250\" height=\"230\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"2\" rx=\"10\"/>\n  <text x=\"450\" y=\"80\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#059669\" text-anchor=\"middle\">2. Échelle Mésoscopique</text>\n  <text x=\"450\" y=\"100\" font-family=\"sans-serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">dτ ~ (1 µm)³ | dN ~ 10⁷ particules</text>\n  <rect x=\"395\" y=\"125\" width=\"110\" height=\"110\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"2\" stroke-dasharray=\"5,3\"/>\n  <text x=\"450\" y=\"145\" font-family=\"serif\" font-style=\"italic\" font-size=\"14\" fill=\"#059669\" text-anchor=\"middle\">dτ(M)</text>\n  <!-- Points multiples -->\n  <g fill=\"#059669\">\n    <circle cx=\"415\" cy=\"160\" r=\"2.5\"/><circle cx=\"435\" cy=\"155\" r=\"2.5\"/><circle cx=\"465\" cy=\"162\" r=\"2.5\"/><circle cx=\"485\" cy=\"158\" r=\"2.5\"/>\n    <circle cx=\"410\" cy=\"180\" r=\"2.5\"/><circle cx=\"445\" cy=\"178\" r=\"2.5\"/><circle cx=\"470\" cy=\"185\" r=\"2.5\"/><circle cx=\"490\" cy=\"175\" r=\"2.5\"/>\n    <circle cx=\"422\" cy=\"202\" r=\"2.5\"/><circle cx=\"450\" cy=\"198\" r=\"2.5\"/><circle cx=\"478\" cy=\"205\" r=\"2.5\"/><circle cx=\"430\" cy=\"220\" r=\"2.5\"/>\n    <circle cx=\"460\" cy=\"218\" r=\"2.5\"/><circle cx=\"488\" cy=\"222\" r=\"2.5\"/>\n  </g>\n  <text x=\"450\" y=\"272\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#334155\" text-anchor=\"middle\">Moyennes locales : n(M,t), P(M,t), T(M,t)</text>\n\n  <!-- Flèche transition 2 -> 3 -->\n  <line x1=\"583\" y1=\"170\" x2=\"613\" y2=\"170\" stroke=\"#1e293b\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n\n  <!-- Échelle Macroscopique -->\n  <rect x=\"620\" y=\"55\" width=\"250\" height=\"230\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"2\" rx=\"10\"/>\n  <text x=\"745\" y=\"80\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#7c3aed\" text-anchor=\"middle\">3. Échelle Macroscopique</text>\n  <text x=\"745\" y=\"100\" font-family=\"sans-serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">L ~ 10⁻¹ à 1 m | Milieu continu</text>\n  <!-- Enceinte avec piston -->\n  <rect x=\"680\" y=\"130\" width=\"130\" height=\"100\" fill=\"#f3e8ff\" stroke=\"#7c3aed\" stroke-width=\"2.5\"/>\n  <line x1=\"775\" y1=\"130\" x2=\"775\" y2=\"230\" stroke=\"#4c1d95\" stroke-width=\"6\"/>\n  <line x1=\"775\" y1=\"180\" x2=\"835\" y2=\"180\" stroke=\"#4c1d95\" stroke-width=\"4\"/>\n  <text x=\"728\" y=\"175\" font-family=\"serif\" font-size=\"14\" fill=\"#5b21b6\" text-anchor=\"middle\">P, V, T</text>\n  <text x=\"728\" y=\"198\" font-family=\"serif\" font-size=\"13\" fill=\"#5b21b6\" text-anchor=\"middle\">n, U</text>\n  <text x=\"745\" y=\"272\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#334155\" text-anchor=\"middle\">Variables d'état globales à l'équilibre</text>\n\n  <!-- Bandeau bas -->\n  <text x=\"450\" y=\"320\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e293b\" text-anchor=\"middle\">Condition d'équilibre thermodynamique local :  a  ≪  ℓ  ≪  dτ¹/³  ≪  L</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "ANIM-01",
+          "title": "Simulation cinétique de l'agitation thermique et du libre parcours moyen",
+          "description": "Animation Manim illustrant le mouvement brownien/balistique d'un ensemble de particules en enceinte fermée, mettant en évidence la trajectoire brisée d'une particule test (libre parcours moyen ℓ) ainsi que les relations fondamentales.",
+          "framework": "Manim Community v0.18+",
+          "scene_name": "AgitationThermiqueEtChocs",
+          "python_code": "from manim import *\nimport numpy as np\n\nclass AgitationThermiqueEtChocs(Scene):\n    def construct(self):\n        title = Text(\"Agitation thermique et libre parcours moyen\", font_size=30).to_edge(UP)\n        self.play(Write(title))\n\n        box = Square(side_length=4.8, color=BLUE_B).shift(LEFT * 2.5 + DOWN * 0.3)\n        self.play(Create(box))\n\n        np.random.seed(42)\n        n_particles = 28\n        positions = np.random.uniform(-2.1, 2.1, size=(n_particles, 2))\n        angles = np.random.uniform(0, 2 * np.pi, size=n_particles)\n        speeds = np.random.uniform(1.2, 2.8, size=n_particles)\n        velocities = np.column_stack((speeds * np.cos(angles), speeds * np.sin(angles)))\n\n        dots = VGroup(*[\n            Dot(point=box.get_center() + np.array([positions[i, 0], positions[i, 1], 0]),\n                radius=0.07, color=YELLOW if i == 0 else TEAL_B)\n            for i in range(n_particles)\n        ])\n\n        tracer = TracedPath(dots[0].get_center, stroke_color=YELLOW, stroke_width=2, dissipating_time=2.5)\n        self.add(dots, tracer)\n\n        formula = MathTex(\n            r\"\\langle \\vec{v} \\rangle = \\vec{0}\", r\"\\\\\",\n            r\"v^* = \\sqrt{\\langle v^2 \\rangle} = \\sqrt{\\frac{3 k_B T}{m}}\", r\"\\\\\",\n            r\"\\ell = \\frac{1}{\\sqrt{2} n \\pi d^2}\"\n        ).scale(0.85).shift(RIGHT * 3.3)\n        self.play(Write(formula))\n\n        def update_particles(mob, dt):\n            nonlocal positions, velocities\n            positions += velocities * dt\n            for i in range(n_particles):\n                for axis in range(2):\n                    if positions[i, axis] > 2.25:\n                        positions[i, axis] = 2.25\n                        velocities[i, axis] *= -1\n                    elif positions[i, axis] < -2.25:\n                        positions[i, axis] = -2.25\n                        velocities[i, axis] *= -1\n                mob[i].move_to(box.get_center() + np.array([positions[i, 0], positions[i, 1], 0]))\n\n        dots.add_updater(update_particles)\n        self.wait(6)\n        dots.remove_updater(update_particles)\n        self.wait(1)\n"
+        }
+      ]
+    },
+    {
+      "section_id": "S2",
+      "title": "2. Modèle cinétique du gaz parfait : pression, température et énergie interne",
+      "introduction": "L'objectif de la théorie cinétique des gaz, développée au XIXe siècle par Clausius, Maxwell et Boltzmann, est de relier directement les grandeurs mécaniques microscopiques (masse $m$, vitesse quadratique moyenne $v^*$, densité particulaire $n^*$) aux variables thermodynamiques macroscopiques mesurables (pression $P$, température $T$, énergie interne $U$).",
+      "subsections": [
+        {
+          "id": "S2.1",
+          "title": "2.1. Hypothèses fondamentales du modèle du gaz parfait monoatomique",
+          "content": [
+            {
+              "type": "definition",
+              "label": "Le modèle du gaz parfait monoatomique (GPM)",
+              "text": "Un gaz est modélisé par un gaz parfait monoatomique lorsque les quatre hypothèses suivantes sont vérifiées :\\n1. **Particules ponctuelles** : le volume propre des atomes est négligeable devant le volume $V$ de l'enceinte ($N a^3 \\ll V$).\\n2. **Absence d'interactions à distance** : les atomes n'exercent aucune force les uns sur les autres en dehors des instants de collision (l'énergie potentielle d'interaction est identiquement nulle : $E_{p,\\text{int}} = 0$).\\n3. **Chocs parfaitement élastiques** : les collisions entre atomes et contre les parois supposées fixes et indéformables conservent l'énergie cinétique totale du système.\\n4. **Chaos moléculaire (homogénéité et isotropie)** : en l'absence de champ extérieur (pesanteur négligée), la densité particulaire $n^* = N/V$ est uniforme et la distribution des vitesses est isotrope en tout point."
+            }
+          ]
+        },
+        {
+          "id": "S2.2",
+          "title": "2.2. Calcul de la pression cinétique (Démonstration exigible au programme)",
+          "content": [
+            {
+              "type": "theorem",
+              "label": "Formule de la pression cinétique",
+              "statement": "La pression $P$ exercée par un gaz parfait en équilibre sur les parois de son enceinte est reliée à la densité particulaire $n^* = \\frac{N}{V}$, à la masse $m$ d'une particule et à la vitesse quadratique moyenne $v^*$ par la relation : $$P = \\frac{1}{3} n^* m v^{*2} = \\frac{1}{3} \\rho v^{*2}$$ où $\\rho = n^* m$ désigne la masse volumique du gaz."
+            },
+            {
+              "type": "proof",
+              "label": "Démonstration rigoureuse par bilan de quantité de mouvement",
+              "steps": [
+                "**Cadre géométrique** : Considérons un élément de surface plane $dS$ de la paroi, choisi orthogonal à l'axe $(Ox)$, orienté vers l'extérieur du gaz par le vecteur unitaire $\\vec{n}_{\\text{ext}} = \\vec{u}_x$.",
+                "**Bilan d'un choc individuel** : Une molécule de masse $m$ et de vitesse incidente $\\vec{v} = (v_x, v_y, v_z)$ avec $v_x > 0$ frappe élastiquement la paroi lisse. Par conservation de la composante tangentielle de la vitesse et de l'énergie cinétique, sa vitesse après rebond est $\\vec{v}' = (-v_x, v_y, v_z)$. La variation de quantité de mouvement de la molécule vaut : $$\\Delta \\vec{p}_{\\text{mol}} = m(\\vec{v}' - \\vec{v}) = -2 m v_x \\vec{u}_x$$ D'après le principe des actions réciproques, l'impulsion reçue par la paroi lors de ce choc est : $$\\Delta \\vec{p}_{\\text{paroi}} = -\\Delta \\vec{p}_{\\text{mol}} = +2 m v_x \\vec{u}_x$$",
+                "**Dénombrement des chocs pendant dt** : Considérons une classe $k$ de molécules de densité particulaire $dn_k^*$ ayant une composante de vitesse comprise entre $v_{x,k}$ et $v_{x,k} + dv_x$ (avec $v_{x,k} > 0$). Pendant une durée infinitésimale $dt$ (choisie suffisamment courte pour qu'aucune collision intermoléculaire n'ait lieu près de la paroi, soit $v^* dt \\ll \\ell$, mais suffisamment longue pour contenir un grand nombre de chocs), les molécules de la classe $k$ qui frappent $dS$ sont exactement celles contenues dans le cylindre oblique de base $dS$ et de génératrice $\\vec{v}_k dt$.",
+                "Le volume de ce cylindre vaut $dV_k = (\\vec{v}_k dt \\cdot \\vec{u}_x)\\, dS = v_{x,k}\\, dt\\, dS$. Le nombre de chocs produits par cette classe sur $dS$ pendant $dt$ est donc : $$d^2\\mathcal{N}_k = dn_k^* \\, v_{x,k}\\, dt\\, dS$$",
+                "**Impulsion totale et force pressante** : L'impulsion totale transférée à $dS$ pendant $dt$ par toutes les classes ayant $v_{x,k} > 0$ s'obtient par sommation : $$d\\vec{P}_{\\text{paroi}} = \\sum_{v_{x,k} > 0} (2 m v_{x,k} \\vec{u}_x) \\left(dn_k^*\\, v_{x,k}\\, dt\\, dS\\right) = 2 m \\left( \\sum_{v_{x,k} > 0} dn_k^*\\, v_{x,k}^2 \\right) dt\\, dS\\, \\vec{u}_x$$",
+                "**Passage à la moyenne sur toutes les vitesses** : Par symétrie de la distribution des vitesses ($v_x \\leftrightarrow -v_x$), exactement la moitié des particules ont $v_x > 0$ et contribuent autant à $\\langle v_x^2 \\rangle$ que celles ayant $v_x < 0$. Ainsi : $$\\sum_{v_{x,k} > 0} dn_k^*\\, v_{x,k}^2 = \\frac{1}{2} \\sum_{\\text{toutes}} dn_k^*\\, v_{x,k}^2 = \\frac{1}{2} n^* \\langle v_x^2 \\rangle$$ En injectant ce résultat dans $d\\vec{P}_{\\text{paroi}}$ : $$d\\vec{P}_{\\text{paroi}} = 2 m \\left(\\frac{1}{2} n^* \\langle v_x^2 \\rangle\\right) dt\\, dS\\, \\vec{u}_x = n^* m \\langle v_x^2 \\rangle\\, dt\\, dS\\, \\vec{u}_x$$",
+                "**Identification de la pression** : D'après le théorème de la résultante cinétique appliqué à la paroi, la force pressante moyenne exercée par le gaz sur $dS$ est $d\\vec{F}_{\\text{gaz}\\to\\text{paroi}} = \\frac{d\\vec{P}_{\\text{paroi}}}{dt} = n^* m \\langle v_x^2 \\rangle\\, dS\\, \\vec{u}_x$. Par définition macroscopique de la pression $d\\vec{F}_{\\text{gaz}\\to\\text{paroi}} = P\\, dS\\, \\vec{n}_{\\text{ext}}$, on identifie : $$P = n^* m \\langle v_x^2 \\rangle$$ Enfin, par isotropie ($\\langle v_x^2 \\rangle = \\frac{1}{3} v^{*2}$), on obtient la formule fondamentale : $$P = \\frac{1}{3} n^* m v^{*2}$$"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "S2.3",
+          "title": "2.3. Définition cinétique de la température absolue et équation d'état",
+          "content": [
+            {
+              "type": "paragraph",
+              "text": "L'expérience macroscopique (lois de Boyle-Mariotte, Charles, Gay-Lussac et Avogadro) montre que tout gaz suffisamment dilué obéit à l'équation d'état universelle des gaz parfaits : $$PV = nRT = N k_B T$$ où $n$ est la quantité de matière (en $\\text{mol}$), $R = 8,314\\,\\text{J}\\cdot\\text{K}^{-1}\\cdot\\text{mol}^{-1}$ est la constante molaire des gaz parfaits, $T$ est la température thermodynamique absolue (exprimée impérativement en Kelvin, $\\text{K}$), et $k_B = \\frac{R}{N_A} \\approx 1,381 \\times 10^{-23}\\,\\text{J}\\cdot\\text{K}^{-1}$ est la constante de Boltzmann."
+            },
+            {
+              "type": "theorem",
+              "label": "Interprétation microscopique de la température absolue",
+              "statement": "En identifiant l'expression cinétique $PV = \\frac{1}{3} N m v^{*2}$ à l'équation d'état macroscopique $PV = N k_B T$, on obtient le lien fondamental entre l'énergie cinétique moyenne de translation d'une molécule et la température absolue $T$ : $$\\langle e_{c,\\text{trans}} \\rangle = \\frac{1}{2} m v^{*2} = \\frac{3}{2} k_B T$$ Soit encore, pour la vitesse quadratique moyenne d'une molécule de masse $m$ et de masse molaire $M = N_A m$ : $$v^* = \\sqrt{\\frac{3 k_B T}{m}} = \\sqrt{\\frac{3 R T}{M}}$$"
+            },
+            {
+              "type": "remark",
+              "label": "Conséquences physiques majeures",
+              "text": "1. **Signification de la température** : La température absolue $T$ est une mesure directe du degré d'agitation thermique microscopique. Le zéro absolu ($T = 0\\,\\text{K}$, soit $-273,15\\,^\\circ\\text{C}$) correspond classiquement à l'arrêt complet de toute agitation thermique ($v^* = 0$).\\n2. **Équipartition entre espèces différentes** : Dans un mélange gazeux à l'équilibre thermique à la température $T$ (par exemple l'air), toutes les espèces moléculaires possèdent la même énergie cinétique moyenne de translation $\\frac{3}{2} k_B T$. En revanche, les molécules les plus légères se déplacent beaucoup plus vite ($v^* \\propto 1/\\sqrt{M}$). À $T = 300\\,\\text{K}$ :\\n- Pour le diazote $\\text{N}_2$ ($M = 28\\,\\text{g}\\cdot\\text{mol}^{-1}$) : $v^* \\approx 517\\,\\text{m}\\cdot\\text{s}^{-1}$ (supérieur à la vitesse du son $\\approx 340\\,\\text{m}\\cdot\\text{s}^{-1}$).\\n- Pour le dihydrogène $\\text{H}_2$ ($M = 2\\,\\text{g}\\cdot\\text{mol}^{-1}$) : $v^* \\approx 1934\\,\\text{m}\\cdot\\text{s}^{-1}$."
+            }
+          ]
+        },
+        {
+          "id": "S2.4",
+          "title": "2.4. Énergie interne d'un gaz parfait et théorème d'équipartition de l'énergie",
+          "content": [
+            {
+              "type": "definition",
+              "label": "Énergie interne U d'un système thermodynamique",
+              "text": "L'énergie totale $E_{\\text{tot}}$ d'un système mécanique dans un référentiel $\\mathcal{R}$ se décompose selon le théorème de König en la somme de son énergie mécanique macroscopique (énergie cinétique barycentrique $E_{c,\\text{macro}}$ plus énergie potentielle extérieure $E_{p,\\text{ext}}$) et de son énergie interne $U$ : $$E_{\\text{tot}} = E_{c,\\text{macro}} + E_{p,\\text{ext}} + U$$ L'énergie interne $U$ est donc l'énergie totale du système dans son référentiel barycentrique $\\mathcal{R}^*$ (où il est globalement au repos) : elle regroupe l'énergie cinétique d'agitation thermique $E_{c,\\text{micro}}^*$ et l'énergie potentielle d'interaction mutuelle entre les constituants $E_{p,\\text{int}}$ : $$U = E_{c,\\text{micro}}^* + E_{p,\\text{int}}$$"
+            },
+            {
+              "type": "theorem",
+              "label": "Première loi de Joule — Énergie interne d'un gaz parfait",
+              "statement": "Dans un gaz parfait, les interactions mutuelles sont nulles ($E_{p,\\text{int}} = 0$). L'énergie interne $U$ ne dépend donc que de la température $T$ (et de la quantité de matière $n$) : c'est la **première loi de Joule**.\\n- **Pour un gaz parfait monoatomique (GPM)** (ex : $\\text{He}, \\text{Ne}, \\text{Ar}$) : les atomes n'ont que 3 degrés de liberté de translation : $$U = N \\langle e_{c,\\text{trans}} \\rangle = N \\left(\\frac{3}{2} k_B T\\right) = \\frac{3}{2} n R T$$\\n- **Pour un gaz parfait diatomique (GPD)** à température ordinaire ($T \\approx 300\\,\\text{K}$, ex : $\\text{O}_2, \\text{N}_2, \\text{H}_2$) : outre les 3 degrés de liberté de translation, la molécule possède 2 degrés de liberté de rotation autour de deux axes orthogonaux à l'axe internucléaire (les degrés de vibration étant gelés quantiquement à $300\\,\\text{K}$). Chaque degré de liberté quadratique contribuant pour $\\frac{1}{2} k_B T$ (théorème d'équipartition de l'énergie en mécanique statistique classique) : $$U = \\frac{5}{2} n R T$$"
+            },
+            {
+              "type": "definition",
+              "label": "Capacité thermique à volume constant C_V",
+              "text": "On définit la capacité thermique à volume constant $C_V$ (en $\\text{J}\\cdot\\text{K}^{-1}$) d'un système fermé comme la dérivée partielle de son énergie interne par rapport à la température à volume fixé : $$C_V = \\left(\\frac{\\partial U}{\\partial T}\\right)_V$$ Pour un gaz parfait, $U$ ne dépend que de $T$, donc $dU = C_V(T)\\, dT$. Ainsi :\\n- Pour un GPM : $C_V = \\frac{3}{2} n R$ (soit une capacité thermique molaire $C_{V,m} = \\frac{3}{2} R$).\\n- Pour un GPD à température ambiante : $C_V = \\frac{5}{2} n R$ (soit $C_{V,m} = \\frac{5}{2} R$).\\nOn note souvent $C_V = \\frac{nR}{\\gamma - 1}$ où $\\gamma = \\frac{C_P}{C_V}$ est l'indice adiabatique ($\\gamma = \\frac{5}{3}$ pour un GPM et $\\gamma = \\frac{7}{5} = 1,4$ pour un GPD à $300\\,\\text{K}$)."
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ILL-02",
+          "title": "Modèle géométrique du cylindre de choc pour le calcul de la pression cinétique",
+          "caption": "Rebond élastique d'une molécule sur l'élément de surface dS et volume balayé h·dS = v_x·dt·dS pendant l'intervalle dt.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 850 380\" width=\"850\" height=\"380\">\n  <defs>\n    <marker id=\"arr-k\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0f172a\"/>\n    </marker>\n    <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n    <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#059669\"/>\n    </marker>\n  </defs>\n  <rect width=\"850\" height=\"380\" fill=\"#f8fafc\" rx=\"12\"/>\n  <text x=\"425\" y=\"30\" font-family=\"sans-serif\" font-size=\"17\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Calcul cinétique de la pression : cylindre de choc sur la paroi dS pendant dt</text>\n\n  <!-- Paroi à droite -->\n  <rect x=\"630\" y=\"60\" width=\"25\" height=\"270\" fill=\"#cbd5e1\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"642\" y=\"350\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#334155\" text-anchor=\"middle\">Paroi (x = L)</text>\n\n  <!-- Élément de surface dS -->\n  <ellipse cx=\"630\" cy=\"195\" rx=\"10\" ry=\"48\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <text x=\"612\" y=\"140\" font-family=\"serif\" font-style=\"italic\" font-size=\"16\" font-weight=\"bold\" fill=\"#dc2626\">dS</text>\n\n  <!-- Cylindre oblique -->\n  <polygon points=\"350,115 630,147 630,243 350,211\" fill=\"#dbeafe\" fill-opacity=\"0.55\" stroke=\"#2563eb\" stroke-width=\"1.8\" stroke-dasharray=\"5,4\"/>\n  <ellipse cx=\"350\" cy=\"163\" rx=\"10\" ry=\"48\" fill=\"#bfdbfe\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n\n  <!-- Axe Ox -->\n  <line x1=\"120\" y1=\"195\" x2=\"730\" y2=\"195\" stroke=\"#0f172a\" stroke-width=\"1.8\" marker-end=\"url(#arr-k)\"/>\n  <text x=\"742\" y=\"200\" font-family=\"serif\" font-style=\"italic\" font-size=\"16\" fill=\"#0f172a\">x</text>\n\n  <!-- Normale sortante n_ext -->\n  <line x1=\"630\" y1=\"195\" x2=\"700\" y2=\"195\" stroke=\"#059669\" stroke-width=\"3\" marker-end=\"url(#arr-g)\"/>\n  <text x=\"688\" y=\"182\" font-family=\"serif\" font-style=\"italic\" font-size=\"15\" font-weight=\"bold\" fill=\"#059669\">n_ext</text>\n\n  <!-- Particule incidente et rebond -->\n  <circle cx=\"510\" cy=\"181\" r=\"7\" fill=\"#2563eb\"/>\n  <line x1=\"510\" y1=\"181\" x2=\"625\" y2=\"194\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arr-k)\"/>\n  <text x=\"555\" y=\"172\" font-family=\"serif\" font-style=\"italic\" font-size=\"15\" fill=\"#1d4ed8\">v (v_x &gt; 0)</text>\n\n  <!-- Rebond élastique -->\n  <line x1=\"630\" y1=\"195\" x2=\"515\" y2=\"225\" stroke=\"#dc2626\" stroke-width=\"2.5\" stroke-dasharray=\"4,2\" marker-end=\"url(#arr-r)\"/>\n  <text x=\"535\" y=\"242\" font-family=\"serif\" font-style=\"italic\" font-size=\"15\" fill=\"#dc2626\">v' (v'_x = -v_x)</text>\n\n  <!-- Longueur vx dt -->\n  <line x1=\"350\" y1=\"275\" x2=\"630\" y2=\"275\" stroke=\"#2563eb\" stroke-width=\"1.8\" marker-start=\"url(#arr-k)\" marker-end=\"url(#arr-k)\"/>\n  <line x1=\"350\" y1=\"211\" x2=\"350\" y2=\"282\" stroke=\"#94a3b8\" stroke-width=\"1\" stroke-dasharray=\"3,3\"/>\n  <line x1=\"630\" y1=\"243\" x2=\"630\" y2=\"282\" stroke=\"#94a3b8\" stroke-width=\"1\" stroke-dasharray=\"3,3\"/>\n  <text x=\"490\" y=\"296\" font-family=\"serif\" font-size=\"15\" fill=\"#1e40af\" text-anchor=\"middle\">h = v_x · dt</text>\n\n  <!-- Encadré formules -->\n  <rect x=\"40\" y=\"65\" width=\"265\" height=\"175\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" rx=\"8\"/>\n  <text x=\"172\" y=\"90\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Bilan sur dt</text>\n  <text x=\"55\" y=\"118\" font-family=\"serif\" font-size=\"13\" fill=\"#334155\">• Volume cylindre : dV = v_x dt dS</text>\n  <text x=\"55\" y=\"144\" font-family=\"serif\" font-size=\"13\" fill=\"#334155\">• Impulsion cédée : Δp_paroi = 2 m v_x</text>\n  <text x=\"55\" y=\"170\" font-family=\"serif\" font-size=\"13\" fill=\"#334155\">• Isotropie : ⟨v_x²⟩ = v*² / 3</text>\n  <text x=\"55\" y=\"200\" font-family=\"serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#2563eb\">⇒ P = (1/3) n m v*² = n k_B T</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "ANIM-02",
+          "title": "Transfert d'impulsion lors d'un choc élastique et naissance de la force pressante",
+          "description": "Animation Manim illustrant le renversement de la composante normale de la vitesse lors d'un choc élastique sur une paroi et la force pressante résultante.",
+          "framework": "Manim Community v0.18+",
+          "scene_name": "PressionCinetiqueParoi",
+          "python_code": "from manim import *\n\nclass PressionCinetiqueParoi(Scene):\n    def construct(self):\n        title = Text(\"Origine microscopique de la pression cinétique\", font_size=28).to_edge(UP)\n        self.play(Write(title))\n\n        wall = Rectangle(width=0.35, height=5.0, fill_opacity=0.8, color=GREY_B).shift(RIGHT * 1.5)\n        wall_label = Text(\"Paroi dS\", font_size=22).next_to(wall, DOWN)\n        self.play(FadeIn(wall), Write(wall_label))\n\n        particle = Dot(radius=0.14, color=BLUE).move_to(LEFT * 3.5 + UP * 0.8)\n        v_in = Arrow(particle.get_center(), particle.get_center() + RIGHT * 1.5 + DOWN * 0.3, buff=0, color=BLUE)\n        v_in_tex = MathTex(r\"\\vec{v}\", color=BLUE).next_to(v_in, UP)\n\n        self.play(FadeIn(particle), GrowArrow(v_in), Write(v_in_tex))\n        impact_pt = RIGHT * 1.32 + DOWN * 0.16\n        self.play(\n            particle.animate.move_to(impact_pt),\n            v_in.animate.shift(impact_pt - (LEFT * 3.5 + UP * 0.8)),\n            v_in_tex.animate.shift(impact_pt - (LEFT * 3.5 + UP * 0.8)),\n            run_time=1.4, rate_func=linear\n        )\n\n        self.play(FadeOut(v_in), FadeOut(v_in_tex))\n        v_out = Arrow(impact_pt, impact_pt + LEFT * 1.5 + DOWN * 0.3, buff=0, color=RED)\n        v_out_tex = MathTex(r\"\\vec{v}'\", color=RED).next_to(v_out, DOWN)\n        f_arrow = Arrow(RIGHT * 1.5, RIGHT * 3.2, buff=0, color=GREEN)\n        f_tex = MathTex(r\"d\\vec{F}_{\\text{gaz}\\to\\text{paroi}} = P\\,dS\\,\\vec{n}_{\\text{ext}}\", color=GREEN).scale(0.8).next_to(f_arrow, UP)\n\n        self.play(GrowArrow(v_out), Write(v_out_tex), GrowArrow(f_arrow), Write(f_tex))\n        self.play(\n            particle.animate.move_to(LEFT * 3.5 + DOWN * 1.12),\n            run_time=1.4, rate_func=linear\n        )\n\n        result = MathTex(r\"P = \\frac{1}{3} n m v^{*2} = n k_B T\").scale(0.95).to_edge(DOWN)\n        self.play(Write(result))\n        self.wait(2)\n"
+        }
+      ]
+    },
+    {
+      "section_id": "S3",
+      "title": "3. États de la matière : interactions intermoléculaires et énergie interne",
+      "introduction": "Pourquoi l'eau est-elle solide à $-10\\,^\\circ\\text{C}$, liquide à $20\\,^\\circ\\text{C}$ et gazeuse à $120\\,^\\circ\\text{C}$ ? L'existence des différents états physiques (phases) de la matière s'explique à l'échelle microscopique par la compétition permanente entre deux facteurs antagonistes : l'énergie potentielle d'interaction intermoléculaire (qui tend à lier et ordonner les molécules) et l'énergie cinétique d'agitation thermique (qui tend à les disperser et les désordonner).",
+      "subsections": [
+        {
+          "id": "S3.1",
+          "title": "3.1. Le potentiel d'interaction de Lennard-Jones",
+          "content": [
+            {
+              "type": "definition",
+              "label": "Potentiel de Lennard-Jones (6-12)",
+              "text": "L'interaction entre deux molécules neutres apolaires distantes de $r$ est bien modélisée par le potentiel empirique de Lennard-Jones : $$E_p(r) = 4\\varepsilon \\left[ \\left(\\frac{\\sigma}{r}\\right)^{12} - \\left(\\frac{\\sigma}{r}\\right)^6 \\right]$$ où :\\n- $\\sigma$ est le diamètre caractéristique de cœur dur (distance pour laquelle $E_p(\\sigma) = 0$, typiquement $\\sigma \\approx 0,3\\,\\text{nm}$).\\n- $\\varepsilon$ est la profondeur du puits de potentiel, c'est-à-dire l'énergie de liaison caractéristique entre deux molécules voisines (typiquement $\\varepsilon \\sim 10^{-21}\\,\\text{J}$, soit quelques dizaines de $\\text{meV}$ pour des interactions de Van der Waals, et jusqu'à $0,2\\,\\text{eV}$ pour les liaisons hydrogène dans l'eau)."
+            },
+            {
+              "type": "paragraph",
+              "text": "Ce potentiel combine deux effets quantiques fondamentaux :\\n1. **À courte distance ($r < r_0$)** : le terme répulsif en $+1/r^{12}$ traduit l'impénétrabilité des cortèges électroniques due au principe d'exclusion de Pauli.\\n2. **À moyenne et longue distance ($r > r_0$)** : le terme attractif en $-1/r^6$ correspond aux forces attractives de Van der Waals (interactions dipôle induit - dipôle induit de London).\\nLa distance d'équilibre stable $r_0$ annule la force d'interaction $F(r) = -\\frac{dE_p}{dr} = 0$, soit $r_0 = 2^{1/6}\\sigma \\approx 1,12\\,\\sigma$, avec une énergie minimale $E_p(r_0) = -\\varepsilon$."
+            }
+          ]
+        },
+        {
+          "id": "S3.2",
+          "title": "3.2. Classification microscopique et macroscopique des états de la matière",
+          "content": [
+            {
+              "type": "paragraph",
+              "text": "Le comportement collectif d'une assemblée de molécules est gouverné par le rapport sans dimension $\\frac{k_B T}{\\varepsilon}$ comparant l'énergie thermique moyenne à l'énergie de cohésion du puits de potentiel :"
+            },
+            {
+              "type": "list",
+              "items": [
+                "**État gazeux ($k_B T \\gg \\varepsilon$)** : L'agitation thermique est largement supérieure à la profondeur du puits de potentiel. Les molécules échappent totalement à l'attraction mutuelle et parcourent de grandes distances en ligne droite entre deux chocs ($d_{\\text{moy}} \\gg r_0$). Microscopiquement, le gaz est un milieu **dispersé et désordonné**. Macroscopiquement, il est **compressible** et **expansible** (il occupe tout le volume qui lui est offert).",
+                "**État liquide ($k_B T \\sim \\varepsilon$)** : L'énergie thermique est du même ordre de grandeur que l'énergie de liaison. Les molécules restent piégées dans le puits d'interaction et demeurent au contact les unes des autres ($d_{\\text{moy}} \\approx r_0$), mais elles possèdent suffisamment d'énergie pour franchir les barrières de potentiel locales et glisser les unes sur les autres. Microscopiquement, le liquide est un milieu **condensé et désordonné** (ordre uniquement à courte distance). Macroscopiquement, il est **quasi-incompressible**, possède un **volume propre**, mais pas de forme propre (il coule).",
+                "**État solide cristallin ($k_B T \\ll \\varepsilon$)** : L'agitation thermique est très faible devant l'énergie de cohésion. Chaque atome ou ion est piégé au fond du puits de potentiel autour d'une position d'équilibre fixe formant un réseau périodique tridimensionnel (maille cristalline). Les particules n'effectuent que de petites oscillations harmoniques autour de leurs nœuds d'équilibre. Microscopiquement, le solide cristallin est **condensé et ordonné** (ordre à longue distance). Macroscopiquement, il est **quasi-incompressible** et possède un **volume propre et une forme propre**."
+              ]
+            },
+            {
+              "type": "remark",
+              "label": "Notion de fluide et cas des solides amorphes (verres)",
+              "text": "On regroupe sous le terme de **fluide** les gaz et les liquides, car tous deux sont dépourvus de forme propre et se déforment continûment sous l'action de contraintes tangentielles (cisaillement), aussi faibles soient-elles. Par ailleurs, un solide amorphe (comme le verre) est un milieu condensé et désordonné (figé hors équilibre thermodynamique avec une viscosité colossale)."
+            }
+          ]
+        },
+        {
+          "id": "S3.3",
+          "title": "3.3. Énergie interne d'un solide cristallin : loi de Dulong et Petit",
+          "content": [
+            {
+              "type": "theorem",
+              "label": "Modèle d'Einstein-Boltzmann du cristal monoatomique (Loi de Dulong et Petit)",
+              "statement": "Dans un solide cristallin monoatomique à température suffisamment élevée (typiquement $T \\gtrsim 300\\,\\text{K}$ pour la plupart des métaux), chaque atome effectue de petites oscillations harmoniques autour de sa position d'équilibre selon les 3 directions de l'espace. Il équivaut à 3 oscillateurs harmoniques unidimensionnels indépendants (soit 6 degrés de liberté quadratiques : 3 cinétiques $\\frac{1}{2}mv_x^2, \\frac{1}{2}mv_y^2, \\frac{1}{2}mv_z^2$ et 3 potentiels élastiques $\\frac{1}{2}k x^2, \\frac{1}{2}k y^2, \\frac{1}{2}k z^2$). Par le théorème d'équipartition classique, l'énergie moyenne par atome vaut $6 \\times \\frac{1}{2} k_B T = 3 k_B T$, d'où l'énergie interne molaire et la capacité thermique molaire : $$U_m(T) = U_0 + 3 R T \\qquad \\text{et} \\qquad C_{V,m} = 3 R \\approx 24,9\\,\\text{J}\\cdot\\text{K}^{-1}\\cdot\\text{mol}^{-1}$$"
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ILL-03",
+          "title": "Potentiel d'interaction de Lennard-Jones et niveaux d'énergie thermique",
+          "caption": "Courbe Ep(r) montrant la barrière répulsive (r < σ), le puits attractif de profondeur ε en r₀ = 2^(1/6)σ, et les trois régimes thermiques (solide, liquide, gaz).",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 850 400\" width=\"850\" height=\"400\">\n  <defs>\n    <marker id=\"ax-lj\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0f172a\"/>\n    </marker>\n  </defs>\n  <rect width=\"850\" height=\"400\" fill=\"#f8fafc\" rx=\"12\"/>\n  <text x=\"425\" y=\"30\" font-family=\"sans-serif\" font-size=\"17\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Potentiel d'interaction de Lennard-Jones Ep(r) et états de la matière</text>\n\n  <!-- Axes -->\n  <line x1=\"110\" y1=\"180\" x2=\"780\" y2=\"180\" stroke=\"#0f172a\" stroke-width=\"2\" marker-end=\"url(#ax-lj)\"/>\n  <line x1=\"140\" y1=\"355\" x2=\"140\" y2=\"55\" stroke=\"#0f172a\" stroke-width=\"2\" marker-end=\"url(#ax-lj)\"/>\n  <text x=\"790\" y=\"185\" font-family=\"serif\" font-style=\"italic\" font-size=\"16\" fill=\"#0f172a\">r</text>\n  <text x=\"125\" y=\"52\" font-family=\"serif\" font-style=\"italic\" font-size=\"16\" fill=\"#0f172a\">Ep(r)</text>\n  <text x=\"122\" y=\"185\" font-family=\"serif\" font-size=\"14\" fill=\"#0f172a\">0</text>\n\n  <!-- Courbe de Lennard-Jones : r_sigma = 220, r0 = 275, min y = 320 -->\n  <path d=\"M 192,65 C 202,130 212,165 220,180 C 235,235 252,320 275,320 C 310,320 350,245 430,210 C 510,188 620,183 750,181\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"3.2\"/>\n\n  <!-- Repères sigma et r0 -->\n  <circle cx=\"220\" cy=\"180\" r=\"4\" fill=\"#dc2626\"/>\n  <text x=\"208\" y=\"168\" font-family=\"serif\" font-style=\"italic\" font-size=\"15\" font-weight=\"bold\" fill=\"#dc2626\">σ</text>\n\n  <line x1=\"275\" y1=\"180\" x2=\"275\" y2=\"320\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <text x=\"275\" y=\"168\" font-family=\"serif\" font-style=\"italic\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">r₀ = 2¹/⁶σ</text>\n\n  <!-- Profondeur du puits -epsilon -->\n  <line x1=\"140\" y1=\"320\" x2=\"275\" y2=\"320\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <text x=\"112\" y=\"325\" font-family=\"serif\" font-style=\"italic\" font-size=\"15\" font-weight=\"bold\" fill=\"#2563eb\" text-anchor=\"middle\">-ε</text>\n\n  <!-- Niveaux d'énergie thermique k_B T -->\n  <!-- Solide -->\n  <line x1=\"252\" y1=\"292\" x2=\"305\" y2=\"292\" stroke=\"#059669\" stroke-width=\"2.5\"/>\n  <text x=\"455\" y=\"296\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#059669\">Solide : k_B T ≪ ε (oscillations autour de r₀)</text>\n\n  <!-- Liquide -->\n  <line x1=\"232\" y1=\"242\" x2=\"362\" y2=\"242\" stroke=\"#d97706\" stroke-width=\"2.5\"/>\n  <text x=\"455\" y=\"246\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#d97706\">Liquide : k_B T ~ ε (système lié mais mobile)</text>\n\n  <!-- Gaz -->\n  <line x1=\"204\" y1=\"115\" x2=\"730\" y2=\"115\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <text x=\"455\" y=\"104\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#dc2626\">Gaz : k_B T ≫ ε (particules libres, Ep ≈ 0)</text>\n\n  <!-- Zones répulsion / attraction -->\n  <text x=\"175\" y=\"92\" font-family=\"sans-serif\" font-size=\"12\" fill=\"#dc2626\" text-anchor=\"middle\">Répulsion</text>\n  <text x=\"175\" y=\"107\" font-family=\"sans-serif\" font-size=\"12\" fill=\"#dc2626\" text-anchor=\"middle\">(Pauli)</text>\n  <text x=\"580\" y=\"220\" font-family=\"sans-serif\" font-size=\"12\" fill=\"#2563eb\">Attraction de Van der Waals (-1/r⁶)</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "ANIM-03",
+          "title": "Transition microscopique entre réseau cristallin ordonné et phase gazeuse dispersée",
+          "description": "Animation Manim illustrant les oscillations des atomes autour de leurs nœuds cristallins à basse température (k_B T << ε) puis la dispersion désordonnée lorsque k_B T >> ε.",
+          "framework": "Manim Community v0.18+",
+          "scene_name": "EtatsMatiereLennardJones",
+          "python_code": "from manim import *\nimport numpy as np\n\nclass EtatsMatiereLennardJones(Scene):\n    def construct(self):\n        title = Text(\"Compétition k_B T vs ε : Solide, Liquide, Gaz\", font_size=28).to_edge(UP)\n        self.play(Write(title))\n\n        regime_text = Text(\"Solide cristallin : k_B T << ε\", font_size=24, color=GREEN).shift(UP * 2.5)\n        self.play(Write(regime_text))\n\n        # Réseau cristallin 5x5\n        grid_points = [np.array([x * 0.75, y * 0.75 - 0.5, 0]) for x in range(-2, 3) for y in range(-2, 3)]\n        atoms = VGroup(*[Dot(pt, radius=0.12, color=GREEN) for pt in grid_points])\n        self.play(FadeIn(atoms))\n\n        # Vibrations autour des noeuds\n        for _ in range(3):\n            self.play(*[\n                atoms[i].animate.move_to(grid_points[i] + np.append(np.random.uniform(-0.08, 0.08, 2), 0))\n                for i in range(len(atoms))\n            ], run_time=0.4)\n\n        # Passage à l'état gazeux\n        new_regime = Text(\"État gazeux : k_B T >> ε (dispersion)\", font_size=24, color=RED).shift(UP * 2.5)\n        self.play(Transform(regime_text, new_regime))\n        self.play(*[\n            atoms[i].animate.set_color(RED).move_to(np.append(np.random.uniform(-5.5, 5.5, 2), 0) + DOWN * 0.4)\n            for i in range(len(atoms))\n        ], run_time=2.0)\n        self.wait(2)\n"
+        }
+      ]
+    },
+    {
+      "section_id": "S4",
+      "title": "4. Grandeurs macroscopiques, équilibre thermodynamique et équations d'état",
+      "introduction": "Pour bâtir une théorie macroscopique opérationnelle sans recourir à chaque instant aux détails microscopiques, la thermodynamique définit un cadre axiomatique précis reposant sur la notion de système, d'état d'équilibre et de variables d'état liées par une équation d'état.",
+      "subsections": [
+        {
+          "id": "S4.1",
+          "title": "4.1. Système thermodynamique et nature des parois",
+          "content": [
+            {
+              "type": "definition",
+              "label": "Système thermodynamique et milieu extérieur",
+              "text": "Un **système thermodynamique** $\\Sigma$ est une portion de l'univers contenant un grand nombre de particules, délimitée par une surface frontière $\\partial\\Sigma$ réelle (paroi d'un récipient) ou fictive (surface de contrôle). Le reste de l'univers constitue le **milieu extérieur** $\\Sigma_{\\text{ext}}$.\\n- Un système est **ouvert** s'il peut échanger de la matière et de l'énergie avec l'extérieur.\\n- Un système est **fermé** s'il n'échange aucune matière avec l'extérieur ($n = \\text{cste}$), mais peut échanger de l'énergie (travail et/ou transfert thermique).\\n- Un système est **isolé** s'il n'échange ni matière ni énergie avec l'extérieur ($n = \\text{cste}$, $E_{\\text{tot}} = \\text{cste}$)."
+            },
+            {
+              "type": "paragraph",
+              "text": "La nature des échanges énergétiques dépend des propriétés physiques de la paroi :\\n- Une paroi **diatherme** autorise les transferts thermiques (chaleur), tandis qu'une paroi **adiabatique** (ou calorifugée) bloque tout transfert thermique.\\n- Une paroi **rigide** (indéformable) interdit tout travail des forces de pression ($V = \\text{cste}$), contrairement à une paroi **mobile** (piston)."
+            }
+          ]
+        },
+        {
+          "id": "S4.2",
+          "title": "4.2. Définition de l'état d'équilibre thermodynamique",
+          "content": [
+            {
+              "type": "definition",
+              "label": "État d'équilibre thermodynamique",
+              "text": "Un système thermodynamique est dans un **état d'équilibre thermodynamique** lorsque les deux conditions suivantes sont simultanément remplies :\\n1. Toutes ses variables d'état macroscopiques sont **indépendantes du temps** (stationnarité macroscopique).\\n2. Il n'existe **aucun flux macroscopique** de matière, de quantité de mouvement (absence d'écoulement) ou d'énergie (absence de flux thermique) ni à l'intérieur du système, ni entre le système et le milieu extérieur."
+            },
+            {
+              "type": "remark",
+              "label": "Distinction fondamentale : Équilibre thermodynamique vs Régime stationnaire hors équilibre",
+              "text": "C'est un classique des oraux de concours : une barre métallique dont une extrémité est maintenue à $T_1 = 100\\,^\\circ\\text{C}$ et l'autre à $T_2 = 20\\,^\\circ\\text{C}$ atteint au bout d'un certain temps un profil de température $T(x)$ indépendant du temps. Pourtant, elle n'est **pas à l'équilibre thermodynamique**, car elle est traversée en permanence par un flux thermique non nul de l'extrémité chaude vers l'extrémité froide (et la température $T(x)$ n'est pas uniforme). Elle est en **régime stationnaire hors équilibre** (en équilibre thermodynamique local en chaque tranche $dx$)."
+            },
+            {
+              "type": "paragraph",
+              "text": "En l'absence de champ extérieur (comme la pesanteur dans un fluide très haut) et de parois internes contraignantes, l'équilibre thermodynamique d'un système homogène implique l'**équilibre mécanique** ($P$ uniforme), l'**équilibre thermique** ($T$ uniforme) et l'**équilibre diffusif/chimique** (potentiels chimiques uniformes)."
+            }
+          ]
+        },
+        {
+          "id": "S4.3",
+          "title": "4.3. Variables d'état intensives et extensives",
+          "content": [
+            {
+              "type": "definition",
+              "label": "Critère d'extensivité et d'intensivité",
+              "text": "Considérons un système homogène à l'équilibre que l'on partage par une cloison fictive en deux sous-systèmes identiques $\\Sigma_1$ et $\\Sigma_2$ (ou inversement, la réunion $\\Sigma = \\Sigma_1 \\cup \\Sigma_2$ de deux systèmes identiques dans le même état d'équilibre) :\\n- Une grandeur macroscopique $X$ est **extensive** si elle est proportionnelle à la taille (ou à la quantité de matière) du système, c'est-à-dire additive lors de la réunion : $$X(\\Sigma_1 \\cup \\Sigma_2) = X(\\Sigma_1) + X(\\Sigma_2)$$ *Exemples* : masse $m$, quantité de matière $n$, volume $V$, énergie interne $U$, entropie $S$, charge électrique $Q$.\\n- Une grandeur macroscopique $Y$ est **intensive** si elle est définie localement en chaque point du système et reste invariante lors de la réunion de deux systèmes identiques : $$Y(\\Sigma_1 \\cup \\Sigma_2) = Y(\\Sigma_1) = Y(\\Sigma_2)$$ *Exemples* : pression $P$, température $T$, masse volumique $\\rho = m/V$, concentration molaire $c = n/V$, fraction molaire $x_i$."
+            },
+            {
+              "type": "remark",
+              "label": "Construction de grandeurs intensives par quotient",
+              "text": "Le rapport de deux grandeurs extensives est toujours une grandeur intensive :\\n- Grandeur **massique** (notée en minuscule) : $x = \\frac{X}{m}$ (ex : volume massique $v = \\frac{V}{m} = \\frac{1}{\\rho}$ en $\\text{m}^3\\cdot\\text{kg}^{-1}$, énergie interne massique $u = \\frac{U}{m}$ en $\\text{J}\\cdot\\text{kg}^{-1}$).\\n- Grandeur **molaire** (notée avec l'indice $m$) : $X_m = \\frac{X}{n}$ (ex : volume molaire $V_m = \\frac{V}{n}$ en $\\text{m}^3\\cdot\\text{mol}^{-1}$, énergie interne molaire $U_m = \\frac{U}{n}$ en $\\text{J}\\cdot\\text{mol}^{-1}$)."
+            }
+          ]
+        },
+        {
+          "id": "S4.4",
+          "title": "4.4. Équation d'état et coefficients thermoélastiques",
+          "content": [
+            {
+              "type": "paragraph",
+              "text": "Pour un fluide pur homogène monophasé (corps pur dans un seul état physique), l'expérience montre que l'état d'équilibre est entièrement déterminé par la donnée de seulement **deux variables intensives indépendantes** (par exemple $P$ et $T$), plus une variable extensive pour fixer l'extension spatiale (par exemple $n$). Les variables $(P, V, T, n)$ ne sont donc pas indépendantes : elles sont reliées par une relation appelée **équation d'état** : $$f(P, V, T, n) = 0 \\quad \\text{ou sous forme intensive} \\quad g(P, V_m, T) = 0$$"
+            },
+            {
+              "type": "definition",
+              "label": "Coefficients thermoélastiques d'un fluide",
+              "text": "Pour caractériser expérimentalement la réponse volumique d'un système fermé ($n = \\text{cste}$) aux variations de température et de pression sans même connaître explicitement son équation d'état, on définit deux coefficients intensifs :\\n1. **Coefficient de dilatation isobare $\\alpha$** (en $\\text{K}^{-1}$) : variation relative de volume par unité de température à pression constante : $$\\alpha = \\frac{1}{V} \\left(\\frac{\\partial V}{\\partial T}\\right)_P = \\frac{1}{v} \\left(\\frac{\\partial v}{\\partial T}\\right)_P$$\\n2. **Coefficient de compressibilité isotherme $\\chi_T$** (en $\\text{Pa}^{-1}$) : diminution relative de volume par unité de pression à température constante : $$\\chi_T = -\\frac{1}{V} \\left(\\frac{\\partial V}{\\partial P}\\right)_T = -\\frac{1}{v} \\left(\\frac{\\partial v}{\\partial P}\\right)_T$$ Le signe moins assure que $\\chi_T > 0$ pour tout système thermodynamiquement stable (une augmentation de pression à température constante entraîne une diminution de volume)."
+            },
+            {
+              "type": "example",
+              "label": "Calcul explicite pour un gaz parfait",
+              "text": "Pour un gaz parfait, $V(T, P) = \\frac{nRT}{P}$. On calcule immédiatement :\\n- $\\left(\\frac{\\partial V}{\\partial T}\\right)_P = \\frac{nR}{P}$, d'où $\\alpha_{\\text{GP}} = \\frac{1}{V}\\frac{nR}{P} = \\frac{1}{T}$.\\n- $\\left(\\frac{\\partial V}{\\partial P}\\right)_T = -\\frac{nRT}{P^2}$, d'où $\\chi_{T,\\text{GP}} = -\\frac{1}{V}\\left(-\\frac{nRT}{P^2}\\right) = \\frac{1}{P}$."
+            }
+          ]
+        },
+        {
+          "id": "S4.5",
+          "title": "4.5. Limites du modèle du gaz parfait : équation d'état de Van der Waals",
+          "content": [
+            {
+              "type": "paragraph",
+              "text": "Lorsque la pression augmente ou que la température diminue, la distance moyenne entre molécules diminue et les hypothèses du gaz parfait cessent d'être valides : le volume propre des molécules et les forces attractives de Van der Waals ne sont plus négligeables. Un gaz réel tend vers le comportement du gaz parfait uniquement dans la limite des **faibles pressions** ($P \\to 0$) et des **hautes températures** ($T \\gg T_c$)."
+            },
+            {
+              "type": "definition",
+              "label": "Équation d'état de Van der Waals (1873)",
+              "text": "Johannes Diderik van der Waals a proposé une équation d'état semi-empirique corrigeant deux défauts du modèle du gaz parfait : $$\\left(P + \\frac{n^2 a}{V^2}\\right)(V - nb) = nRT \\quad \\Longleftrightarrow \\quad \\left(P + \\frac{a}{V_m^2}\\right)(V_m - b) = RT$$ où $a > 0$ et $b > 0$ sont deux constantes caractéristiques du gaz considéré :\\n- **Le covolume molaire $b$** (en $\\text{m}^3\\cdot\\text{mol}^{-1}$) : il représente le volume exclu dû à la taille finie des molécules (répulsion à courte distance). Le volume réellement accessible au centre des molécules est réduit de $V$ à $V - nb$.\\n- **La pression interne (ou pression moléculaire) $\\pi = \\frac{n^2 a}{V^2}$** (en $\\text{Pa}$) : une molécule sur le point de frapper la paroi est attirée vers l'intérieur du gaz par ses voisines (forces attractives de Van der Waals), ce qui freine son impact et diminue la pression mesurée sur la paroi par rapport à la pression cinétique idéale."
+            }
+          ]
+        },
+        {
+          "id": "S4.6",
+          "title": "4.6. Modèle de la phase condensée idéale (liquide ou solide)",
+          "content": [
+            {
+              "type": "definition",
+              "label": "Phase condensée idéale (indilatable et incompressible)",
+              "text": "Pour un liquide loin du point critique ou un solide soumis à des variations modérées de pression et de température, $\\alpha \\sim 10^{-4}\\,\\text{K}^{-1}$ et $\\chi_T \\sim 10^{-10}\\,\\text{Pa}^{-1}$ sont très faibles. On adopte souvent le modèle simplifié de la **phase condensée idéale**, supposée parfaitement **indilatable** ($\\alpha = 0$) et **incompressible** ($\\chi_T = 0$) : $$V = \\text{cste} \\quad (\\text{ou } \\rho = \\text{cste})$$ Dans ce modèle, l'énergie interne ne dépend plus que de la température ($U = U(T)$, deuxième loi de Joule généralisée aux phases condensées) et les capacités thermiques à pression constante et à volume constant sont confondues : $$C_P = C_V = C = m c$$ où $c$ désigne la capacité thermique massique de la phase condensée (par exemple $c_{\\text{eau}} \\approx 4,18\\,\\text{kJ}\\cdot\\text{kg}^{-1}\\cdot\\text{K}^{-1}$)."
+            }
+          ]
+        }
+      ],
+      "illustrations": [],
+      "animations": []
+    },
+    {
+      "section_id": "S5",
+      "title": "5. Corps pur diphasé en équilibre : diagrammes d'état et théorème des moments",
+      "introduction": "Lorsqu'un corps pur (constitué d'une seule espèce chimique, par exemple $\\text{H}_2\\text{O}$ ou $\\text{CO}_2$) est soumis à des conditions convenables de pression et de température, il peut coexister simultanément sous deux (voire trois) phases distinctes séparées par des surfaces de discontinuité appelées interfaces (ménisque liquide-vapeur, surface de glace). L'étude de ces équilibres diphasés est centrale en thermodynamique appliquée (machines thermiques, centrales électriques, réfrigération).",
+      "subsections": [
+        {
+          "id": "S5.1",
+          "title": "5.1. Nomenclature et caractère énergétique des transitions de phase",
+          "content": [
+            {
+              "type": "paragraph",
+              "text": "Le passage d'un corps pur d'une phase à une autre s'appelle un **changement d'état** (ou transition de phase du premier ordre) :\\n- **Solide $\\to$ Liquide** : *fusion* (inverse : *solidification*).\\n- **Liquide $\\to$ Gaz (Vapeur)** : *vaporisation* (inverse : *liquéfaction*, parfois appelée condensation liquide).\\n- **Solide $\\to$ Gaz** : *sublimation* (inverse : *condensation solide* ou déposition)."
+            },
+            {
+              "type": "remark",
+              "label": "Sens des transferts thermiques",
+              "text": "Les transitions qui s'accompagnent d'une augmentation du désordre microscopique et d'une rupture partielle ou totale des liaisons intermoléculaires (**fusion, vaporisation, sublimation**) nécessitent un apport d'énergie thermique au système : elles sont **endothermiques** (enthalpie de changement d'état $\\Delta_{\\text{trans}} H > 0$). Inversement, la solidification, la liquéfaction et la condensation solide libèrent de l'énergie vers le milieu extérieur : elles sont **exothermiques**."
+            }
+          ]
+        },
+        {
+          "id": "S5.2",
+          "title": "5.2. Diagramme d'équilibre (P, T) d'un corps pur",
+          "content": [
+            {
+              "type": "paragraph",
+              "text": "Dans le plan $(P, T)$, les domaines d'existence des trois phases monophasées (solide, liquide, gaz) sont séparés par trois courbes d'équilibre diphasé le long desquelles pression et température ne sont plus indépendantes (équilibre monovariant : à une température $T$ donnée correspond une unique pression d'équilibre $P_{\\text{eq}}(T)$) :"
+            },
+            {
+              "type": "list",
+              "items": [
+                "**La courbe de sublimation** : sépare les domaines solide et gazeux, des basses températures jusqu'au point triple $T$.",
+                "**La courbe de fusion** : sépare les domaines solide et liquide à partir du point triple $T$. Pour la quasi-totalité des corps purs, $v_{\\text{liquide}} > v_{\\text{solide}}$ et la courbe de fusion a une pente positive très raide ($\\frac{dP}{dT} > 0$). **Exception célèbre de l'eau** : la glace est moins dense que l'eau liquide ($\\rho_{\\text{glace}} \\approx 917\\,\\text{kg}\\cdot\\text{m}^{-3} < \\rho_{\\text{eau}} \\approx 1000\\,\\text{kg}\\cdot\\text{m}^{-3}$, donc $v_{\\text{liquide}} < v_{\\text{solide}}$), ce qui impose par la relation de Clapeyron une pente **négative** ($\\frac{dP}{dT} < 0$) : augmenter la pression sur de la glace à température constante provoque sa fusion.",
+                "**La courbe de vaporisation** (ou courbe de pression de vapeur saturante $P = P_{\\text{sat}}(T)$) : sépare les domaines liquide et vapeur. Elle est strictement croissante avec $T$ et s'interrompt brutalement en un point terminal appelé **point critique $C(T_c, P_c)$**."
+              ]
+            },
+            {
+              "type": "definition",
+              "label": "Point triple T et Point critique C",
+              "text": "- **Point triple $T$** : unique couple $(T_t, P_t)$ pour lequel les trois phases solide, liquide et vapeur coexistent simultanément en équilibre (équilibre invariant). Pour l'eau pure : $T_t = 273,16\\,\\text{K}$ ($0,01\\,^\\circ\\text{C}$) et $P_t = 611,6\\,\\text{Pa}$.\\n- **Point critique $C$** : extrémité supérieure de la courbe de vaporisation. Au-delà de $T_c$ ou de $P_c$, la distinction physique entre liquide et gaz disparaît (les densités $v_L$ et $v_V$ deviennent égales, le ménisque s'évanouit) : on parle de **fluide supercritique**, qui permet de passer continûment de l'état gazeux à l'état liquide en contournant le point critique sans jamais observer de transition de phase brutale. Pour l'eau : $T_c = 647,1\\,\\text{K}$ ($374\\,^\\circ\\text{C}$) et $P_c = 22,06\\,\\text{MPa}$ ($221\\,\\text{bar}$). Pour le $\\text{CO}_2$ : $T_c = 304,1\\,\\text{K}$ ($31,0\\,^\\circ\\text{C}$) et $P_c = 7,38\\,\\text{MPa}$."
+            }
+          ]
+        },
+        {
+          "id": "S5.3",
+          "title": "5.3. Diagramme de Clapeyron (P, v) et isotherme d'Andrews",
+          "content": [
+            {
+              "type": "paragraph",
+              "text": "Le diagramme de Clapeyron représente l'évolution de la pression $P$ en fonction du volume massique $v = V/m$ (ou du volume molaire $V_m$). Contrairement au diagramme $(P, T)$ où le domaine diphasé liquide-vapeur est écrasé sur une simple courbe, le diagramme $(P, v)$ déploie ce domaine sur une large région en forme de cloche appelée **cloche de saturation** (ou courbe de saturation) :"
+            },
+            {
+              "type": "list",
+              "items": [
+                "**Branche gauche (de $T$ à $C$)** : appelée **courbe d'ébullition**, elle représente le lieu des états de liquide saturant (apparition de la première bulle de vapeur, titre en vapeur $x_V = 0$, volume massique $v_L(T)$).",
+                "**Branche droite (de $C$ vers les grands $v$)** : appelée **courbe de rosée**, elle représente le lieu des états de vapeur saturante sèche (apparition de la première gouttelette de liquide, titre en vapeur $x_V = 1$, volume massique $v_V(T)$).",
+                "**Isotherme d'Andrews ($T < T_c$)** : lors d'une compression isotherme depuis l'état gazeux à grand volume massique, la pression augmente d'abord approximativement selon la loi de Boyle-Mariotte ($P \\propto 1/v$, domaine de la vapeur sèche) jusqu'à atteindre la courbe de rosée en $V$ où $P = P_{\\text{sat}}(T)$. À partir de cet instant, la liquéfaction débute : le système parcourt un **palier horizontal isobare** $VL$ à $P = P_{\\text{sat}}(T)$ au cours duquel le volume massique global $v$ diminue de $v_V(T)$ à $v_L(T)$ tandis que la vapeur se transforme progressivement en liquide. Une fois tout le gaz liquéfié en $L$ sur la courbe d'ébullition, l'isotherme remonte quasi verticalement dans le domaine du liquide comprimé (très faible compressibilité $\\chi_T$)."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "S5.4",
+          "title": "5.4. Titres massiques et théorème des moments",
+          "content": [
+            {
+              "type": "definition",
+              "label": "Titre massique en vapeur x_V et titre en liquide x_L",
+              "text": "Considérons un système fermé de masse totale $m$ en équilibre diphasé liquide-vapeur à la température $T < T_c$ (et donc nécessairement à la pression $P = P_{\\text{sat}}(T)$), composé d'une masse $m_L$ de liquide et d'une masse $m_V$ de vapeur ($m = m_L + m_V$). On définit le **titre massique en vapeur** $x_V$ (souvent noté simplement $x$) et le **titre massique en liquide** $x_L$ par : $$x_V = \\frac{m_V}{m} \\in [0, 1] \\qquad \\text{et} \\qquad x_L = \\frac{m_L}{m} = 1 - x_V \\in [0, 1]$$"
+            },
+            {
+              "type": "theorem",
+              "label": "Théorème des moments (règle des segments inverses)",
+              "statement": "Pour tout point représentatif $M$ situé sur le palier de changement d'état $[LV]$ d'abscisse $v = \\frac{V}{m}$ dans le diagramme de Clapeyron $(P, v)$, le titre massique en vapeur $x_V$ et le titre massique en liquide $x_L$ s'expriment géométriquement par : $$x_V = \\frac{v - v_L}{v_V - v_L} = \\frac{\\overline{LM}}{\\overline{LV}} \\qquad \\text{et} \\qquad x_L = \\frac{v_V - v}{v_V - v_L} = \\frac{\\overline{MV}}{\\overline{LV}}$$"
+            },
+            {
+              "type": "proof",
+              "label": "Démonstration par extensivité du volume",
+              "steps": [
+                "Le volume total $V$ du système diphasé est une grandeur extensive égale à la somme des volumes occupés par la phase liquide et par la phase vapeur : $$V = V_L + V_V$$",
+                "Or, dans l'état d'équilibre à $(T, P_{\\text{sat}}(T))$, la phase liquide est du liquide saturant de volume massique $v_L(T)$ (soit $V_L = m_L v_L$) et la phase vapeur est de la vapeur saturante sèche de volume massique $v_V(T)$ (soit $V_V = m_V v_V$).",
+                "En divisant par la masse totale $m = m_L + m_V$, on obtient le volume massique moyen $v$ du mélange : $$v = \\frac{V}{m} = \\frac{m_L}{m} v_L + \\frac{m_V}{m} v_V = (1 - x_V) v_L + x_V v_V = v_L + x_V (v_V - v_L)$$",
+                "On en déduit immédiatement $x_V = \\frac{v - v_L}{v_V - v_L}$. Sur l'axe horizontal du diagramme $(P, v)$, $v - v_L = \\overline{LM}$ représente la distance entre le pôle liquide $L$ et le point $M$, tandis que $v_V - v_L = \\overline{LV}$ est la longueur totale du palier, d'où $x_V = \\frac{\\overline{LM}}{\\overline{LV}}$ et $x_L = 1 - x_V = \\frac{\\overline{MV}}{\\overline{LV}}$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "S5.5",
+          "title": "5.5. Grandeurs extensives d'un système diphasé (énergie interne)",
+          "content": [
+            {
+              "type": "paragraph",
+              "text": "Le même raisonnement par extensivité s'applique à toute grandeur extensive $X$ (énergie interne $U$, enthalpie $H$, entropie $S$), en négligeant la contribution énergétique de l'interface (tension superficielle) devant les énergies de volume : $$U = U_L + U_V = m_L u_L(T) + m_V u_V(T) = m \\left[ (1 - x_V) u_L(T) + x_V u_V(T) \\right]$$ où $u_L(T)$ et $u_V(T)$ sont respectivement les énergies internes massiques du liquide saturant et de la vapeur saturante sèche à la température $T$."
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ILL-04",
+          "title": "Diagramme de phases (P, T) et Diagramme de Clapeyron (P, v) d'un corps pur",
+          "caption": "À gauche : courbes d'équilibre monovariantes, point triple T, point critique C et pente négative de fusion de l'eau. À droite : cloche de saturation et lecture géométrique du théorème des moments sur le palier LV.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 920 420\" width=\"920\" height=\"420\">\n  <defs>\n    <marker id=\"ax-cp\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0f172a\"/>\n    </marker>\n  </defs>\n  <rect width=\"920\" height=\"420\" fill=\"#f8fafc\" rx=\"12\"/>\n  <text x=\"460\" y=\"30\" font-family=\"sans-serif\" font-size=\"17\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Équilibre diphasé d'un corps pur : Diagramme (P, T) et Diagramme de Clapeyron (P, v)</text>\n\n  <!-- GAUCHE : Diagramme (P, T) -->\n  <rect x=\"25\" y=\"50\" width=\"415\" height=\"345\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" rx=\"10\"/>\n  <text x=\"232\" y=\"75\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#1e293b\" text-anchor=\"middle\">Diagramme d'état (P, T)</text>\n\n  <line x1=\"70\" y1=\"350\" x2=\"405\" y2=\"350\" stroke=\"#0f172a\" stroke-width=\"2\" marker-end=\"url(#ax-cp)\"/>\n  <line x1=\"70\" y1=\"350\" x2=\"70\" y2=\"95\" stroke=\"#0f172a\" stroke-width=\"2\" marker-end=\"url(#ax-cp)\"/>\n  <text x=\"412\" y=\"355\" font-family=\"serif\" font-style=\"italic\" font-size=\"15\">T</text>\n  <text x=\"54\" y=\"95\" font-family=\"serif\" font-style=\"italic\" font-size=\"15\">P</text>\n\n  <!-- Courbe sublimation -->\n  <path d=\"M 90,340 Q 145,320 185,270\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n  <!-- Courbe fusion standard (droite) -->\n  <path d=\"M 185,270 L 215,110\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2.5\"/>\n  <!-- Courbe fusion eau (pointillée gauche) -->\n  <path d=\"M 185,270 L 160,110\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <!-- Courbe vaporisation -->\n  <path d=\"M 185,270 Q 255,235 315,155\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.8\"/>\n\n  <!-- Point triple T et Point critique C -->\n  <circle cx=\"185\" cy=\"270\" r=\"5\" fill=\"#0f172a\"/>\n  <text x=\"195\" y=\"283\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">T (Point triple)</text>\n\n  <circle cx=\"315\" cy=\"155\" r=\"5.5\" fill=\"#dc2626\"/>\n  <text x=\"323\" y=\"150\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#dc2626\">C (Critique)</text>\n\n  <!-- Domaines -->\n  <text x=\"120\" y=\"200\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#334155\">SOLIDE</text>\n  <text x=\"235\" y=\"185\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0284c7\">LIQUIDE</text>\n  <text x=\"295\" y=\"295\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#ea580c\">GAZ / VAPEUR</text>\n  <text x=\"345\" y=\"120\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#7c3aed\" text-anchor=\"middle\">Fluide</text>\n  <text x=\"345\" y=\"135\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#7c3aed\" text-anchor=\"middle\">supercritique</text>\n  <text x=\"130\" y=\"108\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#059669\">Fusion (eau)</text>\n\n  <!-- DROITE : Diagramme de Clapeyron (P, v) -->\n  <rect x=\"460\" y=\"50\" width=\"435\" height=\"345\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" rx=\"10\"/>\n  <text x=\"677\" y=\"75\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#1e293b\" text-anchor=\"middle\">Diagramme de Clapeyron (P, v) &amp; Théorème des moments</text>\n\n  <line x1=\"505\" y1=\"350\" x2=\"865\" y2=\"350\" stroke=\"#0f172a\" stroke-width=\"2\" marker-end=\"url(#ax-cp)\"/>\n  <line x1=\"505\" y1=\"350\" x2=\"505\" y2=\"95\" stroke=\"#0f172a\" stroke-width=\"2\" marker-end=\"url(#ax-cp)\"/>\n  <text x=\"872\" y=\"355\" font-family=\"serif\" font-style=\"italic\" font-size=\"15\">v</text>\n  <text x=\"488\" y=\"95\" font-family=\"serif\" font-style=\"italic\" font-size=\"15\">P</text>\n\n  <!-- Cloche de saturation -->\n  <path d=\"M 545,335 C 555,230 595,155 645,155 C 705,155 775,245 835,335\" fill=\"#fef3c7\" fill-opacity=\"0.45\" stroke=\"#d97706\" stroke-width=\"2.5\"/>\n  <circle cx=\"645\" cy=\"155\" r=\"5\" fill=\"#dc2626\"/>\n  <text x=\"645\" y=\"142\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#dc2626\" text-anchor=\"middle\">C</text>\n\n  <!-- Isotherme T < Tc avec palier -->\n  <path d=\"M 542,115 L 568,240 L 758,240 Q 795,285 855,315\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.8\"/>\n  <text x=\"828\" y=\"292\" font-family=\"serif\" font-style=\"italic\" font-size=\"13\" fill=\"#2563eb\">T &lt; Tc</text>\n\n  <!-- Points L, M, V sur le palier -->\n  <circle cx=\"568\" cy=\"240\" r=\"4.5\" fill=\"#0284c7\"/>\n  <text x=\"556\" y=\"233\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#0284c7\">L</text>\n\n  <circle cx=\"644\" cy=\"240\" r=\"4.5\" fill=\"#7c3aed\"/>\n  <text x=\"644\" y=\"230\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#7c3aed\" text-anchor=\"middle\">M</text>\n\n  <circle cx=\"758\" cy=\"240\" r=\"4.5\" fill=\"#ea580c\"/>\n  <text x=\"768\" y=\"233\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#ea580c\">V</text>\n\n  <!-- Projections vL, v, vV et Psat -->\n  <line x1=\"505\" y1=\"240\" x2=\"568\" y2=\"240\" stroke=\"#64748b\" stroke-width=\"1.2\" stroke-dasharray=\"3,3\"/>\n  <text x=\"482\" y=\"244\" font-family=\"serif\" font-size=\"12\" fill=\"#0f172a\" text-anchor=\"middle\">Psat</text>\n\n  <line x1=\"568\" y1=\"240\" x2=\"568\" y2=\"350\" stroke=\"#64748b\" stroke-width=\"1.2\" stroke-dasharray=\"3,3\"/>\n  <text x=\"568\" y=\"366\" font-family=\"serif\" font-style=\"italic\" font-size=\"13\" fill=\"#0284c7\" text-anchor=\"middle\">v_L</text>\n\n  <line x1=\"644\" y1=\"240\" x2=\"644\" y2=\"350\" stroke=\"#64748b\" stroke-width=\"1.2\" stroke-dasharray=\"3,3\"/>\n  <text x=\"644\" y=\"366\" font-family=\"serif\" font-style=\"italic\" font-size=\"13\" fill=\"#7c3aed\" text-anchor=\"middle\">v</text>\n\n  <line x1=\"758\" y1=\"240\" x2=\"758\" y2=\"350\" stroke=\"#64748b\" stroke-width=\"1.2\" stroke-dasharray=\"3,3\"/>\n  <text x=\"758\" y=\"366\" font-family=\"serif\" font-style=\"italic\" font-size=\"13\" fill=\"#ea580c\" text-anchor=\"middle\">v_V</text>\n\n  <!-- Légende courbes -->\n  <text x=\"550\" y=\"195\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#b45309\" text-anchor=\"middle\">Courbe</text>\n  <text x=\"550\" y=\"207\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#b45309\" text-anchor=\"middle\">d'ébullition</text>\n  <text x=\"765\" y=\"195\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#b45309\" text-anchor=\"middle\">Courbe</text>\n  <text x=\"765\" y=\"207\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#b45309\" text-anchor=\"middle\">de rosée</text>\n  <text x=\"677\" y=\"387\" font-family=\"serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e293b\" text-anchor=\"middle\">Titre en vapeur :  x_V = ML / LV = (v - v_L) / (v_V - v_L)</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "ANIM-04",
+          "title": "Compression isotherme et tracé dynamique sur le diagramme de Clapeyron",
+          "description": "Animation Manim suivant le point représentatif d'un corps pur lors d'une compression isotherme : phase vapeur sèche (hyperbole), traversée du palier de liquéfaction à P_sat(T) et compression du liquide seul.",
+          "framework": "Manim Community v0.18+",
+          "scene_name": "CompressionIsothermeClapeyron",
+          "python_code": "from manim import *\n\nclass CompressionIsothermeClapeyron(Scene):\n    def construct(self):\n        title = Text(\"Compression isotherme sur le diagramme de Clapeyron (P, v)\", font_size=26).to_edge(UP)\n        self.play(Write(title))\n\n        axes = Axes(\n            x_range=[0.5, 5.5, 1],\n            y_range=[0, 4.5, 1],\n            x_length=6.5,\n            y_length=4.5,\n            axis_config={\"include_tip\": True}\n        ).shift(DOWN * 0.3 + LEFT * 1.5)\n        labels = axes.get_axis_labels(x_label=\"v\", y_label=\"P\")\n        self.play(Create(axes), Write(labels))\n\n        # Palier horizontal de liquéfaction entre vL=1.2 et vV=3.6 à Psat=2.2\n        vapeur_curve = axes.plot(lambda v: 2.2 * 3.6 / v, x_range=[3.6, 5.2], color=BLUE)\n        palier = Line(axes.c2p(3.6, 2.2), axes.c2p(1.2, 2.2), color=ORANGE, stroke_width=4)\n        liquide_curve = axes.plot(lambda v: 2.2 + 8 * (1.2 - v), x_range=[0.95, 1.2], color=TEAL)\n\n        state_dot = Dot(axes.c2p(5.2, 2.2 * 3.6 / 5.2), color=YELLOW, radius=0.1)\n        info = MathTex(r\"x_V = 1 \\text{ (Vapeur sèche)}\").scale(0.8).shift(RIGHT * 4.0 + UP * 1.0)\n\n        self.add(state_dot)\n        self.play(Write(info))\n        self.play(Create(vapeur_curve), MoveAlongPath(state_dot, vapeur_curve), run_time=2.0)\n\n        info_diphas = MathTex(r\"x_V = \\frac{v - v_L}{v_V - v_L} \\in ]0, 1[\").scale(0.8).shift(RIGHT * 4.0 + UP * 1.0)\n        self.play(Transform(info, info_diphas))\n        self.play(Create(palier), MoveAlongPath(state_dot, palier), run_time=2.5)\n\n        info_liq = MathTex(r\"x_V = 0 \\text{ (Liquide seul)}\").scale(0.8).shift(RIGHT * 4.0 + UP * 1.0)\n        self.play(Transform(info, info_liq))\n        self.play(Create(liquide_curve), MoveAlongPath(state_dot, liquide_curve), run_time=1.5)\n        self.wait(2)\n"
+        }
+      ]
+    },
+    {
+      "section_id": "S6",
+      "title": "6. Synthèse méthodologique, pièges de concours et exercices corrigés",
+      "introduction": "Cette dernière section rassemble les réflexes méthodologiques indispensables pour aborder les problèmes de thermodynamique de MPSI (colles, devoirs surveillés et sujets de concours), recense les erreurs les plus sanctionnées par les jurys et propose trois exercices corrigés en détail.",
+      "subsections": [
+        {
+          "id": "S6.1",
+          "title": "6.1. Méthodes essentielles et mélanges gazeux idéaux",
+          "content": [
+            {
+              "type": "paragraph",
+              "text": "**Méthode 1 — Étude d'un mélange idéal de gaz parfaits (Loi de Dalton)** : Lorsqu'une enceinte de volume $V$ à la température $T$ contient un mélange de $k$ gaz parfaits de quantités de matière $n_1, n_2, \\dots, n_k$ ($n_{\\text{tot}} = \\sum_{i=1}^k n_i$), chaque gaz se comporte comme s'il occupait seul tout le volume $V$. On définit la **pression partielle** $P_i$ du constituant $i$ par $P_i = \\frac{n_i R T}{V}$. La pression totale du mélange est égale à la somme des pressions partielles (loi de Dalton) : $$P = \\sum_{i=1}^k P_i = \\frac{n_{\\text{tot}} R T}{V} \\qquad \\text{et} \\qquad P_i = y_i P$$ où $y_i = \\frac{n_i}{n_{\\text{tot}}}$ est la fraction molaire du gaz $i$ dans le mélange gazeux."
+            },
+            {
+              "type": "paragraph",
+              "text": "**Méthode 2 — Déterminer l'état physique d'un corps pur enfermé dans une enceinte rigide** : On connaît la masse totale $m$, le volume $V$ de l'enceinte (donc le volume massique global $v = V/m$) et la température $T$.\\n1. On relève dans les tables à la température $T$ les valeurs de $P_{\\text{sat}}(T)$, $v_L(T)$ et $v_V(T)$.\\n2. On compare $v$ à l'intervalle $[v_L(T), v_V(T)]$ :\\n- Si $v < v_L(T)$ : le corps pur est entièrement à l'état **liquide comprimé** ($P > P_{\\text{sat}}(T)$).\\n- Si $v > v_V(T)$ : le corps pur est entièrement à l'état de **vapeur sèche** ($P < P_{\\text{sat}}(T)$, on peut souvent l'assimiler à un gaz parfait $P = \\frac{m R T}{M V}$).\\n- Si $v_L(T) \\le v \\le v_V(T)$ : le système est **diphasé (liquide + vapeur)**, sa pression vaut obligatoirement $P = P_{\\text{sat}}(T)$ et son titre massique en vapeur est donné par $x_V = \\frac{v - v_L(T)}{v_V(T) - v_L(T)}$."
+            }
+          ]
+        },
+        {
+          "id": "S6.2",
+          "title": "6.2. Les six pièges classiques à éviter absolument",
+          "content": [
+            {
+              "type": "list",
+              "items": [
+                "**Piège 1 — Appliquer PV = nRT dans le domaine diphasé** : Dans un équilibre liquide-vapeur, la vapeur saturante est proche de la liquéfaction et le volume $V$ n'est pas occupé uniquement par le gaz. Surtout, $P = P_{\\text{sat}}(T)$ ne dépend plus de $V$ !",
+                "**Piège 2 — Oublier de convertir la température en Kelvin** : Toutes les lois thermodynamiques ($PV = nRT$, $v^* = \\sqrt{3RT/M}$, $\\alpha = 1/T$) exigent $T$ en Kelvin : $T(\\text{K}) = \\theta(^\\circ\\text{C}) + 273,15$. Une erreur sur cette conversion rend le résultat faux même en ordre de grandeur.",
+                "**Piège 3 — Inverser les segments dans le théorème des moments** : Retenir le moyen mnémotechnique : *le titre en vapeur $x_V$ est égal à $1$ au point $V$ et $0$ au point $L$*. Donc $x_V$ s'annule quand $M = L$, ce qui impose $x_V = \\frac{\\overline{LM}}{\\overline{LV}}$ (et non $\\frac{\\overline{MV}}{\\overline{LV}}$).",
+                "**Piège 4 — Confondre vitesse quadratique moyenne et vitesse moyenne vectorielle** : $\\langle \\vec{v} \\rangle = \\vec{0}$ à l'équilibre, alors que $v^* = \\sqrt{\\langle v^2 \\rangle} > 0$. Ne jamais écrire $\\langle v^2 \\rangle = \\langle v \\rangle^2$ (par l'inégalité de Cauchy-Schwarz, $\\langle v^2 \\rangle \\ge \\langle v \\rangle^2$).",
+                "**Piège 5 — Utiliser C_V = 3/2 nR pour l'air** : L'air est composé à $99\\%$ de gaz diatomiques ($\\text{N}_2$ et $\\text{O}_2$). À température ordinaire, $C_V = \\frac{5}{2} nR$ (et non $\\frac{3}{2} nR$).",
+                "**Piège 6 — Confondre masse molaire en g/mol et en kg/mol dans v*** : Dans $v^* = \\sqrt{\\frac{3RT}{M}}$, le système international impose d'exprimer $M$ en $\\text{kg}\\cdot\\text{mol}^{-1}$ (par exemple $M(\\text{N}_2) = 28 \\times 10^{-3}\\,\\text{kg}\\cdot\\text{mol}^{-1}$)."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "S6.3",
+          "title": "6.3. Exercices corrigés de synthèse (Niveau Concours MPSI)",
+          "content": [
+            {
+              "type": "exercise",
+              "id": "EXO-1",
+              "title": "Exercice 1 (Classique d'oral) : Composition de l'atmosphère terrestre et vitesse de libération",
+              "statement": "1. Calculer la vitesse de libération $v_{\\text{lib}}$ à la surface de la Terre de rayon $R_T = 6,37 \\times 10^6\\,\\text{m}$ et d'accélération de la pesanteur $g_0 = 9,81\\,\\text{m}\\cdot\\text{s}^{-2}$.\\n2. Dans la haute atmosphère (exosphère, $T \\approx 1000\\,\\text{K}$), calculer les vitesses quadratiques moyennes $v^*$ des molécules de diazote $\\text{N}_2$ ($M = 28\\,\\text{g}\\cdot\\text{mol}^{-1}$), de dioxygène $\\text{O}_2$ ($M = 32\\,\\text{g}\\cdot\\text{mol}^{-1}$), d'hélium $\\text{He}$ ($M = 4,0\\,\\text{g}\\cdot\\text{mol}^{-1}$) et de dihydrogène $\\text{H}_2$ ($M = 2,0\\,\\text{g}\\cdot\\text{mol}^{-1}$).\\n3. Expliquer pourquoi l'atmosphère terrestre est riche en $\\text{N}_2$ et $\\text{O}_2$, tandis que $\\text{H}_2$ et $\\text{He}$ en sont presque absents (critère empirique de Jeans : un gaz s'échappe à l'échelle géologique dès que $v^* \\gtrsim \\frac{1}{6} v_{\\text{lib}}$).",
+              "solution": [
+                "**1. Vitesse de libération terrestre** : Une particule de masse $m$ lancée depuis la surface terrestre s'échappe à l'infini avec une vitesse nulle si son énergie mécanique totale est nulle : $\\frac{1}{2} m v_{\\text{lib}}^2 - \\frac{G M_T m}{R_T} = 0$. Comme $g_0 = \\frac{G M_T}{R_T^2}$, on obtient : $$v_{\\text{lib}} = \\sqrt{2 g_0 R_T} = \\sqrt{2 \\times 9,81 \\times 6,37 \\times 10^6} \\approx 11,2 \\times 10^3\\,\\text{m}\\cdot\\text{s}^{-1} = 11,2\\,\\text{km}\\cdot\\text{s}^{-1}$$",
+                "**2. Vitesses quadratiques moyennes à T = 1000 K** : D'après la formule cinétique $v^* = \\sqrt{\\frac{3 R T}{M}}$ avec $3RT = 3 \\times 8,314 \\times 1000 \\approx 2,494 \\times 10^4\\,\\text{J}\\cdot\\text{mol}^{-1}$ :\\n- Pour $\\text{N}_2$ ($M = 28 \\times 10^{-3}\\,\\text{kg}\\cdot\\text{mol}^{-1}$) : $v^*(\\text{N}_2) = \\sqrt{\\frac{2,494 \\times 10^4}{28 \\times 10^{-3}}} \\approx 944\\,\\text{m}\\cdot\\text{s}^{-1}$.\\n- Pour $\\text{O}_2$ ($M = 32 \\times 10^{-3}\\,\\text{kg}\\cdot\\text{mol}^{-1}$) : $v^*(\\text{O}_2) = \\sqrt{\\frac{2,494 \\times 10^4}{32 \\times 10^{-3}}} \\approx 883\\,\\text{m}\\cdot\\text{s}^{-1}$.\\n- Pour $\\text{He}$ ($M = 4,0 \\times 10^{-3}\\,\\text{kg}\\cdot\\text{mol}^{-1}$) : $v^*(\\text{He}) = \\sqrt{\\frac{2,494 \\times 10^4}{4,0 \\times 10^{-3}}} \\approx 2,50\\,\\text{km}\\cdot\\text{s}^{-1}$.\\n- Pour $\\text{H}_2$ ($M = 2,0 \\times 10^{-3}\\,\\text{kg}\\cdot\\text{mol}^{-1}$) : $v^*(\\text{H}_2) = \\sqrt{\\frac{2,494 \\times 10^4}{2,0 \\times 10^{-3}}} \\approx 3,53\\,\\text{km}\\cdot\\text{s}^{-1}$.",
+                "**3. Interprétation physique (échappement de Jeans)** : Le seuil de Jeans vaut $\\frac{1}{6} v_{\\text{lib}} \\approx 1,87\\,\\text{km}\\cdot\\text{s}^{-1}$. Bien que $v^*$ soit inférieure à $v_{\\text{lib}}$ pour tous les gaz, la distribution des vitesses de Maxwell-Boltzmann possède une queue exponentielle vers les hautes vitesses ($v > v_{\\text{lib}}$). Pour $\\text{H}_2$ ($3,53 > 1,87\\,\\text{km}\\cdot\\text{s}^{-1}$) et $\\text{He}$ ($2,50 > 1,87\\,\\text{km}\\cdot\\text{s}^{-1}$), la fraction de molécules dépassant $v_{\\text{lib}}$ dans l'exosphère sans collision est suffisante pour vider l'atmosphère en quelques millions d'années. Pour $\\text{N}_2$ et $\\text{O}_2$ ($v^* < 1\\,\\text{km}\\cdot\\text{s}^{-1}$), la probabilité d'atteindre $11,2\\,\\text{km}\\cdot\\text{s}^{-1}$ est négligeable ($\\propto \\exp(-v_{\\text{lib}}^2/v^{*2}) \\sim 10^{-60}$), ce qui garantit la stabilité de l'atmosphère terrestre."
+              ]
+            },
+            {
+              "type": "exercise",
+              "id": "EXO-2",
+              "title": "Exercice 2 (Type DS) : Coefficients thermoélastiques et point critique d'un gaz de Van der Waals",
+              "statement": "On considère une mole de fluide réel obéissant à l'équation d'état de Van der Waals : $\\left(P + \\frac{a}{V_m^2}\\right)(V_m - b) = RT$.\\n1. Exprimer la pression $P(T, V_m)$ et en déduire les coefficients thermoélastiques $\\alpha$ et $\\chi_T$ en fonction de $T, V_m, a, b$ et $R$. Vérifier que l'on retrouve les résultats du gaz parfait lorsque $a \\to 0$ et $b \\to 0$.\\n2. Sur le diagramme de Clapeyron $(P, V_m)$, l'isotherme critique $T = T_c$ présente un point d'inflexion à tangente horizontale au point critique $C(P_c, V_{m,c}, T_c)$, défini par : $$\\left(\\frac{\\partial P}{\\partial V_m}\\right)_{T=T_c}(V_{m,c}) = 0 \\qquad \\text{et} \\qquad \\left(\\frac{\\partial^2 P}{\\partial V_m^2}\\right)_{T=T_c}(V_{m,c}) = 0$$ Déterminer $V_{m,c}$, $T_c$ et $P_c$ en fonction de $a, b$ et $R$. Calculer le facteur de compressibilité critique $Z_c = \\frac{P_c V_{m,c}}{R T_c}$.",
+              "solution": [
+                "**1. Coefficients thermoélastiques** : On isole la pression : $$P(T, V_m) = \\frac{RT}{V_m - b} - \\frac{a}{V_m^2}$$ Comme il est plus aisé de dériver $P$ par rapport à $T$ et $V_m$, on utilise les relations différentielles :\\n- $\\left(\\frac{\\partial P}{\\partial T}\\right)_{V_m} = \\frac{R}{V_m - b}$.\\n- $\\left(\\frac{\\partial P}{\\partial V_m}\\right)_T = -\\frac{RT}{(V_m - b)^2} + \\frac{2a}{V_m^3}$.\\nPar définition, $\\chi_T = -\\frac{1}{V_m}\\left(\\frac{\\partial V_m}{\\partial P}\\right)_T = -\\frac{1}{V_m \\left(\\frac{\\partial P}{\\partial V_m}\\right)_T}$, d'où : $$\\chi_T = \\frac{1}{V_m \\left[ \\frac{RT}{(V_m - b)^2} - \\frac{2a}{V_m^3} \\right]} = \\frac{V_m^2 (V_m - b)^2}{R T V_m^3 - 2a(V_m - b)^2}$$ Par ailleurs, l'identité différentielle cyclique $\\left(\\frac{\\partial V_m}{\\partial T}\\right)_P \\left(\\frac{\\partial T}{\\partial P}\\right)_{V_m} \\left(\\frac{\\partial P}{\\partial V_m}\\right)_T = -1$ donne $\\alpha = \\chi_T \\left(\\frac{\\partial P}{\\partial T}\\right)_{V_m}$, soit : $$\\alpha = \\frac{R V_m^2 (V_m - b)}{R T V_m^3 - 2a(V_m - b)^2}$$ Lorsque $a = 0$ et $b = 0$, $\\chi_T \\to \\frac{V_m}{RT} = \\frac{1}{P}$ et $\\alpha \\to \\frac{1}{T}$, conforme au gaz parfait.",
+                "**2. Coordonnées du point critique** : Au point critique $(V_{m,c}, T_c)$, les deux conditions de dérivées nulles s'écrivent : $$(1)\\; -\\frac{R T_c}{(V_{m,c} - b)^2} + \\frac{2a}{V_{m,c}^3} = 0 \\qquad \\text{et} \\qquad (2)\\; \\frac{2 R T_c}{(V_{m,c} - b)^3} - \\frac{6a}{V_{m,c}^4} = 0$$ En multipliant $(1)$ par $\\frac{2}{V_{m,c} - b}$ et en additionnant à $(2)$, on élimine $T_c$ : $$\\frac{4a}{V_{m,c}^3 (V_{m,c} - b)} = \\frac{6a}{V_{m,c}^4} \\implies 4 V_{m,c} = 6(V_{m,c} - b) \\implies V_{m,c} = 3b$$ En reportant $V_{m,c} = 3b$ dans $(1)$ : $$\\frac{R T_c}{(2b)^2} = \\frac{2a}{(3b)^3} \\implies T_c = \\frac{8a}{27 R b}$$ Enfin, l'équation d'état au point critique donne : $$P_c = \\frac{R T_c}{2b} - \\frac{a}{9b^2} = \\frac{4a}{27 b^2} - \\frac{3a}{27 b^2} = \\frac{a}{27 b^2}$$ Le facteur de compressibilité critique vaut alors universellement pour tout fluide de Van der Waals : $$Z_c = \\frac{P_c V_{m,c}}{R T_c} = \\frac{\\left(\\frac{a}{27b^2}\\right)(3b)}{R \\left(\\frac{8a}{27Rb}\\right)} = \\frac{3}{8} = 0,375$$ (Pour un gaz parfait, $Z = 1$ ; expérimentalement, la plupart des fluides réels ont $Z_c \\approx 0,27$ à $0,31$)."
+              ]
+            },
+            {
+              "type": "exercise",
+              "id": "EXO-3",
+              "title": "Exercice 3 (Type DS) : Compression isotherme d'une masse d'eau dans un cylindre",
+              "statement": "Un cylindre fermé par un piston mobile contient une masse $m = 10,0\\,\\text{g}$ d'eau pure maintenue à la température constante $T = 373,15\\,\\text{K}$ ($100\\,^\\circ\\text{C}$) grâce à un thermostat. Dans l'état initial $A$, le volume du cylindre est $V_A = 20,0\\,\\text{L}$. On comprime lentement et de manière isotherme l'eau jusqu'à un volume final $V_B = 5,00\\,\\text{L}$.\\n*Données à $100\\,^\\circ\\text{C}$* : $P_{\\text{sat}}(100\\,^\\circ\\text{C}) = 1,013 \\times 10^5\\,\\text{Pa}$ ; volume massique du liquide saturant $v_L = 1,04 \\times 10^{-3}\\,\\text{m}^3\\cdot\\text{kg}^{-1}$ ; volume massique de la vapeur saturante sèche $v_V = 1,673\\,\\text{m}^3\\cdot\\text{kg}^{-1}$ ; masse molaire de l'eau $M = 18,0\\,\\text{g}\\cdot\\text{mol}^{-1}$.\\n1. Déterminer la nature physique et la pression $P_A$ de l'eau dans l'état initial $A$.\\n2. Pour quel volume $V_{\\text{rosée}}$ la première gouttelette de liquide apparaît-elle au cours de la compression ?\\n3. Déterminer la nature physique, la pression $P_B$ et la masse d'eau liquéfiée $m_L$ dans l'état final $B$.",
+              "solution": [
+                "**1. État initial A** : Calculons le volume massique initial $v_A$ de l'eau ($m = 10,0 \\times 10^{-3}\\,\\text{kg}$, $V_A = 20,0 \\times 10^{-3}\\,\\text{m}^3$) : $$v_A = \\frac{V_A}{m} = \\frac{20,0 \\times 10^{-3}}{10,0 \\times 10^{-3}} = 2,00\\,\\text{m}^3\\cdot\\text{kg}^{-1}$$ On constate que $v_A = 2,00\\,\\text{m}^3\\cdot\\text{kg}^{-1} > v_V = 1,673\\,\\text{m}^3\\cdot\\text{kg}^{-1}$. L'eau est donc initialement entièrement à l'état de **vapeur sèche** (gaz). En l'assimilant à un gaz parfait ($n = \\frac{m}{M} = \\frac{10,0}{18,0} \\approx 0,556\\,\\text{mol}$) : $$P_A = \\frac{n R T}{V_A} = \\frac{0,5556 \\times 8,314 \\times 373,15}{20,0 \\times 10^{-3}} \\approx 8,62 \\times 10^4\\,\\text{Pa} = 0,862\\,\\text{bar} < P_{\\text{sat}}(100\\,^\\circ\\text{C})$$",
+                "**2. Apparition de la première gouttelette (point de rosée)** : Lors de la compression isotherme, la pression augmente jusqu'à atteindre $P_{\\text{sat}}(100\\,^\\circ\\text{C})$ au moment où le volume massique atteint $v_V = 1,673\\,\\text{m}^3\\cdot\\text{kg}^{-1}$. Le volume du cylindre vaut alors : $$V_{\\text{rosée}} = m v_V = (10,0 \\times 10^{-3}) \\times 1,673 = 1,673 \\times 10^{-2}\\,\\text{m}^3 = 16,73\\,\\text{L}$$",
+                "**3. État final B** : Dans l'état $B$, le volume massique vaut : $$v_B = \\frac{V_B}{m} = \\frac{5,00 \\times 10^{-3}}{10,0 \\times 10^{-3}} = 0,500\\,\\text{m}^3\\cdot\\text{kg}^{-1}$$ Comme $v_L = 1,04 \\times 10^{-3}\\,\\text{m}^3\\cdot\\text{kg}^{-1} < v_B = 0,500\\,\\text{m}^3\\cdot\\text{kg}^{-1} < v_V = 1,673\\,\\text{m}^3\\cdot\\text{kg}^{-1}$, le système est **diphasé (équilibre liquide + vapeur)** sur le palier de liquéfaction. Sa pression vaut donc exactement : $$P_B = P_{\\text{sat}}(100\\,^\\circ\\text{C}) = 1,013 \\times 10^5\\,\\text{Pa}$$ D'après le théorème des moments, le titre massique en vapeur vaut : $$x_{V,B} = \\frac{v_B - v_L}{v_V - v_L} = \\frac{0,500 - 0,00104}{1,673 - 0,00104} = \\frac{0,49896}{1,67196} \\approx 0,2984 \\quad (29,8\\%)$$ Le titre en liquide est $x_{L,B} = 1 - x_{V,B} \\approx 0,7016$, d'où la masse d'eau liquéfiée : $$m_L = m \\, x_{L,B} = 10,0 \\times 0,7016 \\approx 7,02\\,\\text{g}$$"
+              ]
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ILL-05",
+          "title": "Schéma de la compression isotherme dans un cylindre (Exercice 3)",
+          "caption": "Passage de l'état A (vapeur sèche monophasée à P_A < P_sat) à l'état B (équilibre diphasé liquide-vapeur à P_B = P_sat).",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 300\" width=\"800\" height=\"300\">\n  <rect width=\"800\" height=\"300\" fill=\"#f8fafc\" rx=\"12\"/>\n  <text x=\"400\" y=\"28\" font-family=\"sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">Compression isotherme d'un corps pur (Exercice de synthèse 3)</text>\n\n  <!-- État initial A -->\n  <rect x=\"60\" y=\"60\" width=\"290\" height=\"190\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" rx=\"8\"/>\n  <text x=\"205\" y=\"84\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#2563eb\" text-anchor=\"middle\">État initial A (Vapeur sèche)</text>\n  <rect x=\"95\" y=\"105\" width=\"180\" height=\"90\" fill=\"#eff6ff\" stroke=\"#334155\" stroke-width=\"2.5\"/>\n  <line x1=\"275\" y1=\"105\" x2=\"275\" y2=\"195\" stroke=\"#1e293b\" stroke-width=\"6\"/>\n  <line x1=\"275\" y1=\"150\" x2=\"325\" y2=\"150\" stroke=\"#1e293b\" stroke-width=\"4\"/>\n  <text x=\"185\" y=\"145\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#1d4ed8\" text-anchor=\"middle\">100 % Vapeur (x_V = 1)</text>\n  <text x=\"185\" y=\"168\" font-family=\"serif\" font-size=\"13\" fill=\"#334155\" text-anchor=\"middle\">P_A &lt; P_sat(T), V_A</text>\n  <text x=\"205\" y=\"230\" font-family=\"sans-serif\" font-size=\"12\" fill=\"#475569\" text-anchor=\"middle\">Compression isotherme à T = cste</text>\n\n  <!-- Flèche -->\n  <text x=\"400\" y=\"155\" font-family=\"sans-serif\" font-size=\"24\" font-weight=\"bold\" fill=\"#2563eb\" text-anchor=\"middle\">⇒</text>\n\n  <!-- État final B -->\n  <rect x=\"450\" y=\"60\" width=\"290\" height=\"190\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" rx=\"8\"/>\n  <text x=\"595\" y=\"84\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#059669\" text-anchor=\"middle\">État final B (Équilibre L + V)</text>\n  <rect x=\"485\" y=\"105\" width=\"110\" height=\"90\" fill=\"#eff6ff\" stroke=\"#334155\" stroke-width=\"2.5\"/>\n  <!-- Phase liquide au fond -->\n  <rect x=\"486\" y=\"165\" width=\"108\" height=\"29\" fill=\"#38bdf8\" fill-opacity=\"0.65\"/>\n  <line x1=\"595\" y1=\"105\" x2=\"595\" y2=\"195\" stroke=\"#1e293b\" stroke-width=\"6\"/>\n  <line x1=\"595\" y1=\"150\" x2=\"685\" y2=\"150\" stroke=\"#1e293b\" stroke-width=\"4\"/>\n  <text x=\"540\" y=\"140\" font-family=\"sans-serif\" font-size=\"12\" fill=\"#1d4ed8\" text-anchor=\"middle\">Vapeur (1 - x_L)</text>\n  <text x=\"540\" y=\"184\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#0369a1\" text-anchor=\"middle\">Liquide (x_L)</text>\n  <text x=\"595\" y=\"230\" font-family=\"serif\" font-size=\"13\" fill=\"#059669\" text-anchor=\"middle\">P_B = P_sat(T) , V_B &lt; m v_V</text>\n</svg>"
+        }
+      ],
+      "animations": []
+    }
+  ]
+}

@@ -18,6 +18,31 @@ import { PHYSIQUE_DESCRIPTION_SYSTEME_CONTENT } from "./physique-description-sys
 import { PHYSIQUE_EVOLUTION_TEMPORELLE_CHIMIQUE_CONTENT } from "./physique-evolution-temporelle-chimique";
 import { PHYSIQUE_STRUCTURE_ENTITES_CHIMIQUES_CONTENT } from "./physique-structure-entites-chimiques";
 import { PHYSIQUE_RELATIONS_STRUCTURE_PROPRIETES_CONTENT } from "./physique-relations-structure-proprietes";
+import { PHYSIQUE_MOMENT_CINETIQUE_CONTENT } from "./physique-moment-cinetique";
+import { PHYSIQUE_CHAMP_CENTRAL_CONSERVATIF_CONTENT } from "./physique-champ-central-conservatif";
+import { PHYSIQUE_MOUVEMENT_SOLIDE_CONTENT } from "./physique-mouvement-solide";
+import { PHYSIQUE_SYSTEME_EQUILIBRE_CONTENT } from "./physique-systeme-equilibre";
+import {
+  PHYSIQUE_ENERGIE_ECHANGEE_CONTENT,
+  PHYSIQUE_PREMIER_PRINCIPE_CONTENT,
+} from "./physique-energie-echangee";
+import { PHYSIQUE_DEUXIEME_PRINCIPE_CONTENT } from "./physique-deuxieme-principe";
+import { PHYSIQUE_MACHINES_THERMIQUES_CONTENT } from "./physique-machines-thermiques";
+import { PHYSIQUE_INDUCTION_FORCES_LAPLACE_CONTENT } from "./physique-induction-forces-laplace";
+import {
+  PHYSIQUE_CHAMP_MAGNETIQUE_CONTENT,
+  PHYSIQUE_ACTIONS_CHAMP_MAGNETIQUE_CONTENT,
+} from "./physique-champ-magnetique";
+import {
+  PHYSIQUE_LOIS_INDUCTION_CONTENT,
+  PHYSIQUE_CIRCUIT_FIXE_CONTENT,
+} from "./physique-lois-induction";
+import { PHYSIQUE_CIRCUIT_MOBILE_CONTENT } from "./physique-circuit-mobile-magnetique";
+import { PHYSIQUE_INTRODUCTION_QUANTIQUE_CONTENT } from "./physique-introduction-quantique";
+import { PHYSIQUE_STRUCTURE_PROPRIETES_SOLIDES_CONTENT } from "./physique-structure-proprietes-solides";
+import { PHYSIQUE_TRANSFORMATIONS_SOLUTION_AQUEUSE_CONTENT } from "./physique-transformations-solution-aqueuse";
+import { PHYSIQUE_ACIDE_BASE_PRECIPITATION_CONTENT } from "./physique-acide-base-precipitation";
+import { PHYSIQUE_OXYDOREDUCTION_CONTENT } from "./physique-oxydoreduction";
 import { loadPhysiqueRichChapter } from "./physique-rich-chapters";
 import { PHYSIQUE_CHIMIE_MPSI_CHAPTERS } from "./physique-chimie-mpsi";
 import { PHYSIQUE_CHIMIE_PCSI_CHAPTERS } from "./physique-chimie-pcsi";
@@ -79,7 +104,9 @@ describe("chapitre riche « Formation des images » (physique)", () => {
     await expect(loadPhysiqueRichChapter("formation-des-images")).resolves.toBe(
       PHYSIQUE_FORMATION_DES_IMAGES_CONTENT,
     );
-    await expect(loadPhysiqueRichChapter("moment-cinetique")).resolves.toBeNull();
+    await expect(loadPhysiqueRichChapter("moment-cinetique")).resolves.toBe(
+      PHYSIQUE_MOMENT_CINETIQUE_CONTENT,
+    );
   });
 
   it("conserve les 15 parties et les 40 sous-sections du JSON", () => {
@@ -496,6 +523,171 @@ describe("chapitres riches de physique-chimie MPSI (propagation, Newton, énerg�
 
   it("ne laisse aucune syntaxe brute dans les textes des neuf nouveaux chapitres", () => {
     for (const { content } of RICH_PHYSIQUE_CHAPTERS_2) {
+      for (const text of collectText({ sections: content.sections })) {
+        const output = renderCourseText(text);
+        expect(output).not.toContain("$");
+        expect(output).not.toContain("**");
+      }
+    }
+  });
+});
+
+const RICH_PHYSIQUE_CHAPTERS_3 = [
+  { id: "moment-cinetique", content: PHYSIQUE_MOMENT_CINETIQUE_CONTENT, sections: 15, subsections: 46, illustrations: 15, animations: 5 },
+  { id: "champ-force-centrale-conservatif", content: PHYSIQUE_CHAMP_CENTRAL_CONSERVATIF_CONTENT, sections: 8, subsections: 17, illustrations: 5, animations: 3 },
+  { id: "mouvement-d-un-solide", content: PHYSIQUE_MOUVEMENT_SOLIDE_CONTENT, sections: 15, subsections: 48, illustrations: 15, animations: 15 },
+  { id: "descriptions-systeme-equilibre", content: PHYSIQUE_SYSTEME_EQUILIBRE_CONTENT, sections: 6, subsections: 24, illustrations: 5, animations: 4 },
+  { id: "energie-echangee-transformation", content: PHYSIQUE_ENERGIE_ECHANGEE_CONTENT, sections: 8, subsections: 16, illustrations: 8, animations: 8 },
+  { id: "premier-principe-bilans-energie", content: PHYSIQUE_PREMIER_PRINCIPE_CONTENT, sections: 7, subsections: 14, illustrations: 7, animations: 7 },
+  { id: "deuxieme-principe-bilans-entropie", content: PHYSIQUE_DEUXIEME_PRINCIPE_CONTENT, sections: 15, subsections: 44, illustrations: 6, animations: 3 },
+  { id: "machines-thermiques", content: PHYSIQUE_MACHINES_THERMIQUES_CONTENT, sections: 15, subsections: 38, illustrations: 15, animations: 15 },
+  { id: "induction-forces-laplace", content: PHYSIQUE_INDUCTION_FORCES_LAPLACE_CONTENT, sections: 3, subsections: 6, illustrations: 6, animations: 4 },
+  { id: "champ-magnetique", content: PHYSIQUE_CHAMP_MAGNETIQUE_CONTENT, sections: 9, subsections: 22, illustrations: 9, animations: 9 },
+  { id: "actions-champ-magnetique", content: PHYSIQUE_ACTIONS_CHAMP_MAGNETIQUE_CONTENT, sections: 6, subsections: 13, illustrations: 6, animations: 6 },
+  { id: "lois-de-l-induction", content: PHYSIQUE_LOIS_INDUCTION_CONTENT, sections: 6, subsections: 17, illustrations: 6, animations: 6 },
+  { id: "circuit-fixe-champ-variable", content: PHYSIQUE_CIRCUIT_FIXE_CONTENT, sections: 4, subsections: 13, illustrations: 4, animations: 4 },
+  { id: "circuit-mobile-champ-stationnaire", content: PHYSIQUE_CIRCUIT_MOBILE_CONTENT, sections: 15, subsections: 48, illustrations: 15, animations: 15 },
+  { id: "introduction-physique-quantique", content: PHYSIQUE_INTRODUCTION_QUANTIQUE_CONTENT, sections: 15, subsections: 60, illustrations: 14, animations: 6 },
+  { id: "structure-proprietes-solides", content: PHYSIQUE_STRUCTURE_PROPRIETES_SOLIDES_CONTENT, sections: 7, subsections: 16, illustrations: 10, animations: 5 },
+  { id: "transformations-chimiques-solution-aqueuse", content: PHYSIQUE_TRANSFORMATIONS_SOLUTION_AQUEUSE_CONTENT, sections: 7, subsections: 15, illustrations: 7, animations: 7 },
+  { id: "reactions-acide-base-precipitation", content: PHYSIQUE_ACIDE_BASE_PRECIPITATION_CONTENT, sections: 15, subsections: 39, illustrations: 15, animations: 15 },
+  { id: "reactions-oxydo-reduction", content: PHYSIQUE_OXYDOREDUCTION_CONTENT, sections: 15, subsections: 36, illustrations: 5, animations: 4 },
+] as const;
+
+describe("chapitres riches de physique-chimie MPSI — deuxième semestre (19 chapitres)", () => {
+  it("remplacent les sections compactes en MPSI et PCSI, chargés à la demande", async () => {
+    for (const { id, content, sections } of RICH_PHYSIQUE_CHAPTERS_3) {
+      const chapter = PHYSIQUE_CHIMIE_MPSI_CHAPTERS.find((entry) => entry.id === id);
+      expect(chapter?.sections).toEqual([]);
+      expect(chapter?.richContent).toBeUndefined();
+      expect(chapter?.richSectionCount).toBe(sections);
+      await expect(loadPhysiqueRichChapter(id)).resolves.toBe(content);
+
+      const pcsi = PHYSIQUE_CHIMIE_PCSI_CHAPTERS.find((entry) => entry.id === id);
+      expect(pcsi?.sections).toEqual([]);
+      expect(pcsi?.richSectionCount).toBe(sections);
+    }
+  });
+
+  it("conservent les parties et sous-parties des 16 JSON (découpages sans doublon)", () => {
+    for (const { content, sections, subsections } of RICH_PHYSIQUE_CHAPTERS_3) {
+      expect(content.sections).toHaveLength(sections);
+      expect(content.sections.map((section) => section.id)).toEqual(
+        Array.from({ length: sections }, (_, index) => String(index + 1)),
+      );
+      expect(subsectionsOf(content)).toHaveLength(subsections);
+      for (const subsection of subsectionsOf(content)) {
+        expect(subsection.blocks.length).toBeGreaterThan(0);
+      }
+    }
+
+    // Découpages : énergie (8 + 7), champ magnétique (9 + 6),
+    // lois de l’induction (6 + 4, pages 9–13 écartées comme doublon de 1.7.5).
+    expect(PHYSIQUE_ENERGIE_ECHANGEE_CONTENT.sections).toHaveLength(8);
+    expect(PHYSIQUE_PREMIER_PRINCIPE_CONTENT.sections).toHaveLength(7);
+    expect(PHYSIQUE_LOIS_INDUCTION_CONTENT.sections[0]?.title).toContain("Introduction historique");
+    expect(PHYSIQUE_CIRCUIT_MOBILE_CONTENT.sections).toHaveLength(15);
+  });
+
+  it("conservent illustrations SVG et animations SMIL (sources ou générées)", () => {
+    for (const { content, illustrations, animations } of RICH_PHYSIQUE_CHAPTERS_3) {
+      const blocks = blocksOf(content);
+      const ills = blocks.filter((block) => block.type === "illustration");
+      const anims = blocks.filter((block) => block.type === "animation");
+      expect(ills).toHaveLength(illustrations);
+      expect(anims).toHaveLength(animations);
+      expect(ills.every((block) => Boolean(block.svg))).toBe(true);
+      expect(
+        anims.every(
+          (block) =>
+            Boolean(block.svg) &&
+            block.svg?.startsWith("<svg") &&
+            block.svg.includes("<animate"),
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it("gardent blocs connus, tableaux, exercices et parents 1.7 / 4.4", () => {
+    for (const { content } of RICH_PHYSIQUE_CHAPTERS_3) {
+      expect(
+        blocksOf(content).every((block) => KNOWN_BLOCK_TYPES.includes(block.type)),
+      ).toBe(true);
+    }
+
+    const parentInduction = blocksOf(PHYSIQUE_INDUCTION_FORCES_LAPLACE_CONTENT);
+    expect(
+      parentInduction.some(
+        (block) => block.type === "exercise" && block.title?.includes("Traversée"),
+      ),
+    ).toBe(true);
+    expect(
+      PHYSIQUE_INDUCTION_FORCES_LAPLACE_CONTENT.sections[2]?.title,
+    ).toContain("Planche");
+
+    const parentChimie = blocksOf(PHYSIQUE_TRANSFORMATIONS_SOLUTION_AQUEUSE_CONTENT);
+    expect(
+      parentChimie.filter((block) => block.type === "truth_table").length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      PHYSIQUE_TRANSFORMATIONS_SOLUTION_AQUEUSE_CONTENT.sections.map(
+        (section) => section.title,
+      ),
+    ).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("complexation"),
+        expect.stringContaining("potentiel-pH"),
+        expect.stringContaining("titrage"),
+      ]),
+    );
+
+    const quantique = blocksOf(PHYSIQUE_INTRODUCTION_QUANTIQUE_CONTENT);
+    expect(quantique.filter((block) => block.type === "truth_table").length).toBeGreaterThanOrEqual(2);
+    expect(quantique.filter((block) => block.type === "exercise").length).toBeGreaterThanOrEqual(5);
+  });
+
+  it("composent les variantes MP2I équilibre (phase condensée) et bilan d’énergie", async () => {
+    const equilibre = PHYSIQUE_CHIMIE_MP2I_CHAPTERS.find(
+      (entry) => entry.id === "descriptions-systeme-equilibre-mp2i",
+    );
+    expect(equilibre?.sections).toEqual([]);
+    expect(equilibre?.richSectionCount).toBe(7);
+
+    const equilibreContent = await loadPhysiqueRichChapter(
+      "descriptions-systeme-equilibre-mp2i",
+    );
+    expect(equilibreContent?.sections).toHaveLength(7);
+    expect(equilibreContent?.sections[6]?.title).toContain("phase condensée");
+
+    const bilan = PHYSIQUE_CHIMIE_MP2I_CHAPTERS.find(
+      (entry) => entry.id === "bilan-energie-systeme-thermodynamique",
+    );
+    expect(bilan?.sections).toEqual([]);
+    expect(bilan?.richSectionCount).toBe(9);
+
+    const bilanContent = await loadPhysiqueRichChapter(
+      "bilan-energie-systeme-thermodynamique",
+    );
+    expect(bilanContent?.sections).toHaveLength(9);
+    expect(bilanContent?.sections[8]?.id).toBe("9");
+    expect(bilanContent?.sections[8]?.title).toBe(
+      PHYSIQUE_PREMIER_PRINCIPE_CONTENT.sections[0]?.title,
+    );
+
+    for (const id of ["moment-cinetique", "machines-thermiques", "champ-magnetique"]) {
+      const mp2i = PHYSIQUE_CHIMIE_MP2I_CHAPTERS.find((entry) => entry.id === id);
+      expect(mp2i?.sections).toEqual([]);
+    }
+  });
+
+  it("ne laisse aucune syntaxe brute dans les textes des 19 chapitres ni des variantes MP2I", async () => {
+    const contents = [
+      ...RICH_PHYSIQUE_CHAPTERS_3.map(({ content }) => content),
+      await loadPhysiqueRichChapter("descriptions-systeme-equilibre-mp2i"),
+      await loadPhysiqueRichChapter("bilan-energie-systeme-thermodynamique"),
+    ];
+    for (const content of contents) {
+      if (!content) throw new Error("Contenu riche introuvable");
       for (const text of collectText({ sections: content.sections })) {
         const output = renderCourseText(text);
         expect(output).not.toContain("$");

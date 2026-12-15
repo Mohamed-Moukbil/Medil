@@ -1,3 +1,4 @@
+import { normalizeRichText } from "./maths-editorial-normalize";
 import type { MathsRichChapterContent } from "./maths-rich-types";
 
 /**
@@ -89,6 +90,157 @@ const RICH_CHAPTER_LOADERS: Record<
             id: "16",
             title: "Oscillateur harmonique amorti : deuxième ordre en régime libre",
             subsections,
+          },
+        ],
+      },
+    };
+  },
+  /* ---------------------------------------------------------------- */
+  /* Deuxième semestre MPSI (JSON éditoriaux des 16 cours fournis)     */
+  /* ---------------------------------------------------------------- */
+  "moment-cinetique": async () => ({
+    content: (await import("./physique-moment-cinetique"))
+      .PHYSIQUE_MOMENT_CINETIQUE_CONTENT,
+  }),
+  "champ-force-centrale-conservatif": async () => ({
+    content: (await import("./physique-champ-central-conservatif"))
+      .PHYSIQUE_CHAMP_CENTRAL_CONSERVATIF_CONTENT,
+  }),
+  "mouvement-d-un-solide": async () => ({
+    content: (await import("./physique-mouvement-solide"))
+      .PHYSIQUE_MOUVEMENT_SOLIDE_CONTENT,
+  }),
+  "descriptions-systeme-equilibre": async () => ({
+    content: (await import("./physique-systeme-equilibre"))
+      .PHYSIQUE_SYSTEME_EQUILIBRE_CONTENT,
+  }),
+  "energie-echangee-transformation": async () => ({
+    content: (await import("./physique-energie-echangee"))
+      .PHYSIQUE_ENERGIE_ECHANGEE_CONTENT,
+  }),
+  "premier-principe-bilans-energie": async () => ({
+    content: (await import("./physique-energie-echangee"))
+      .PHYSIQUE_PREMIER_PRINCIPE_CONTENT,
+  }),
+  "deuxieme-principe-bilans-entropie": async () => ({
+    content: (await import("./physique-deuxieme-principe"))
+      .PHYSIQUE_DEUXIEME_PRINCIPE_CONTENT,
+  }),
+  "machines-thermiques": async () => ({
+    content: (await import("./physique-machines-thermiques"))
+      .PHYSIQUE_MACHINES_THERMIQUES_CONTENT,
+  }),
+  "induction-forces-laplace": async () => ({
+    content: (await import("./physique-induction-forces-laplace"))
+      .PHYSIQUE_INDUCTION_FORCES_LAPLACE_CONTENT,
+  }),
+  "champ-magnetique": async () => ({
+    content: (await import("./physique-champ-magnetique"))
+      .PHYSIQUE_CHAMP_MAGNETIQUE_CONTENT,
+  }),
+  "actions-champ-magnetique": async () => ({
+    content: (await import("./physique-champ-magnetique"))
+      .PHYSIQUE_ACTIONS_CHAMP_MAGNETIQUE_CONTENT,
+  }),
+  "lois-de-l-induction": async () => ({
+    content: (await import("./physique-lois-induction"))
+      .PHYSIQUE_LOIS_INDUCTION_CONTENT,
+  }),
+  "circuit-fixe-champ-variable": async () => ({
+    content: (await import("./physique-lois-induction"))
+      .PHYSIQUE_CIRCUIT_FIXE_CONTENT,
+  }),
+  "circuit-mobile-champ-stationnaire": async () => ({
+    content: (await import("./physique-circuit-mobile-magnetique"))
+      .PHYSIQUE_CIRCUIT_MOBILE_CONTENT,
+  }),
+  "introduction-physique-quantique": async () => ({
+    content: (await import("./physique-introduction-quantique"))
+      .PHYSIQUE_INTRODUCTION_QUANTIQUE_CONTENT,
+  }),
+  "structure-proprietes-solides": async () => ({
+    content: (await import("./physique-structure-proprietes-solides"))
+      .PHYSIQUE_STRUCTURE_PROPRIETES_SOLIDES_CONTENT,
+  }),
+  "transformations-chimiques-solution-aqueuse": async () => ({
+    content: (await import("./physique-transformations-solution-aqueuse"))
+      .PHYSIQUE_TRANSFORMATIONS_SOLUTION_AQUEUSE_CONTENT,
+  }),
+  "reactions-acide-base-precipitation": async () => ({
+    content: (await import("./physique-acide-base-precipitation"))
+      .PHYSIQUE_ACIDE_BASE_PRECIPITATION_CONTENT,
+  }),
+  "reactions-oxydo-reduction": async () => ({
+    content: (await import("./physique-oxydoreduction"))
+      .PHYSIQUE_OXYDOREDUCTION_CONTENT,
+  }),
+  // Variante MP2I du chapitre « Descriptions d’un système à l’équilibre » :
+  // cours MPSI (6 parties) augmenté du modèle de la phase condensée
+  // incompressible indilatable (ancienne section compacte MP2I), en partie 7.
+  "descriptions-systeme-equilibre-mp2i": async () => {
+    const base = (await import("./physique-systeme-equilibre"))
+      .PHYSIQUE_SYSTEME_EQUILIBRE_CONTENT;
+    return {
+      content: {
+        introduction: "",
+        sections: [
+          ...base.sections,
+          {
+            id: "7",
+            title:
+              "Le modèle de la phase condensée incompressible indilatable",
+            subsections: [
+              {
+                id: "7.1",
+                title:
+                  "Le modèle de la phase condensée incompressible indilatable",
+                blocks: [
+                  {
+                    type: "text",
+                    content: normalizeRichText(
+                      "Une phase condensée, solide ou liquide, est souvent modélisée comme incompressible et indilatable : son volume ne dépend pratiquement ni de la pression ni de la température, et sa masse volumique reste constante.\n\nDans ce modèle, le travail des forces de pression est négligeable devant les transferts thermiques. L’énergie interne et l’enthalpie ne dépendent alors que de la température.",
+                    ),
+                  },
+                  {
+                    type: "method",
+                    title: "Formule",
+                    content: normalizeRichText(
+                      "$$\\mathrm{d}V=0,\\qquad \\Delta U=\\Delta H=mc\\,\\Delta T$$",
+                    ),
+                  },
+                  {
+                    type: "remark",
+                    title: "Capacité thermique de l’eau",
+                    content: normalizeRichText(
+                      "La capacité thermique massique de l’eau liquide vaut environ $4{,}18\\ \\mathrm{kJ\\,kg^{-1}\\,K^{-1}}$.",
+                    ),
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    };
+  },
+  // Variante MP2I « Bilan d’énergie pour un système thermodynamique » :
+  // cours « Énergie échangée… » (8 parties) augmenté de la première partie
+  // du chapitre « Premier principe. Bilans d’énergie », renumérotée en 9.
+  "bilan-energie-systeme-thermodynamique": async () => {
+    const energie = await import("./physique-energie-echangee");
+    const firstPart = energie.PHYSIQUE_PREMIER_PRINCIPE_CONTENT.sections[0];
+    return {
+      content: {
+        introduction: "",
+        sections: [
+          ...energie.PHYSIQUE_ENERGIE_ECHANGEE_CONTENT.sections,
+          {
+            ...firstPart,
+            id: "9",
+            subsections: firstPart.subsections.map((subsection, index) => ({
+              ...subsection,
+              id: `9.${index + 1}`,
+            })),
           },
         ],
       },

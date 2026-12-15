@@ -1,0 +1,757 @@
+{
+  "course_metadata": {
+    "title": "Mouvement d'un solide",
+    "level": "CPGE MPSI",
+    "discipline": "Physique — Mécanique",
+    "total_pages": 15,
+    "language": "fr",
+    "latex_delimiters": {
+      "inline": "$...$",
+      "display": "$$...$$"
+    }
+  },
+  "pages": [
+    {
+      "page_number": 1,
+      "section": "I. Cinématique du solide indéformable",
+      "title": "Définition du solide indéformable et champ des vecteurs vitesses",
+      "learning_objectives": [
+        "Définir mathématiquement un solide indéformable et dénombrer ses degrés de liberté.",
+        "Énoncer et utiliser la relation de Varignon (formule de transport des vitesses).",
+        "Exploiter la propriété d'équiprojectivité du champ des vitesses."
+      ],
+      "content_blocks": [
+        {
+          "type": "definition",
+          "title": "Solide indéformable",
+          "body": "Un système matériel $\\mathcal{S}$ est appelé **solide indéformable** si la distance entre deux points quelconques $A$ et $B$ appartenant à $\\mathcal{S}$ demeure constante au cours du temps : $$\\forall (A, B) \\in \\mathcal{S}^2, \\quad \\|\\overrightarrow{AB}(t)\\| = \\text{cte}$$"
+        },
+        {
+          "type": "remark",
+          "title": "Degrés de liberté dans l'espace",
+          "body": "Le repérage complet d'un solide $\\mathcal{S}$ par rapport à un référentiel $\\mathcal{R}$ nécessite **6 paramètres scalaires indépendants** : 3 coordonnées de position d'un point de référence (par exemple le centre d'inertie $G$) et 3 angles d'orientation (angles d'Euler : précession $\\psi$, nutation $\\theta$, rotation propre $\\varphi$)."
+        },
+        {
+          "type": "theorem",
+          "title": "Relation de Varignon (champ des vecteurs vitesses)",
+          "body": "À chaque instant $t$, il existe un unique vecteur $\\vec{\\Omega}(\\mathcal{S}/\\mathcal{R})$, appelé **vecteur rotation instantanée** du solide $\\mathcal{S}$ par rapport à $\\mathcal{R}$, tel que pour tout couple de points $(A, B) \\in \\mathcal{S}^2$ : $$\\vec{v}(B/\\mathcal{R}) = \\vec{v}(A/\\mathcal{R}) + \\vec{\\Omega}(\\mathcal{S}/\\mathcal{R}) \\wedge \\overrightarrow{AB}$$"
+        },
+        {
+          "type": "proof",
+          "title": "Propriété d'équiprojectivité",
+          "body": "En effectuant le produit scalaire de la relation de Varignon par $\\overrightarrow{AB}$, le produit mixte $(\\vec{\\Omega} \\wedge \\overrightarrow{AB}) \\cdot \\overrightarrow{AB}$ s'annule par orthogonalité : $$\\vec{v}(B/\\mathcal{R}) \\cdot \\overrightarrow{AB} = \\vec{v}(A/\\mathcal{R}) \\cdot \\overrightarrow{AB}$$ La projection orthogonale du vecteur vitesse sur la droite $(AB)$ est identique en $A$ et en $B$."
+        }
+      ],
+      "illustration": {
+        "id": "fig_p01_varignon",
+        "title": "Champ des vitesses d'un solide indéformable",
+        "caption": "Décomposition de la vitesse en B via la relation de Varignon.",
+        "svg": "<svg viewBox='0 0 460 250' xmlns='http://www.w3.org/2000/svg'><defs><marker id='arr1' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#1d4ed8'/></marker><marker id='arr2' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#dc2626'/></marker></defs><path d='M120,70 C180,30 320,40 350,100 C380,160 310,210 210,200 C110,190 75,115 120,70 Z' fill='#eff6ff' stroke='#2563eb' stroke-width='2'/><circle cx='185' cy='135' r='4' fill='#0f172a'/><text x='172' y='152' font-size='14' fill='#0f172a'>A</text><circle cx='285' cy='95' r='4' fill='#0f172a'/><text x='292' y='92' font-size='14' fill='#0f172a'>B</text><line x1='185' y1='135' x2='285' y2='95' stroke='#475569' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='185' y1='135' x2='235' y2='85' stroke='#1d4ed8' stroke-width='2.2' marker-end='url(#arr1)'/><text x='195' y='80' font-size='13' fill='#1d4ed8'>v(A)</text><line x1='285' y1='95' x2='335' y2='45' stroke='#1d4ed8' stroke-width='1.8' stroke-dasharray='3,3' marker-end='url(#arr1)'/><line x1='335' y1='45' x2='375' y2='95' stroke='#dc2626' stroke-width='2' marker-end='url(#arr2)'/><text x='358' y='65' font-size='12' fill='#dc2626'>Ω ∧ AB</text><line x1='285' y1='95' x2='375' y2='95' stroke='#0f172a' stroke-width='2.4' marker-end='url(#arr2)'/><text x='345' y='115' font-size='13' fill='#0f172a'>v(B)</text></svg>"
+      },
+      "animation": {
+        "id": "anim_p01_varignon",
+        "title": "Champ de vitesses et équiprojectivité",
+        "type": "manim",
+        "description": "Animation montrant le déplacement infinitésimal d'un solide plan décomposé en une translation de vecteur v(A)dt suivie d'une rotation d'angle Omega*dt autour de A.",
+        "parameters": {
+          "duration_sec": 8,
+          "fps": 60,
+          "variables": [
+            "v_A",
+            "Omega",
+            "AB"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass VarignonField(Scene):\n    def construct(self):\n        body = RoundedRectangle(width=4, height=2.2, corner_radius=0.8, color=BLUE, fill_opacity=0.15)\n        dot_a = Dot(LEFT * 1.0 + DOWN * 0.3, color=BLACK)\n        dot_b = Dot(RIGHT * 1.1 + UP * 0.4, color=BLACK)\n        label_a = MathTex('A').next_to(dot_a, DOWN)\n        label_b = MathTex('B').next_to(dot_b, UP)\n        v_a = Arrow(dot_a.get_center(), dot_a.get_center() + UP * 1.2 + RIGHT * 0.8, buff=0, color=BLUE)\n        v_b = Arrow(dot_b.get_center(), dot_b.get_center() + UP * 0.6 + RIGHT * 1.5, buff=0, color=RED)\n        group = VGroup(body, dot_a, dot_b, label_a, label_b, v_a, v_b)\n        self.play(Create(body), FadeIn(dot_a, dot_b, label_a, label_b))\n        self.play(GrowArrow(v_a), GrowArrow(v_b))\n        self.play(Rotate(group, angle=PI/5, about_point=dot_a.get_center()), run_time=3)\n        self.wait()"
+      }
+    },
+    {
+      "page_number": 2,
+      "section": "I. Cinématique du solide indéformable",
+      "title": "Mouvements de translation et de rotation autour d'un axe fixe",
+      "learning_objectives": [
+        "Distinguer un mouvement de translation (rectiligne ou circulaire) d'un mouvement de rotation.",
+        "Paramétrer un solide en rotation autour d'un axe fixe orienté.",
+        "Exprimer la vitesse et l'accélération d'un point quelconque du solide en base cylindrique."
+      ],
+      "content_blocks": [
+        {
+          "type": "definition",
+          "title": "Mouvement de translation",
+          "body": "Un solide $\\mathcal{S}$ est en **mouvement de translation** par rapport à $\\mathcal{R}$ si son vecteur rotation est nul à tout instant : $$\\vec{\\Omega}(\\mathcal{S}/\\mathcal{R}) = \\vec{0}$$ Tous les points du solide ont alors le même vecteur vitesse $\\vec{v}(M/\\mathcal{R}) = \\vec{v}_0(t)$ et le même vecteur accélération $\\vec{a}(M/\\mathcal{R}) = \\vec{a}_0(t)$. Attention : une translation peut être **circulaire** (ex. nacelle d'une grande roue) tant que l'orientation du solide reste fixe."
+        },
+        {
+          "type": "definition",
+          "title": "Rotation autour d'un axe fixe",
+          "body": "Un solide $\\mathcal{S}$ est en **rotation autour d'un axe fixe** $\\Delta = (O, \\vec{u}_z)$ dans $\\mathcal{R}$ si tous les points situés sur $\\Delta$ sont immobiles dans $\\mathcal{R}$. Le mouvement ne possède plus qu'**un seul degré de liberté** repéré par l'angle orienté $\\theta(t) = (\\vec{u}_x, \\vec{u}_{x_s})$ autour de $\\vec{u}_z$, et le vecteur rotation vaut : $$\\vec{\\Omega}(\\mathcal{S}/\\mathcal{R}) = \\dot{\\theta}(t)\\,\\vec{u}_z$$"
+        },
+        {
+          "type": "formula",
+          "title": "Cinématique d'un point M du solide",
+          "body": "Soit $M \\in \\mathcal{S}$ situé à la distance fixe $r = HM$ de l'axe $\\Delta$, où $H$ est son projeté orthogonal sur $\\Delta$. Dans la base cylindrique locale $(\\vec{u}_r, \\vec{u}_\\theta, \\vec{u}_z)$ : $$\\vec{v}(M/\\mathcal{R}) = \\vec{\\Omega} \\wedge \\overrightarrow{HM} = r\\dot{\\theta}\\,\\vec{u}_\\theta$$ $$\\vec{a}(M/\\mathcal{R}) = -r\\dot{\\theta}^2\\,\\vec{u}_r + r\\ddot{\\theta}\\,\\vec{u}_\\theta$$ où $\\vec{a}_n = -r\\dot{\\theta}^2\\vec{u}_r$ est l'accélération normale (centripète) et $\\vec{a}_t = r\\ddot{\\theta}\\vec{u}_\\theta$ est l'accélération tangentielle."
+        }
+      ],
+      "illustration": {
+        "id": "fig_p02_rotation_cinematique",
+        "title": "Vitesse et accélération d'un point en rotation autour d'un axe fixe",
+        "caption": "Vue dans le plan perpendiculaire à l'axe Delta : décomposition de l'accélération en base polaire.",
+        "svg": "<svg viewBox='0 0 420 260' xmlns='http://www.w3.org/2000/svg'><defs><marker id='bArr' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#2563eb'/></marker><marker id='rArr' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#dc2626'/></marker><marker id='gArr' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#059669'/></marker></defs><circle cx='170' cy='145' r='85' fill='none' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='5,4'/><circle cx='170' cy='145' r='4' fill='#0f172a'/><text x='152' y='162' font-size='13' fill='#0f172a'>H (Δ)</text><line x1='170' y1='145' x2='290' y2='145' stroke='#64748b' stroke-width='1'/><line x1='170' y1='145' x2='230' y2='85' stroke='#0f172a' stroke-width='1.8'/><path d='M205,145 A35,35 0 0,0 195,120' fill='none' stroke='#2563eb' stroke-width='1.5'/><text x='212' y='133' font-size='13' fill='#2563eb'>θ(t)</text><circle cx='230' cy='85' r='4.5' fill='#0f172a'/><text x='236' y='78' font-size='13' fill='#0f172a'>M</text><line x1='230' y1='85' x2='185' y2='40' stroke='#2563eb' stroke-width='2.2' marker-end='url(#bArr)'/><text x='145' y='36' font-size='13' fill='#2563eb'>v(M) = rθ̇ u_θ</text><line x1='230' y1='85' x2='190' y2='125' stroke='#059669' stroke-width='2' marker-end='url(#gArr)'/><text x='115' y='118' font-size='12' fill='#059669'>a_n = -rθ̇² u_r</text><line x1='230' y1='85' x2='202' y2='57' stroke='#059669' stroke-width='1.8' stroke-dasharray='3,2' marker-end='url(#gArr)'/><line x1='230' y1='85' x2='162' y2='97' stroke='#dc2626' stroke-width='2.4' marker-end='url(#rArr)'/><text x='98' y='92' font-size='13' fill='#dc2626'>a(M)</text></svg>"
+      },
+      "animation": {
+        "id": "anim_p02_polar_accel",
+        "title": "Vecteurs vitesse et accélération en rotation accélérée",
+        "type": "manim",
+        "description": "Évolution dynamique des composantes normale et tangentielle de l'accélération d'un point M pour un mouvement uniformément accéléré theta(t) = 0.5 * alpha * t^2.",
+        "parameters": {
+          "duration_sec": 7,
+          "fps": 60,
+          "variables": [
+            "r",
+            "alpha_ang"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass PolarAcceleration(Scene):\n    def construct(self):\n        t = ValueTracker(0.2)\n        r = 2.2\n        alpha = 0.6\n        circle = Circle(radius=r, color=GREY_B)\n        center = Dot(ORIGIN)\n        def get_pos():\n            th = 0.5 * alpha * t.get_value()**2\n            return np.array([r * np.cos(th), r * np.sin(th), 0])\n        dot_m = always_redraw(lambda: Dot(get_pos(), color=BLACK))\n        radius_line = always_redraw(lambda: Line(ORIGIN, get_pos(), color=GREY))\n        vel_vec = always_redraw(lambda: Arrow(\n            get_pos(),\n            get_pos() + 0.5 * r * alpha * t.get_value() * np.array([-np.sin(0.5*alpha*t.get_value()**2), np.cos(0.5*alpha*t.get_value()**2), 0]),\n            buff=0, color=BLUE\n        ))\n        self.add(circle, center, radius_line, dot_m, vel_vec)\n        self.play(t.animate.set_value(2.6), run_time=5, rate_func=linear)"
+      }
+    },
+    {
+      "page_number": 3,
+      "section": "II. Cinétique du solide en rotation autour d'un axe fixe",
+      "title": "Masse, centre d'inertie et moment d'inertie axial",
+      "learning_objectives": [
+        "Définir le centre d'inertie G d'un système continu et utiliser les éléments de symétrie.",
+        "Définir le moment d'inertie J_Delta d'un solide par rapport à un axe fixe Delta.",
+        "Interpréter physiquement le rôle du moment d'inertie dans la dynamique rotationnelle."
+      ],
+      "content_blocks": [
+        {
+          "type": "definition",
+          "title": "Masse et centre d'inertie",
+          "body": "Pour un solide continu de masse volumique $\\rho(P)$, on découpe le volume en éléments infinitésimaux $\\mathrm{d}\\tau$ de masse $\\mathrm{d}m = \\rho(P)\\,\\mathrm{d}\\tau$. La masse totale $M$ et le **centre d'inertie** $G$ sont définis par : $$M = \\iiint_{\\mathcal{S}} \\mathrm{d}m, \\qquad M\\,\\overrightarrow{OG} = \\iiint_{\\mathcal{S}} \\overrightarrow{OP}\\,\\mathrm{d}m \\iff \\iiint_{\\mathcal{S}} \\overrightarrow{GP}\\,\\mathrm{d}m = \\vec{0}$$ Si un solide homogène possède un plan, un axe ou un centre de symétrie géométrique, alors $G$ appartient nécessairement à cet élément de symétrie."
+        },
+        {
+          "type": "definition",
+          "title": "Moment d'inertie par rapport à un axe fixe",
+          "body": "On appelle **moment d'inertie** du solide $\\mathcal{S}$ par rapport à l'axe fixe $\\Delta$ la grandeur scalaire positive (exprimée en $\\text{kg}\\cdot\\text{m}^2$) : $$J_\\Delta = \\iiint_{\\mathcal{S}} r^2\\,\\mathrm{d}m = \\iiint_{\\mathcal{S}} \\|\\overrightarrow{HP}\\|^2\\,\\mathrm{d}m$$ où $r = HP$ désigne la distance orthogonale entre l'élément de masse $\\mathrm{d}m$ situé en $P$ et l'axe $\\Delta$."
+        },
+        {
+          "type": "remark",
+          "title": "Signification physique",
+          "body": "Le moment d'inertie $J_\\Delta$ joue en rotation le rôle que joue la masse $M$ en translation. À masse totale $M$ fixée, plus la matière est répartie loin de l'axe $\\Delta$, plus $J_\\Delta$ est élevé et plus il est difficile de modifier la vitesse angulaire du solide."
+        }
+      ],
+      "illustration": {
+        "id": "fig_p03_moment_inertie",
+        "title": "Définition intégrale du moment d'inertie",
+        "caption": "Élément infinitésimal dm en P situé à la distance r = HP de l'axe Delta.",
+        "svg": "<svg viewBox='0 0 420 260' xmlns='http://www.w3.org/2000/svg'><defs><marker id='zArr' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#0f172a'/></marker></defs><line x1='150' y1='235' x2='150' y2='25' stroke='#0f172a' stroke-width='2.2' marker-end='url(#zArr)'/><text x='132' y='35' font-size='14' fill='#0f172a'>Δ</text><path d='M110,95 C155,55 305,65 325,120 C345,175 270,210 185,195 C100,180 75,130 110,95 Z' fill='#f8fafc' stroke='#334155' stroke-width='1.8'/><rect x='255' y='118' width='14' height='14' fill='#2563eb' opacity='0.8'/><text x='275' y='125' font-size='12' fill='#1d4ed8'>P (dm)</text><circle cx='150' cy='125' r='3.5' fill='#0f172a'/><text x='132' y='129' font-size='13' fill='#0f172a'>H</text><line x1='150' y1='125' x2='255' y2='125' stroke='#dc2626' stroke-width='2' stroke-dasharray='4,2'/><text x='195' y='117' font-size='13' fill='#dc2626'>r = HP</text><polyline points='150,115 160,115 160,125' fill='none' stroke='#0f172a' stroke-width='1.2'/></svg>"
+      },
+      "animation": {
+        "id": "anim_p03_inertia_race",
+        "title": "Influence de la répartition des masses sur l'inertie",
+        "type": "manim",
+        "description": "Deux disques de même masse M mais de rayons R1 < R2 soumis au même couple moteur Gamma montrent que le disque compact accélère beaucoup plus vite.",
+        "parameters": {
+          "duration_sec": 6,
+          "fps": 60,
+          "variables": [
+            "M",
+            "R_1",
+            "R_2",
+            "Gamma"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass InertiaComparison(Scene):\n    def construct(self):\n        d1 = Circle(radius=0.8, color=BLUE, fill_opacity=0.3).shift(LEFT * 3)\n        d2 = Circle(radius=1.8, color=RED, fill_opacity=0.2).shift(RIGHT * 2.5)\n        l1 = Line(d1.get_center(), d1.get_center() + RIGHT * 0.8, color=BLUE)\n        l2 = Line(d2.get_center(), d2.get_center() + RIGHT * 1.8, color=RED)\n        g1 = VGroup(d1, l1)\n        g2 = VGroup(d2, l2)\n        t1 = Text('J faible : accélération rapide', font_size=22).next_to(d1, DOWN, buff=0.6)\n        t2 = Text('J élevé : accélération lente', font_size=22).next_to(d2, DOWN, buff=0.6)\n        self.add(g1, g2, t1, t2)\n        self.play(\n            Rotate(g1, angle=4*PI, rate_func=rush_into),\n            Rotate(g2, angle=0.8*PI, rate_func=rush_into),\n            run_time=4\n        )"
+      }
+    },
+    {
+      "page_number": 4,
+      "section": "II. Cinétique du solide en rotation autour d'un axe fixe",
+      "title": "Calculs des moments d'inertie usuels par intégration",
+      "learning_objectives": [
+        "Savoir calculer par intégration directe les moments d'inertie d'un cerceau, d'un disque, d'un cylindre et d'une tige.",
+        "Mémoriser les expressions classiques des moments d'inertie des solides homogènes usuels."
+      ],
+      "content_blocks": [
+        {
+          "type": "proof",
+          "title": "1. Cerceau homogène (rayon R, axe de révolution)",
+          "body": "Tous les éléments de masse $\\mathrm{d}m$ se trouvent à la même distance $r = R$ de l'axe $\\Delta$ : $$J_\\Delta = \\int_{\\text{cerceau}} R^2\\,\\mathrm{d}m = R^2 \\int \\mathrm{d}m = M R^2$$"
+        },
+        {
+          "type": "proof",
+          "title": "2. Disque et cylindre plein homogènes (rayon R, axe de révolution)",
+          "body": "Pour un disque de masse surfacique uniforme $\\sigma = \\frac{M}{\\pi R^2}$, on découpe le disque en couronnes élémentaires de rayon $r$ et d'épaisseur $\\mathrm{d}r$, d'aire $\\mathrm{d}S = 2\\pi r\\,\\mathrm{d}r$ et de masse $\\mathrm{d}m = \\sigma 2\\pi r\\,\\mathrm{d}r$ : $$J_\\Delta = \\int_0^R r^2 (\\sigma 2\\pi r\\,\\mathrm{d}r) = 2\\pi \\sigma \\left[\\frac{r^4}{4}\\right]_0^R = 2\\pi \\frac{M}{\\pi R^2} \\frac{R^4}{4} = \\frac{1}{2} M R^2$$ Un cylindre plein homogène étant un empilement de disques coaxiaux, son moment d'inertie vaut également $J_\\Delta = \\frac{1}{2}MR^2$."
+        },
+        {
+          "type": "proof",
+          "title": "3. Tige homogène (longueur L, axe perpendiculaire en G)",
+          "body": "Pour une tige de masse linéique $\\lambda = \\frac{M}{L}$ paramétrée par $x \\in [-L/2, L/2]$ avec $\\mathrm{d}m = \\lambda\\,\\mathrm{d}x$ : $$J_{\\Delta_G} = \\int_{-L/2}^{L/2} x^2 \\lambda\\,\\mathrm{d}x = \\frac{M}{L} \\left[\\frac{x^3}{3}\\right]_{-L/2}^{L/2} = \\frac{1}{12} M L^2$$"
+        },
+        {
+          "type": "formula",
+          "title": "4. Sphère pleine et sphère creuse (rayon R, axe diamétral)",
+          "body": "Par découpage en rondelles élémentaires d'épaisseur $\\mathrm{d}z$ : $$J_{\\text{sphère pleine}} = \\frac{2}{5} M R^2, \\qquad J_{\\text{sphère creuse}} = \\frac{2}{3} M R^2$$"
+        }
+      ],
+      "illustration": {
+        "id": "fig_p04_integration_disque_tige",
+        "title": "Découpages élémentaires pour le calcul de J_Delta",
+        "caption": "À gauche : couronne élémentaire d'épaisseur dr sur un disque. À droite : segment dx sur une tige.",
+        "svg": "<svg viewBox='0 0 460 230' xmlns='http://www.w3.org/2000/svg'><circle cx='120' cy='115' r='82' fill='#eff6ff' stroke='#1e40af' stroke-width='2'/><circle cx='120' cy='115' r='52' fill='none' stroke='#dc2626' stroke-width='7' opacity='0.65'/><circle cx='120' cy='115' r='3' fill='#0f172a'/><line x1='120' y1='115' x2='168' y2='96' stroke='#0f172a' stroke-width='1.5'/><text x='138' y='98' font-size='12' fill='#0f172a'>r</text><text x='172' y='88' font-size='12' fill='#dc2626'>dr</text><text x='62' y='218' font-size='12' fill='#1e40af'>Disque : dm = σ·2πr dr</text><line x1='260' y1='115' x2='430' y2='115' stroke='#334155' stroke-width='6'/><line x1='345' y1='45' x2='345' y2='185' stroke='#0f172a' stroke-width='1.8' stroke-dasharray='4,3'/><text x='350' y='55' font-size='12' fill='#0f172a'>Δ_G</text><rect x='385' y='109' width='12' height='12' fill='#dc2626'/><text x='382' y='98' font-size='12' fill='#dc2626'>dx</text><text x='362' y='136' font-size='12' fill='#0f172a'>x</text><text x='275' y='218' font-size='12' fill='#334155'>Tige : dm = (M/L) dx</text></svg>"
+      },
+      "animation": {
+        "id": "anim_p04_riemann_disk",
+        "title": "Somme de Riemann annulaire pour un disque plein",
+        "type": "manim",
+        "description": "Apparition successive de N couronnes concentriques de rayon r_k et d'épaisseur dr montrant la convergence vers J = 0.5 * M * R^2.",
+        "parameters": {
+          "duration_sec": 6,
+          "fps": 60,
+          "variables": [
+            "N_rings",
+            "R"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass DiskIntegration(Scene):\n    def construct(self):\n        N = 12\n        R = 2.4\n        rings = VGroup()\n        for k in range(N):\n            r_in = k * R / N\n            r_out = (k + 1) * R / N\n            ann = Annulus(inner_radius=r_in, outer_radius=r_out, color=BLUE, fill_opacity=0.2 + 0.5*(k/N), stroke_width=1)\n            rings.add(ann)\n        formula = MathTex(r'J_\\Delta = \\int_0^R r^2 (\\sigma 2\\pi r\\,\\mathrm{d}r) = \\frac{1}{2}MR^2').to_edge(DOWN)\n        self.play(LaggedStart(*[FadeIn(r) for r in rings], lag_ratio=0.12), run_time=3.5)\n        self.play(Write(formula))\n        self.wait()"
+      }
+    },
+    {
+      "page_number": 5,
+      "section": "II. Cinétique du solide en rotation autour d'un axe fixe",
+      "title": "Théorème de Huygens (transport des moments d'inertie)",
+      "learning_objectives": [
+        "Énoncer et démontrer le théorème de Huygens.",
+        "Appliquer le théorème de Huygens pour déterminer le moment d'inertie par rapport à un axe décentré."
+      ],
+      "content_blocks": [
+        {
+          "type": "theorem",
+          "title": "Théorème de Huygens",
+          "body": "Soit $\\Delta_G$ un axe passant par le centre d'inertie $G$ d'un solide $\\mathcal{S}$ de masse $M$, et $\\Delta$ un axe **parallèle** à $\\Delta_G$ situé à la distance $d$. Le moment d'inertie de $\\mathcal{S}$ par rapport à $\\Delta$ vaut : $$J_\\Delta = J_{\\Delta_G} + M d^2$$"
+        },
+        {
+          "type": "proof",
+          "title": "Démonstration vectorielle",
+          "body": "Dans un plan perpendiculaire aux deux axes parallèles, notons $H$ la trace de $\\Delta$, $H_G$ la trace de $\\Delta_G$ (avec $\\|\\overrightarrow{HH_G}\\| = d$) et $P'$ la projection d'un point $P \\in \\mathcal{S}$. Par relation de Chasles : $$\\overrightarrow{HP'} = \\overrightarrow{HH_G} + \\overrightarrow{H_G P'}$$ En élevant au carré et en intégrant sur tout le solide : $$J_\\Delta = \\iiint_{\\mathcal{S}} \\|\\overrightarrow{HP'}\\|^2\\,\\mathrm{d}m = \\iiint_{\\mathcal{S}} d^2\\,\\mathrm{d}m + 2\\,\\overrightarrow{HH_G} \\cdot \\iiint_{\\mathcal{S}} \\overrightarrow{H_G P'}\\,\\mathrm{d}m + \\iiint_{\\mathcal{S}} \\|\\overrightarrow{H_G P'}\\|^2\\,\\mathrm{d}m$$ Or, par définition du centre d'inertie $G$, $\\iiint_{\\mathcal{S}} \\overrightarrow{GP}\\,\\mathrm{d}m = \\vec{0}$, donc sa projection orthogonale $\\iiint_{\\mathcal{S}} \\overrightarrow{H_G P'}\\,\\mathrm{d}m$ est nulle. On en déduit : $$J_\\Delta = M d^2 + J_{\\Delta_G}$$"
+        },
+        {
+          "type": "example",
+          "title": "Applications directes",
+          "body": "- **Tige homogène autour d'une extrémité $O$** ($d = L/2$) : $J_\\Delta = \\frac{1}{12}ML^2 + M\\left(\\frac{L}{2}\\right)^2 = \\frac{1}{3}ML^2$.\n- **Cylindre plein roulant sur un plan** (axe instantané passant par une génératrice de contact, $d = R$) : $J_\\Delta = \\frac{1}{2}MR^2 + MR^2 = \\frac{3}{2}MR^2$."
+        }
+      ],
+      "illustration": {
+        "id": "fig_p05_huygens",
+        "title": "Géométrie du théorème de Huygens",
+        "caption": "Axes parallèles Delta_G et Delta séparés de la distance d, avec décomposition HP' = HH_G + H_G P'.",
+        "svg": "<svg viewBox='0 0 430 240' xmlns='http://www.w3.org/2000/svg'><ellipse cx='245' cy='125' rx='115' ry='75' fill='#f0fdf4' stroke='#16a34a' stroke-width='2'/><line x1='245' y1='25' x2='245' y2='225' stroke='#16a34a' stroke-width='2'/><text x='252' y='38' font-size='13' fill='#16a34a'>Δ_G</text><line x1='155' y1='25' x2='155' y2='225' stroke='#dc2626' stroke-width='2'/><text x='132' y='38' font-size='13' fill='#dc2626'>Δ</text><circle cx='245' cy='125' r='4' fill='#16a34a'/><text x='252' y='122' font-size='13' fill='#16a34a'>G</text><circle cx='155' cy='125' r='3.5' fill='#dc2626'/><text x='138' y='122' font-size='13' fill='#dc2626'>H</text><line x1='155' y1='125' x2='245' y2='125' stroke='#0f172a' stroke-width='1.8'/><text x='195' y='118' font-size='13' fill='#0f172a'>d</text><circle cx='305' cy='155' r='4' fill='#2563eb'/><text x='312' y='158' font-size='13' fill='#2563eb'>P</text><line x1='245' y1='125' x2='305' y2='155' stroke='#16a34a' stroke-width='1.5' stroke-dasharray='3,2'/><line x1='155' y1='125' x2='305' y2='155' stroke='#2563eb' stroke-width='1.5' stroke-dasharray='4,3'/></svg>"
+      },
+      "animation": {
+        "id": "anim_p05_huygens_curve",
+        "title": "Variation parabolique de J_Delta avec la distance d",
+        "type": "manim",
+        "description": "Déplacement continu de l'axe Delta à partir de G et tracé simultané de la parabole J_Delta(d) = J_DeltaG + M * d^2 montrant le minimum en d = 0.",
+        "parameters": {
+          "duration_sec": 7,
+          "fps": 60,
+          "variables": [
+            "d",
+            "J_DeltaG",
+            "M"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass HuygensCurve(Scene):\n    def construct(self):\n        ax = Axes(x_range=[-2.5, 2.5, 1], y_range=[0, 8, 2], x_length=6, y_length=4.5)\n        labels = ax.get_axis_labels(x_label='d', y_label='J_\\\\Delta')\n        curve = ax.plot(lambda d: 1.5 + 1.0 * d**2, color=BLUE)\n        d_tracker = ValueTracker(-2.0)\n        dot = always_redraw(lambda: Dot(ax.c2p(d_tracker.get_value(), 1.5 + d_tracker.get_value()**2), color=RED))\n        min_dot = Dot(ax.c2p(0, 1.5), color=GREEN)\n        min_txt = MathTex('J_{\\\\Delta_G}').next_to(min_dot, DOWN)\n        self.add(ax, labels, curve, dot, min_dot, min_txt)\n        self.play(d_tracker.animate.set_value(2.0), run_time=5)"
+      }
+    },
+    {
+      "page_number": 6,
+      "section": "II. Cinétique du solide en rotation autour d'un axe fixe",
+      "title": "Moment cinétique et énergie cinétique d'un solide en rotation",
+      "learning_objectives": [
+        "Établir l'expression du moment cinétique scalaire L_Delta = J_Delta * theta_dot.",
+        "Établir l'expression de l'énergie cinétique E_c = 1/2 * J_Delta * theta_dot^2.",
+        "Dresser le tableau d'analogie entre translation rectiligne et rotation autour d'un axe fixe."
+      ],
+      "content_blocks": [
+        {
+          "type": "theorem",
+          "title": "Moment cinétique scalaire par rapport à un axe fixe",
+          "body": "Soit $O$ un point quelconque de l'axe fixe $\\Delta = (O, \\vec{u}_z)$. Le moment cinétique vectoriel du solide en $O$ dans $\\mathcal{R}$ est $\\vec{L}_O(\\mathcal{S}/\\mathcal{R}) = \\iiint_{\\mathcal{S}} \\overrightarrow{OP} \\wedge \\vec{v}(P/\\mathcal{R})\\,\\mathrm{d}m$. Sa projection orthogonale sur l'axe orienté $\\Delta$, appelée **moment cinétique scalaire** $L_\\Delta$, vaut : $$L_\\Delta = \\vec{L}_O(\\mathcal{S}/\\mathcal{R}) \\cdot \\vec{u}_z = J_\\Delta \\dot{\\theta}$$"
+        },
+        {
+          "type": "proof",
+          "title": "Démonstration de L_Delta = J_Delta * theta_dot",
+          "body": "Décomposons $\\overrightarrow{OP} = \\overrightarrow{OH} + \\overrightarrow{HP} = z\\vec{u}_z + r\\vec{u}_r$. Comme $\\vec{v}(P) = r\\dot{\\theta}\\vec{u}_\\theta$, on a : $$\\overrightarrow{OP} \\wedge \\vec{v}(P) = (z\\vec{u}_z + r\\vec{u}_r) \\wedge (r\\dot{\\theta}\\vec{u}_\\theta) = -zr\\dot{\\theta}\\vec{u}_r + r^2\\dot{\\theta}\\vec{u}_z$$ En projetant sur $\\vec{u}_z$ et en intégrant sur tout le solide : $$L_\\Delta = \\iiint_{\\mathcal{S}} r^2\\dot{\\theta}\\,\\mathrm{d}m = \\dot{\\theta} \\iiint_{\\mathcal{S}} r^2\\,\\mathrm{d}m = J_\\Delta \\dot{\\theta}$$"
+        },
+        {
+          "type": "theorem",
+          "title": "Énergie cinétique d'un solide en rotation autour d'un axe fixe",
+          "body": "Par additivité de l'énergie cinétique : $$\\mathcal{E}_c(\\mathcal{S}/\\mathcal{R}) = \\frac{1}{2} \\iiint_{\\mathcal{S}} v(P/\\mathcal{R})^2\\,\\mathrm{d}m = \\frac{1}{2} \\iiint_{\\mathcal{S}} (r\\dot{\\theta})^2\\,\\mathrm{d}m = \\frac{1}{2} J_\\Delta \\dot{\\theta}^2$$"
+        },
+        {
+          "type": "remark",
+          "title": "Attention à la direction du vecteur moment cinétique",
+          "body": "La présence du terme $-zr\\dot{\\theta}\\vec{u}_r$ montre que $\\vec{L}_O$ n'est colinéaire à $\\vec{u}_z$ que si $\\iiint zr\\vec{u}_r\\,\\mathrm{d}m = \\vec{0}$ (c'est-à-dire lorsque $\\Delta$ est un **axe principal d'inertie**, par exemple un axe de symétrie du solide)."
+        }
+      ],
+      "illustration": {
+        "id": "fig_p06_moment_cinetique",
+        "title": "Projection du moment cinétique sur l'axe Delta",
+        "caption": "Le moment cinétique élémentaire dL_O possède une composante radiale et une composante axiale r^2 theta_dot u_z.",
+        "svg": "<svg viewBox='0 0 430 250' xmlns='http://www.w3.org/2000/svg'><defs><marker id='aBlue' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#2563eb'/></marker><marker id='aRed' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#dc2626'/></marker></defs><line x1='140' y1='235' x2='140' y2='20' stroke='#0f172a' stroke-width='2' marker-end='url(#aBlue)'/><text x='122' y='30' font-size='14' fill='#0f172a'>Δ</text><circle cx='140' cy='185' r='3.5' fill='#0f172a'/><text x='122' y='190' font-size='13' fill='#0f172a'>O</text><circle cx='140' cy='115' r='3.5' fill='#0f172a'/><text x='122' y='118' font-size='13' fill='#0f172a'>H</text><circle cx='265' cy='115' r='4' fill='#2563eb'/><text x='273' y='118' font-size='13' fill='#2563eb'>P</text><line x1='140' y1='115' x2='265' y2='115' stroke='#64748b' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='140' y1='185' x2='265' y2='115' stroke='#0f172a' stroke-width='1.5'/><line x1='265' y1='115' x2='305' y2='85' stroke='#2563eb' stroke-width='2' marker-end='url(#aBlue)'/><text x='310' y='85' font-size='12' fill='#2563eb'>v(P)</text><line x1='140' y1='185' x2='140' y2='75' stroke='#dc2626' stroke-width='2.6' marker-end='url(#aRed)'/><text x='55' y='80' font-size='13' fill='#dc2626'>L_Δ = J_Δ θ̇</text><line x1='140' y1='185' x2='95' y2='60' stroke='#dc2626' stroke-width='1.5' stroke-dasharray='3,3' marker-end='url(#aRed)'/><text x='62' y='52' font-size='12' fill='#dc2626'>dL_O</text></svg>"
+      },
+      "animation": {
+        "id": "anim_p06_kinetic_energy",
+        "title": "Évolution de L_Delta et E_c en fonction de la vitesse angulaire",
+        "type": "manim",
+        "description": "Tracé synchronisé de la loi linéaire L_Delta(theta_dot) et de la parabole E_c(theta_dot) = 0.5 * J_Delta * theta_dot^2.",
+        "parameters": {
+          "duration_sec": 6,
+          "fps": 60,
+          "variables": [
+            "J_Delta",
+            "theta_dot"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass KineticQuantities(Scene):\n    def construct(self):\n        ax = Axes(x_range=[0, 4, 1], y_range=[0, 10, 2], x_length=6.5, y_length=4.5)\n        labels = ax.get_axis_labels(x_label='\\\\dot{\\\\theta}', y_label='')\n        l_plot = ax.plot(lambda w: 1.2 * w, color=BLUE)\n        ec_plot = ax.plot(lambda w: 0.6 * w**2, color=RED)\n        t_l = MathTex(r'L_\\Delta = J_\\Delta \\dot{\\theta}', color=BLUE).move_to(ax.c2p(3.2, 2.5))\n        t_ec = MathTex(r'\\mathcal{E}_c = \\frac{1}{2}J_\\Delta \\dot{\\theta}^2', color=RED).move_to(ax.c2p(2.4, 8.2))\n        self.play(Create(ax), Write(labels))\n        self.play(Create(l_plot), Write(t_l))\n        self.play(Create(ec_plot), Write(t_ec))\n        self.wait()"
+      }
+    },
+    {
+      "page_number": 7,
+      "section": "III. Dynamique du solide en rotation autour d'un axe fixe",
+      "title": "Moment d'une force par rapport à un axe et notion de couple",
+      "learning_objectives": [
+        "Calculer le moment scalaire d'une force par rapport à un axe orienté Delta.",
+        "Utiliser la méthode géométrique du bras de levier.",
+        "Définir un couple de forces et ses propriétés."
+      ],
+      "content_blocks": [
+        {
+          "type": "definition",
+          "title": "Moment d'une force par rapport à un point et par rapport à un axe",
+          "body": "Soit une force $\\vec{F}$ appliquée en un point $P$. Son moment vectoriel en un point $O$ est $\\vec{\\mathcal{M}}_O(\\vec{F}) = \\overrightarrow{OP} \\wedge \\vec{F}$. Le **moment scalaire** de $\\vec{F}$ par rapport à l'axe orienté $\\Delta = (O, \\vec{u}_z)$ est défini par : $$\\mathcal{M}_\\Delta(\\vec{F}) = \\vec{\\mathcal{M}}_O(\\vec{F}) \\cdot \\vec{u}_z = (\\overrightarrow{OP} \\wedge \\vec{F}) \\cdot \\vec{u}_z$$ Cette grandeur (en $\\text{N}\\cdot\\text{m}$) est **indépendante** du choix du point $O$ sur l'axe $\\Delta$."
+        },
+        {
+          "type": "method",
+          "title": "Règles de calcul pratique (bras de levier)",
+          "body": "1. **Force parallèle à $\\Delta$** ($\\vec{F} \\parallel \\vec{u}_z$) : $\\mathcal{M}_\\Delta(\\vec{F}) = 0$.\n2. **Force dont la droite d'action coupe $\\Delta$** : $\\mathcal{M}_\\Delta(\\vec{F}) = 0$.\n3. **Force située dans un plan perpendiculaire à $\\Delta$** : $$\\mathcal{M}_\\Delta(\\vec{F}) = \\pm \\|\\vec{F}\\| \\cdot d$$ où $d$ est le **bras de levier** (distance orthogonale entre l'axe $\\Delta$ et la droite d'action de $\\vec{F}$), affecté du signe $+$ si $\\vec{F}$ tend à faire tourner dans le sens positif $\\vec{u}_z$, et $-$ sinon."
+        },
+        {
+          "type": "definition",
+          "title": "Couple de forces",
+          "body": "Un **couple** est un système de deux forces opposées $\\vec{F}_1 = \\vec{F}$ et $\\vec{F}_2 = -\\vec{F}$ de droites d'action parallèles distantes de $d$. Sa résultante est nulle ($\\vec{F}_1 + \\vec{F}_2 = \\vec{0}$) et son moment axial vaut $\\Gamma = \\pm F d$, indépendant de la position de l'axe parallèle."
+        }
+      ],
+      "illustration": {
+        "id": "fig_p07_bras_levier",
+        "title": "Calcul géométrique du moment par le bras de levier",
+        "caption": "Vue de dessus perpendiculaire à l'axe Delta : le bras de levier d est la distance entre Delta et la droite d'action de F.",
+        "svg": "<svg viewBox='0 0 430 240' xmlns='http://www.w3.org/2000/svg'><defs><marker id='fArr' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#dc2626'/></marker></defs><circle cx='145' cy='135' r='5' fill='#0f172a'/><text x='115' y='152' font-size='13' fill='#0f172a'>Δ (O)</text><line x1='165' y1='215' x2='345' y2='35' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='5,4'/><circle cx='285' cy='95' r='4' fill='#2563eb'/><text x='293' y='103' font-size='13' fill='#2563eb'>P</text><line x1='285' y1='95' x2='335' y2='45' stroke='#dc2626' stroke-width='2.5' marker-end='url(#fArr)'/><text x='338' y='45' font-size='14' fill='#dc2626'>F</text><line x1='145' y1='135' x2='215' y2='165' stroke='#059669' stroke-width='2'/><text x='165' y='168' font-size='13' fill='#059669'>bras de levier d</text><polyline points='207,161 211,153 219,157' fill='none' stroke='#059669' stroke-width='1.3'/></svg>"
+      },
+      "animation": {
+        "id": "anim_p07_lever_arm",
+        "title": "Influence de l'angle d'application d'une force sur son moment",
+        "type": "manim",
+        "description": "Rotation du vecteur force F autour du point d'application P d'un levier OP et affichage du bras de levier d = OP * sin(alpha) et du moment M_Delta(F).",
+        "parameters": {
+          "duration_sec": 7,
+          "fps": 60,
+          "variables": [
+            "OP",
+            "F",
+            "alpha"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass LeverArmDemo(Scene):\n    def construct(self):\n        o_pt = LEFT * 2\n        p_pt = RIGHT * 1.5\n        lever = Line(o_pt, p_pt, stroke_width=5, color=GREY)\n        alpha = ValueTracker(PI / 6)\n        force = always_redraw(lambda: Arrow(\n            p_pt,\n            p_pt + 2.0 * np.array([np.cos(alpha.get_value()), np.sin(alpha.get_value()), 0]),\n            buff=0, color=RED\n        ))\n        label = always_redraw(lambda: MathTex(\n            f'\\\\mathcal{{M}}_\\\\Delta = {3.5 * 2.0 * np.sin(alpha.get_value()):.2f}\\\\,\\\\text{{N}}\\\\cdot\\\\text{{m}}'\n        ).to_edge(UP))\n        self.add(lever, Dot(o_pt), Dot(p_pt), force, label)\n        self.play(alpha.animate.set_value(5 * PI / 6), run_time=5)"
+      }
+    },
+    {
+      "page_number": 8,
+      "section": "III. Dynamique du solide en rotation autour d'un axe fixe",
+      "title": "Théorème du moment cinétique (TMC) et modélisation d'une liaison pivot",
+      "learning_objectives": [
+        "Énoncer et appliquer le théorème du moment cinétique par rapport à un axe fixe galiléen.",
+        "Modéliser une liaison pivot parfaite et une liaison pivot avec frottements fluide ou sec."
+      ],
+      "content_blocks": [
+        {
+          "type": "theorem",
+          "title": "Théorème du moment cinétique par rapport à un axe fixe",
+          "body": "Dans un référentiel galiléen $\\mathcal{R}$, la dérivée temporelle du moment cinétique scalaire d'un solide $\\mathcal{S}$ en rotation autour d'un axe fixe $\\Delta$ est égale à la somme des moments scalaires par rapport à $\\Delta$ des forces **extérieures** appliquées au solide : $$\\frac{\\mathrm{d}L_\\Delta}{\\mathrm{d}t} = J_\\Delta \\ddot{\\theta} = \\sum_{i} \\mathcal{M}_\\Delta(\\vec{F}_{i,\\text{ext}})$$"
+        },
+        {
+          "type": "proof",
+          "title": "Élimination des forces intérieures",
+          "body": "En appliquant le TMC à chaque élément $\\mathrm{d}m$ et en sommant sur tout le solide, le moment des forces intérieures $\\sum \\mathcal{M}_\\Delta(\\vec{F}_{\\text{int}})$ s'annule identiquement en vertu du principe des actions réciproques fort ($\\vec{f}_{i \\to j} = -\\vec{f}_{j \\to i}$ et forces colinéaires à $\\overrightarrow{P_i P_j}$)."
+        },
+        {
+          "type": "definition",
+          "title": "Modélisation des actions de liaison pivot",
+          "body": "L'action mécanique exercée par le bâti sur le solide via la liaison pivot d'axe $\\Delta$ se décompose en une résultante $\\vec{R}$ et un moment axial $\\Gamma_{\\text{liaison}}$ :\n- **Liaison pivot parfaite (sans frottement)** : $\\Gamma_{\\text{liaison}} = 0$.\n- **Frottement fluide** : $\\Gamma_f = -\\alpha \\dot{\\theta}$ avec $\\alpha > 0$ (en $\\text{N}\\cdot\\text{m}\\cdot\\text{s}\\cdot\\text{rad}^{-1}$).\n- **Frottement sec (lois de Coulomb)** : si $\\dot{\\theta} \\ne 0$, $\\Gamma_s = -\\Gamma_0\\,\\text{sgn}(\\dot{\\theta})$ ; si $\\dot{\\theta} = 0$, $|\\Gamma_s| \\le \\Gamma_0$."
+        }
+      ],
+      "illustration": {
+        "id": "fig_p08_liaison_pivot",
+        "title": "Frottements fluide et sec dans une liaison pivot",
+        "caption": "À gauche : décroissance exponentielle de theta_dot (frottement fluide). À droite : décroissance linéaire avec arrêt en temps fini (frottement sec).",
+        "svg": "<svg viewBox='0 0 460 220' xmlns='http://www.w3.org/2000/svg'><line x1='35' y1='180' x2='205' y2='180' stroke='#0f172a' stroke-width='1.5'/><line x1='35' y1='180' x2='35' y2='30' stroke='#0f172a' stroke-width='1.5'/><text x='198' y='195' font-size='12'>t</text><text x='18' y='35' font-size='12'>θ̇</text><path d='M35,45 Q85,155 200,176' fill='none' stroke='#2563eb' stroke-width='2.4'/><text x='65' y='65' font-size='12' fill='#2563eb'>Fluide : θ̇₀ e^(-t/τ)</text><line x1='255' y1='180' x2='425' y2='180' stroke='#0f172a' stroke-width='1.5'/><line x1='255' y1='180' x2='255' y2='30' stroke='#0f172a' stroke-width='1.5'/><text x='418' y='195' font-size='12'>t</text><text x='238' y='35' font-size='12'>θ̇</text><line x1='255' y1='45' x2='375' y2='180' stroke='#dc2626' stroke-width='2.4'/><line x1='375' y1='180' x2='420' y2='180' stroke='#dc2626' stroke-width='2.4'/><circle cx='375' cy='180' r='3.5' fill='#dc2626'/><text x='362' y='196' font-size='12' fill='#dc2626'>t_arrêt</text><text x='295' y='65' font-size='12' fill='#dc2626'>Sec : θ̇₀ - (Γ₀/J)t</text></svg>"
+      },
+      "animation": {
+        "id": "anim_p08_friction_comparison",
+        "title": "Freinage d'un volant d'inertie : frottement fluide vs frottement sec",
+        "type": "manim",
+        "description": "Simulation comparative montrant deux volants lancés à la même vitesse initiale theta_dot_0 : l'un s'arrête asymptotiquement (fluide), l'autre s'immobilise brutalement à t_arrêt (Coulomb).",
+        "parameters": {
+          "duration_sec": 7,
+          "fps": 60,
+          "variables": [
+            "omega_0",
+            "alpha_f",
+            "Gamma_0",
+            "J_Delta"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass FrictionDecay(Scene):\n    def construct(self):\n        ax = Axes(x_range=[0, 5, 1], y_range=[0, 5, 1], x_length=7, y_length=4.5)\n        labels = ax.get_axis_labels(x_label='t', y_label='\\\\dot{\\\\theta}(t)')\n        fluid = ax.plot(lambda t: 4.0 * np.exp(-0.8 * t), color=BLUE)\n        dry = ax.plot(lambda t: max(0.0, 4.0 - 1.3 * t), color=RED)\n        l_f = Text('Frottement fluide', color=BLUE, font_size=22).to_corner(UR)\n        l_d = Text('Frottement sec (arrêt fini)', color=RED, font_size=22).next_to(l_f, DOWN)\n        self.play(Create(ax), Write(labels), Write(l_f), Write(l_d))\n        self.play(Create(fluid), Create(dry), run_time=4)"
+      }
+    },
+    {
+      "page_number": 9,
+      "section": "III. Dynamique du solide en rotation autour d'un axe fixe",
+      "title": "Théorème de la résultante cinétique et actions de liaison sur l'axe",
+      "learning_objectives": [
+        "Appliquer le théorème de la résultante cinétique (TRC) au centre d'inertie G.",
+        "Déterminer les composantes de la réaction de liaison exercée par l'axe sur le solide.",
+        "Comprendre le phénomène de balourd statique et la condition d'équilibrage."
+      ],
+      "content_blocks": [
+        {
+          "type": "theorem",
+          "title": "Théorème de la résultante cinétique (TRC)",
+          "body": "Dans un référentiel galiléen $\\mathcal{R}$, le centre d'inertie $G$ d'un solide de masse $M$ se déplace comme un point matériel de masse $M$ auquel seraient appliquées toutes les forces extérieures : $$M\\,\\vec{a}(G/\\mathcal{R}) = \\sum_{i} \\vec{F}_{i,\\text{ext}}$$"
+        },
+        {
+          "type": "method",
+          "title": "Calcul de la réaction d'axe R",
+          "body": "Alors que le TMC scalaire selon $\\Delta$ élimine la réaction de l'axe $\\vec{R}$ (puisque sa droite d'action coupe $\\Delta$), le TRC permet de la calculer :\n1. Déterminer $\\theta(t)$, $\\dot{\\theta}(t)$ et $\\ddot{\\theta}(t)$ grâce au TMC ou au TEC.\n2. Exprimer l'accélération de $G$ (situé à la distance $d = HG$ de $\\Delta$) : $$\\vec{a}(G) = -d\\dot{\\theta}^2\\,\\vec{u}_r + d\\ddot{\\theta}\\,\\vec{u}_\\theta$$\n3. Projeter $M\\vec{a}(G) = \\vec{R} + \\sum \\vec{F}_{\\text{autres}}$ sur $\\vec{u}_r$, $\\vec{u}_\\theta$ et $\\vec{u}_z$."
+        },
+        {
+          "type": "remark",
+          "title": "Balourd et équilibrage statique",
+          "body": "Pour un rotor tournant à vitesse constante $\\dot{\\theta} = \\omega$, si $G \\notin \\Delta$ ($d \\ne 0$), l'axe exerce une force radiale tournante $R_r = -Md\\omega^2$ qui génère des vibrations destructrices dans les paliers. L'**équilibrage statique** consiste à ramener $G$ sur l'axe $\\Delta$ ($d = 0$)."
+        }
+      ],
+      "illustration": {
+        "id": "fig_p09_reaction_axe",
+        "title": "Solide déséquilibré et réaction de liaison de l'axe",
+        "caption": "Lorsque G n'est pas sur l'axe Delta, son accélération centripète impose une réaction radiale R_r proportionnelle à d * theta_dot^2.",
+        "svg": "<svg viewBox='0 0 420 250' xmlns='http://www.w3.org/2000/svg'><defs><marker id='r1' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#dc2626'/></marker><marker id='b1' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#2563eb'/></marker></defs><circle cx='185' cy='125' r='78' fill='#f8fafc' stroke='#475569' stroke-width='2'/><circle cx='185' cy='125' r='4.5' fill='#0f172a'/><text x='155' y='120' font-size='13' fill='#0f172a'>Δ (H)</text><circle cx='235' cy='95' r='5' fill='#2563eb'/><text x='243' y='92' font-size='13' fill='#2563eb'>G</text><line x1='185' y1='125' x2='235' y2='95' stroke='#64748b' stroke-width='1.5' stroke-dasharray='3,3'/><text x='204' y='105' font-size='12'>d</text><line x1='185' y1='125' x2='245' y2='89' stroke='#dc2626' stroke-width='2.4' marker-end='url(#r1)'/><text x='248' y='80' font-size='12' fill='#dc2626'>R_r (composante centrifuge)</text><line x1='235' y1='95' x2='235' y2='165' stroke='#2563eb' stroke-width='2.2' marker-end='url(#b1)'/><text x='242' y='162' font-size='13' fill='#2563eb'>Mg</text></svg>"
+      },
+      "animation": {
+        "id": "anim_p09_unbalance",
+        "title": "Force de balourd tournante sur un palier",
+        "type": "manim",
+        "description": "Rotation d'un disque excentré montrant le vecteur force exercé par le rotor sur le palier qui tourne avec le solide et croît comme le carré de la vitesse angulaire.",
+        "parameters": {
+          "duration_sec": 6,
+          "fps": 60,
+          "variables": [
+            "d",
+            "omega"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass RotorUnbalance(Scene):\n    def construct(self):\n        th = ValueTracker(0)\n        disk = Circle(radius=1.8, color=BLUE, fill_opacity=0.15)\n        pivot = Dot(ORIGIN, color=BLACK)\n        g_dot = always_redraw(lambda: Dot(0.7 * np.array([np.cos(th.get_value()), np.sin(th.get_value()), 0]), color=BLUE))\n        force_bearing = always_redraw(lambda: Arrow(\n            ORIGIN,\n            2.2 * np.array([np.cos(th.get_value()), np.sin(th.get_value()), 0]),\n            buff=0, color=RED\n        ))\n        txt = MathTex(r'\\|\\vec{F}_{\\text{palier}}\\| = M d \\omega^2', color=RED).to_edge(UP)\n        self.add(disk, pivot, g_dot, force_bearing, txt)\n        self.play(th.animate.set_value(4 * PI), run_time=5, rate_func=linear)"
+      }
+    },
+    {
+      "page_number": 10,
+      "section": "IV. Approche énergétique du solide en rotation",
+      "title": "Puissance des actions mécaniques, théorème de l'énergie cinétique et intégrale première",
+      "learning_objectives": [
+        "Exprimer la puissance d'une force ou d'un couple agissant sur un solide en rotation autour d'un axe fixe.",
+        "Justifier la nullité de la puissance des forces intérieures.",
+        "Utiliser le théorème de l'énergie cinétique (TEC) et la conservation de l'énergie mécanique."
+      ],
+      "content_blocks": [
+        {
+          "type": "formula",
+          "title": "Puissance d'une force appliquée à un solide en rotation",
+          "body": "La puissance développée dans $\\mathcal{R}$ par une force $\\vec{F}$ appliquée en $P \\in \\mathcal{S}$ vaut : $$\\mathcal{P}(\\vec{F}/\\mathcal{R}) = \\vec{F} \\cdot \\vec{v}(P/\\mathcal{R}) = \\vec{F} \\cdot (\\vec{\\Omega} \\wedge \\overrightarrow{OP}) = (\\overrightarrow{OP} \\wedge \\vec{F}) \\cdot \\vec{\\Omega} = \\mathcal{M}_\\Delta(\\vec{F})\\,\\dot{\\theta}$$ De même, un couple de moment axial $\\Gamma$ développe la puissance $\\mathcal{P} = \\Gamma\\dot{\\theta}$."
+        },
+        {
+          "type": "theorem",
+          "title": "Puissance des forces intérieures et théorème de la puissance cinétique",
+          "body": "Pour tout solide indéformable, la puissance des forces intérieures est **identiquement nulle** : $\\mathcal{P}_{\\text{int}} = 0$. Le théorème de la puissance cinétique s'écrit donc : $$\\frac{\\mathrm{d}\\mathcal{E}_c}{\\mathrm{d}t} = J_\\Delta \\dot{\\theta}\\ddot{\\theta} = \\mathcal{P}_{\\text{ext}} = \\left(\\sum_i \\mathcal{M}_\\Delta(\\vec{F}_{i,\\text{ext}})\\right)\\dot{\\theta}$$"
+        },
+        {
+          "type": "theorem",
+          "title": "Énergie potentielle de pesanteur et énergie mécanique",
+          "body": "Dans un champ de pesanteur uniforme $\\vec{g} = -g\\vec{u}_z$, l'énergie potentielle de pesanteur d'un solide de masse $M$ est entièrement déterminée par la cote $z_G$ de son centre d'inertie : $$\\mathcal{E}_{p,\\text{pes}} = \\iiint_{\\mathcal{S}} g z\\,\\mathrm{d}m = M g z_G + \\text{cte}$$ Si toutes les forces extérieures qui travaillent sont conservatives, l'énergie mécanique $\\mathcal{E}_m = \\mathcal{E}_c + \\mathcal{E}_p$ se conserve ($\\frac{\\mathrm{d}\\mathcal{E}_m}{\\mathrm{d}t} = 0$), fournissant directement une intégrale première du mouvement."
+        }
+      ],
+      "illustration": {
+        "id": "fig_p10_energie_potentielle",
+        "title": "Énergie potentielle de pesanteur d'un solide",
+        "caption": "La cote z_G(theta) du centre d'inertie G fixe l'énergie potentielle de pesanteur E_p = M g z_G.",
+        "svg": "<svg viewBox='0 0 420 240' xmlns='http://www.w3.org/2000/svg'><defs><marker id='uZ' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#0f172a'/></marker></defs><line x1='70' y1='210' x2='70' y2='25' stroke='#0f172a' stroke-width='1.8' marker-end='url(#uZ)'/><text x='52' y='35' font-size='14'>z</text><line x1='55' y1='190' x2='375' y2='190' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,4'/><text x='325' y='206' font-size='12' fill='#64748b'>z = 0 (réf)</text><circle cx='205' cy='60' r='4.5' fill='#0f172a'/><text x='185' y='55' font-size='13'>Δ</text><line x1='205' y1='60' x2='205' y2='185' stroke='#cbd5e1' stroke-width='1.2' stroke-dasharray='3,3'/><line x1='205' y1='60' x2='275' y2='145' stroke='#2563eb' stroke-width='4'/><circle cx='275' cy='145' r='5' fill='#dc2626'/><text x='284' y='148' font-size='13' fill='#dc2626'>G</text><line x1='70' y1='145' x2='275' y2='145' stroke='#dc2626' stroke-width='1.3' stroke-dasharray='3,3'/><text x='25' y='149' font-size='12' fill='#dc2626'>z_G(θ)</text><path d='M205,105 A45,45 0 0,0 234,95' fill='none' stroke='#2563eb' stroke-width='1.5'/><text x='215' y='122' font-size='13' fill='#2563eb'>θ</text></svg>"
+      },
+      "animation": {
+        "id": "anim_p10_energy_bars",
+        "title": "Échange entre énergie cinétique et énergie potentielle",
+        "type": "manim",
+        "description": "Diagramme en barres dynamiques illustrant la conservation de E_m = E_c + E_p au cours d'une oscillation complète d'un solide pesant.",
+        "parameters": {
+          "duration_sec": 6,
+          "fps": 60,
+          "variables": [
+            "E_m",
+            "theta_max"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass EnergyExchange(Scene):\n    def construct(self):\n        t = ValueTracker(0)\n        bar_ec = always_redraw(lambda: Rectangle(width=1.0, height=3.0 * np.sin(t.get_value())**2 + 0.05, color=BLUE, fill_opacity=0.8).move_to(LEFT * 2 + DOWN * (1.5 - 1.5 * np.sin(t.get_value())**2)))\n        bar_ep = always_redraw(lambda: Rectangle(width=1.0, height=3.0 * np.cos(t.get_value())**2 + 0.05, color=GREEN, fill_opacity=0.8).move_to(ORIGIN + DOWN * (1.5 - 1.5 * np.cos(t.get_value())**2)))\n        bar_em = Rectangle(width=1.0, height=3.05, color=RED, fill_opacity=0.8).move_to(RIGHT * 2)\n        l1 = Text('Ec', font_size=24).move_to(LEFT * 2 + DOWN * 2.2)\n        l2 = Text('Ep', font_size=24).move_to(DOWN * 2.2)\n        l3 = Text('Em = cte', font_size=24).move_to(RIGHT * 2 + DOWN * 2.2)\n        self.add(bar_ec, bar_ep, bar_em, l1, l2, l3)\n        self.play(t.animate.set_value(2 * PI), run_time=5, rate_func=linear)"
+      }
+    },
+    {
+      "page_number": 11,
+      "section": "V. Applications fondamentales",
+      "title": "Le pendule pesant : équation du mouvement, petites oscillations et portrait de phase",
+      "learning_objectives": [
+        "Établir l'équation différentielle du pendule pesant par le TMC et par le TEC.",
+        "Déterminer la période des petites oscillations et la longueur du pendule simple synchrone.",
+        "Analyser les régimes oscillatoire et révolutif sur le portrait de phase."
+      ],
+      "content_blocks": [
+        {
+          "type": "definition",
+          "title": "Modèle du pendule pesant",
+          "body": "Tout solide rigide mobile sans frottement autour d'un axe fixe horizontal $\\Delta$ ne passant pas par son centre d'inertie $G$ constitue un **pendule pesant**. On note $M$ sa masse, $d = OG > 0$ la distance de $G$ à $\\Delta$, et $J_\\Delta$ son moment d'inertie."
+        },
+        {
+          "type": "proof",
+          "title": "Équation différentielle et période propre",
+          "body": "En repérant l'écart à la verticale descendante par $\\theta$, le moment du poids vaut $\\mathcal{M}_\\Delta(M\\vec{g}) = -Mgd\\sin\\theta$ et celui de la réaction d'axe est nul. Le TMC donne : $$J_\\Delta \\ddot{\\theta} + Mgd\\sin\\theta = 0 \\iff \\ddot{\\theta} + \\frac{Mgd}{J_\\Delta}\\sin\\theta = 0$$ Dans l'approximation des **petites oscillations** ($|\\theta| \\ll 1\\text{ rad}$, $\\sin\\theta \\approx \\theta$), on obtient un oscillateur harmonique de pulsation propre $\\omega_0 = \\sqrt{\\frac{Mgd}{J_\\Delta}}$ et de période : $$T_0 = 2\\pi\\sqrt{\\frac{J_\\Delta}{Mgd}} = 2\\pi\\sqrt{\\frac{\\ell_{\\text{eq}}}{g}} \\quad \\text{avec} \\quad \\ell_{\\text{eq}} = \\frac{J_\\Delta}{Md}$$"
+        },
+        {
+          "type": "remark",
+          "title": "Analyse énergétique et portrait de phase",
+          "body": "L'énergie mécanique s'écrit $\\mathcal{E}_m = \\frac{1}{2}J_\\Delta\\dot{\\theta}^2 + Mgd(1 - \\cos\\theta)$ (en prenant $\\mathcal{E}_p(0) = 0$) :\n- Si $\\mathcal{E}_m < 2Mgd$ : **régime oscillatoire** autour de $\\theta = 0$ (trajectoires fermées dans le plan de phase $(\\theta, \\dot{\\theta})$).\n- Si $\\mathcal{E}_m = 2Mgd$ : **séparatrice** reliant les équilibres instables $\\theta = \\pm \\pi$.\n- Si $\\mathcal{E}_m > 2Mgd$ : **régime révolutif** (tours complets sans rebroussement)."
+        }
+      ],
+      "illustration": {
+        "id": "fig_p11_pendule_pesant",
+        "title": "Pendule pesant et son portrait de phase",
+        "caption": "À gauche : schéma mécanique du pendule pesant. À droite : trajectoires de phase (oscillations, séparatrice et révolutions).",
+        "svg": "<svg viewBox='0 0 470 235' xmlns='http://www.w3.org/2000/svg'><defs><marker id='pArr' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#dc2626'/></marker></defs><circle cx='95' cy='45' r='4' fill='#0f172a'/><text x='75' y='45' font-size='12'>Δ</text><line x1='95' y1='45' x2='95' y2='195' stroke='#94a3b8' stroke-dasharray='4,3'/><path d='M95,45 C125,55 155,115 135,165 C115,195 75,180 75,130 C75,85 80,55 95,45 Z' fill='#eff6ff' stroke='#2563eb' stroke-width='2'/><circle cx='108' cy='125' r='4' fill='#dc2626'/><text x='115' y='125' font-size='12' fill='#dc2626'>G</text><line x1='108' y1='125' x2='108' y2='182' stroke='#dc2626' stroke-width='2' marker-end='url(#pArr)'/><text x='114' y='182' font-size='12' fill='#dc2626'>Mg</text><line x1='215' y1='120' x2='445' y2='120' stroke='#0f172a' stroke-width='1.4'/><line x1='330' y1='210' x2='330' y2='30' stroke='#0f172a' stroke-width='1.4'/><text x='438' y='134' font-size='12'>θ</text><text x='336' y='38' font-size='12'>θ̇</text><ellipse cx='330' cy='120' rx='35' ry='22' fill='none' stroke='#2563eb' stroke-width='1.8'/><path d='M240,120 Q330,45 420,120 Q330,195 240,120 Z' fill='none' stroke='#dc2626' stroke-width='1.8' stroke-dasharray='4,3'/><path d='M235,62 Q330,32 425,62' fill='none' stroke='#059669' stroke-width='1.8'/><text x='352' y='46' font-size='11' fill='#059669'>Révolutif</text><text x='368' y='82' font-size='11' fill='#dc2626'>Séparatrice</text></svg>"
+      },
+      "animation": {
+        "id": "anim_p11_phase_portrait",
+        "title": "Portrait de phase complet du pendule pesant",
+        "type": "manim",
+        "description": "Tracé animé des courbes iso-énergie dans le plan (theta, theta_dot) pour différentes énergies mécaniques croissantes.",
+        "parameters": {
+          "duration_sec": 7,
+          "fps": 60,
+          "variables": [
+            "omega_0",
+            "E_m"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass PendulumPhasePortrait(Scene):\n    def construct(self):\n        ax = Axes(x_range=[-4, 4, 1], y_range=[-3, 3, 1], x_length=8, y_length=4.5)\n        labels = ax.get_axis_labels(x_label='\\\\theta', y_label='\\\\dot{\\\\theta}')\n        osc = ax.plot_implicit_curve(lambda x, y: 0.5*y**2 + (1 - np.cos(x)) - 0.6, color=BLUE)\n        sep = ax.plot_implicit_curve(lambda x, y: 0.5*y**2 + (1 - np.cos(x)) - 2.0, color=RED)\n        rev = ax.plot_implicit_curve(lambda x, y: 0.5*y**2 + (1 - np.cos(x)) - 2.7, color=GREEN)\n        self.play(Create(ax), Write(labels))\n        self.play(Create(osc))\n        self.play(Create(sep))\n        self.play(Create(rev))\n        self.wait()"
+      }
+    },
+    {
+      "page_number": 12,
+      "section": "V. Applications fondamentales",
+      "title": "Le pendule de torsion et l'analogie électromécanique",
+      "learning_objectives": [
+        "Établir l'équation du mouvement d'un pendule de torsion.",
+        "Exploiter l'isochronisme rigoureux des oscillations de torsion pour mesurer un moment d'inertie.",
+        "Établir l'analogie formelle entre un pendule de torsion amorti forcé et un circuit RLC série."
+      ],
+      "content_blocks": [
+        {
+          "type": "definition",
+          "title": "Couple de rappel de torsion",
+          "body": "Un solide suspendu par son centre d'inertie $G$ à un fil métallique vertical encastré en haut subit, lorsqu'il est tourné d'un angle $\\theta$ autour de l'axe vertical $\\Delta$ du fil, un **couple de rappel élastique** proportionnel à l'angle de torsion : $$\\Gamma_{\\text{fil}} = -C\\theta$$ où $C > 0$ est la **constante de torsion** du fil (en $\\text{N}\\cdot\\text{m}\\cdot\\text{rad}^{-1}$), et l'énergie potentielle élastique associée vaut $\\mathcal{E}_{p,\\text{torsion}} = \\frac{1}{2}C\\theta^2$."
+        },
+        {
+          "type": "formula",
+          "title": "Équation différentielle et période propre",
+          "body": "En l'absence de frottement, le TMC donne : $$J_\\Delta \\ddot{\\theta} + C\\theta = 0 \\iff \\ddot{\\theta} + \\omega_0^2 \\theta = 0 \\quad \\text{avec} \\quad \\omega_0 = \\sqrt{\\frac{C}{J_\\Delta}} \\quad \\text{et} \\quad T_0 = 2\\pi\\sqrt{\\frac{J_\\Delta}{C}}$$ Contrairement au pendule pesant, l'oscillateur est **rigoureusement harmonique** même aux grandes amplitudes (dans la limite d'élasticité du fil)."
+        },
+        {
+          "type": "method",
+          "title": "Analogie électromécanique complète (régime forcé)",
+          "body": "En présence d'un frottement fluide $-\\alpha\\dot{\\theta}$ et d'un couple excitateur $\\Gamma_{\\text{exc}}(t) = \\Gamma_m\\cos(\\omega t)$, l'équation $J_\\Delta\\ddot{\\theta} + \\alpha\\dot{\\theta} + C\\theta = \\Gamma_m\\cos(\\omega t)$ est strictement analogue à celle d'un circuit $RLC$ série : $$J_\\Delta \\leftrightarrow L, \\quad \\alpha \\leftrightarrow R, \\quad C \\leftrightarrow \\frac{1}{C_{\\text{élec}}}, \\quad \\theta \\leftrightarrow q, \\quad \\dot{\\theta} \\leftrightarrow i, \\quad \\Gamma_{\\text{exc}} \\leftrightarrow u(t)$$"
+        }
+      ],
+      "illustration": {
+        "id": "fig_p12_pendule_torsion",
+        "title": "Schéma d'un pendule de torsion",
+        "caption": "Fil de torsion de constante C exerçant un couple de rappel Gamma = -C * theta sur un disque horizontal.",
+        "svg": "<svg viewBox='0 0 420 245' xmlns='http://www.w3.org/2000/svg'><line x1='150' y1='25' x2='270' y2='25' stroke='#0f172a' stroke-width='4'/><line x1='165' y1='25' x2='175' y2='15' stroke='#0f172a' stroke-width='1.5'/><line x1='190' y1='25' x2='200' y2='15' stroke='#0f172a' stroke-width='1.5'/><line x1='215' y1='25' x2='225' y2='15' stroke='#0f172a' stroke-width='1.5'/><line x1='240' y1='25' x2='250' y2='15' stroke='#0f172a' stroke-width='1.5'/><line x1='210' y1='25' x2='210' y2='155' stroke='#334155' stroke-width='2.5'/><text x='220' y='88' font-size='13' fill='#334155'>Fil (constante C)</text><ellipse cx='210' cy='155' rx='105' ry='32' fill='#eff6ff' stroke='#2563eb' stroke-width='2.2'/><line x1='210' y1='155' x2='295' y2='170' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='210' y1='155' x2='275' y2='182' stroke='#dc2626' stroke-width='2.2'/><text x='295' y='182' font-size='13' fill='#dc2626'>θ(t)</text><path d='M165,195 C195,212 245,210 268,192' fill='none' stroke='#059669' stroke-width='2'/><text x='160' y='226' font-size='13' fill='#059669'>Couple de rappel : Γ = -Cθ</text></svg>"
+      },
+      "animation": {
+        "id": "anim_p12_torsion_osc",
+        "title": "Oscillations harmoniques d'un pendule de torsion",
+        "type": "manim",
+        "description": "Animation de la rotation alternée d'un disque suspendu à un fil avec tracé simultané de la sinusoïde theta(t) = theta_m * cos(omega_0 * t).",
+        "parameters": {
+          "duration_sec": 6,
+          "fps": 60,
+          "variables": [
+            "C",
+            "J_Delta",
+            "theta_m"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass TorsionPendulum(Scene):\n    def construct(self):\n        t = ValueTracker(0)\n        disk = Circle(radius=1.5, color=BLUE, fill_opacity=0.2).shift(LEFT * 3)\n        ref_line = DashedLine(disk.get_center(), disk.get_center() + RIGHT * 1.5, color=GREY)\n        needle = always_redraw(lambda: Line(\n            disk.get_center(),\n            disk.get_center() + 1.5 * np.array([np.cos(0.9*np.cos(2*t.get_value())), np.sin(0.9*np.cos(2*t.get_value())), 0]),\n            color=RED, stroke_width=4\n        ))\n        ax = Axes(x_range=[0, 6.3, 1], y_range=[-1.2, 1.2, 0.5], x_length=5, y_length=3.5).shift(RIGHT * 2.5)\n        curve = always_redraw(lambda: ax.plot(lambda x: 0.9 * np.cos(2 * x), x_range=[0, max(0.01, t.get_value())], color=RED))\n        self.add(disk, ref_line, needle, ax, curve)\n        self.play(t.animate.set_value(2 * PI), run_time=5, rate_func=linear)"
+      }
+    },
+    {
+      "page_number": 13,
+      "section": "V. Applications fondamentales",
+      "title": "Systèmes couplés translation-rotation : poulie massive et machine d'Atwood",
+      "learning_objectives": [
+        "Écrire la relation cinématique de non-glissement entre un fil inextensible et une poulie.",
+        "Comprendre pourquoi les tensions des deux brins d'un fil de part et d'autre d'une poulie massive en accélération sont distinctes.",
+        "Résoudre le mouvement par couplage PFD-TMC ou par le théorème de l'énergie cinétique."
+      ],
+      "content_blocks": [
+        {
+          "type": "method",
+          "title": "Liaison cinématique fil-poulie",
+          "body": "Considérons deux masses $m_1 > m_2$ reliées par un fil inextensible de masse négligeable passant sur la gorge d'une poulie homogène (rayon $R$, moment d'inertie $J_\\Delta$) mobile sans frottement autour de son axe horizontal $\\Delta$. Si le fil ne glisse pas sur la poulie : $$v_1 = v_2 = v = R\\dot{\\theta} \\implies a_1 = a_2 = a = R\\ddot{\\theta}$$"
+        },
+        {
+          "type": "proof",
+          "title": "Résolution dynamique (isolement des trois sous-systèmes)",
+          "body": "- **Masse $m_1$ (descendante)** : $m_1 a = m_1 g - T_1$\n- **Masse $m_2$ (montante)** : $m_2 a = T_2 - m_2 g$\n- **Poulie (TMC autour de $\\Delta$)** : $J_\\Delta \\ddot{\\theta} = (T_1 - T_2)R$\nEn substituant $\\ddot{\\theta} = a/R$ et en sommant les équations : $$\\left(m_1 + m_2 + \\frac{J_\\Delta}{R^2}\\right) a = (m_1 - m_2)g \\implies a = \\frac{(m_1 - m_2)g}{m_1 + m_2 + \\frac{J_\\Delta}{R^2}}$$"
+        },
+        {
+          "type": "remark",
+          "title": "Inégalité des tensions T_1 et T_2",
+          "body": "Lorsque $a \\ne 0$ et $J_\\Delta \\ne 0$, on obtient $T_1 - T_2 = \\frac{J_\\Delta a}{R^2} > 0$, soit $T_1 > T_2$. L'hypothèse classique $T_1 = T_2$ n'est valable que si la poulie est **sans masse** ($J_\\Delta = 0$) ou en mouvement uniforme ($a = 0$)."
+        }
+      ],
+      "illustration": {
+        "id": "fig_p13_atwood_poulie",
+        "title": "Machine d'Atwood avec poulie massive",
+        "caption": "Bilan des forces sur les deux masses et sur la poulie : T_1 > T_2 dès que la poulie possède une inertie non nulle.",
+        "svg": "<svg viewBox='0 0 420 260' xmlns='http://www.w3.org/2000/svg'><defs><marker id='uArr' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#2563eb'/></marker><marker id='dArr' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#dc2626'/></marker></defs><circle cx='210' cy='65' r='42' fill='#f1f5f9' stroke='#0f172a' stroke-width='2.2'/><circle cx='210' cy='65' r='4' fill='#0f172a'/><text x='218' y='62' font-size='12'>J_Δ, R</text><line x1='168' y1='65' x2='168' y2='185' stroke='#334155' stroke-width='1.8'/><line x1='252' y1='65' x2='252' y2='155' stroke='#334155' stroke-width='1.8'/><rect x='148' y='185' width='40' height='36' fill='#dbeafe' stroke='#1d4ed8' stroke-width='2'/><text x='158' y='207' font-size='13'>m₁</text><rect x='236' y='155' width='32' height='28' fill='#fee2e2' stroke='#dc2626' stroke-width='2'/><text x='244' y='173' font-size='13'>m₂</text><line x1='168' y1='185' x2='168' y2='140' stroke='#2563eb' stroke-width='2.2' marker-end='url(#uArr)'/><text x='142' y='150' font-size='12' fill='#2563eb'>T₁</text><line x1='168' y1='221' x2='168' y2='252' stroke='#dc2626' stroke-width='2.2' marker-end='url(#dArr)'/><text x='135' y='248' font-size='12' fill='#dc2626'>m₁g</text><line x1='252' y1='155' x2='252' y2='118' stroke='#2563eb' stroke-width='2.2' marker-end='url(#uArr)'/><text x='260' y='126' font-size='12' fill='#2563eb'>T₂</text><line x1='252' y1='183' x2='252' y2='210' stroke='#dc2626' stroke-width='2.2' marker-end='url(#dArr)'/><text x='260' y='208' font-size='12' fill='#dc2626'>m₂g</text></svg>"
+      },
+      "animation": {
+        "id": "anim_p13_atwood_motion",
+        "title": "Mouvement couplé d'une machine d'Atwood",
+        "type": "manim",
+        "description": "Descente accélérée de m1, montée de m2 et rotation synchronisée de la poulie avec conservation de l'énergie mécanique globale.",
+        "parameters": {
+          "duration_sec": 6,
+          "fps": 60,
+          "variables": [
+            "m_1",
+            "m_2",
+            "J_Delta",
+            "R"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass AtwoodPulley(Scene):\n    def construct(self):\n        t = ValueTracker(0)\n        a = 0.35\n        R = 0.7\n        pulley = Circle(radius=R, color=BLACK).shift(UP * 2)\n        spoke = always_redraw(lambda: Line(pulley.get_center(), pulley.get_center() + R * np.array([np.cos(0.5*a*t.get_value()**2/R), np.sin(0.5*a*t.get_value()**2/R), 0]), color=BLUE))\n        m1 = always_redraw(lambda: Square(side=0.6, color=BLUE, fill_opacity=0.5).move_to(LEFT * R + UP * (0.2 - 0.5*a*t.get_value()**2)))\n        m2 = always_redraw(lambda: Square(side=0.45, color=RED, fill_opacity=0.5).move_to(RIGHT * R + DOWN * (0.8 - 0.5*a*t.get_value()**2)))\n        self.add(pulley, spoke, m1, m2)\n        self.play(t.animate.set_value(2.4), run_time=4.5, rate_func=linear)"
+      }
+    },
+    {
+      "page_number": 14,
+      "section": "VI. Mouvement plan général et roulement sans glissement",
+      "title": "Théorèmes de König et cinématique du roulement sans glissement (RSG)",
+      "learning_objectives": [
+        "Exprimer l'énergie cinétique et le moment cinétique d'un solide en mouvement plan général (théorèmes de König).",
+        "Définir la vitesse de glissement au point de contact et la condition de roulement sans glissement (RSG).",
+        "Démontrer la nullité de la puissance des actions de contact en régime de RSG."
+      ],
+      "content_blocks": [
+        {
+          "type": "theorem",
+          "title": "Théorèmes de König en mouvement plan",
+          "body": "Pour un solide $\\mathcal{S}$ en mouvement plan (translation de $G$ dans un plan $\\Pi$ et rotation autour d'un axe $\\Delta_G$ passant par $G$ et perpendiculaire à $\\Pi$), le référentiel barycentrique $\\mathcal{R}^*$ est en translation par rapport à $\\mathcal{R}$ : $$\\mathcal{E}_c(\\mathcal{S}/\\mathcal{R}) = \\frac{1}{2} M v(G/\\mathcal{R})^2 + \\frac{1}{2} J_{\\Delta_G} \\dot{\\theta}^2$$ $$\\vec{L}_O(\\mathcal{S}/\\mathcal{R}) = \\overrightarrow{OG} \\wedge M\\vec{v}(G/\\mathcal{R}) + J_{\\Delta_G}\\dot{\\theta}\\,\\vec{u}_z$$"
+        },
+        {
+          "type": "definition",
+          "title": "Condition de roulement sans glissement (RSG)",
+          "body": "Soit une roue ou un cylindre de rayon $R$ roulant sur un support fixe $\\mathcal{R}_0$. Au point géométrique de contact $I$, on définit la **vitesse de glissement** par $\\vec{v}_g = \\vec{v}(I \\in \\mathcal{S}/\\mathcal{R}_0)$. Le **roulement sans glissement** correspond à : $$\\vec{v}(I \\in \\mathcal{S}/\\mathcal{R}_0) = \\vec{0}$$ Par la relation de Varignon entre $I$ et $G$ (avec $\\overrightarrow{IG} = R\\vec{u}_y$ et $\\vec{\\Omega} = -\\dot{\\theta}\\vec{u}_z$ pour un roulement vers $+\\vec{u}_x$) : $$\\vec{v}(G) = \\vec{v}(I \\in \\mathcal{S}) + \\vec{\\Omega} \\wedge \\overrightarrow{IG} = (-\\dot{\\theta}\\vec{u}_z) \\wedge (R\\vec{u}_y) = R\\dot{\\theta}\\,\\vec{u}_x$$"
+        },
+        {
+          "type": "remark",
+          "title": "Propriété énergétique fondamentale du RSG",
+          "body": "La puissance de la réaction du support $\\vec{R} = \\vec{N} + \\vec{T}$ vaut $\\mathcal{P}(\\vec{R}) = \\vec{R} \\cdot \\vec{v}(I \\in \\mathcal{S}) = 0$ puisque $\\vec{v}(I \\in \\mathcal{S}) = \\vec{0}$. Ainsi, **en régime de roulement sans glissement, la force de frottement statique $\\vec{T}$ ne travaille pas** : il n'y a aucune dissipation d'énergie mécanique !"
+        }
+      ],
+      "illustration": {
+        "id": "fig_p14_rsg_champ_vitesses",
+        "title": "Champ des vitesses d'une roue en roulement sans glissement",
+        "caption": "Profil linéaire des vitesses : nulle au point de contact I (centre instantané de rotation), égale à v_G en G et à 2 v_G au sommet S.",
+        "svg": "<svg viewBox='0 0 430 245' xmlns='http://www.w3.org/2000/svg'><defs><marker id='vArr' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#2563eb'/></marker></defs><line x1='45' y1='195' x2='385' y2='195' stroke='#0f172a' stroke-width='2.5'/><circle cx='185' cy='120' r='75' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2.2'/><circle cx='185' cy='195' r='4' fill='#dc2626'/><text x='172' y='213' font-size='13' fill='#dc2626'>I (v_I = 0)</text><circle cx='185' cy='120' r='4' fill='#0f172a'/><text x='167' y='116' font-size='13'>G</text><circle cx='185' cy='45' r='4' fill='#0f172a'/><text x='167' y='38' font-size='13'>S</text><line x1='185' y1='195' x2='185' y2='45' stroke='#64748b' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='185' y1='120' x2='260' y2='120' stroke='#2563eb' stroke-width='2.4' marker-end='url(#vArr)'/><text x='266' y='124' font-size='13' fill='#2563eb'>v(G) = Rθ̇ u_x</text><line x1='185' y1='45' x2='335' y2='45' stroke='#2563eb' stroke-width='2.4' marker-end='url(#vArr)'/><text x='340' y='49' font-size='13' fill='#2563eb'>v(S) = 2v(G)</text><line x1='185' y1='195' x2='335' y2='45' stroke='#dc2626' stroke-width='1.5' stroke-dasharray='3,3'/></svg>"
+      },
+      "animation": {
+        "id": "anim_p14_cycloid_rsg",
+        "title": "Trajectoire cycloïdale et champ des vitesses en RSG",
+        "type": "manim",
+        "description": "Avancement d'une roue en roulement sans glissement traçant la cycloïde d'un point périphérique (avec point de rebroussement à vitesse nulle au contact du sol).",
+        "parameters": {
+          "duration_sec": 7,
+          "fps": 60,
+          "variables": [
+            "R",
+            "omega"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass CycloidRolling(Scene):\n    def construct(self):\n        R = 1.0\n        th = ValueTracker(0)\n        ground = Line(LEFT * 5, RIGHT * 5, color=BLACK).shift(DOWN * 1.2)\n        wheel = always_redraw(lambda: Circle(radius=R, color=BLUE).move_to(LEFT * 3.5 + RIGHT * R * th.get_value() + DOWN * (1.2 - R)))\n        pt_p = always_redraw(lambda: Dot(\n            LEFT * 3.5 + RIGHT * R * (th.get_value() - np.sin(th.get_value())) + DOWN * (1.2 - R * (1 - np.cos(th.get_value()))),\n            color=RED\n        ))\n        cycloid = TracedPath(pt_p.get_center, stroke_color=RED, stroke_width=2.5)\n        self.add(ground, wheel, pt_p, cycloid)\n        self.play(th.animate.set_value(2.5 * PI), run_time=5, rate_func=linear)"
+      }
+    },
+    {
+      "page_number": 15,
+      "section": "VI. Mouvement plan général et roulement sans glissement",
+      "title": "Cylindre sur un plan incliné, lois de Coulomb et transition glissement / RSG",
+      "learning_objectives": [
+        "Résoudre complètement la descente d'un cylindre sur un plan incliné sous hypothèse de RSG.",
+        "Déterminer la condition de non-glissement via les lois de Coulomb (cône de frottement).",
+        "Traiter le régime avec glissement et la dissipation d'énergie associée."
+      ],
+      "content_blocks": [
+        {
+          "type": "proof",
+          "title": "1. Étude sous hypothèse de roulement sans glissement (RSG)",
+          "body": "Un cylindre homogène (masse $M$, rayon $R$, $J_{\\Delta_G} = \\frac{1}{2}MR^2$) descend un plan incliné d'angle $\\alpha$. Dans la base $(O, \\vec{u}_x, \\vec{u}_y)$ liée au plan ($\\vec{u}_x$ vers le bas) :\n- **TRC selon $\\vec{u}_x$ et $\\vec{u}_y$** : $M a_G = Mg\\sin\\alpha - T$ et $N = Mg\\cos\\alpha$.\n- **TMC au centre d'inertie $G$** : $J_{\\Delta_G} \\ddot{\\theta} = T R$.\n- **Condition de RSG** : $a_G = R\\ddot{\\theta} \\implies T = \\frac{J_{\\Delta_G}}{R^2} a_G = \\frac{1}{2} M a_G$.\nEn injectant $T$ dans le TRC : $$\\left(M + \\frac{1}{2}M\\right)a_G = Mg\\sin\\alpha \\implies a_G = \\frac{2}{3}g\\sin\\alpha, \\qquad T = \\frac{1}{3}Mg\\sin\\alpha$$"
+        },
+        {
+          "type": "theorem",
+          "title": "2. Condition de validité (lois de Coulomb)",
+          "body": "Le roulement sans glissement n'est possible que tant que le point de contact reste dans le **cône de frottement statique** ($|T| \\le \\mu_s N$) : $$\\frac{1}{3}Mg\\sin\\alpha \\le \\mu_s Mg\\cos\\alpha \\iff \\tan\\alpha \\le 3\\mu_s$$"
+        },
+        {
+          "type": "formula",
+          "title": "3. Régime avec glissement (tan(alpha) > 3 * mu_s)",
+          "body": "Lorsque la pente dépasse l'angle critique, le cylindre glisse en roulant ($v_g = v_G - R\\dot{\\theta} > 0$) et la loi de Coulomb dynamique impose $T = \\mu_d N = \\mu_d Mg\\cos\\alpha$ : $$a_G = g(\\sin\\alpha - \\mu_d\\cos\\alpha), \\qquad \\ddot{\\theta} = \\frac{2\\mu_d g\\cos\\alpha}{R}$$ L'énergie mécanique diminue à cause de la puissance dissipée $\\mathcal{P}_{\\text{diss}} = -T v_g < 0$."
+        }
+      ],
+      "illustration": {
+        "id": "fig_p15_plan_incline",
+        "title": "Bilan des forces sur un cylindre descendant un plan incliné",
+        "caption": "Décomposition du poids Mg, réaction normale N, force de frottement T orientée vers le haut du plan et cône de frottement.",
+        "svg": "<svg viewBox='0 0 450 255' xmlns='http://www.w3.org/2000/svg'><defs><marker id='kArr' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#0f172a'/></marker><marker id='rArr2' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#dc2626'/></marker><marker id='gArr2' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0,0 L0,6 L7,3 z' fill='#059669'/></marker></defs><line x1='45' y1='215' x2='405' y2='215' stroke='#64748b' stroke-width='1.5' stroke-dasharray='4,4'/><line x1='45' y1='65' x2='395' y2='215' stroke='#0f172a' stroke-width='2.5'/><path d='M325,215 A70,70 0 0,1 332,188' fill='none' stroke='#2563eb' stroke-width='1.5'/><text x='308' y='204' font-size='13' fill='#2563eb'>α</text><circle cx='215' cy='92' r='48' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2.2'/><circle cx='215' cy='92' r='4' fill='#0f172a'/><text x='223' y='88' font-size='13'>G</text><line x1='215' y1='92' x2='215' y2='182' stroke='#dc2626' stroke-width='2.3' marker-end='url(#rArr2)'/><text x='222' y='178' font-size='13' fill='#dc2626'>Mg</text><circle cx='196' cy='136' r='3.5' fill='#059669'/><text x='180' y='152' font-size='12' fill='#059669'>I</text><line x1='196' y1='136' x2='165' y2='65' stroke='#059669' stroke-width='2.3' marker-end='url(#gArr2)'/><text x='145' y='64' font-size='13' fill='#059669'>N</text><line x1='196' y1='136' x2='142' y2='113' stroke='#059669' stroke-width='2.3' marker-end='url(#gArr2)'/><text x='122' y='112' font-size='13' fill='#059669'>T</text></svg>"
+      },
+      "animation": {
+        "id": "anim_p15_incline_race",
+        "title": "Course sur un plan incliné : point matériel vs cylindre plein vs cerceau",
+        "type": "manim",
+        "description": "Descente simultanée de trois objets lâchés sans vitesse initiale montrant que l'accélération vaut g*sin(alpha) pour un glissement sans frottement, (2/3)*g*sin(alpha) pour un cylindre plein en RSG et (1/2)*g*sin(alpha) pour un cerceau en RSG.",
+        "parameters": {
+          "duration_sec": 7,
+          "fps": 60,
+          "variables": [
+            "alpha",
+            "g"
+          ]
+        },
+        "manim_code": "from manim import *\n\nclass InclineRace(Scene):\n    def construct(self):\n        t = ValueTracker(0)\n        slope = Line(LEFT * 4 + UP * 2, RIGHT * 4 + DOWN * 1.5, color=BLACK)\n        u_x = (RIGHT * 8 + DOWN * 3.5) / np.hypot(8, 3.5)\n        u_y = np.array([-u_x[1], u_x[0], 0])\n        start = LEFT * 3.2 + UP * 1.65\n        block = always_redraw(lambda: Square(side=0.5, color=GREY, fill_opacity=0.6).move_to(start + 0.25*u_y + 0.5*2.4*(t.get_value()**2)*u_x))\n        cyl = always_redraw(lambda: Circle(radius=0.32, color=BLUE, fill_opacity=0.5).move_to(start + 0.32*u_y + 0.5*1.6*(t.get_value()**2)*u_x))\n        hoop = always_redraw(lambda: Circle(radius=0.32, color=RED, stroke_width=4).move_to(start + 0.32*u_y + 0.5*1.2*(t.get_value()**2)*u_x))\n        legend = VGroup(\n            Text('Glissement pur : a = g sin(α)', color=GREY, font_size=20),\n            Text('Cylindre plein RSG : a = (2/3) g sin(α)', color=BLUE, font_size=20),\n            Text('Cerceau RSG : a = (1/2) g sin(α)', color=RED, font_size=20)\n        ).arrange(DOWN, aligned_edge=LEFT).to_corner(UR)\n        self.add(slope, block, cyl, hoop, legend)\n        self.play(t.animate.set_value(2.1), run_time=4.5, rate_func=linear)"
+      }
+    }
+  ]
+}

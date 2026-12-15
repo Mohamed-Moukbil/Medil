@@ -1,0 +1,970 @@
+{
+  "schema_version": "2.0",
+  "course_metadata": {
+    "id": "phys-mpsi-thermo-machines-thermiques",
+    "title": "Machines thermiques : Principes, cycles thermodynamiques et applications industrielles",
+    "short_title": "Machines thermiques",
+    "subject": "Physique",
+    "domain": "Thermodynamique",
+    "level": "CPGE MPSI (1ère année)",
+    "total_pages": 15,
+    "language": "fr",
+    "latex_delimiters": {
+      "inline": "$...$",
+      "display": "$$...$$"
+    },
+    "prerequisites": [
+      "Premier principe de la thermodynamique (systèmes fermés et écoulements permanents)",
+      "Deuxième principe de la thermodynamique et bilan entropique",
+      "Modèle du gaz parfait et transformations thermodynamiques usuelles",
+      "Changements d'état du corps pur (diagrammes $(P, v)$, $(T, s)$ et $(P, h)$)"
+    ],
+    "learning_objectives": [
+      "Établir les bilans énergétique et entropique sur un cycle pour une machine monotherme, ditherme ou tritherme.",
+      "Démontrer l'impossibilité du moteur monotherme et l'équivalence des énoncés de Kelvin et de Clausius.",
+      "Construire et interpréter le diagramme de Raveau dans le plan $(Q_f, Q_c)$.",
+      "Définir l'efficacité thermodynamique (rendement $\\eta$ ou COP $e$) et démontrer le théorème de Carnot.",
+      "Analyser les cycles moteurs et récepteurs usuels (Carnot, Beau de Rochas, Diesel, Rankine-Hirn, Brayton, Stirling, cycle frigorifique à compression).",
+      "Identifier les sources d'irréversibilités et exploiter les rendements isentropiques des turbomachines."
+    ]
+  },
+  "pages": [
+    {
+      "page_number": 1,
+      "slug": "introduction-classification-machines-thermiques",
+      "title": "Introduction générale et classification des machines thermiques",
+      "subtitle": "Définitions, conventions algébriques et architecture énergétique",
+      "sections": [
+        {
+          "heading": "1.1 Qu'est-ce qu'une machine thermique ?",
+          "content": "Une **machine thermique** est un dispositif technologique permettant de réaliser une conversion continue entre énergie thermique (transferts thermiques $Q$) et énergie mécanique (travail $W$). Pour assurer un fonctionnement continu sans accumulation illimitée de matière ou d'énergie interne dans l'appareil, l'agent thermique (ou *fluide caloporteur*) doit revenir périodiquement à son état initial : il décrit un **cycle thermodynamique**.\n\nOn distingue deux architectures mécaniques principales :\n- **Les machines à fonctionnement cyclique fermé (machines alternatives)** : une masse fixe $m$ de fluide est enfermée dans une enceinte à volume variable (cylindre muni d'un piston mobile, comme dans un moteur à combustion interne ou un moteur Stirling).\n- **Les machines à écoulement permanent (machines continues)** : le fluide circule en régime stationnaire à travers une série d'organes ouverts (compresseur, chaudière, turbine, condenseur) reliés en boucle fermée (centrale thermique à vapeur, réfrigérateur domestique, turboréacteur).",
+          "key_formulas": [
+            {
+              "label": "Propriété fondamentale d'un cycle sur toute fonction d'état $X$",
+              "latex": "$$\\Delta X_{\\text{cycle}} = \\oint \\mathrm{d}X = 0 \\implies \\Delta U_{\\text{cycle}} = 0, \\quad \\Delta H_{\\text{cycle}} = 0, \\quad \\Delta S_{\\text{cycle}} = 0$$"
+            }
+          ]
+        },
+        {
+          "heading": "1.2 Notion de thermostat et conventions du thermodynamicien",
+          "content": "Les échanges thermiques d'une machine s'effectuent avec des milieux extérieurs modélisés par des **thermostats** (ou *sources idéales de chaleur*). Un thermostat est un corps de capacité thermique infinie ($C \\to +\\infty$) dont la température $T_i$ demeure strictement constante quels que soient les transferts thermiques qu'il échange avec le système. Toute évolution interne d'un thermostat est supposée réversible, de sorte que sa variation d'entropie vaut :\n$$\\Delta S_{\\text{th}, i} = \\frac{Q_{\\text{reçu par th}, i}}{T_i} = -\\frac{Q_i}{T_i}$$\noù $Q_i$ désigne le transfert thermique reçu algébriquement par le fluide de la part du thermostat $i$.\n\n**Convention fondamentale (convention égoïste du thermodynamicien)** : Le système étudié est **toujours le fluide caloporteur** décrivant le cycle. Toute énergie reçue par le fluide est comptée positivement ($W > 0$, $Q_i > 0$), et toute énergie cédée par le fluide à l'extérieur est comptée négativement ($W < 0$, $Q_i < 0$)."
+        },
+        {
+          "heading": "1.3 Classification fonctionnelle des machines thermiques",
+          "content": "Selon le signe du travail échangé $W$ sur un cycle et le nombre $N$ de thermostats en interaction avec le fluide :\n1. **Machines motrices (moteurs thermiques)** : elles fournissent du travail mécanique au milieu extérieur ($W < 0$). Elles convertissent une partie de l'énergie thermique prélevée à une source chaude en travail mécanique.\n2. **Machines réceptrices (pompes à chaleur, réfrigérateurs, climatiseurs)** : elles consomment du travail mécanique ($W > 0$) pour imposer un transfert thermique dans le sens non spontané, c'est-à-dire de la source froide vers la source chaude.\n3. **Classification selon le nombre de sources** : machine *monotherme* ($N=1$), *ditherme* ($N=2$, cas le plus fréquent), ou *tritherme* ($N=3$, ex. réfrigérateur à absorption fonctionnant sans compresseur mécanique)."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p1-machine-ditherme",
+          "title": "Schéma de principe algébrique d'une machine thermique ditherme",
+          "caption": "Représentation conventionnelle des échanges énergétiques du fluide cyclique avec la source chaude ($T_c$), la source froide ($T_f$) et le milieu extérieur ($W$).",
+          "svg": "<svg viewBox=\"0 0 640 320\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, -apple-system, sans-serif\">\n  <defs>\n    <marker id=\"arrow-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n    <marker id=\"arrow-blue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n    <marker id=\"arrow-emerald\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#059669\"/>\n    </marker>\n  </defs>\n  <rect width=\"640\" height=\"320\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- Source chaude -->\n  <rect x=\"40\" y=\"95\" width=\"145\" height=\"130\" rx=\"10\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"112\" y=\"145\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"15\" fill=\"#991b1b\">Source Chaude</text>\n  <text x=\"112\" y=\"170\" text-anchor=\"middle\" font-size=\"14\" fill=\"#b91c1c\">Thermostat T_c</text>\n  <text x=\"112\" y=\"195\" text-anchor=\"middle\" font-size=\"12\" fill=\"#7f1d1d\">(T_c &gt; T_f)</text>\n  <!-- Machine (Fluide) -->\n  <circle cx=\"320\" cy=\"160\" r=\"65\" fill=\"#ffffff\" stroke=\"#1e293b\" stroke-width=\"2.5\"/>\n  <text x=\"320\" y=\"153\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"15\" fill=\"#0f172a\">Fluide</text>\n  <text x=\"320\" y=\"175\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">Cycle fermé</text>\n  <!-- Source froide -->\n  <rect x=\"455\" y=\"95\" width=\"145\" height=\"130\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"527\" y=\"145\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"15\" fill=\"#1e40af\">Source Froide</text>\n  <text x=\"527\" y=\"170\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1d4ed8\">Thermostat T_f</text>\n  <text x=\"527\" y=\"195\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1e3a8a\">(T_f &lt; T_c)</text>\n  <!-- Flèches Qc, Qf, W -->\n  <line x1=\"185\" y1=\"160\" x2=\"250\" y2=\"160\" stroke=\"#dc2626\" stroke-width=\"3\" marker-end=\"url(#arrow-red)\"/>\n  <text x=\"218\" y=\"145\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"15\" fill=\"#dc2626\">Q_c</text>\n  <line x1=\"455\" y1=\"160\" x2=\"390\" y2=\"160\" stroke=\"#2563eb\" stroke-width=\"3\" marker-end=\"url(#arrow-blue)\"/>\n  <text x=\"422\" y=\"145\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"15\" fill=\"#2563eb\">Q_f</text>\n  <line x1=\"320\" y1=\"25\" x2=\"320\" y2=\"90\" stroke=\"#059669\" stroke-width=\"3\" marker-end=\"url(#arrow-emerald)\"/>\n  <text x=\"342\" y=\"62\" font-weight=\"700\" font-size=\"15\" fill=\"#059669\">W</text>\n  <!-- Bilan en bas -->\n  <rect x=\"110\" y=\"255\" width=\"420\" height=\"44\" rx=\"8\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n  <text x=\"320\" y=\"282\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"600\" fill=\"#1e293b\">1er Principe : W + Q_c + Q_f = 0   |   2nd Principe : Q_c/T_c + Q_f/T_f ≤ 0</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p1-flux-energetiques",
+          "type": "animated_svg",
+          "title": "Animation des flux énergétiques d'un moteur thermique ditherme",
+          "description": "Visualisation dynamique du transfert thermique entrant Q_c, du travail fourni W et du rejet thermique Q_f.",
+          "svg_animated": "<svg viewBox=\"0 0 600 220\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"600\" height=\"220\" rx=\"10\" fill=\"#0f172a\"/>\n  <rect x=\"30\" y=\"65\" width=\"120\" height=\"90\" rx=\"8\" fill=\"#7f1d1d\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n  <text x=\"90\" y=\"105\" text-anchor=\"middle\" fill=\"#fecaca\" font-weight=\"700\" font-size=\"14\">Source T_c</text>\n  <text x=\"90\" y=\"128\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"12\">Chaude</text>\n  <circle cx=\"300\" cy=\"110\" r=\"48\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/>\n  <text x=\"300\" y=\"115\" text-anchor=\"middle\" fill=\"#f8fafc\" font-weight=\"700\" font-size=\"14\">MOTEUR</text>\n  <rect x=\"450\" y=\"65\" width=\"120\" height=\"90\" rx=\"8\" fill=\"#1e3a8a\" stroke=\"#3b82f6\" stroke-width=\"2\"/>\n  <text x=\"510\" y=\"105\" text-anchor=\"middle\" fill=\"#bfdbfe\" font-weight=\"700\" font-size=\"14\">Source T_f</text>\n  <text x=\"510\" y=\"128\" text-anchor=\"middle\" fill=\"#93c5fd\" font-size=\"12\">Froide</text>\n  <!-- Paquets d'énergie animés -->\n  <circle r=\"6\" fill=\"#ef4444\">\n    <animate attributeName=\"cx\" from=\"155\" to=\"248\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"cy\" values=\"110;110\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\n  </circle>\n  <text x=\"200\" y=\"92\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"12\" font-weight=\"700\">Q_c &gt; 0</text>\n  <circle r=\"5\" fill=\"#60a5fa\">\n    <animate attributeName=\"cx\" from=\"352\" to=\"445\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"cy\" values=\"110;110\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\n  </circle>\n  <text x=\"400\" y=\"92\" text-anchor=\"middle\" fill=\"#60a5fa\" font-size=\"12\" font-weight=\"700\">Q_f &lt; 0</text>\n  <circle r=\"5.5\" fill=\"#34d399\">\n    <animate attributeName=\"cx\" values=\"300;300\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"cy\" from=\"58\" to=\"14\" dur=\"1.4s\" repeatCount=\"indefinite\"/>\n  </circle>\n  <text x=\"360\" y=\"36\" fill=\"#34d399\" font-size=\"12\" font-weight=\"700\">W &lt; 0 (Travail utile)</text>\n</svg>",
+          "interactive_spec": {
+            "component": "ThermalFlowVisualizer",
+            "parameters": [
+              {
+                "name": "T_c",
+                "label": "Température chaude (K)",
+                "min": 400,
+                "max": 1200,
+                "default": 800
+              },
+              {
+                "name": "T_f",
+                "label": "Température froide (K)",
+                "min": 250,
+                "max": 350,
+                "default": 300
+              },
+              {
+                "name": "mode",
+                "label": "Mode",
+                "options": [
+                  "Moteur",
+                  "Réfrigérateur",
+                  "Pompe à chaleur"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "slug": "machine-monotherme-enonces-kelvin-clausius",
+      "title": "Impossibilité du moteur monotherme — Énoncés de Kelvin et de Clausius",
+      "subtitle": "Conséquences fondamentales du deuxième principe de la thermodynamique",
+      "sections": [
+        {
+          "heading": "2.1 Bilan d'une machine thermique monotherme",
+          "content": "Considérons un fluide décrivant un cycle thermodynamique en n'échangeant de la chaleur qu'avec **un seul thermostat** de température uniforme et constante $T_0$. Notons $W$ le travail total et $Q_0$ le transfert thermique total reçus par le fluide sur un cycle.",
+          "demonstrations": [
+            {
+              "title": "Démonstration de l'impossibilité d'un moteur monotherme",
+              "steps": [
+                "1. **Application du premier principe** sur un cycle : $\\Delta U_{\\text{cycle}} = W + Q_0 = 0 \\implies Q_0 = -W$.",
+                "2. **Application du deuxième principe** sur un cycle : $\\Delta S_{\\text{cycle}} = S_{\\text{échangée}} + S_{\\text{créée}} = 0$.",
+                "3. L'échange thermique s'effectuant uniquement avec la source à $T_0$, l'entropie reçue par le fluide vaut $S_{\\text{échangée}} = \\frac{Q_0}{T_0}$.",
+                "4. On en déduit : $\\frac{Q_0}{T_0} + S_{\\text{créée}} = 0 \\implies Q_0 = -T_0 S_{\\text{créée}}$.",
+                "5. En combinant avec le premier principe : $$W = -Q_0 = T_0 S_{\\text{créée}}$$",
+                "6. Puisque $T_0 > 0$ (température absolue en kelvins) et $S_{\\text{créée}} \\ge 0$ d'après le deuxième principe, on obtient nécessairement : $$W \\ge 0 \\quad \\text{et} \\quad Q_0 \\le 0$$"
+              ],
+              "conclusion": "Un système décrivant un cycle au contact d'une unique source de chaleur ne peut que **recevoir du travail** ($W > 0$) et **céder de la chaleur** à la source ($Q_0 < 0$) — c'est le principe d'un frein ou d'une résistance électrique —, ou fonctionner de manière réversible sans aucun échange net ($W = Q_0 = 0$). **Un moteur monotherme est impossible.**"
+            }
+          ]
+        },
+        {
+          "heading": "2.2 Énoncés historiques de Kelvin-Planck et de Clausius",
+          "content": "L'impossibilité du moteur monotherme constitue la formulation historique du deuxième principe :\n- **Énoncé de Kelvin-Planck (1851)** : *« Un système en contact avec une seule source de chaleur ne peut, au cours d'un cycle, que recevoir du travail et fournir de la chaleur. »* (Il est impossible de réaliser un mouvement perpétuel de deuxième espèce, tel qu'un navire qui avancerait en refroidissant uniquement l'eau de l'océan).\n- **Énoncé de Clausius (1850)** : *« La chaleur ne passe pas spontanément d'un corps froid à un corps chaud. »* Plus formellement, il est impossible de réaliser une machine cyclique dont le seul effet soit de transférer de l'énergie thermique d'une source froide à une source chaude sans consommation de travail extérieur ($W = 0$, $Q_f > 0$, $Q_c = -Q_f < 0$ est impossible).",
+          "demonstrations": [
+            {
+              "title": "Preuve par l'absurde de l'équivalence Kelvin $\\iff$ Clausius",
+              "steps": [
+                "Supposons qu'il existe une machine violant Clausius : sans travail ($W_1 = 0$), elle prélève $Q_f > 0$ à la source froide ($T_f$) et cède $Q_f$ à la source chaude ($T_c$).",
+                "Couplons-la avec un moteur ditherme classique prélevant $Q_c > Q_f$ à $T_c$, rejetant exactement $Q_f$ à $T_f$ et produisant un travail $W_2 = -(Q_c - Q_f) < 0$.",
+                "Pour le système global {Machine 1 + Machine 2}, le bilan avec la source froide est nul ($+Q_f - Q_f = 0$).",
+                "Le système global n'échange de chaleur qu'avec la source chaude $T_c$ ($Q_{\\text{global}, c} = Q_c - Q_f > 0$) et produit du travail $W_{\\text{global}} = -(Q_c - Q_f) < 0$ : c'est un moteur monotherme, ce qui viole l'énoncé de Kelvin !"
+              ]
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p2-kelvin-clausius",
+          "title": "Démonstration graphique de l'équivalence entre Kelvin et Clausius",
+          "caption": "Le couplage d'une machine anti-Clausius avec un moteur ditherme engendrerait un moteur monotherme impossible.",
+          "svg": "<svg viewBox=\"0 0 640 290\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"290\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- Source Chaude -->\n  <rect x=\"40\" y=\"30\" width=\"560\" height=\"45\" rx=\"8\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"320\" y=\"58\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"14\" fill=\"#991b1b\">Source Chaude (T_c)</text>\n  <!-- Source Froide -->\n  <rect x=\"40\" y=\"215\" width=\"560\" height=\"45\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"320\" y=\"243\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"14\" fill=\"#1e40af\">Source Froide (T_f)</text>\n  <!-- Machine 1 (Anti-Clausius) -->\n  <rect x=\"110\" y=\"115\" width=\"150\" height=\"60\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"185\" y=\"142\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"12.5\" fill=\"#92400e\">Machine Anti-Clausius</text>\n  <text x=\"185\" y=\"160\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#b45309\">(W_1 = 0)</text>\n  <!-- Machine 2 (Moteur) -->\n  <rect x=\"360\" y=\"115\" width=\"150\" height=\"60\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"435\" y=\"142\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"12.5\" fill=\"#166534\">Moteur Ditherme</text>\n  <text x=\"435\" y=\"160\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#15803d\">(W_2 &lt; 0)</text>\n  <!-- Flèches -->\n  <line x1=\"185\" y1=\"215\" x2=\"185\" y2=\"178\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n  <text x=\"155\" y=\"200\" font-size=\"12\" font-weight=\"700\" fill=\"#2563eb\">Q_f</text>\n  <line x1=\"185\" y1=\"115\" x2=\"185\" y2=\"78\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <text x=\"155\" y=\"100\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">Q_f</text>\n  <line x1=\"435\" y1=\"75\" x2=\"435\" y2=\"112\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <text x=\"405\" y=\"100\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">Q_c</text>\n  <line x1=\"435\" y1=\"175\" x2=\"435\" y2=\"212\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n  <text x=\"405\" y=\"200\" font-size=\"12\" font-weight=\"700\" fill=\"#2563eb\">Q_f</text>\n  <line x1=\"510\" y1=\"145\" x2=\"585\" y2=\"145\" stroke=\"#059669\" stroke-width=\"2.5\"/>\n  <text x=\"550\" y=\"135\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#059669\">W_2 &lt; 0</text>\n  <!-- Cadre global pointillé -->\n  <rect x=\"92\" y=\"104\" width=\"436\" height=\"82\" rx=\"10\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"6,4\"/>\n  <text x=\"310\" y=\"198\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#475569\">Bilan net sur T_f = 0 ⇒ Moteur monotherme (Impossible)</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p2-kelvin-impossible",
+          "type": "interactive_concept",
+          "title": "Simulation du bilan entropique monotherme",
+          "description": "Montre que toute tentative de produire du travail W < 0 avec un seul thermostat entraîne S_créée < 0.",
+          "interactive_spec": {
+            "component": "MonothermalProofSimulator",
+            "parameters": [
+              {
+                "name": "T_0",
+                "label": "Température du thermostat (K)",
+                "min": 250,
+                "max": 600,
+                "default": 300
+              },
+              {
+                "name": "W",
+                "label": "Travail échangé W (J)",
+                "min": -500,
+                "max": 500,
+                "default": -200
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "slug": "machine-ditherme-inegalite-clausius-diagramme-raveau",
+      "title": "Machine ditherme — Bilans fondamentaux et diagramme de Raveau",
+      "subtitle": "Inégalité de Clausius et cartographie des régimes de fonctionnement",
+      "sections": [
+        {
+          "heading": "3.1 Bilans énergétique et entropique d'un cycle ditherme",
+          "content": "Le fluide décrit un cycle en échangeant le transfert thermique $Q_c$ avec la source chaude à température $T_c$, le transfert thermique $Q_f$ avec la source froide à température $T_f$ ($T_f < T_c$), et le travail $W$ avec l'extérieur.\n\n- **Premier principe sur un cycle** : $$W + Q_c + Q_f = 0 \\iff W = -(Q_c + Q_f)$$\n- **Deuxième principe sur un cycle** : $$\\Delta S_{\\text{cycle}} = \\frac{Q_c}{T_c} + \\frac{Q_f}{T_f} + S_{\\text{créée}} = 0$$\nComme l'entropie créée est toujours positive ou nulle ($S_{\\text{créée}} \\ge 0$), on obtient **l'inégalité de Clausius** :\n$$\\frac{Q_c}{T_c} + \\frac{Q_f}{T_f} = -S_{\\text{créée}} \\le 0$$"
+        },
+        {
+          "heading": "3.2 Analyse graphique : le diagramme de Raveau",
+          "content": "Le **diagramme de Raveau** consiste à représenter l'état de fonctionnement d'une machine ditherme par le point $M(Q_f, Q_c)$ dans un repère cartésien ayant $Q_f$ en abscisse et $Q_c$ en ordonnée. Deux droites remarquables passant par l'origine structurent le plan :\n1. **La droite d'échange mécanique nul ($\\Delta_1$)** : $W = 0 \\iff Q_c = -Q_f$ (pente $-1$). Au-dessus de $\\Delta_1$ ($Q_c + Q_f > 0$), on a $W < 0$ (**domaine moteur**). En dessous ($Q_c + Q_f < 0$), on a $W > 0$ (**domaine récepteur**).\n2. **La droite de réversibilité ($\\Delta_2$)** : $S_{\\text{créée}} = 0 \\iff Q_c = -\\frac{T_c}{T_f} Q_f$ (pente $-T_c/T_f < -1$ car $T_c > T_f$). L'inégalité de Clausius impose $Q_c \\le -\\frac{T_c}{T_f} Q_f$ : **tout le demi-plan situé au-dessus de $\\Delta_2$ est physiquement interdit**.\n\nCes deux droites délimitent quatre secteurs physiquement réalisables :\n- **Secteur I (Moteur thermique)** : $Q_c > 0$, $Q_f < 0$, $W < 0$. La machine prélève de la chaleur au chaud, fournit du travail et rejette une partie de la chaleur au froid.\n- **Secteur II (Machine frigorifique / Pompe à chaleur)** : $Q_f > 0$, $Q_c < 0$, $W > 0$. La machine consomme du travail pour extraire de la chaleur au froid et la rejeter au chaud.\n- **Secteur III (Frein thermique / Dissipeur)** : $W > 0$, $Q_c < 0$, $Q_f < 0$. Le travail mécanique reçu est intégralement dégradé en chaleur cédée aux deux sources.\n- **Secteur IV (Conduction thermique pure)** : $W > 0$ (ou $W \\approx 0$), $Q_c > 0$, $Q_f < 0$ avec $|Q_f| > Q_c$. La chaleur s'écoule du chaud vers le froid sans produire de travail utile."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p3-diagramme-raveau",
+          "title": "Diagramme de Raveau dans le plan (Q_f, Q_c)",
+          "caption": "Délimitation des domaines de fonctionnement d'une machine ditherme par la droite W = 0 et la droite de réversibilité de Carnot.",
+          "svg": "<svg viewBox=\"0 0 640 380\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"380\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- Zone interdite (au dessus de Qc = -(Tc/Tf)Qf) -->\n  <polygon points=\"210,30 600,30 600,350 430,350\" fill=\"#fee2e2\" opacity=\"0.65\"/>\n  <!-- Secteur Moteur (entre Qc = -Qf et Qc = -(Tc/Tf)Qf pour Qf < 0, Qc > 0) -->\n  <polygon points=\"130,30 210,30 320,190\" fill=\"#dcfce7\" opacity=\"0.85\"/>\n  <!-- Secteur Frigo / PAC (entre Qc = -Qf et Qc = -(Tc/Tf)Qf pour Qf > 0, Qc < 0) -->\n  <polygon points=\"320,190 510,350 430,350\" fill=\"#dbeafe\" opacity=\"0.85\"/>\n  <!-- Axes -->\n  <line x1=\"60\" y1=\"190\" x2=\"590\" y2=\"190\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <polygon points=\"590,190 580,185 580,195\" fill=\"#334155\"/>\n  <text x=\"580\" y=\"178\" font-weight=\"700\" font-size=\"14\" fill=\"#0f172a\">Q_f</text>\n  <line x1=\"320\" y1=\"355\" x2=\"320\" y2=\"25\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <polygon points=\"320,25 315,35 325,35\" fill=\"#334155\"/>\n  <text x=\"332\" y=\"38\" font-weight=\"700\" font-size=\"14\" fill=\"#0f172a\">Q_c</text>\n  <!-- Droite W = 0 : Qc = -Qf -->\n  <line x1=\"130\" y1=\"30\" x2=\"510\" y2=\"350\" stroke=\"#059669\" stroke-width=\"2.5\"/>\n  <text x=\"115\" y=\"65\" font-size=\"12.5\" font-weight=\"700\" fill=\"#047857\">W = 0 (Q_c = -Q_f)</text>\n  <!-- Droite S_créée = 0 : Qc = -(Tc/Tf) Qf -->\n  <line x1=\"210\" y1=\"30\" x2=\"430\" y2=\"350\" stroke=\"#dc2626\" stroke-width=\"2.5\" stroke-dasharray=\"6,3\"/>\n  <text x=\"235\" y=\"48\" font-size=\"12.5\" font-weight=\"700\" fill=\"#b91c1c\">S_créée = 0 (Carnot)</text>\n  <!-- Labels des zones -->\n  <text x=\"485\" y=\"110\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"14\" fill=\"#991b1b\">ZONE INTERDITE</text>\n  <text x=\"485\" y=\"130\" text-anchor=\"middle\" font-size=\"12\" fill=\"#b91c1c\">(S_créée &lt; 0)</text>\n  <rect x=\"148\" y=\"85\" width=\"115\" height=\"42\" rx=\"6\" fill=\"#ffffff\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"205\" y=\"103\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"12.5\" fill=\"#15803d\">MOTEUR</text>\n  <text x=\"205\" y=\"119\" text-anchor=\"middle\" font-size=\"11\" fill=\"#166534\">W &lt; 0, Q_c &gt; 0</text>\n  <rect x=\"380\" y=\"275\" width=\"135\" height=\"42\" rx=\"6\" fill=\"#ffffff\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"447\" y=\"293\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"12.5\" fill=\"#1d4ed8\">FRIGO / PAC</text>\n  <text x=\"447\" y=\"309\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e40af\">W &gt; 0, Q_f &gt; 0</text>\n  <text x=\"175\" y=\"275\" text-anchor=\"middle\" font-weight=\"600\" font-size=\"12.5\" fill=\"#475569\">Frein thermique</text>\n  <text x=\"175\" y=\"292\" text-anchor=\"middle\" font-size=\"11\" fill=\"#64748b\">(W &gt; 0, Q_c &lt; 0, Q_f &lt; 0)</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p3-raveau-explorer",
+          "type": "interactive_plot",
+          "title": "Explorateur interactif du diagramme de Raveau",
+          "description": "Déplacez le point M(Q_f, Q_c) et modifiez le rapport T_c / T_f pour observer la variation de l'angle du cône moteur et du cône récepteur.",
+          "interactive_spec": {
+            "component": "RaveauDiagramExplorer",
+            "parameters": [
+              {
+                "name": "T_c",
+                "label": "T_c (K)",
+                "min": 350,
+                "max": 1000,
+                "default": 600
+              },
+              {
+                "name": "T_f",
+                "label": "T_f (K)",
+                "min": 250,
+                "max": 340,
+                "default": 300
+              },
+              {
+                "name": "Q_f",
+                "label": "Q_f (kJ)",
+                "min": -100,
+                "max": 100,
+                "default": -60
+              },
+              {
+                "name": "Q_c",
+                "label": "Q_c (kJ)",
+                "min": -100,
+                "max": 100,
+                "default": 100
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 4,
+      "slug": "moteurs-thermiques-dithermes-theoreme-carnot",
+      "title": "Moteurs thermiques dithermes et théorème de Carnot",
+      "subtitle": "Définition du rendement et limite fondamentale imposée par le second principe",
+      "sections": [
+        {
+          "heading": "4.1 Définition du rendement d'un moteur ditherme",
+          "content": "Pour toute machine thermique, on définit une grandeur sans dimension positive, appelée **rendement** $\\eta$ (pour un moteur) ou **efficacité / coefficient de performance (COP)** $e$ (pour une machine réceptrice), par le rapport :\n$$\\eta = \\frac{\\text{Énergie utile fournie par la machine}}{\\text{Énergie coûteuse fournie à la machine}}$$\n\nDans le cas d'un **moteur thermique ditherme**, la machine prélève $Q_c > 0$ à la source chaude (énergie coûteuse, issue d'une combustion ou d'une réaction nucléaire), rejette $Q_f < 0$ à la source froide (atmosphère ou cours d'eau, gratuite), et fournit le travail mécanique $-W > 0$ (énergie utile). En utilisant le premier principe ($-W = Q_c + Q_f$) :\n$$\\eta = \\frac{-W}{Q_c} = \\frac{Q_c + Q_f}{Q_c} = 1 + \\frac{Q_f}{Q_c} = 1 - \\frac{|Q_f|}{Q_c}$$"
+        },
+        {
+          "heading": "4.2 Énoncé et démonstration du théorème de Carnot",
+          "content": "Sadi Carnot démontra en 1824 (*Réflexions sur la puissance motrice du feu*) que le rendement d'un moteur thermique ne dépend pas de la nature du fluide utilisé, mais est borné supérieurement par une fonction exclusive des températures des deux sources.",
+          "demonstrations": [
+            {
+              "title": "Démonstration du théorème de Carnot",
+              "steps": [
+                "1. D'après le deuxième principe sur un cycle ditherme : $\\frac{Q_c}{T_c} + \\frac{Q_f}{T_f} + S_{\\text{créée}} = 0$.",
+                "2. Isolons le rapport $\\frac{Q_f}{Q_c}$ : $$\\frac{Q_f}{T_f} = -\\frac{Q_c}{T_c} - S_{\\text{créée}} \\implies \\frac{Q_f}{Q_c} = -\\frac{T_f}{T_c} - \\frac{T_f S_{\\text{créée}}}{Q_c}$$",
+                "3. Substituons cette expression dans la formule du rendement $\\eta = 1 + \\frac{Q_f}{Q_c}$ : $$\\eta = 1 - \\frac{T_f}{T_c} - \\frac{T_f S_{\\text{créée}}}{Q_c}$$",
+                "4. Comme $T_f > 0$, $Q_c > 0$ et $S_{\\text{créée}} \\ge 0$, le terme $\\frac{T_f S_{\\text{créée}}}{Q_c}$ est toujours positif ou nul.",
+                "5. On conclut que pour **tout moteur ditherme** : $$\\eta \\le \\eta_{\\text{Carnot}} = 1 - \\frac{T_f}{T_c} < 1$$"
+              ],
+              "conclusion": "**Théorème de Carnot** : Le rendement d'un moteur ditherme est toujours inférieur ou égal au rendement de Carnot $\\eta_{\\text{Carnot}} = 1 - T_f/T_c$. L'égalité n'est atteinte que si et seulement si $S_{\\text{créée}} = 0$, c'est-à-dire pour un **cycle entièrement réversible** (absence de frottements et échanges thermiques isothermes avec les sources)."
+            }
+          ]
+        },
+        {
+          "heading": "4.3 Conséquences pratiques et ordres de grandeur",
+          "content": "- Puisque $T_f > 0\\text{ K}$ (impossibilité d'atteindre le zéro absolu), $\\eta_{\\text{Carnot}}$ est toujours strictement inférieur à $1$ : **un moteur ditherme doit obligatoirement rejeter une partie de la chaleur à la source froide** ($Q_f < 0$).\n- Pour maximiser le rendement, les ingénieurs cherchent à **augmenter la température chaude $T_c$** (limitée par la tenue mécanique des matériaux : aubes de turbines en superalliages monocristallins autour de $1500\\text{ K}$) car la température froide $T_f \\approx 290\\text{ K}$ est imposée par l'environnement.\n- **Ordres de grandeur** : Centrale nucléaire REP ($T_c \\approx 590\\text{ K}, T_f \\approx 290\\text{ K} \\implies \\eta_{\\text{Carnot}} \\approx 51\\%$, $\\eta_{\\text{réel}} \\approx 33\\%$) ; Centrale à cycle combiné gaz-vapeur ($\\eta_{\\text{réel}} \\approx 60\\%$) ; Moteur automobile essence ($\\eta_{\\text{réel}} \\approx 25\\text{ à }35\\%$)."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p4-sankey-carnot",
+          "title": "Diagramme de Sankey : Moteur de Carnot vs Moteur réel",
+          "caption": "Pour un même apport thermique Q_c = 100 kJ (T_c = 600 K, T_f = 300 K), le moteur de Carnot produit 50 kJ de travail alors que les irréversibilités réduisent ce travail dans un moteur réel.",
+          "svg": "<svg viewBox=\"0 0 640 270\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"270\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- Moteur de Carnot (Gauche) -->\n  <text x=\"160\" y=\"30\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"14\" fill=\"#0f172a\">Moteur de Carnot (S_créée = 0)</text>\n  <rect x=\"40\" y=\"60\" width=\"90\" height=\"100\" fill=\"#ef4444\" rx=\"4\"/>\n  <text x=\"85\" y=\"115\" text-anchor=\"middle\" fill=\"#fff\" font-weight=\"700\" font-size=\"13\">Q_c = 100</text>\n  <rect x=\"130\" y=\"60\" width=\"50\" height=\"100\" fill=\"#1e293b\" rx=\"4\"/>\n  <path d=\"M 180 60 L 270 45 L 270 95 L 180 110 Z\" fill=\"#10b981\"/>\n  <text x=\"235\" y=\"75\" text-anchor=\"middle\" fill=\"#064e3b\" font-weight=\"700\" font-size=\"12\">-W = 50</text>\n  <path d=\"M 180 110 L 270 140 L 270 190 L 180 160 Z\" fill=\"#3b82f6\"/>\n  <text x=\"235\" y=\"168\" text-anchor=\"middle\" fill=\"#1e3a8a\" font-weight=\"700\" font-size=\"12\">|Q_f| = 50</text>\n  <text x=\"160\" y=\"235\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13\" fill=\"#059669\">η_Carnot = 1 - 300/600 = 50%</text>\n  <!-- Séparateur -->\n  <line x1=\"320\" y1=\"25\" x2=\"320\" y2=\"245\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <!-- Moteur Réel (Droite) -->\n  <text x=\"480\" y=\"30\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"14\" fill=\"#0f172a\">Moteur Réel (S_créée &gt; 0)</text>\n  <rect x=\"350\" y=\"60\" width=\"90\" height=\"100\" fill=\"#ef4444\" rx=\"4\"/>\n  <text x=\"395\" y=\"115\" text-anchor=\"middle\" fill=\"#fff\" font-weight=\"700\" font-size=\"13\">Q_c = 100</text>\n  <rect x=\"440\" y=\"60\" width=\"50\" height=\"100\" fill=\"#1e293b\" rx=\"4\"/>\n  <path d=\"M 490 60 L 580 45 L 580 77 L 490 92 Z\" fill=\"#10b981\"/>\n  <text x=\"545\" y=\"68\" text-anchor=\"middle\" fill=\"#064e3b\" font-weight=\"700\" font-size=\"12\">-W = 32</text>\n  <path d=\"M 490 92 L 580 125 L 580 193 L 490 160 Z\" fill=\"#3b82f6\"/>\n  <text x=\"545\" y=\"162\" text-anchor=\"middle\" fill=\"#1e3a8a\" font-weight=\"700\" font-size=\"12\">|Q_f| = 68</text>\n  <text x=\"480\" y=\"235\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13\" fill=\"#d97706\">η_réel = 32% &lt; η_Carnot</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p4-carnot-efficiency",
+          "type": "interactive_curve",
+          "title": "Courbe du rendement de Carnot η(T_c, T_f)",
+          "description": "Variation interactive du rendement maximal en fonction de la température de source chaude T_c et de source froide T_f.",
+          "interactive_spec": {
+            "component": "CarnotCurvePlotter",
+            "parameters": [
+              {
+                "name": "T_f",
+                "label": "Température source froide T_f (K)",
+                "min": 200,
+                "max": 400,
+                "default": 300
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 5,
+      "slug": "cycle-de-carnot-gaz-parfait-watt-entropique",
+      "title": "Le cycle de Carnot : étude analytique et représentations graphiques",
+      "subtitle": "Calcul complet sur un gaz parfait et tracés dans les diagrammes $(P, V)$ et $(T, S)$",
+      "sections": [
+        {
+          "heading": "5.1 Description des quatre étapes du cycle de Carnot moteur",
+          "content": "Pour que le cycle soit **réversible**, les échanges thermiques avec les thermostats $T_c$ et $T_f$ doivent se faire sans écart de température, donc au cours de transformations **isothermes** aux températures $T_c$ et $T_f$. Le passage d'une isotherme à l'autre sans contact thermique supplémentaire s'effectue par des transformations **adiabatiques réversibles (isentropiques)**.\n\nLe cycle de Carnot moteur ($A \\to B \\to C \\to D \\to A$) enchaîne dans le sens horaire en diagramme $(P, V)$ :\n1. **$A \\to B$ : Détente isotherme réversible à $T_c$** ($V_A \\to V_B > V_A$) en contact avec la source chaude.\n2. **$B \\to C$ : Détente isentropique** de $T_c$ à $T_f$ ($V_B \\to V_C > V_B$), parois calorifugées.\n3. **$C \\to D$ : Compression isotherme réversible à $T_f$** ($V_C \\to V_D < V_C$) en contact avec la source froide.\n4. **$D \\to A$ : Compression isentropique** de $T_f$ à $T_c$ ($V_D \\to V_A < V_D$), parois calorifugées."
+        },
+        {
+          "heading": "5.2 Calcul analytique complet pour $n$ moles de gaz parfait",
+          "content": "Considérons $n$ moles d'un gaz parfait de coefficient adiabatique $\\gamma = C_P / C_V$ constant (première loi de Joule : $\\mathrm{d}U = C_V \\mathrm{d}T$).",
+          "demonstrations": [
+            {
+              "title": "Calcul des travaux, chaleurs et vérification du rendement",
+              "steps": [
+                "1. **Branche $A \\to B$ (isotherme $T_c$)** : $\\Delta U_{AB} = 0 \\implies Q_c = Q_{AB} = -W_{AB} = \\int_{V_A}^{V_B} \\frac{nRT_c}{V}\\mathrm{d}V = nRT_c \\ln\\left(\\frac{V_B}{V_A}\\right) > 0$.",
+                "2. **Branche $B \\to C$ (isentropique)** : $Q_{BC} = 0$ et $W_{BC} = \\Delta U_{BC} = C_V(T_f - T_c) < 0$. De plus, la loi de Laplace donne $T_c V_B^{\\gamma - 1} = T_f V_C^{\\gamma - 1}$.",
+                "3. **Branche $C \\to D$ (isotherme $T_f$)** : $\\Delta U_{CD} = 0 \\implies Q_f = Q_{CD} = -W_{CD} = nRT_f \\ln\\left(\\frac{V_D}{V_C}\\right) = -nRT_f \\ln\\left(\\frac{V_C}{V_D}\\right) < 0$.",
+                "4. **Branche $D \\to A$ (isentropique)** : $Q_{DA} = 0$ et $W_{DA} = \\Delta U_{DA} = C_V(T_c - T_f) > 0$. La loi de Laplace donne $T_f V_D^{\\gamma - 1} = T_c V_A^{\\gamma - 1}$.",
+                "5. **Relation géométrique entre les volumes** : en divisant membre à membre les deux relations de Laplace : $$\\left(\\frac{V_B}{V_A}\\right)^{\\gamma - 1} = \\frac{T_f}{T_c} = \\left(\\frac{V_C}{V_D}\\right)^{\\gamma - 1} \\implies \\frac{V_B}{V_A} = \\frac{V_C}{V_D}$$",
+                "6. **Travail total et rendement** : $W_{BC} + W_{DA} = 0$, d'où $W = W_{AB} + W_{CD} = -nR(T_c - T_f)\\ln\\left(\\frac{V_B}{V_A}\\right) < 0$. On retrouve bien : $$\\eta = \\frac{-W}{Q_c} = \\frac{nR(T_c - T_f)\\ln(V_B/V_A)}{nRT_c \\ln(V_B/V_A)} = 1 - \\frac{T_f}{T_c}$$"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "5.3 Interprétation géométrique dans les diagrammes $(P, V)$ et $(T, S)$",
+          "content": "- **Diagramme de Watt $(P, V)$** : Le cycle est parcouru dans le **sens horaire** (cycle moteur). L'aire algébrique intérieure vaut $\\mathcal{A}_{(P,V)} = \\oint P\\,\\mathrm{d}V = -W > 0$ (travail fourni).\n- **Diagramme entropique $(T, S)$** : Les deux isothermes sont des segments horizontaux ($T = T_c$ et $T = T_f$) et les deux isentropiques sont des segments verticaux ($S = S_A$ et $S = S_B$). Le cycle de Carnot y prend la forme d'un **rectangle parfait** d'aire $\\mathcal{A}_{(T,S)} = \\oint T\\,\\mathrm{d}S = Q_c + Q_f = -W = (T_c - T_f)(S_B - S_A)$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p5-carnot-pv-ts",
+          "title": "Cycle de Carnot dans le diagramme de Watt (P, V) et le diagramme entropique (T, S)",
+          "caption": "À gauche : cycle (P, V) délimité par deux isothermes et deux adiabatiques. À droite : rectangle de Carnot dans le plan (T, S).",
+          "svg": "<svg viewBox=\"0 0 640 290\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"290\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- Diagramme (P, V) à gauche -->\n  <text x=\"165\" y=\"26\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13.5\" fill=\"#0f172a\">Diagramme de Watt (P, V)</text>\n  <line x1=\"45\" y1=\"245\" x2=\"295\" y2=\"245\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"288\" y=\"262\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">V</text>\n  <line x1=\"45\" y1=\"245\" x2=\"45\" y2=\"40\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"30\" y=\"50\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">P</text>\n  <!-- Cycle PV -->\n  <path d=\"M 85 70 Q 130 105 180 120 L 255 195 Q 190 185 135 165 Z\" fill=\"#bbf7d0\" opacity=\"0.6\"/>\n  <path d=\"M 85 70 Q 130 105 180 120\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <path d=\"M 180 120 L 255 195\" fill=\"none\" stroke=\"#475569\" stroke-width=\"2.5\"/>\n  <path d=\"M 255 195 Q 190 185 135 165\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n  <path d=\"M 135 165 L 85 70\" fill=\"none\" stroke=\"#475569\" stroke-width=\"2.5\"/>\n  <circle cx=\"85\" cy=\"70\" r=\"4\" fill=\"#0f172a\"/><text x=\"72\" y=\"66\" font-weight=\"700\" font-size=\"12\">A</text>\n  <circle cx=\"180\" cy=\"120\" r=\"4\" fill=\"#0f172a\"/><text x=\"186\" y=\"114\" font-weight=\"700\" font-size=\"12\">B</text>\n  <circle cx=\"255\" cy=\"195\" r=\"4\" fill=\"#0f172a\"/><text x=\"262\" y=\"198\" font-weight=\"700\" font-size=\"12\">C</text>\n  <circle cx=\"135\" cy=\"165\" r=\"4\" fill=\"#0f172a\"/><text x=\"120\" y=\"175\" font-weight=\"700\" font-size=\"12\">D</text>\n  <text x=\"165\" y=\"148\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#166534\">Aire = -W</text>\n  <!-- Diagramme (T, S) à droite -->\n  <text x=\"475\" y=\"26\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13.5\" fill=\"#0f172a\">Diagramme Entropique (T, S)</text>\n  <line x1=\"355\" y1=\"245\" x2=\"605\" y2=\"245\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"598\" y=\"262\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">S</text>\n  <line x1=\"355\" y1=\"245\" x2=\"355\" y2=\"40\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"340\" y=\"50\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">T</text>\n  <!-- Rectangle TS -->\n  <rect x=\"405\" y=\"75\" width=\"145\" height=\"105\" fill=\"#bbf7d0\" opacity=\"0.6\"/>\n  <line x1=\"405\" y1=\"75\" x2=\"550\" y2=\"75\" stroke=\"#dc2626\" stroke-width=\"3\"/>\n  <line x1=\"550\" y1=\"75\" x2=\"550\" y2=\"180\" stroke=\"#475569\" stroke-width=\"2.5\"/>\n  <line x1=\"550\" y1=\"180\" x2=\"405\" y2=\"180\" stroke=\"#2563eb\" stroke-width=\"3\"/>\n  <line x1=\"405\" y1=\"180\" x2=\"405\" y2=\"75\" stroke=\"#475569\" stroke-width=\"2.5\"/>\n  <circle cx=\"405\" cy=\"75\" r=\"4\" fill=\"#0f172a\"/><text x=\"392\" y=\"70\" font-weight=\"700\" font-size=\"12\">A</text>\n  <circle cx=\"550\" cy=\"75\" r=\"4\" fill=\"#0f172a\"/><text x=\"556\" y=\"70\" font-weight=\"700\" font-size=\"12\">B</text>\n  <circle cx=\"550\" cy=\"180\" r=\"4\" fill=\"#0f172a\"/><text x=\"556\" y=\"192\" font-weight=\"700\" font-size=\"12\">C</text>\n  <circle cx=\"405\" cy=\"180\" r=\"4\" fill=\"#0f172a\"/><text x=\"392\" y=\"192\" font-weight=\"700\" font-size=\"12\">D</text>\n  <text x=\"378\" y=\"80\" font-size=\"11.5\" font-weight=\"700\" fill=\"#dc2626\">T_c</text>\n  <text x=\"378\" y=\"184\" font-size=\"11.5\" font-weight=\"700\" fill=\"#2563eb\">T_f</text>\n  <text x=\"477\" y=\"132\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#166534\">-W = (T_c - T_f)ΔS</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p5-carnot-piston-cycle",
+          "type": "animated_svg",
+          "title": "Animation d'un point parcourant le cycle de Carnot",
+          "description": "Trajectoire animée du point représentatif le long des 4 transformations A → B → C → D → A.",
+          "svg_animated": "<svg viewBox=\"0 0 420 220\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"420\" height=\"220\" rx=\"10\" fill=\"#0f172a\"/>\n  <line x1=\"50\" y1=\"185\" x2=\"380\" y2=\"185\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <line x1=\"50\" y1=\"185\" x2=\"50\" y2=\"25\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <text x=\"372\" y=\"202\" fill=\"#cbd5e1\" font-size=\"12\" font-weight=\"700\">V</text>\n  <text x=\"34\" y=\"34\" fill=\"#cbd5e1\" font-size=\"12\" font-weight=\"700\">P</text>\n  <path id=\"carnot-path\" d=\"M 95 50 Q 150 85 210 100 L 315 155 Q 230 148 160 130 Z\" fill=\"rgba(56, 189, 248, 0.15)\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/>\n  <circle r=\"7\" fill=\"#fbbf24\" stroke=\"#ffffff\" stroke-width=\"1.5\">\n    <animateMotion dur=\"5s\" repeatCount=\"indefinite\">\n      <mpath href=\"#carnot-path\"/>\n    </animateMotion>\n  </circle>\n  <text x=\"210\" y=\"25\" text-anchor=\"middle\" fill=\"#f8fafc\" font-size=\"12.5\" font-weight=\"700\">Cycle de Carnot moteur (sens horaire)</text>\n</svg>",
+          "interactive_spec": {
+            "component": "CarnotPistonSyncSimulator",
+            "parameters": [
+              {
+                "name": "compression_ratio",
+                "label": "Rapport V_B / V_A",
+                "min": 1.5,
+                "max": 6.0,
+                "default": 3.0
+              },
+              {
+                "name": "gamma",
+                "label": "Indice adiabatique γ",
+                "min": 1.2,
+                "max": 1.67,
+                "default": 1.4
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 6,
+      "slug": "machines-receptrices-refrigerateur-pompe-a-chaleur",
+      "title": "Machines réceptrices dithermes : Réfrigérateur et Pompe à chaleur",
+      "subtitle": "Inversion du sens de parcours du cycle, efficacités frigorifique et thermique",
+      "sections": [
+        {
+          "heading": "6.1 Principe physique d'une machine réceptrice ditherme",
+          "content": "Dans un cycle récepteur (parcouru dans le **sens antihoraire** dans le diagramme de Watt $(P, V)$), un opérateur extérieur fournit du travail mécanique au fluide ($W > 0$) afin de transférer de l'énergie thermique depuis la source froide ($Q_f > 0$) vers la source chaude ($Q_c < 0$). D'après le premier principe :\n$$W + Q_c + Q_f = 0 \\implies -Q_c = Q_f + W > Q_f$$\nLa chaleur rejetée à la source chaude ($|Q_c|$) est donc égale à la somme de la chaleur extraite à la source froide ($Q_f$) et du travail mécanique consommé ($W$)."
+        },
+        {
+          "heading": "6.2 Efficacité frigorifique (Réfrigérateur / Climatiseur)",
+          "content": "Pour un **réfrigérateur** ou un **climatiseur**, la grandeur utile est la chaleur extraite à l'enceinte froide ($Q_f > 0$), et la dépense énergétique facturée à l'utilisateur est le travail électrique fourni au compresseur ($W > 0$). On définit **l'efficacité frigorifique** (souvent notée $\\text{COP}_{\\text{froid}}$ ou $e_{\\text{frigo}}$) par :\n$$e_{\\text{frigo}} = \\frac{Q_f}{W} = \\frac{Q_f}{-Q_c - Q_f}$$\nEn utilisant le deuxième principe ($\\frac{Q_c}{T_c} + \\frac{Q_f}{T_f} = -S_{\\text{créée}} \\le 0$), on en déduit la borne de Carnot :\n$$e_{\\text{frigo}} \\le e_{\\text{frigo, Carnot}} = \\frac{T_f}{T_c - T_f}$$\n**Ordre de grandeur** : Pour un réfrigérateur domestique ($T_f = 277\\text{ K}$ soit $4^\\circ\\text{C}$, $T_c = 298\\text{ K}$ soit $25^\\circ\\text{C}$), $e_{\\text{frigo, Carnot}} = \\frac{277}{21} \\approx 13{,}2$, tandis que l'efficacité réelle vaut $e_{\\text{frigo}} \\approx 3\\text{ à }4$."
+        },
+        {
+          "heading": "6.3 Efficacité thermique (Pompe à chaleur — PAC)",
+          "content": "Une **pompe à chaleur (PAC)** fonctionne sur le même principe thermodynamique, mais son objectif utile est de **chauffer** un local (source chaude à $T_c$) en prélevant de la chaleur gratuite dans l'air extérieur, le sol ou une nappe phréatique (source froide à $T_f$). L'énergie utile est donc $-Q_c > 0$ et l'énergie coûteuse reste $W > 0$ :\n$$e_{\\text{PAC}} = \\frac{-Q_c}{W} = \\frac{Q_f + W}{W} = 1 + e_{\\text{frigo}}$$\nD'après le théorème de Carnot, cette efficacité est majorée par :\n$$e_{\\text{PAC}} \\le e_{\\text{PAC, Carnot}} = \\frac{T_c}{T_c - T_f}$$\n**Intérêt énergétique majeur** : Puisque $e_{\\text{frigo}} > 0$, on a toujours **$e_{\\text{PAC}} > 1$** (en pratique $e_{\\text{PAC}} \\approx 3\\text{ à }5$). Pour $1\\text{ kWh}$ d'électricité consommée, une PAC restitue $3\\text{ à }5\\text{ kWh}$ de chaleur dans le logement, contre seulement $1\\text{ kWh}$ pour un radiateur électrique à effet Joule ($e_{\\text{Joule}} = 1$). Notez toutefois que lorsque $T_f$ chute fortement en hiver, $T_c - T_f$ augmente et $e_{\\text{PAC}}$ diminue."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p6-pac-vs-joule",
+          "title": "Comparaison énergétique : Pompe à chaleur vs Radiateur à effet Joule",
+          "caption": "Pour 1 kWh électrique consommé, la PAC puise 2,5 kWh dans l'air extérieur et restitue 3,5 kWh de chauffage.",
+          "svg": "<svg viewBox=\"0 0 640 260\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"260\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- PAC à gauche -->\n  <text x=\"175\" y=\"28\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"14\" fill=\"#0f172a\">Pompe à Chaleur (e_PAC = 3,5)</text>\n  <rect x=\"35\" y=\"55\" width=\"95\" height=\"65\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"82\" y=\"83\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e40af\">Air extérieur</text>\n  <text x=\"82\" y=\"102\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1d4ed8\">Q_f = +2,5 kWh</text>\n  <rect x=\"35\" y=\"140\" width=\"95\" height=\"55\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"82\" y=\"164\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#166534\">Électricité</text>\n  <text x=\"82\" y=\"182\" text-anchor=\"middle\" font-size=\"12\" fill=\"#15803d\">W = +1,0 kWh</text>\n  <circle cx=\"195\" cy=\"125\" r=\"34\" fill=\"#fff\" stroke=\"#1e293b\" stroke-width=\"2\"/>\n  <text x=\"195\" y=\"130\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13\">PAC</text>\n  <line x1=\"130\" y1=\"90\" x2=\"162\" y2=\"112\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n  <line x1=\"130\" y1=\"165\" x2=\"162\" y2=\"140\" stroke=\"#16a34a\" stroke-width=\"2.5\"/>\n  <line x1=\"229\" y1=\"125\" x2=\"255\" y2=\"125\" stroke=\"#dc2626\" stroke-width=\"3.5\"/>\n  <rect x=\"255\" y=\"75\" width=\"90\" height=\"100\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.5\"/>\n  <text x=\"300\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#991b1b\">Logement</text>\n  <text x=\"300\" y=\"138\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">-Q_c = 3,5 kWh</text>\n  <!-- Séparateur -->\n  <line x1=\"370\" y1=\"25\" x2=\"370\" y2=\"235\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <!-- Radiateur Joule à droite -->\n  <text x=\"505\" y=\"28\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"14\" fill=\"#0f172a\">Effet Joule (e = 1,0)</text>\n  <rect x=\"395\" y=\"95\" width=\"85\" height=\"60\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"437\" y=\"121\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#166534\">Électricité</text>\n  <text x=\"437\" y=\"139\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#15803d\">W = 1,0 kWh</text>\n  <line x1=\"480\" y1=\"125\" x2=\"520\" y2=\"125\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <rect x=\"520\" y=\"85\" width=\"95\" height=\"80\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.5\"/>\n  <text x=\"567\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#991b1b\">Logement</text>\n  <text x=\"567\" y=\"139\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">-Q_c = 1,0 kWh</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p6-cop-temperature",
+          "type": "interactive_curve",
+          "title": "Évolution du COP d'une pompe à chaleur avec la température extérieure",
+          "description": "Compare e_PAC,Carnot = T_c / (T_c - T_f) à un COP réel lorsque la température extérieure varie de -15 °C à +20 °C.",
+          "interactive_spec": {
+            "component": "HeatPumpCopSimulator",
+            "parameters": [
+              {
+                "name": "T_int_C",
+                "label": "Température intérieure (°C)",
+                "min": 18,
+                "max": 24,
+                "default": 20
+              },
+              {
+                "name": "eta_ex",
+                "label": "Rendement exergétique (%)",
+                "min": 30,
+                "max": 60,
+                "default": 45
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 7,
+      "slug": "cycle-frigorifique-compression-vapeur-diagramme-ph",
+      "title": "Cycle frigorifique réel à compression de vapeur",
+      "subtitle": "Étude en écoulement permanent et lecture sur le diagramme des frigoristes $(P, h)$",
+      "sections": [
+        {
+          "heading": "7.1 Architecture technologique à quatre organes",
+          "content": "Dans les réfrigérateurs, congélateurs et pompes à chaleur industriels, le fluide frigorigène (ex. R134a, R290 propane, R744 $\\text{CO}_2$) décrit un cycle en régime stationnaire avec changement d'état liquide-vapeur à travers quatre organes :\n1. **Compresseur ($1 \\to 2$)** : Le fluide entre à l'état de vapeur saturante sèche (état $1$, basse pression $P_{\\text{BP}}$) et subit une compression adiabatique jusqu'à la haute pression $P_{\\text{HP}}$ (état $2$, vapeur surchauffée). Le premier principe en écoulement permanent (en négligeant $\\Delta e_c$ et $\\Delta e_p$) donne le travail massique reçu : $$w_c = h_2 - h_1 > 0$$\n2. **Condenseur ($2 \\to 3$)** : Échangeur thermique isobare ($P = P_{\\text{HP}}$) au contact de la source chaude. La vapeur surchauffée se refroidit puis se liquéfie totalement jusqu'à l'état de liquide saturant (état $3$, voire liquide sous-refroidi). Sans travail utile : $$q_c = h_3 - h_2 < 0$$\n3. **Détendeur ($3 \\to 4$)** : Vanne de laminage (ou tube capillaire) provoquant une chute brutale de pression de $P_{\\text{HP}}$ à $P_{\\text{BP}}$ sans échange de travail ni de chaleur ($w_d = 0$, $q_d = 0$). **La détente est isenthalpique et irréversible** : $$h_4 = h_3$$\n   À la sortie du détendeur (état $4$), le fluide est un mélange diphasique liquide-vapeur de titre massique en vapeur $x_4 = \\frac{h_4 - h_L(P_{\\text{BP}})}{h_V(P_{\\text{BP}}) - h_L(P_{\\text{BP}})}$.\n4. **Évaporateur ($4 \\to 1$)** : Échangeur isobare ($P = P_{\\text{BP}}$) placé dans l'enceinte froide. Le fluide achève sa vaporisation en absorbant la chaleur latente de vaporisation : $$q_f = h_1 - h_4 > 0$$"
+        },
+        {
+          "heading": "7.2 Bilan cyclique et expression des efficacités",
+          "content": "En sommant les variations d'enthalpie massique sur le cycle fermé :\n$$(h_2 - h_1) + (h_3 - h_2) + (h_4 - h_3) + (h_1 - h_4) = 0 \\implies w_c + q_c + q_f = 0$$\nLes efficacités frigorifique et thermique s'expriment directement par lecture des enthalpies sur le diagramme $(P, h)$ :\n$$e_{\\text{frigo}} = \\frac{q_f}{w_c} = \\frac{h_1 - h_4}{h_2 - h_1} = \\frac{h_1 - h_3}{h_2 - h_1} \\qquad \\text{et} \\qquad e_{\\text{PAC}} = \\frac{-q_c}{w_c} = \\frac{h_2 - h_3}{h_2 - h_1}$$\nSi le débit massique du fluide vaut $D_m$ (en $\\text{kg}\\cdot\\text{s}^{-1}$), la puissance frigorifique vaut $\\mathcal{P}_f = D_m (h_1 - h_4)$ et la puissance mécanique du compresseur vaut $\\mathcal{P}_c = D_m (h_2 - h_1)$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p7-cycle-frigo-ph",
+          "title": "Installation frigorifique et tracé sur le diagramme des frigoristes (P, h)",
+          "caption": "À gauche : les 4 composants en boucle fermée. À droite : cycle 1-2-3-4 dans le plan (log P, h) avec courbe de saturation.",
+          "svg": "<svg viewBox=\"0 0 640 300\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"300\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- Schéma mécanique gauche -->\n  <text x=\"150\" y=\"25\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">Boucle frigorifique</text>\n  <!-- Condenseur haut -->\n  <rect x=\"95\" y=\"45\" width=\"110\" height=\"36\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"150\" y=\"67\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#991b1b\">Condenseur</text>\n  <!-- Évaporateur bas -->\n  <rect x=\"95\" y=\"215\" width=\"110\" height=\"36\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"150\" y=\"237\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#1e40af\">Évaporateur</text>\n  <!-- Compresseur gauche -->\n  <polygon points=\"35,165 75,152 75,128 35,115\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"55\" y=\"182\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#166534\">Comp.</text>\n  <!-- Détendeur droite -->\n  <polygon points=\"230,122 260,122 230,158 260,158\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"245\" y=\"176\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#92400e\">Dét.</text>\n  <!-- Tuyaux -->\n  <polyline points=\"55,165 55,233 95,233\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n  <polyline points=\"55,115 55,63 95,63\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <polyline points=\"205,63 245,63 245,122\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <polyline points=\"245,158 245,233 205,233\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n  <text x=\"42\" y=\"225\" font-weight=\"700\" font-size=\"11\">1</text>\n  <text x=\"42\" y=\"75\" font-weight=\"700\" font-size=\"11\">2</text>\n  <text x=\"253\" y=\"75\" font-weight=\"700\" font-size=\"11\">3</text>\n  <text x=\"253\" y=\"225\" font-weight=\"700\" font-size=\"11\">4</text>\n  <!-- Diagramme (P, h) droite -->\n  <text x=\"465\" y=\"25\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">Diagramme (log P, h)</text>\n  <line x1=\"330\" y1=\"260\" x2=\"610\" y2=\"260\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"602\" y=\"276\" font-weight=\"700\" font-size=\"12\">h</text>\n  <line x1=\"330\" y1=\"260\" x2=\"330\" y2=\"40\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"312\" y=\"48\" font-weight=\"700\" font-size=\"12\">P</text>\n  <!-- Cloche de saturation -->\n  <path d=\"M 355 245 Q 410 55 460 55 Q 515 55 540 245\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <circle cx=\"460\" cy=\"55\" r=\"3.5\" fill=\"#475569\"/><text x=\"460\" y=\"46\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">C (Critique)</text>\n  <!-- Cycle 1-2-3-4 -->\n  <polyline points=\"528,195 568,95 402,95 402,195 528,195\" fill=\"rgba(59, 130, 246, 0.12)\" stroke=\"#0f172a\" stroke-width=\"2.2\"/>\n  <line x1=\"402\" y1=\"95\" x2=\"402\" y2=\"195\" stroke=\"#d97706\" stroke-width=\"2.2\" stroke-dasharray=\"4,3\"/>\n  <circle cx=\"528\" cy=\"195\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"536\" y=\"202\" font-weight=\"700\" font-size=\"11\">1</text>\n  <circle cx=\"568\" cy=\"95\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"576\" y=\"95\" font-weight=\"700\" font-size=\"11\">2</text>\n  <circle cx=\"402\" cy=\"95\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"388\" y=\"92\" font-weight=\"700\" font-size=\"11\">3</text>\n  <circle cx=\"402\" cy=\"195\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"388\" y=\"202\" font-weight=\"700\" font-size=\"11\">4</text>\n  <text x=\"342\" y=\"98\" font-size=\"10.5\" font-weight=\"700\" fill=\"#dc2626\">P_HP</text>\n  <text x=\"342\" y=\"198\" font-size=\"10.5\" font-weight=\"700\" fill=\"#2563eb\">P_BP</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p7-refrigeration-loop",
+          "type": "animated_svg",
+          "title": "Circulation animée du fluide frigorigène dans la boucle",
+          "description": "Visualisation de la compression haute pression (rouge) et de la détente basse pression (bleu).",
+          "svg_animated": "<svg viewBox=\"0 0 420 200\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"420\" height=\"200\" rx=\"10\" fill=\"#0f172a\"/>\n  <rect x=\"130\" y=\"25\" width=\"160\" height=\"30\" rx=\"6\" fill=\"#7f1d1d\" stroke=\"#ef4444\" stroke-width=\"1.5\"/>\n  <text x=\"210\" y=\"44\" text-anchor=\"middle\" fill=\"#fecaca\" font-size=\"11.5\" font-weight=\"700\">CONDENSEUR (Q_c &lt; 0)</text>\n  <rect x=\"130\" y=\"145\" width=\"160\" height=\"30\" rx=\"6\" fill=\"#1e3a8a\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/>\n  <text x=\"210\" y=\"164\" text-anchor=\"middle\" fill=\"#bfdbfe\" font-size=\"11.5\" font-weight=\"700\">ÉVAPORATEUR (Q_f &gt; 0)</text>\n  <path id=\"frigo-loop\" d=\"M 70 160 L 70 40 L 350 40 L 350 160 Z\" fill=\"none\" stroke=\"#475569\" stroke-width=\"3\"/>\n  <circle r=\"6\" fill=\"#38bdf8\">\n    <animateMotion dur=\"4s\" repeatCount=\"indefinite\">\n      <mpath href=\"#frigo-loop\"/>\n    </animateMotion>\n  </circle>\n  <text x=\"35\" y=\"105\" text-anchor=\"middle\" fill=\"#34d399\" font-size=\"11\" font-weight=\"700\">Comp.</text>\n  <text x=\"385\" y=\"105\" text-anchor=\"middle\" fill=\"#fbbf24\" font-size=\"11\" font-weight=\"700\">Dét.</text>\n</svg>",
+          "interactive_spec": {
+            "component": "PhDiagramCalculator",
+            "parameters": [
+              {
+                "name": "P_evap",
+                "label": "Pression évaporation (bar)",
+                "min": 1.5,
+                "max": 4.0,
+                "default": 2.4
+              },
+              {
+                "name": "P_cond",
+                "label": "Pression condensation (bar)",
+                "min": 7.0,
+                "max": 16.0,
+                "default": 10.0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 8,
+      "slug": "moteurs-combustion-interne-cycle-beau-de-rochas-otto",
+      "title": "Moteurs à combustion interne : le cycle de Beau de Rochas (Otto)",
+      "subtitle": "Modélisation du moteur à allumage commandé et calcul du rendement théorique",
+      "sections": [
+        {
+          "heading": "8.1 Principe et modélisation thermodynamique du moteur 4 temps",
+          "content": "Dans un moteur à allumage commandé (moteur à essence), un mélange air-carburant subit quatre temps mécaniques : (1) admission isobare ($0 \\to 1$), (2) compression rapide ($1 \\to 2$), (3) explosion quasi instantanée par étincelle de bougie ($2 \\to 3$) suivie de la détente motrice ($3 \\to 4$), et (4) ouverture de la soupape d'échappement ($4 \\to 1$) puis refoulement ($1 \\to 0$).\n\nLe **modèle idéal de Beau de Rochas (ou cycle d'Otto)** remplace ce système ouvert avec réaction chimique par un **système fermé** constitué de $n$ moles d'air assimilé à un gaz parfait ($\\gamma = 1{,}4$ constant) décrivant le cycle réversible suivant :\n- **$1 \\to 2$ : Compression isentropique** du volume maximal $V_1 = V_{\\max}$ (Point Mort Bas) au volume minimal $V_2 = V_{\\min}$ (Point Mort Haut). On définit le **taux de compression volumétrique** $\\tau = \\frac{V_1}{V_2} > 1$.\n- **$2 \\to 3$ : Échauffement isochore** ($V_2 = V_3 = V_{\\min}$) modélisant la combustion rapide au PMH.\n- **$3 \\to 4$ : Détente isentropique** de $V_3 = V_2$ à $V_4 = V_1$.\n- **$4 \\to 1$ : Refroidissement isochore** ($V_4 = V_1 = V_{\\max}$) modélisant le renouvellement des gaz à l'échappement."
+        },
+        {
+          "heading": "8.2 Démonstration du rendement théorique de Beau de Rochas",
+          "content": "Calculons le rendement thermodynamique $\\eta_{\\text{Otto}} = \\frac{-W}{Q_c} = 1 + \\frac{Q_f}{Q_c}$ en fonction de $\\tau$ et $\\gamma$.",
+          "demonstrations": [
+            {
+              "title": "Démonstration complète de η_Otto = 1 - 1 / τ^(γ - 1)",
+              "steps": [
+                "1. **Transferts thermiques** : les transformations $1 \\to 2$ et $3 \\to 4$ sont adiabatiques ($Q_{12} = Q_{34} = 0$). Sur les isochores ($W = 0$), la première loi de Joule donne :",
+                "   $$Q_c = Q_{23} = \\Delta U_{23} = C_V (T_3 - T_2) > 0 \\qquad \\text{et} \\qquad Q_f = Q_{41} = \\Delta U_{41} = C_V (T_1 - T_4) < 0$$",
+                "2. **Expression du rendement en fonction des températures** : $$\\eta_{\\text{Otto}} = 1 + \\frac{C_V(T_1 - T_4)}{C_V(T_3 - T_2)} = 1 - \\frac{T_4 - T_1}{T_3 - T_2}$$",
+                "3. **Application de la loi de Laplace** sur les deux transformations isentropiques :",
+                "   - Sur $1 \\to 2$ : $T_1 V_1^{\\gamma - 1} = T_2 V_2^{\\gamma - 1} \\implies T_2 = T_1 \\tau^{\\gamma - 1}$.",
+                "   - Sur $3 \\to 4$ : $T_3 V_3^{\\gamma - 1} = T_4 V_4^{\\gamma - 1}$. Comme $V_3 = V_2$ et $V_4 = V_1$, on obtient $T_3 = T_4 \\tau^{\\gamma - 1}$.",
+                "4. **Simplification** : en soustrayant membre à membre, $T_3 - T_2 = (T_4 - T_1)\\tau^{\\gamma - 1}$. On obtient finalement : $$\\eta_{\\text{Otto}} = 1 - \\frac{1}{\\tau^{\\gamma - 1}}$$"
+              ],
+              "conclusion": "Le rendement théorique de Beau de Rochas ne dépend que du taux de compression volumétrique $\\tau$ et de $\\gamma$. Dans un moteur à essence, $\\tau$ est limité à $\\tau \\in [9 ; 12]$ pour éviter **l'auto-allumage** (cliquetis) du mélange air-essence avant l'étincelle, ce qui donne $\\eta_{\\text{Otto}} \\approx 58\\%$ (et un rendement effectif réel de $30\\text{ à }35\\%$)."
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p8-beau-de-rochas",
+          "title": "Cycle théorique de Beau de Rochas dans les diagrammes (P, V) et (T, S)",
+          "caption": "Les échanges thermiques ont lieu à volume constant (isochores 2 → 3 et 4 → 1) entre V_min et V_max.",
+          "svg": "<svg viewBox=\"0 0 640 280\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"280\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- Diagramme PV -->\n  <text x=\"165\" y=\"25\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13.5\" fill=\"#0f172a\">Diagramme (P, V) — Otto</text>\n  <line x1=\"50\" y1=\"240\" x2=\"295\" y2=\"240\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"288\" y=\"256\" font-weight=\"700\" font-size=\"12\">V</text>\n  <line x1=\"50\" y1=\"240\" x2=\"50\" y2=\"40\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"34\" y=\"48\" font-weight=\"700\" font-size=\"12\">P</text>\n  <!-- Cycle 1-2-3-4 -->\n  <path d=\"M 245 215 Q 150 195 100 135 L 100 55 Q 155 130 245 175 Z\" fill=\"#fef3c7\" opacity=\"0.7\"/>\n  <path d=\"M 245 215 Q 150 195 100 135\" fill=\"none\" stroke=\"#475569\" stroke-width=\"2.5\"/>\n  <line x1=\"100\" y1=\"135\" x2=\"100\" y2=\"55\" stroke=\"#dc2626\" stroke-width=\"3\"/>\n  <path d=\"M 100 55 Q 155 130 245 175\" fill=\"none\" stroke=\"#475569\" stroke-width=\"2.5\"/>\n  <line x1=\"245\" y1=\"175\" x2=\"245\" y2=\"215\" stroke=\"#2563eb\" stroke-width=\"3\"/>\n  <!-- Admission/échappement -->\n  <line x1=\"100\" y1=\"215\" x2=\"245\" y2=\"215\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"4,3\"/>\n  <circle cx=\"245\" cy=\"215\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"253\" y=\"220\" font-weight=\"700\" font-size=\"11\">1</text>\n  <circle cx=\"100\" cy=\"135\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"86\" y=\"138\" font-weight=\"700\" font-size=\"11\">2</text>\n  <circle cx=\"100\" cy=\"55\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"86\" y=\"58\" font-weight=\"700\" font-size=\"11\">3</text>\n  <circle cx=\"245\" cy=\"175\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"253\" y=\"176\" font-weight=\"700\" font-size=\"11\">4</text>\n  <text x=\"100\" y=\"255\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">V_min</text>\n  <text x=\"245\" y=\"255\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">V_max</text>\n  <!-- Diagramme TS -->\n  <text x=\"475\" y=\"25\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13.5\" fill=\"#0f172a\">Diagramme (T, S) — Otto</text>\n  <line x1=\"355\" y1=\"240\" x2=\"605\" y2=\"240\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"598\" y=\"256\" font-weight=\"700\" font-size=\"12\">S</text>\n  <line x1=\"355\" y1=\"240\" x2=\"355\" y2=\"40\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"340\" y=\"48\" font-weight=\"700\" font-size=\"12\">T</text>\n  <path d=\"M 410 205 L 410 140 Q 475 95 545 60 L 545 145 Q 475 180 410 205 Z\" fill=\"#fef3c7\" opacity=\"0.7\"/>\n  <line x1=\"410\" y1=\"205\" x2=\"410\" y2=\"140\" stroke=\"#475569\" stroke-width=\"2.5\"/>\n  <path d=\"M 410 140 Q 475 95 545 60\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"3\"/>\n  <line x1=\"545\" y1=\"60\" x2=\"545\" y2=\"145\" stroke=\"#475569\" stroke-width=\"2.5\"/>\n  <path d=\"M 545 145 Q 475 180 410 205\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"3\"/>\n  <circle cx=\"410\" cy=\"205\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"396\" y=\"212\" font-weight=\"700\" font-size=\"11\">1</text>\n  <circle cx=\"410\" cy=\"140\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"396\" y=\"140\" font-weight=\"700\" font-size=\"11\">2</text>\n  <circle cx=\"545\" cy=\"60\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"553\" y=\"62\" font-weight=\"700\" font-size=\"11\">3</text>\n  <circle cx=\"545\" cy=\"145\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"553\" y=\"150\" font-weight=\"700\" font-size=\"11\">4</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p8-otto-4stroke",
+          "type": "interactive_engine",
+          "title": "Simulation des 4 temps du cycle de Beau de Rochas",
+          "description": "Synchronisation entre le déplacement du piston dans le cylindre et le parcours du cycle (P, V).",
+          "interactive_spec": {
+            "component": "OttoEngineSimulator",
+            "parameters": [
+              {
+                "name": "tau",
+                "label": "Taux de compression τ",
+                "min": 6,
+                "max": 14,
+                "default": 10
+              },
+              {
+                "name": "rpm",
+                "label": "Régime moteur (tr/min)",
+                "min": 800,
+                "max": 6000,
+                "default": 2500
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 9,
+      "slug": "cycle-de-diesel-et-comparaison-avec-otto",
+      "title": "Moteurs à allumage par compression : le cycle de Diesel",
+      "subtitle": "Combustion isobare, rapport d'injection et comparaison rigoureuse avec Beau de Rochas",
+      "sections": [
+        {
+          "heading": "9.1 Principe du moteur Diesel et modélisation théorique",
+          "content": "Dans un moteur Diesel, **seul de l'air pur** est comprimé lors de la phase $1 \\to 2$. L'absence de carburant durant la compression élimine le risque d'auto-allumage prématuré et permet d'atteindre des taux de compression beaucoup plus élevés ($\\tau = V_1/V_2 \\in [15 ; 22]$). À la fin de la compression, l'air atteint une température élevée ($T_2 \\approx 850\\text{ à }1000\\text{ K}$) supérieure à la température d'auto-inflammation du gazole : le carburant pulvérisé par l'injecteur s'enflamme spontanément au fur et à mesure de son injection, maintenant la pression approximativement constante pendant le début de la descente du piston.\n\nLe **cycle de Diesel théorique** (air standard assimilé à un gaz parfait) comporte :\n- **$1 \\to 2$ : Compression isentropique** caractérisée par le taux de compression $\\tau = \\frac{V_1}{V_2} > 1$.\n- **$2 \\to 3$ : Échauffement isobare** ($P_2 = P_3$) caractérisé par le **rapport d'injection** (ou taux de détente préalable) $\\alpha = \\frac{V_3}{V_2} > 1$.\n- **$3 \\to 4$ : Détente isentropique** de $V_3$ jusqu'au volume maximal $V_4 = V_1$.\n- **$4 \\to 1$ : Refroidissement isochore** ($V_4 = V_1$)."
+        },
+        {
+          "heading": "9.2 Démonstration du rendement théorique de Diesel",
+          "content": "Exprimons $\\eta_{\\text{Diesel}}$ en fonction de $\\tau$, $\\alpha$ et $\\gamma$.",
+          "demonstrations": [
+            {
+              "title": "Démonstration de η_Diesel = 1 - (1 / τ^(γ - 1)) · (α^γ - 1) / [γ(α - 1)]",
+              "steps": [
+                "1. **Transferts thermiques** : $Q_c = Q_{23} = \\Delta H_{23} = C_P (T_3 - T_2) > 0$ (isobare) et $Q_f = Q_{41} = \\Delta U_{41} = C_V (T_1 - T_4) < 0$ (isochore).",
+                "2. **Rendement en fonction des températures** (avec $\\gamma = C_P / C_V$) : $$\\eta_{\\text{Diesel}} = 1 + \\frac{Q_f}{Q_c} = 1 - \\frac{C_V(T_4 - T_1)}{C_P(T_3 - T_2)} = 1 - \\frac{1}{\\gamma} \\frac{T_4 - T_1}{T_3 - T_2}$$",
+                "3. **Expression des températures $T_2, T_3, T_4$ en fonction de $T_1$** :",
+                "   - Sur $1 \\to 2$ (isentropique) : $T_2 = T_1 \\tau^{\\gamma - 1}$.",
+                "   - Sur $2 \\to 3$ (isobare, loi des gaz parfaits) : $\\frac{T_3}{T_2} = \\frac{V_3}{V_2} = \\alpha \\implies T_3 = \\alpha T_1 \\tau^{\\gamma - 1}$.",
+                "   - Sur $3 \\to 4$ (isentropique) : $T_4 = T_3 \\left(\\frac{V_3}{V_4}\\right)^{\\gamma - 1}$. Or $\\frac{V_3}{V_4} = \\frac{V_3}{V_2} \\frac{V_2}{V_1} = \\frac{\\alpha}{\\tau}$, d'où $T_4 = (\\alpha T_1 \\tau^{\\gamma - 1}) \\frac{\\alpha^{\\gamma - 1}}{\\tau^{\\gamma - 1}} = \\alpha^\\gamma T_1$.",
+                "4. **Substitution** : $$\\eta_{\\text{Diesel}} = 1 - \\frac{1}{\\gamma} \\frac{(\\alpha^\\gamma - 1)T_1}{(\\alpha - 1)\\tau^{\\gamma - 1} T_1} = 1 - \\frac{1}{\\tau^{\\gamma - 1}} \\cdot \\frac{\\alpha^\\gamma - 1}{\\gamma(\\alpha - 1)}$$"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "9.3 Comparaison entre les cycles de Beau de Rochas et de Diesel",
+          "content": "Posons $f(\\alpha) = \\frac{\\alpha^\\gamma - 1}{\\gamma(\\alpha - 1)}$ pour $\\alpha > 1$ et $\\gamma > 1$. Par convexité de la fonction $x \\mapsto x^\\gamma$ (théorème des accroissements finis sur $[1, \\alpha]$), $\\frac{\\alpha^\\gamma - 1}{\\alpha - 1} = \\gamma c^{\\gamma - 1} > \\gamma$ car $c \\in ]1, \\alpha[$. Ainsi, **$f(\\alpha) > 1$** (et $\\lim_{\\alpha \\to 1^+} f(\\alpha) = 1$, on retrouve bien Otto à la limite d'une injection instantanée).\n\n**Conclusion physique fondamentale** :\n- **À taux de compression $\\tau$ égal**, $\\eta_{\\text{Diesel}} < \\eta_{\\text{Otto}}$.\n- **En pratique**, comme un moteur Diesel fonctionne avec un taux de compression $\\tau \\approx 18$ bien supérieur à celui d'un moteur à essence ($\\tau \\approx 10$), son rendement effectif réel ($40\\text{ à }45\\%$, et jusqu'à $50\\%$ sur les gros moteurs marins 2 temps) est supérieur à celui d'un moteur à essence."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p9-diesel-vs-otto",
+          "title": "Comparaison graphique des cycles Diesel et Beau de Rochas en diagramme (P, V)",
+          "caption": "À taux de compression τ = V_1/V_2 identique, la surface du cycle Diesel (combustion isobare 2 → 3) est inférieure à celle du cycle d'Otto.",
+          "svg": "<svg viewBox=\"0 0 640 280\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"280\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <line x1=\"65\" y1=\"240\" x2=\"360\" y2=\"240\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"352\" y=\"256\" font-weight=\"700\" font-size=\"12\">V</text>\n  <line x1=\"65\" y1=\"240\" x2=\"65\" y2=\"30\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"48\" y=\"38\" font-weight=\"700\" font-size=\"12\">P</text>\n  <!-- Cycle Otto en pointillés gris -->\n  <path d=\"M 110 125 L 110 48 Q 180 125 310 175\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <text x=\"118\" y=\"46\" font-size=\"11\" fill=\"#64748b\" font-weight=\"600\">3_Otto</text>\n  <!-- Cycle Diesel en couleur -->\n  <path d=\"M 310 218 Q 190 198 110 125 L 175 125 Q 235 160 310 185 Z\" fill=\"#dbeafe\" opacity=\"0.75\"/>\n  <path d=\"M 310 218 Q 190 198 110 125\" fill=\"none\" stroke=\"#475569\" stroke-width=\"2.5\"/>\n  <line x1=\"110\" y1=\"125\" x2=\"175\" y2=\"125\" stroke=\"#dc2626\" stroke-width=\"3\"/>\n  <path d=\"M 175 125 Q 235 160 310 185\" fill=\"none\" stroke=\"#475569\" stroke-width=\"2.5\"/>\n  <line x1=\"310\" y1=\"185\" x2=\"310\" y2=\"218\" stroke=\"#2563eb\" stroke-width=\"3\"/>\n  <circle cx=\"310\" cy=\"218\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"318\" y=\"222\" font-weight=\"700\" font-size=\"11\">1</text>\n  <circle cx=\"110\" cy=\"125\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"96\" y=\"128\" font-weight=\"700\" font-size=\"11\">2</text>\n  <circle cx=\"175\" cy=\"125\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"178\" y=\"116\" font-weight=\"700\" font-size=\"11\">3</text>\n  <circle cx=\"310\" cy=\"185\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"318\" y=\"186\" font-weight=\"700\" font-size=\"11\">4</text>\n  <!-- Encadré analytique à droite -->\n  <rect x=\"385\" y=\"45\" width=\"230\" height=\"190\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"500\" y=\"72\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">Bilan comparatif</text>\n  <text x=\"400\" y=\"102\" font-size=\"12\" fill=\"#334155\">• τ = V₁ / V₂ (taux compression)</text>\n  <text x=\"400\" y=\"126\" font-size=\"12\" fill=\"#334155\">• α = V₃ / V₂ (rapport injection)</text>\n  <text x=\"400\" y=\"155\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">À τ égal : η_Diesel &lt; η_Otto</text>\n  <text x=\"400\" y=\"182\" font-size=\"12\" font-weight=\"700\" fill=\"#15803d\">En réalité : τ_Diesel &gt;&gt; τ_Otto</text>\n  <text x=\"400\" y=\"204\" font-size=\"11.5\" fill=\"#475569\">⇒ η_Diesel, réel &gt; η_Otto, réel</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p9-diesel-vs-otto-curves",
+          "type": "interactive_curve",
+          "title": "Comparateur interactif des rendements Otto et Diesel",
+          "description": "Trace η_Otto(τ) et η_Diesel(τ, α) en fonction du taux de compression τ et du rapport d'injection α.",
+          "interactive_spec": {
+            "component": "OttoDieselComparator",
+            "parameters": [
+              {
+                "name": "alpha",
+                "label": "Rapport d'injection α (Diesel)",
+                "min": 1.1,
+                "max": 3.5,
+                "default": 2.0
+              },
+              {
+                "name": "gamma",
+                "label": "Coefficient γ",
+                "min": 1.3,
+                "max": 1.4,
+                "default": 1.4
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 10,
+      "slug": "centrales-thermiques-vapeur-cycle-rankine-hirn",
+      "title": "Centrales thermiques à vapeur : cycles de Rankine et de Hirn",
+      "subtitle": "Machines motrices à changement d'état liquide-vapeur en écoulement permanent",
+      "sections": [
+        {
+          "heading": "10.1 Principe des centrales thermiques à vapeur (nucléaires, solaires, fossiles)",
+          "content": "La majorité de l'électricité mondiale est produite par des centrales thermiques utilisant **l'eau** comme fluide caloporteur en boucle fermée à travers quatre organes en régime permanent :\n1. **Pompe alimentaire ($1 \\to 2$)** : L'eau liquide saturante à basse pression $P_{\\text{BP}}$ (état $1$, sortie du condenseur) est comprimée adiabatiquement et réversiblement jusqu'à la haute pression $P_{\\text{HP}}$ de la chaudière (état $2$). L'eau liquide étant quasi incompressible ($v_1 \\approx 10^{-3}\\text{ m}^3\\cdot\\text{kg}^{-1}$), le travail massique consommé par la pompe vaut $w_p = h_2 - h_1 = \\int_{P_{\\text{BP}}}^{P_{\\text{HP}}} v\\,\\mathrm{d}P \\approx v_1(P_{\\text{HP}} - P_{\\text{BP}})$. Il est **très faible** (de l'ordre de $1\\text{ à }2\\%$ du travail produit par la turbine).\n2. **Chaudière / Générateur de vapeur ($2 \\to 3$)** : Échauffement isobare à $P_{\\text{HP}}$ comprenant le chauffage du liquide jusqu'à ébullition, la vaporisation complète (fin du **cycle de Rankine** en $3'$), suivie d'une **surchauffe** en phase vapeur sèche jusqu'à l'état $3$ (**cycle de Hirn**). La chaleur massique reçue vaut $q_c = h_3 - h_2 > 0$.\n3. **Turbine à vapeur ($3 \\to 4$)** : Détente adiabatique de $P_{\\text{HP}}$ à $P_{\\text{BP}}$ entraînant l'alternateur. Le travail massique produit vaut $w_t = h_4 - h_3 < 0$.\n4. **Condenseur ($4 \\to 1$)** : Liquéfaction totale isobare à $P_{\\text{BP}}$ par échange thermique avec un fleuve, la mer ou une tour aéroréfrigérante ($q_f = h_1 - h_4 < 0$)."
+        },
+        {
+          "heading": "10.2 Rendement thermique et rôle fondamental de la surchauffe (Hirn)",
+          "content": "Le rendement thermique de l'installation s'écrit :\n$$\\eta = \\frac{-(w_t + w_p)}{q_c} = \\frac{(h_3 - h_4) - (h_2 - h_1)}{h_3 - h_2} \\approx \\frac{h_3 - h_4}{h_3 - h_1}$$\n**Pourquoi surchauffer la vapeur (cycle de Hirn plutôt que Rankine simple) ?**\n1. **Augmentation du rendement** : l'apport thermique supplémentaire s'effectue à une température moyenne plus élevée, rapprochant $\\eta$ du rendement de Carnot.\n2. **Protection mécanique des aubes de la turbine** : sans surchauffe (détente depuis la vapeur saturante $3'$), le point de sortie $4'$ possède un titre en vapeur trop faible ($x_{4'} \\approx 0{,}75$), c'est-à-dire $25\\%$ de gouttelettes liquides qui, projetées à vitesse supersonique, éroderaient rapidement les ailettes de la turbine. La surchauffe déplace le point $4$ vers la droite dans le diagramme $(T, s)$, garantissant un titre $x_4 \\ge 0{,}88$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p10-hirn-ts",
+          "title": "Cycles de Rankine et de Hirn dans le diagramme entropique (T, s) de l'eau",
+          "caption": "La surchauffe (3' → 3) dans le cycle de Hirn augmente la température moyenne d'apport de chaleur et maintient le point 4 proche de la courbe de rosée.",
+          "svg": "<svg viewBox=\"0 0 640 290\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"290\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <line x1=\"65\" y1=\"250\" x2=\"430\" y2=\"250\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"422\" y=\"266\" font-weight=\"700\" font-size=\"12\">s</text>\n  <line x1=\"65\" y1=\"250\" x2=\"65\" y2=\"30\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"48\" y=\"38\" font-weight=\"700\" font-size=\"12\">T</text>\n  <!-- Cloche de saturation eau -->\n  <path d=\"M 105 235 Q 165 65 235 65 Q 305 65 360 235\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <!-- Cycle de Hirn 1-2-3'-3-4 -->\n  <path d=\"M 122 200 L 124 192 Q 145 130 168 105 L 302 105 Q 328 75 348 52 L 348 200 Z\" fill=\"#dcfce7\" opacity=\"0.65\"/>\n  <!-- Isotherme-isobare BP 4-1 -->\n  <line x1=\"348\" y1=\"200\" x2=\"122\" y2=\"200\" stroke=\"#2563eb\" stroke-width=\"2.8\"/>\n  <!-- Pompe 1-2 -->\n  <line x1=\"122\" y1=\"200\" x2=\"124\" y2=\"192\" stroke=\"#16a34a\" stroke-width=\"3\"/>\n  <!-- Chaudière 2-3'-3 -->\n  <path d=\"M 124 192 Q 145 130 168 105 L 302 105 Q 328 75 348 52\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.8\"/>\n  <!-- Détente Hirn 3-4 -->\n  <line x1=\"348\" y1=\"52\" x2=\"348\" y2=\"200\" stroke=\"#0f172a\" stroke-width=\"2.5\"/>\n  <!-- Détente Rankine simple 3'-4' en pointillés -->\n  <line x1=\"302\" y1=\"105\" x2=\"302\" y2=\"200\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <circle cx=\"122\" cy=\"200\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"108\" y=\"205\" font-weight=\"700\" font-size=\"11\">1</text>\n  <circle cx=\"124\" cy=\"192\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"108\" y=\"190\" font-weight=\"700\" font-size=\"11\">2</text>\n  <circle cx=\"302\" cy=\"105\" r=\"3.5\" fill=\"#64748b\"/><text x=\"295\" y=\"96\" font-weight=\"700\" font-size=\"11\" fill=\"#64748b\">3'</text>\n  <circle cx=\"348\" cy=\"52\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"355\" y=\"54\" font-weight=\"700\" font-size=\"11\">3</text>\n  <circle cx=\"348\" cy=\"200\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"355\" y=\"205\" font-weight=\"700\" font-size=\"11\">4</text>\n  <circle cx=\"302\" cy=\"200\" r=\"3.5\" fill=\"#64748b\"/><text x=\"298\" y=\"214\" font-weight=\"700\" font-size=\"11\" fill=\"#64748b\">4'</text>\n  <!-- Légende droite -->\n  <rect x=\"445\" y=\"45\" width=\"175\" height=\"195\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"532\" y=\"70\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"12.5\" fill=\"#0f172a\">Étapes du cycle</text>\n  <text x=\"456\" y=\"96\" font-size=\"11\" fill=\"#166534\">1→2 : Pompe (w_p &gt; 0)</text>\n  <text x=\"456\" y=\"120\" font-size=\"11\" fill=\"#dc2626\">2→3' : Vaporisation</text>\n  <text x=\"456\" y=\"144\" font-size=\"11\" fill=\"#dc2626\">3'→3 : Surchauffe (Hirn)</text>\n  <text x=\"456\" y=\"168\" font-size=\"11\" fill=\"#0f172a\">3→4 : Turbine (w_t &lt; 0)</text>\n  <text x=\"456\" y=\"192\" font-size=\"11\" fill=\"#2563eb\">4→1 : Condenseur (q_f)</text>\n  <text x=\"456\" y=\"220\" font-size=\"11\" font-weight=\"700\" fill=\"#475569\">x_4 &gt; x_4' (moins d'eau)</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p10-rankine-powerplant",
+          "type": "interactive_plant",
+          "title": "Simulateur de centrale thermique à vapeur (Cycle de Hirn)",
+          "description": "Ajustez la pression de chaudière P_HP et la température de surchauffe T_3 pour observer le rendement et le titre en vapeur x_4.",
+          "interactive_spec": {
+            "component": "HirnCycleSimulator",
+            "parameters": [
+              {
+                "name": "P_HP_bar",
+                "label": "Pression chaudière P_HP (bar)",
+                "min": 20,
+                "max": 160,
+                "default": 80
+              },
+              {
+                "name": "T3_C",
+                "label": "Température surchauffe T_3 (°C)",
+                "min": 350,
+                "max": 600,
+                "default": 500
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 11,
+      "slug": "turbines-a-gaz-cycle-de-brayton-joule",
+      "title": "Turbines à gaz et turboréacteurs : le cycle de Brayton-Joule",
+      "subtitle": "Écoulement continu d'un gaz parfait et taux de compression isentropique",
+      "sections": [
+        {
+          "heading": "11.1 Architecture d'une turbine à gaz (TAG)",
+          "content": "Les **turbines à gaz** (utilisées dans les centrales électriques de pointe, la propulsion navale et les turboréacteurs d'avion) fonctionnent avec un fluide gazeux (air + gaz de combustion) sans changement de phase. En circuit fermé idéalisé, le **cycle de Brayton-Joule** comprend quatre transformations en régime stationnaire :\n1. **$1 \\to 2$ : Compression adiabatique réversible** dans un compresseur axial ou centrifuge de $P_1$ à $P_2 = \\beta P_1$ ($\\beta = P_2 / P_1 > 1$ est le **taux de compression**). Travail massique reçu : $w_c = h_2 - h_1 = c_p(T_2 - T_1) > 0$.\n2. **$2 \\to 3$ : Échauffement isobare** à $P_2$ dans la chambre de combustion : $q_c = h_3 - h_2 = c_p(T_3 - T_2) > 0$.\n3. **$3 \\to 4$ : Détente adiabatique réversible** dans la turbine de $P_2$ à $P_1$ : $w_t = h_4 - h_3 = c_p(T_4 - T_3) < 0$.\n4. **$4 \\to 1$ : Refroidissement isobare** à $P_1$ dans un échangeur (ou rejet à l'atmosphère en cycle ouvert) : $q_f = h_1 - h_4 = c_p(T_1 - T_4) < 0$."
+        },
+        {
+          "heading": "11.2 Rendement idéal de Brayton et rapport de travail",
+          "content": "Pour un gaz parfait à $c_p$ et $\\gamma$ constants, calculons le rendement thermique du cycle de Brayton.",
+          "demonstrations": [
+            {
+              "title": "Démonstration de η_Brayton = 1 - 1 / β^((γ - 1)/γ)",
+              "steps": [
+                "1. **Rendement thermique** : $$\\eta_{\\text{Brayton}} = \\frac{-(w_t + w_c)}{q_c} = 1 + \\frac{q_f}{q_c} = 1 - \\frac{c_p(T_4 - T_1)}{c_p(T_3 - T_2)} = 1 - \\frac{T_4 - T_1}{T_3 - T_2}$$",
+                "2. **Loi de Laplace en $(T, P)$** ($T P^{(1 - \\gamma)/\\gamma} = \\text{cste}$) sur les deux isentropiques :",
+                "   - Sur $1 \\to 2$ : $\\frac{T_2}{T_1} = \\left(\\frac{P_2}{P_1}\\right)^{(\\gamma - 1)/\\gamma} = \\beta^{(\\gamma - 1)/\\gamma}$.",
+                "   - Sur $3 \\to 4$ : $\\frac{T_3}{T_4} = \\left(\\frac{P_3}{P_4}\\right)^{(\\gamma - 1)/\\gamma} = \\beta^{(\\gamma - 1)/\\gamma}$.",
+                "3. **Simplification** : $\\frac{T_3}{T_2} = \\frac{T_4}{T_1} \\implies \\frac{T_4 - T_1}{T_3 - T_2} = \\frac{T_1}{T_2} = \\frac{1}{\\beta^{(\\gamma - 1)/\\gamma}}$, d'où : $$\\eta_{\\text{Brayton}} = 1 - \\frac{1}{\\beta^{(\\gamma - 1)/\\gamma}}$$"
+              ]
+            }
+          ],
+          "key_formulas": [
+            {
+              "label": "Comparaison du travail de compression et du travail de détente (Back-Work Ratio)",
+              "latex": "$$\\text{BWR} = \\frac{w_c}{|w_t|} = \\frac{T_2 - T_1}{T_3 - T_4} = \\frac{T_1}{T_3} \\beta^{(\\gamma - 1)/\\gamma} \\in [0{,}4 ; 0{,}6]$$"
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p11-brayton-tag",
+          "title": "Architecture d'une turbine à gaz et cycle de Brayton dans le plan (T, S)",
+          "caption": "À gauche : arbre commun reliant la turbine au compresseur et à l'alternateur. À droite : cycle de Brayton délimité par deux isobares.",
+          "svg": "<svg viewBox=\"0 0 640 280\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"280\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- Schéma TAG gauche -->\n  <text x=\"165\" y=\"25\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">Turbine à Gaz (TAG)</text>\n  <!-- Chambre de combustion -->\n  <rect x=\"115\" y=\"45\" width=\"100\" height=\"36\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"165\" y=\"67\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#991b1b\">Chambre comb.</text>\n  <!-- Compresseur gauche -->\n  <polygon points=\"45,165 85,150 85,120 45,105\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"65\" y=\"182\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e40af\">Comp.</text>\n  <!-- Turbine droite -->\n  <polygon points=\"245,120 285,105 285,165 245,150\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"265\" y=\"182\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#166534\">Turbine</text>\n  <!-- Arbre mécanique -->\n  <line x1=\"30\" y1=\"135\" x2=\"315\" y2=\"135\" stroke=\"#0f172a\" stroke-width=\"3\"/>\n  <circle cx=\"315\" cy=\"135\" r=\"14\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"315\" y=\"139\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\">Alt.</text>\n  <!-- Conduites -->\n  <polyline points=\"65,105 65,63 115,63\" fill=\"none\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <polyline points=\"215,63 265,63 265,105\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <line x1=\"65\" y1=\"210\" x2=\"65\" y2=\"165\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"48\" y=\"205\" font-size=\"10.5\" font-weight=\"700\">1 (Air)</text>\n  <line x1=\"265\" y1=\"165\" x2=\"265\" y2=\"210\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <text x=\"282\" y=\"205\" font-size=\"10.5\" font-weight=\"700\">4</text>\n  <!-- Diagramme (T, S) droite -->\n  <text x=\"485\" y=\"25\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">Cycle de Brayton (T, S)</text>\n  <line x1=\"365\" y1=\"240\" x2=\"610\" y2=\"240\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"602\" y=\"256\" font-weight=\"700\" font-size=\"12\">S</text>\n  <line x1=\"365\" y1=\"240\" x2=\"365\" y2=\"40\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"348\" y=\"48\" font-weight=\"700\" font-size=\"12\">T</text>\n  <path d=\"M 415 205 L 415 145 Q 480 95 555 55 L 555 135 Q 480 175 415 205 Z\" fill=\"#dcfce7\" opacity=\"0.65\"/>\n  <line x1=\"415\" y1=\"205\" x2=\"415\" y2=\"145\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n  <path d=\"M 415 145 Q 480 95 555 55\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.8\"/>\n  <line x1=\"555\" y1=\"55\" x2=\"555\" y2=\"135\" stroke=\"#16a34a\" stroke-width=\"2.5\"/>\n  <path d=\"M 555 135 Q 480 175 415 205\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"2.8\"/>\n  <circle cx=\"415\" cy=\"205\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"401\" y=\"210\" font-weight=\"700\" font-size=\"11\">1</text>\n  <circle cx=\"415\" cy=\"145\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"401\" y=\"145\" font-weight=\"700\" font-size=\"11\">2</text>\n  <circle cx=\"555\" cy=\"55\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"562\" y=\"57\" font-weight=\"700\" font-size=\"11\">3</text>\n  <circle cx=\"555\" cy=\"135\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"562\" y=\"140\" font-weight=\"700\" font-size=\"11\">4</text>\n  <text x=\"475\" y=\"92\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">P_2 = cste</text>\n  <text x=\"495\" y=\"185\" font-size=\"11\" font-weight=\"700\" fill=\"#475569\">P_1 = cste</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p11-brayton-optimization",
+          "type": "interactive_curve",
+          "title": "Optimisation du travail net d'une turbine à gaz en fonction de β",
+          "description": "À température maximale T_3 fixée, montre qu'il existe un taux de compression optimal β_opt = (T_3 / T_1)^(γ / [2(γ - 1)]) maximisant le travail spécifique.",
+          "interactive_spec": {
+            "component": "BraytonWorkOptimizer",
+            "parameters": [
+              {
+                "name": "T3_K",
+                "label": "Température entrée turbine T_3 (K)",
+                "min": 1000,
+                "max": 1700,
+                "default": 1400
+              },
+              {
+                "name": "T1_K",
+                "label": "Température ambiante T_1 (K)",
+                "min": 270,
+                "max": 310,
+                "default": 290
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 12,
+      "slug": "cycles-regeneratifs-cycle-de-stirling-ericsson",
+      "title": "Cycles régénératifs : le cycle de Stirling et le cycle d'Ericsson",
+      "subtitle": "Récupération thermique interne et atteinte théorique du rendement de Carnot",
+      "sections": [
+        {
+          "heading": "12.1 Principe de la régénération thermique interne",
+          "content": "Dans un cycle d'Otto, la chaleur cédée lors du refroidissement isochore $4 \\to 1$ est perdue dans l'atmosphère, alors même que sa température varie de $T_4$ à $T_1$ sur la même plage thermique que l'échauffement $2 \\to 3$. Robert Stirling breveta en 1816 un **régénérateur thermique** (matrice poreuse métallique à forte capacité thermique) capable de stocker la chaleur cédée par le gaz lors de son refroidissement isochore et de la restituer intégralement au gaz lors de son réchauffement isochore.\n\nLe **cycle idéal de Stirling** (gaz parfait) enchaîne :\n- **$1 \\to 2$ : Compression isotherme réversible à $T_f$** ($V_1 \\to V_2 < V_1$) au contact de la source froide.\n- **$2 \\to 3$ : Échauffement isochore réversible à $V_2$** de $T_f$ à $T_c$ au contact du régénérateur.\n- **$3 \\to 4$ : Détente isotherme réversible à $T_c$** ($V_2 \\to V_1$) au contact de la source chaude.\n- **$4 \\to 1$ : Refroidissement isochore réversible à $V_1$** de $T_c$ à $T_f$ au contact du régénérateur."
+        },
+        {
+          "heading": "12.2 Démonstration du rendement idéal de Stirling",
+          "content": "Établissons le bilan énergétique du cycle de Stirling avec régénération parfaite.",
+          "demonstrations": [
+            {
+              "title": "Démonstration de η_Stirling = 1 - T_f / T_c = η_Carnot",
+              "steps": [
+                "1. **Échanges sur les deux isochores** : pour un gaz parfait, la capacité thermique isochore $C_V$ ne dépend pas du volume. Ainsi :",
+                "   $$Q_{23} = C_V(T_c - T_f) > 0 \\qquad \\text{et} \\qquad Q_{41} = C_V(T_f - T_c) = -Q_{23} < 0$$",
+                "2. **Bilan du régénérateur idéal** : la chaleur cédée par le gaz sur $4 \\to 1$ ($|Q_{41}|$) est intégralement restituée au gaz sur $2 \\to 3$ ($Q_{23}$). Le régénérateur n'échange donc aucune chaleur nette avec l'extérieur.",
+                "3. **Échanges avec les deux thermostats** : le gaz ne reçoit de la chaleur de la source chaude que sur l'isotherme $3 \\to 4$ : $$Q_c = Q_{34} = nRT_c \\ln\\left(\\frac{V_1}{V_2}\\right) > 0$$",
+                "   et ne cède de la chaleur à la source froide que sur l'isotherme $1 \\to 2$ : $$Q_f = Q_{12} = -nRT_f \\ln\\left(\\frac{V_1}{V_2}\\right) < 0$$",
+                "4. **Rendement** : $$\\eta_{\\text{Stirling}} = 1 + \\frac{Q_f}{Q_c} = 1 - \\frac{T_f}{T_c} = \\eta_{\\text{Carnot}}$$"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "12.3 Cycle d'Ericsson et applications contemporaines",
+          "content": "- Le **cycle d'Ericsson** remplace les deux transformations isochores du cycle de Stirling par **deux transformations isobares** avec régénération parfaite ($Q_{23} = C_P(T_c - T_f) = -Q_{41}$), atteignant également le rendement de Carnot.\n- **Applications** : Moteurs solaires thermodynamiques à concentration (*Dish-Stirling*, rendement record $> 31\\%$), cogénération domestique silencieuse, et cryoréfrigérateurs Stirling utilisés pour refroidir les capteurs infrarouges spatiaux."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p12-stirling-pv-ts",
+          "title": "Cycle de Stirling dans les diagrammes (P, V) et (T, S)",
+          "caption": "La chaleur Q_41 cédée lors du refroidissement isochore est transférée via le régénérateur pour assurer l'échauffement isochore Q_23.",
+          "svg": "<svg viewBox=\"0 0 640 280\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"280\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- Diagramme PV -->\n  <text x=\"165\" y=\"25\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13.5\" fill=\"#0f172a\">Cycle de Stirling (P, V)</text>\n  <line x1=\"55\" y1=\"240\" x2=\"295\" y2=\"240\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"288\" y=\"256\" font-weight=\"700\" font-size=\"12\">V</text>\n  <line x1=\"55\" y1=\"240\" x2=\"55\" y2=\"40\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"38\" y=\"48\" font-weight=\"700\" font-size=\"12\">P</text>\n  <path d=\"M 245 205 Q 160 185 105 140 L 105 55 Q 165 110 245 145 Z\" fill=\"#dcfce7\" opacity=\"0.65\"/>\n  <path d=\"M 245 205 Q 160 185 105 140\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.8\"/>\n  <line x1=\"105\" y1=\"140\" x2=\"105\" y2=\"55\" stroke=\"#d97706\" stroke-width=\"2.8\"/>\n  <path d=\"M 105 55 Q 165 110 245 145\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.8\"/>\n  <line x1=\"245\" y1=\"145\" x2=\"245\" y2=\"205\" stroke=\"#d97706\" stroke-width=\"2.8\"/>\n  <!-- Flèche régénérateur -->\n  <path d=\"M 238 175 Q 175 162 114 100\" fill=\"none\" stroke=\"#d97706\" stroke-width=\"2\" stroke-dasharray=\"4,3\"/>\n  <text x=\"175\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">Q_régén</text>\n  <circle cx=\"245\" cy=\"205\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"253\" y=\"210\" font-weight=\"700\" font-size=\"11\">1</text>\n  <circle cx=\"105\" cy=\"140\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"91\" y=\"143\" font-weight=\"700\" font-size=\"11\">2</text>\n  <circle cx=\"105\" cy=\"55\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"91\" y=\"58\" font-weight=\"700\" font-size=\"11\">3</text>\n  <circle cx=\"245\" cy=\"145\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"253\" y=\"148\" font-weight=\"700\" font-size=\"11\">4</text>\n  <!-- Diagramme TS -->\n  <text x=\"475\" y=\"25\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13.5\" fill=\"#0f172a\">Cycle de Stirling (T, S)</text>\n  <line x1=\"355\" y1=\"240\" x2=\"605\" y2=\"240\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"598\" y=\"256\" font-weight=\"700\" font-size=\"12\">S</text>\n  <line x1=\"355\" y1=\"240\" x2=\"355\" y2=\"40\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"340\" y=\"48\" font-weight=\"700\" font-size=\"12\">T</text>\n  <path d=\"M 465 190 L 395 190 Q 430 115 465 65 L 555 65 Q 515 125 465 190 Z\" fill=\"#dcfce7\" opacity=\"0.65\"/>\n  <line x1=\"465\" y1=\"190\" x2=\"395\" y2=\"190\" stroke=\"#2563eb\" stroke-width=\"2.8\"/>\n  <path d=\"M 395 190 Q 430 115 465 65\" fill=\"none\" stroke=\"#d97706\" stroke-width=\"2.8\"/>\n  <line x1=\"465\" y1=\"65\" x2=\"555\" y2=\"65\" stroke=\"#dc2626\" stroke-width=\"2.8\"/>\n  <path d=\"M 555 65 Q 515 125 465 190\" fill=\"none\" stroke=\"#d97706\" stroke-width=\"2.8\"/>\n  <circle cx=\"465\" cy=\"190\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"465\" y=\"206\" font-weight=\"700\" font-size=\"11\">1</text>\n  <circle cx=\"395\" cy=\"190\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"382\" y=\"195\" font-weight=\"700\" font-size=\"11\">2</text>\n  <circle cx=\"465\" cy=\"65\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"458\" y=\"55\" font-weight=\"700\" font-size=\"11\">3</text>\n  <circle cx=\"555\" cy=\"65\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"562\" y=\"65\" font-weight=\"700\" font-size=\"11\">4</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p12-stirling-displacer",
+          "type": "animated_svg",
+          "title": "Animation d'un moteur Stirling Beta avec déplaceur et piston moteur",
+          "description": "Transfert cyclique du gaz entre la zone chaude et la zone froide à travers le régénérateur poreux.",
+          "svg_animated": "<svg viewBox=\"0 0 460 180\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"460\" height=\"180\" rx=\"10\" fill=\"#0f172a\"/>\n  <!-- Cylindre -->\n  <rect x=\"40\" y=\"45\" width=\"320\" height=\"90\" rx=\"8\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <rect x=\"42\" y=\"47\" width=\"80\" height=\"86\" rx=\"6\" fill=\"rgba(239, 68, 68, 0.25)\"/>\n  <text x=\"82\" y=\"34\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"11\" font-weight=\"700\">Zone chaude T_c</text>\n  <rect x=\"220\" y=\"47\" width=\"80\" height=\"86\" fill=\"rgba(59, 130, 246, 0.25)\"/>\n  <text x=\"260\" y=\"34\" text-anchor=\"middle\" fill=\"#60a5fa\" font-size=\"11\" font-weight=\"700\">Zone froide T_f</text>\n  <!-- Déplaceur animé -->\n  <rect y=\"55\" width=\"75\" height=\"70\" rx=\"6\" fill=\"#f59e0b\" opacity=\"0.85\">\n    <animate attributeName=\"x\" values=\"60;160;60\" dur=\"3s\" repeatCount=\"indefinite\"/>\n  </rect>\n  <!-- Piston moteur animé -->\n  <rect y=\"48\" width=\"24\" height=\"84\" rx=\"3\" fill=\"#10b981\">\n    <animate attributeName=\"x\" values=\"270;325;270\" dur=\"3s\" begin=\"0.75s\" repeatCount=\"indefinite\"/>\n  </rect>\n  <text x=\"395\" y=\"94\" fill=\"#34d399\" font-size=\"11.5\" font-weight=\"700\">Piston</text>\n</svg>",
+          "interactive_spec": {
+            "component": "StirlingBetaSimulator",
+            "parameters": [
+              {
+                "name": "regen_eff",
+                "label": "Efficacité du régénérateur (%)",
+                "min": 0,
+                "max": 100,
+                "default": 85
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 13,
+      "slug": "irreversibilites-rendements-isentropiques-gouy-stodola",
+      "title": "Irréversibilités réelles, rendements isentropiques et travail perdu",
+      "subtitle": "Modélisation des machines réelles et théorème de Gouy-Stodola",
+      "sections": [
+        {
+          "heading": "13.1 Inventaire des sources d'irréversibilités",
+          "content": "Dans toute machine réelle, $S_{\\text{créée}} > 0$ provient de deux familles d'irréversibilités :\n1. **Irréversibilités internes au fluide** : frottements visqueux dans les conduites (pertes de charge), turbulences dans les turbomachines, laminage isenthalpique dans les détendeurs ($\\Delta S_{\\text{dét}} > 0$), combustion hors équilibre.\n2. **Irréversibilités externes aux échangeurs thermiques** : tout transfert thermique $Q > 0$ d'une source chaude à température $T_c$ vers un fluide à température $T_{\\text{fluide}} < T_c$ crée une entropie strictement positive dans l'univers :\n$$S_{\\text{créée, éch}} = \\frac{Q}{T_{\\text{fluide}}} - \\frac{Q}{T_c} = Q \\left(\\frac{1}{T_{\\text{fluide}}} - \\frac{1}{T_c}\\right) > 0$$\nC'est le **pincement thermique** ($\\Delta T_{\\text{min}} > 0$) nécessaire pour assurer une puissance thermique finie avec une surface d'échange finie."
+        },
+        {
+          "heading": "13.2 Rendements isentropiques des turbines et des compresseurs",
+          "content": "Les turbines et compresseurs réels sont quasi adiabatiques mais non réversibles : l'entropie massique du fluide augmente lors de la traversée ($s_{\\text{sortie, réel}} > s_{\\text{entrée}}$). Pour quantifier cet écart, on compare l'évolution réelle à une évolution **isentropique idéale** entre les mêmes pressions $P_1$ et $P_2$ :\n- **Pour une turbine adiabatique ($3 \\to 4$)** : le travail réellement récupéré $|w_{t, \\text{réel}}| = h_3 - h_{4, \\text{réel}}$ est **inférieur** au travail isentropique idéal $|w_{t, \\text{is}}| = h_3 - h_{4, \\text{is}}$. On définit le **rendement isentropique de turbine** :\n$$\\eta_{\\text{is, T}} = \\frac{w_{t, \\text{réel}}}{w_{t, \\text{is}}} = \\frac{h_3 - h_{4, \\text{réel}}}{h_3 - h_{4, \\text{is}}} \\in [0{,}80 ; 0{,}92]$$\n- **Pour un compresseur ou une pompe adiabatique ($1 \\to 2$)** : le travail réellement consommé $w_{c, \\text{réel}} = h_{2, \\text{réel}} - h_1$ est **supérieur** au travail isentropique idéal $w_{c, \\text{is}} = h_{2, \\text{is}} - h_1$. On définit le **rendement isentropique de compression** :\n$$\\eta_{\\text{is, C}} = \\frac{w_{c, \\text{is}}}{w_{c, \\text{réel}}} = \\frac{h_{2, \\text{is}} - h_1}{h_{2, \\text{réel}} - h_1} \\in [0{,}75 ; 0{,}88]$$"
+        },
+        {
+          "heading": "13.3 Travail perdu et théorème de Gouy-Stodola",
+          "content": "Soit un moteur ditherme recevant $Q_c$ de la source chaude ($T_c$) et rejetant de la chaleur dans l'environnement à $T_0 = T_f$. D'après la démonstration du théorème de Carnot :\n$$-W = Q_c \\left(1 - \\frac{T_0}{T_c}\\right) - T_0 S_{\\text{créée}} = (-W_{\\text{rév}}) - W_{\\text{perdu}}$$\n**Théorème de Gouy-Stodola** : Chaque création d'entropie $S_{\\text{créée}}$ entraîne une perte de travail utile (destruction d'exergie) proportionnelle à la température ambiante $T_0$ :\n$$W_{\\text{perdu}} = T_0 S_{\\text{créée}} \\ge 0$$"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p13-rendements-isentropiques",
+          "title": "Évolutions réelles vs isentropiques dans le diagramme de Mollier (h, s)",
+          "caption": "À gauche : compression réelle (1 → 2_réel) nécessitant plus d'enthalpie que 1 → 2_is. À droite : détente réelle (3 → 4_réel) fournissant moins d'enthalpie que 3 → 4_is.",
+          "svg": "<svg viewBox=\"0 0 640 270\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"270\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- Compresseur (gauche) -->\n  <text x=\"165\" y=\"25\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">Compresseur (h, s)</text>\n  <line x1=\"55\" y1=\"230\" x2=\"285\" y2=\"230\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"278\" y=\"246\" font-weight=\"700\" font-size=\"12\">s</text>\n  <line x1=\"55\" y1=\"230\" x2=\"55\" y2=\"40\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"40\" y=\"48\" font-weight=\"700\" font-size=\"12\">h</text>\n  <!-- Isobares -->\n  <path d=\"M 75 195 Q 150 185 245 155\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <text x=\"252\" y=\"158\" font-size=\"10.5\" fill=\"#2563eb\" font-weight=\"700\">P₁</text>\n  <path d=\"M 75 115 Q 150 105 245 65\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n  <text x=\"252\" y=\"68\" font-size=\"10.5\" fill=\"#dc2626\" font-weight=\"700\">P₂</text>\n  <!-- 1 -> 2is et 1 -> 2reel -->\n  <line x1=\"125\" y1=\"186\" x2=\"125\" y2=\"106\" stroke=\"#16a34a\" stroke-width=\"2.5\" stroke-dasharray=\"5,3\"/>\n  <line x1=\"125\" y1=\"186\" x2=\"175\" y2=\"92\" stroke=\"#0f172a\" stroke-width=\"2.5\"/>\n  <circle cx=\"125\" cy=\"186\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"112\" y=\"198\" font-weight=\"700\" font-size=\"11\">1</text>\n  <circle cx=\"125\" cy=\"106\" r=\"3.5\" fill=\"#16a34a\"/><text x=\"104\" y=\"102\" font-weight=\"700\" font-size=\"11\" fill=\"#166534\">2_is</text>\n  <circle cx=\"175\" cy=\"92\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"182\" y=\"88\" font-weight=\"700\" font-size=\"11\">2_réel</text>\n  <!-- Turbine (droite) -->\n  <text x=\"475\" y=\"25\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">Turbine (h, s)</text>\n  <line x1=\"365\" y1=\"230\" x2=\"595\" y2=\"230\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"588\" y=\"246\" font-weight=\"700\" font-size=\"12\">s</text>\n  <line x1=\"365\" y1=\"230\" x2=\"365\" y2=\"40\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"350\" y=\"48\" font-weight=\"700\" font-size=\"12\">h</text>\n  <path d=\"M 385 95 Q 460 85 555 55\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n  <text x=\"562\" y=\"58\" font-size=\"10.5\" fill=\"#dc2626\" font-weight=\"700\">P₃</text>\n  <path d=\"M 385 195 Q 460 185 555 155\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <text x=\"562\" y=\"158\" font-size=\"10.5\" fill=\"#2563eb\" font-weight=\"700\">P₄</text>\n  <line x1=\"435\" y1=\"87\" x2=\"435\" y2=\"187\" stroke=\"#16a34a\" stroke-width=\"2.5\" stroke-dasharray=\"5,3\"/>\n  <line x1=\"435\" y1=\"87\" x2=\"485\" y2=\"176\" stroke=\"#0f172a\" stroke-width=\"2.5\"/>\n  <circle cx=\"435\" cy=\"87\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"424\" y=\"80\" font-weight=\"700\" font-size=\"11\">3</text>\n  <circle cx=\"435\" cy=\"187\" r=\"3.5\" fill=\"#16a34a\"/><text x=\"415\" y=\"202\" font-weight=\"700\" font-size=\"11\" fill=\"#166534\">4_is</text>\n  <circle cx=\"485\" cy=\"176\" r=\"3.5\" fill=\"#0f172a\"/><text x=\"492\" y=\"185\" font-weight=\"700\" font-size=\"11\">4_réel</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p13-irreversible-brayton",
+          "type": "interactive_simulator",
+          "title": "Impact des rendements isentropiques sur une turbine à gaz réelle",
+          "description": "Montre comment η_is,C et η_is,T réduisent drastiquement le travail net disponible (à cause du Back-Work Ratio).",
+          "interactive_spec": {
+            "component": "RealBraytonSimulator",
+            "parameters": [
+              {
+                "name": "eta_is_C",
+                "label": "η_is compresseur",
+                "min": 0.7,
+                "max": 1.0,
+                "default": 0.85
+              },
+              {
+                "name": "eta_is_T",
+                "label": "η_is turbine",
+                "min": 0.7,
+                "max": 1.0,
+                "default": 0.88
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 14,
+      "slug": "machines-trithermes-cogeneration-cycles-combines",
+      "title": "Machines trithermes, cogénération et cycles combinés",
+      "subtitle": "Architectures avancées à trois sources de chaleur et valorisation en cascade",
+      "sections": [
+        {
+          "heading": "14.1 Réfrigérateur tritherme à absorption (sans compresseur)",
+          "content": "Une **machine tritherme** échange de la chaleur avec trois thermostats de températures $T_f < T_m < T_c$ sans recevoir ni fournir de travail mécanique ($W = 0$). C'est le principe des **réfrigérateurs à absorption** (mélange eau-ammoniac chauffé par une résistance ou une flamme de gaz dans les camping-cars, ou valorisant de la chaleur fatale industrielle) :\n- Une source chaude à $T_c$ (bouilleur) fournit $Q_c > 0$.\n- Une enceinte froide à $T_f$ (évaporateur) fournit $Q_f > 0$ (effet frigorifique utile).\n- Le milieu ambiant à température intermédiaire $T_m$ (condenseur + absorbeur) reçoit $Q_m < 0$.",
+          "demonstrations": [
+            {
+              "title": "Démonstration de l'efficacité maximale d'un réfrigérateur tritherme",
+              "steps": [
+                "1. **Premier principe** ($W = 0$) : $Q_c + Q_m + Q_f = 0 \\implies Q_m = -(Q_c + Q_f)$.",
+                "2. **Deuxième principe** : $\\frac{Q_c}{T_c} + \\frac{Q_m}{T_m} + \\frac{Q_f}{T_f} = -S_{\\text{créée}} \\le 0$.",
+                "3. **Élimination de $Q_m$** : $$\\frac{Q_c}{T_c} - \\frac{Q_c + Q_f}{T_m} + \\frac{Q_f}{T_f} \\le 0 \\iff Q_f \\left(\\frac{1}{T_f} - \\frac{1}{T_m}\\right) \\le Q_c \\left(\\frac{1}{T_m} - \\frac{1}{T_c}\\right)$$",
+                "4. **Expression de l'efficacité** $e_{\\text{tri}} = \\frac{Q_f}{Q_c}$ : $$e_{\\text{tri}} \\le e_{\\text{tri, max}} = \\frac{T_f (T_c - T_m)}{T_c (T_m - T_f)} = \\left(1 - \\frac{T_m}{T_c}\\right) \\cdot \\left(\\frac{T_f}{T_m - T_f}\\right)$$"
+              ],
+              "conclusion": "On reconnaît le produit du rendement d'un moteur de Carnot entre $T_c$ et $T_m$ par l'efficacité frigorifique de Carnot entre $T_f$ et $T_m$ !"
+            }
+          ]
+        },
+        {
+          "heading": "14.2 Cogénération et centrales à cycle combiné gaz-vapeur (CCGT)",
+          "content": "- **Cogénération** : Production simultanée à partir d'une même source primaire ($Q_c$) d'énergie mécanique/électrique ($-W > 0$) et de chaleur utile ($-Q_f > 0$ exploitée pour le chauffage urbain ou des procédés industriels). Le rendement énergétique global $\\eta_{\\text{cogén}} = \\frac{-W - Q_f}{Q_c}$ peut dépasser $85\\%$.\n- **Cycle combiné gaz-vapeur (CCGT)** : Les gaz d'échappement d'une turbine à gaz (cycle de Brayton de rendement $\\eta_1 \\approx 38\\%$) sortent à haute température ($T_4 \\approx 850\\text{ K}$) et alimentent la chaudière de récupération d'une centrale à vapeur (cycle de Hirn de rendement $\\eta_2 \\approx 35\\%$). Le rendement global de l'installation vaut :\n$$\\eta_{\\text{combiné}} = \\eta_1 + (1 - \\eta_1)\\eta_2 = \\eta_1 + \\eta_2 - \\eta_1 \\eta_2 \\approx 0{,}38 + 0{,}35 - 0{,}133 \\approx 60\\%$$"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p14-tritherme-ccgt",
+          "title": "Machine tritherme à absorption et centrale à cycle combiné",
+          "caption": "À gauche : couplage équivalent d'une machine tritherme (W = 0). À droite : cascade thermique d'un cycle combiné gaz-vapeur.",
+          "svg": "<svg viewBox=\"0 0 640 270\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"270\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- Tritherme à gauche -->\n  <text x=\"155\" y=\"25\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">Machine Tritherme (W = 0)</text>\n  <rect x=\"40\" y=\"45\" width=\"95\" height=\"45\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.5\"/>\n  <text x=\"87\" y=\"72\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#991b1b\">Source T_c</text>\n  <rect x=\"175\" y=\"45\" width=\"95\" height=\"45\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"222\" y=\"72\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#1e40af\">Source T_f</text>\n  <circle cx=\"155\" cy=\"145\" r=\"36\" fill=\"#ffffff\" stroke=\"#1e293b\" stroke-width=\"2\"/>\n  <text x=\"155\" y=\"149\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\">Fluide</text>\n  <rect x=\"95\" y=\"208\" width=\"120\" height=\"42\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"155\" y=\"233\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#92400e\">Ambiant T_m</text>\n  <line x1=\"95\" y1=\"90\" x2=\"132\" y2=\"118\" stroke=\"#dc2626\" stroke-width=\"2.2\"/>\n  <text x=\"95\" y=\"112\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">Q_c &gt; 0</text>\n  <line x1=\"215\" y1=\"90\" x2=\"178\" y2=\"118\" stroke=\"#2563eb\" stroke-width=\"2.2\"/>\n  <text x=\"218\" y=\"112\" font-size=\"11\" font-weight=\"700\" fill=\"#2563eb\">Q_f &gt; 0</text>\n  <line x1=\"155\" y1=\"181\" x2=\"155\" y2=\"208\" stroke=\"#d97706\" stroke-width=\"2.5\"/>\n  <text x=\"188\" y=\"198\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">Q_m &lt; 0</text>\n  <!-- Séparateur -->\n  <line x1=\"315\" y1=\"25\" x2=\"315\" y2=\"245\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <!-- Cycle combiné à droite -->\n  <text x=\"477\" y=\"25\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"13\" fill=\"#0f172a\">Cycle Combiné Gaz-Vapeur</text>\n  <rect x=\"355\" y=\"55\" width=\"130\" height=\"55\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"420\" y=\"80\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#92400e\">Turbine à Gaz (η₁)</text>\n  <text x=\"420\" y=\"98\" text-anchor=\"middle\" font-size=\"11\" fill=\"#b45309\">Cycle de Brayton</text>\n  <line x1=\"485\" y1=\"82\" x2=\"540\" y2=\"82\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n  <text x=\"572\" y=\"86\" font-size=\"11.5\" font-weight=\"700\" fill=\"#059669\">-W₁ = η₁ Q_c</text>\n  <line x1=\"420\" y1=\"110\" x2=\"420\" y2=\"155\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <text x=\"502\" y=\"136\" font-size=\"11\" font-weight=\"600\" fill=\"#dc2626\">Fumées : (1 - η₁) Q_c</text>\n  <rect x=\"355\" y=\"155\" width=\"130\" height=\"55\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"420\" y=\"180\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e40af\">Turbine Vapeur (η₂)</text>\n  <text x=\"420\" y=\"198\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1d4ed8\">Cycle de Hirn</text>\n  <line x1=\"485\" y1=\"182\" x2=\"540\" y2=\"182\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n  <text x=\"572\" y=\"186\" font-size=\"11.5\" font-weight=\"700\" fill=\"#059669\">-W₂ = η₂(1-η₁)Q_c</text>\n  <text x=\"477\" y=\"242\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">η_global = η₁ + η₂ - η₁η₂ ≈ 60%</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p14-combined-cycle",
+          "type": "interactive_calculator",
+          "title": "Calculateur de rendement de cycle combiné et cogénération",
+          "description": "Calcule le rendement global et la création d'entropie d'une installation en cascade.",
+          "interactive_spec": {
+            "component": "CombinedCycleCalculator",
+            "parameters": [
+              {
+                "name": "eta_1",
+                "label": "Rendement cycle de tête η₁ (%)",
+                "min": 25,
+                "max": 45,
+                "default": 38
+              },
+              {
+                "name": "eta_2",
+                "label": "Rendement cycle de queue η₂ (%)",
+                "min": 20,
+                "max": 42,
+                "default": 35
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 15,
+      "slug": "methodologie-formulaire-exercices-corriges-mpsi",
+      "title": "Méthodologie MPSI, formulaire récapitulatif et exercices types corrigés",
+      "subtitle": "Synthèse opérationnelle pour les devoirs surveillés et les concours CPGE",
+      "sections": [
+        {
+          "heading": "15.1 Méthodologie systématique en 6 étapes",
+          "content": "Face à tout problème de machine thermique en MPSI :\n1. **Définir le système et le mode de fonctionnement** : préciser s'il s'agit d'un système fermé ($n$ moles de gaz parfait) ou d'un écoulement permanent ($D_m$ en $\\text{kg}\\cdot\\text{s}^{-1}$), identifier le sens de parcours (horaire = moteur, antihoraire = récepteur).\n2. **Dresser un tableau d'état des sommets du cycle** : calculer $(P_i, V_i, T_i)$ pour un gaz parfait (via $PV = nRT$ et les lois de Laplace $TV^{\\gamma-1} = \\text{cste}$ ou $TP^{(1-\\gamma)/\\gamma} = \\text{cste}$) ou lire $(h_i, s_i, x_i)$ sur les tables/diagrammes pour un fluide diphasique.\n3. **Calculer $W_k$ et $Q_k$ sur chaque branche** : utiliser $\\Delta U = W + Q$ (fermé) ou $\\Delta h = w_u + q$ (ouvert).\n4. **Vérifier le bouclage du cycle** : contrôler impérativement que $\\sum W_k + \\sum Q_k = 0$ (test d'auto-cohérence indispensable aux concours).\n5. **Établir le bilan entropique** : $\\sum \\frac{Q_k}{T_{\\text{source}, k}} + S_{\\text{créée}} = 0$ et vérifier que $S_{\\text{créée}} \\ge 0$.\n6. **Calculer l'efficacité et conclure** : former $\\eta$ ou $e$ (toujours positif !) et le comparer à la borne de Carnot."
+        },
+        {
+          "heading": "15.2 Formulaire récapitulatif des rendements et efficacités",
+          "content": "| Machine / Cycle | Définition | Formule idéale | Borne / Remarque |\n| :--- | :--- | :--- | :--- | \n| **Moteur de Carnot** | $\\eta = \\frac{-W}{Q_c}$ | $\\eta_{\\text{Carnot}} = 1 - \\frac{T_f}{T_c}$ | Borne absolue de tout moteur ditherme |\n| **Réfrigérateur** | $e_{\\text{frigo}} = \\frac{Q_f}{W}$ | $e_{\\text{frigo, max}} = \\frac{T_f}{T_c - T_f}$ | Cycle vapeur : $e_{\\text{frigo}} = \\frac{h_1 - h_4}{h_2 - h_1}$ |\n| **Pompe à chaleur** | $e_{\\text{PAC}} = \\frac{-Q_c}{W}$ | $e_{\\text{PAC, max}} = \\frac{T_c}{T_c - T_f}$ | Relation universelle : $e_{\\text{PAC}} = 1 + e_{\\text{frigo}}$ |\n| **Beau de Rochas (Otto)** | $\\eta = \\frac{-W}{Q_{23}}$ | $\\eta_{\\text{Otto}} = 1 - \\frac{1}{\\tau^{\\gamma - 1}}$ | $\\tau = V_{\\max}/V_{\\min}$ (taux de compression) |\n| **Diesel** | $\\eta = \\frac{-W}{Q_{23}}$ | $\\eta_{\\text{Diesel}} = 1 - \\frac{1}{\\tau^{\\gamma - 1}}\\frac{\\alpha^\\gamma - 1}{\\gamma(\\alpha - 1)}$ | $\\alpha = V_3/V_2$ (rapport d'injection) |\n| **Brayton-Joule (TAG)** | $\\eta = \\frac{-(w_t + w_c)}{q_c}$ | $\\eta_{\\text{Brayton}} = 1 - \\frac{1}{\\beta^{(\\gamma - 1)/\\gamma}}$ | $\\beta = P_{\\text{HP}}/P_{\\text{BP}}$ (rapport de pression) |\n| **Rankine / Hirn** | $\\eta = \\frac{-(w_t + w_p)}{q_c}$ | $\\eta = \\frac{(h_3 - h_4) - (h_2 - h_1)}{h_3 - h_2}$ | $w_p \\approx v_1(P_{\\text{HP}} - P_{\\text{BP}}) \\ll |w_t|$ |\n| **Réfrigérateur tritherme** | $e_{\\text{tri}} = \\frac{Q_f}{Q_c}$ | $e_{\\text{tri, max}} = \\frac{T_f(T_c - T_m)}{T_c(T_m - T_f)}$ | Sans travail mécanique ($W = 0$) |"
+        },
+        {
+          "heading": "15.3 Exercices types MPSI corrigés",
+          "content": "**Exercice 1 — Cycle de Brayton irréversible (Gaz parfait)**\nUne turbine à gaz fonctionne avec de l'air ($\\gamma = 1{,}4$, $c_p = 1{,}00\\text{ kJ}\\cdot\\text{kg}^{-1}\\cdot\\text{K}^{-1}$) admis à $T_1 = 300\\text{ K}$ et $P_1 = 1{,}0\\text{ bar}$. Le taux de compression vaut $\\beta = 8{,}0$ et la température en entrée de turbine est $T_3 = 1200\\text{ K}$. Les rendements isentropiques valent $\\eta_{\\text{is, C}} = 0{,}85$ et $\\eta_{\\text{is, T}} = 0{,}90$.\n- *Correction* : $\\beta^{(\\gamma - 1)/\\gamma} = 8^{0{,}4/1{,}4} = 8^{2/7} \\approx 1{,}811$.\n  - Compression : $T_{2,\\text{is}} = 300 \\times 1{,}811 = 543{,}4\\text{ K} \\implies T_2 = T_1 + \\frac{T_{2,\\text{is}} - T_1}{\\eta_{\\text{is, C}}} = 300 + \\frac{243{,}4}{0{,}85} = 586{,}4\\text{ K}$. D'où $w_c = c_p(T_2 - T_1) = +286{,}4\\text{ kJ}\\cdot\\text{kg}^{-1}$.\n  - Détente : $T_{4,\\text{is}} = \\frac{1200}{1{,}811} = 662{,}5\\text{ K} \\implies T_4 = T_3 - \\eta_{\\text{is, T}}(T_3 - T_{4,\\text{is}}) = 1200 - 0{,}90(537{,}5) = 716{,}3\\text{ K}$. D'où $w_t = c_p(T_4 - T_3) = -483{,}7\\text{ kJ}\\cdot\\text{kg}^{-1}$.\n  - Chaleur reçue : $q_c = c_p(T_3 - T_2) = 1{,}00 \\times (1200 - 586{,}4) = 613{,}6\\text{ kJ}\\cdot\\text{kg}^{-1}$.\n  - Rendement réel : $\\eta_{\\text{réel}} = \\frac{483{,}7 - 286{,}4}{613{,}6} = \\frac{197{,}3}{613{,}6} \\approx 32{,}2\\%$ (contre $\\eta_{\\text{Brayton}} = 1 - \\frac{1}{1{,}811} = 44{,}8\\%$). \n\n**Exercice 2 — Pompe à chaleur au R134a (Fluide diphasique)**\nUne PAC de puissance thermique $\\mathcal{P}_{\\text{chaud}} = 12\\text{ kW}$ fonctionne entre $P_{\\text{BP}} = 2{,}4\\text{ bar}$ ($T_{\\text{évap}} = -5^\\circ\\text{C}$) et $P_{\\text{HP}} = 10{,}0\\text{ bar}$ ($T_{\\text{cond}} = 40^\\circ\\text{C}$). On relève : $h_1 = 395\\text{ kJ}\\cdot\\text{kg}^{-1}$, $h_2 = 430\\text{ kJ}\\cdot\\text{kg}^{-1}$, $h_3 = h_4 = 256\\text{ kJ}\\cdot\\text{kg}^{-1}$.\n- *Correction* : $w_c = h_2 - h_1 = 35\\text{ kJ}\\cdot\\text{kg}^{-1}$ ; $|q_c| = h_2 - h_3 = 174\\text{ kJ}\\cdot\\text{kg}^{-1}$ ; $q_f = h_1 - h_4 = 139\\text{ kJ}\\cdot\\text{kg}^{-1}$ (on vérifie $35 + 139 = 174$). Efficacité : $e_{\\text{PAC}} = \\frac{174}{35} \\approx 4{,}97$ (contre $e_{\\text{PAC, Carnot}} = \\frac{313{,}15}{45} = 6{,}96$). Débit massique : $D_m = \\frac{\\mathcal{P}_{\\text{chaud}}}{|q_c|} = \\frac{12}{174} \\approx 0{,}069\\text{ kg}\\cdot\\text{s}^{-1}$, et puissance compresseur $\\mathcal{P}_c = D_m w_c = 2{,}41\\text{ kW}$."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "fig-p15-logigramme-methode",
+          "title": "Logigramme décisionnel de résolution d'un problème de machine thermique",
+          "caption": "Synthèse de la démarche rigoureuse attendue aux concours CPGE.",
+          "svg": "<svg viewBox=\"0 0 640 250\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"250\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <!-- Étape 1 -->\n  <rect x=\"25\" y=\"30\" width=\"130\" height=\"65\" rx=\"8\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"1.8\"/>\n  <text x=\"90\" y=\"56\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"11.5\" fill=\"#0369a1\">1. Système &amp; Sens</text>\n  <text x=\"90\" y=\"75\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0c4a6e\">Fermé vs Ouvert</text>\n  <text x=\"90\" y=\"89\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#0c4a6e\">Moteur vs Récepteur</text>\n  <line x1=\"155\" y1=\"62\" x2=\"185\" y2=\"62\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <!-- Étape 2 -->\n  <rect x=\"185\" y=\"30\" width=\"130\" height=\"65\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.8\"/>\n  <text x=\"250\" y=\"56\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"11.5\" fill=\"#92400e\">2. États sommets</text>\n  <text x=\"250\" y=\"75\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#78350f\">GP : (P, V, T)</text>\n  <text x=\"250\" y=\"89\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#78350f\">Diphasique : (h, s, x)</text>\n  <line x1=\"315\" y1=\"62\" x2=\"345\" y2=\"62\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <!-- Étape 3 -->\n  <rect x=\"345\" y=\"30\" width=\"130\" height=\"65\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n  <text x=\"410\" y=\"56\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"11.5\" fill=\"#166534\">3. Bilans W_k, Q_k</text>\n  <text x=\"410\" y=\"75\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#14532d\">ΔU = W + Q (fermé)</text>\n  <text x=\"410\" y=\"89\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#14532d\">Δh = w_u + q (ouvert)</text>\n  <line x1=\"475\" y1=\"62\" x2=\"505\" y2=\"62\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <!-- Étape 4 -->\n  <rect x=\"505\" y=\"30\" width=\"110\" height=\"65\" rx=\"8\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n  <text x=\"560\" y=\"56\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"11.5\" fill=\"#991b1b\">4. Bouclage</text>\n  <text x=\"560\" y=\"78\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#7f1d1d\">ΣW_k + ΣQ_k = 0</text>\n  <!-- Ligne vers le bas -->\n  <polyline points=\"560,95 560,130 160,130 160,155\" fill=\"none\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <!-- Étape 5 -->\n  <rect x=\"85\" y=\"155\" width=\"210\" height=\"65\" rx=\"8\" fill=\"#f3e8ff\" stroke=\"#7e22ce\" stroke-width=\"1.8\"/>\n  <text x=\"190\" y=\"180\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"11.5\" fill=\"#6b21a8\">5. Bilan entropique (2nd Principe)</text>\n  <text x=\"190\" y=\"200\" text-anchor=\"middle\" font-size=\"11\" fill=\"#581c87\">S_créée = -Σ (Q_k / T_source,k) ≥ 0</text>\n  <line x1=\"295\" y1=\"187\" x2=\"345\" y2=\"187\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <!-- Étape 6 -->\n  <rect x=\"345\" y=\"155\" width=\"220\" height=\"65\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n  <text x=\"455\" y=\"180\" text-anchor=\"middle\" font-weight=\"700\" font-size=\"11.5\" fill=\"#047857\">6. Efficacité &amp; Borne de Carnot</text>\n  <text x=\"455\" y=\"200\" text-anchor=\"middle\" font-size=\"11\" fill=\"#065f46\">η = -W/Q_c ≤ η_Carnot  |  e ≤ e_Carnot</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-p15-master-summary",
+          "type": "interactive_quiz_and_explorer",
+          "title": "Synthèse interactive des 6 cycles thermodynamiques MPSI",
+          "description": "Basculer entre Carnot, Otto, Diesel, Brayton, Rankine-Hirn et Cycle Frigorifique avec affichage synchronisé des diagrammes (P, V), (T, S) et des formules.",
+          "interactive_spec": {
+            "component": "MasterCycleSwitcher",
+            "parameters": [
+              {
+                "name": "cycle",
+                "label": "Cycle thermodynamique",
+                "options": [
+                  "Carnot",
+                  "Beau de Rochas (Otto)",
+                  "Diesel",
+                  "Brayton",
+                  "Rankine-Hirn",
+                  "Frigorifique"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
