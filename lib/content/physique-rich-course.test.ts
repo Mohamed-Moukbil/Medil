@@ -46,6 +46,13 @@ import { PHYSIQUE_OXYDOREDUCTION_CONTENT } from "./physique-oxydoreduction";
 import { PHYSIQUE_STRUCTURE_PROPRIETES_MACROSCOPIQUES_CONTENT } from "./physique-structure-proprietes-macroscopiques";
 import { PHYSIQUE_REGIME_SINUSOIDAL_FORCE_CONTENT } from "./physique-regime-sinusoidal-force";
 import { PHYSIQUE_TRANSITIONS_DE_PHASES_CONTENT } from "./physique-transitions-de-phases";
+import { PHYSIQUE_PROTECTION_SYNTHESE_CONTENT } from "./physique-protection-synthese";
+import { PHYSIQUE_ACTIVATION_GROUPES_CONTENT } from "./physique-activation-groupes";
+import { PHYSIQUE_OXYDO_REDUCTION_ORGANIQUE_CONTENT } from "./physique-oxydo-reduction-organique";
+import { PHYSIQUE_SPECTROSCOPIE_CARACTERISATION_CONTENT } from "./physique-spectroscopie-caracterisation";
+import { PHYSIQUE_MECANISME_REACTIONNEL_CONTENT } from "./physique-mecanisme-reactionnel";
+import { PHYSIQUE_STATIQUE_DES_FLUIDES_CONTENT } from "./physique-statique-des-fluides";
+import { PHYSIQUE_REACTIVITE_ORGANIQUE_CONTENT } from "./physique-reactivite-organique";
 import { loadPhysiqueRichChapter } from "./physique-rich-chapters";
 import { PHYSIQUE_CHIMIE_MPSI_CHAPTERS } from "./physique-chimie-mpsi";
 import { PHYSIQUE_CHIMIE_PCSI_CHAPTERS } from "./physique-chimie-pcsi";
@@ -781,6 +788,106 @@ describe("chapitres riches ajoutés : structure macroscopique MPSI, régime sinu
 
   it("ne laisse aucune syntaxe brute dans les textes des trois nouveaux chapitres", () => {
     for (const { content } of RICH_PHYSIQUE_CHAPTERS_4) {
+      for (const text of collectText({ sections: content.sections })) {
+        const output = renderCourseText(text);
+        expect(output).not.toContain("$");
+        expect(output).not.toContain("**");
+      }
+    }
+  });
+});
+
+const RICH_PHYSIQUE_CHAPTERS_5 = [
+  { id: "statique-des-fluides", content: PHYSIQUE_STATIQUE_DES_FLUIDES_CONTENT, sections: 15, subsections: 46, illustrations: 15, animations: 15 },
+  { id: "reactivite-especes-organiques", content: PHYSIQUE_REACTIVITE_ORGANIQUE_CONTENT, sections: 15, subsections: 15, illustrations: 15, animations: 15 },
+  { id: "mecanisme-reactionnel", content: PHYSIQUE_MECANISME_REACTIONNEL_CONTENT, sections: 15, subsections: 31, illustrations: 15, animations: 15 },
+  { id: "spectroscopie-caracterisation", content: PHYSIQUE_SPECTROSCOPIE_CARACTERISATION_CONTENT, sections: 6, subsections: 19, illustrations: 8, animations: 6 },
+  { id: "oxydo-reduction-organique", content: PHYSIQUE_OXYDO_REDUCTION_ORGANIQUE_CONTENT, sections: 16, subsections: 32, illustrations: 15, animations: 15 },
+  { id: "activation-groupes-caracteristiques", content: PHYSIQUE_ACTIVATION_GROUPES_CONTENT, sections: 15, subsections: 31, illustrations: 15, animations: 15 },
+  { id: "protection-strategie-synthese", content: PHYSIQUE_PROTECTION_SYNTHESE_CONTENT, sections: 15, subsections: 41, illustrations: 15, animations: 15 },
+] as const;
+
+describe("chapitres riches PCSI ajoutés (statique des fluides, chimie organique et spectroscopies)", () => {
+  it("remplacent les sections compactes PCSI, chargés à la demande", async () => {
+    for (const { id, content, sections } of RICH_PHYSIQUE_CHAPTERS_5) {
+      const chapter = PHYSIQUE_CHIMIE_PCSI_CHAPTERS.find((entry) => entry.id === id);
+      expect(chapter?.sections).toEqual([]);
+      expect(chapter?.richContent).toBeUndefined();
+      expect(chapter?.richSectionCount).toBe(sections);
+      await expect(loadPhysiqueRichChapter(id)).resolves.toBe(content);
+    }
+
+    // La filière PCSI est désormais entièrement au format riche.
+    for (const chapter of PHYSIQUE_CHIMIE_PCSI_CHAPTERS) {
+      expect(chapter.sections).toEqual([]);
+    }
+  });
+
+  it("conservent parties, sous-parties, illustrations et animations SMIL", () => {
+    for (const { content, sections, subsections, illustrations, animations } of RICH_PHYSIQUE_CHAPTERS_5) {
+      expect(content.sections).toHaveLength(sections);
+      expect(content.sections.map((section) => section.id)).toEqual(
+        Array.from({ length: sections }, (_, index) => String(index + 1)),
+      );
+      expect(subsectionsOf(content)).toHaveLength(subsections);
+      for (const subsection of subsectionsOf(content)) {
+        expect(subsection.blocks.length).toBeGreaterThan(0);
+        expect(subsection.title.length).toBeGreaterThan(0);
+      }
+
+      const blocks = blocksOf(content);
+      expect(blocks.every((block) => KNOWN_BLOCK_TYPES.includes(block.type))).toBe(true);
+      const ills = blocks.filter((block) => block.type === "illustration");
+      const anims = blocks.filter((block) => block.type === "animation");
+      expect(ills).toHaveLength(illustrations);
+      expect(anims).toHaveLength(animations);
+      expect(ills.every((block) => Boolean(block.svg))).toBe(true);
+      expect(
+        anims.every(
+          (block) =>
+            Boolean(block.svg) &&
+            block.svg?.startsWith("<svg") &&
+            block.svg.includes("<animate"),
+        ),
+      ).toBe(true);
+    }
+
+    const protection = blocksOf(PHYSIQUE_PROTECTION_SYNTHESE_CONTENT);
+    expect(protection.filter((block) => block.type === "example")).toHaveLength(15);
+
+    const activation = blocksOf(PHYSIQUE_ACTIVATION_GROUPES_CONTENT);
+    expect(activation.filter((block) => block.type === "exercise")).toHaveLength(3);
+    expect(activation.filter((block) => block.type === "truth_table")).toHaveLength(1);
+
+    expect(
+      blocksOf(PHYSIQUE_OXYDO_REDUCTION_ORGANIQUE_CONTENT).filter(
+        (block) => block.type === "truth_table",
+      ),
+    ).toHaveLength(1);
+
+    const spectro = blocksOf(PHYSIQUE_SPECTROSCOPIE_CARACTERISATION_CONTENT);
+    expect(spectro.filter((block) => block.type === "truth_table")).toHaveLength(5);
+    expect(spectro.filter((block) => block.type === "exercise")).toHaveLength(5);
+
+    const mecanisme = blocksOf(PHYSIQUE_MECANISME_REACTIONNEL_CONTENT);
+    expect(mecanisme.filter((block) => block.type === "warning")).toHaveLength(11);
+    expect(mecanisme.filter((block) => block.type === "proof")).toHaveLength(8);
+    expect(mecanisme.filter((block) => block.type === "example")).toHaveLength(15);
+
+    expect(
+      blocksOf(PHYSIQUE_REACTIVITE_ORGANIQUE_CONTENT).filter(
+        (block) => block.type === "example",
+      ),
+    ).toHaveLength(23);
+    expect(
+      blocksOf(PHYSIQUE_REACTIVITE_ORGANIQUE_CONTENT).filter(
+        (block) => block.type === "remark" && block.title === "Point méthode concours",
+      ),
+    ).toHaveLength(15);
+  });
+
+  it("ne laisse aucune syntaxe brute dans les textes des sept chapitres PCSI", () => {
+    for (const { content } of RICH_PHYSIQUE_CHAPTERS_5) {
       for (const text of collectText({ sections: content.sections })) {
         const output = renderCourseText(text);
         expect(output).not.toContain("$");

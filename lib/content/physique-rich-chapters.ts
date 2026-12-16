@@ -81,6 +81,34 @@ const RICH_CHAPTER_LOADERS: Record<
     content: (await import("./physique-transitions-de-phases"))
       .PHYSIQUE_TRANSITIONS_DE_PHASES_CONTENT,
   }),
+  "statique-des-fluides": async () => ({
+    content: (await import("./physique-statique-des-fluides"))
+      .PHYSIQUE_STATIQUE_DES_FLUIDES_CONTENT,
+  }),
+  "reactivite-especes-organiques": async () => ({
+    content: (await import("./physique-reactivite-organique"))
+      .PHYSIQUE_REACTIVITE_ORGANIQUE_CONTENT,
+  }),
+  "mecanisme-reactionnel": async () => ({
+    content: (await import("./physique-mecanisme-reactionnel"))
+      .PHYSIQUE_MECANISME_REACTIONNEL_CONTENT,
+  }),
+  "spectroscopie-caracterisation": async () => ({
+    content: (await import("./physique-spectroscopie-caracterisation"))
+      .PHYSIQUE_SPECTROSCOPIE_CARACTERISATION_CONTENT,
+  }),
+  "oxydo-reduction-organique": async () => ({
+    content: (await import("./physique-oxydo-reduction-organique"))
+      .PHYSIQUE_OXYDO_REDUCTION_ORGANIQUE_CONTENT,
+  }),
+  "activation-groupes-caracteristiques": async () => ({
+    content: (await import("./physique-activation-groupes"))
+      .PHYSIQUE_ACTIVATION_GROUPES_CONTENT,
+  }),
+  "protection-strategie-synthese": async () => ({
+    content: (await import("./physique-protection-synthese"))
+      .PHYSIQUE_PROTECTION_SYNTHESE_CONTENT,
+  }),
   // Variante MP2I « premier et deuxième ordre » : le cours du premier ordre,
   // augmenté des parties « oscillateur harmonique amorti » (mise en équation
   // et trois régimes) du chapitre Oscillateurs, renumérotées en partie 16.

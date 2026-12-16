@@ -3,22 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { renderRichText } from "./rich-text";
-import { PHYSIQUE_CHIMIE_PCSI_CHAPTERS } from "./physique-chimie-pcsi";
 
 describe("rich text inline maths", () => {
   it("consumes inline-tex markup without leaking tags", () => {
-    // Les chapitres MPSI des deux semestres sont désormais au format riche :
-    // le balisage inline-tex subsiste dans les chapitres compacts PCSI
-    // (statique des fluides, chimie organique…). Le rendu doit consommer
-    // le balisage sans le laisser fuir dans le HTML.
-    const compactTexts = PHYSIQUE_CHIMIE_PCSI_CHAPTERS.flatMap((chapter) =>
-      chapter.sections.flatMap((section) => [
-        ...section.paragraphs,
-        section.note,
-      ]),
-    );
-    const paragraph = compactTexts.find((p) => p.includes("inline-tex"))!;
-    expect(paragraph).toBeDefined();
+    // Tous les chapitres MPSI et PCSI sont désormais au format riche :
+    // le balisage inline-tex (ancien format compact, ex. statique des
+    // fluides PCSI) est testé ici sur un extrait littéral. Le rendu doit
+    // consommer le balisage sans le laisser fuir dans le HTML.
+    const paragraph = String.raw`La pression atmosphérique vaut environ <span class="inline-tex" data-tex="1{,}013\times10^5\,\mathrm{Pa}"></span>. La pression mesurée par un manomètre est souvent une pression relative.`;
     const out = renderRichText(paragraph);
 
     expect(out).toContain('class="katex"');
