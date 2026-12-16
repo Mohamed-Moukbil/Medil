@@ -18,7 +18,12 @@ export function normalizeText(value: string | undefined): string | undefined {
 /** Ramène une formule brute ou `$…$` / `$$…$$` à un bloc display `$$…$$`. */
 export function displayFormula(latex: string): string {
   const trimmed = latex.trim();
-  if (trimmed.startsWith("$$") && trimmed.endsWith("$$")) return trimmed;
+  if (trimmed.startsWith("$$") && trimmed.endsWith("$$")) {
+    const inner = trimmed.slice(2, -2);
+    // `$…$` imbriqué dans un bloc display : KaTeX refuse `$` en mode math,
+    // on retire les délimiteurs internes en conservant leur contenu.
+    return inner.includes("$") ? `$$${inner.replace(/\$/g, "")}$$` : trimmed;
+  }
   if (trimmed.startsWith("$") && trimmed.endsWith("$") && trimmed.length > 1) {
     const inner = trimmed.slice(1, -1).trim();
     // Entrée mixte (`$…$ avec $…$`, `$…$, $…$`) : les `$` internes
@@ -27,6 +32,10 @@ export function displayFormula(latex: string): string {
     if (inner.includes("$")) return trimmed;
     return `$$${inner}$$`;
   }
+  // Texte libre contenant des segments `$…$` (par ex. « Condition : $Q > …$ ») :
+  // l’envelopper en `$$…$$` produirait des délimiteurs internes invalides —
+  // on le laisse tel quel, ses segments inline seront rendus séparément.
+  if (trimmed.includes("$")) return trimmed;
   return `$$${trimmed}$$`;
 }
 
