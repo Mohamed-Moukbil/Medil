@@ -67,7 +67,7 @@ const RICH_INFO_CHAPTERS = [
   { id: "boucles-imbriquees", content: INFO_BOUCLES_IMBRIQUEES_CONTENT, sections: 5, subsections: 9, illustrations: 3, animations: 3, codes: 10 },
   { id: "modules-bibliotheques", content: INFO_MODULES_BIBLIOTHEQUES_CONTENT, sections: 5, subsections: 5, illustrations: 0, animations: 3, codes: 10 },
   { id: "algorithmes-dichotomiques", content: INFO_ALGORITHMES_DICHOTOMIQUES_CONTENT, sections: 4, subsections: 4, illustrations: 3, animations: 3, codes: 3 },
-  { id: "fonctions-recursives", content: INFO_FONCTIONS_RECURSIVES_CONTENT, sections: 6, subsections: 6, illustrations: 3, animations: 2, codes: 15 },
+  { id: "fonctions-recursives", content: INFO_FONCTIONS_RECURSIVES_CONTENT, sections: 6, subsections: 6, illustrations: 3, animations: 2, codes: 16 },
   { id: "algorithmes-gloutons", content: INFO_ALGORITHMES_GLOUTONS_CONTENT, sections: 7, subsections: 14, illustrations: 2, animations: 2, codes: 8 },
   { id: "matrices-pixels-images", content: INFO_MATRICES_IMAGES_CONTENT, sections: 6, subsections: 6, illustrations: 1, animations: 2, codes: 11 },
   { id: "tris", content: INFO_TRIS_CONTENT, sections: 8, subsections: 8, illustrations: 0, animations: 0, codes: 10 },
