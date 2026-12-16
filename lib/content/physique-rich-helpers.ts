@@ -19,11 +19,15 @@ export function normalizeText(value: string | undefined): string | undefined {
 export function displayFormula(latex: string): string {
   const trimmed = latex.trim();
   if (trimmed.startsWith("$$") && trimmed.endsWith("$$")) return trimmed;
-  const inner =
-    trimmed.startsWith("$") && trimmed.endsWith("$") && trimmed.length > 1
-      ? trimmed.slice(1, -1).trim()
-      : trimmed;
-  return `$$${inner}$$`;
+  if (trimmed.startsWith("$") && trimmed.endsWith("$") && trimmed.length > 1) {
+    const inner = trimmed.slice(1, -1).trim();
+    // Entrée mixte (`$…$ avec $…$`, `$…$, $…$`) : les `$` internes
+    // délimitent leurs propres segments — on la laisse telle quelle
+    // plutôt que de retirer les délimiteurs externes (KaTeX échouerait).
+    if (inner.includes("$")) return trimmed;
+    return `$$${inner}$$`;
+  }
+  return `$$${trimmed}$$`;
 }
 
 export function textBlock(content: string): MathsRichBlock {

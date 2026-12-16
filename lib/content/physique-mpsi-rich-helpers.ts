@@ -20,14 +20,34 @@ import type { MathsRichBlock } from "./maths-rich-types";
  * Manim ou une spécification interactive.
  */
 
+/**
+ * Aplatit l’italique imbriquée dans du gras, que le rendu Markdown léger
+ * (`**…**` puis `*…*`) ne sait pas représenter : `***texte***`,
+ * `**… *texte***` (fermeture triple) et `***texte*…**` (ouverture triple)
+ * deviennent du gras simple sans astérisques internes aux segments gras.
+ */
+function flattenNestedEmphasis(value: string): string {
+  return value
+    .replace(/\*\*\*([^*]+?)\*\*\*/g, (_match, inner: string) => `**${inner}**`)
+    .replace(
+      /\*\*([^*]*?)\*([^*]+?)\*\*\*/g,
+      (_match, before: string, inner: string) => `**${before}${inner}**`,
+    )
+    .replace(
+      /\*\*\*([^*]+?)\*([^*]*?)\*\*/g,
+      (_match, inner: string, after: string) => `**${inner}${after}**`,
+    )
+    .replace(/\*\*([\s\S]+?)\*\*/g, (_match, inner: string) =>
+      `**${inner.replace(/\*([^*]+)\*/g, "$1")}**`,
+    );
+}
+
 /** `normalizeRichText` + aplatissement de l’italique imbriquée dans du gras. */
 export function norm(value: string | undefined | null): string | undefined {
   if (!value) return undefined;
   const normalized = normalizeRichText(value);
   if (!normalized) return undefined;
-  return normalized.replace(/\*\*([\s\S]+?)\*\*/g, (_match, inner: string) =>
-    `**${inner.replace(/\*([^*]+)\*/g, "$1")}**`,
-  );
+  return flattenNestedEmphasis(normalized);
 }
 
 export function normTitle(value: string | undefined | null): string | undefined {
