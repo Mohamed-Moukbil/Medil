@@ -279,18 +279,16 @@ const PYTHON_BUILTINS = new Set([
 function highlightPython(code: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
   const pattern =
-    /(#[^\n]*)|((?:[furbFURB]{0,2}"""[\s\S]*?(?:"""|$))|((?:[furbFURB]{0,2})'''[\s\S]*?(?:'''|$))|((?:[furbFURB]{0,2}"(?:\\.|[^"\\\n])*")|((?:[furbFURB]{0,2})'(?:\\.|[^'\\\n])*')|(@[A-Za-z_][\w.]*)|\b(\d[\w.]*)\b|([A-Za-z_]\w*)/g;
+    /(#[^\n]*)|((?:[furbFURB]{0,2})(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(@[A-Za-z_][\w.]*)|\b(\d[\w.]*)\b|([A-Za-z_]\w*)/g;
   let lastIndex = 0;
   let key = 0;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(code)) !== null) {
     if (match.index > lastIndex) nodes.push(code.slice(lastIndex, match.index));
-    const [, comment, tripleDouble, tripleSingle, doubleString, singleString, decorator, number, ident] =
-      match;
+    const [, comment, stringToken, decorator, number, ident] = match;
     let className: string | undefined;
     if (comment) className = "tok-comment";
-    else if (tripleDouble ?? tripleSingle ?? doubleString ?? singleString)
-      className = "tok-string";
+    else if (stringToken) className = "tok-string";
     else if (decorator) className = "tok-decorator";
     else if (number) className = "tok-number";
     else if (ident) {
