@@ -1,0 +1,607 @@
+{
+  "cours": {
+    "titre": "Manipulations élémentaires d’un tableau unidimensionnel",
+    "niveau": "CPGE — MPSI (1re année)",
+    "matiere": "Informatique Tronc Commun (ITC)",
+    "langage": "Python 3",
+    "prerequis": [
+      "Types scalaires (int, float, bool)",
+      "Structures conditionnelles (if / elif / else)",
+      "Boucles bornées (for) et non bornées (while)",
+      "Spécification de fonctions (annotations de types, docstrings, assertions)"
+    ],
+    "objectifs_pedagogiques": [
+      "Comprendre l'implémentation mémoire et les coûts des opérations primitives du type list en Python",
+      "Implémenter les algorithmes fondamentaux de parcours, recherche, comptage et modification en place sur un tableau 1D",
+      "Prouver la correction d'un algorithme à l'aide d'un invariant de boucle et sa terminaison via un variant",
+      "Évaluer la complexité temporelle (meilleur cas, pire cas) et la complexité spatiale auxiliaire"
+    ],
+    "chapitres": [
+      {
+        "id": 1,
+        "titre": "1. Représentation mémoire, indexation et primitives de base",
+        "notions_cles": [
+          "Tableau contigu de références (type list en Python)",
+          "Indexation directe en O(1) (indices positifs et négatifs)",
+          "Différence de coût entre opérations en fin de tableau et au milieu/début",
+          "Effets de bord, aliasing et copie superficielle vs profonde"
+        ],
+        "explication": "En Python, un tableau unidimensionnel est représenté par le type list (tableau dynamique contigu en mémoire contenant les adresses des éléments). Grâce à la contiguïté mémoire, l'adresse de l'élément d'indice i se calcule directement par adresse_base + i * taille_pointeur : l'accès en lecture T[i] et en écriture T[i] = x s'effectue donc en temps constant O(1). En revanche, insérer ou supprimer un élément à un indice i quelconque impose de décaler tous les éléments suivants, ce qui coûte O(n - i), soit O(n) dans le pire des cas.",
+        "illustration_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 190' width='680' height='190'><rect width='680' height='190' fill='#0f172a' rx='10'/><text x='340' y='28' fill='#f8fafc' font-family='monospace' font-size='15' font-weight='bold' text-anchor='middle'>Modèle mémoire d'un tableau T de taille n = 5 (accès direct O(1))</text><text x='85' y='62' fill='#38bdf8' font-family='monospace' font-size='13' text-anchor='end'>Indices + :</text><text x='85' y='105' fill='#f8fafc' font-family='monospace' font-size='13' text-anchor='end'>Valeurs T :</text><text x='85' y='148' fill='#fb7185' font-family='monospace' font-size='13' text-anchor='end'>Indices - :</text><g font-family='monospace' text-anchor='middle'><rect x='110' y='78' width='95' height='42' fill='#1e293b' stroke='#38bdf8' stroke-width='2'/><text x='157' y='62' fill='#38bdf8' font-size='13'>0</text><text x='157' y='104' fill='#ffffff' font-size='16' font-weight='bold'>14</text><text x='157' y='148' fill='#fb7185' font-size='13'>-5</text><rect x='205' y='78' width='95' height='42' fill='#1e293b' stroke='#38bdf8' stroke-width='2'/><text x='252' y='62' fill='#38bdf8' font-size='13'>1</text><text x='252' y='104' fill='#ffffff' font-size='16' font-weight='bold'>7</text><text x='252' y='148' fill='#fb7185' font-size='13'>-4</text><rect x='300' y='78' width='95' height='42' fill='#1e293b' stroke='#38bdf8' stroke-width='2'/><text x='347' y='62' fill='#38bdf8' font-size='13'>2</text><text x='347' y='104' fill='#ffffff' font-size='16' font-weight='bold'>23</text><text x='347' y='148' fill='#fb7185' font-size='13'>-3</text><rect x='395' y='78' width='95' height='42' fill='#1e293b' stroke='#38bdf8' stroke-width='2'/><text x='442' y='62' fill='#38bdf8' font-size='13'>3</text><text x='442' y='104' fill='#ffffff' font-size='16' font-weight='bold'>9</text><text x='442' y='148' fill='#fb7185' font-size='13'>-2</text><rect x='490' y='78' width='95' height='42' fill='#1e293b' stroke='#38bdf8' stroke-width='2'/><text x='537' y='62' fill='#38bdf8' font-size='13'>4</text><text x='537' y='104' fill='#ffffff' font-size='16' font-weight='bold'>42</text><text x='537' y='148' fill='#fb7185' font-size='13'>-1</text></g><text x='340' y='176' fill='#94a3b8' font-family='monospace' font-size='12' text-anchor='middle'>Indices valides : 0 &lt;= i &lt; len(T)  |  Accès hors bornes -&gt; IndexError</text></svg>",
+        "blocs_de_code": [
+          {
+            "titre": "Primitives de base et coûts associés",
+            "description": "Création, accès, ajout/suppression et extraction de sous-tableaux (slicing).",
+            "code": "# Création d'un tableau de taille n initialisé à 0 : O(n)\nn: int = 5\nT: list[int] = [0] * n\n\n# Accès en lecture et écriture : O(1)\nT[0] = 14\nT[4] = 42\npremier: int = T[0]       # 14\ndernier: int = T[-1]      # Équivalent à T[len(T) - 1] -> 42\n\n# Longueur du tableau : O(1) (attribut stocké dans l'objet list)\ntaille: int = len(T)\n\n# Ajout et suppression en fin de tableau : O(1) amorti / O(1)\nT.append(99)              # Ajout en fin -> O(1) amorti\nval_fin: int = T.pop()    # Retrait et renvoi du dernier élément -> O(1)\n\n# Insertion et suppression à un indice quelconque : O(n)\nT.insert(1, 77)           # Décale T[1:] vers la droite -> O(n)\nval_mid: int = T.pop(1)   # Décale T[2:] vers la gauche -> O(n)\n\n# Extraction d'une tranche (slicing) : crée une NOUVELLE liste en O(b - a)\nsous_tab: list[int] = T[1:4]  # Éléments d'indices 1, 2, 3 (4 exclu)",
+            "complexite_temporelle": "Accès/Fin : O(1) | Insertion/Suppression milieu : O(n)",
+            "complexite_spatiale": "O(1) pour les modifications sur place, O(b - a) pour un slicing"
+          },
+          {
+            "titre": "Piège fondamental : aliasing et copie d'un tableau",
+            "description": "Une affectation B = A ne copie pas le tableau : A et B désignent le même objet en mémoire.",
+            "code": "def demonstrer_aliasing() -> None:\n    A: list[int] = [10, 20, 30]\n    B: list[int] = A          # Aliasing : même référence mémoire !\n    C: list[int] = A.copy()   # Copie superficielle en O(n) (ou A[:])\n\n    B[0] = 999\n    assert A[0] == 999        # A a été modifié par effet de bord via B\n    assert C[0] == 10         # C est indépendant",
+            "complexite_temporelle": "O(1) pour l'aliasing, O(n) pour la copie",
+            "complexite_spatiale": "O(n) pour la copie"
+          }
+        ],
+        "pieges_a_eviter": [
+          "Confondre l'indice i (0 <= i <= n - 1) et la taille n = len(T) : T[n] lève toujours une IndexError.",
+          "Écrire T = T + [x] dans une boucle : cela recopie tout le tableau à chaque itération (coût global O(n^2)) au lieu de T.append(x) (coût global O(n)).",
+          "Modifier la longueur d'un tableau (append, pop, insert) pendant qu'on le parcourt avec une boucle for x in T."
+        ]
+      },
+      {
+        "id": 2,
+        "titre": "2. Parcours séquentiel et calculs d'agrégats (Somme, Moyenne, Variance)",
+        "notions_cles": [
+          "Parcours par valeurs (for x in T) vs parcours par indices (for i in range(len(T)))",
+          "Schéma d'accumulation",
+          "Invariant de boucle et preuve de correction",
+          "Calcul de la moyenne et de la variance empirique"
+        ],
+        "explication": "Le parcours séquentiel consiste à visiter chaque élément du tableau exactement une fois, de l'indice 0 à n - 1. On privilégie le parcours direct par valeurs (for x in T) lorsqu'on n'a pas besoin de l'indice ni de modifier le tableau, et le parcours par indices (for i in range(len(T))) dès que la position intervient ou qu'une écriture T[i] = ... est requise.",
+        "blocs_de_code": [
+          {
+            "titre": "Somme et moyenne arithmétique avec invariant de boucle",
+            "description": "Calcul de la somme des éléments d'un tableau numérique et de sa moyenne.",
+            "code": "def somme(T: list[float]) -> float:\n    '''Renvoie la somme des éléments du tableau T (0.0 si T est vide).'''\n    s: float = 0.0\n    # Invariant : avant d'examiner x (à l'indice i), s vaut la somme de T[0:i]\n    for x in T:\n        s = s + x\n    return s\n\ndef moyenne(T: list[float]) -> float:\n    '''Renvoie la moyenne arithmétique d'un tableau non vide.\n    Précondition : len(T) > 0\n    '''\n    assert len(T) > 0, 'Impossible de calculer la moyenne d\\'un tableau vide'\n    return somme(T) / len(T)",
+            "complexite_temporelle": "Theta(n) — exactement n additions",
+            "complexite_spatiale": "O(1) — une seule variable accumulatrice s"
+          },
+          {
+            "titre": "Variance et écart-type (algorithme à deux passes)",
+            "description": "Calcul numériquement stable de la variance en utilisant la définition centrée.",
+            "code": "import math\n\ndef variance(T: list[float]) -> float:\n    '''Renvoie la variance empirique des éléments de T.\n    Précondition : len(T) > 0\n    '''\n    assert len(T) > 0, 'Le tableau doit être non vide'\n    n: int = len(T)\n    m: float = moyenne(T)          # Passe 1 : O(n)\n    somme_carres: float = 0.0\n    for x in T:                    # Passe 2 : O(n)\n        somme_carres += (x - m) ** 2\n    return somme_carres / n\n\ndef ecart_type(T: list[float]) -> float:\n    '''Renvoie l'écart-type des éléments de T.'''\n    return math.sqrt(variance(T))",
+            "complexite_temporelle": "Theta(n) (deux parcours linéaires successifs)",
+            "complexite_spatiale": "O(1)"
+          }
+        ],
+        "pieges_a_eviter": [
+          "Initialiser la somme à T[0] puis boucler sur tout T (ce qui compterait deux fois T[0]) ou oublier le cas du tableau vide.",
+          "Utiliser la formule de Koenig-Huygens (moyenne des carrés moins carré de la moyenne) sur des flottants très grands et proches, sujette à l'annulation catastrophique."
+        ]
+      },
+      {
+        "id": 3,
+        "titre": "3. Recherche d'extrema (Minimum, Maximum et indice associé)",
+        "notions_cles": [
+          "Précondition de non-vacuité (len(T) > 0)",
+          "Initialisation sur le premier élément T[0] (et non à 0 ou +infini)",
+          "Recherche de l'indice du minimum (première vs dernière occurrence)",
+          "Nombre exact de comparaisons : n - 1"
+        ],
+        "explication": "Pour déterminer le minimum d'un tableau non vide T de taille n, on initialise un candidat m = T[0] (ou son indice idx_min = 0), puis on parcourt les indices i de 1 à n - 1. Si T[i] < m, on met à jour m = T[i]. L'inégalité stricte (<) conserve l'indice de la première occurrence du minimum ; une inégalité large (<=) conserverait la dernière occurrence.",
+        "illustration_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 185' width='680' height='185'><rect width='680' height='185' fill='#0f172a' rx='10'/><text x='340' y='28' fill='#f8fafc' font-family='monospace' font-size='14' font-weight='bold' text-anchor='middle'>Invariant de recherche du minimum : m = min(T[0:i])</text><rect x='70' y='55' width='255' height='58' fill='#064e3b' stroke='#10b981' stroke-width='2' rx='4'/><text x='197' y='73' fill='#6ee7b7' font-family='monospace' font-size='11' text-anchor='middle'>Déjà exploré : T[0..i-1]</text><rect x='335' y='55' width='80' height='58' fill='#78350f' stroke='#f59e0b' stroke-width='2' rx='4'/><text x='375' y='73' fill='#fcd34d' font-family='monospace' font-size='11' text-anchor='middle'>Courant i</text><rect x='425' y='55' width='185' height='58' fill='#1e293b' stroke='#64748b' stroke-width='2' rx='4'/><text x='517' y='73' fill='#94a3b8' font-family='monospace' font-size='11' text-anchor='middle'>Reste : T[i+1..n-1]</text><g font-family='monospace' font-size='15' font-weight='bold' text-anchor='middle'><text x='112' y='98' fill='#ffffff'>15</text><text x='197' y='98' fill='#34d399'>8 (m)</text><text x='282' y='98' fill='#ffffff'>23</text><text x='375' y='98' fill='#fbbf24'>4</text><text x='470' y='98' fill='#cbd5e1'>19</text><text x='555' y='98' fill='#cbd5e1'>11</text></g><text x='340' y='142' fill='#fbbf24' font-family='monospace' font-size='12' text-anchor='middle'>Test à l'étape i = 3 : T[3] = 4 &lt; m (8)  =&gt;  m devient 4, idx_min devient 3</text><text x='340' y='166' fill='#94a3b8' font-family='monospace' font-size='12' text-anchor='middle'>Variant de boucle : v(i) = n - i (strictement décroissant, entier &gt;= 0)</text></svg>",
+        "animation_execution": {
+          "algorithme": "indice_minimum([15, 8, 23, 4, 19])",
+          "tableau_initial": [
+            15,
+            8,
+            23,
+            4,
+            19
+          ],
+          "etapes": [
+            {
+              "etape": 0,
+              "indices_actifs": {
+                "i": 0,
+                "idx_min": 0
+              },
+              "etat_tableau": [
+                15,
+                8,
+                23,
+                4,
+                19
+              ],
+              "action": "Initialisation : idx_min = 0 (valeur candidate = 15)"
+            },
+            {
+              "etape": 1,
+              "indices_actifs": {
+                "i": 1,
+                "idx_min": 1
+              },
+              "etat_tableau": [
+                15,
+                8,
+                23,
+                4,
+                19
+              ],
+              "action": "i = 1 : T[1] = 8 < T[0] = 15 -> mise à jour idx_min = 1"
+            },
+            {
+              "etape": 2,
+              "indices_actifs": {
+                "i": 2,
+                "idx_min": 1
+              },
+              "etat_tableau": [
+                15,
+                8,
+                23,
+                4,
+                19
+              ],
+              "action": "i = 2 : T[2] = 23 >= T[1] = 8 -> idx_min reste 1"
+            },
+            {
+              "etape": 3,
+              "indices_actifs": {
+                "i": 3,
+                "idx_min": 3
+              },
+              "etat_tableau": [
+                15,
+                8,
+                23,
+                4,
+                19
+              ],
+              "action": "i = 3 : T[3] = 4 < T[1] = 8 -> mise à jour idx_min = 3"
+            },
+            {
+              "etape": 4,
+              "indices_actifs": {
+                "i": 4,
+                "idx_min": 3
+              },
+              "etat_tableau": [
+                15,
+                8,
+                23,
+                4,
+                19
+              ],
+              "action": "i = 4 : T[4] = 19 >= T[3] = 4 -> fin de boucle, renvoie idx_min = 3"
+            }
+          ]
+        },
+        "blocs_de_code": [
+          {
+            "titre": "Recherche du minimum et de l'indice de sa première occurrence",
+            "description": "Implémentation canonique avec assertion, invariant et variant de boucle.",
+            "code": "def indice_minimum(T: list[float]) -> int:\n    '''Renvoie l'indice de la première occurrence du minimum de T.\n    Précondition : len(T) > 0\n    '''\n    assert len(T) > 0, 'Le tableau ne doit pas être vide'\n    idx_min: int = 0\n    # Invariant : avant l'itération i, idx_min est l'indice de la première\n    # occurrence du minimum de la tranche T[0:i].\n    for i in range(1, len(T)):\n        if T[i] < T[idx_min]:\n            idx_min = i\n    return idx_min\n\ndef valeur_minimum(T: list[float]) -> float:\n    '''Renvoie la valeur minimale du tableau non vide T.'''\n    return T[indice_minimum(T)]",
+            "complexite_temporelle": "Theta(n) — exactement n - 1 comparaisons",
+            "complexite_spatiale": "O(1)"
+          },
+          {
+            "titre": "Recherche simultanée du minimum et du maximum",
+            "description": "Optimisation par paires permettant de réduire le nombre de comparaisons de 2n - 2 à environ 3n / 2.",
+            "code": "def min_et_max(T: list[float]) -> tuple[float, float]:\n    '''Renvoie le couple (minimum, maximum) d'un tableau non vide T.\n    Complexité en nombre de comparaisons : ~ 3n / 2 au lieu de 2n - 2.\n    '''\n    assert len(T) > 0, 'Le tableau ne doit pas être vide'\n    n: int = len(T)\n    if n % 2 == 1:\n        minimum: float = T[0]\n        maximum: float = T[0]\n        depart: int = 1\n    else:\n        if T[0] < T[1]:\n            minimum, maximum = T[0], T[1]\n        else:\n            minimum, maximum = T[1], T[0]\n        depart = 2\n\n    for i in range(depart, n, 2):\n        if T[i] < T[i + 1]:\n            petit, grand = T[i], T[i + 1]\n        else:\n            petit, grand = T[i + 1], T[i]\n        if petit < minimum:\n            minimum = petit\n        if grand > maximum:\n            maximum = grand\n\n    return (minimum, maximum)",
+            "complexite_temporelle": "Theta(n) avec au plus 3 * (n // 2) comparaisons",
+            "complexite_spatiale": "O(1)"
+          }
+        ],
+        "pieges_a_eviter": [
+          "Initialiser minimum = 0 : si tous les éléments du tableau sont strictement positifs (ex. [5, 8, 12]), la fonction renverra 0 à tort !",
+          "Écrire if T[i] <= T[idx_min]: alors qu'on demande l'indice de la PREMIÈRE occurrence."
+        ]
+      },
+      {
+        "id": 4,
+        "titre": "4. Recherche séquentielle et comptage d'occurrences",
+        "notions_cles": [
+          "Recherche avec arrêt anticipé (return précoce)",
+          "Analyse meilleur cas O(1) vs pire cas O(n)",
+          "Comptage d'occurrences (parcours complet obligatoire)",
+          "Cas d'un tableau trié : arrêt anticipé dès que T[i] > cible"
+        ],
+        "explication": "La recherche séquentielle (ou linéaire) détermine si une valeur cible x figure dans un tableau quelconque T. Dès que T[i] == x, on peut interrompre immédiatement la fonction par return True (ou return i). Dans le meilleur cas (cible en première position), le coût est O(1) ; dans le pire cas (cible absente ou en dernière position), il est Theta(n). En revanche, le comptage d'occurrences impose toujours d'examiner les n éléments : sa complexité est systématiquement Theta(n).",
+        "animation_execution": {
+          "algorithme": "recherche_premiere_occurrence([12, 45, 7, 45, 9], cible=7)",
+          "tableau_initial": [
+            12,
+            45,
+            7,
+            45,
+            9
+          ],
+          "etapes": [
+            {
+              "etape": 0,
+              "indices_actifs": {
+                "i": 0
+              },
+              "etat_tableau": [
+                12,
+                45,
+                7,
+                45,
+                9
+              ],
+              "action": "i = 0 : T[0] = 12 != 7 -> on continue"
+            },
+            {
+              "etape": 1,
+              "indices_actifs": {
+                "i": 1
+              },
+              "etat_tableau": [
+                12,
+                45,
+                7,
+                45,
+                9
+              ],
+              "action": "i = 1 : T[1] = 45 != 7 -> on continue"
+            },
+            {
+              "etape": 2,
+              "indices_actifs": {
+                "i": 2
+              },
+              "etat_tableau": [
+                12,
+                45,
+                7,
+                45,
+                9
+              ],
+              "action": "i = 2 : T[2] = 7 == 7 -> arrêt anticipé, renvoie 2"
+            }
+          ]
+        },
+        "blocs_de_code": [
+          {
+            "titre": "Appartenance, première occurrence et comptage d'occurrences",
+            "description": "Fonctions élémentaires de recherche linéaire sur un tableau générique.",
+            "code": "from typing import TypeVar\n\nT_elem = TypeVar('T_elem')\n\ndef est_present(T: list[T_elem], cible: T_elem) -> bool:\n    '''Renvoie True si cible appartient à T, False sinon.'''\n    for x in T:\n        if x == cible:\n            return True   # Arrêt anticipé : O(1) dans le meilleur cas\n    return False          # Pire cas : n itérations -> O(n)\n\ndef indice_premiere_occurrence(T: list[T_elem], cible: T_elem) -> int | None:\n    '''Renvoie le plus petit indice i tel que T[i] == cible, ou None si absent.'''\n    for i in range(len(T)):\n        if T[i] == cible:\n            return i\n    return None\n\ndef compter_occurrences(T: list[T_elem], cible: T_elem) -> int:\n    '''Renvoie le nombre d'indices i tels que T[i] == cible.'''\n    compteur: int = 0\n    for x in T:\n        if x == cible:\n            compteur += 1\n    return compteur",
+            "complexite_temporelle": "est_present / indice : O(1) meilleur cas, Theta(n) pire cas | compter : Theta(n)",
+            "complexite_spatiale": "O(1)"
+          },
+          {
+            "titre": "Recherche linéaire optimisée sur un tableau trié",
+            "description": "Si T est trié par ordre croissant, on peut s'arrêter dès que T[i] > cible.",
+            "code": "def recherche_lineaire_triee(T: list[int], cible: int) -> bool:\n    '''Recherche séquentielle dans un tableau T supposé trié par ordre croissant.\n    Note : pour une recherche en O(log n), on utilisera la dichotomie.\n    '''\n    for x in T:\n        if x == cible:\n            return True\n        if x > cible:\n            return False  # Inutile d'aller plus loin car T est croissant\n    return False",
+            "complexite_temporelle": "O(n) dans le pire cas (cible >= T[-1]), mais arrêt précoce si cible < T[-1]",
+            "complexite_spatiale": "O(1)"
+          }
+        ],
+        "pieges_a_eviter": [
+          "Écrire un bloc else: return False à l'intérieur de la boucle for (ce qui arrête la recherche dès le premier élément différent de cible !).",
+          "Confondre l'opérateur Python x in T (qui est une boucle linéaire cachée en O(n) sur une list) avec une opération en temps constant O(1)."
+        ]
+      },
+      {
+        "id": 5,
+        "titre": "5. Modifications en place : échange, renversement et rotations circulaires",
+        "notions_cles": [
+          "Algorithme en place (complexité spatiale auxiliaire O(1))",
+          "Échange de deux cases par affectation simultanée",
+          "Renversement symétrique par double indice (i et n - 1 - i)",
+          "Rotation circulaire de k positions par la méthode des trois renversements"
+        ],
+        "explication": "Un algorithme est dit 'en place' s'il modifie directement le tableau passé en paramètre en n'utilisant qu'une quantité constante O(1) de mémoire supplémentaire (quelques variables entières ou temporaires, sans allouer un nouveau tableau de taille n). Par exemple, renverser un tableau en place s'effectue en échangeant T[i] et T[n - 1 - i] pour i allant de 0 à n // 2 - 1.",
+        "illustration_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 195' width='680' height='195'><rect width='680' height='195' fill='#0f172a' rx='10'/><text x='340' y='28' fill='#f8fafc' font-family='monospace' font-size='14' font-weight='bold' text-anchor='middle'>Renversement en place : échange de T[i] et T[n - 1 - i] (0 &lt;= i &lt; n // 2)</text><g font-family='monospace' text-anchor='middle'><rect x='90' y='75' width='90' height='44' fill='#1e293b' stroke='#38bdf8' stroke-width='2'/><text x='135' y='65' fill='#38bdf8' font-size='12'>i = 0</text><text x='135' y='102' fill='#ffffff' font-size='16' font-weight='bold'>10</text><rect x='190' y='75' width='90' height='44' fill='#1e293b' stroke='#a78bfa' stroke-width='2'/><text x='235' y='65' fill='#a78bfa' font-size='12'>i = 1</text><text x='235' y='102' fill='#ffffff' font-size='16' font-weight='bold'>20</text><rect x='290' y='75' width='90' height='44' fill='#1e293b' stroke='#64748b' stroke-width='2'/><text x='335' y='65' fill='#94a3b8' font-size='12'>2 (fixe)</text><text x='335' y='102' fill='#cbd5e1' font-size='16' font-weight='bold'>30</text><rect x='390' y='75' width='90' height='44' fill='#1e293b' stroke='#a78bfa' stroke-width='2'/><text x='435' y='65' fill='#a78bfa' font-size='12'>n-2 = 3</text><text x='435' y='102' fill='#ffffff' font-size='16' font-weight='bold'>40</text><rect x='490' y='75' width='90' height='44' fill='#1e293b' stroke='#38bdf8' stroke-width='2'/><text x='535' y='65' fill='#38bdf8' font-size='12'>n-1 = 4</text><text x='535' y='102' fill='#ffffff' font-size='16' font-weight='bold'>50</text></g><path d='M 135 123 Q 335 172 535 123' fill='none' stroke='#38bdf8' stroke-width='2' stroke-dasharray='5,4'/><path d='M 235 123 Q 335 152 435 123' fill='none' stroke='#a78bfa' stroke-width='2'/><text x='340' y='180' fill='#94a3b8' font-family='monospace' font-size='12' text-anchor='middle'>Nombre d'échanges : floor(n / 2)  |  Complexité : Theta(n) temps, O(1) espace</text></svg>",
+        "animation_execution": {
+          "algorithme": "rotation_droite_k([1, 2, 3, 4, 5], k=2) par trois renversements",
+          "tableau_initial": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "etapes": [
+            {
+              "etape": 0,
+              "indices_actifs": {
+                "debut": 0,
+                "fin": 4
+              },
+              "etat_tableau": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "action": "État initial (n = 5, k = 2 mod 5 = 2)"
+            },
+            {
+              "etape": 1,
+              "indices_actifs": {
+                "debut": 0,
+                "fin": 4
+              },
+              "etat_tableau": [
+                5,
+                4,
+                3,
+                2,
+                1
+              ],
+              "action": "Étape 1 : renverser tout le tableau T[0:5] -> [5, 4, 3, 2, 1]"
+            },
+            {
+              "etape": 2,
+              "indices_actifs": {
+                "debut": 0,
+                "fin": 1
+              },
+              "etat_tableau": [
+                4,
+                5,
+                3,
+                2,
+                1
+              ],
+              "action": "Étape 2 : renverser les k = 2 premiers éléments T[0:2] -> [4, 5, 3, 2, 1]"
+            },
+            {
+              "etape": 3,
+              "indices_actifs": {
+                "debut": 2,
+                "fin": 4
+              },
+              "etat_tableau": [
+                4,
+                5,
+                1,
+                2,
+                3
+              ],
+              "action": "Étape 3 : renverser les n - k = 3 derniers éléments T[2:5] -> [4, 5, 1, 2, 3]"
+            }
+          ]
+        },
+        "blocs_de_code": [
+          {
+            "titre": "Échange et renversement en place",
+            "description": "Renversement d'un tableau (ou d'une sous-tranche [debut, fin]) sans mémoire auxiliaire.",
+            "code": "from typing import TypeVar\n\nT_elem = TypeVar('T_elem')\n\ndef echanger(T: list[T_elem], i: int, j: int) -> None:\n    '''Échange en place les éléments d'indices i et j du tableau T.'''\n    assert 0 <= i < len(T) and 0 <= j < len(T), 'Indices hors bornes'\n    T[i], T[j] = T[j], T[i]\n\ndef renverser_tranche(T: list[T_elem], debut: int, fin: int) -> None:\n    '''Renverse en place la sous-tranche T[debut : fin + 1] (bornes incluses).'''\n    while debut < fin:\n        T[debut], T[fin] = T[fin], T[debut]\n        debut += 1\n        fin -= 1\n\ndef renverser_en_place(T: list[T_elem]) -> None:\n    '''Renverse intégralement le tableau T en place en Theta(n) temps et O(1) espace.'''\n    if len(T) > 1:\n        renverser_tranche(T, 0, len(T) - 1)",
+            "complexite_temporelle": "Theta(n) (floor(n / 2) échanges)",
+            "complexite_spatiale": "O(1) (contrairement à T[::-1] qui alloue une nouvelle liste de taille n)"
+          },
+          {
+            "titre": "Décalage circulaire d'un cran et rotation de k crans en place",
+            "description": "Algorithme classique de colle MPSI : rotation circulaire à droite de k positions en O(n) temps et O(1) espace.",
+            "code": "from typing import TypeVar\n\nT_elem = TypeVar('T_elem')\n\ndef decaler_droite_un_cran(T: list[T_elem]) -> None:\n    '''Effectue un décalage circulaire d'un cran vers la droite en place.'''\n    n: int = len(T)\n    if n <= 1:\n        return\n    dernier: T_elem = T[n - 1]\n    # Parcours de droite à gauche pour ne pas écraser les valeurs non encore lues\n    for i in range(n - 1, 0, -1):\n        T[i] = T[i - 1]\n    T[0] = dernier\n\ndef rotation_droite_k(T: list[T_elem], k: int) -> None:\n    '''Effectue une rotation circulaire de k positions vers la droite en place.\n    Utilise la méthode des trois renversements : O(n) temps et O(1) espace.\n    '''\n    n: int = len(T)\n    if n <= 1:\n        return\n    k = k % n  # Normalisation pour k >= n ou k < 0\n    if k == 0:\n        return\n    renverser_tranche(T, 0, n - 1)\n    renverser_tranche(T, 0, k - 1)\n    renverser_tranche(T, k, n - 1)",
+            "complexite_temporelle": "Theta(n) (indépendant de k !)",
+            "complexite_spatiale": "O(1)"
+          }
+        ],
+        "pieges_a_eviter": [
+          "Parcourir de gauche à droite (for i in range(1, n): T[i] = T[i - 1]) lors d'un décalage à droite : cela recopie T[0] dans toutes les cases !",
+          "Boucler jusqu'à n au lieu de n // 2 lors d'un renversement : on renverserait le tableau deux fois, revenant à l'état initial.",
+          "Oublier de réduire k modulo n (k = k % n) avant une rotation de k crans."
+        ]
+      },
+      {
+        "id": 6,
+        "titre": "6. Filtrage, partitionnement et compression en place (Deux pointeurs)",
+        "notions_cles": [
+          "Construction d'un nouveau tableau filtré par accumulation",
+          "Technique des deux pointeurs (lecture / écriture) en place",
+          "Partitionnement binaire d'un tableau en O(n) temps et O(1) espace",
+          "Suppression des doublons consécutifs d'un tableau trié"
+        ],
+        "explication": "Lorsqu'on souhaite filtrer ou compresser un tableau en place sans créer de nouvelle liste, on maintient deux indices : un pointeur de lecture 'lect' qui parcourt tout le tableau de 0 à n - 1, et un pointeur d'écriture 'ecr' (avec ecr <= lect) qui indique la première position libre de la zone valide déjà construite.",
+        "illustration_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 185' width='680' height='185'><rect width='680' height='185' fill='#0f172a' rx='10'/><text x='340' y='28' fill='#f8fafc' font-family='monospace' font-size='14' font-weight='bold' text-anchor='middle'>Technique à deux pointeurs (ecr &lt;= lect) : filtrage / compression en place</text><rect x='70' y='58' width='190' height='54' fill='#064e3b' stroke='#10b981' stroke-width='2' rx='4'/><text x='165' y='75' fill='#6ee7b7' font-family='monospace' font-size='11' text-anchor='middle'>Zone conservée T[0..ecr-1]</text><rect x='270' y='58' width='150' height='54' fill='#334155' stroke='#94a3b8' stroke-width='2' rx='4'/><text x='345' y='75' fill='#cbd5e1' font-family='monospace' font-size='11' text-anchor='middle'>Zone écrasable</text><rect x='430' y='58' width='180' height='54' fill='#1e293b' stroke='#38bdf8' stroke-width='2' rx='4'/><text x='520' y='75' fill='#38bdf8' font-family='monospace' font-size='11' text-anchor='middle'>À lire T[lect..n-1]</text><text x='270' y='136' fill='#10b981' font-family='monospace' font-size='12' text-anchor='middle'>^ ecr (écriture)</text><text x='430' y='136' fill='#38bdf8' font-family='monospace' font-size='12' text-anchor='middle'>^ lect (lecture)</text><text x='340' y='168' fill='#94a3b8' font-family='monospace' font-size='12' text-anchor='middle'>Invariant : 0 &lt;= ecr &lt;= lect &lt;= n  |  Complexité : Theta(n) temps, O(1) espace</text></svg>",
+        "animation_execution": {
+          "algorithme": "partitionner_pairs_impairs([3, 8, 5, 2, 7, 4])",
+          "tableau_initial": [
+            3,
+            8,
+            5,
+            2,
+            7,
+            4
+          ],
+          "etapes": [
+            {
+              "etape": 0,
+              "indices_actifs": {
+                "ecr": 0,
+                "lect": 0
+              },
+              "etat_tableau": [
+                3,
+                8,
+                5,
+                2,
+                7,
+                4
+              ],
+              "action": "lect = 0 : T[0] = 3 est impair -> ecr reste à 0"
+            },
+            {
+              "etape": 1,
+              "indices_actifs": {
+                "ecr": 1,
+                "lect": 1
+              },
+              "etat_tableau": [
+                8,
+                3,
+                5,
+                2,
+                7,
+                4
+              ],
+              "action": "lect = 1 : T[1] = 8 est pair -> échange T[0] et T[1], ecr passe à 1"
+            },
+            {
+              "etape": 2,
+              "indices_actifs": {
+                "ecr": 1,
+                "lect": 2
+              },
+              "etat_tableau": [
+                8,
+                3,
+                5,
+                2,
+                7,
+                4
+              ],
+              "action": "lect = 2 : T[2] = 5 est impair -> ecr reste à 1"
+            },
+            {
+              "etape": 3,
+              "indices_actifs": {
+                "ecr": 2,
+                "lect": 3
+              },
+              "etat_tableau": [
+                8,
+                2,
+                5,
+                3,
+                7,
+                4
+              ],
+              "action": "lect = 3 : T[3] = 2 est pair -> échange T[1] et T[3], ecr passe à 2"
+            },
+            {
+              "etape": 4,
+              "indices_actifs": {
+                "ecr": 2,
+                "lect": 4
+              },
+              "etat_tableau": [
+                8,
+                2,
+                5,
+                3,
+                7,
+                4
+              ],
+              "action": "lect = 4 : T[4] = 7 est impair -> ecr reste à 2"
+            },
+            {
+              "etape": 5,
+              "indices_actifs": {
+                "ecr": 3,
+                "lect": 5
+              },
+              "etat_tableau": [
+                8,
+                2,
+                4,
+                3,
+                7,
+                5
+              ],
+              "action": "lect = 5 : T[5] = 4 est pair -> échange T[2] et T[5], ecr = 3 (fin)"
+            }
+          ]
+        },
+        "blocs_de_code": [
+          {
+            "titre": "Partitionnement binaire en place (pairs à gauche, impairs à droite)",
+            "description": "Réorganise T en place en un seul parcours de sorte que les éléments pairs précèdent les impairs.",
+            "code": "def partitionner_pairs_impairs(T: list[int]) -> int:\n    '''Réorganise T en place : tous les entiers pairs sont placés avant les impairs.\n    Renvoie l'indice frontière ecr tel que T[0:ecr] ne contient que des pairs.\n    '''\n    ecr: int = 0\n    # Invariant : T[0:ecr] contient uniquement des pairs, T[ecr:lect] uniquement des impairs.\n    for lect in range(len(T)):\n        if T[lect] % 2 == 0:\n            T[ecr], T[lect] = T[lect], T[ecr]\n            ecr += 1\n    return ecr",
+            "complexite_temporelle": "Theta(n)",
+            "complexite_spatiale": "O(1)"
+          },
+          {
+            "titre": "Suppression des doublons consécutifs d'un tableau trié en place",
+            "description": "Compresse les éléments distincts au début de T et tronque le surplus en fin de tableau.",
+            "code": "def supprimer_doublons_tries(T: list[int]) -> None:\n    '''Supprime en place les doublons d'un tableau T trié par ordre croissant.'''\n    n: int = len(T)\n    if n <= 1:\n        return\n    ecr: int = 1  # T[0] est toujours conservé\n    for lect in range(1, n):\n        if T[lect] != T[ecr - 1]:\n            T[ecr] = T[lect]\n            ecr += 1\n    # Suppression des n - ecr éléments excédentaires en fin de liste : O(n - ecr)\n    del T[ecr:]",
+            "complexite_temporelle": "Theta(n)",
+            "complexite_spatiale": "O(1)"
+          }
+        ],
+        "pieges_a_eviter": [
+          "Utiliser T.pop(i) à l'intérieur d'une boucle pour supprimer des éléments : chaque pop(i) coûte O(n), ce qui donne une complexité quadratique O(n^2) au lieu de O(n)."
+        ]
+      },
+      {
+        "id": 7,
+        "titre": "7. Vérification de propriétés globales (Monotonie et Palindrome)",
+        "notions_cles": [
+          "Quantification universelle ('pour tout i...') et arrêt anticipé sur contre-exemple",
+          "Attention aux bornes d'indices lors de la comparaison d'éléments adjacents T[i] et T[i + 1]",
+          "Vérification de symétrie (palindrome)"
+        ],
+        "explication": "Vérifier qu'un tableau vérifie une propriété globale (par exemple être trié par ordre croissant) revient à vérifier une propriété universelle. Dès qu'un contre-exemple est rencontré (T[i] > T[i + 1]), on renvoie False immédiatement. Attention aux bornes : pour comparer T[i] et T[i + 1], l'indice i doit s'arrêter à n - 2 (range(len(T) - 1)).",
+        "blocs_de_code": [
+          {
+            "titre": "Test de croissance et test de palindrome",
+            "description": "Fonctions booléennes avec arrêt anticipé dès détection d'un contre-exemple.",
+            "code": "from typing import TypeVar\n\nT_elem = TypeVar('T_elem')\n\ndef est_croissant(T: list[float]) -> bool:\n    '''Renvoie True si T est trié par ordre croissant (au sens large), False sinon.'''\n    # Un tableau vide ou à 1 élément est toujours croissant\n    for i in range(len(T) - 1):\n        if T[i] > T[i + 1]:\n            return False  # Contre-exemple trouvé\n    return True\n\ndef est_palindrome(T: list[T_elem]) -> bool:\n    '''Renvoie True si la lecture de T de gauche à droite est identique à droite à gauche.'''\n    n: int = len(T)\n    for i in range(n // 2):\n        if T[i] != T[n - 1 - i]:\n            return False\n    return True",
+            "complexite_temporelle": "Meilleur cas : O(1) | Pire cas : Theta(n)",
+            "complexite_spatiale": "O(1)"
+          }
+        ],
+        "pieges_a_eviter": [
+          "Écrire range(len(T)) au lieu de range(len(T) - 1) lorsqu'on accède à T[i + 1] : provoque une IndexError sur la dernière itération."
+        ]
+      }
+    ],
+    "synthese_complexites": [
+      {
+        "operation": "Accès / modification T[i]",
+        "meilleur_cas": "O(1)",
+        "pire_cas": "O(1)",
+        "espace_auxiliaire": "O(1)"
+      },
+      {
+        "operation": "Ajout fin T.append(x) / Retrait fin T.pop()",
+        "meilleur_cas": "O(1)",
+        "pire_cas": "O(1) amorti",
+        "espace_auxiliaire": "O(1)"
+      },
+      {
+        "operation": "Insertion / suppression milieu T.insert(i, x) / T.pop(i)",
+        "meilleur_cas": "O(1) (en fin)",
+        "pire_cas": "O(n)",
+        "espace_auxiliaire": "O(1)"
+      },
+      {
+        "operation": "Calcul de somme / moyenne / minimum / maximum",
+        "meilleur_cas": "Theta(n)",
+        "pire_cas": "Theta(n)",
+        "espace_auxiliaire": "O(1)"
+      },
+      {
+        "operation": "Recherche séquentielle / test de monotonie",
+        "meilleur_cas": "O(1)",
+        "pire_cas": "Theta(n)",
+        "espace_auxiliaire": "O(1)"
+      },
+      {
+        "operation": "Renversement / rotation / partitionnement en place",
+        "meilleur_cas": "Theta(n)",
+        "pire_cas": "Theta(n)",
+        "espace_auxiliaire": "O(1)"
+      }
+    ],
+    "exercices_types_colle": [
+      {
+        "titre": "Exercice 1 : Deuxième plus grand élément distinct",
+        "enonce": "Écrire une fonction deuxieme_max(T: list[int]) -> int | None qui renvoie le deuxième plus grand élément strictement inférieur au maximum de T (ou None s'il n'existe pas), en un seul parcours et en O(1) d'espace.",
+        "solution_code": "def deuxieme_max(T: list[int]) -> int | None:\n    '''Renvoie le deuxième maximum strict de T en un seul passage O(n).'''\n    if len(T) < 2:\n        return None\n    m1: int = T[0]\n    m2: int | None = None\n    for i in range(1, len(T)):\n        x: int = T[i]\n        if x > m1:\n            m2 = m1\n            m1 = x\n        elif x < m1 and (m2 is None or x > m2):\n            m2 = x\n    return m2"
+      },
+      {
+        "titre": "Exercice 2 : Plus longue plage d'éléments consécutifs égaux",
+        "enonce": "Écrire une fonction plus_longue_plage(T: list[int]) -> int qui renvoie la longueur maximale d'une sous-séquence contiguë d'éléments identiques dans T.",
+        "solution_code": "def plus_longue_plage(T: list[int]) -> int:\n    '''Renvoie la longueur de la plus longue plage constante contiguë de T.'''\n    if len(T) == 0:\n        return 0\n    max_longueur: int = 1\n    courante: int = 1\n    for i in range(1, len(T)):\n        if T[i] == T[i - 1]:\n            courante += 1\n            if courante > max_longueur:\n                max_longueur = courante\n        else:\n            courante = 1\n    return max_longueur"
+      }
+    ]
+  }
+}

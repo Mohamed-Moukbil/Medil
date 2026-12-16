@@ -1,0 +1,480 @@
+{
+  "metadata": {
+    "titre": "Algorithmes Gloutons (Greedy Algorithms)",
+    "niveau": "CPGE MPSI — Informatique Tronc Commun (ITC)",
+    "programme": "Bulletin Officiel CPGE — Paradigmes algorithmiques",
+    "langage_code": "Python 3",
+    "prerequis": [
+      "Complexité temporelle et spatiale (notations O, Theta)",
+      "Algorithmes de tri en O(n log n) (Timsort : sorted / list.sort)",
+      "Preuves par récurrence et invariants de boucle",
+      "Structures de données : listes, tuples, dictionnaires, tas (heapq)"
+    ],
+    "objectifs_pedagogiques": [
+      "Identifier un problème d'optimisation combinatoire se prêtant à une approche gloutonne",
+      "Formuler un critère de choix glouton pertinent et implémenter l'algorithme en Python",
+      "Distinguer une heuristique gloutonne d'un algorithme glouton exact (optimal)",
+      "Construire un contre-exemple minimal pour réfuter l'optimalité d'un glouton",
+      "Prouver l'optimalité d'un algorithme glouton (argument d'échange ou invariant 'le glouton reste en tête')"
+    ]
+  },
+  "sections": [
+    {
+      "id": "sec_1_paradigme",
+      "numero": 1,
+      "titre": "Principe général du paradigme glouton",
+      "concepts_cles": [
+        {
+          "type": "definition",
+          "titre": "Définition — Algorithme glouton",
+          "contenu": "Un algorithme glouton (greedy algorithm) résout un problème d'optimisation en construisant une solution étape par étape. À chaque étape, il effectue le choix qui semble localement optimal selon un critère fixé à l'avance (l'heuristique gloutonne), sans jamais remettre en cause les décisions prises précédemment (absence de retour sur trace / backtracking)."
+        },
+        {
+          "type": "methode",
+          "titre": "Structure canonique d'un algorithme glouton",
+          "etapes": [
+            "1. Trier les éléments candidats selon un critère glouton bien choisi (coût O(n log n)).",
+            "2. Initialiser une solution vide S et les contraintes courantes.",
+            "3. Parcourir les candidats dans l'ordre du tri : si le candidat est compatible avec S, l'ajouter à S et mettre à jour les contraintes.",
+            "4. Renvoyer la solution S (en vérifiant éventuellement qu'elle est complète/valide)."
+          ]
+        },
+        {
+          "type": "attention",
+          "titre": "Point fondamental (Programme MPSI)",
+          "contenu": "Un algorithme glouton est très rapide (souvent quasi-linéaire en O(n log n)), mais un choix localement optimal ne garantit PAS une solution globalement optimale ! Il peut fournir uniquement une solution approchée (heuristique), sauf si le problème possède la propriété du choix glouton et une sous-structure optimale."
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "code_1_squelette",
+          "titre": "Squelette générique d'un algorithme glouton en Python",
+          "description": "Patron de conception classique en MPSI combinant un tri préalable et un parcours linéaire.",
+          "langage": "python",
+          "code": "from typing import TypeVar, Callable, Iterable\n\nT = TypeVar(\"T\")\nS = TypeVar(\"S\")\n\ndef algorithme_glouton(\n    candidats: Iterable[T],\n    cle_tri: Callable[[T], object],\n    est_compatible: Callable[[list[T], T], bool],\n    decroissant: bool = False\n) -> list[T]:\n    \"\"\"\n    Patron générique d'un algorithme glouton.\n    Complexité : O(n log n) pour le tri + O(n * C_compat) pour la boucle.\n    \"\"\"\n    # Étape 1 : Tri selon le critère glouton\n    candidats_tries = sorted(candidats, key=cle_tri, reverse=decroissant)\n    \n    # Étape 2 : Construction incrémentale sans retour arrière\n    solution: list[T] = []\n    for element in candidats_tries:\n        if est_compatible(solution, element):\n            solution.append(element)\n            \n    return solution",
+          "complexite": {
+            "temps": "O(n log n + n * T_compat)",
+            "espace": "O(n)",
+            "commentaire": "Le tri domine généralement la complexité lorsque le test de compatibilité est en O(1)."
+          }
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_1_arbre_decision",
+          "titre": "Exploration Gloutonne vs Exploration Exhaustive (Backtracking)",
+          "type": "svg",
+          "legende": "À gauche : l'exploration complète teste toutes les branches (exponentiel). À droite : le glouton ne suit qu'un unique chemin guidé par l'optimum local.",
+          "contenu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 260\" width=\"680\" height=\"260\">\n  <rect width=\"680\" height=\"260\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"160\" y=\"28\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#1e293b\" text-anchor=\"middle\">Exploration Exhaustive O(2^n)</text>\n  <line x1=\"160\" y1=\"60\" x2=\"90\" y2=\"120\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"160\" y1=\"60\" x2=\"230\" y2=\"120\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"90\" y1=\"120\" x2=\"55\" y2=\"190\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"90\" y1=\"120\" x2=\"125\" y2=\"190\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"230\" y1=\"120\" x2=\"195\" y2=\"190\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"230\" y1=\"120\" x2=\"265\" y2=\"190\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <circle cx=\"160\" cy=\"60\" r=\"14\" fill=\"#cbd5e1\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <circle cx=\"90\" cy=\"120\" r=\"14\" fill=\"#cbd5e1\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <circle cx=\"230\" cy=\"120\" r=\"14\" fill=\"#cbd5e1\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <circle cx=\"55\" cy=\"190\" r=\"12\" fill=\"#cbd5e1\"/>\n  <circle cx=\"125\" cy=\"190\" r=\"12\" fill=\"#cbd5e1\"/>\n  <circle cx=\"195\" cy=\"190\" r=\"12\" fill=\"#cbd5e1\"/>\n  <circle cx=\"265\" cy=\"190\" r=\"12\" fill=\"#cbd5e1\"/>\n  <line x1=\"340\" y1=\"20\" x2=\"340\" y2=\"240\" stroke=\"#cbd5e1\" stroke-dasharray=\"6,4\" stroke-width=\"2\"/>\n  <text x=\"510\" y=\"28\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f766e\" text-anchor=\"middle\">Approche Gloutonne O(n log n)</text>\n  <line x1=\"510\" y1=\"60\" x2=\"440\" y2=\"120\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <line x1=\"510\" y1=\"60\" x2=\"580\" y2=\"120\" stroke=\"#0d9488\" stroke-width=\"3.5\"/>\n  <line x1=\"580\" y1=\"120\" x2=\"545\" y2=\"190\" stroke=\"#0d9488\" stroke-width=\"3.5\"/>\n  <line x1=\"580\" y1=\"120\" x2=\"615\" y2=\"190\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <circle cx=\"510\" cy=\"60\" r=\"14\" fill=\"#14b8a6\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n  <circle cx=\"440\" cy=\"120\" r=\"12\" fill=\"#e2e8f0\"/>\n  <circle cx=\"580\" cy=\"120\" r=\"14\" fill=\"#14b8a6\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n  <circle cx=\"545\" cy=\"190\" r=\"14\" fill=\"#14b8a6\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n  <circle cx=\"615\" cy=\"190\" r=\"12\" fill=\"#e2e8f0\"/>\n  <text x=\"545\" y=\"222\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f766e\" text-anchor=\"middle\">Choix irrévocable</text>\n</svg>"
+        }
+      ]
+    },
+    {
+      "id": "sec_2_rendu_monnaie",
+      "numero": 2,
+      "titre": "Problème 1 : Le rendu de monnaie (Systèmes canoniques vs non canoniques)",
+      "concepts_cles": [
+        {
+          "type": "enonce",
+          "titre": "Formalisation du problème",
+          "contenu": "Étant donné un système monétaire S = (p_1, p_2, ..., p_k) avec p_1 > p_2 > ... > p_k = 1 et un montant entier M >= 0, trouver des entiers naturels (x_1, ..., x_k) tels que somme(x_i * p_i) = M et minimisant le nombre total de pièces N = somme(x_i)."
+        },
+        {
+          "type": "theoreme",
+          "titre": "Optimalité sur les systèmes canoniques",
+          "contenu": "L'algorithme glouton (prendre autant de fois que possible la plus grande pièce <= montant restant) est optimal pour le système Euro (200, 100, 50, 20, 10, 5, 2, 1), mais n'est PAS optimal en général. Contre-exemple classique : S = (4, 3, 1) et M = 6. Le glouton rend 4 + 1 + 1 (3 pièces) alors que la solution optimale est 3 + 3 (2 pièces)."
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "code_2_rendu_glouton",
+          "titre": "Rendu de monnaie glouton (version liste de pièces et version dictionnaire)",
+          "description": "Implémentation en O(k) par division euclidienne (optimisée) et par soustractions successives.",
+          "langage": "python",
+          "code": "def rendu_monnaie_glouton(montant: int, systeme: list[int]) -> dict[int, int] | None:\n    \"\"\"\n    Calcule le rendu de monnaie glouton pour un montant donné.\n    Précondition : systeme est trié par ordre décroissant d'éléments strictement positifs.\n    Renvoie None si le montant exact ne peut pas être rendu.\n    \"\"\"\n    assert montant >= 0, \"Le montant doit être positif ou nul\"\n    rendu: dict[int, int] = {}\n    reste = montant\n    \n    for piece in systeme:\n        if reste >= piece:\n            nb_pieces = reste // piece\n            rendu[piece] = nb_pieces\n            reste %= piece\n            \n    if reste != 0:\n        return None  # Impossible de rendre l'appoint exact\n    return rendu\n\n# --- Tests et mise en évidence d'un contre-exemple ---\neuros = [200, 100, 50, 20, 10, 5, 2, 1]\nprint(\"Rendu 48€ (Euros) :\", rendu_monnaie_glouton(48, euros))\n# Résultat : {20: 2, 5: 1, 2: 1, 1: 1} -> 5 pièces (optimal)\n\nsysteme_non_canonique = [4, 3, 1]\nprint(\"Rendu 6 (non canonique) :\", rendu_monnaie_glouton(6, systeme_non_canonique))\n# Résultat glouton : {4: 1, 1: 2} -> 3 pièces (sous-optimal face à {3: 2} -> 2 pièces)",
+          "complexite": {
+            "temps": "O(k) où k est le nombre de valeurs de pièces (si déjà trié), sinon O(k log k)",
+            "espace": "O(k)",
+            "commentaire": "L'utilisation de // et % évite une boucle dépendante de la valeur de M (pseudo-polynomiale)."
+          }
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_rendu_monnaie",
+          "titre": "Trace animée : Rendu de 48 € avec le système Euro",
+          "algorithm_ref": "code_2_rendu_glouton",
+          "etat_initial": {
+            "montant_initial": 48,
+            "systeme": [
+              50,
+              20,
+              10,
+              5,
+              2,
+              1
+            ],
+            "reste": 48,
+            "rendu": {}
+          },
+          "frames": [
+            {
+              "etape": 0,
+              "action": "Initialisation",
+              "piece_examinee": null,
+              "reste": 48,
+              "rendu": {},
+              "explication": "Montant à rendre : 48 €. Système trié par ordre décroissant."
+            },
+            {
+              "etape": 1,
+              "action": "Test pièce 50",
+              "piece_examinee": 50,
+              "reste": 48,
+              "rendu": {},
+              "explication": "50 > 48 : pièce trop grande, on passe à la suivante."
+            },
+            {
+              "etape": 2,
+              "action": "Sélection pièce 20",
+              "piece_examinee": 20,
+              "reste": 8,
+              "rendu": {
+                "20": 2
+              },
+              "explication": "48 // 20 = 2 pièces de 20 €. Nouveau reste = 48 % 20 = 8 €."
+            },
+            {
+              "etape": 3,
+              "action": "Test pièce 10",
+              "piece_examinee": 10,
+              "reste": 8,
+              "rendu": {
+                "20": 2
+              },
+              "explication": "10 > 8 : pièce trop grande, ignorée."
+            },
+            {
+              "etape": 4,
+              "action": "Sélection pièce 5",
+              "piece_examinee": 5,
+              "reste": 3,
+              "rendu": {
+                "20": 2,
+                "5": 1
+              },
+              "explication": "8 // 5 = 1 pièce de 5 €. Nouveau reste = 8 % 5 = 3 €."
+            },
+            {
+              "etape": 5,
+              "action": "Sélection pièce 2",
+              "piece_examinee": 2,
+              "reste": 1,
+              "rendu": {
+                "20": 2,
+                "5": 1,
+                "2": 1
+              },
+              "explication": "3 // 2 = 1 pièce de 2 €. Nouveau reste = 3 % 2 = 1 €."
+            },
+            {
+              "etape": 6,
+              "action": "Sélection pièce 1 — Terminaison",
+              "piece_examinee": 1,
+              "reste": 0,
+              "rendu": {
+                "20": 2,
+                "5": 1,
+                "2": 1,
+                "1": 1
+              },
+              "explication": "1 // 1 = 1 pièce de 1 €. Reste = 0 € : solution optimale trouvée (5 pièces)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_3_selection_activites",
+      "numero": 3,
+      "titre": "Problème 2 : Sélection d'activités (Interval Scheduling) — Preuve d'optimalité",
+      "concepts_cles": [
+        {
+          "type": "enonce",
+          "titre": "Énoncé du problème",
+          "contenu": "On dispose d'une salle unique et de n activités A_1, ..., A_n caractérisées par leur intervalle semi-ouvert [d_i, f_i[ (avec d_i < f_i). Deux activités i et j sont compatibles si f_i <= d_j ou f_j <= d_i. Objectif : sélectionner un sous-ensemble S de cardinal maximal d'activités deux à deux compatibles."
+        },
+        {
+          "type": "analyse",
+          "titre": "Comparaison des critères gloutons",
+          "contenu": "- Début d_i le plus tôt : FAUX (une très longue activité démarrant à t=0 bloque toutes les autres).\n- Durée (f_i - d_i) la plus courte : FAUX (une courte activité à cheval sur deux activités disjointes bloque les deux).\n- Fin f_i la plus tôt : OPTIMAL (libère la ressource le plus vite possible)."
+        },
+        {
+          "type": "preuve",
+          "titre": "Preuve par récurrence ('Le glouton reste toujours en tête')",
+          "contenu": "Soient g_1, g_2, ..., g_k les activités choisies par l'algorithme glouton (triées par fin croissante) et o_1, o_2, ..., o_m une solution optimale quelconque (triées par fin croissante, donc m >= k).\nMontrons par récurrence sur r dans {1, ..., k} que fin(g_r) <= fin(o_r) :\n- Initialisation (r = 1) : g_1 a la date de fin minimale parmi TOUTES les activités, donc fin(g_1) <= fin(o_1).\n- Hérédité : Supposons fin(g_{r-1}) <= fin(o_{r-1}). Comme o_r est compatible avec o_{r-1}, on a fin(g_{r-1}) <= fin(o_{r-1}) <= debut(o_r). Ainsi o_r est candidate à l'étape r du glouton. Comme le glouton choisit la fin minimale parmi les candidates, fin(g_r) <= fin(o_r).\n- Conclusion : Si m > k, alors fin(g_k) <= fin(o_k) <= debut(o_{k+1}), donc o_{k+1} serait compatible avec g_k et aurait été ajoutée par le glouton. Absurde ! Donc k = m : le glouton est optimal."
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "code_3_selection_activites",
+          "titre": "Sélection optimale d'activités en Python",
+          "description": "Tri par date de fin croissante puis filtrage linéaire.",
+          "langage": "python",
+          "code": "Activite = tuple[str, int, int]  # (nom, debut, fin)\n\ndef selection_activites(activites: list[Activite]) -> list[Activite]:\n    \"\"\"\n    Renvoie un sous-ensemble maximal d'activités deux à deux compatibles.\n    Critère glouton : date de fin croissante.\n    \"\"\"\n    # Tri par date de fin f_i croissante : O(n log n)\n    triees = sorted(activites, key=lambda act: act[2])\n    \n    selection: list[Activite] = []\n    fin_derniere = float(\"-inf\")\n    \n    for nom, debut, fin in triees:\n        assert debut < fin, f\"Intervalle invalide pour {nom}\"\n        if debut >= fin_derniere:\n            selection.append((nom, debut, fin))\n            fin_derniere = fin\n            \n    return selection\n\n# Exemple d'exécution\ncours = [\n    (\"Maths\", 1, 4),\n    (\"Info\", 3, 5),\n    (\"Physique\", 0, 6),\n    (\"SI\", 5, 7),\n    (\"Anglais\", 3, 9),\n    (\"Chimie\", 5, 9),\n    (\"Français\", 6, 10),\n    (\"TIPE\", 8, 11),\n]\nprint(\"Planning optimal :\", selection_activites(cours))\n# Résultat : [('Maths', 1, 4), ('SI', 5, 7), ('TIPE', 8, 11)] -> 3 activités",
+          "complexite": {
+            "temps": "O(n log n)",
+            "espace": "O(n)",
+            "commentaire": "Optimal asymptotiquement dans le modèle par comparaison."
+          }
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_3_intervalles",
+          "titre": "Diagramme temporel de la sélection d'activités",
+          "type": "svg",
+          "legende": "En vert : les activités retenues par le critère 'fin au plus tôt' (Maths [1,4[, SI [5,7[, TIPE [8,11[). En gris : activités rejetées pour chevauchement.",
+          "contenu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 260\" width=\"680\" height=\"260\">\n  <rect width=\"680\" height=\"260\" fill=\"#f8fafc\" rx=\"10\"/>\n  <line x1=\"60\" y1=\"225\" x2=\"640\" y2=\"225\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"60\" y=\"245\" font-family=\"monospace\" font-size=\"11\" fill=\"#334155\">0</text>\n  <text x=\"155\" y=\"245\" font-family=\"monospace\" font-size=\"11\" fill=\"#334155\">2</text>\n  <text x=\"250\" y=\"245\" font-family=\"monospace\" font-size=\"11\" fill=\"#334155\">4</text>\n  <text x=\"345\" y=\"245\" font-family=\"monospace\" font-size=\"11\" fill=\"#334155\">6</text>\n  <text x=\"440\" y=\"245\" font-family=\"monospace\" font-size=\"11\" fill=\"#334155\">8</text>\n  <text x=\"535\" y=\"245\" font-family=\"monospace\" font-size=\"11\" fill=\"#334155\">10</text>\n  <text x=\"630\" y=\"245\" font-family=\"monospace\" font-size=\"11\" fill=\"#334155\">12</text>\n  <!-- Maths [1, 4] : OPTIMAL -->\n  <rect x=\"107\" y=\"22\" width=\"143\" height=\"22\" rx=\"4\" fill=\"#10b981\"/>\n  <text x=\"178\" y=\"37\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#ffffff\" text-anchor=\"middle\">Maths [1, 4[ (1)</text>\n  <!-- Info [3, 5] -->\n  <rect x=\"202\" y=\"50\" width=\"95\" height=\"22\" rx=\"4\" fill=\"#cbd5e1\"/>\n  <text x=\"249\" y=\"65\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#334155\" text-anchor=\"middle\">Info [3, 5[</text>\n  <!-- Physique [0, 6] -->\n  <rect x=\"60\" y=\"78\" width=\"285\" height=\"22\" rx=\"4\" fill=\"#cbd5e1\"/>\n  <text x=\"202\" y=\"93\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#334155\" text-anchor=\"middle\">Physique [0, 6[</text>\n  <!-- SI [5, 7] : OPTIMAL -->\n  <rect x=\"297\" y=\"106\" width=\"95\" height=\"22\" rx=\"4\" fill=\"#10b981\"/>\n  <text x=\"344\" y=\"121\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#ffffff\" text-anchor=\"middle\">SI [5, 7[ (2)</text>\n  <!-- Anglais [3, 9] -->\n  <rect x=\"202\" y=\"134\" width=\"285\" height=\"22\" rx=\"4\" fill=\"#cbd5e1\"/>\n  <text x=\"344\" y=\"149\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#334155\" text-anchor=\"middle\">Anglais [3, 9[</text>\n  <!-- Français [6, 10] -->\n  <rect x=\"345\" y=\"162\" width=\"190\" height=\"22\" rx=\"4\" fill=\"#cbd5e1\"/>\n  <text x=\"440\" y=\"177\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#334155\" text-anchor=\"middle\">Français [6, 10[</text>\n  <!-- TIPE [8, 11] : OPTIMAL -->\n  <rect x=\"440\" y=\"190\" width=\"142\" height=\"22\" rx=\"4\" fill=\"#10b981\"/>\n  <text x=\"511\" y=\"205\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#ffffff\" text-anchor=\"middle\">TIPE [8, 11[ (3)</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_selection_activites",
+          "titre": "Trace animée : Sélection d'activités triées par fin croissante",
+          "algorithm_ref": "code_3_selection_activites",
+          "etat_initial": {
+            "fin_derniere": "-inf",
+            "selection": []
+          },
+          "frames": [
+            {
+              "etape": 1,
+              "activite": [
+                "Maths",
+                1,
+                4
+              ],
+              "condition": "1 >= -inf (Vrai)",
+              "selection": [
+                [
+                  "Maths",
+                  1,
+                  4
+                ]
+              ],
+              "fin_derniere": 4,
+              "explication": "Maths est retenue. La salle est occupée jusqu'à t = 4."
+            },
+            {
+              "etape": 2,
+              "activite": [
+                "Info",
+                3,
+                5
+              ],
+              "condition": "3 >= 4 (Faux)",
+              "selection": [
+                [
+                  "Maths",
+                  1,
+                  4
+                ]
+              ],
+              "fin_derniere": 4,
+              "explication": "Chevauchement (3 < 4) : Info est rejetée."
+            },
+            {
+              "etape": 3,
+              "activite": [
+                "Physique",
+                0,
+                6
+              ],
+              "condition": "0 >= 4 (Faux)",
+              "selection": [
+                [
+                  "Maths",
+                  1,
+                  4
+                ]
+              ],
+              "fin_derniere": 4,
+              "explication": "Chevauchement (0 < 4) : Physique est rejetée."
+            },
+            {
+              "etape": 4,
+              "activite": [
+                "SI",
+                5,
+                7
+              ],
+              "condition": "5 >= 4 (Vrai)",
+              "selection": [
+                [
+                  "Maths",
+                  1,
+                  4
+                ],
+                [
+                  "SI",
+                  5,
+                  7
+                ]
+              ],
+              "fin_derniere": 7,
+              "explication": "Compatible ! SI est retenue. Nouvelle fin courante = 7."
+            },
+            {
+              "etape": 5,
+              "activite": [
+                "Français",
+                6,
+                10
+              ],
+              "condition": "6 >= 7 (Faux)",
+              "selection": [
+                [
+                  "Maths",
+                  1,
+                  4
+                ],
+                [
+                  "SI",
+                  5,
+                  7
+                ]
+              ],
+              "fin_derniere": 7,
+              "explication": "Chevauchement (6 < 7) : Français est rejetée."
+            },
+            {
+              "etape": 6,
+              "activite": [
+                "TIPE",
+                8,
+                11
+              ],
+              "condition": "8 >= 7 (Vrai)",
+              "selection": [
+                [
+                  "Maths",
+                  1,
+                  4
+                ],
+                [
+                  "SI",
+                  5,
+                  7
+                ],
+                [
+                  "TIPE",
+                  8,
+                  11
+                ]
+              ],
+              "fin_derniere": 11,
+              "explication": "Compatible ! TIPE est retenue. Cardinal maximal = 3."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec_4_sac_a_dos",
+      "numero": 4,
+      "titre": "Problème 3 : Le sac à dos (Fractionnaire vs 0/1 Discret)",
+      "concepts_cles": [
+        {
+          "type": "theoreme",
+          "titre": "Sac à dos fractionnaire (continu) vs Sac à dos 0/1 (discret)",
+          "contenu": "On dispose d'un sac de capacité W > 0 et de n objets (poids w_i > 0, valeur v_i >= 0).\n1. Variante fractionnaire (on peut couper les objets) : trier par valeur massique (densité v_i / w_i) décroissante est OPTIMAL (preuve par argument d'échange).\n2. Variante 0/1 (chaque objet est pris en entier ou laissé) : le glouton par densité est une HEURISTIQUE qui n'est PAS optimale (problème NP-difficile, résolu exactement par programmation dynamique)."
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "code_4_sac_a_dos",
+          "titre": "Sac à dos fractionnaire (optimal) et sac à dos 0/1 glouton (heuristique)",
+          "description": "Implémentation des deux variantes en Python avec calcul de la valeur totale.",
+          "langage": "python",
+          "code": "Objet = tuple[str, float, float]  # (nom, poids, valeur)\n\ndef sac_a_dos_fractionnaire(capacite: float, objets: list[Objet]) -> tuple[float, list[tuple[str, float]]]:\n    \"\"\"\n    Résout de manière OPTIMALE le problème du sac à dos fractionnaire.\n    Renvoie (valeur_totale, [(nom_objet, fraction_prise), ...]).\n    \"\"\"\n    # Tri par rapport valeur / poids décroissant\n    tries = sorted(objets, key=lambda obj: obj[2] / obj[1], reverse=True)\n    \n    valeur_totale = 0.0\n    capacite_restante = capacite\n    contenu: list[tuple[str, float]] = []\n    \n    for nom, poids, valeur in tries:\n        if capacite_restante == 0:\n            break\n        if poids <= capacite_restante:\n            contenu.append((nom, 1.0))\n            valeur_totale += valeur\n            capacite_restante -= poids\n        else:\n            fraction = capacite_restante / poids\n            contenu.append((nom, fraction))\n            valeur_totale += valeur * fraction\n            capacite_restante = 0.0\n            \n    return valeur_totale, contenu\n\n\ndef sac_a_dos_01_heuristique(capacite: float, objets: list[Objet]) -> tuple[float, list[str]]:\n    \"\"\"\n    Heuristique gloutonne pour le sac à dos 0/1 (non optimale en général).\n    \"\"\"\n    tries = sorted(objets, key=lambda obj: obj[2] / obj[1], reverse=True)\n    valeur_totale = 0.0\n    capacite_restante = capacite\n    pris: list[str] = []\n    \n    for nom, poids, valeur in tries:\n        if poids <= capacite_restante:\n            pris.append(nom)\n            valeur_totale += valeur\n            capacite_restante -= poids\n            \n    return valeur_totale, pris\n\n# Contre-exemple classique pour le sac à dos 0/1 (Capacité W = 50)\nitems = [\n    (\"Lingot A\", 10, 60),   # densité = 6.0\n    (\"Lingot B\", 20, 100),  # densité = 5.0\n    (\"Lingot C\", 30, 120),  # densité = 4.0\n]\nprint(\"Fractionnaire (optimal) :\", sac_a_dos_fractionnaire(50, items))  # Valeur = 240.0 (A + B + 2/3 de C)\nprint(\"0/1 Glouton (heuristique):\", sac_a_dos_01_heuristique(50, items)) # Valeur = 160.0 (A + B), alors que B + C = 220 !",
+          "complexite": {
+            "temps": "O(n log n)",
+            "espace": "O(n)",
+            "commentaire": "Le tri par densité v_i / w_i détermine la complexité."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_5_huffman_et_files_priorite",
+      "numero": 5,
+      "titre": "Problème 4 : Codage de Huffman et Files de Priorité (heapq)",
+      "concepts_cles": [
+        {
+          "type": "definition",
+          "titre": "Codage préfixe optimal de Huffman",
+          "contenu": "Pour compresser un texte sans perte, on attribue un mot binaire de longueur variable à chaque caractère selon sa fréquence d'apparition. Pour décoder sans ambiguïté, le code doit être préfixe (aucun code n'est le préfixe d'un autre, représenté par les feuilles d'un arbre binaire). L'algorithme de Huffman fusionne itérativement les deux arbres de plus faibles fréquences."
+        },
+        {
+          "type": "outil_python",
+          "titre": "Module standard heapq en Python",
+          "contenu": "En Python, le module heapq implémente un tas binaire min (min-heap) sur une liste standard :\n- heapq.heappush(tas, elem) en O(log n)\n- heapq.heappop(tas) en O(log n) extrait le plus petit élément\nAttention : lorsque deux nœuds ont la même fréquence, Python compare l'élément suivant du tuple. On insère un identifiant unique (compteur) dans le tuple (freq, uid, noeud) pour éviter une TypeError !"
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "code_5_huffman",
+          "titre": "Construction complète de l'arbre et de la table de codage de Huffman",
+          "description": "Utilise heapq avec un compteur d'unicité pour éviter les collisions de tri sur les dictionnaires/nœuds.",
+          "langage": "python",
+          "code": "import heapq\nfrom collections import Counter\n\nclass NoeudHuffman:\n    def __init__(self, freq: int, symbole: str | None = None, gauche=None, droite=None):\n        self.freq = freq\n        self.symbole = symbole\n        self.gauche = gauche\n        self.droite = droite\n\ndef construire_arbre_huffman(texte: str) -> NoeudHuffman | None:\n    if not texte:\n        return None\n    frequences = Counter(texte)\n    tas: list[tuple[int, int, NoeudHuffman]] = []\n    uid = 0\n    \n    # Initialisation du tas min avec les feuilles\n    for symbole, freq in frequences.items():\n        heapq.heappush(tas, (freq, uid, NoeudHuffman(freq, symbole=symbole)))\n        uid += 1\n        \n    # Cas limite : un seul caractère distinct dans le texte\n    if len(tas) == 1:\n        freq, _, feuille = heapq.heappop(tas)\n        return NoeudHuffman(freq, gauche=feuille)\n        \n    # Fusions gloutonnes successives des deux plus petites fréquences\n    while len(tas) > 1:\n        f1, _, n1 = heapq.heappop(tas)\n        f2, _, n2 = heapq.heappop(tas)\n        parent = NoeudHuffman(f1 + f2, gauche=n1, droite=n2)\n        heapq.heappush(tas, (parent.freq, uid, parent))\n        uid += 1\n        \n    return tas[0][2]\n\ndef generer_codes(noeud: NoeudHuffman | None, prefixe: str = \"\", table: dict[str, str] | None = None) -> dict[str, str]:\n    if table is None:\n        table = {}\n    if noeud is None:\n        return table\n    if noeud.symbole is not None:\n        table[noeud.symbole] = prefixe or \"0\"\n    else:\n        generer_codes(noeud.gauche, prefixe + \"0\", table)\n        generer_codes(noeud.droite, prefixe + \"1\", table)\n    return table\n\n# Exemple d'application\nmessage = \"ABRACADABRA\"\nracine = construire_arbre_huffman(message)\ncodes = generer_codes(racine)\nbits_compresses = \"\".join(codes[c] for c in message)\nprint(\"Table Huffman :\", codes)\nprint(f\"Taille compressée : {len(bits_compresses)} bits (vs {len(message) * 8} bits en ASCII)\")",
+          "complexite": {
+            "temps": "O(n + k log k) où n = len(texte) et k = taille de l'alphabet",
+            "espace": "O(k)",
+            "commentaire": "Il y a exactement k - 1 fusions, chacune effectuant 2 heappop et 1 heappush en O(log k)."
+          }
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_5_arbre_huffman",
+          "titre": "Arbre de Huffman pour 'ABRACADABRA' (A:5, B:2, R:2, C:1, D:1)",
+          "type": "ascii_diagram",
+          "legende": "Branches gauches = '0', branches droites = '1'. Aucun code n'est préfixe d'un autre.",
+          "contenu": "          [11]\n         0/   \\1\n       (A:5)  [6]\n             0/  \\1\n           (R:2) [4]\n                0/  \\1\n              (B:2) [2]\n                   0/  \\1\n                 (C:1) (D:1)\n\nCodes obtenus : A -> '0' | R -> '10' | B -> '110' | C -> '1110' | D -> '1111'"
+        }
+      ]
+    }
+  ],
+  "exercices_type_concours": [
+    {
+      "id": "exo_1_minimisation_retard",
+      "titre": "Exercice 1 (Classique de colle) : Minimisation du retard maximum (EDF)",
+      "enonce": "Un serveur doit exécuter n tâches T_1, ..., T_n sans interruption. Chaque tâche i possède une durée d'exécution t_i > 0 et une date limite d_i. Si la tâche i commence à l'instant s_i, elle termine à c_i = s_i + t_i et son retard est L_i = max(0, c_i - d_i). Proposer un algorithme glouton minimisant le retard maximal max_i(L_i) et esquisser sa preuve par argument d'échange.",
+      "solution_redigee": "Critère glouton : Trier les tâches par date limite d_i croissante (Earliest Deadline First - EDF).\nEsquisse de preuve (argument d'échange) :\n1. Il existe une solution optimale sans temps mort (laisser le serveur inactif augmente inutilement les dates de fin).\n2. Une inversion dans un ordonnancement est un couple (i, j) tel que d_i > d_j mais i est exécutée avant j. Un ordonnancement sans inversion coïncide avec l'ordre glouton.\n3. Si un ordonnancement optimal contient des inversions, il contient au moins une inversion adjacente (i immédiatement avant j avec d_i > d_j). Échanger i et j : la nouvelle fin de i est c'_i = c_j, d'où L'_i = c_j - d_i < c_j - d_j = L_j <= L_max. Le retard de j diminue. Ainsi le retard maximal n'augmente pas et le nombre d'inversions diminue strictement de 1. Par récurrence sur le nombre d'inversions, l'ordre glouton est optimal.",
+      "code_python": "def minimiser_retard_max(taches: list[tuple[str, int, int]]) -> tuple[int, list[tuple[str, int, int]]]:\n    \"\"\"\n    taches : liste de (nom, duree_t_i, deadline_d_i)\n    Renvoie (retard_maximal, planning_avec_debut_fin).\n    \"\"\"\n    triees = sorted(taches, key=lambda x: x[2])  # Tri par deadline d_i croissante\n    temps_courant = 0\n    retard_max = 0\n    planning = []\n    \n    for nom, duree, deadline in triees:\n        debut = temps_courant\n        fin = debut + duree\n        retard = max(0, fin - deadline)\n        retard_max = max(retard_max, retard)\n        planning.append((nom, debut, fin))\n        temps_courant = fin\n        \n    return retard_max, planning"
+    },
+    {
+      "id": "exo_2_couverture_points",
+      "titre": "Exercice 2 : Couverture d'un ensemble de points par des intervalles unitaires",
+      "enonce": "Soit X = {x_1, ..., x_n} un ensemble de n réels sur la droite réelle. Déterminer le nombre minimal d'intervalles fermés de longueur 1 nécessaires pour couvrir tous les points de X.",
+      "solution_redigee": "Algorithme glouton : Trier les points x_1 <= x_2 <= ... <= x_n. Tant qu'il reste des points non couverts, prendre le plus petit point non couvert x_min et placer l'intervalle [x_min, x_min + 1].\nPreuve : Tout intervalle couvrant x_min est de la forme [a, a + 1] avec a <= x_min, donc a + 1 <= x_min + 1. Placer l'intervalle le plus à droite possible tout en couvrant x_min couvre un sur-ensemble des points couverts par tout autre choix.",
+      "code_python": "def couverture_intervalles_unitaires(points: list[float]) -> list[tuple[float, float]]:\n    if not points:\n        return []\n    pts = sorted(points)\n    intervalles: list[tuple[float, float]] = []\n    limite_droite = float(\"-inf\")\n    \n    for x in pts:\n        if x > limite_droite:\n            intervalles.append((x, x + 1.0))\n            limite_droite = x + 1.0\n            \n    return intervalles"
+    }
+  ],
+  "fiche_synthese_colle": {
+    "reflexes_face_a_un_sujet": [
+      "1. Identifier la fonction objectif (maximiser / minimiser) et les contraintes.",
+      "2. Tester 2 ou 3 critères de tri gloutons naturels sur de petits exemples (n = 3 ou 4).",
+      "3. Chercher activement un contre-exemple avant d'affirmer que l'algorithme est optimal.",
+      "4. En Python, utiliser sorted(L, key=...) plutôt que de réécrire un tri quadratique en O(n^2).",
+      "5. Pour la preuve : rédiger proprement soit par récurrence ('le glouton reste en tête'), soit par argument d'échange sur deux éléments adjacents."
+    ],
+    "complexites_a_connaitre": {
+      "Tri standard Python (Timsort)": "O(n log n) dans le pire cas, O(n) si déjà trié",
+      "Insertion / extraction tas binaire (heapq)": "O(log n)",
+      "Transformation d'une liste en tas (heapq.heapify)": "O(n)"
+    }
+  }
+}

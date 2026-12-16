@@ -1,0 +1,393 @@
+{
+  "metadata": {
+    "titre": "Algorithmes opérant sur une structure séquentielle par boucles imbriquées",
+    "niveau": "CPGE MPSI — Informatique Tronc Commun (ITC)",
+    "langage": "Python 3",
+    "objectifs_programme": [
+      "Concevoir et implémenter des parcours doubles (rectangulaire, triangulaire) sur des séquences indexées (list, str, tuple).",
+      "Prouver la terminaison (variants de boucle) et la correction partielle (invariants de boucle) d'algorithmes à boucles imbriquées.",
+      "Déterminer la complexité temporelle exacte et asymptotique dans le meilleur et le pire des cas via le calcul de sommes.",
+      "Maîtriser les algorithmes classiques de recherche (doublons, motif naïf, distance minimale) et de tri en place (sélection, insertion, bulles)."
+    ]
+  },
+  "sections": [
+    {
+      "id": "sec_1_geometrie_parcours",
+      "titre": "1. Structures séquentielles et géométrie des boucles imbriquées",
+      "cours": {
+        "definition": "Une structure séquentielle indexée T de longueur n = len(T) stocke des éléments accessibles en temps constant O(1) via leur indice i dans {0, 1, ..., n - 1}. Imbriquer deux boucles revient à parcourir un sous-ensemble du produit cartésien {0, ..., n - 1}^2.",
+        "typologie_parcours": [
+          {
+            "nom": "Parcours rectangulaire complet",
+            "domaine": "0 <= i < n et 0 <= j < n",
+            "nombre_iterations": "n^2",
+            "usage": "Comparaison de tous les couples ordonnés (i, j), produit cartésien."
+          },
+          {
+            "nom": "Parcours triangulaire supérieur strict",
+            "domaine": "0 <= i < j < n",
+            "nombre_iterations": "Somme_{i=0}^{n-1} (n - 1 - i) = n(n - 1) / 2 ~ n^2 / 2",
+            "usage": "Paires non ordonnées d'éléments distincts {T[i], T[j]} (doublons, distance min, inversions)."
+          },
+          {
+            "nom": "Parcours triangulaire large",
+            "domaine": "0 <= i <= j < n",
+            "nombre_iterations": "Somme_{i=0}^{n-1} (n - i) = n(n + 1) / 2 ~ n^2 / 2",
+            "usage": "Sous-tableaux contigus T[i..j] (somme maximale, sous-palindromes)."
+          },
+          {
+            "nom": "Parcours préfixe rétrograde",
+            "domaine": "1 <= i < n et j décroissant de i - 1 à 0",
+            "nombre_iterations": "Au plus Somme_{i=1}^{n-1} i = n(n - 1) / 2",
+            "usage": "Insertion d'un élément dans un préfixe déjà trié (tri par insertion)."
+          }
+        ]
+      },
+      "illustration_svg": "<svg viewBox='0 0 640 240' xmlns='http://www.w3.org/2000/svg' style='background:#0f172a;font-family:monospace;border-radius:8px'><text x='150' y='24' fill='#f8fafc' font-size='13' text-anchor='middle' font-weight='bold'>Parcours Rectangulaire (n²)</text><text x='480' y='24' fill='#f8fafc' font-size='13' text-anchor='middle' font-weight='bold'>Triangulaire Strict i &lt; j : n(n-1)/2</text><g transform='translate(75,40)'>{rect_grid}<rect x='0' y='0' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='37' y='0' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='74' y='0' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='111' y='0' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='0' y='37' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='37' y='37' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='74' y='37' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='111' y='37' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='0' y='74' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='37' y='74' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='74' y='74' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='111' y='74' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='0' y='111' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='37' y='111' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='74' y='111' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><rect x='111' y='111' width='35' height='35' fill='#3b82f6' stroke='#1e293b'/><text x='73' y='170' fill='#93c5fd' font-size='12' text-anchor='middle'>n = 4 -&gt; 16 couples (i, j)</text></g><g transform='translate(405,40)'><rect x='0' y='0' width='35' height='35' fill='#1e293b' stroke='#334155'/><rect x='37' y='0' width='35' height='35' fill='#10b981' stroke='#1e293b'/><rect x='74' y='0' width='35' height='35' fill='#10b981' stroke='#1e293b'/><rect x='111' y='0' width='35' height='35' fill='#10b981' stroke='#1e293b'/><rect x='0' y='37' width='35' height='35' fill='#1e293b' stroke='#334155'/><rect x='37' y='37' width='35' height='35' fill='#1e293b' stroke='#334155'/><rect x='74' y='37' width='35' height='35' fill='#10b981' stroke='#1e293b'/><rect x='111' y='37' width='35' height='35' fill='#10b981' stroke='#1e293b'/><rect x='0' y='74' width='35' height='35' fill='#1e293b' stroke='#334155'/><rect x='37' y='74' width='35' height='35' fill='#1e293b' stroke='#334155'/><rect x='74' y='74' width='35' height='35' fill='#1e293b' stroke='#334155'/><rect x='111' y='74' width='35' height='35' fill='#10b981' stroke='#1e293b'/><rect x='0' y='111' width='35' height='35' fill='#1e293b' stroke='#334155'/><rect x='37' y='111' width='35' height='35' fill='#1e293b' stroke='#334155'/><rect x='74' y='111' width='35' height='35' fill='#1e293b' stroke='#334155'/><rect x='111' y='111' width='35' height='35' fill='#1e293b' stroke='#334155'/><text x='73' y='170' fill='#6ee7b7' font-size='12' text-anchor='middle'>n = 4 -&gt; 6 paires (i &lt; j)</text></g></svg>",
+      "code_blocks": [
+        {
+          "titre": "Modèles canoniques des parcours doubles",
+          "langage": "python",
+          "code": "def parcours_triangulaire_strict(T: list) -> list[tuple]:\n    '''\n    Renvoie la liste des paires (T[i], T[j]) pour 0 <= i < j < n.\n    Nombre d'itérations : somme_{i=0}^{n-1} (n - 1 - i) = n(n - 1) // 2.\n    '''\n    n = len(T)\n    paires = []\n    for i in range(n - 1):          # i va de 0 à n - 2\n        for j in range(i + 1, n):   # j va de i + 1 à n - 1\n            paires.append((T[i], T[j]))\n    return paires\n\n\ndef parcours_sous_tableaux(T: list) -> list[list]:\n    '''\n    Génère tous les sous-tableaux contigus non vides T[i : j + 1]\n    pour 0 <= i <= j < n. Nombre d'itérations : n(n + 1) // 2.\n    '''\n    n = len(T)\n    sous_tabs = []\n    for i in range(n):\n        for j in range(i, n):\n            sous_tabs.append(T[i : j + 1])\n    return sous_tabs",
+          "complexite": {
+            "temps": "Theta(n^2) pour parcours_triangulaire_strict ; Theta(n^3) pour parcours_sous_tableaux à cause de la copie T[i : j + 1] en O(j - i + 1).",
+            "espace": "Theta(n^2) pour stocker le résultat."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_2_recherche_decision",
+      "titre": "2. Algorithmes classiques de recherche et de décision",
+      "cours": {
+        "principe": "Lorsque l'on teste l'existence d'une paire ou d'un motif vérifiant une propriété, l'instruction 'return' dans la boucle interne interrompt immédiatement les deux boucles (arrêt anticipé). On distingue alors strictement le meilleur cas (souvent O(1) ou O(m)) du pire cas (quadratique)."
+      },
+      "code_blocks": [
+        {
+          "titre": "Test d'unicité / Détection de doublons",
+          "langage": "python",
+          "code": "def contient_doublon(T: list) -> bool:\n    '''\n    Détermine si la séquence T contient au moins deux éléments égaux.\n    Précondition : les éléments de T sont comparables par ==.\n    '''\n    n = len(T)\n    for i in range(n - 1):\n        for j in range(i + 1, n):\n            if T[i] == T[j]:\n                return True  # Arrêt anticipé dès la première coïncidence\n    return False",
+          "complexite": {
+            "meilleur_cas": "Theta(1) — si T[0] == T[1], une seule comparaison est effectuée.",
+            "pire_cas": "Theta(n^2) — si tous les éléments sont distincts, exactement n(n - 1)/2 comparaisons sont réalisées."
+          }
+        },
+        {
+          "titre": "Distance minimale entre deux éléments d'un tableau",
+          "langage": "python",
+          "code": "def distance_minimale(T: list[float]) -> float:\n    '''\n    Calcule min_{0 <= i < j < n} |T[i] - T[j]|.\n    Précondition : len(T) >= 2.\n    '''\n    n = len(T)\n    assert n >= 2, 'La séquence doit contenir au moins 2 éléments.'\n    d_min = abs(T[0] - T[1])\n    for i in range(n - 1):\n        for j in range(i + 1, n):\n            ecart = abs(T[i] - T[j])\n            if ecart < d_min:\n                d_min = ecart\n    return d_min",
+          "complexite": {
+            "temps": "Theta(n^2) dans tous les cas (n(n - 1)/2 évaluations de abs(T[i] - T[j])).",
+            "espace": "O(1) (complexité spatiale auxiliaire constante)."
+          }
+        },
+        {
+          "titre": "Recherche naïve d'un motif dans une chaîne (Fenêtre glissante)",
+          "langage": "python",
+          "code": "def recherche_motif_naif(texte: str, motif: str) -> int:\n    '''\n    Renvoie le plus petit indice i tel que texte[i : i + m] == motif,\n    ou -1 si le motif n'apparaît pas.\n    '''\n    n = len(texte)\n    m = len(motif)\n    if m == 0:\n        return 0\n    if m > n:\n        return -1\n\n    for i in range(n - m + 1):        # n - m + 1 positions de départ possibles\n        j = 0\n        while j < m and texte[i + j] == motif[j]:\n            j += 1\n        if j == m:                    # Tous les caractères du motif ont coïncidé\n            return i\n    return -1",
+          "preuve": {
+            "variant_boucle_interne": "v = m - j (entier naturel qui décroît de 1 à chaque itération du while).",
+            "invariant_boucle_interne": "À l'entrée de chaque itération du while, texte[i : i + j] == motif[0 : j]."
+          },
+          "complexite": {
+            "meilleur_cas": "Theta(n) si motif n'est pas dans texte et texte[i] != motif[0] partout, ou Theta(m) si le motif est en position i = 0.",
+            "pire_cas": "Theta((n - m + 1) * m) — ex: texte = 'aaaa...ab' et motif = 'aa...ab' (m - 1 coïncidences avant échec à chaque décalage)."
+          }
+        },
+        {
+          "titre": "Sous-tableau de somme maximale (Réduction O(n^3) -> Theta(n^2))",
+          "langage": "python",
+          "code": "def somme_max_quadratique(T: list[float]) -> float:\n    '''\n    Calcule max_{0 <= i <= j < n} somme_{k=i}^{j} T[k].\n    Précondition : len(T) >= 1.\n    L'accumulation de somme_courante évite une 3e boucle imbriquée.\n    '''\n    n = len(T)\n    assert n >= 1\n    somme_max = T[0]\n    for i in range(n):\n        somme_courante = 0\n        for j in range(i, n):\n            somme_courante += T[j]  # Invariant : somme_courante == sum(T[i : j + 1])\n            if somme_courante > somme_max:\n                somme_max = somme_courante\n    return somme_max",
+          "complexite": {
+            "temps": "Theta(n^2) — exactement n(n + 1)/2 additions.",
+            "espace": "O(1)."
+          }
+        }
+      ],
+      "animation_trace": {
+        "algorithme": "recherche_motif_naif",
+        "entrees": {
+          "texte": "ABABCABAB",
+          "motif": "ABAB"
+        },
+        "frames": [
+          {
+            "etape": 1,
+            "i": 0,
+            "j": 0,
+            "fenetre": "ABAB",
+            "statut": "Comparaison texte[0]=='A' == motif[0]=='A' -> OK"
+          },
+          {
+            "etape": 2,
+            "i": 0,
+            "j": 3,
+            "fenetre": "ABAB",
+            "statut": "j atteint m=4 -> Succès à l'indice i=0 !"
+          },
+          {
+            "etape": 3,
+            "note_variante": "Si motif='ABAC', échec à i=0, j=3 ('B'!='C'), puis décalage à i=1 ('B'!='A', échec immédiat à j=0)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_3_tris_quadratiques",
+      "titre": "3. Algorithmes de tri en place par boucles imbriquées",
+      "cours": {
+        "definitions_cles": {
+          "tri_en_place": "Un tri est en place s'il modifie directement le tableau d'entrée en n'utilisant qu'un espace mémoire auxiliaire en O(1).",
+          "tri_stable": "Un tri est stable s'il préserve l'ordre relatif initial des éléments ayant des clés égales."
+        }
+      },
+      "algorithmes": [
+        {
+          "nom": "Tri par sélection (Selection Sort)",
+          "principe": "À l'étape i, rechercher l'indice i_min du plus petit élément dans la zone non triée T[i..n-1], puis l'échanger avec T[i].",
+          "proprietes": {
+            "en_place": true,
+            "stable": false,
+            "raison_instabilite": "L'échange à longue distance T[i], T[i_min] = T[i_min], T[i] peut faire passer un élément devant un autre de même valeur (ex: [2a, 2b, 1] -> [1, 2b, 2a])."
+          },
+          "illustration_svg": "<svg viewBox='0 0 600 130' xmlns='http://www.w3.org/2000/svg' style='background:#0f172a;font-family:monospace;border-radius:8px'><text x='300' y='22' fill='#f8fafc' font-size='13' text-anchor='middle' font-weight='bold'>Invariant du Tri par Sélection (début de l'itération i)</text><rect x='40' y='40' width='160' height='40' fill='#065f46' stroke='#10b981'/><text x='120' y='64' fill='#ecfdf5' font-size='12' text-anchor='middle'>T[0..i-1] trié (&lt;= reste)</text><rect x='200' y='40' width='60' height='40' fill='#1d4ed8' stroke='#60a5fa'/><text x='230' y='64' fill='#eff6ff' font-size='12' text-anchor='middle'>T[i]</text><rect x='260' y='40' width='180' height='40' fill='#1e293b' stroke='#475569'/><text x='350' y='64' fill='#cbd5e1' font-size='12' text-anchor='middle'>Zone non triée</text><rect x='440' y='40' width='65' height='40' fill='#b45309' stroke='#f59e0b'/><text x='472' y='64' fill='#fef3c7' font-size='12' text-anchor='middle'>T[i_min]</text><rect x='505' y='40' width='55' height='40' fill='#1e293b' stroke='#475569'/><path d='M 230 85 Q 350 120 472 85' fill='none' stroke='#f59e0b' stroke-width='2' stroke-dasharray='4'/><text x='350' y='118' fill='#fbbf24' font-size='11' text-anchor='middle'>Échange T[i] &lt;-&gt; T[i_min]</text></svg>",
+          "code_block": {
+            "langage": "python",
+            "code": "def tri_selection(T: list) -> None:\n    '''\n    Trie la liste T en place par ordre croissant (tri par sélection).\n    Complexité : Theta(n^2) comparaisons dans tous les cas, O(n) échanges.\n    '''\n    n = len(T)\n    for i in range(n - 1):\n        # Invariant : T[0..i-1] est trié et max(T[0..i-1]) <= min(T[i..n-1])\n        i_min = i\n        for j in range(i + 1, n):\n            if T[j] < T[i_min]:\n                i_min = j\n        # Échange de T[i] avec le minimum du suffixe T[i..n-1]\n        T[i], T[i_min] = T[i_min], T[i]"
+          },
+          "preuve_et_complexite": {
+            "invariant": "Au début de chaque itération i de la boucle externe, le sous-tableau T[0..i-1] est trié par ordre croissant et tout élément de T[0..i-1] est inférieur ou égal à tout élément de T[i..n-1].",
+            "calcul_comparaisons": "Somme_{i=0}^{n-2} (n - 1 - i) = n(n - 1)/2 = Theta(n^2) (strictement indépendant de l'entrée).",
+            "calcul_echanges": "Au plus n - 1 = O(n) échanges (optimal en nombre d'écritures)."
+          },
+          "animation_trace": [
+            {
+              "etape": 0,
+              "tableau": [
+                29,
+                10,
+                14,
+                37,
+                13
+              ],
+              "action": "État initial"
+            },
+            {
+              "etape": 1,
+              "i": 0,
+              "i_min": 1,
+              "tableau": [
+                10,
+                29,
+                14,
+                37,
+                13
+              ],
+              "action": "Min de [29..13] est 10 (indice 1) -> Échange T[0] et T[1]"
+            },
+            {
+              "etape": 2,
+              "i": 1,
+              "i_min": 4,
+              "tableau": [
+                10,
+                13,
+                14,
+                37,
+                29
+              ],
+              "action": "Min de [29..13] est 13 (indice 4) -> Échange T[1] et T[4]"
+            },
+            {
+              "etape": 3,
+              "i": 2,
+              "i_min": 2,
+              "tableau": [
+                10,
+                13,
+                14,
+                37,
+                29
+              ],
+              "action": "Min de [14..29] est 14 (indice 2) -> Déjà en place"
+            },
+            {
+              "etape": 4,
+              "i": 3,
+              "i_min": 4,
+              "tableau": [
+                10,
+                13,
+                14,
+                29,
+                37
+              ],
+              "action": "Min de [37, 29] est 29 (indice 4) -> Échange T[3] et T[4]. Terminé."
+            }
+          ]
+        },
+        {
+          "nom": "Tri par insertion (Insertion Sort)",
+          "principe": "À l'étape i, extraire cle = T[i] et décaler vers la droite tous les éléments du préfixe trié T[0..i-1] strictement supérieurs à cle avant d'insérer cle dans le trou libéré.",
+          "proprietes": {
+            "en_place": true,
+            "stable": true,
+            "raison_stabilite": "La condition stricte T[j] > cle garantit que cle est inséré après tout élément égal déjà présent."
+          },
+          "illustration_svg": "<svg viewBox='0 0 600 140' xmlns='http://www.w3.org/2000/svg' style='background:#0f172a;font-family:monospace;border-radius:8px'><text x='300' y='22' fill='#f8fafc' font-size='13' text-anchor='middle' font-weight='bold'>Invariant du Tri par Insertion (itération i)</text><rect x='40' y='55' width='120' height='38' fill='#065f46' stroke='#10b981'/><text x='100' y='78' fill='#ecfdf5' font-size='11' text-anchor='middle'>T[0..j] (&lt;= cle)</text><rect x='160' y='55' width='170' height='38' fill='#1e3a8a' stroke='#3b82f6'/><text x='245' y='78' fill='#dbeafe' font-size='11' text-anchor='middle'>T[j+1..i-1] (&gt; cle) -&gt;</text><rect x='330' y='55' width='65' height='38' fill='#0f172a' stroke='#f59e0b' stroke-dasharray='4'/><text x='362' y='78' fill='#fbbf24' font-size='11' text-anchor='middle'>[Trou]</text><rect x='395' y='55' width='165' height='38' fill='#1e293b' stroke='#475569'/><text x='477' y='78' fill='#94a3b8' font-size='11' text-anchor='middle'>T[i+1..n-1] non vu</text><rect x='330' y='28' width='65' height='22' fill='#b45309' rx='4'/><text x='362' y='43' fill='#ffffff' font-size='11' text-anchor='middle'>cle=T[i]</text><text x='300' y='120' fill='#93c5fd' font-size='11' text-anchor='middle'>Décalage vers la droite tant que j &gt;= 0 et T[j] &gt; cle, puis T[j+1] = cle</text></svg>",
+          "code_block": {
+            "langage": "python",
+            "code": "def tri_insertion(T: list) -> None:\n    '''\n    Trie la liste T en place par ordre croissant (tri par insertion).\n    Meilleur cas : Theta(n) | Pire cas : Theta(n^2).\n    '''\n    n = len(T)\n    for i in range(1, n):\n        # Invariant externe : T[0..i-1] est trié par ordre croissant\n        cle = T[i]\n        j = i - 1\n        # Variant interne : j + 1 (entier naturel décroissant strictement)\n        while j >= 0 and T[j] > cle:\n            T[j + 1] = T[j]\n            j -= 1\n        T[j + 1] = cle"
+          },
+          "preuve_et_complexite": {
+            "invariant_externe": "Au début de chaque itération i de la boucle for, le préfixe T[0..i-1] est trié par ordre croissant et constitué des i premiers éléments initiaux.",
+            "variant_interne": "v = j + 1 >= 0 décroît de 1 à chaque tour du while, prouvant la terminaison de la boucle interne.",
+            "meilleur_cas": "Theta(n) — tableau déjà trié : le test T[j] > cle est immédiatement faux à chaque tour (n - 1 comparaisons, 0 décalage).",
+            "pire_cas": "Theta(n^2) — tableau trié en ordre décroissant : somme_{i=1}^{n-1} i = n(n - 1)/2 comparaisons et décalages."
+          },
+          "animation_trace": [
+            {
+              "etape": 0,
+              "tableau": [
+                12,
+                11,
+                13,
+                5,
+                6
+              ],
+              "action": "État initial"
+            },
+            {
+              "etape": 1,
+              "i": 1,
+              "cle": 11,
+              "tableau": [
+                11,
+                12,
+                13,
+                5,
+                6
+              ],
+              "action": "cle=11 : décale 12 à droite, insère 11 à l'indice 0"
+            },
+            {
+              "etape": 2,
+              "i": 2,
+              "cle": 13,
+              "tableau": [
+                11,
+                12,
+                13,
+                5,
+                6
+              ],
+              "action": "cle=13 : 12 <= 13, aucun décalage (1 comparaison)"
+            },
+            {
+              "etape": 3,
+              "i": 3,
+              "cle": 5,
+              "tableau": [
+                5,
+                11,
+                12,
+                13,
+                6
+              ],
+              "action": "cle=5 : décale 13, 12, 11 à droite, insère 5 à l'indice 0"
+            },
+            {
+              "etape": 4,
+              "i": 4,
+              "cle": 6,
+              "tableau": [
+                5,
+                6,
+                11,
+                12,
+                13
+              ],
+              "action": "cle=6 : décale 13, 12, 11 à droite, insère 6 à l'indice 1. Terminé."
+            }
+          ]
+        },
+        {
+          "nom": "Tri à bulles optimisé (Bubble Sort)",
+          "principe": "Parcourir le préfixe non trié en échangeant les éléments adjacents mal ordonnés pour faire remonter le maximum à la fin, avec un drapeau booléen d'arrêt anticipé.",
+          "proprietes": {
+            "en_place": true,
+            "stable": true
+          },
+          "code_block": {
+            "langage": "python",
+            "code": "def tri_bulles_optimise(T: list) -> None:\n    '''\n    Trie T en place par propagation des inversions adjacentes.\n    Le booléen echange permet une sortie anticipée en Theta(n) si T est déjà trié.\n    '''\n    n = len(T)\n    for i in range(n - 1):\n        # Invariant : les i plus grands éléments sont placés et triés en T[n-i..n-1]\n        echange = False\n        for j in range(n - 1 - i):\n            if T[j] > T[j + 1]:\n                T[j], T[j + 1] = T[j + 1], T[j]\n                echange = True\n        if not echange:\n            break"
+          },
+          "preuve_et_complexite": {
+            "meilleur_cas": "Theta(n) — un seul passage de n - 1 comparaisons sans échange déclenche le break.",
+            "pire_cas": "Theta(n^2) — tableau trié à l'envers : n(n - 1)/2 comparaisons et échanges."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_4_synthese_comparative",
+      "titre": "4. Synthèse comparative des complexités",
+      "tableau_comparatif": [
+        {
+          "algorithme": "contient_doublon(T)",
+          "meilleur_cas": "Theta(1)",
+          "pire_cas": "Theta(n^2)",
+          "espace_auxiliaire": "O(1)",
+          "en_place": true,
+          "stable": "N/A"
+        },
+        {
+          "algorithme": "recherche_motif_naif(texte, motif)",
+          "meilleur_cas": "Theta(m) ou Theta(n)",
+          "pire_cas": "Theta((n - m + 1) * m)",
+          "espace_auxiliaire": "O(1)",
+          "en_place": true,
+          "stable": "N/A"
+        },
+        {
+          "algorithme": "tri_selection(T)",
+          "meilleur_cas": "Theta(n^2)",
+          "pire_cas": "Theta(n^2)",
+          "espace_auxiliaire": "O(1)",
+          "en_place": true,
+          "stable": false
+        },
+        {
+          "algorithme": "tri_insertion(T)",
+          "meilleur_cas": "Theta(n)",
+          "pire_cas": "Theta(n^2)",
+          "espace_auxiliaire": "O(1)",
+          "en_place": true,
+          "stable": true
+        },
+        {
+          "algorithme": "tri_bulles_optimise(T)",
+          "meilleur_cas": "Theta(n)",
+          "pire_cas": "Theta(n^2)",
+          "espace_auxiliaire": "O(1)",
+          "en_place": true,
+          "stable": true
+        }
+      ]
+    },
+    {
+      "id": "sec_5_exercices_corriges",
+      "titre": "5. Exercices d'application (Type Colle / DS MPSI)",
+      "exercices": [
+        {
+          "enonce": "Écrire une fonction nombre_inversions(T) qui renvoie le nombre de couples d'indices (i, j) tels que 0 <= i < j < len(T) et T[i] > T[j]. Donner sa complexité exacte.",
+          "solution_code": "def nombre_inversions(T: list) -> int:\n    '''\n    Compte les paires (i, j) avec i < j et T[i] > T[j].\n    Complexité exacte : n(n - 1) / 2 comparaisons -> Theta(n^2).\n    '''\n    n = len(T)\n    compteur = 0\n    for i in range(n - 1):\n        for j in range(i + 1, n):\n            if T[i] > T[j]:\n                compteur += 1\n    return compteur"
+        },
+        {
+          "enonce": "Écrire une fonction plus_long_palindrome(s) qui renvoie la plus longue sous-chaîne contiguë de s qui soit un palindrome, en utilisant la méthode d'expansion autour des centres en Theta(n^2).",
+          "solution_code": "def plus_long_palindrome(s: str) -> str:\n    '''\n    Recherche le plus long sous-palindrome de s en Theta(n^2) temps et O(1) espace\n    (hors chaîne renvoyée), en testant les 2n - 1 centres possibles.\n    '''\n    n = len(s)\n    if n == 0:\n        return ''\n    debut_max, long_max = 0, 1\n\n    for centre in range(n):\n        # Cas 1 : palindrome de longueur impaire centré en 'centre'\n        gauche, droite = centre, centre\n        while gauche >= 0 and droite < n and s[gauche] == s[droite]:\n            if droite - gauche + 1 > long_max:\n                debut_max = gauche\n                long_max = droite - gauche + 1\n            gauche -= 1\n            droite += 1\n\n        # Cas 2 : palindrome de longueur paire centré entre 'centre' et 'centre + 1'\n        gauche, droite = centre, centre + 1\n        while gauche >= 0 and droite < n and s[gauche] == s[droite]:\n            if droite - gauche + 1 > long_max:\n                debut_max = gauche\n                long_max = droite - gauche + 1\n            gauche -= 1\n            droite += 1\n\n    return s[debut_max : debut_max + long_max]"
+        }
+      ]
+    }
+  ]
+}

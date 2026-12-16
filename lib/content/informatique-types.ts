@@ -1,3 +1,5 @@
+import type { MathsRichChapterContent } from "./maths-rich-types";
+
 /** Types du cours d’informatique du tronc commun MPSI / PCSI. */
 
 export type ComputerScienceCourseSection = {
@@ -20,5 +22,13 @@ export type ComputerScienceCourseChapter = {
   themeTitle: string;
   title: string;
   objectives: string[];
+  /** Format compact historique. Vide quand le chapitre utilise `richContent`. */
   sections: ComputerScienceCourseSection[];
+  /**
+   * Contenu éditorial riche (même format que les chapitres de maths/physique
+   * riches), chargé à la demande par `loadInformatiqueRichChapter`.
+   */
+  richContent?: MathsRichChapterContent;
+  /** Nombre de parties du contenu riche, sans le charger (listes de chapitres). */
+  richSectionCount?: number;
 };

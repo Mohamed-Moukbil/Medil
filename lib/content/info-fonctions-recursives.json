@@ -1,0 +1,560 @@
+{
+  "metadata": {
+    "titre": "Cours complet : Fonctions récursives",
+    "filiere": "CPGE MPSI - Informatique Tronc Commun (ITC)",
+    "langage": "Python 3",
+    "programme_officiel": "BO CPGE MPSI - Algorithmique et programmation : récursivité, terminaison, correction, complexité, diviser pour régner",
+    "objectifs_pedagogiques": [
+      "Comprendre le fonctionnement de la pile d'appels (cadres d'activation, LIFO) et l'arbre d'appels.",
+      "Distinguer récursivité simple, multiple/arborescente, croisée/mutuelle et terminale.",
+      "Rédiger rigoureusement une preuve de terminaison (variant) et de correction (récurrence).",
+      "Établir et résoudre des relations de récurrence de complexité temporelle et spatiale.",
+      "Maîtriser les algorithmes incontournables : exponentiation rapide, dichotomie, Hanoï, tri fusion, tri rapide, mémoïsation."
+    ]
+  },
+  "chapitres": [
+    {
+      "numero": 1,
+      "titre": "Fondamentaux et mécanisme de la pile d'appels",
+      "resume": "Une fonction est dite récursive lorsqu'elle s'appelle elle-même au cours de son exécution. Toute définition récursive valide repose sur deux piliers : un ou plusieurs cas de base (résolus directement sans appel récursif) et des appels récursifs portant sur des instances strictement plus petites.",
+      "notions_cles": [
+        {
+          "terme": "Cas de base (condition d'arrêt)",
+          "definition": "Cas trivial dont le résultat est connu immédiatement sans nouvel appel récursif. Son absence provoque une récursion infinie (`RecursionError` en Python)."
+        },
+        {
+          "terme": "Pile d'appels (Call Stack)",
+          "definition": "Structure mémoire LIFO (Last In, First Out). À chaque appel de fonction, un cadre d'activation (stack frame) contenant les paramètres, variables locales et l'adresse de retour est empilé, puis dépilé lors du `return`."
+        },
+        {
+          "terme": "Limite de récursion Python",
+          "definition": "CPython limite par défaut la profondeur de pile à 1000 appels (`sys.getrecursionlimit()`)."
+        }
+      ],
+      "diagramme_ascii": "fact(4)\n └─ 4 * fact(3)\n         └─ 3 * fact(2)\n                 └─ 2 * fact(1)\n                         └─ 1 * fact(0)  --> Cas de base = 1",
+      "illustration_ref": "illust_01_pile_appels",
+      "code_ids": [
+        "code_01_anatomie_factorielle",
+        "code_02_recursion_limit"
+      ]
+    },
+    {
+      "numero": 2,
+      "titre": "Typologie des fonctions récursives",
+      "resume": "Selon le nombre d'appels récursifs et leur position dans le corps de la fonction, on distingue quatre grandes familles en MPSI.",
+      "typologie": [
+        {
+          "type": "Récursivité simple (linéaire)",
+          "description": "Au plus un appel récursif est effectué dans chaque branche d'exécution (ex: factorielle, recherche dichotomique, exponentiation rapide).",
+          "forme_arbre": "Chaîne linéaire de profondeur h."
+        },
+        {
+          "type": "Récursivité multiple (arborescente)",
+          "description": "Au moins deux appels récursifs sont exécutés dans une même branche (ex: Fibonacci naïf, Tours de Hanoï, tri fusion, fractale de Koch).",
+          "forme_arbre": "Arbre d'appels d'arité >= 2 ; risque d'explosion exponentielle en cas de chevauchement des sous-problèmes."
+        },
+        {
+          "type": "Récursivité croisée (mutuelle)",
+          "description": "Deux fonctions f et g s'appellent mutuellement (f appelle g et g appelle f). Utile pour les automates ou l'analyse syntaxique.",
+          "forme_arbre": "Alternance entre cadres de f et de g."
+        },
+        {
+          "type": "Récursivité terminale (Tail Recursion)",
+          "description": "L'appel récursif est la toute dernière opération effectuée par la fonction (`return f(...)` sans opération en attente). Permet une conversion immédiate en boucle `while`.",
+          "remarque_python": "Python ne réalise pas l'optimisation TCO (Tail Call Optimization) : la pile croît tout de même en O(n)."
+        }
+      ],
+      "illustration_ref": "illust_02_arbre_fibonacci",
+      "code_ids": [
+        "code_05_fibonacci_trois_versions",
+        "code_06_recursivite_croisee",
+        "code_07_derecursification"
+      ]
+    },
+    {
+      "numero": 3,
+      "titre": "Preuves de terminaison et de correction (Méthode DS / Khôlle)",
+      "resume": "En CPGE MPSI, écrire une fonction récursive ne suffit pas : il faut prouver sa correction totale, qui se décompose systématiquement en deux étapes distinctes.",
+      "methode_preuve": {
+        "etape_1_terminaison": {
+          "principe": "Exhiber un variant v : une grandeur entière positive ou nulle (v dans N), fonction des paramètres, qui décroît strictement à chaque appel récursif.",
+          "conclusion_type": "Comme toute suite strictement décroissante d'entiers naturels est finie, l'exécution atteint nécessairement un cas de base en un nombre fini d'appels."
+        },
+        "etape_2_correction_partielle": {
+          "principe": "Raisonner par récurrence (souvent récurrence forte) sur le variant n.",
+          "structure": [
+            "Initialisation : vérifier que pour les valeurs correspondant aux cas de base, la fonction renvoie exactement le résultat spécifié.",
+            "Hérédité : fixer n > n_0, supposer que pour tout k < n l'appel sur une instance de variant k termine et renvoie le bon résultat (HR), puis démontrer que l'appel sur l'instance de variant n renvoie le bon résultat."
+          ]
+        },
+        "exemple_redige": {
+          "fonction": "puissance_rapide(x, n)",
+          "variant": "v = n (entier naturel). Pour n > 0, n // 2 < n car n >= 1, donc v décroît strictement.",
+          "recurrence": "Pour n = 0, renvoie 1 = x^0. Soit n >= 1. Par HR sur k = n // 2 < n, `demi` vaut x^(n // 2). Si n = 2k, `demi * demi = (x^k)^2 = x^(2k)`. Si n = 2k + 1, `x * demi * demi = x * (x^k)^2 = x^(2k+1)`."
+        }
+      },
+      "code_ids": [
+        "code_03_exponentiation_rapide",
+        "code_04_dichotomie_recursive"
+      ]
+    },
+    {
+      "numero": 4,
+      "titre": "Analyse de complexité temporelle et spatiale",
+      "resume": "La complexité temporelle s'obtient en posant une équation de récurrence sur le nombre d'opérations élémentaires T(n). La complexité spatiale inclut à la fois la mémoire allouée sur le tas (listes, dictionnaires) et la hauteur maximale de la pile d'appels.",
+      "tableau_recurrences_classiques": [
+        {
+          "recurrence": "T(n) = T(n - 1) + O(1)",
+          "solution": "O(n)",
+          "exemple": "Factorielle, parcours linéaire récursif"
+        },
+        {
+          "recurrence": "T(n) = T(n - 1) + O(n)",
+          "solution": "O(n^2)",
+          "exemple": "Tri par insertion récursif, pire cas du tri rapide, ou piège du slicing `L[1:]`"
+        },
+        {
+          "recurrence": "T(n) = T(n / 2) + O(1)",
+          "solution": "O(log2(n))",
+          "exemple": "Recherche dichotomique, exponentiation rapide"
+        },
+        {
+          "recurrence": "T(n) = 2 T(n / 2) + O(n)",
+          "solution": "O(n log2(n))",
+          "exemple": "Tri fusion, cas moyen du tri rapide"
+        },
+        {
+          "recurrence": "T(n) = 2 T(n - 1) + O(1)",
+          "solution": "O(2^n)",
+          "exemple": "Tours de Hanoï, génération des parties d'un ensemble"
+        }
+      ],
+      "pieges_python_a_eviter": [
+        "Slicing dans un appel récursif : `f(L[1:])` recopie n-1 éléments en O(n) à chaque appel -> complexité O(n^2) au lieu de O(n). Toujours passer un indice `i`.",
+        "Double appel identique : écrire `f(n//2) + f(n//2)` au lieu de `y = f(n//2); return y + y` transforme O(log n) en O(n).",
+        "Arguments par défaut mutables : utiliser `memo=None` et non `memo={}`."
+      ],
+      "code_ids": [
+        "code_03_exponentiation_rapide",
+        "code_04_dichotomie_recursive",
+        "code_05_fibonacci_trois_versions"
+      ]
+    },
+    {
+      "numero": 5,
+      "titre": "Paradigme Diviser pour Régner et algorithmes du programme",
+      "resume": "Le paradigme Diviser pour Régner (Divide and Conquer) consiste à : (1) Diviser le problème en sous-problèmes indépendants de taille comparable, (2) Régner en les résolvant récursivement, (3) Combiner leurs solutions.",
+      "illustration_ref": "illust_03_diviser_regner",
+      "animation_ref": "anim_01_hanoi",
+      "code_ids": [
+        "code_08_tours_de_hanoi",
+        "code_09_tri_fusion",
+        "code_10_tri_rapide",
+        "code_11_backtracking_parties",
+        "code_12_fractale_koch_svg"
+      ]
+    }
+  ],
+  "blocs_de_code": [
+    {
+      "id": "code_01_anatomie_factorielle",
+      "titre": "Anatomie d'une fonction récursive : Factorielle et trace de pile",
+      "categorie": "Fondamentaux",
+      "langage": "python",
+      "niveau": "Débutant MPSI",
+      "complexite_temporelle": "O(n)",
+      "complexite_spatiale": "O(n) (profondeur de la pile d'appels)",
+      "code": "def factorielle(n: int) -> int:\n    \"\"\"Calcule n! récursivement pour n >= 0.\"\"\"\n    assert isinstance(n, int) and n >= 0, \"n doit être un entier naturel\"\n    # 1. Cas de base (condition d'arrêt indispensable)\n    if n == 0:\n        return 1\n    # 2. Appel récursif sur un sous-problème strictement plus petit (n - 1 < n)\n    return n * factorielle(n - 1)\n\n\ndef factorielle_tracee(n: int, profondeur: int = 0) -> int:\n    \"\"\"Visualise l'empilement et le dépilement dans la pile d'appels.\"\"\"\n    indent = \"  \" * profondeur\n    print(f\"{indent}-> Appel factorielle({n})\")\n    if n == 0:\n        print(f\"{indent}<- Cas de base atteint : renvoie 1\")\n        return 1\n    res_partiel = factorielle_tracee(n - 1, profondeur + 1)\n    resultat = n * res_partiel\n    print(f\"{indent}<- factorielle({n}) = {n} * {res_partiel} = {resultat}\")\n    return resultat\n\n\nif __name__ == \"__main__\":\n    assert factorielle(0) == 1\n    assert factorielle(5) == 120\n    factorielle_tracee(4)",
+      "sortie_attendue": "-> Appel factorielle(4)\n  -> Appel factorielle(3)\n    -> Appel factorielle(2)\n      -> Appel factorielle(1)\n        -> Appel factorielle(0)\n        <- Cas de base atteint : renvoie 1\n      <- factorielle(1) = 1 * 1 = 1\n    <- factorielle(2) = 2 * 1 = 2\n  <- factorielle(3) = 3 * 2 = 6\n<- factorielle(4) = 4 * 6 = 24",
+      "points_cles": [
+        "Toujours placer le cas de base en premier avant tout appel récursif.",
+        "Le produit `n * ...` n'est effectué qu'au retour de l'appel récursif (phase de dépilement)."
+      ]
+    },
+    {
+      "id": "code_02_recursion_limit",
+      "titre": "Limite de récursion en Python et RecursionError",
+      "categorie": "Fondamentaux",
+      "langage": "python",
+      "niveau": "Débutant MPSI",
+      "complexite_temporelle": "O(limit)",
+      "complexite_spatiale": "O(limit)",
+      "code": "import sys\n\nprint(\"Limite par défaut de la pile Python :\", sys.getrecursionlimit())\n\n\ndef boucle_infinie_recursive(n: int) -> int:\n    \"\"\"Erreur classique : absence de cas de base -> RecursionError.\"\"\"\n    return 1 + boucle_infinie_recursive(n - 1)\n\n\ndef somme_entiers(n: int) -> int:\n    \"\"\"Somme 1 + 2 + ... + n (échoue si n >= sys.getrecursionlimit()).\"\"\"\n    if n == 0:\n        return 0\n    return n + somme_entiers(n - 1)\n\n\nif __name__ == \"__main__\":\n    try:\n        boucle_infinie_recursive(10)\n    except RecursionError as err:\n        print(\"Exception capturée :\", err)\n\n    # Remarque : sys.setrecursionlimit(5000) permet d'augmenter la limite,\n    # mais en MPSI on préfère un algorithme O(log n) ou itératif.",
+      "sortie_attendue": "Limite par défaut de la pile Python : 1000\nException capturée : maximum recursion depth exceeded",
+      "points_cles": [
+        "Python protège la mémoire contre le débordement de pile (Stack Overflow) via une limite fixée à 1000 appels imbriqués par défaut.",
+        "Un algorithme récursif mal fondé (variant non décroissant ou cas de base oublié) lève `RecursionError`."
+      ]
+    },
+    {
+      "id": "code_03_exponentiation_rapide",
+      "titre": "Exponentiation naïve O(n) vs Exponentiation rapide O(log n)",
+      "categorie": "Complexité & Preuve",
+      "langage": "python",
+      "niveau": "Classique MPSI",
+      "complexite_temporelle": "O(n) pour naive vs O(log2(n)) pour rapide",
+      "complexite_spatiale": "O(n) pour naive vs O(log2(n)) pour rapide",
+      "code": "def puissance_naive(x: float, n: int) -> float:\n    \"\"\"Calcule x^n en n multiplications : T(n) = T(n-1) + 1 = O(n).\"\"\"\n    if n == 0:\n        return 1.0\n    return x * puissance_naive(x, n - 1)\n\n\ndef puissance_rapide(x: float, n: int) -> float:\n    \"\"\"Calcule x^n en O(log2(n)) multiplications par dichotomie sur l'exposant.\n    Identité mathématique :\n      - x^0 = 1\n      - x^(2k) = (x^k)^2\n      - x^(2k+1) = x * (x^k)^2\n    \"\"\"\n    if n == 0:\n        return 1.0\n    demi = puissance_rapide(x, n // 2)\n    if n % 2 == 0:\n        return demi * demi\n    else:\n        return x * demi * demi\n\n\nif __name__ == \"__main__\":\n    assert puissance_rapide(2, 10) == 1024.0\n    assert puissance_rapide(3, 13) == 3 ** 13\n    # Pour n = 10^18, puissance_rapide fait ~60 appels au lieu de 10^18 !\n    print(\"2^20 =\", puissance_rapide(2, 20))",
+      "sortie_attendue": "2^20 = 1048576.0",
+      "points_cles": [
+        "PIÈGE MORTEL EN DS : écrire `return puissance_rapide(x, n // 2) * puissance_rapide(x, n // 2)` fait DEUX appels récursifs identiques, ce qui ramène la complexité à T(n) = 2 T(n/2) + O(1) = O(n) au lieu de O(log n) !",
+        "Il faut impérativement stocker le résultat dans une variable locale `demi`."
+      ]
+    },
+    {
+      "id": "code_04_dichotomie_recursive",
+      "titre": "Recherche dichotomique récursive sans recopie de tranche (O(log n))",
+      "categorie": "Algorithmes sur tableaux",
+      "langage": "python",
+      "niveau": "Incontournable MPSI",
+      "complexite_temporelle": "O(log2(n))",
+      "complexite_spatiale": "O(log2(n))",
+      "code": "def recherche_dichotomique(tab: list[int], cible: int, gauche: int, droite: int) -> int:\n    \"\"\"Renvoie un indice i tel que tab[i] == cible dans tab[gauche..droite],\n    ou -1 si cible est absente. Précondition : tab est trié par ordre croissant.\n    \"\"\"\n    # Cas de base : intervalle de recherche vide (variant : droite - gauche + 1)\n    if gauche > droite:\n        return -1\n\n    milieu = (gauche + droite) // 2\n    if tab[milieu] == cible:\n        return milieu\n    elif tab[milieu] > cible:\n        return recherche_dichotomique(tab, cible, gauche, milieu - 1)\n    else:\n        return recherche_dichotomique(tab, cible, milieu + 1, droite)\n\n\ndef contient_dicho(tab: list[int], cible: int) -> bool:\n    \"\"\"Fonction enveloppe (wrapper) exposant une interface propre.\"\"\"\n    return recherche_dichotomique(tab, cible, 0, len(tab) - 1) != -1\n\n\nif __name__ == \"__main__\":\n    liste_triee = [-12, -3, 0, 4, 7, 15, 23, 42, 99]\n    assert contient_dicho(liste_triee, 23) is True\n    assert contient_dicho(liste_triee, 10) is False\n    print(\"Indice de 42 :\", recherche_dichotomique(liste_triee, 42, 0, len(liste_triee) - 1))",
+      "sortie_attendue": "Indice de 42 : 7",
+      "points_cles": [
+        "Toujours passer les indices `gauche` et `droite` en paramètres plutôt que de passer des tranches `tab[:milieu]` qui coûtent O(n) en temps et en espace.",
+        "Variant de terminaison : v = droite - gauche + 1 (entier naturel qui diminue au moins de moitié à chaque étape)."
+      ]
+    },
+    {
+      "id": "code_05_fibonacci_trois_versions",
+      "titre": "Suite de Fibonacci : naïf O(phi^n), mémoïsé O(n), et accumulateurs O(n)",
+      "categorie": "Récursivité multiple & Mémoïsation",
+      "langage": "python",
+      "niveau": "Incontournable MPSI",
+      "complexite_temporelle": "O(phi^n) naïf vs O(n) mémoïsé / accumulateurs",
+      "complexite_spatiale": "O(n)",
+      "code": "def fib_naif(n: int) -> int:\n    \"\"\"Récursivité double naïve : complexité exponentielle O(((1+sqrt(5))/2)^n).\"\"\"\n    if n <= 1:\n        return n\n    return fib_naif(n - 1) + fib_naif(n - 2)\n\n\ndef fib_memo(n: int, memo: dict[int, int] | None = None) -> int:\n    \"\"\"Programmation dynamique descendante (Top-Down) par mémoïsation : O(n).\"\"\"\n    if memo is None:\n        memo = {0: 0, 1: 1}\n    if n not in memo:\n        memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)\n    return memo[n]\n\n\ndef fib_terminale(n: int, a: int = 0, b: int = 1) -> int:\n    \"\"\"Récursivité terminale à deux accumulateurs : O(n) en temps.\"\"\"\n    if n == 0:\n        return a\n    return fib_terminale(n - 1, b, a + b)\n\n\nif __name__ == \"__main__\":\n    assert fib_naif(10) == 55\n    assert fib_memo(50) == 12586269025\n    assert fib_terminale(50) == 12586269025\n    print(\"F_50 =\", fib_memo(50))",
+      "sortie_attendue": "F_50 = 12586269025",
+      "points_cles": [
+        "Attention au piège Python des arguments par défaut mutables : ne JAMAIS écrire `def fib_memo(n, memo={}):` car le dictionnaire serait partagé entre tous les appels indépendants ! Utiliser `memo=None`.",
+        "La version à accumulateurs remplace deux appels récursifs par un seul appel linéaire."
+      ]
+    },
+    {
+      "id": "code_06_recursivite_croisee",
+      "titre": "Récursivité croisée (mutuelle) : parité et automate",
+      "categorie": "Typologie de la récursivité",
+      "langage": "python",
+      "niveau": "Classique MPSI",
+      "complexite_temporelle": "O(n)",
+      "complexite_spatiale": "O(n)",
+      "code": "def est_pair(n: int) -> bool:\n    \"\"\"Deux fonctions s'appellent mutuellement : est_pair <-> est_impair.\"\"\"\n    if n == 0:\n        return True\n    return est_impair(n - 1)\n\n\ndef est_impair(n: int) -> bool:\n    if n == 0:\n        return False\n    return est_pair(n - 1)\n\n\nif __name__ == \"__main__\":\n    assert est_pair(42) is True\n    assert est_impair(42) is False\n    assert est_impair(17) is True\n    print(\"17 est impair :\", est_impair(17))",
+      "sortie_attendue": "17 est impair : True",
+      "points_cles": [
+        "En Python, deux fonctions mutuellement récursives peuvent être définies dans n'importe quel ordre car la résolution des noms globaux se fait à l'exécution (contrairement au C ou à OCaml sans mot-clé `and`).",
+        "Pour prouver la terminaison, on considère le même variant n >= 0 pour les deux fonctions."
+      ]
+    },
+    {
+      "id": "code_07_derecursification",
+      "titre": "Dérécursification : de la récursivité terminale à la boucle while",
+      "categorie": "Récursivité terminale & Transformation",
+      "langage": "python",
+      "niveau": "Classique MPSI",
+      "complexite_temporelle": "O(n)",
+      "complexite_spatiale": "O(1) en itératif vs O(n) en Python récursif",
+      "code": "def fact_terminale(n: int, acc: int = 1) -> int:\n    \"\"\"Forme récursive terminale : l'appel récursif est la dernière instruction.\"\"\"\n    if n == 0:\n        return acc\n    return fact_terminale(n - 1, n * acc)\n\n\ndef fact_iterative(n: int) -> int:\n    \"\"\"Traduction mécanique directe en boucle while (espace O(1)).\"\"\"\n    acc = 1\n    while n > 0:\n        n, acc = n - 1, n * acc\n    return acc\n\n\ndef parcours_profondeur_iteratif(graphe: dict[str, list[str]], depart: str) -> list[str]:\n    \"\"\"Dérécursification générale d'une récursivité non terminale via une pile explicite.\"\"\"\n    visites = []\n    deja_vu = set()\n    pile = [depart]\n    while pile:\n        sommet = pile.pop()\n        if sommet not in deja_vu:\n            deja_vu.add(sommet)\n            visites.append(sommet)\n            # Empiler les voisins en ordre inverse pour préserver l'ordre gauche->droite\n            for voisin in reversed(graphe.get(sommet, [])):\n                if voisin not in deja_vu:\n                    pile.append(voisin)\n    return visites\n\n\nif __name__ == \"__main__\":\n    assert fact_terminale(6) == fact_iterative(6) == 720\n    g = {\"A\": [\"B\", \"C\"], \"B\": [\"D\", \"E\"], \"C\": [\"F\"], \"D\": [], \"E\": [], \"F\": []}\n    print(\"DFS itératif :\", parcours_profondeur_iteratif(g, \"A\"))",
+      "sortie_attendue": "DFS itératif : ['A', 'B', 'D', 'E', 'C', 'F']",
+      "points_cles": [
+        "Python n'implémente pas l'élimination de la récursivité terminale (TCO). Transformer une fonction récursive terminale en boucle `while` fait passer l'espace mémoire de O(n) à O(1).",
+        "Toute fonction récursive quelconque peut être dérécursifiée à l'aide d'une pile explicite (`list` avec `.append()` et `.pop()`)."
+      ]
+    },
+    {
+      "id": "code_08_tours_de_hanoi",
+      "titre": "Tours de Hanoï : algorithme et preuve du nombre de coups (2^n - 1)",
+      "categorie": "Algorithmes classiques MPSI",
+      "langage": "python",
+      "niveau": "Incontournable MPSI",
+      "complexite_temporelle": "O(2^n)",
+      "complexite_spatiale": "O(n) (hauteur de la pile d'appels)",
+      "code": "def hanoi(n: int, depart: str, arrivee: str, auxiliaire: str, coups: list[tuple[str, str]] | None = None) -> list[tuple[str, str]]:\n    \"\"\"Résout le problème des Tours de Hanoï à n disques.\n    Relation de récurrence : C(0) = 0, C(n) = 2*C(n-1) + 1 => C(n) = 2^n - 1.\n    \"\"\"\n    if coups is None:\n        coups = []\n    if n > 0:\n        # 1. Déplacer les n-1 disques supérieurs de depart vers auxiliaire\n        hanoi(n - 1, depart, auxiliaire, arrivee, coups)\n        # 2. Déplacer le grand disque n de depart vers arrivee\n        coups.append((depart, arrivee))\n        # 3. Déplacer les n-1 disques de auxiliaire vers arrivee\n        hanoi(n - 1, auxiliaire, arrivee, depart, coups)\n    return coups\n\n\nif __name__ == \"__main__\":\n    mouvements = hanoi(3, \"A\", \"C\", \"B\")\n    assert len(mouvements) == 2**3 - 1 == 7\n    for idx, (src, dst) in enumerate(mouvements, start=1):\n        print(f\"Étape {idx} : {src} -> {dst}\")",
+      "sortie_attendue": "Étape 1 : A -> C\nÉtape 2 : A -> B\nÉtape 3 : C -> B\nÉtape 4 : A -> C\nÉtape 5 : B -> A\nÉtape 6 : B -> C\nÉtape 7 : A -> C",
+      "points_cles": [
+        "Preuve par récurrence de C(n) = 2^n - 1 : C(0) = 0 = 2^0 - 1, et C(n) = 2*(2^(n-1) - 1) + 1 = 2^n - 1.",
+        "La complexité temporelle est exponentielle O(2^n), mais la hauteur de la pile d'appels reste linéaire O(n)."
+      ]
+    },
+    {
+      "id": "code_09_tri_fusion",
+      "titre": "Tri Fusion (Merge Sort) : Diviser pour régner en O(n log n)",
+      "categorie": "Diviser pour régner",
+      "langage": "python",
+      "niveau": "Incontournable MPSI",
+      "complexite_temporelle": "O(n log2(n)) dans tous les cas (meilleur, moyen, pire)",
+      "complexite_spatiale": "O(n)",
+      "code": "def fusionner(gauche: list[int], droite: list[int]) -> list[int]:\n    \"\"\"Fusionne deux listes triées en une seule liste triée en O(len(gauche) + len(droite)).\"\"\"\n    resultat = []\n    i, j = 0, 0\n    while i < len(gauche) and j < len(droite):\n        if gauche[i] <= droite[j]:  # <= garantit la stabilité du tri\n            resultat.append(gauche[i])\n            i += 1\n        else:\n            resultat.append(droite[j])\n            j += 1\n    resultat.extend(gauche[i:])\n    resultat.extend(droite[j:])\n    return resultat\n\n\ndef tri_fusion(tab: list[int]) -> list[int]:\n    \"\"\"Trie une liste par le paradigme Diviser pour Régner.\"\"\"\n    if len(tab) <= 1:\n        return tab[:]\n    milieu = len(tab) // 2\n    gauche_triee = tri_fusion(tab[:milieu])\n    droite_triee = tri_fusion(tab[milieu:])\n    return fusionner(gauche_triee, droite_triee)\n\n\nif __name__ == \"__main__\":\n    exemple = [38, 27, 43, 3, 9, 82, 10]\n    trie = tri_fusion(exemple)\n    assert trie == sorted(exemple)\n    print(\"Liste triée :\", trie)",
+      "sortie_attendue": "Liste triée : [3, 9, 10, 27, 38, 43, 82]",
+      "points_cles": [
+        "Le tri fusion est un tri stable (l'inégalité large `<=` préserve l'ordre relatif des éléments égaux).",
+        "Sa complexité est toujours Theta(n log n), contrairement au tri rapide dont le pire cas est O(n^2)."
+      ]
+    },
+    {
+      "id": "code_10_tri_rapide",
+      "titre": "Tri Rapide (Quick Sort) en place avec partitionnement de Lomuto",
+      "categorie": "Diviser pour régner",
+      "langage": "python",
+      "niveau": "Incontournable MPSI",
+      "complexite_temporelle": "O(n log n) en moyenne, O(n^2) dans le pire cas (tableau déjà trié)",
+      "complexite_spatiale": "O(log n) en moyenne, O(n) dans le pire cas (pile d'appels)",
+      "code": "def partitionner(tab: list[int], debut: int, fin: int) -> int:\n    \"\"\"Partitionne tab[debut..fin] autour du pivot tab[fin] en O(fin - debut).\n    Renvoie l'indice final du pivot.\n    \"\"\"\n    pivot = tab[fin]\n    i = debut\n    for j in range(debut, fin):\n        if tab[j] <= pivot:\n            tab[i], tab[j] = tab[j], tab[i]\n            i += 1\n    tab[i], tab[fin] = tab[fin], tab[i]\n    return i\n\n\ndef tri_rapide_aux(tab: list[int], debut: int, fin: int) -> None:\n    if debut < fin:\n        idx_pivot = partitionner(tab, debut, fin)\n        tri_rapide_aux(tab, debut, idx_pivot - 1)\n        tri_rapide_aux(tab, idx_pivot + 1, fin)\n\n\ndef tri_rapide(tab: list[int]) -> None:\n    \"\"\"Trie tab en place.\"\"\"\n    tri_rapide_aux(tab, 0, len(tab) - 1)\n\n\nif __name__ == \"__main__\":\n    data = [10, 7, 8, 9, 1, 5]\n    tri_rapide(data)\n    assert data == [1, 5, 7, 8, 9, 10]\n    print(\"Tri rapide en place :\", data)",
+      "sortie_attendue": "Tri rapide en place : [1, 5, 7, 8, 9, 10]",
+      "points_cles": [
+        "Invariant de boucle de `partitionner` : à chaque itération `j`, `tab[debut..i-1] <= pivot` et `tab[i..j-1] > pivot`.",
+        "Si le tableau est déjà trié, le pivot est systématiquement extrême : T(n) = T(n-1) + O(n) = O(n^2)."
+      ]
+    },
+    {
+      "id": "code_11_backtracking_parties",
+      "titre": "Récursivité arborescente (Backtracking) : parties d'un ensemble",
+      "categorie": "Combinatoire & Backtracking",
+      "langage": "python",
+      "niveau": "Approfondissement MPSI",
+      "complexite_temporelle": "O(n * 2^n)",
+      "complexite_spatiale": "O(n * 2^n) pour stocker les 2^n parties",
+      "code": "def parties_ensemble(elements: list[int]) -> list[list[int]]:\n    \"\"\"Génère l'ensemble P(E) des 2^n sous-ensembles de elements.\"\"\"\n    if not elements:\n        return [[]]\n    tete = elements[0]\n    sans_tete = parties_ensemble(elements[1:])\n    avec_tete = [[tete] + sous_ens for sous_ens in sans_tete]\n    return sans_tete + avec_tete\n\n\nif __name__ == \"__main__\":\n    p = parties_ensemble([1, 2, 3])\n    assert len(p) == 8\n    print(\"Parties de {1, 2, 3} :\", p)",
+      "sortie_attendue": "Parties de {1, 2, 3} : [[], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 3]]",
+      "points_cles": [
+        "Illustration directe de la formule de Pascal / cardinal : |P(E)| = 2 * |P(E \\ {x})| = 2^n.",
+        "Chaque élément génère deux branches dans l'arbre des choix : soit on l'exclut, soit on l'inclut."
+      ]
+    },
+    {
+      "id": "code_12_fractale_koch_svg",
+      "titre": "Application géométrique : Courbe de Koch récursive générant du SVG",
+      "categorie": "Illustration algorithmique",
+      "langage": "python",
+      "niveau": "Classique MPSI",
+      "complexite_temporelle": "O(4^n) segments générés à l'ordre n",
+      "complexite_spatiale": "O(n) sur la pile d'appels + O(4^n) points",
+      "code": "import math\n\n\ndef koch_points(p1: tuple[float, float], p2: tuple[float, float], ordre: int) -> list[tuple[float, float]]:\n    \"\"\"Renvoie la liste des sommets de la courbe de Koch d'ordre n entre p1 et p2.\"\"\"\n    if ordre == 0:\n        return [p1]\n    x1, y1 = p1\n    x2, y2 = p2\n    dx, dy = (x2 - x1) / 3.0, (y2 - y1) / 3.0\n    a = (x1 + dx, y1 + dy)\n    c = (x1 + 2 * dx, y1 + 2 * dy)\n    # Rotation de +60 degrés (pi/3) du vecteur AC autour de A pour trouver le sommet B\n    angle = math.pi / 3.0\n    b = (\n        a[0] + dx * math.cos(angle) - dy * math.sin(angle),\n        a[1] + dx * math.sin(angle) + dy * math.cos(angle),\n    )\n    return (\n        koch_points(p1, a, ordre - 1)\n        + koch_points(a, b, ordre - 1)\n        + koch_points(b, c, ordre - 1)\n        + koch_points(c, p2, ordre - 1)\n    )\n\n\nif __name__ == \"__main__\":\n    pts = koch_points((0.0, 0.0), (300.0, 0.0), ordre=3) + [(300.0, 0.0)]\n    print(f\"Nombre de segments à l'ordre 3 : {len(pts) - 1} (4^3 = 64)\")",
+      "sortie_attendue": "Nombre de segments à l'ordre 3 : 64 (4^3 = 64)",
+      "points_cles": [
+        "À chaque étape, un segment est remplacé par 4 segments de longueur 1/3 : la longueur totale est multipliée par 4/3 à chaque ordre.",
+        "À l'ordre n, il y a exactement 4^n segments."
+      ]
+    }
+  ],
+  "illustrations_svg": [
+    {
+      "id": "illust_01_pile_appels",
+      "titre": "Schéma de la pile d'appels (empilement et dépilement) pour fact(4)",
+      "format": "svg+xml",
+      "svg_inline": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 430\" width=\"820\" height=\"430\" font-family=\"Consolas, monospace\">\n  <rect width=\"820\" height=\"430\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"410\" y=\"34\" fill=\"#f8fafc\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\">Pile d'appels (Call Stack - LIFO) pour fact(4)</text>\n  \n  <!-- Phase 1 : Empilement -->\n  <text x=\"200\" y=\"68\" fill=\"#38bdf8\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">1. Phase descendante : Empilement</text>\n  <rect x=\"60\" y=\"85\" width=\"280\" height=\"48\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <text x=\"200\" y=\"114\" fill=\"#e2e8f0\" font-size=\"13\" text-anchor=\"middle\">fact(4) -&gt; attend 4 * fact(3)</text>\n  \n  <path d=\"M 200 133 L 200 153\" stroke=\"#38bdf8\" stroke-width=\"2\" marker-end=\"url(#arrowBlue)\"/>\n  <rect x=\"60\" y=\"155\" width=\"280\" height=\"48\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <text x=\"200\" y=\"184\" fill=\"#e2e8f0\" font-size=\"13\" text-anchor=\"middle\">fact(3) -&gt; attend 3 * fact(2)</text>\n\n  <path d=\"M 200 203 L 200 223\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <rect x=\"60\" y=\"225\" width=\"280\" height=\"48\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <text x=\"200\" y=\"254\" fill=\"#e2e8f0\" font-size=\"13\" text-anchor=\"middle\">fact(2) -&gt; attend 2 * fact(1)</text>\n\n  <path d=\"M 200 273 L 200 293\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <rect x=\"60\" y=\"295\" width=\"280\" height=\"48\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <text x=\"200\" y=\"324\" fill=\"#e2e8f0\" font-size=\"13\" text-anchor=\"middle\">fact(1) -&gt; attend 1 * fact(0)</text>\n\n  <path d=\"M 200 343 L 200 363\" stroke=\"#fbbf24\" stroke-width=\"2\"/>\n  <rect x=\"60\" y=\"365\" width=\"280\" height=\"48\" rx=\"6\" fill=\"#451a03\" stroke=\"#fbbf24\" stroke-width=\"2\"/>\n  <text x=\"200\" y=\"394\" fill=\"#fde68a\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">CAS DE BASE : fact(0) = 1</text>\n\n  <!-- Phase 2 : Depilement -->\n  <text x=\"610\" y=\"68\" fill=\"#4ade80\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">2. Phase remontante : Dépilement</text>\n  <rect x=\"470\" y=\"85\" width=\"280\" height=\"48\" rx=\"6\" fill=\"#064e3b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n  <text x=\"610\" y=\"114\" fill=\"#dcfce7\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">fact(4) renvoie 4 * 6 = 24</text>\n\n  <path d=\"M 610 155 L 610 135\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n  <rect x=\"470\" y=\"155\" width=\"280\" height=\"48\" rx=\"6\" fill=\"#1e293b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n  <text x=\"610\" y=\"184\" fill=\"#dcfce7\" font-size=\"13\" text-anchor=\"middle\">fact(3) renvoie 3 * 2 = 6</text>\n\n  <path d=\"M 610 225 L 610 205\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n  <rect x=\"470\" y=\"225\" width=\"280\" height=\"48\" rx=\"6\" fill=\"#1e293b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n  <text x=\"610\" y=\"254\" fill=\"#dcfce7\" font-size=\"13\" text-anchor=\"middle\">fact(2) renvoie 2 * 1 = 2</text>\n\n  <path d=\"M 610 295 L 610 275\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n  <rect x=\"470\" y=\"295\" width=\"280\" height=\"48\" rx=\"6\" fill=\"#1e293b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n  <text x=\"610\" y=\"324\" fill=\"#dcfce7\" font-size=\"13\" text-anchor=\"middle\">fact(1) renvoie 1 * 1 = 1</text>\n\n  <path d=\"M 340 389 L 470 389 L 610 345\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2\" stroke-dasharray=\"6,4\"/>\n  <text x=\"410\" y=\"418\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Hauteur max de pile = n + 1 = 5 cadres d'activation -&gt; Complexité spatiale O(n)</text>\n</svg>"
+    },
+    {
+      "id": "illust_02_arbre_fibonacci",
+      "titre": "Arbre d'appels de fib(5) mettant en évidence les appels redondants",
+      "format": "svg+xml",
+      "svg_inline": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 390\" width=\"820\" height=\"390\" font-family=\"Consolas, monospace\">\n  <rect width=\"820\" height=\"390\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"410\" y=\"32\" fill=\"#f8fafc\" font-size=\"17\" font-weight=\"bold\" text-anchor=\"middle\">Arbre d'appels de fib(5) naïf : explosion exponentielle O(phi^n)</text>\n  \n  <!-- Edges -->\n  <g stroke=\"#64748b\" stroke-width=\"2\">\n    <line x1=\"410\" y1=\"75\" x2=\"230\" y2=\"145\"/>\n    <line x1=\"410\" y1=\"75\" x2=\"610\" y2=\"145\"/>\n    <line x1=\"230\" y1=\"145\" x2=\"130\" y2=\"225\"/>\n    <line x1=\"230\" y1=\"145\" x2=\"330\" y2=\"225\"/>\n    <line x1=\"610\" y1=\"145\" x2=\"520\" y2=\"225\"/>\n    <line x1=\"610\" y1=\"145\" x2=\"700\" y2=\"225\"/>\n    <line x1=\"130\" y1=\"225\" x2=\"80\" y2=\"305\"/>\n    <line x1=\"130\" y1=\"225\" x2=\"180\" y2=\"305\"/>\n    <line x1=\"330\" y1=\"225\" x2=\"290\" y2=\"305\"/>\n    <line x1=\"330\" y1=\"225\" x2=\"370\" y2=\"305\"/>\n    <line x1=\"520\" y1=\"225\" x2=\"480\" y2=\"305\"/>\n    <line x1=\"520\" y1=\"225\" x2=\"560\" y2=\"305\"/>\n  </g>\n\n  <!-- Nodes -->\n  <g font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">\n    <rect x=\"365\" y=\"55\" width=\"90\" height=\"34\" rx=\"8\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"410\" y=\"76\" fill=\"#f8fafc\">fib(5)</text>\n\n    <rect x=\"185\" y=\"128\" width=\"90\" height=\"34\" rx=\"8\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"230\" y=\"149\" fill=\"#f8fafc\">fib(4)</text>\n\n    <!-- Redundant fib(3) -->\n    <rect x=\"565\" y=\"128\" width=\"90\" height=\"34\" rx=\"8\" fill=\"#450a0a\" stroke=\"#f87171\" stroke-width=\"2\"/>\n    <text x=\"610\" y=\"149\" fill=\"#fecaca\">fib(3) !</text>\n\n    <rect x=\"85\" y=\"208\" width=\"90\" height=\"34\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"2\"/>\n    <text x=\"130\" y=\"229\" fill=\"#fef08a\">fib(3)</text>\n\n    <rect x=\"285\" y=\"208\" width=\"90\" height=\"34\" rx=\"8\" fill=\"#450a0a\" stroke=\"#f87171\" stroke-width=\"2\"/>\n    <text x=\"330\" y=\"229\" fill=\"#fecaca\">fib(2) !</text>\n\n    <rect x=\"475\" y=\"208\" width=\"90\" height=\"34\" rx=\"8\" fill=\"#450a0a\" stroke=\"#f87171\" stroke-width=\"2\"/>\n    <text x=\"520\" y=\"229\" fill=\"#fecaca\">fib(2) !</text>\n\n    <rect x=\"660\" y=\"208\" width=\"80\" height=\"34\" rx=\"8\" fill=\"#064e3b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n    <text x=\"700\" y=\"229\" fill=\"#dcfce7\">fib(1)=1</text>\n\n    <rect x=\"40\" y=\"290\" width=\"80\" height=\"32\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"2\"/>\n    <text x=\"80\" y=\"310\" fill=\"#fef08a\">fib(2)</text>\n\n    <rect x=\"140\" y=\"290\" width=\"80\" height=\"32\" rx=\"8\" fill=\"#064e3b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n    <text x=\"180\" y=\"310\" fill=\"#dcfce7\">fib(1)=1</text>\n\n    <rect x=\"250\" y=\"290\" width=\"75\" height=\"32\" rx=\"8\" fill=\"#064e3b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n    <text x=\"287\" y=\"310\" fill=\"#dcfce7\">fib(1)</text>\n\n    <rect x=\"335\" y=\"290\" width=\"75\" height=\"32\" rx=\"8\" fill=\"#064e3b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n    <text x=\"372\" y=\"310\" fill=\"#dcfce7\">fib(0)</text>\n\n    <rect x=\"445\" y=\"290\" width=\"75\" height=\"32\" rx=\"8\" fill=\"#064e3b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n    <text x=\"482\" y=\"310\" fill=\"#dcfce7\">fib(1)</text>\n\n    <rect x=\"530\" y=\"290\" width=\"75\" height=\"32\" rx=\"8\" fill=\"#064e3b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n    <text x=\"567\" y=\"310\" fill=\"#dcfce7\">fib(0)</text>\n  </g>\n  <text x=\"410\" y=\"362\" fill=\"#f87171\" font-size=\"13\" text-anchor=\"middle\">En rouge : sous-problèmes recalculés inutilement -&gt; Solution : mémoïsation (O(n))</text>\n</svg>"
+    },
+    {
+      "id": "illust_03_diviser_regner",
+      "titre": "Décomposition et fusion dans le Tri Fusion (Merge Sort)",
+      "format": "svg+xml",
+      "svg_inline": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 360\" width=\"820\" height=\"360\" font-family=\"Consolas, monospace\">\n  <rect width=\"820\" height=\"360\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"410\" y=\"30\" fill=\"#f8fafc\" font-size=\"17\" font-weight=\"bold\" text-anchor=\"middle\">Paradigme Diviser pour Régner : Tri Fusion (Merge Sort) - O(n log n)</text>\n  \n  <!-- Left: Divide -->\n  <text x=\"210\" y=\"62\" fill=\"#38bdf8\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">1. Diviser (récursif)</text>\n  <rect x=\"110\" y=\"75\" width=\"200\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <text x=\"210\" y=\"97\" fill=\"#f8fafc\" font-size=\"13\" text-anchor=\"middle\">[38, 27, 43, 3]</text>\n  \n  <line x1=\"170\" y1=\"109\" x2=\"120\" y2=\"145\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <line x1=\"250\" y1=\"109\" x2=\"300\" y2=\"145\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  \n  <rect x=\"60\" y=\"145\" width=\"120\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <text x=\"120\" y=\"167\" fill=\"#f8fafc\" font-size=\"13\" text-anchor=\"middle\">[38, 27]</text>\n  <rect x=\"240\" y=\"145\" width=\"120\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <text x=\"300\" y=\"167\" fill=\"#f8fafc\" font-size=\"13\" text-anchor=\"middle\">[43, 3]</text>\n\n  <line x1=\"95\" y1=\"179\" x2=\"70\" y2=\"215\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <line x1=\"145\" y1=\"179\" x2=\"170\" y2=\"215\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <line x1=\"275\" y1=\"179\" x2=\"250\" y2=\"215\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <line x1=\"325\" y1=\"179\" x2=\"350\" y2=\"215\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n\n  <rect x=\"45\" y=\"215\" width=\"50\" height=\"32\" rx=\"6\" fill=\"#451a03\" stroke=\"#fbbf24\" stroke-width=\"2\"/>\n  <text x=\"70\" y=\"236\" fill=\"#fde68a\" font-size=\"13\" text-anchor=\"middle\">[38]</text>\n  <rect x=\"145\" y=\"215\" width=\"50\" height=\"32\" rx=\"6\" fill=\"#451a03\" stroke=\"#fbbf24\" stroke-width=\"2\"/>\n  <text x=\"170\" y=\"236\" fill=\"#fde68a\" font-size=\"13\" text-anchor=\"middle\">[27]</text>\n  <rect x=\"225\" y=\"215\" width=\"50\" height=\"32\" rx=\"6\" fill=\"#451a03\" stroke=\"#fbbf24\" stroke-width=\"2\"/>\n  <text x=\"250\" y=\"236\" fill=\"#fde68a\" font-size=\"13\" text-anchor=\"middle\">[43]</text>\n  <rect x=\"325\" y=\"215\" width=\"50\" height=\"32\" rx=\"6\" fill=\"#451a03\" stroke=\"#fbbf24\" stroke-width=\"2\"/>\n  <text x=\"350\" y=\"236\" fill=\"#fde68a\" font-size=\"13\" text-anchor=\"middle\">[3]</text>\n\n  <!-- Right: Conquer / Merge -->\n  <text x=\"610\" y=\"62\" fill=\"#4ade80\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">2. Régner et Fusionner (O(n) par niveau)</text>\n  <rect x=\"460\" y=\"75\" width=\"120\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n  <text x=\"520\" y=\"97\" fill=\"#dcfce7\" font-size=\"13\" text-anchor=\"middle\">[27, 38]</text>\n  <rect x=\"640\" y=\"75\" width=\"120\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n  <text x=\"700\" y=\"97\" fill=\"#dcfce7\" font-size=\"13\" text-anchor=\"middle\">[3, 43]</text>\n\n  <line x1=\"520\" y1=\"109\" x2=\"570\" y2=\"165\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n  <line x1=\"700\" y1=\"109\" x2=\"650\" y2=\"165\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n\n  <rect x=\"500\" y=\"165\" width=\"220\" height=\"40\" rx=\"6\" fill=\"#064e3b\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n  <text x=\"610\" y=\"190\" fill=\"#dcfce7\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">[3, 27, 38, 43]</text>\n  \n  <text x=\"410\" y=\"315\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\">Relation : T(n) = 2 T(n/2) + O(n)  =&gt;  log2(n) niveaux * O(n) = O(n log n)</text>\n</svg>"
+    }
+  ],
+  "animations": [
+    {
+      "id": "anim_01_hanoi",
+      "titre": "Animation des Tours de Hanoï (n = 3 disques, 7 étapes)",
+      "type": "svg_css_keyframe + frames_json",
+      "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 320\" width=\"720\" height=\"320\" font-family=\"Consolas, monospace\">\n  <style>\n    @keyframes moveDisk1 {\n      0%, 10%   { transform: translate(0px, 0px); }\n      14%, 38%  { transform: translate(440px, 60px); }\n      42%, 66%  { transform: translate(220px, 30px); }\n      70%, 85%  { transform: translate(0px, 60px); }\n      90%, 100% { transform: translate(440px, 0px); }\n    }\n    @keyframes moveDisk2 {\n      0%, 24%   { transform: translate(0px, 0px); }\n      28%, 78%  { transform: translate(220px, 30px); }\n      82%, 100% { transform: translate(440px, 0px); }\n    }\n    @keyframes moveDisk3 {\n      0%, 52%   { transform: translate(0px, 0px); }\n      56%, 100% { transform: translate(440px, 0px); }\n    }\n    .disk1 { animation: moveDisk1 10s infinite ease-in-out; }\n    .disk2 { animation: moveDisk2 10s infinite ease-in-out; }\n    .disk3 { animation: moveDisk3 10s infinite ease-in-out; }\n  </style>\n  <rect width=\"720\" height=\"320\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"360\" y=\"30\" fill=\"#f8fafc\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Tours de Hanoï (n = 3 disques, 2^3 - 1 = 7 mouvements)</text>\n  \n  <!-- Base & Pegs -->\n  <rect x=\"40\" y=\"250\" width=\"640\" height=\"14\" rx=\"4\" fill=\"#475569\"/>\n  <rect x=\"136\" y=\"100\" width=\"8\" height=\"150\" rx=\"4\" fill=\"#94a3b8\"/>\n  <rect x=\"356\" y=\"100\" width=\"8\" height=\"150\" rx=\"4\" fill=\"#94a3b8\"/>\n  <rect x=\"576\" y=\"100\" width=\"8\" height=\"150\" rx=\"4\" fill=\"#94a3b8\"/>\n  <text x=\"140\" y=\"285\" fill=\"#cbd5e1\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Tige A (Départ)</text>\n  <text x=\"360\" y=\"285\" fill=\"#cbd5e1\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Tige B (Auxiliaire)</text>\n  <text x=\"580\" y=\"285\" fill=\"#cbd5e1\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Tige C (Arrivée)</text>\n\n  <!-- Disks initially on Peg A (x center = 140) -->\n  <rect class=\"disk3\" x=\"70\" y=\"220\" width=\"140\" height=\"28\" rx=\"6\" fill=\"#3b82f6\" stroke=\"#93c5fd\" stroke-width=\"2\"/>\n  <rect class=\"disk2\" x=\"90\" y=\"190\" width=\"100\" height=\"28\" rx=\"6\" fill=\"#10b981\" stroke=\"#6ee7b7\" stroke-width=\"2\"/>\n  <rect class=\"disk1\" x=\"110\" y=\"160\" width=\"60\" height=\"28\" rx=\"6\" fill=\"#f59e0b\" stroke=\"#fcd34d\" stroke-width=\"2\"/>\n</svg>",
+      "frames": [
+        {
+          "etape": 0,
+          "action": "État initial",
+          "tiges": {
+            "A": [
+              3,
+              2,
+              1
+            ],
+            "B": [],
+            "C": []
+          }
+        },
+        {
+          "etape": 1,
+          "action": "Disque 1 : A -> C",
+          "tiges": {
+            "A": [
+              3,
+              2
+            ],
+            "B": [],
+            "C": [
+              1
+            ]
+          }
+        },
+        {
+          "etape": 2,
+          "action": "Disque 2 : A -> B",
+          "tiges": {
+            "A": [
+              3
+            ],
+            "B": [
+              2
+            ],
+            "C": [
+              1
+            ]
+          }
+        },
+        {
+          "etape": 3,
+          "action": "Disque 1 : C -> B",
+          "tiges": {
+            "A": [
+              3
+            ],
+            "B": [
+              2,
+              1
+            ],
+            "C": []
+          }
+        },
+        {
+          "etape": 4,
+          "action": "Disque 3 : A -> C",
+          "tiges": {
+            "A": [],
+            "B": [
+              2,
+              1
+            ],
+            "C": [
+              3
+            ]
+          }
+        },
+        {
+          "etape": 5,
+          "action": "Disque 1 : B -> A",
+          "tiges": {
+            "A": [
+              1
+            ],
+            "B": [
+              2
+            ],
+            "C": [
+              3
+            ]
+          }
+        },
+        {
+          "etape": 6,
+          "action": "Disque 2 : B -> C",
+          "tiges": {
+            "A": [
+              1
+            ],
+            "B": [],
+            "C": [
+              3,
+              2
+            ]
+          }
+        },
+        {
+          "etape": 7,
+          "action": "Disque 1 : A -> C (Terminé !)",
+          "tiges": {
+            "A": [],
+            "B": [],
+            "C": [
+              3,
+              2,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "anim_02_pile_puissance_rapide",
+      "titre": "Animation pas-à-pas de la pile d'appels pour puissance_rapide(2, 5)",
+      "type": "frames_json",
+      "frames": [
+        {
+          "etape": 1,
+          "phase": "empilement",
+          "pile": [
+            "puissance_rapide(2, 5)"
+          ],
+          "operation": "5 impair -> attend 2 * demi^2"
+        },
+        {
+          "etape": 2,
+          "phase": "empilement",
+          "pile": [
+            "puissance_rapide(2, 5)",
+            "puissance_rapide(2, 2)"
+          ],
+          "operation": "2 pair -> attend demi^2"
+        },
+        {
+          "etape": 3,
+          "phase": "empilement",
+          "pile": [
+            "puissance_rapide(2, 5)",
+            "puissance_rapide(2, 2)",
+            "puissance_rapide(2, 1)"
+          ],
+          "operation": "1 impair -> attend 2 * demi^2"
+        },
+        {
+          "etape": 4,
+          "phase": "cas_de_base",
+          "pile": [
+            "puissance_rapide(2, 5)",
+            "puissance_rapide(2, 2)",
+            "puissance_rapide(2, 1)",
+            "puissance_rapide(2, 0)"
+          ],
+          "operation": "n == 0 -> renvoie 1"
+        },
+        {
+          "etape": 5,
+          "phase": "depilement",
+          "pile": [
+            "puissance_rapide(2, 5)",
+            "puissance_rapide(2, 2)",
+            "puissance_rapide(2, 1)"
+          ],
+          "operation": "demi = 1 -> renvoie 2 * 1 * 1 = 2"
+        },
+        {
+          "etape": 6,
+          "phase": "depilement",
+          "pile": [
+            "puissance_rapide(2, 5)",
+            "puissance_rapide(2, 2)"
+          ],
+          "operation": "demi = 2 -> renvoie 2 * 2 = 4"
+        },
+        {
+          "etape": 7,
+          "phase": "depilement",
+          "pile": [
+            "puissance_rapide(2, 5)"
+          ],
+          "operation": "demi = 4 -> renvoie 2 * 4 * 4 = 32"
+        }
+      ]
+    }
+  ],
+  "fiche_synthese_kholle": [
+    "1. Toujours vérifier la précondition sur les entrées et écrire le cas de base en premier.",
+    "2. Ne jamais recopier de sous-liste (`L[1:]`, `L[:m]`) dans une recherche : passer les bornes `gauche` et `droite`.",
+    "3. Ne jamais appeler deux fois la même fonction récursive avec les mêmes arguments : stocker dans une variable locale ou mémoïser.",
+    "4. En colle : énoncer explicitement le variant entier naturel (terminaison), puis faire une récurrence forte (correction), puis écrire l'équation de complexité T(n)."
+  ]
+}

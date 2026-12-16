@@ -1,0 +1,138 @@
+{
+  "metadata": {
+    "titre": "Utilisation de modules et de bibliothèques en Python",
+    "niveau": "CPGE MPSI — Informatique Tronc Commun (ITC)",
+    "programme_officiel": "Structuration de programmes, espaces de noms, bibliothèques standards (math, random) et scientifiques (numpy, matplotlib)",
+    "version_python": "3.11+"
+  },
+  "chapitres": [
+    {
+      "id": "chap_1",
+      "titre": "1. Modules, espaces de noms et mécanismes d'importation",
+      "resume_cours": [
+        "Un module est un fichier Python (.py) regroupant des fonctions, des constantes et des classes réutilisables.",
+        "Une bibliothèque (ou package) est un ensemble structuré de modules organisés en arborescence (ex: matplotlib.pyplot, numpy.linalg).",
+        "Chaque module possède son propre espace de noms (namespace), évitant les collisions entre identifiants homonymes (ex: math.cos vs numpy.cos)."
+      ],
+      "illustration_animee_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 260' width='100%' style='background:#0f172a;border-radius:10px;font-family:monospace'><text x='360' y='28' fill='#f8fafc' font-size='15' font-weight='bold' text-anchor='middle'>Espaces de noms : import préfixé vs import étoile (*)</text><rect x='30' y='50' width='200' height='85' rx='8' fill='#1e293b' stroke='#38bdf8' stroke-width='2'/><text x='130' y='74' fill='#38bdf8' font-size='13' font-weight='bold' text-anchor='middle'>Module math</text><text x='130' y='98' fill='#e2e8f0' font-size='12' text-anchor='middle'>math.cos(float)</text><text x='130' y='118' fill='#94a3b8' font-size='11' text-anchor='middle'>Scalaire uniquement</text><rect x='30' y='155' width='200' height='85' rx='8' fill='#1e293b' stroke='#a855f7' stroke-width='2'/><text x='130' y='179' fill='#a855f7' font-size='13' font-weight='bold' text-anchor='middle'>Module numpy</text><text x='130' y='203' fill='#e2e8f0' font-size='12' text-anchor='middle'>np.cos(ndarray)</text><text x='130' y='223' fill='#94a3b8' font-size='11' text-anchor='middle'>Vectorisé (tableaux)</text><rect x='430' y='50' width='260' height='190' rx='8' fill='#1e293b' stroke='#22c55e' stroke-width='2'/><text x='560' y='74' fill='#22c55e' font-size='13' font-weight='bold' text-anchor='middle'>Espace de noms principal</text><text x='560' y='105' fill='#38bdf8' font-size='12' text-anchor='middle'>import math -&gt; math.cos</text><text x='560' y='130' fill='#a855f7' font-size='12' text-anchor='middle'>import numpy as np -&gt; np.cos</text><line x1='450' y1='148' x2='670' y2='148' stroke='#334155' stroke-width='1'/><text x='560' y='172' fill='#f43f5e' font-size='12' font-weight='bold' text-anchor='middle'>DANGER : from numpy import *</text><text x='560' y='194' fill='#fda4af' font-size='11' text-anchor='middle'>Écrase silencieusement cos, sum, max</text><circle r='5' fill='#38bdf8'><animate attributeName='cx' values='230;430' dur='2s' repeatCount='indefinite'/><animate attributeName='cy' values='92;102' dur='2s' repeatCount='indefinite'/></circle><circle r='5' fill='#a855f7'><animate attributeName='cx' values='230;430' dur='2s' begin='0.7s' repeatCount='indefinite'/><animate attributeName='cy' values='195;128' dur='2s' begin='0.7s' repeatCount='indefinite'/></circle></svg>",
+      "blocs_de_code": [
+        {
+          "titre": "Les 4 syntaxes d'importation et leurs effets sur l'espace de noms",
+          "description": "Comparaison des méthodes d'importation exigées au programme de MPSI.",
+          "langage": "python",
+          "code": "# 1. Import complet (recommandé : traçabilité maximale)\nimport math\nresultat_1 = math.cos(math.pi / 3)\n\n# 2. Import avec alias standardisé (convention universelle en calcul scientifique)\nimport numpy as np\nimport matplotlib.pyplot as plt\ntableau = np.array([0.0, math.pi / 2, math.pi])\n\n# 3. Import sélectif dans l'espace de noms local\nfrom math import sqrt, factorial\nhypotenuse = sqrt(3**2 + 4**2)\ncombinaisons = factorial(5) // (factorial(2) * factorial(3))\n\n# 4. Import global (À PROSCRIRE EN DS ET EN PROJET)\n# from math import *\n# from numpy import *  # Écrase math.cos, sum, min, max sans avertissement !\n\nprint(f\"cos(pi/3) = {resultat_1:.4f}, hypoténuse = {hypotenuse}\")",
+          "sortie_attendue": "cos(pi/3) = 0.5000, hypoténuse = 5.0"
+        },
+        {
+          "titre": "Créer et inspecter son propre module (variable __name__)",
+          "description": "Structurer un fichier .py pour qu'il soit à la fois importable comme bibliothèque et exécutable directement pour les tests.",
+          "langage": "python",
+          "code": "# --- Contenu du fichier : analyse_num.py ---\ndef methode_rectangles(f, a: float, b: float, n: int) -> float:\n    \"\"\"Approche l'intégrale de f sur [a, b] par la méthode des rectangles à gauche.\"\"\"\n    h = (b - a) / n\n    somme = 0.0\n    for k in range(n):\n        somme += f(a + k * h)\n    return h * somme\n\n# Bloc exécuté UNIQUEMENT si le fichier est lancé directement (et non importé)\nif __name__ == \"__main__\":\n    aire = methode_rectangles(lambda x: x**2, 0.0, 1.0, 1000)\n    print(f\"Test local intégrale x^2 sur [0,1] : {aire:.6f}\")\n\n# --- Dans un autre fichier : main.py ---\n# import analyse_num\n# print(dir(analyse_num))          # Liste tous les symboles du module\n# help(analyse_num.methode_rectangles)  # Affiche la docstring",
+          "sortie_attendue": "Test local intégrale x^2 sur [0,1] : 0.332834"
+        }
+      ]
+    },
+    {
+      "id": "chap_2",
+      "titre": "2. Bibliothèques standards incontournables : math et random",
+      "resume_cours": [
+        "math fournit les fonctions mathématiques élémentaires (trigonométrie, logarithmes, arithmétique) optimisées en C pour des scalaires (int ou float).",
+        "math lève une TypeError si on lui passe une liste ou un tableau NumPy de taille supérieure à 1.",
+        "random permet la génération pseudo-aléatoire (simulations de variables aléatoires, marches aléatoires, méthode de Monte-Carlo)."
+      ],
+      "blocs_de_code": [
+        {
+          "titre": "Fonctions essentielles de math et précision flottante (IEEE 754)",
+          "description": "Utilisation de math.isclose pour comparer des flottants et fonctions arithmétiques/analytiques.",
+          "langage": "python",
+          "code": "import math\n\n# Comparaison sécurisée de flottants (ne jamais écrire == sur des floats)\na = 0.1 + 0.2\nb = 0.3\nprint(\"a == b :\", a == b)\nprint(\"math.isclose(a, b) :\", math.isclose(a, b, rel_tol=1e-9))\n\n# Arithmétique entière exacte (Python gère les entiers de taille arbitraire)\nprint(\"PGCD(84, 126) =\", math.gcd(84, 126))\nprint(\"PPCM(12, 18)  =\", math.lcm(12, 18))\nprint(\"10 parmi 3    =\", math.comb(10, 3))\n\n# Analyse et constantes spéciales\nx, y = -1.0, 1.0\nangle = math.atan2(y, x)  # Argument principal dans ]-pi, pi] : 3*pi/4\nprint(f\"Argument de (-1 + i) : {angle:.4f} rad (3pi/4 = {3*math.pi/4:.4f})\")",
+          "sortie_attendue": "a == b : False\nmath.isclose(a, b) : True\nPGCD(84, 126) = 42\nPPCM(12, 18)  = 36\n10 parmi 3    = 120\nArgument de (-1 + i) : 2.3562 rad (3pi/4 = 2.3562)"
+        },
+        {
+          "titre": "Simulation probabiliste et estimation de pi par Monte-Carlo (random)",
+          "description": "Attention aux bornes : random.randint(a, b) inclut b, contrairement à range(a, b) et random.randrange(a, b).",
+          "langage": "python",
+          "code": "import random\n\n# Fixer la graine pour rendre une expérience aléatoire reproductible\nrandom.seed(42)\n\n# Tirages discrets et continus\nde = random.randint(1, 6)          # Entier dans {1, 2, 3, 4, 5, 6} (6 INCLUS)\nu = random.uniform(-1.0, 1.0)      # Flottant uniforme sur [-1, 1]\nurne = [\"R\", \"R\", \"V\", \"B\"]\ntirage_sans_remise = random.sample(urne, k=2)\nrandom.shuffle(urne)               # Mélange EN PLACE (retourne None)\n\n# Application classique MPSI : Estimation de pi par Monte-Carlo\ndef estimation_pi(n_points: int) -> float:\n    dans_disque = 0\n    for _ in range(n_points):\n        x = random.uniform(-1.0, 1.0)\n        y = random.uniform(-1.0, 1.0)\n        if x**2 + y**2 <= 1.0:\n            dans_disque += 1\n    return 4.0 * dans_disque / n_points\n\nprint(f\"Approximation de pi (N=100 000) : {estimation_pi(100_000):.5f}\")",
+          "sortie_attendue": "Approximation de pi (N=100 000) : 3.14072"
+        }
+      ]
+    },
+    {
+      "id": "chap_3",
+      "titre": "3. Calcul scientifique vectorisé avec NumPy",
+      "resume_cours": [
+        "La structure centrale de NumPy est le tableau homogène multidimensionnel np.ndarray, stocké en mémoire contiguë en C.",
+        "La vectorisation applique une opération élément par élément via des fonctions universelles (ufunc) compilées, éliminant les boucles for Python lentes.",
+        "Une extraction par tranche (slicing) sur un ndarray renvoie une VUE sur les données originales (toute modification affecte le tableau source), contrairement aux listes Python."
+      ],
+      "illustration_animee_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 220' width='100%' style='background:#0f172a;border-radius:10px;font-family:monospace'><text x='360' y='26' fill='#f8fafc' font-size='14' font-weight='bold' text-anchor='middle'>Vectorisation NumPy : opération ufunc simultanée sur mémoire contiguë</text><text x='45' y='72' fill='#38bdf8' font-size='12' font-weight='bold'>X (float64)</text><g transform='translate(145,50)'><rect x='0' y='0' width='90' height='34' fill='#1e293b' stroke='#38bdf8'/><text x='45' y='22' fill='#f8fafc' font-size='12' text-anchor='middle'>0.0</text><rect x='90' y='0' width='90' height='34' fill='#1e293b' stroke='#38bdf8'/><text x='135' y='22' fill='#f8fafc' font-size='12' text-anchor='middle'>1.5708</text><rect x='180' y='0' width='90' height='34' fill='#1e293b' stroke='#38bdf8'/><text x='225' y='22' fill='#f8fafc' font-size='12' text-anchor='middle'>3.1416</text><rect x='270' y='0' width='90' height='34' fill='#1e293b' stroke='#38bdf8'/><text x='315' y='22' fill='#f8fafc' font-size='12' text-anchor='middle'>4.7124</text></g><rect x='145' y='102' width='360' height='30' rx='6' fill='#312e81' stroke='#818cf8'/><text x='325' y='121' fill='#c7d2fe' font-size='12' font-weight='bold' text-anchor='middle'>Y = np.sin(X)  [Boucle C vectorisée sans interpréteur Python]</text><text x='45' y='174' fill='#22c55e' font-size='12' font-weight='bold'>Y (float64)</text><g transform='translate(145,152)'><rect x='0' y='0' width='90' height='34' fill='#1e293b' stroke='#22c55e'/><text x='45' y='22' fill='#86efac' font-size='12' text-anchor='middle'>0.0</text><rect x='90' y='0' width='90' height='34' fill='#1e293b' stroke='#22c55e'/><text x='135' y='22' fill='#86efac' font-size='12' text-anchor='middle'>1.0</text><rect x='180' y='0' width='90' height='34' fill='#1e293b' stroke='#22c55e'/><text x='225' y='22' fill='#86efac' font-size='12' text-anchor='middle'>0.0</text><rect x='270' y='0' width='90' height='34' fill='#1e293b' stroke='#22c55e'/><text x='315' y='22' fill='#86efac' font-size='12' text-anchor='middle'>-1.0</text></g><rect x='145' y='50' width='360' height='34' fill='none' stroke='#facc15' stroke-width='2.5'><animate attributeName='y' values='50;102;152;50' dur='2.4s' repeatCount='indefinite'/></rect><text x='540' y='115' fill='#facc15' font-size='11'>1 instruction SIMD</text><text x='540' y='132' fill='#94a3b8' font-size='11'>~50x à 100x plus rapide</text></svg>",
+      "blocs_de_code": [
+        {
+          "titre": "Création de tableaux NumPy et attributs fondamentaux",
+          "description": "Différence essentielle entre np.arange (pas fixé) et np.linspace (nombre de points fixé, bornes incluses).",
+          "langage": "python",
+          "code": "import numpy as np\n\n# Tableaux 1D et 2D\nv = np.array([1, 2, 3, 4], dtype=float)\nM = np.zeros((2, 3))                  # Matrice 2 lignes x 3 colonnes de 0.0\nI = np.eye(3)                         # Matrice identité de taille 3\n\n# Discrétisation d'un intervalle\nx_arange = np.arange(0.0, 1.0, 0.25)  # [0.0, 0.25, 0.5, 0.75] (1.0 EXCLU)\nx_lin = np.linspace(0.0, 1.0, 5)      # [0.0, 0.25, 0.5, 0.75, 1.0] (1.0 INCLUS)\n\nprint(\"M.shape :\", M.shape, \"| M.ndim :\", M.ndim, \"| M.size :\", M.size)\nprint(\"linspace :\", x_lin)",
+          "sortie_attendue": "M.shape : (2, 3) | M.ndim : 2 | M.size : 6\nlinspace : [0.   0.25 0.5  0.75 1.  ]"
+        },
+        {
+          "titre": "Indexation 2D, filtrage booléen et piège vue vs copie",
+          "description": "Manipulation matricielle et précautions indispensables pour éviter les effets de bord.",
+          "langage": "python",
+          "code": "import numpy as np\n\nA = np.array([[10, 20, 30],\n              [40, 50, 60],\n              [70, 80, 90]])\n\n# Extraction de lignes, colonnes et sous-matrices\nligne_1 = A[1, :]          # [40, 50, 60]\ncol_2 = A[:, 2]            # [30, 60, 90]\nsous_mat = A[0:2, 1:3]     # [[20, 30], [50, 60]]\n\n# ATTENTION : sous_mat est une VUE ! Modifier sous_mat modifie A :\nsous_mat[0, 0] = -999\nprint(\"A[0, 1] modifié par effet de bord :\", A[0, 1])\n\n# Pour isoler les données, il faut explicitement copier :\ncopie_propre = A[0:2, 1:3].copy()\n\n# Filtrage booléen (masque)\npositifs = A[A > 45]\nprint(\"Éléments > 45 :\", positifs)",
+          "sortie_attendue": "A[0, 1] modifié par effet de bord : -999\nÉléments > 45 : [50 60 70 80 90]"
+        },
+        {
+          "titre": "Vectorisation, agrégations selon un axe (axis) et algèbre linéaire",
+          "description": "Distinction fondamentale entre le produit terme à terme (*) et le produit matriciel (@).",
+          "langage": "python",
+          "code": "import numpy as np\n\n# 1. Évaluation vectorisée d'une fonction sur 1000 points sans boucle for\nx = np.linspace(-2 * np.pi, 2 * np.pi, 1000)\ny = np.exp(-0.1 * x**2) * np.cos(x)\n\n# 2. Agrégations selon les axes d'une matrice (2 lignes, 3 colonnes)\nM = np.array([[1.0, 2.0, 3.0],\n              [4.0, 5.0, 6.0]])\nprint(\"Somme totale :\", np.sum(M))\nprint(\"Somme par colonne (axis=0) :\", np.sum(M, axis=0))  # [5., 7., 9.]\nprint(\"Moyenne par ligne (axis=1) :\", np.mean(M, axis=1)) # [2., 5.]\n\n# 3. Algèbre linéaire (résolution de système linéaire A * X = B)\nA = np.array([[2.0, 1.0],\n              [1.0, 3.0]])\nB = np.array([5.0, 10.0])\n\nproduit_hadamard = A * A     # Terme à terme : [[4, 1], [1, 9]]\nproduit_matriciel = A @ A    # Produit matriciel : [[5, 5], [5, 10]]\nX = np.linalg.solve(A, B)    # Résout 2x + y = 5 et x + 3y = 10 -> [1., 3.]\nprint(\"Solution du système A @ X = B :\", X)",
+          "sortie_attendue": "Somme totale : 21.0\nSomme par colonne (axis=0) : [5. 7. 9.]\nMoyenne par ligne (axis=1) : [2. 5.]\nSolution du système A @ X = B : [1. 3.]"
+        }
+      ]
+    },
+    {
+      "id": "chap_4",
+      "titre": "4. Représentation graphique scientifique avec Matplotlib",
+      "resume_cours": [
+        "Le sous-module matplotlib.pyplot (importé sous l'alias plt) permet de tracer des courbes, nuages de points et histogrammes.",
+        "En épreuve de concours, tout graphique doit comporter : un titre, des noms d'axes (avec unités si physique), une légende (si plusieurs courbes) et une grille.",
+        "Pour visualiser fidèlement un cercle ou une courbe paramétrée orthonormée, il faut imposer plt.axis('equal')."
+      ],
+      "illustration_animee_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 200' width='100%' style='background:#0f172a;border-radius:10px;font-family:monospace'><text x='360' y='26' fill='#f8fafc' font-size='14' font-weight='bold' text-anchor='middle'>Pipeline standard d'un tracé scientifique en Python</text><rect x='25' y='60' width='185' height='80' rx='8' fill='#1e293b' stroke='#38bdf8' stroke-width='2'/><text x='117' y='92' fill='#38bdf8' font-size='12' font-weight='bold' text-anchor='middle'>1. Échantillonnage</text><text x='117' y='115' fill='#cbd5e1' font-size='11' text-anchor='middle'>x = np.linspace(a, b, N)</text><rect x='265' y='60' width='190' height='80' rx='8' fill='#1e293b' stroke='#a855f7' stroke-width='2'/><text x='360' y='92' fill='#a855f7' font-size='12' font-weight='bold' text-anchor='middle'>2. Calcul vectoriel</text><text x='360' y='115' fill='#cbd5e1' font-size='11' text-anchor='middle'>y = f(x)  (ufunc NumPy)</text><rect x='510' y='60' width='185' height='80' rx='8' fill='#1e293b' stroke='#22c55e' stroke-width='2'/><text x='602' y='92' fill='#22c55e' font-size='12' font-weight='bold' text-anchor='middle'>3. Rendu &amp; Habillage</text><text x='602' y='115' fill='#cbd5e1' font-size='11' text-anchor='middle'>plt.plot(x, y) + legend</text><path d='M 212 100 L 260 100' stroke='#facc15' stroke-width='2.5'/><polygon points='260,95 268,100 260,105' fill='#facc15'/><path d='M 457 100 L 505 100' stroke='#facc15' stroke-width='2.5'/><polygon points='505,95 513,100 505,105' fill='#facc15'/><circle cy='100' r='5' fill='#facc15'><animate attributeName='cx' values='212;265;455;510' dur='2.2s' repeatCount='indefinite'/></circle><text x='360' y='175' fill='#94a3b8' font-size='11' text-anchor='middle'>N trop petit =&gt; ligne brisée visible | N = 500 à 1000 =&gt; courbe lisse</text></svg>",
+      "blocs_de_code": [
+        {
+          "titre": "Tracé complet d'une fonction et de sa tangente (standard concours)",
+          "description": "Exemple complet respectant toutes les exigences de présentation des épreuves de physique et d'informatique.",
+          "langage": "python",
+          "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\n# 1. Préparation des données\nx = np.linspace(-1.5, 2.5, 400)\ny = np.exp(-x) * np.sin(3 * x)\ntangente = 3 * x  # Développement limité à l'ordre 1 en 0 : exp(-x)sin(3x) ~ 3x\n\n# 2. Création de la figure et tracés\nplt.figure(figsize=(8, 5))\nplt.plot(x, y, color=\"navy\", linewidth=2, label=r\"$f(x) = e^{-x}\\sin(3x)$\")\nplt.plot(x, tangente, color=\"crimson\", linestyle=\"--\", label=\"Tangente en 0 ($y = 3x$)\")\nplt.scatter([0], [0], color=\"black\", zorder=5, label=\"Point $O(0,0)$\")\n\n# 3. Habillage obligatoire\nplt.title(\"Oscillations amorties et approximation linéaire en 0\")\nplt.xlabel(\"Temps adimensionné $x$\")\nplt.ylabel(\"Amplitude $f(x)$\")\nplt.ylim(-1.5, 2.0)\nplt.grid(True, linestyle=\":\", alpha=0.7)\nplt.legend()\n\n# 4. Affichage ou export\nplt.tight_layout()\nplt.show()",
+          "sortie_attendue": "Fenêtre graphique affichant la courbe amortie bleue, la tangente rouge en pointillés en (0,0), avec légende, titre et grille."
+        },
+        {
+          "titre": "Subplots : Courbe paramétrée orthonormée et histogramme statistique",
+          "description": "Utilisation de plt.subplots(1, 2) pour juxtaposer deux représentations graphiques distinctes.",
+          "langage": "python",
+          "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\nfig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5))\n\n# Sous-graphique 1 : Courbe de Lissajous (repère orthonormé)\nt = np.linspace(0, 2 * np.pi, 1000)\nax1.plot(np.sin(3 * t), np.sin(4 * t), color=\"teal\")\nax1.set_title(\"Courbe de Lissajous (3:4)\")\nax1.set_xlabel(\"x(t)\")\nax1.set_ylabel(\"y(t)\")\nax1.axis(\"equal\")  # Indispensable pour respecter les proportions géométriques\nax1.grid(True)\n\n# Sous-graphique 2 : Histogramme d'une loi normale centrée réduite\nechantillon = np.random.normal(loc=0.0, scale=1.0, size=10_000)\nax2.hist(echantillon, bins=40, density=True, color=\"steelblue\", edgecolor=\"white\", alpha=0.8)\nu = np.linspace(-4, 4, 200)\nax2.plot(u, (1 / np.sqrt(2 * np.pi)) * np.exp(-u**2 / 2), color=\"darkorange\", linewidth=2, label=\"Densité $\\mathcal{N}(0,1)$\")\nax2.set_title(\"Simulation loi normale (N = 10 000)\")\nax2.legend()\nax2.grid(True)\n\nplt.tight_layout()\nplt.show()",
+          "sortie_attendue": "Figure double : à gauche la courbe fermée de Lissajous en repère orthonormé, à droite l'histogramme normalisé superposé à la gaussienne théorique."
+        }
+      ]
+    },
+    {
+      "id": "chap_5",
+      "titre": "5. Fiche réflexe : Pièges classiques en DS et TP de MPSI",
+      "resume_cours": [
+        "Toujours vérifier le type de l'objet manipulé : liste Python vs np.ndarray.",
+        "Ne jamais mélanger les fonctions scalaires de math avec les tableaux NumPy.",
+        "Vérifier systématiquement les dimensions (.shape) avant toute opération matricielle."
+      ],
+      "blocs_de_code": [
+        {
+          "titre": "Top 5 des erreurs fréquentes et leurs corrections",
+          "description": "Exemples commentés des erreurs les plus sanctionnées aux écrits et TP d'informatique.",
+          "langage": "python",
+          "code": "import math\nimport numpy as np\n\nX = np.array([1.0, 4.0, 9.0])\n\n# PIÈGE 1 : Appeler math.sqrt sur un tableau NumPy\n# math.sqrt(X)          -> TypeError: only length-1 arrays can be converted to Python scalars\nracines = np.sqrt(X)    # CORRECT : [1., 2., 3.]\n\n# PIÈGE 2 : L'opérateur + sur une list vs un ndarray\nL = [1, 2, 3]\nprint(\"Liste L + L :\", L + L)       # Concaténation : [1, 2, 3, 1, 2, 3]\nprint(\"Array X + X :\", X + X)       # Addition vectorielle : [2., 8., 18.]\n\n# PIÈGE 3 : Produit matriciel (*) vs (@)\nA = np.array([[1, 2], [3, 4]])\nB = np.array([[0, 1], [1, 0]])\nprint(\"A * B (terme à terme) :\\n\", A * B)\nprint(\"A @ B (matriciel) :\\n\", A @ B)\n\n# PIÈGE 4 : Confondre np.random.randint(a, b) et random.randint(a, b)\n# random.randint(1, 6)    -> tire dans {1, 2, 3, 4, 5, 6} (6 inclus)\n# np.random.randint(1, 6) -> tire dans {1, 2, 3, 4, 5}    (6 EXCLU !)",
+          "sortie_attendue": "Liste L + L : [1, 2, 3, 1, 2, 3]\nArray X + X : [ 2.  8. 18.]\nA * B (terme à terme) :\n [[0 2]\n [3 0]]\nA @ B (matriciel) :\n [[2 1]\n [4 3]]"
+        }
+      ]
+    }
+  ]
+}

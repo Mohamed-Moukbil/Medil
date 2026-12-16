@@ -1,0 +1,215 @@
+{
+  "cours": {
+    "titre": "Les Algorithmes de Tri",
+    "niveau": "CPGE MPSI - Informatique Tronc Commun (IPT)",
+    "langage": "Python 3",
+    "objectifs_pedagogiques": [
+      "Comprendre le problème du tri et ses enjeux de complexité",
+      "Maîtriser les tris quadratiques : tri par sélection et tri par insertion",
+      "Maîtriser les tris quasi-linéaires (Diviser pour régner) : tri fusion et tri rapide",
+      "Savoir prouver la terminaison et la correction (invariants de boucle)",
+      "Connaître la borne inférieure théorique des tris par comparaison"
+    ],
+    "sections": [
+      {
+        "id": "intro",
+        "titre": "1. Introduction, Terminologie et Spécifications",
+        "contenu": {
+          "definition": "Trier une liste L de n éléments munis d'une relation d'ordre total (<=) consiste à trouver une permutation sigma de {0, ..., n-1} telle que L[sigma(0)] <= L[sigma(1)] <= ... <= L[sigma(n-1)].",
+          "proprietes_cles": [
+            {
+              "nom": "Tri en place",
+              "description": "L'algorithme modifie directement la liste d'entrée sans allouer de structure auxiliaire de taille O(n). Complexité spatiale auxiliaire en O(1) (ou O(log n) pour la pile d'appels récursifs)."
+            },
+            {
+              "nom": "Tri stable",
+              "description": "Deux éléments égaux conservent leur ordre relatif initial après le tri. Crucial lorsqu'on trie des objets selon plusieurs clés successives."
+            },
+            {
+              "nom": "Tri par comparaison",
+              "description": "L'algorithme n'accède aux éléments que via des comparaisons (<, <=, ==). Sa complexité dans le pire des cas est minorée par Omega(n log n)."
+            }
+          ]
+        }
+      },
+      {
+        "id": "tri_insertion",
+        "titre": "2. Le Tri par Insertion (Quadratique)",
+        "contenu": {
+          "principe": "On parcourt le tableau de gauche à droite. À l'étape i, le sous-tableau L[0..i-1] est déjà trié. On insère l'élément L[i] à sa place correcte dans cette partie triée en décalant les éléments plus grands vers la droite.",
+          "animation_ascii": [
+            "Tableau initial : [ 5 | 2 | 4 | 6 | 1 | 3 ]  (Partie triée entre crochets)",
+            "Étape i=1 (val=2) : [ 5 ] 2 | 4 | 6 | 1 | 3  -->  [ 2 | 5 ] 4 | 6 | 1 | 3",
+            "Étape i=2 (val=4) : [ 2 | 5 ] 4 | 6 | 1 | 3  -->  [ 2 | 4 | 5 ] 6 | 1 | 3",
+            "Étape i=3 (val=6) : [ 2 | 4 | 5 ] 6 | 1 | 3  -->  [ 2 | 4 | 5 | 6 ] 1 | 3",
+            "Étape i=4 (val=1) : [ 2 | 4 | 5 | 6 ] 1 | 3  -->  [ 1 | 2 | 4 | 5 | 6 ] 3",
+            "Étape i=5 (val=3) : [ 1 | 2 | 4 | 5 | 6 ] 3  -->  [ 1 | 2 | 3 | 4 | 5 | 6 ]"
+          ],
+          "code_python": "def tri_insertion(L: list) -> None:\n    \"\"\"Trie la liste L en place par insertion.\"\"\"\n    n = len(L)\n    for i in range(1, n):\n        cle = L[i]\n        j = i - 1\n        # Décalage des éléments strictement supérieurs à cle\n        while j >= 0 and L[j] > cle:\n            L[j + 1] = L[j]\n            j -= 1\n        L[j + 1] = cle",
+          "preuve_correction": {
+            "invariant_boucle": "Au début de chaque itération i de la boucle for, le sous-tableau L[0..i-1] contient les mêmes éléments qu'initialement, mais triés par ordre croissant.",
+            "terminaison": "La boucle for effectue n-1 tours. Dans la boucle while, j est un entier naturel qui décroît strictement à chaque étape (variant de boucle : j + 1 >= 0)."
+          },
+          "complexite": {
+            "pire_cas": "O(n^2) - Tableau trié par ordre décroissant (n(n-1)/2 comparaisons et décalages).",
+            "meilleur_cas": "O(n) - Tableau déjà trié (0 décalage, n-1 comparaisons).",
+            "cas_moyen": "O(n^2)",
+            "espace": "O(1) (En place)",
+            "stabilite": true
+          }
+        }
+      },
+      {
+        "id": "tri_selection",
+        "titre": "3. Le Tri par Sélection (Quadratique)",
+        "contenu": {
+          "principe": "À chaque étape i, on recherche l'indice du minimum dans le sous-tableau non trié L[i..n-1] et on l'échange avec L[i].",
+          "animation_ascii": [
+            "Initial   : [ 29 | 10 | 14 | 37 | 13 ]",
+            "i=0 (min=10) : [ 10 ] 29 | 14 | 37 | 13  (Échange 29 et 10)",
+            "i=1 (min=13) : [ 10 | 13 ] 14 | 37 | 29  (Échange 29 et 13)",
+            "i=2 (min=14) : [ 10 | 13 | 14 ] 37 | 29  (14 déjà en place)",
+            "i=3 (min=29) : [ 10 | 13 | 14 | 29 ] 37  (Échange 37 et 29)"
+          ],
+          "code_python": "def tri_selection(L: list) -> None:\n    \"\"\"Trie la liste L en place par sélection du minimum.\"\"\"\n    n = len(L)\n    for i in range(n - 1):\n        idx_min = i\n        for j in range(i + 1, n):\n            if L[j] < L[idx_min]:\n                idx_min = j\n        # Échange\n        L[i], L[idx_min] = L[idx_min], L[i]",
+          "complexite": {
+            "pire_cas": "O(n^2)",
+            "meilleur_cas": "O(n^2) - Même si le tableau est trié, il faut chercher le minimum.",
+            "cas_moyen": "O(n^2)",
+            "nombre_echanges": "O(n) au maximum (avantage si l'écriture en mémoire est coûteuse).",
+            "espace": "O(1) (En place)",
+            "stabilite": false
+          }
+        }
+      },
+      {
+        "id": "tri_fusion",
+        "titre": "4. Le Tri Fusion - Merge Sort (Diviser pour Régner)",
+        "contenu": {
+          "principe": "1. Diviser : couper la liste en deux moitiés de tailles égales.\n2. Régner : trier récursivement chaque moitié.\n3. Combiner : fusionner les deux sous-listes triées en une seule liste triée en O(n).",
+          "illustration_arbre": [
+            "              [ 38, 27, 43, 3, 9, 82, 10 ]",
+            "                 /                    \\",
+            "        [ 38, 27, 43, 3 ]        [ 9, 82, 10 ]      <-- DIVISER",
+            "           /         \\              /        \\",
+            "      [ 38, 27 ]   [ 43, 3 ]    [ 9, 82 ]   [ 10 ]",
+            "       /     \\      /     \\      /     \\       |",
+            "     [38]   [27]  [43]   [3]   [9]    [82]   [10]   <-- CAS DE BASE",
+            "       \\     /      \\     /      \\     /       |",
+            "      [ 27, 38 ]   [ 3, 43 ]    [ 9, 82 ]   [ 10 ]  <-- FUSIONNER",
+            "           \\         /              \\        /",
+            "        [ 3, 27, 38, 43 ]        [ 9, 10, 82 ]",
+            "                 \\                    /",
+            "              [ 3, 9, 10, 27, 38, 43, 82 ]"
+          ],
+          "code_python": "def fusion(L1: list, L2: list) -> list:\n    \"\"\"Fusionne deux listes triées en une nouvelle liste triée (O(n1 + n2)).\"\"\"\n    i, j = 0, 0\n    n1, n2 = len(L1), len(L2)\n    res = []\n    while i < n1 and j < n2:\n        if L1[i] <= L2[j]:  # <= garantit la stabilité\n            res.append(L1[i])\n            i += 1\n        else:\n            res.append(L2[j])\n            j += 1\n    # Ajout des éléments restants\n    res.extend(L1[i:])\n    res.extend(L2[j:])\n    return res\n\ndef tri_fusion(L: list) -> list:\n    \"\"\"Renvoie une nouvelle liste contenant les éléments de L triés.\"\"\"\n    n = len(L)\n    if n <= 1:\n        return L[:]\n    milieu = n // 2\n    gauche = tri_fusion(L[:milieu])\n    droite = tri_fusion(L[milieu:])\n    return fusion(gauche, droite)",
+          "analyse_complexite": {
+            "equation_recurrence": "C(n) = 2 * C(n/2) + O(n)",
+            "pire_cas": "O(n log n)",
+            "meilleur_cas": "O(n log n)",
+            "cas_moyen": "O(n log n)",
+            "espace": "O(n) (Nécessite un tableau auxiliaire pour la fusion, non en place)",
+            "stabilite": true
+          }
+        }
+      },
+      {
+        "id": "tri_rapide",
+        "titre": "5. Le Tri Rapide - Quick Sort (Diviser pour Régner)",
+        "contenu": {
+          "principe": "Choisir un élément appelé 'pivot'. Réorganiser (partitionner) le tableau en place de sorte que tous les éléments inférieurs ou égaux au pivot soient à sa gauche, et les éléments strictement supérieurs à sa droite. Appliquer récursivement sur les deux sous-tableaux.",
+          "animation_partition_lomuto": [
+            "Tableau : [ 10 | 80 | 30 | 90 | 40 | 50 | 70 ]  (Pivot = 70, dernier élément)",
+            "i = -1 (frontière des éléments <= pivot)",
+            "j=0 (10 <= 70) -> i=0, échange L[0],L[0] : [ 10 | 80 | 30 | 90 | 40 | 50 | 70 ]",
+            "j=1 (80 > 70)  -> rien                   : [ 10 | 80 | 30 | 90 | 40 | 50 | 70 ]",
+            "j=2 (30 <= 70) -> i=1, échange L[1],L[2] : [ 10 | 30 | 80 | 90 | 40 | 50 | 70 ]",
+            "j=3 (90 > 70)  -> rien                   : [ 10 | 30 | 80 | 90 | 40 | 50 | 70 ]",
+            "j=4 (40 <= 70) -> i=2, échange L[2],L[4] : [ 10 | 30 | 40 | 90 | 80 | 50 | 70 ]",
+            "j=5 (50 <= 70) -> i=3, échange L[3],L[5] : [ 10 | 30 | 40 | 50 | 80 | 90 | 70 ]",
+            "Fin boucle -> échange pivot avec L[i+1]  : [ 10 | 30 | 40 | 50 | (70) | 90 | 80 ]"
+          ],
+          "code_python": "def partition(L: list, debut: int, fin: int) -> int:\n    \"\"\"Partitionne L[debut..fin] autour du pivot L[fin] (Schéma de Lomuto).\"\"\"\n    pivot = L[fin]\n    i = debut - 1\n    for j in range(debut, fin):\n        if L[j] <= pivot:\n            i += 1\n            L[i], L[j] = L[j], L[i]\n    L[i + 1], L[fin] = L[fin], L[i + 1]\n    return i + 1\n\ndef tri_rapide_rec(L: list, debut: int, fin: int) -> None:\n    if debut < fin:\n        idx_pivot = partition(L, debut, fin)\n        tri_rapide_rec(L, debut, idx_pivot - 1)\n        tri_rapide_rec(L, idx_pivot + 1, fin)\n\ndef tri_rapide(L: list) -> None:\n    \"\"\"Trie la liste L en place par tri rapide.\"\"\"\n    tri_rapide_rec(L, 0, len(L) - 1)",
+          "variante_randomisee": "Pour éviter le pire cas O(n^2) sur des entrées déjà triées, on échange L[fin] avec un élément choisi aléatoirement dans L[debut..fin] avant de partitionner.",
+          "analyse_complexite": {
+            "pire_cas": "O(n^2) - Pivot systématiquement minimum ou maximum (tableau déjà trié avec pivot fixe).",
+            "meilleur_cas": "O(n log n) - Pivot coupe toujours le tableau en deux parts égales.",
+            "cas_moyen": "O(n log n) - Très rapide en pratique grâce à la localité du cache.",
+            "espace": "O(log n) en moyenne, O(n) dans le pire cas (hauteur de la pile d'appels récursifs).",
+            "stabilite": false
+          }
+        }
+      },
+      {
+        "id": "tris_lineaires_et_theorie",
+        "titre": "6. Limites théoriques et Tris linéaires (Hors comparaison)",
+        "contenu": {
+          "theoreme_borne_inferieure": {
+            "enonce": "Tout algorithme de tri par comparaison effectue au moins Omega(n log_2(n)) comparaisons dans le pire des cas.",
+            "idee_preuve": "Arbre de décision binaire : il existe n! permutations possibles en sortie. Un arbre binaire de hauteur h possède au plus 2^h feuilles. Il faut 2^h >= n!, d'où h >= log_2(n!) ~ n log_2(n) (formule de Stirling)."
+          },
+          "tri_comptage_illustration": "Si les éléments sont des entiers dans [0, k] avec k = O(n), on peut trier en O(n + k) sans comparaison en comptant les occurrences.",
+          "code_python_tri_comptage": "def tri_comptage(L: list[int], k: int) -> list[int]:\n    \"\"\"Trie une liste d'entiers compris entre 0 et k inclus en O(n + k).\"\"\"\n    compteur = [0] * (k + 1)\n    for x in L:\n        compteur[x] += 1\n    \n    res = []\n    for valeur in range(k + 1):\n        res.extend([valeur] * compteur[valeur])\n    return res"
+        }
+      },
+      {
+        "id": "python_natif",
+        "titre": "7. Le Tri natif en Python : Timsort",
+        "contenu": {
+          "fonctions": {
+            "L.sort()": "Méthode qui trie la liste L en place (renvoie None).",
+            "sorted(L)": "Fonction qui renvoie une nouvelle liste triée sans modifier L."
+          },
+          "algorithme_sous_jacent": "Timsort : algorithme hybride combinant le tri fusion et le tri par insertion (utilisé sur des petits blocs appelés 'runs' de taille 32 à 64). Complexité : O(n log n) au pire, O(n) au meilleur, stable."
+        }
+      }
+    ],
+    "tableau_comparatif_recapitulatif": [
+      {
+        "algorithme": "Tri par sélection",
+        "meilleur_cas": "O(n^2)",
+        "cas_moyen": "O(n^2)",
+        "pire_cas": "O(n^2)",
+        "memoire_auxiliaire": "O(1)",
+        "en_place": true,
+        "stable": false
+      },
+      {
+        "algorithme": "Tri par insertion",
+        "meilleur_cas": "O(n)",
+        "cas_moyen": "O(n^2)",
+        "pire_cas": "O(n^2)",
+        "memoire_auxiliaire": "O(1)",
+        "en_place": true,
+        "stable": true
+      },
+      {
+        "algorithme": "Tri fusion",
+        "meilleur_cas": "O(n log n)",
+        "cas_moyen": "O(n log n)",
+        "pire_cas": "O(n log n)",
+        "memoire_auxiliaire": "O(n)",
+        "en_place": false,
+        "stable": true
+      },
+      {
+        "algorithme": "Tri rapide",
+        "meilleur_cas": "O(n log n)",
+        "cas_moyen": "O(n log n)",
+        "pire_cas": "O(n^2)",
+        "memoire_auxiliaire": "O(log n)",
+        "en_place": true,
+        "stable": false
+      },
+      {
+        "algorithme": "Timsort (Python)",
+        "meilleur_cas": "O(n)",
+        "cas_moyen": "O(n log n)",
+        "pire_cas": "O(n log n)",
+        "memoire_auxiliaire": "O(n)",
+        "en_place": false,
+        "stable": true
+      }
+    ]
+  }
+}

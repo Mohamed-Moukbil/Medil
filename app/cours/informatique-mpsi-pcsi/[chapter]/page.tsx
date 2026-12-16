@@ -12,6 +12,8 @@ import {
   getInformatiqueChapterNeighbours,
   informatiqueChapterPath,
 } from "@/lib/content/informatique-mpsi-pcsi";
+import { MathsRichCourse } from "@/components/content/maths-rich-course";
+import { loadInformatiqueRichChapter } from "@/lib/content/informatique-rich-chapters";
 import { renderRichText } from "@/lib/content/rich-text";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
 
@@ -45,6 +47,10 @@ export default async function InformatiqueChapterPage({ params }: ChapterPagePro
   if (!chapter) notFound();
 
   const { previous, next } = getInformatiqueChapterNeighbours(chapter.id);
+  const richContent =
+    chapter.richContent ?? (await loadInformatiqueRichChapter(chapter.id));
+  const sectionCount =
+    richContent?.sections.length ?? chapter.richSectionCount ?? chapter.sections.length;
   const programmeUrl = INFORMATIQUE_MPSI_PCSI_COURSE.sources[0]?.url;
 
   return (
@@ -89,8 +95,8 @@ export default async function InformatiqueChapterPage({ params }: ChapterPagePro
             </p>
             <div className="maths-course-facts">
               <span>
-                <strong>{chapter.sections.length}</strong>
-                <small>section{chapter.sections.length === 1 ? "" : "s"}</small>
+                <strong>{sectionCount}</strong>
+                <small>section{sectionCount === 1 ? "" : "s"}</small>
               </span>
               <span>
                 <strong>{chapter.number}</strong>
@@ -132,7 +138,10 @@ export default async function InformatiqueChapterPage({ params }: ChapterPagePro
             </ul>
           </div>
 
-          {chapter.sections.map((section) => (
+          {richContent ? (
+            <MathsRichCourse content={richContent} />
+          ) : (
+            chapter.sections.map((section) => (
             <section
               className="maths-section-block"
               id={`${chapter.id}-${section.id}`}
@@ -163,7 +172,8 @@ export default async function InformatiqueChapterPage({ params }: ChapterPagePro
                 </div>
               </div>
             </section>
-          ))}
+            ))
+          )}
 
           <nav className="maths-course-pager" aria-label="Navigation entre les chapitres">
             {previous ? (

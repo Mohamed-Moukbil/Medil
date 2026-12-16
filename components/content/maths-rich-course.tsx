@@ -434,6 +434,20 @@ function RichBlockView({ block }: { block: MathsRichBlock }) {
         </article>
       );
 
+    case "code":
+      return (
+        <article className="rich-block rich-block--code">
+          <BlockHeader
+            label={block.language ? `Code ${block.language}` : "Code"}
+            icon="code"
+            title={block.title}
+          />
+          <pre className="rich-code">
+            <code>{block.code}</code>
+          </pre>
+        </article>
+      );
+
     case "text":
     default:
       return (

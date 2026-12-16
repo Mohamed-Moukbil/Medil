@@ -119,7 +119,9 @@ export default function InformatiqueMpsiPcsiPage() {
                         <span className="maths-course-row-title">{chapter.title}</span>
                       </span>
                       <span className="maths-course-row-meta">
-                        {chapter.sections.length} partie{chapter.sections.length === 1 ? "" : "s"}
+                        {chapter.richSectionCount ?? chapter.sections.length} partie{
+                          (chapter.richSectionCount ?? chapter.sections.length) === 1 ? "" : "s"
+                        }
                       </span>
                       <Icon name="arrowRight" />
                     </Link>

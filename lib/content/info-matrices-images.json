@@ -1,0 +1,202 @@
+{
+  "metadata": {
+    "titre": "Matrices de pixels et traitement d'images numériques",
+    "niveau": "CPGE MPSI — Informatique Tronc Commun",
+    "programme_officiel": "Représentation des données, tableaux multidimensionnels, parcours matriciels, complexité et algorithmique appliquée aux images",
+    "bibliotheques_requises": [
+      "numpy as np",
+      "matplotlib.pyplot as plt"
+    ],
+    "conventions_notation": {
+      "H": "Hauteur de l'image (nombre de lignes, indice i dans [0, H-1])",
+      "W": "Largeur de l'image (nombre de colonnes, indice j dans [0, W-1])",
+      "C": "Nombre de canaux (1 pour niveaux de gris, 3 pour RGB, 4 pour RGBA)"
+    }
+  },
+  "chapitres": [
+    {
+      "id": 1,
+      "titre": "Modélisation matricielle et codage numérique d'une image",
+      "resume": "Une image matricielle (bitmap) est modélisée par un tableau multidimensionnel (np.ndarray) où chaque case correspond à un pixel repéré par ses indices (ligne, colonne).",
+      "notions_cles": [
+        {
+          "nom": "Convention d'indexation matricielle vs cartésienne",
+          "detail": "Dans une matrice NumPy img, l'accès s'écrit img[i, j] où i est l'indice de ligne (axe vertical orienté vers le bas, de 0 à H-1) et j est l'indice de colonne (axe horizontal orienté vers la droite, de 0 à W-1). C'est l'inverse des coordonnées cartésiennes (x, y)."
+        },
+        {
+          "nom": "Types d'images et dimensions NumPy",
+          "detail": "Image binaire : matrice 2D (H, W) de booléens ou {0, 1}. Image en niveaux de gris : matrice 2D (H, W) d'entiers dans [0, 255] (0 = noir, 255 = blanc). Image couleur RGB : tenseur 3D (H, W, 3) superposant trois matrices (Rouge = canal 0, Vert = canal 1, Bleu = canal 2)."
+        },
+        {
+          "nom": "Quantification et poids mémoire",
+          "detail": "Avec un codage standard sur 8 bits par canal (type np.uint8), chaque valeur appartient à [0, 2^8 - 1] = [0, 255]. Une image RGB de définition H x W occupe non compressée : Taille = H * W * 3 octets."
+        }
+      ],
+      "pieges_concours": [
+        "Débordement arithmétique (Overflow uint8) : en np.uint8, 200 + 100 vaut 44 (modulo 256) et 50 - 80 vaut 226. Toujours convertir en np.int32 ou np.float64 avant de faire des sommes, moyennes ou soustractions, puis utiliser np.clip(res, 0, 255).astype(np.uint8).",
+        "Affichage avec plt.imshow() : sur une matrice 2D en niveaux de gris, Matplotlib utilise par défaut la palette colorée 'viridis'. Il faut impérativement préciser plt.imshow(img, cmap='gray', vmin=0, vmax=255).",
+        "Lecture avec plt.imread() : renvoie des flottants dans [0.0, 1.0] pour les fichiers .png, mais des entiers uint8 dans [0, 255] pour les fichiers .jpg."
+      ],
+      "illustration_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 260\" width=\"100%\" font-family=\"monospace\"><rect width=\"680\" height=\"260\" fill=\"#0f172a\" rx=\"10\"/><text x=\"20\" y=\"28\" fill=\"#38bdf8\" font-size=\"14\" font-weight=\"bold\">Indexation matricielle img[i, j] (H=4, W=5) et canaux RGB</text><g transform=\"translate(45, 55)\"><text x=\"95\" y=\"-8\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Colonnes j (0 à W-1) →</text><text x=\"-12\" y=\"75\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\" transform=\"rotate(-90 -12 75)\">Lignes i (0 à H-1) →</text><rect x=\"0\" y=\"0\" width=\"42\" height=\"36\" fill=\"#000000\" stroke=\"#475569\"/><text x=\"21\" y=\"22\" fill=\"#f8fafc\" font-size=\"11\" text-anchor=\"middle\">0</text><rect x=\"42\" y=\"0\" width=\"42\" height=\"36\" fill=\"#404040\" stroke=\"#475569\"/><text x=\"63\" y=\"22\" fill=\"#f8fafc\" font-size=\"11\" text-anchor=\"middle\">64</text><rect x=\"84\" y=\"0\" width=\"42\" height=\"36\" fill=\"#808080\" stroke=\"#475569\"/><text x=\"105\" y=\"22\" fill=\"#f8fafc\" font-size=\"11\" text-anchor=\"middle\">128</text><rect x=\"126\" y=\"0\" width=\"42\" height=\"36\" fill=\"#bfbfbf\" stroke=\"#475569\"/><text x=\"147\" y=\"22\" fill=\"#0f172a\" font-size=\"11\" text-anchor=\"middle\">191</text><rect x=\"168\" y=\"0\" width=\"42\" height=\"36\" fill=\"#ffffff\" stroke=\"#475569\"/><text x=\"189\" y=\"22\" fill=\"#0f172a\" font-size=\"11\" text-anchor=\"middle\">255</text><rect x=\"0\" y=\"36\" width=\"42\" height=\"36\" fill=\"#262626\" stroke=\"#475569\"/><text x=\"21\" y=\"58\" fill=\"#f8fafc\" font-size=\"11\" text-anchor=\"middle\">38</text><rect x=\"42\" y=\"36\" width=\"42\" height=\"36\" fill=\"#666666\" stroke=\"#475569\"/><text x=\"63\" y=\"58\" fill=\"#f8fafc\" font-size=\"11\" text-anchor=\"middle\">102</text><rect x=\"84\" y=\"36\" width=\"42\" height=\"36\" fill=\"#0284c7\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/><text x=\"105\" y=\"58\" fill=\"#ffffff\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">[1,2]</text><rect x=\"126\" y=\"36\" width=\"42\" height=\"36\" fill=\"#d9d9d9\" stroke=\"#475569\"/><text x=\"147\" y=\"58\" fill=\"#0f172a\" font-size=\"11\" text-anchor=\"middle\">217</text><rect x=\"168\" y=\"36\" width=\"42\" height=\"36\" fill=\"#e6e6e6\" stroke=\"#475569\"/><text x=\"189\" y=\"58\" fill=\"#0f172a\" font-size=\"11\" text-anchor=\"middle\">230</text><rect x=\"0\" y=\"72\" width=\"42\" height=\"36\" fill=\"#595959\" stroke=\"#475569\"/><text x=\"21\" y=\"94\" fill=\"#f8fafc\" font-size=\"11\" text-anchor=\"middle\">89</text><rect x=\"42\" y=\"72\" width=\"42\" height=\"36\" fill=\"#999999\" stroke=\"#475569\"/><text x=\"63\" y=\"94\" fill=\"#0f172a\" font-size=\"11\" text-anchor=\"middle\">153</text><rect x=\"84\" y=\"72\" width=\"42\" height=\"36\" fill=\"#cccccc\" stroke=\"#475569\"/><text x=\"105\" y=\"94\" fill=\"#0f172a\" font-size=\"11\" text-anchor=\"middle\">204</text><rect x=\"126\" y=\"72\" width=\"42\" height=\"36\" fill=\"#f2f2f2\" stroke=\"#475569\"/><text x=\"147\" y=\"94\" fill=\"#0f172a\" font-size=\"11\" text-anchor=\"middle\">242</text><rect x=\"168\" y=\"72\" width=\"42\" height=\"36\" fill=\"#737373\" stroke=\"#475569\"/><text x=\"189\" y=\"94\" fill=\"#f8fafc\" font-size=\"11\" text-anchor=\"middle\">115</text><rect x=\"0\" y=\"108\" width=\"42\" height=\"36\" fill=\"#1a1a1a\" stroke=\"#475569\"/><text x=\"21\" y=\"130\" fill=\"#f8fafc\" font-size=\"11\" text-anchor=\"middle\">26</text><rect x=\"42\" y=\"108\" width=\"42\" height=\"36\" fill=\"#4d4d4d\" stroke=\"#475569\"/><text x=\"63\" y=\"130\" fill=\"#f8fafc\" font-size=\"11\" text-anchor=\"middle\">77</text><rect x=\"84\" y=\"108\" width=\"42\" height=\"36\" fill=\"#8c8c8c\" stroke=\"#475569\"/><text x=\"105\" y=\"130\" fill=\"#0f172a\" font-size=\"11\" text-anchor=\"middle\">140</text><rect x=\"126\" y=\"108\" width=\"42\" height=\"36\" fill=\"#b3b3b3\" stroke=\"#475569\"/><text x=\"147\" y=\"130\" fill=\"#0f172a\" font-size=\"11\" text-anchor=\"middle\">179</text><rect x=\"168\" y=\"108\" width=\"42\" height=\"36\" fill=\"#333333\" stroke=\"#475569\"/><text x=\"189\" y=\"130\" fill=\"#f8fafc\" font-size=\"11\" text-anchor=\"middle\">51</text><text x=\"105\" y=\"168\" fill=\"#38bdf8\" font-size=\"11\" text-anchor=\"middle\">Pixel sélectionné : img[1, 2]</text></g><g transform=\"translate(310, 60)\"><text x=\"165\" y=\"-12\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Tenseur RGB : shape = (H, W, 3)</text><rect x=\"10\" y=\"15\" width=\"110\" height=\"90\" fill=\"#ef4444\" fill-opacity=\"0.35\" stroke=\"#ef4444\" stroke-width=\"2\"/><text x=\"65\" y=\"35\" fill=\"#fca5a5\" font-size=\"11\" text-anchor=\"middle\">Canal 0 : R</text><rect x=\"45\" y=\"40\" width=\"110\" height=\"90\" fill=\"#22c55e\" fill-opacity=\"0.35\" stroke=\"#22c55e\" stroke-width=\"2\"/><text x=\"100\" y=\"60\" fill=\"#86efac\" font-size=\"11\" text-anchor=\"middle\">Canal 1 : G</text><rect x=\"80\" y=\"65\" width=\"110\" height=\"90\" fill=\"#3b82f6\" fill-opacity=\"0.35\" stroke=\"#3b82f6\" stroke-width=\"2\"/><text x=\"135\" y=\"85\" fill=\"#93c5fd\" font-size=\"11\" text-anchor=\"middle\">Canal 2 : B</text><text x=\"215\" y=\"65\" fill=\"#e2e8f0\" font-size=\"11\">img[i, j] = [R, G, B]</text><text x=\"215\" y=\"85\" fill=\"#94a3b8\" font-size=\"11\">[255, 0, 0]   → Rouge</text><text x=\"215\" y=\"103\" fill=\"#94a3b8\" font-size=\"11\">[255, 255, 0] → Jaune</text><text x=\"215\" y=\"121\" fill=\"#94a3b8\" font-size=\"11\">[0, 0, 0]     → Noir</text><text x=\"215\" y=\"139\" fill=\"#94a3b8\" font-size=\"11\">[255, 255, 255]→ Blanc</text></g></svg>",
+      "blocs_de_code": [
+        {
+          "titre": "Création d'images synthétiques, lecture/écriture et gestion des types uint8",
+          "langage": "python",
+          "explication": "Génération d'un dégradé, d'un damier et d'un disque par équation cartésienne dans le repère matriciel, suivie de la démonstration du piège de débordement uint8.",
+          "complexite": "Temps : O(H * W) | Espace : O(H * W)",
+          "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\ndef creer_disque(H: int, W: int, ic: int, jc: int, rayon: float) -> np.ndarray:\n    \"\"\"Crée une image en niveaux de gris (H, W) contenant un disque blanc sur fond noir.\"\"\"\n    img = np.zeros((H, W), dtype=np.uint8)\n    for i in range(H):\n        for j in range(W):\n            # Distance euclidienne au centre (ic, jc)\n            if (i - ic)**2 + (j - jc)**2 <= rayon**2:\n                img[i, j] = 255\n    return img\n\ndef creer_damier(H: int, W: int, taille_case: int) -> np.ndarray:\n    \"\"\"Crée un damier noir et blanc de cases carrées de côté taille_case.\"\"\"\n    img = np.zeros((H, W), dtype=np.uint8)\n    for i in range(H):\n        for j in range(W):\n            if ((i // taille_case) + (j // taille_case)) % 2 == 0:\n                img[i, j] = 255\n    return img\n\ndef demonstration_overflow():\n    a = np.array([[200, 50]], dtype=np.uint8)\n    b = np.array([[100, 80]], dtype=np.uint8)\n    \n    # MAUVAIS : débordement modulo 256\n    somme_fausse = a + b          # [[44, 130]] au lieu de [[255, 130]]\n    diff_fausse = a - b           # [[100, 226]] au lieu de [[100, 0]]\n    \n    # BON : passage en int32 puis écrêtage (clip) dans [0, 255]\n    somme_juste = np.clip(a.astype(np.int32) + b.astype(np.int32), 0, 255).astype(np.uint8)\n    diff_juste = np.clip(a.astype(np.int32) - b.astype(np.int32), 0, 255).astype(np.uint8)\n    return somme_fausse, somme_juste, diff_fausse, diff_juste\n\n# Sauvegarde et affichage correct\ndisque = creer_disque(200, 300, 100, 150, 60)\nplt.imsave(\"disque.png\", disque, cmap=\"gray\", vmin=0, vmax=255)\n# plt.imshow(disque, cmap=\"gray\", vmin=0, vmax=255)\n# plt.axis(\"off\")\n# plt.show()"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "titre": "Transformations géométriques (opérations spatiales)",
+      "resume": "Les transformations géométriques déplacent les pixels sans modifier leurs valeurs d'intensité ou de couleur, en établissant une bijection entre les coordonnées de l'image source et celles de l'image destination.",
+      "notions_cles": [
+        {
+          "nom": "Symétries axiales (Miroir)",
+          "detail": "Symétrie horizontale (gauche-droite) : res[i, j] = img[i, W - 1 - j]. Symétrie verticale (haut-bas) : res[i, j] = img[H - 1 - i, j]."
+        },
+        {
+          "nom": "Rotations d'un quart de tour (90°)",
+          "detail": "Une image de dimensions (H, W) devient une image de dimensions (W, H). Rotation horaire (sens des aiguilles d'une montre) : res[j, H - 1 - i] = img[i, j]. Rotation trigonométrique (anti-horaire) : res[W - 1 - j, i] = img[i, j]."
+        },
+        {
+          "nom": "Rognage (Crop) et Sous-échantillonnage",
+          "detail": "Le rognage extrait une sous-matrice img[i1:i2, j1:j2]. Le sous-échantillonnage d'un facteur k prélève un pixel tous les k pixels : img[::k, ::k]."
+        }
+      ],
+      "animation_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 230\" width=\"100%\" font-family=\"monospace\"><rect width=\"680\" height=\"230\" fill=\"#0f172a\" rx=\"10\"/><text x=\"20\" y=\"26\" fill=\"#38bdf8\" font-size=\"13\" font-weight=\"bold\">Animation : Rotation 90° horaire (H=3, W=4) → (W=4, H=3)</text><g transform=\"translate(40, 50)\"><text x=\"80\" y=\"-8\" fill=\"#94a3b8\" font-size=\"11\" text-anchor=\"middle\">Source img (3x4)</text><rect x=\"0\" y=\"0\" width=\"160\" height=\"120\" fill=\"#1e293b\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"40\" y1=\"0\" x2=\"40\" y2=\"120\" stroke=\"#334155\"/><line x1=\"80\" y1=\"0\" x2=\"80\" y2=\"120\" stroke=\"#334155\"/><line x1=\"120\" y1=\"0\" x2=\"120\" y2=\"120\" stroke=\"#334155\"/><line x1=\"0\" y1=\"40\" x2=\"160\" y2=\"40\" stroke=\"#334155\"/><line x1=\"0\" y1=\"80\" x2=\"160\" y2=\"80\" stroke=\"#334155\"/><rect x=\"0\" y=\"0\" width=\"40\" height=\"40\" fill=\"#f59e0b\" fill-opacity=\"0.8\"/><text x=\"20\" y=\"24\" fill=\"#0f172a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">(0,0)</text><rect x=\"120\" y=\"80\" width=\"40\" height=\"40\" fill=\"#10b981\" fill-opacity=\"0.8\"/><text x=\"140\" y=\"104\" fill=\"#0f172a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">(2,3)</text></g><g transform=\"translate(250, 95)\"><path d=\"M 0 15 Q 60 -25 120 15\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.5\" stroke-dasharray=\"5,4\"/><polygon points=\"120,15 110,8 113,18\" fill=\"#38bdf8\"/><text x=\"60\" y=\"-12\" fill=\"#38bdf8\" font-size=\"11\" text-anchor=\"middle\">res[j, H-1-i]</text></g><g transform=\"translate(420, 40)\"><text x=\"60\" y=\"-8\" fill=\"#94a3b8\" font-size=\"11\" text-anchor=\"middle\">Destination res (4x3)</text><rect x=\"0\" y=\"0\" width=\"120\" height=\"160\" fill=\"#1e293b\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"40\" y1=\"0\" x2=\"40\" y2=\"160\" stroke=\"#334155\"/><line x1=\"80\" y1=\"0\" x2=\"80\" y2=\"160\" stroke=\"#334155\"/><line x1=\"0\" y1=\"40\" x2=\"120\" y2=\"40\" stroke=\"#334155\"/><line x1=\"0\" y1=\"80\" x2=\"120\" y2=\"80\" stroke=\"#334155\"/><line x1=\"0\" y1=\"120\" x2=\"120\" y2=\"120\" stroke=\"#334155\"/><rect x=\"80\" y=\"0\" width=\"40\" height=\"40\" fill=\"#f59e0b\"><animate attributeName=\"opacity\" values=\"0.2;1;1;0.2\" dur=\"3s\" repeatCount=\"indefinite\"/></rect><text x=\"100\" y=\"24\" fill=\"#0f172a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">(0,2)</text><rect x=\"0\" y=\"120\" width=\"40\" height=\"40\" fill=\"#10b981\"><animate attributeName=\"opacity\" values=\"0.2;1;1;0.2\" dur=\"3s\" begin=\"0.8s\" repeatCount=\"indefinite\"/></rect><text x=\"20\" y=\"144\" fill=\"#0f172a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">(3,0)</text></g></svg>",
+      "blocs_de_code": [
+        {
+          "titre": "Symétries et rotations 90° (versions boucles explicites et vectorisées NumPy)",
+          "langage": "python",
+          "explication": "Aux concours, on demande fréquemment d'écrire les algorithmes avec des boucles imbriquées sans utiliser de fonctions prédéfinies comme np.rot90 ou np.flip. Les deux versions sont données ci-dessous.",
+          "complexite": "Temps : O(H * W * C) | Espace : O(H * W * C)",
+          "code": "import numpy as np\n\ndef symetrie_horizontale(img: np.ndarray) -> np.ndarray:\n    \"\"\"Effet miroir gauche-droite compatible images gris (2D) et RGB (3D).\"\"\"\n    H, W = img.shape[0], img.shape[1]\n    res = np.zeros_like(img)\n    for i in range(H):\n        for j in range(W):\n            res[i, j] = img[i, W - 1 - j]\n    return res\n\ndef rotation_90_horaire(img: np.ndarray) -> np.ndarray:\n    \"\"\"Rotation de 90° dans le sens horaire : (H, W, ...) -> (W, H, ...).\"\"\"\n    H, W = img.shape[0], img.shape[1]\n    nouvelle_forme = (W, H) + img.shape[2:]\n    res = np.zeros(nouvelle_forme, dtype=img.dtype)\n    for i in range(H):\n        for j in range(W):\n            res[j, H - 1 - i] = img[i, j]\n    return res\n\ndef rotation_90_trigo(img: np.ndarray) -> np.ndarray:\n    \"\"\"Rotation de 90° dans le sens trigonométrique (anti-horaire).\"\"\"\n    H, W = img.shape[0], img.shape[1]\n    nouvelle_forme = (W, H) + img.shape[2:]\n    res = np.zeros(nouvelle_forme, dtype=img.dtype)\n    for i in range(H):\n        for j in range(W):\n            res[W - 1 - j, i] = img[i, j]\n    return res\n\n# Équivalents vectorisés NumPy (ultra-rapides en TP) :\n# sym_h_np = img[:, ::-1]\n# sym_v_np = img[::-1, :]\n# rot_horaire_np = np.transpose(img[::-1, :], (1, 0, 2))  # si image RGB 3D\n# rot_trigo_np = np.transpose(img[:, ::-1], (1, 0, 2))    # si image RGB 3D"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "titre": "Traitements colorimétriques et opérations ponctuelles",
+      "resume": "Une opération ponctuelle calcule la nouvelle valeur d'un pixel uniquement à partir de sa propre valeur initiale : p'(i, j) = f(p(i, j)), indépendamment de ses voisins.",
+      "notions_cles": [
+        {
+          "nom": "Négatif d'une image",
+          "detail": "Inversion de chaque composante : f(x) = 255 - x. En uint8, cette opération ne provoque jamais de débordement puisque 0 <= x <= 255 implique 0 <= 255 - x <= 255."
+        },
+        {
+          "nom": "Conversion RGB vers Niveaux de gris (Luminance)",
+          "detail": "L'œil humain étant plus sensible au vert qu'au rouge et au bleu, la recommandation UIT-R BT.601 pondère les canaux par : Y = 0.299 * R + 0.587 * G + 0.114 * B (la moyenne arithmétique (R + G + B) / 3 est aussi utilisée en exercice)."
+        },
+        {
+          "nom": "Binarisation (Seuillage) et Histogramme",
+          "detail": "Le seuillage compare chaque pixel à un seuil S : 255 si p >= S, 0 sinon. L'histogramme H[k] (pour k dans [0, 255]) compte le nombre de pixels ayant exactement l'intensité k."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "titre": "Conversion RGB -> Gris, négatif, binarisation et calcul d'histogramme en O(H*W)",
+          "langage": "python",
+          "explication": "Implémentation complète des transformations ponctuelles et du calcul d'histogramme en un seul parcours matriciel (complexité linéaire par rapport au nombre de pixels).",
+          "complexite": "Temps : O(H * W) | Espace : O(H * W) pour les images, O(256) = O(1) pour l'histogramme",
+          "code": "import numpy as np\n\ndef negatif(img: np.ndarray) -> np.ndarray:\n    \"\"\"Calcule le négatif d'une image uint8 (gris ou RGB).\"\"\"\n    return 255 - img\n\ndef rgb_vers_gris(img_rgb: np.ndarray) -> np.ndarray:\n    \"\"\"Convertit une image RGB (H, W, 3) en niveaux de gris (H, W) par luminance.\"\"\"\n    H, W, _ = img_rgb.shape\n    gris = np.zeros((H, W), dtype=np.uint8)\n    for i in range(H):\n        for j in range(W):\n            r = float(img_rgb[i, j, 0])\n            g = float(img_rgb[i, j, 1])\n            b = float(img_rgb[i, j, 2])\n            gris[i, j] = int(0.299 * r + 0.587 * g + 0.114 * b)\n    return gris\n\ndef seuillage(img_gris: np.ndarray, seuil: int) -> np.ndarray:\n    \"\"\"Binarise une image en niveaux de gris selon le seuil donné.\"\"\"\n    H, W = img_gris.shape\n    binaire = np.zeros((H, W), dtype=np.uint8)\n    for i in range(H):\n        for j in range(W):\n            if img_gris[i, j] >= seuil:\n                binaire[i, j] = 255\n    return binaire\n\ndef histogramme(img_gris: np.ndarray) -> np.ndarray:\n    \"\"\"Calcule l'histogramme des 256 niveaux de gris en O(H * W).\"\"\"\n    hist = np.zeros(256, dtype=np.int64)\n    H, W = img_gris.shape\n    for i in range(H):\n        for j in range(W):\n            intensite = img_gris[i, j]\n            hist[intensite] += 1\n    return hist\n\n# Versions vectorisées NumPy :\n# gris_np = (0.299 * img_rgb[:, :, 0] + 0.587 * img_rgb[:, :, 1] + 0.114 * img_rgb[:, :, 2]).astype(np.uint8)\n# bin_np = np.where(gris_np >= 128, 255, 0).astype(np.uint8)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "titre": "Filtrage spatial, convolution discrète et détection de contours",
+      "resume": "Les filtres locaux remplacent chaque pixel par une combinaison linéaire (convolution) ou non-linéaire (médiane) des pixels situés dans son voisinage (généralement un carré 3x3).",
+      "notions_cles": [
+        {
+          "nom": "Produit de convolution discrète 2D",
+          "detail": "Avec un noyau (masque) K de taille (2r+1) x (2r+1) (souvent r=1, soit 3x3), la valeur filtrée au pixel (i, j) vaut : I'(i, j) = somme_{u=-r}^{r} somme_{v=-r}^{r} I(i + u, j + v) * K[r + u, r + v]. Pour éviter les débordements d'indices, on parcourt i dans [r, H - 1 - r] et j dans [r, W - 1 - r] (la bordure de largeur r reste à 0 ou est recopiée)."
+        },
+        {
+          "nom": "Filtres passe-bas (Lissage / Floutage)",
+          "detail": "Filtre moyenneur : noyau 3x3 rempli de 1/9. Filtre gaussien : noyau (1/16) * [[1, 2, 1], [2, 4, 2], [1, 2, 1]]. La somme des coefficients vaut 1 pour conserver la luminosité moyenne de l'image."
+        },
+        {
+          "nom": "Détection de contours par filtres de Sobel",
+          "detail": "Les contours correspondent aux zones de forte variation d'intensité (gradient élevé). On approche les dérivées partielles horizontale Gx et verticale Gy par convolution avec les noyaux de Sobel : Kx = [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]] et Ky = [[-1, -2, -1], [0, 0, 0], [1, 2, 1]]. La norme du gradient vaut G = sqrt(Gx^2 + Gy^2), que l'on seuille ensuite pour obtenir les contours binaires."
+        },
+        {
+          "nom": "Filtre médian (non-linéaire)",
+          "detail": "Remplace chaque pixel par la médiane des 9 valeurs de son voisinage 3x3. Il élimine très efficacement le bruit impulsionnel ('poivre et sel', pixels isolés à 0 ou 255) sans flouter les contours."
+        }
+      ],
+      "animation_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 245\" width=\"100%\" font-family=\"monospace\"><rect width=\"680\" height=\"245\" fill=\"#0f172a\" rx=\"10\"/><text x=\"20\" y=\"26\" fill=\"#38bdf8\" font-size=\"13\" font-weight=\"bold\">Animation : Fenêtre glissante de convolution 3x3 sur matrice 5x5</text><g transform=\"translate(45, 50)\"><text x=\"87\" y=\"-8\" fill=\"#94a3b8\" font-size=\"11\" text-anchor=\"middle\">Image source I (5x5)</text><g stroke=\"#334155\" fill=\"#1e293b\"><rect x=\"0\" y=\"0\" width=\"35\" height=\"35\"/><rect x=\"35\" y=\"0\" width=\"35\" height=\"35\"/><rect x=\"70\" y=\"0\" width=\"35\" height=\"35\"/><rect x=\"105\" y=\"0\" width=\"35\" height=\"35\"/><rect x=\"140\" y=\"0\" width=\"35\" height=\"35\"/><rect x=\"0\" y=\"35\" width=\"35\" height=\"35\"/><rect x=\"35\" y=\"35\" width=\"35\" height=\"35\"/><rect x=\"70\" y=\"35\" width=\"35\" height=\"35\"/><rect x=\"105\" y=\"35\" width=\"35\" height=\"35\"/><rect x=\"140\" y=\"35\" width=\"35\" height=\"35\"/><rect x=\"0\" y=\"70\" width=\"35\" height=\"35\"/><rect x=\"35\" y=\"70\" width=\"35\" height=\"35\"/><rect x=\"70\" y=\"70\" width=\"35\" height=\"35\"/><rect x=\"105\" y=\"70\" width=\"35\" height=\"35\"/><rect x=\"140\" y=\"70\" width=\"35\" height=\"35\"/><rect x=\"0\" y=\"105\" width=\"35\" height=\"35\"/><rect x=\"35\" y=\"105\" width=\"35\" height=\"35\"/><rect x=\"70\" y=\"105\" width=\"35\" height=\"35\"/><rect x=\"105\" y=\"105\" width=\"35\" height=\"35\"/><rect x=\"140\" y=\"105\" width=\"35\" height=\"35\"/><rect x=\"0\" y=\"140\" width=\"35\" height=\"35\"/><rect x=\"35\" y=\"140\" width=\"35\" height=\"35\"/><rect x=\"70\" y=\"140\" width=\"35\" height=\"35\"/><rect x=\"105\" y=\"140\" width=\"35\" height=\"35\"/><rect x=\"140\" y=\"140\" width=\"35\" height=\"35\"/></g><rect x=\"0\" y=\"0\" width=\"105\" height=\"105\" fill=\"#38bdf8\" fill-opacity=\"0.28\" stroke=\"#38bdf8\" stroke-width=\"2.5\"><animate attributeName=\"x\" values=\"0;35;70;0;35;70\" dur=\"4.5s\" repeatCount=\"indefinite\"/><animate attributeName=\"y\" values=\"0;0;0;35;35;35\" dur=\"4.5s\" repeatCount=\"indefinite\"/></rect><rect x=\"35\" y=\"35\" width=\"35\" height=\"35\" fill=\"#f43f5e\" fill-opacity=\"0.75\"><animate attributeName=\"x\" values=\"35;70;105;35;70;105\" dur=\"4.5s\" repeatCount=\"indefinite\"/><animate attributeName=\"y\" values=\"35;35;35;70;70;70\" dur=\"4.5s\" repeatCount=\"indefinite\"/></rect></g><g transform=\"translate(255, 85)\"><rect x=\"0\" y=\"0\" width=\"120\" height=\"80\" fill=\"#1e293b\" stroke=\"#f59e0b\" rx=\"6\"/><text x=\"60\" y=\"20\" fill=\"#fbbf24\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Noyau K (3x3)</text><text x=\"60\" y=\"42\" fill=\"#e2e8f0\" font-size=\"11\" text-anchor=\"middle\">Σ K[u,v]·I[i+u,j+v]</text><text x=\"60\" y=\"64\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">i, j ∈ [1, N-2]</text></g><g transform=\"translate(425, 50)\"><text x=\"87\" y=\"-8\" fill=\"#94a3b8\" font-size=\"11\" text-anchor=\"middle\">Image filtrée I' (5x5)</text><g stroke=\"#334155\" fill=\"#0f172a\"><rect x=\"0\" y=\"0\" width=\"35\" height=\"35\"/><rect x=\"35\" y=\"0\" width=\"35\" height=\"35\"/><rect x=\"70\" y=\"0\" width=\"35\" height=\"35\"/><rect x=\"105\" y=\"0\" width=\"35\" height=\"35\"/><rect x=\"140\" y=\"0\" width=\"35\" height=\"35\"/><rect x=\"0\" y=\"35\" width=\"35\" height=\"35\"/><rect x=\"35\" y=\"35\" width=\"35\" height=\"35\" fill=\"#1e293b\"/><rect x=\"70\" y=\"35\" width=\"35\" height=\"35\" fill=\"#1e293b\"/><rect x=\"105\" y=\"35\" width=\"35\" height=\"35\" fill=\"#1e293b\"/><rect x=\"140\" y=\"35\" width=\"35\" height=\"35\"/><rect x=\"0\" y=\"70\" width=\"35\" height=\"35\"/><rect x=\"35\" y=\"70\" width=\"35\" height=\"35\" fill=\"#1e293b\"/><rect x=\"70\" y=\"70\" width=\"35\" height=\"35\" fill=\"#1e293b\"/><rect x=\"105\" y=\"70\" width=\"35\" height=\"35\" fill=\"#1e293b\"/><rect x=\"140\" y=\"70\" width=\"35\" height=\"35\"/><rect x=\"0\" y=\"105\" width=\"35\" height=\"35\"/><rect x=\"35\" y=\"105\" width=\"35\" height=\"35\" fill=\"#1e293b\"/><rect x=\"70\" y=\"105\" width=\"35\" height=\"35\" fill=\"#1e293b\"/><rect x=\"105\" y=\"105\" width=\"35\" height=\"35\" fill=\"#1e293b\"/><rect x=\"140\" y=\"105\" width=\"35\" height=\"35\"/><rect x=\"0\" y=\"140\" width=\"35\" height=\"35\"/><rect x=\"35\" y=\"140\" width=\"35\" height=\"35\"/><rect x=\"70\" y=\"140\" width=\"35\" height=\"35\"/><rect x=\"105\" y=\"140\" width=\"35\" height=\"35\"/><rect x=\"140\" y=\"140\" width=\"35\" height=\"35\"/></g><rect x=\"35\" y=\"35\" width=\"35\" height=\"35\" fill=\"#10b981\"><animate attributeName=\"x\" values=\"35;70;105;35;70;105\" dur=\"4.5s\" repeatCount=\"indefinite\"/><animate attributeName=\"y\" values=\"35;35;35;70;70;70\" dur=\"4.5s\" repeatCount=\"indefinite\"/></rect><text x=\"87\" y=\"190\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">Bordure de 1 px ignorée (0)</text></g></svg>",
+      "blocs_de_code": [
+        {
+          "titre": "Convolution 2D générique, flou gaussien et détection de contours de Sobel",
+          "langage": "python",
+          "explication": "Fonction de convolution en float64 pour éviter toute perte de précision ou débordement, appliquée au flou gaussien et à la détection de contours par gradient de Sobel.",
+          "complexite": "Temps : O(H * W * k^2) pour un noyau k x k | Espace : O(H * W)",
+          "code": "import numpy as np\n\ndef convolution_2d(img: np.ndarray, noyau: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Applique une convolution 2D entre une image gris (H, W) et un noyau carré impair (k, k).\n    Renvoie une matrice float64 (non bornée) pour permettre les calculs de gradients.\n    \"\"\"\n    H, W = img.shape\n    k = noyau.shape[0]\n    r = k // 2\n    img_f = img.astype(np.float64)\n    res = np.zeros((H, W), dtype=np.float64)\n    \n    for i in range(r, H - r):\n        for j in range(r, W - r):\n            somme = 0.0\n            for u in range(-r, r + 1):\n                for v in range(-r, r + 1):\n                    somme += img_f[i + u, j + v] * noyau[r + u, r + v]\n            res[i, j] = somme\n    return res\n\ndef flou_gaussien(img: np.ndarray) -> np.ndarray:\n    \"\"\"Applique un flou gaussien 3x3 et reconvertit proprement en uint8.\"\"\"\n    noyau_gauss = (1.0 / 16.0) * np.array([\n        [1, 2, 1],\n        [2, 4, 2],\n        [1, 2, 1]\n    ], dtype=np.float64)\n    conv = convolution_2d(img, noyau_gauss)\n    return np.clip(conv, 0, 255).astype(np.uint8)\n\ndef detection_contours_sobel(img: np.ndarray, seuil: float) -> np.ndarray:\n    \"\"\"Détecte les contours via la norme du gradient de Sobel suivie d'un seuillage.\"\"\"\n    Kx = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=np.float64)\n    Ky = np.array([[-1, -2, -1], [0, 0, 0], [1, 2, 1]], dtype=np.float64)\n    \n    Gx = convolution_2d(img, Kx)\n    Gy = convolution_2d(img, Ky)\n    norme_grad = np.sqrt(Gx**2 + Gy**2)\n    \n    # Binarisation des contours (255 = contour détecté, 0 = fond)\n    contours = np.where(norme_grad >= seuil, 255, 0).astype(np.uint8)\n    return contours"
+        },
+        {
+          "titre": "Filtre médian 3x3 pour supprimer le bruit poivre et sel",
+          "langage": "python",
+          "explication": "Pour chaque pixel intérieur (i, j), on extrait les 9 pixels de son voisinage 3x3, on les trie (ici avec la fonction standard sorted ou un tri par insertion) et on retient l'élément d'indice 4.",
+          "complexite": "Temps : O(H * W) (car le tri d'une liste de taille constante 9 est en O(1)) | Espace : O(H * W)",
+          "code": "import numpy as np\n\ndef filtre_median(img: np.ndarray) -> np.ndarray:\n    \"\"\"Applique un filtre médian 3x3 sur une image en niveaux de gris.\"\"\"\n    H, W = img.shape\n    res = img.copy()\n    for i in range(1, H - 1):\n        for j in range(1, W - 1):\n            voisinage = []\n            for u in range(-1, 2):\n                for v in range(-1, 2):\n                    voisinage.append(img[i + u, j + v])\n            voisinage.sort()\n            res[i, j] = voisinage[4]  # Médiane des 9 éléments (indice 4)\n    return res"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "titre": "Application classique de concours : Stéganographie LSB",
+      "resume": "La stéganographie consiste à dissimuler une information secrète dans un support anodin. En modifiant uniquement les bits de poids faible (LSB) des pixels d'une image porteuse, l'altération reste imperceptible à l'œil humain.",
+      "notions_cles": [
+        {
+          "nom": "Décomposition binaire d'un octet",
+          "detail": "Un pixel p dans [0, 255] s'écrit sur 8 bits : b7*2^7 + b6*2^6 + ... + b1*2^1 + b0*2^0. Le bit de poids faible (LSB) est b0 = p % 2 (ou p & 1). Le bit de poids fort (MSB) est b7 = p // 128 (ou p >> 7)."
+        },
+        {
+          "nom": "Insertion et extraction d'une image secrète",
+          "detail": "Pour cacher une image binaire S (valeurs 0 ou 255) dans une image porteuse P : on met à zéro le bit de poids faible de P via (P // 2) * 2 (ou P & 254), puis on lui ajoute le bit de poids fort de S via S // 128 (ou S >> 7). L'erreur maximale par pixel est de 1/255."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "titre": "Dissimulation et extraction d'une image secrète par stéganographie LSB",
+          "langage": "python",
+          "explication": "Code type sujet de concours (CCINP / Centrale) utilisant exclusivement la division euclidienne et le modulo (ou les opérateurs bit-à-bit) pour cacher une image en niveaux de gris dans les 4 bits de poids faible d'une image porteuse.",
+          "complexite": "Temps : O(H * W) | Espace : O(H * W)",
+          "code": "import numpy as np\n\ndef cacher_image_4bits(porteuse: np.ndarray, secrete: np.ndarray) -> np.ndarray:\n    \"\"\"\n    Cache les 4 bits de poids fort de 'secrete' dans les 4 bits de poids faible\n    de 'porteuse' (deux images en niveaux de gris de mêmes dimensions H x W).\n    \"\"\"\n    assert porteuse.shape == secrete.shape, \"Les deux images doivent avoir la même taille\"\n    H, W = porteuse.shape\n    stegano = np.zeros((H, W), dtype=np.uint8)\n    \n    for i in range(H):\n        for j in range(W):\n            # Conserver les 4 bits de poids fort de la porteuse (effacer les 4 LSB)\n            p_fort = (int(porteuse[i, j]) // 16) * 16\n            # Extraire les 4 bits de poids fort de l'image secrète (ramenés dans [0, 15])\n            s_fort = int(secrete[i, j]) // 16\n            stegano[i, j] = p_fort + s_fort\n    return stegano\n\ndef extraire_image_4bits(stegano: np.ndarray) -> np.ndarray:\n    \"\"\"Extrait l'image cachée dans les 4 bits de poids faible de 'stegano'.\"\"\"\n    H, W = stegano.shape\n    extraite = np.zeros((H, W), dtype=np.uint8)\n    \n    for i in range(H):\n        for j in range(W):\n            # Récupérer les 4 LSB (modulo 16) et les replacer en bits de poids fort (* 16)\n            lsb = int(stegano[i, j]) % 16\n            extraite[i, j] = lsb * 16\n    return extraite\n\n# Équivalent vectorisé ultra-concis avec opérateurs bit-à-bit :\n# stegano_np = (porteuse & 0b11110000) | (secrete >> 4)\n# extraite_np = (stegano_np & 0b00001111) << 4"
+        }
+      ]
+    }
+  ],
+  "fiche_synthese_concours": {
+    "correspondances_rapides": [
+      {
+        "operation": "Dimensions d'une image",
+        "code_python": "H, W = img.shape[:2]"
+      },
+      {
+        "operation": "Extraction du canal Rouge (RGB)",
+        "code_python": "R = img[:, :, 0]"
+      },
+      {
+        "operation": "Miroir horizontal (gauche-droite)",
+        "code_python": "img[:, ::-1]"
+      },
+      {
+        "operation": "Miroir vertical (haut-bas)",
+        "code_python": "img[::-1, :]"
+      },
+      {
+        "operation": "Conversion sécurisée après calcul flottant",
+        "code_python": "np.clip(mat_float, 0, 255).astype(np.uint8)"
+      }
+    ],
+    "checklist_verification_copie": [
+      "Ai-je bien utilisé img[i, j] avec i = ligne (H) et j = colonne (W) ?",
+      "Ai-je bien vérifié que mes indices i + u et j + v restent dans [0, H-1] et [0, W-1] lors d'un filtrage local ?",
+      "Ai-je converti mes pixels uint8 en int32 ou float64 avant toute addition, soustraction ou multiplication ?"
+    ]
+  }
+}

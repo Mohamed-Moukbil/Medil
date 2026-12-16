@@ -1,0 +1,302 @@
+{
+  "metadata": {
+    "titre": "Informatique Tronc Commun (MPSI) : Recherche séquentielle et Dictionnaires",
+    "niveau": "CPGE - 1ère année (MPSI / PCSI / PTSI)",
+    "langage": "Python 3",
+    "objectifs_programme": [
+      "Maîtriser le parcours séquentiel d'un tableau (liste Python) et ses variantes.",
+      "Prouver la terminaison (variant de boucle) et la correction (invariant de boucle) d'un algorithme itératif.",
+      "Analyser la complexité temporelle (meilleur cas, pire cas, en moyenne) et spatiale.",
+      "Comprendre le type abstrait dictionnaire (table associative) et son implémentation par table de hachage.",
+      "Exploiter la complexité en O(1) amorti des dictionnaires pour optimiser des algorithmes (comptage, recherche de doublons, mémoïsation)."
+    ]
+  },
+  "chapitres": [
+    {
+      "id": "chapitre_1",
+      "titre": "1. Recherche séquentielle dans un tableau",
+      "resume": "La recherche séquentielle (ou recherche linéaire) consiste à parcourir les éléments d'un tableau les uns après les autres, généralement de l'indice 0 à n-1, afin de vérifier la présence d'une valeur cible ou d'identifier un extremum.",
+      "sections": [
+        {
+          "sous_titre": "1.1 Principe algorithmique et variantes",
+          "contenu": "Étant donné un tableau T de longueur n et une valeur cible x, on examine successivement T[0], T[1], ..., T[n-1]. Dès que T[i] == x, on peut interrompre la recherche (renvoi anticipé) si l'on cherche uniquement l'existence ou la première occurrence. En revanche, pour compter les occurrences ou trouver un maximum, le parcours complet du tableau est obligatoire.",
+          "blocs_de_code": [
+            {
+              "titre": "Recherche d'existence et d'indice de première occurrence",
+              "langage": "python",
+              "description": "Implémentations standards avec arrêt anticipé (early return). Complexité O(n) dans le pire cas.",
+              "code": "def recherche_appartenance(tab: list[int], cible: int) -> bool:\n    \"\"\"Renvoie True si cible est dans tab, False sinon.\"\"\"\n    for element in tab:\n        if element == cible:\n            return True  # Arrêt anticipé dès que l'élément est trouvé\n    return False\n\n\ndef recherche_premier_indice(tab: list[int], cible: int) -> int | None:\n    \"\"\"Renvoie l'indice de la première occurrence de cible, ou None si absente.\"\"\"\n    for i in range(len(tab)):\n        if tab[i] == cible:\n            return i\n    return None\n\n\ndef recherche_dernier_indice(tab: list[int], cible: int) -> int | None:\n    \"\"\"Parcourt le tableau à rebours pour trouver la dernière occurrence en O(1) meilleur cas.\"\"\"\n    for i in range(len(tab) - 1, -1, -1):\n        if tab[i] == cible:\n            return i\n    return None"
+            },
+            {
+              "titre": "Recherche d'extremum et de toutes les occurrences",
+              "langage": "python",
+              "description": "Algorithmes nécessitant un parcours intégral (complexité Θ(n) dans tous les cas).",
+              "code": "def recherche_maximum(tab: list[float]) -> tuple[float, int]:\n    \"\"\"Renvoie (valeur_max, indice_premier_max). Précondition : tab non vide.\"\"\"\n    assert len(tab) > 0, \"Le tableau ne doit pas être vide\"\n    val_max = tab[0]\n    idx_max = 0\n    for i in range(1, len(tab)):\n        if tab[i] > val_max:  # Inégalité stricte pour conserver le premier indice\n            val_max = tab[i]\n            idx_max = i\n    return val_max, idx_max\n\n\ndef toutes_les_occurrences(tab: list[int], cible: int) -> list[int]:\n    \"\"\"Renvoie la liste ordonnée des indices où apparaît cible.\"\"\"\n    indices: list[int] = []\n    for i in range(len(tab)):\n        if tab[i] == cible:\n            indices.append(i)  # Ajout en O(1) amorti\n    return indices"
+            }
+          ]
+        },
+        {
+          "sous_titre": "1.2 Preuve d'algorithme : Terminaison et Correction (Exigence MPSI)",
+          "contenu": "En CPGE, tout algorithme doit pouvoir être justifié formellement : (1) Terminaison par exhibition d'un variant de boucle (entier naturel strictement décroissant à chaque itération) ; (2) Correction par exhibition d'un invariant de boucle (propriété vraie avant la boucle, conservée à chaque itération, et impliquant le résultat en sortie).",
+          "blocs_de_code": [
+            {
+              "titre": "Recherche avec boucle while annotée pour la preuve formelle",
+              "langage": "python",
+              "description": "Version while permettant d'expliciter le variant et l'invariant de boucle.",
+              "code": "def recherche_prouvee(tab: list[int], cible: int) -> int:\n    \"\"\"\n    Renvoie le plus petit indice i tel que tab[i] == cible, ou -1 si absent.\n    \n    PREUVE FORMELLE :\n    - Variant de boucle : V(i) = len(tab) - i.\n      V(i) est un entier naturel tant que i < len(tab), et décroît strictement\n      de 1 à chaque tour de boucle -> La boucle termine en au plus n itérations.\n    - Invariant de boucle I(i) : \"cible n'apparaît pas dans la tranche tab[0:i]\".\n      * Initialisation (i = 0) : tab[0:0] est vide, donc I(0) est vraie.\n      * Conservation : Si I(i) est vraie et on entre dans la boucle (tab[i] != cible),\n        alors cible n'est pas dans tab[0:i+1], donc I(i+1) est vraie.\n      * Terminaison : \n        - Cas 1 (sortie par return i) : I(i) vraie et tab[i] == cible => i est bien le premier indice.\n        - Cas 2 (sortie de boucle avec i == len(tab)) : I(len(tab)) vraie => cible absente de tout tab.\n    \"\"\"\n    i = 0\n    n = len(tab)\n    while i < n:\n        if tab[i] == cible:\n            return i\n        i += 1\n    return -1"
+            }
+          ]
+        },
+        {
+          "sous_titre": "1.3 Analyse de complexité et pièges Python",
+          "contenu": "Soit n = len(tab). Coût mesuré en nombre de comparaisons élémentaires : Meilleur cas = 1 comparaison -> O(1) (cible en indice 0). Pire cas = n comparaisons -> Θ(n) (cible absente ou en indice n-1). Complexité en moyenne (sous hypothèse d'équiprobabilité des n positions lorsque cible est présente) : (1 + 2 + ... + n)/n = (n+1)/2 ~ n/2 -> Θ(n). Complexité spatiale : O(1) (espace auxiliaire constant). PIÈGE PYTHON : Ne jamais faire d'appels récursifs avec du slicing tab[1:] (coût O(n) par copie, menant à une complexité quadratique O(n²)).",
+          "blocs_de_code": [
+            {
+              "titre": "Comparaison : Bonnes pratiques vs Piège du slicing",
+              "langage": "python",
+              "description": "Illustration de la dégradation en O(n²) causée par le slicing récursif.",
+              "code": "# MAUVAISE PRATIQUE : Complexité temporelle O(n^2) et spatiale O(n^2)\ndef recherche_recursive_naive(tab: list[int], cible: int) -> bool:\n    if not tab:\n        return False\n    if tab[0] == cible:\n        return True\n    return recherche_recursive_naive(tab[1:], cible)  # Copie O(n) à chaque appel !\n\n\n# BONNE PRATIQUE : Passage d'indice en paramètre -> Temps O(n), Espace pile O(n)\ndef recherche_recursive_propre(tab: list[int], cible: int, i: int = 0) -> bool:\n    if i >= len(tab):\n        return False\n    if tab[i] == cible:\n        return True\n    return recherche_recursive_propre(tab, cible, i + 1)"
+            }
+          ]
+        }
+      ],
+      "illustrations_et_animations": {
+        "schema_ascii": "Recherche séquentielle de cible = 23 dans tab = [14, 8, 42, 23, 9]\nIndice :    0      1      2      3      4\nTableau : [ 14  |  8   |  42  |  23  |  9  ]\n            ^      ^      ^      ^\n           i=0    i=1    i=2    i=3 (TROUVÉ ! Arrêt immédiat -> return 3)",
+        "animation_keyframes": [
+          {
+            "etape": 0,
+            "tableau": [
+              14,
+              8,
+              42,
+              23,
+              9
+            ],
+            "cible": 23,
+            "pointeur_i": 0,
+            "valeur_lue": 14,
+            "statut": "COMPARAISON",
+            "action": "14 != 23 -> i passe à 1"
+          },
+          {
+            "etape": 1,
+            "tableau": [
+              14,
+              8,
+              42,
+              23,
+              9
+            ],
+            "cible": 23,
+            "pointeur_i": 1,
+            "valeur_lue": 8,
+            "statut": "COMPARAISON",
+            "action": "8 != 23 -> i passe à 2"
+          },
+          {
+            "etape": 2,
+            "tableau": [
+              14,
+              8,
+              42,
+              23,
+              9
+            ],
+            "cible": 23,
+            "pointeur_i": 2,
+            "valeur_lue": 42,
+            "statut": "COMPARAISON",
+            "action": "42 != 23 -> i passe à 3"
+          },
+          {
+            "etape": 3,
+            "tableau": [
+              14,
+              8,
+              42,
+              23,
+              9
+            ],
+            "cible": 23,
+            "pointeur_i": 3,
+            "valeur_lue": 23,
+            "statut": "SUCCES",
+            "action": "23 == 23 -> Retour immédiat de l'indice 3 (4 comparaisons)"
+          }
+        ],
+        "animation_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 150' width='520' height='150'><rect width='520' height='150' fill='#f8fafc' rx='8'/><text x='20' y='28' font-family='monospace' font-size='14' font-weight='bold' fill='#0f172a'>Animation : Recherche séquentielle de 23</text><g transform='translate(20, 50)'><rect x='0' y='0' width='80' height='45' fill='#e2e8f0' stroke='#475569'/><text x='32' y='28' font-family='monospace' font-size='16'>14</text><rect x='90' y='0' width='80' height='45' fill='#e2e8f0' stroke='#475569'/><text x='126' y='28' font-family='monospace' font-size='16'>8</text><rect x='180' y='0' width='80' height='45' fill='#e2e8f0' stroke='#475569'/><text x='212' y='28' font-family='monospace' font-size='16'>42</text><rect x='270' y='0' width='80' height='45' fill='#bbf7d0' stroke='#16a34a' stroke-width='2'/><text x='302' y='28' font-family='monospace' font-size='16' font-weight='bold'>23</text><rect x='360' y='0' width='80' height='45' fill='#e2e8f0' stroke='#475569'/><text x='396' y='28' font-family='monospace' font-size='16'>9</text><polygon points='40,55 30,70 50,70' fill='#2563eb'><animateTransform attributeName='transform' type='translate' values='0,0; 90,0; 180,0; 270,0; 270,0' keyTimes='0; 0.25; 0.5; 0.75; 1' dur='4s' repeatCount='indefinite'/></polygon></g></svg>"
+      }
+    },
+    {
+      "id": "chapitre_2",
+      "titre": "2. Les Dictionnaires (Tables associatives)",
+      "resume": "Un dictionnaire (type dict en Python) est une structure de données mutable qui associe des clés uniques et hachables à des valeurs quelconques. Grâce à une implémentation par table de hachage, les opérations de recherche, d'insertion et de suppression s'effectuent en temps constant amorti O(1).",
+      "sections": [
+        {
+          "sous_titre": "2.1 Syntaxe et primitives fondamentales en Python",
+          "contenu": "Contrairement aux listes indexées par des entiers consécutifs 0..n-1, un dictionnaire est indexé par des clés arbitraires (chaînes, entiers, tuples). Depuis Python 3.7+, l'ordre d'insertion des clés est conservé lors du parcours.",
+          "blocs_de_code": [
+            {
+              "titre": "Manipulation complète d'un dictionnaire Python",
+              "langage": "python",
+              "description": "Création, accès sécurisé, mise à jour, suppression et itération.",
+              "code": "# 1. Création\nnote_etudiants: dict[str, float] = {\"Alice\": 16.5, \"Bob\": 14.0}\nvide: dict[str, int] = {}\n\n# 2. Ajout et modification en O(1) amorti\nnote_etudiants[\"Charlie\"] = 18.0   # Insertion d'une nouvelle clé\nnote_etudiants[\"Bob\"] = 15.5       # Écrasement de la valeur associée à 'Bob'\n\n# 3. Test d'appartenance (porte TOUJOURS sur les clés) en O(1) amorti\nif \"Alice\" in note_etudiants:\n    print(note_etudiants[\"Alice\"]) # Accès direct -> 16.5 (KeyError si clé absente)\n\n# Accès sécurisé avec valeur par défaut (évite KeyError)\nnote_david = note_etudiants.get(\"David\", 0.0)\n\n# 4. Suppression en O(1) amorti\nvaleur_supprimee = note_etudiants.pop(\"Bob\")  # Supprime 'Bob' et renvoie 15.5\n\n# 5. Parcours en O(n)\nfor cle in note_etudiants:                      # Parcours des clés\n    pass\nfor val in note_etudiants.values():             # Parcours des valeurs\n    pass\nfor cle, val in note_etudiants.items():         # Parcours des couples (clé, valeur)\n    print(f\"{cle} -> {val}/20\")\n\n# 6. Dictionnaire en compréhension\ncarres = {x: x**2 for x in range(5)}  # {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}"
+            }
+          ]
+        },
+        {
+          "sous_titre": "2.2 Fonctionnement interne : Tables de hachage et contrainte de hachabilité",
+          "contenu": "En mémoire, un dict repose sur un tableau contigu d'alvéoles (buckets) de taille M. Pour insérer ou chercher une clé k, Python calcule son empreinte entière h = hash(k), puis l'indice de l'alvéole i = h % M. En cas de collision (deux clés distinctes donnant le même indice), Python utilise un sondage ouvert (open addressing) pour trouver la prochaine case libre. CONSÉQUENCE MAJEURE : Une clé doit être immuable (hachable) afin que son hash ne change jamais après insertion. Les types int, float, str, bool et tuple (d'éléments hachables) sont valides comme clés ; les types list, dict et set lèvent une TypeError: unhashable type.",
+          "blocs_de_code": [
+            {
+              "titre": "Démonstration de la fonction hash() et des contraintes sur les clés",
+              "langage": "python",
+              "description": "Illustration des types valides et invalides comme clés de dictionnaire.",
+              "code": "# Clés valides (objets immuables / hachables)\nd = {\n    42: \"entier\",\n    \"MPSI\": \"chaîne de caractères\",\n    (2, 3): \"coordonnées sous forme de tuple\"\n}\nprint(\"Empreinte de 'MPSI' :\", hash(\"MPSI\"))\n\n# Clé invalide : une liste est mutable donc non hachable\ntry:\n    d[[1, 2]] = \"erreur\"\nexcept TypeError as err:\n    print(\"Erreur attendue :\", err)  # unhashable type: 'list'"
+            }
+          ]
+        },
+        {
+          "sous_titre": "2.3 Applications classiques en MPSI (Optimisation algorithmique)",
+          "contenu": "L'utilisation d'un dictionnaire permet fréquemment d'abaisser la complexité temporelle d'un algorithme de O(n²) à O(n) au prix d'une complexité spatiale en O(n) (compromis temps-mémoire).",
+          "blocs_de_code": [
+            {
+              "titre": "Pattern 1 : Comptage d'occurrences (Histogramme) en O(n)",
+              "langage": "python",
+              "description": "Calcul des fréquences d'éléments d'une séquence en un seul parcours.",
+              "code": "def compter_occurrences(seq: list[str]) -> dict[str, int]:\n    \"\"\"Construit le dictionnaire des effectifs en temps O(n) et espace O(k).\"\"\"\n    effectifs: dict[str, int] = {}\n    for elem in seq:\n        if elem in effectifs:\n            effectifs[elem] += 1\n        else:\n            effectifs[elem] = 1\n        # Variante idiomatique équivalente :\n        # effectifs[elem] = effectifs.get(elem, 0) + 1\n    return effectifs\n\n\ndef element_majoritaire(tab: list[int]) -> int | None:\n    \"\"\"Renvoie un élément apparaissant strictement plus de n//2 fois, ou None.\"\"\"\n    seuil = len(tab) // 2\n    compteur: dict[int, int] = {}\n    for x in tab:\n        compteur[x] = compteur.get(x, 0) + 1\n        if compteur[x] > seuil:\n            return x\n    return None"
+            },
+            {
+              "titre": "Pattern 2 : Problème Two-Sum (Passage de O(n²) à O(n))",
+              "langage": "python",
+              "description": "Trouver deux indices i != j tels que tab[i] + tab[j] == cible.",
+              "code": "def deux_sommes_quadratique(tab: list[int], cible: int) -> tuple[int, int] | None:\n    \"\"\"Approche naïve par double boucle : Complexité O(n^2).\"\"\"\n    n = len(tab)\n    for i in range(n):\n        for j in range(i + 1, n):\n            if tab[i] + tab[j] == cible:\n                return (i, j)\n    return None\n\n\ndef deux_sommes_lineaire(tab: list[int], cible: int) -> tuple[int, int] | None:\n    \"\"\"Approche optimisée par dictionnaire : Complexité O(n) en temps et O(n) en espace.\"\"\"\n    deja_vus: dict[int, int] = {}  # Associe valeur -> son indice dans tab\n    for j, val in enumerate(tab):\n        complement = cible - val\n        if complement in deja_vus:  # Test en O(1) amorti !\n            return (deja_vus[complement], j)\n        deja_vus[val] = j\n    return None"
+            },
+            {
+              "titre": "Pattern 3 : Mémoïsation d'une fonction récursive (Top-Down)",
+              "langage": "python",
+              "description": "Éviter le recalcul des sous-problèmes identiques (ex: coefficients binomiaux ou Fibonacci).",
+              "code": "def fibo_memo(n: int, memo: dict[int, int] | None = None) -> int:\n    \"\"\"Calcule F_n en O(n) au lieu de O(phi^n) grâce à un dictionnaire cache.\"\"\"\n    if memo is None:\n        memo = {0: 0, 1: 1}\n    if n not in memo:\n        memo[n] = fibo_memo(n - 1, memo) + fibo_memo(n - 2, memo)\n    return memo[n]"
+            }
+          ]
+        }
+      ],
+      "illustrations_et_animations": {
+        "schema_ascii": "Fonctionnement d'une table de hachage (Taille M = 8) :\nClé \"Alice\"  ---> hash(\"Alice\") = 74195 ---> 74195 % 8 = 3 ---> Alvéole[3] : (\"Alice\", 16.5)\nClé \"Bob\"    ---> hash(\"Bob\")   = 19201 ---> 19201 % 8 = 1 ---> Alvéole[1] : (\"Bob\",   14.0)\nClé \"Eve\"    ---> hash(\"Eve\")   = 30819 ---> 30819 % 8 = 3 ---> COLLISION sur [3] !\n                                                              ---> Sondage ouvert -> Alvéole[4] : (\"Eve\", 19.0)",
+        "animation_keyframes": [
+          {
+            "etape": 0,
+            "operation": "Insertion ('Alice', 16.5)",
+            "hash_modulo": 3,
+            "table_alveoles": [
+              null,
+              null,
+              null,
+              [
+                "Alice",
+                16.5
+              ],
+              null,
+              null,
+              null,
+              null
+            ],
+            "statut": "INSERTION_DIRECTE"
+          },
+          {
+            "etape": 1,
+            "operation": "Insertion ('Bob', 14.0)",
+            "hash_modulo": 1,
+            "table_alveoles": [
+              null,
+              [
+                "Bob",
+                14.0
+              ],
+              null,
+              [
+                "Alice",
+                16.5
+              ],
+              null,
+              null,
+              null,
+              null
+            ],
+            "statut": "INSERTION_DIRECTE"
+          },
+          {
+            "etape": 2,
+            "operation": "Insertion ('Eve', 19.0) -> hash % 8 == 3 (occupé)",
+            "hash_modulo": 3,
+            "table_alveoles": [
+              null,
+              [
+                "Bob",
+                14.0
+              ],
+              null,
+              [
+                "Alice",
+                16.5
+              ],
+              [
+                "Eve",
+                19.0
+              ],
+              null,
+              null,
+              null
+            ],
+            "statut": "COLLISION_SONDAGE_OUVERT_INDICE_4"
+          },
+          {
+            "etape": 3,
+            "operation": "Recherche d['Bob'] -> hash('Bob') % 8 == 1",
+            "hash_modulo": 1,
+            "valeur_trouvee": 14.0,
+            "statut": "ACCES_O_1"
+          }
+        ],
+        "animation_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 170' width='560' height='170'><rect width='560' height='170' fill='#f8fafc' rx='8'/><text x='20' y='26' font-family='monospace' font-size='14' font-weight='bold' fill='#0f172a'>Table de hachage : hash(cle) % M -> Accès O(1)</text><rect x='20' y='55' width='110' height='40' rx='6' fill='#dbeafe' stroke='#2563eb'/><text x='35' y='80' font-family='monospace' font-size='13'>cle = 'Alice'</text><line x1='130' y1='75' x2='200' y2='75' stroke='#2563eb' stroke-width='2'/><rect x='200' y='55' width='130' height='40' rx='6' fill='#fef3c7' stroke='#d97706'/><text x='212' y='80' font-family='monospace' font-size='13'>hash % 8 = 3</text><line x1='330' y1='75' x2='400' y2='75' stroke='#16a34a' stroke-width='2'/><rect x='400' y='40' width='135' height='95' fill='#ffffff' stroke='#475569'/><text x='410' y='60' font-family='monospace' font-size='11' fill='#64748b'>[1] 'Bob': 14.0</text><rect x='402' y='70' width='131' height='24' fill='#bbf7d0'><animate attributeName='opacity' values='0.3;1;0.3' dur='2s' repeatCount='indefinite'/></rect><text x='410' y='86' font-family='monospace' font-size='11' font-weight='bold' fill='#14532d'>[3] 'Alice': 16.5</text><text x='410' y='112' font-family='monospace' font-size='11' fill='#64748b'>[4] 'Eve': 19.0</text></svg>"
+      }
+    }
+  ],
+  "tableau_comparatif_complexites": [
+    {
+      "operation": "Accès par index / clé (T[i] vs D[k])",
+      "tableau_list": "O(1)",
+      "dictionnaire_dict": "O(1) amorti (pire cas O(n))"
+    },
+    {
+      "operation": "Test d'appartenance (x in T vs k in D)",
+      "tableau_list": "Θ(n) (recherche séquentielle)",
+      "dictionnaire_dict": "O(1) amorti"
+    },
+    {
+      "operation": "Insertion en fin / nouvelle clé",
+      "tableau_list": "O(1) amorti (append)",
+      "dictionnaire_dict": "O(1) amorti"
+    },
+    {
+      "operation": "Insertion au début / milieu",
+      "tableau_list": "Θ(n) (décalage mémoire)",
+      "dictionnaire_dict": "Non pertinent (non indexé par position)"
+    },
+    {
+      "operation": "Suppression d'un élément arbitraire",
+      "tableau_list": "Θ(n) (recherche + décalage)",
+      "dictionnaire_dict": "O(1) amorti (del D[k] / D.pop(k))"
+    },
+    {
+      "operation": "Contrainte sur les éléments / clés",
+      "tableau_list": "Aucune (tout objet Python)",
+      "dictionnaire_dict": "Clés obligatoirement hachables (immuables)"
+    }
+  ],
+  "exercice_type_concours": {
+    "enonce": "Écrire une fonction premier_caractere_unique(s: str) -> int qui prend en paramètre une chaîne de caractères s de longueur n et renvoie l'indice du premier caractère qui n'apparaît qu'une seule fois dans s (ou -1 s'il n'en existe aucun). Donner une solution optimale en temps Θ(n).",
+    "indication": "Effectuer deux parcours linéaires successifs : le premier construit un dictionnaire des fréquences des caractères, le second parcourt s avec enumerate pour retourner le premier indice dont la fréquence vaut 1.",
+    "correction_code": "def premier_caractere_unique(s: str) -> int:\n    \"\"\"\n    Complexité temporelle : Θ(n) (deux boucles séquentielles de taille n avec accès dict en O(1)).\n    Complexité spatiale : O(|Σ|) où |Σ| est la taille de l'alphabet (au plus n).\n    \"\"\"\n    frequences: dict[str, int] = {}\n    for car in s:\n        frequences[car] = frequences.get(car, 0) + 1\n    \n    for i, car in enumerate(s):\n        if frequences[car] == 1:\n            return i\n    return -1\n\n# Tests unitaires\nassert premier_caractere_unique(\"prepa\") == 1      # 'p' apparaît aux indices 0 et 3 -> 'r' est le premier unique (indice 1)\nassert premier_caractere_unique(\"statistiques\") == 2  # 's' et 't' répétés, premier unique = 'a' (indice 2)\nassert premier_caractere_unique(\"aabb\") == -1"
+  }
+}
