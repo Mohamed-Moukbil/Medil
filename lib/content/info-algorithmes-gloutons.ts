@@ -4,6 +4,7 @@ import {
   bullets,
   codeBlock,
   exerciseBlock,
+  frameCaption,
   illustrationBlock,
   labelledDictText,
   normInfo,
@@ -141,15 +142,6 @@ function codeBlocks(codes: RawCode[] | undefined): MathsRichBlock[] {
     }
   }
   return blocks;
-}
-
-function frameCaption(frames: Record<string, unknown>[] | undefined): string | undefined {
-  const actions = (frames ?? [])
-    .map((frame) => frame.action)
-    .filter((action): action is string => typeof action === "string");
-  if (!actions.length) return undefined;
-  const caption = actions.join(" · ");
-  return caption.length > 400 ? `${caption.slice(0, 400)}…` : caption;
 }
 
 const sections: MathsRichChapterContent["sections"] = source.sections.map(

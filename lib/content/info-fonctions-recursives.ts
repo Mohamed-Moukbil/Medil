@@ -3,6 +3,7 @@ import {
   animationBlock,
   bullets,
   codeBlock,
+  frameCaption,
   illustrationBlock,
   labelledDictText,
   normInfo,
@@ -82,19 +83,6 @@ const animationById = new Map(
     .filter((entry) => entry.id)
     .map((entry) => [entry.id as string, entry]),
 );
-
-function frameCaption(frames: unknown[] | undefined): string | undefined {
-  const parts = (frames ?? []).map((frame) =>
-    frame && typeof frame === "object"
-      ? Object.values(frame as Record<string, unknown>)
-          .map((value) => String(value))
-          .join(" ")
-      : String(frame),
-  );
-  if (!parts.length) return undefined;
-  const caption = parts.join(" · ");
-  return caption.length > 400 ? `${caption.slice(0, 400)}…` : caption;
-}
 
 function chapitreBlocks(chapitre: RawChapitre): MathsRichBlock[] {
   const blocks: MathsRichBlock[] = [

@@ -3,6 +3,7 @@ import {
   animationBlock,
   bullets,
   codeBlock,
+  frameCaption,
   illustrationBlock,
   labelledDictText,
   normInfo,
@@ -40,17 +41,6 @@ type RawChapter = {
 };
 
 const source = rawContent as unknown as RawChapter;
-
-function traceCaption(animation: RawAnimation | undefined): string | undefined {
-  const steps = (animation?.etapes ?? []).map((etape) =>
-    Object.values(etape)
-      .map((value) => String(value))
-      .join(" "),
-  );
-  if (!steps.length) return undefined;
-  const caption = steps.join(" · ");
-  return caption.length > 400 ? `${caption.slice(0, 400)}…` : caption;
-}
 
 function chapitreBlocks(chapitre: RawChapitre): MathsRichBlock[] {
   const blocks: MathsRichBlock[] = [
@@ -93,7 +83,7 @@ function chapitreBlocks(chapitre: RawChapitre): MathsRichBlock[] {
   blocks.push(
     animationBlock(
       stripTitleNumber(chapitre.titre),
-      normInfo(traceCaption(chapitre.animation)),
+      normInfo(frameCaption(chapitre.animation?.etapes)),
     ),
   );
 

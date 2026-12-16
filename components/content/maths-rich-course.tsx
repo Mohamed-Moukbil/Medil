@@ -259,6 +259,63 @@ function Illustration({ block }: { block: MathsRichBlock }) {
   );
 }
 
+const PYTHON_KEYWORDS = new Set([
+  "and", "as", "assert", "async", "await", "break", "class", "continue", "def",
+  "del", "elif", "else", "except", "finally", "for", "from", "global", "if",
+  "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise",
+  "return", "try", "while", "with", "yield", "True", "False", "None",
+]);
+
+const PYTHON_BUILTINS = new Set([
+  "print", "len", "range", "str", "int", "float", "bool", "list", "dict",
+  "set", "tuple", "type", "isinstance", "enumerate", "zip", "sorted",
+  "reversed", "sum", "min", "max", "abs", "round", "input", "open", "repr",
+  "id", "hash", "any", "all", "map", "filter", "super", "object", "Exception",
+  "ValueError", "TypeError", "IndexError", "KeyError", "RuntimeError",
+]);
+
+/** Coloration syntaxique Python minimale (commentaires, chaînes, mots-clés…).
+ *  Les jetons sont rendus comme des nœuds React échappés — aucun HTML injecté. */
+function highlightPython(code: string): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  const pattern =
+    /(#[^\n]*)|((?:[furbFURB]{0,2}"""[\s\S]*?(?:"""|$))|((?:[furbFURB]{0,2})'''[\s\S]*?(?:'''|$))|((?:[furbFURB]{0,2}"(?:\\.|[^"\\\n])*")|((?:[furbFURB]{0,2})'(?:\\.|[^'\\\n])*')|(@[A-Za-z_][\w.]*)|\b(\d[\w.]*)\b|([A-Za-z_]\w*)/g;
+  let lastIndex = 0;
+  let key = 0;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(code)) !== null) {
+    if (match.index > lastIndex) nodes.push(code.slice(lastIndex, match.index));
+    const [, comment, tripleDouble, tripleSingle, doubleString, singleString, decorator, number, ident] =
+      match;
+    let className: string | undefined;
+    if (comment) className = "tok-comment";
+    else if (tripleDouble ?? tripleSingle ?? doubleString ?? singleString)
+      className = "tok-string";
+    else if (decorator) className = "tok-decorator";
+    else if (number) className = "tok-number";
+    else if (ident) {
+      if (PYTHON_KEYWORDS.has(ident)) className = "tok-keyword";
+      else if (ident === "self" || ident === "cls") className = "tok-self";
+      else if (PYTHON_BUILTINS.has(ident)) className = "tok-builtin";
+      else if (/^\s*\(/.test(code.slice(pattern.lastIndex)))
+        className = "tok-function";
+    }
+    nodes.push(
+      className ? (
+        <span key={key++} className={className}>
+          {match[0]}
+        </span>
+      ) : (
+        match[0]
+      ),
+    );
+    lastIndex = pattern.lastIndex;
+    if (match[0] === "") pattern.lastIndex += 1;
+  }
+  if (lastIndex < code.length) nodes.push(code.slice(lastIndex));
+  return nodes;
+}
+
 function RichBlockView({ block }: { block: MathsRichBlock }) {
   switch (block.type) {
     case "definition":
@@ -443,7 +500,11 @@ function RichBlockView({ block }: { block: MathsRichBlock }) {
             title={block.title}
           />
           <pre className="rich-code">
-            <code>{block.code}</code>
+            <code>
+              {block.language === "python"
+                ? highlightPython(block.code ?? "")
+                : block.code}
+            </code>
           </pre>
         </article>
       );

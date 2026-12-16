@@ -3,6 +3,7 @@ import {
   animationBlock,
   codeBlock,
   exerciseBlock,
+  frameCaption,
   illustrationBlock,
   labelledDictText,
   normInfo,
@@ -45,17 +46,6 @@ type RawSection = {
 type RawChapter = { sections: RawSection[] };
 
 const source = rawContent as unknown as RawChapter;
-
-function frameCaption(frames: Record<string, unknown>[] | undefined): string | undefined {
-  const parts = (frames ?? []).map((frame) =>
-    Object.values(frame)
-      .map((value) => String(value))
-      .join(" "),
-  );
-  if (!parts.length) return undefined;
-  const caption = parts.join(" · ");
-  return caption.length > 400 ? `${caption.slice(0, 400)}…` : caption;
-}
 
 function codeEntries(codes: RawCodeBlock[] | undefined): MathsRichBlock[] {
   const blocks: MathsRichBlock[] = [];

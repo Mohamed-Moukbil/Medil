@@ -19,10 +19,77 @@ import type { MathsRichBlock } from "./maths-rich-types";
 
 export { animationBlock, exerciseBlock, illustrationBlock, norm, normTitle };
 
+/**
+ * Enveloppe en `$…$` les notations mathématiques nues des sources info
+ * (complexités `O(…)`, `Theta(…)`, `log_2(…)`, puissances `n^2`, `2^k`…),
+ * uniquement hors des segments déjà délimités.
+ */
+function wrapBareMath(segment: string): string {
+  return segment.replace(
+    /\b(?:O|Theta|Omega|Θ)\((?:[^()]|\([^()]*\))*\)|\blog_2\((?:[^()]|\([^()]*\))*\)|\b[A-Za-z]\^\d+\b|\b\d+\^[A-Za-z]\b|\b\d+\^\d+\b/g,
+    (match) => {
+      const inner = match
+        .replace(/\bTheta\b/g, "\\Theta")
+        .replace(/\bOmega\b/g, "\\Omega")
+        .replace(/Θ/g, "\\Theta")
+        .replace(/\blog2\b/g, "\\log_2")
+        .replace(/\blog_2\b/g, "\\log_2")
+        .replace(/\blog\b/g, "\\log");
+      return `$${inner}$`;
+    },
+  );
+}
+
+function wrapBareMathOutsideSegments(value: string): string {
+  const segments = value.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g);
+  return segments
+    .map((segment, index) => (index % 2 === 1 ? segment : wrapBareMath(segment)))
+    .join("");
+}
+
 /** Prose des cours d’informatique : normalisation riche sans backticks résiduels. */
 export function normInfo(value: string | undefined | null): string | undefined {
   const normalized = norm(value);
-  return normalized ? normalized.replace(/`/g, "") : normalized;
+  if (!normalized) return normalized;
+  return wrapBareMathOutsideSegments(normalized).replace(/`/g, "");
+}
+
+/**
+ * Légende propre d’une trace d’animation : seuls les champs descriptifs
+ * textuels des trames sont repris (jamais les nombres ou objets imbriqués,
+ * qui donnaient des légendes illisibles de type JSON).
+ */
+export function frameCaption(frames: unknown[] | undefined): string | undefined {
+  const preferredKeys = [
+    "action",
+    "statut",
+    "description",
+    "label",
+    "texte",
+    "resultat",
+    "message",
+    "note",
+    "decision",
+  ];
+  const parts: string[] = [];
+  for (const frame of frames ?? []) {
+    if (!frame || typeof frame !== "object") continue;
+    const record = frame as Record<string, unknown>;
+    const preferred = preferredKeys
+      .map((key) => record[key])
+      .filter((entry): entry is string => typeof entry === "string" && entry.trim() !== "");
+    const texts = preferred.length
+      ? preferred
+      : Object.values(record).filter(
+          (entry): entry is string => typeof entry === "string" && entry.length > 12,
+        );
+    for (const text of texts) {
+      if (parts[parts.length - 1] !== text) parts.push(text);
+    }
+  }
+  if (!parts.length) return undefined;
+  const caption = parts.join(" · ");
+  return caption.length > 400 ? `${caption.slice(0, 400)}…` : caption;
 }
 
 /** Retire « 1. » / « 1.1. » / « 1.1 » en tête de titre. */
