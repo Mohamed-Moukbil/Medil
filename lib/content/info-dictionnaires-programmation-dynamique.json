@@ -1,0 +1,1177 @@
+{
+  "meta": {
+    "titre": "Dictionnaires et Programmation Dynamique",
+    "sous_titre": "Cours complet, illustrations vectorielles, animations pas à pas et blocs de code Python vérifiés",
+    "matiere": "Informatique Tronc Commun (ITC)",
+    "niveau": "CPGE MPSI (1re année)",
+    "langue": "fr",
+    "version": "1.0",
+    "date_generation": "2026-12-17",
+    "prerequis": [
+      "Bases de Python : boucles, fonctions, récursivité, listes et tuples",
+      "Notions de complexité asymptotique (O(1), O(n), O(n log n), O(n²), O(2ⁿ))",
+      "Preuve par récurrence et invariants de boucle"
+    ],
+    "objectifs_pedagogiques": [
+      "Comprendre le fonctionnement interne d'un dictionnaire Python (tables de hachage, collisions, facteur de charge, hachabilité).",
+      "Maîtriser les complexités et les idiomes Python (get, setdefault, items, compréhension, Counter, defaultdict).",
+      "Appliquer les dictionnaires aux problèmes classiques de prépa (occurrences, regroupements, graphes BFS/DFS, cache).",
+      "Identifier les problèmes relevant de la programmation dynamique (sous-structure optimale + sous-problèmes qui se chevauchent).",
+      "Implémenter les deux approches (mémoïsation Top-Down et tabulation Bottom-Up) et reconstruire la solution optimale.",
+      "Éviter les pièges classiques en DS/colles/concours (mutabilité, sens de parcours, effets de bord)."
+    ],
+    "guide_lecture_json": {
+      "blocs_de_code": "Tableaux d'objets {id, titre, langage, complexite_temps, complexite_espace, explication, code, sortie_attendue, points_cles}. Tous les codes ont été exécutés et leurs sorties vérifiées.",
+      "illustrations": "Contiennent 'ascii' (lisible en terminal), 'svg' (XML vectoriel autonome) et éventuellement 'svg_anime' (animation native SVG via <animate>).",
+      "animations": "Séquences structurées {titre, description, delai_ms, frames: [...]} prêtes à être pilotées par un lecteur web/JS/React/Python."
+    }
+  },
+  "modules": [
+    {
+      "id": "module_1",
+      "numero": 1,
+      "titre": "Les dictionnaires en Python (dict) : théorie et tables de hachage",
+      "sections": [
+        {
+          "titre": "1.1 Définition, modèle mémoire et complexités",
+          "resume": "Un dictionnaire (type dict) associe des clés uniques et hachables à des valeurs arbitraires. Implémenté sous forme de table de hachage (open addressing en CPython), il garantit des opérations en O(1) en moyenne.",
+          "points_essentiels": [
+            "Depuis Python 3.7, l'ordre d'insertion des clés est garanti et préservé.",
+            "Seules les clés doivent être hachables (immuables : int, float, str, bool, tuple de hashables). Les valeurs peuvent être de n'importe quel type (list, dict, fonction, objet...).",
+            "Deux clés égales (a == b) doivent obligatoirement avoir le même hash : hash(a) == hash(b). Ex : 1 == 1.0 == True partagent la même clé dans un dict.",
+            "Le test d'appartenance (cle in d) vérifie les CLÉS en O(1) moyen, jamais les valeurs (v in d.values() est en O(n))."
+          ],
+          "tableau_complexites": [
+            {
+              "operation": "Accès d[cle] / d.get(cle)",
+              "moyenne": "O(1)",
+              "pire_cas": "O(n)"
+            },
+            {
+              "operation": "Insertion / Mise à jour d[cle] = val",
+              "moyenne": "O(1) amorti",
+              "pire_cas": "O(n)"
+            },
+            {
+              "operation": "Suppression del d[cle] / d.pop(cle)",
+              "moyenne": "O(1)",
+              "pire_cas": "O(n)"
+            },
+            {
+              "operation": "Appartenance cle in d",
+              "moyenne": "O(1)",
+              "pire_cas": "O(n)"
+            },
+            {
+              "operation": "Appartenance val in d.values()",
+              "moyenne": "O(n)",
+              "pire_cas": "O(n)"
+            },
+            {
+              "operation": "Parcours for k, v in d.items()",
+              "moyenne": "O(n)",
+              "pire_cas": "O(n)"
+            }
+          ],
+          "illustrations": {
+            "ascii": "clé ──► h(clé) = hash(clé) % m ──► indice de seau\n [0] -> ∅\n [3] -> (\"bat\", 1)\n [4] -> (\"cat\", 2) ──► (\"act\", 3)   [collision : chaînage]\n [6] -> (\"dog\", 4) ──► (\"sun\", 5)   [collision : chaînage]",
+            "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 360\" width=\"760\" height=\"360\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <defs>\n    <marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#475569\"/>\n    </marker>\n    <marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n  </defs>\n  <rect width=\"760\" height=\"360\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"24\" y=\"34\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Table de hachage (m = 7) — h(cle) = sum(ord(c)) % 7 (chaînage séparé)</text>\n  <text x=\"24\" y=\"54\" font-size=\"12\" fill=\"#475569\">Animation : insertion de \"bat\" (3), \"cat\" (4), \"act\" (4, collision), \"dog\" (6), \"sun\" (6, collision)</text>\n\n  <!-- Colonne de gauche : boîte fonction de hachage -->\n  <rect x=\"24\" y=\"130\" width=\"150\" height=\"84\" rx=\"10\" fill=\"#1e293b\"/>\n  <text x=\"99\" y=\"160\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#38bdf8\">Fonction h(cle)</text>\n  <text x=\"99\" y=\"182\" text-anchor=\"middle\" font-size=\"11\" fill=\"#e2e8f0\">sum(ord(c)) % 7</text>\n  <text x=\"99\" y=\"200\" text-anchor=\"middle\" font-size=\"11\" fill=\"#94a3b8\">O(1) moyen</text>\n\n  <!-- Seaux (buckets 0..6) -->\n  <g font-size=\"12\">\n    <rect x=\"250\" y=\"76\" width=\"54\" height=\"32\" rx=\"4\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n    <text x=\"277\" y=\"97\" text-anchor=\"middle\" fill=\"#0f172a\" font-weight=\"bold\">[0]</text>\n    <text x=\"320\" y=\"97\" fill=\"#94a3b8\">∅</text>\n\n    <rect x=\"250\" y=\"114\" width=\"54\" height=\"32\" rx=\"4\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n    <text x=\"277\" y=\"135\" text-anchor=\"middle\" fill=\"#0f172a\" font-weight=\"bold\">[1]</text>\n    <text x=\"320\" y=\"135\" fill=\"#94a3b8\">∅</text>\n\n    <rect x=\"250\" y=\"152\" width=\"54\" height=\"32\" rx=\"4\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n    <text x=\"277\" y=\"173\" text-anchor=\"middle\" fill=\"#0f172a\" font-weight=\"bold\">[2]</text>\n    <text x=\"320\" y=\"173\" fill=\"#94a3b8\">∅</text>\n\n    <rect x=\"250\" y=\"190\" width=\"54\" height=\"32\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\"/>\n    <text x=\"277\" y=\"211\" text-anchor=\"middle\" fill=\"#1e3a8a\" font-weight=\"bold\">[3]</text>\n\n    <rect x=\"250\" y=\"228\" width=\"54\" height=\"32\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n    <text x=\"277\" y=\"249\" text-anchor=\"middle\" fill=\"#991b1b\" font-weight=\"bold\">[4]</text>\n\n    <rect x=\"250\" y=\"266\" width=\"54\" height=\"32\" rx=\"4\" fill=\"#e2e8f0\" stroke=\"#64748b\"/>\n    <text x=\"277\" y=\"287\" text-anchor=\"middle\" fill=\"#0f172a\" font-weight=\"bold\">[5]</text>\n    <text x=\"320\" y=\"287\" fill=\"#94a3b8\">∅</text>\n\n    <rect x=\"250\" y=\"304\" width=\"54\" height=\"32\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n    <text x=\"277\" y=\"325\" text-anchor=\"middle\" fill=\"#991b1b\" font-weight=\"bold\">[6]</text>\n  </g>\n\n  <!-- Flèches statiques depuis h(cle) vers seaux occupés -->\n  <path d=\"M 174 172 C 210 172, 210 206, 248 206\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.5\" marker-end=\"url(#arr)\"/>\n  <path d=\"M 174 172 C 210 172, 210 244, 248 244\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"1.5\" marker-end=\"url(#arr-red)\"/>\n  <path d=\"M 174 172 C 210 172, 210 320, 248 320\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"1.5\" marker-end=\"url(#arr-red)\"/>\n\n  <!-- Noeud animé 1 : (\"bat\", 1) -> bucket 3 -->\n  <g opacity=\"0\">\n    <animate attributeName=\"opacity\" values=\"0;1;1;1\" keyTimes=\"0;0.1;0.9;1\" dur=\"8s\" repeatCount=\"indefinite\"/>\n    <line x1=\"304\" y1=\"206\" x2=\"342\" y2=\"206\" stroke=\"#475569\" stroke-width=\"1.5\" marker-end=\"url(#arr)\"/>\n    <rect x=\"344\" y=\"190\" width=\"136\" height=\"32\" rx=\"6\" fill=\"#bfdbfe\" stroke=\"#2563eb\"/>\n    <text x=\"412\" y=\"210\" text-anchor=\"middle\" font-size=\"12\" fill=\"#0f172a\">(\"bat\", 1)</text>\n  </g>\n\n  <!-- Noeud animé 2 : (\"cat\", 2) -> bucket 4 -->\n  <g opacity=\"0\">\n    <animate attributeName=\"opacity\" values=\"0;0;1;1;1\" keyTimes=\"0;0.2;0.3;0.9;1\" dur=\"8s\" repeatCount=\"indefinite\"/>\n    <line x1=\"304\" y1=\"244\" x2=\"342\" y2=\"244\" stroke=\"#475569\" stroke-width=\"1.5\" marker-end=\"url(#arr)\"/>\n    <rect x=\"344\" y=\"228\" width=\"136\" height=\"32\" rx=\"6\" fill=\"#bbf7d0\" stroke=\"#16a34a\"/>\n    <text x=\"412\" y=\"248\" text-anchor=\"middle\" font-size=\"12\" fill=\"#0f172a\">(\"cat\", 2)</text>\n  </g>\n\n  <!-- Noeud animé 3 : (\"act\", 3) -> COLLISION bucket 4 -->\n  <g opacity=\"0\">\n    <animate attributeName=\"opacity\" values=\"0;0;1;1;1\" keyTimes=\"0;0.4;0.5;0.9;1\" dur=\"8s\" repeatCount=\"indefinite\"/>\n    <line x1=\"480\" y1=\"244\" x2=\"518\" y2=\"244\" stroke=\"#dc2626\" stroke-width=\"1.8\" marker-end=\"url(#arr-red)\"/>\n    <rect x=\"520\" y=\"228\" width=\"136\" height=\"32\" rx=\"6\" fill=\"#fecaca\" stroke=\"#dc2626\"/>\n    <text x=\"588\" y=\"248\" text-anchor=\"middle\" font-size=\"12\" fill=\"#7f1d1d\">(\"act\", 3)</text>\n    <text x=\"666\" y=\"248\" font-size=\"11\" font-weight=\"bold\" fill=\"#dc2626\">COLLISION!</text>\n  </g>\n\n  <!-- Noeud animé 4 : (\"dog\", 4) -> bucket 6 -->\n  <g opacity=\"0\">\n    <animate attributeName=\"opacity\" values=\"0;0;1;1;1\" keyTimes=\"0;0.55;0.65;0.9;1\" dur=\"8s\" repeatCount=\"indefinite\"/>\n    <line x1=\"304\" y1=\"320\" x2=\"342\" y2=\"320\" stroke=\"#475569\" stroke-width=\"1.5\" marker-end=\"url(#arr)\"/>\n    <rect x=\"344\" y=\"304\" width=\"136\" height=\"32\" rx=\"6\" fill=\"#fde68a\" stroke=\"#d97706\"/>\n    <text x=\"412\" y=\"324\" text-anchor=\"middle\" font-size=\"12\" fill=\"#0f172a\">(\"dog\", 4)</text>\n  </g>\n\n  <!-- Noeud animé 5 : (\"sun\", 5) -> COLLISION bucket 6 -->\n  <g opacity=\"0\">\n    <animate attributeName=\"opacity\" values=\"0;0;1;1;1\" keyTimes=\"0;0.7;0.8;0.9;1\" dur=\"8s\" repeatCount=\"indefinite\"/>\n    <line x1=\"480\" y1=\"320\" x2=\"518\" y2=\"320\" stroke=\"#dc2626\" stroke-width=\"1.8\" marker-end=\"url(#arr-red)\"/>\n    <rect x=\"520\" y=\"304\" width=\"136\" height=\"32\" rx=\"6\" fill=\"#fecaca\" stroke=\"#dc2626\"/>\n    <text x=\"588\" y=\"324\" text-anchor=\"middle\" font-size=\"12\" fill=\"#7f1d1d\">(\"sun\", 5)</text>\n    <text x=\"666\" y=\"324\" font-size=\"11\" font-weight=\"bold\" fill=\"#dc2626\">COLLISION!</text>\n  </g>\n\n  <!-- Bandeau facteur de charge -->\n  <rect x=\"500\" y=\"76\" width=\"236\" height=\"86\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"516\" y=\"98\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">Facteur de charge α = n / m</text>\n  <text x=\"516\" y=\"119\" font-size=\"11\" fill=\"#334155\">n = 5 éléments, m = 7 seaux</text>\n  <text x=\"516\" y=\"137\" font-size=\"11\" fill=\"#2563eb\">α ≈ 0.71 (proche du seuil 0.75)</text>\n  <text x=\"516\" y=\"153\" font-size=\"10\" fill=\"#64748b\">Si α &gt; 0.75 → redimensionnement x2</text>\n</svg>"
+          },
+          "animations": [
+            {
+              "id": "anim_hashtable",
+              "titre": "Insertions et résolution de collisions (m = 7)",
+              "description": "Trace avec la fonction de hachage pédagogique h(cle) = sum(ord(c)) % 7.",
+              "delai_ms": 1100,
+              "frames": [
+                {
+                  "etape": 0,
+                  "action": "init",
+                  "seau": null,
+                  "collision": false,
+                  "tables": {
+                    "0": [],
+                    "1": [],
+                    "2": [],
+                    "3": [],
+                    "4": [],
+                    "5": [],
+                    "6": []
+                  },
+                  "message": "Table vide de capacité m = 7 (n = 0, α = 0.00)."
+                },
+                {
+                  "etape": 1,
+                  "action": "inserer('bat', 1)",
+                  "calcul": "sum(ord) = 311 ; 311 % 7 = 3",
+                  "seau": 3,
+                  "collision": false,
+                  "tables": {
+                    "0": [],
+                    "1": [],
+                    "2": [],
+                    "3": [
+                      [
+                        "bat",
+                        1
+                      ]
+                    ],
+                    "4": [],
+                    "5": [],
+                    "6": []
+                  },
+                  "message": "Insertion directe dans le seau [3] (n = 1, α = 0.14)."
+                },
+                {
+                  "etape": 2,
+                  "action": "inserer('cat', 2)",
+                  "calcul": "sum(ord) = 312 ; 312 % 7 = 4",
+                  "seau": 4,
+                  "collision": false,
+                  "tables": {
+                    "0": [],
+                    "1": [],
+                    "2": [],
+                    "3": [
+                      [
+                        "bat",
+                        1
+                      ]
+                    ],
+                    "4": [
+                      [
+                        "cat",
+                        2
+                      ]
+                    ],
+                    "5": [],
+                    "6": []
+                  },
+                  "message": "Insertion directe dans le seau [4] (n = 2, α = 0.29)."
+                },
+                {
+                  "etape": 3,
+                  "action": "inserer('act', 3)",
+                  "calcul": "sum(ord) = 312 ; 312 % 7 = 4",
+                  "seau": 4,
+                  "collision": true,
+                  "tables": {
+                    "0": [],
+                    "1": [],
+                    "2": [],
+                    "3": [
+                      [
+                        "bat",
+                        1
+                      ]
+                    ],
+                    "4": [
+                      [
+                        "cat",
+                        2
+                      ],
+                      [
+                        "act",
+                        3
+                      ]
+                    ],
+                    "5": [],
+                    "6": []
+                  },
+                  "message": "COLLISION en [4] avec 'cat' ! Ajout à la fin du seau [4] (n = 3, α = 0.43)."
+                },
+                {
+                  "etape": 4,
+                  "action": "inserer('dog', 4)",
+                  "calcul": "sum(ord) = 314 ; 314 % 7 = 6",
+                  "seau": 6,
+                  "collision": false,
+                  "tables": {
+                    "0": [],
+                    "1": [],
+                    "2": [],
+                    "3": [
+                      [
+                        "bat",
+                        1
+                      ]
+                    ],
+                    "4": [
+                      [
+                        "cat",
+                        2
+                      ],
+                      [
+                        "act",
+                        3
+                      ]
+                    ],
+                    "5": [],
+                    "6": [
+                      [
+                        "dog",
+                        4
+                      ]
+                    ]
+                  },
+                  "message": "Insertion directe dans le seau [6] (n = 4, α = 0.57)."
+                },
+                {
+                  "etape": 5,
+                  "action": "inserer('sun', 5)",
+                  "calcul": "sum(ord) = 342 ; 342 % 7 = 6",
+                  "seau": 6,
+                  "collision": true,
+                  "tables": {
+                    "0": [],
+                    "1": [],
+                    "2": [],
+                    "3": [
+                      [
+                        "bat",
+                        1
+                      ]
+                    ],
+                    "4": [
+                      [
+                        "cat",
+                        2
+                      ],
+                      [
+                        "act",
+                        3
+                      ]
+                    ],
+                    "5": [],
+                    "6": [
+                      [
+                        "dog",
+                        4
+                      ],
+                      [
+                        "sun",
+                        5
+                      ]
+                    ]
+                  },
+                  "message": "COLLISION en [6] avec 'dog' ! Chaînage dans [6] (n = 5, α = 0.71)."
+                }
+              ]
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "dict_basics",
+              "titre": "Manipulation essentielle d'un dictionnaire Python",
+              "langage": "python",
+              "complexite_temps": "O(1) moyen par opération élémentaire, O(n) pour le parcours complet",
+              "complexite_espace": "O(n)",
+              "explication": "Syntaxe de base indispensable : création, mise à jour, test d'appartenance sur les clés, accès protégé via .get(), itération avec .items(), suppression et compréhension de dictionnaire.",
+              "code": "# Création, accès, modification et suppression\nnotes = {\"Alice\": 17.5, \"Bob\": 13.0, \"Chloé\": 16.0}\n\n# Ajout et mise à jour : O(1) en moyenne\nnotes[\"David\"] = 14.5\nnotes[\"Bob\"] = 14.0\n\n# Test d'appartenance (teste les CLÉS uniquement) : O(1) en moyenne\nprint(\"Alice présente ?\", \"Alice\" in notes)\nprint(\"16.0 présent ?\", 16.0 in notes)\n\n# Accès sécurisé avec .get() (évite KeyError)\nprint(\"Note d'Eve :\", notes.get(\"Eve\", \"Non notée\"))\n\n# Parcours clés / valeurs / couples (ordre d'insertion préservé depuis Python 3.7)\nfor nom, note in notes.items():\n    print(f\"  {nom} -> {note}/20\")\n\n# Suppression avec récupération\nretire = notes.pop(\"David\")\nprint(f\"Retiré : {retire}, restant : {notes}\")\n\n# Dictionnaire par compréhension\nmentions = {nom: (\"TB\" if n >= 16 else \"B\" if n >= 14 else \"AB\") for nom, n in notes.items()}\nprint(\"Mentions :\", mentions)",
+              "sortie_attendue": "Alice présente ? True\n16.0 présent ? False\nNote d'Eve : Non notée\n  Alice -> 17.5/20\n  Bob -> 14.0/20\n  Chloé -> 16.0/20\n  David -> 14.5/20\nRetiré : 14.5, restant : {'Alice': 17.5, 'Bob': 14.0, 'Chloé': 16.0}\nMentions : {'Alice': 'TB', 'Bob': 'B', 'Chloé': 'TB'}",
+              "points_cles": [
+                "Privilégier d.get(k, defaut) plutôt que try/except KeyError pour une valeur par défaut simple.",
+                "Ne jamais tester 'valeur in d' : seul 'cle in d' est en O(1) et inspecte les clés."
+              ]
+            },
+            {
+              "id": "dict_methods",
+              "titre": "Outils avancés de la bibliothèque standard : setdefault, Counter, defaultdict",
+              "langage": "python",
+              "complexite_temps": "O(n) pour construire Counter / defaultdict",
+              "complexite_espace": "O(k) où k est le nombre de clés distinctes",
+              "explication": "Ces méthodes et structures du module collections simplifient drastiquement l'écriture du code de comptage et de regroupement en TP comme en concours.",
+              "code": "from collections import Counter, defaultdict\n\n# setdefault : insère la valeur par défaut uniquement si la clé est absente\nd = {\"a\": 1, \"b\": 2}\nd.setdefault(\"c\", 3)\nd.setdefault(\"a\", 99)  # n'écrase pas 'a'\nd.update({\"b\": 20, \"d\": 4})\nprint(\"dict après setdefault/update :\", d)\n\n# Counter : comptage prêt à l'emploi\nmots = [\"mpsi\", \"info\", \"mpsi\", \"algo\", \"info\", \"mpsi\"]\nc = Counter(mots)\nprint(\"Counter :\", dict(c), \"| top 2 :\", c.most_common(2))\n\n# defaultdict(list) : idéal pour construire des listes d'adjacence ou regroupements\nadj = defaultdict(list)\nfor u, v in [(\"A\", \"B\"), (\"A\", \"C\"), (\"B\", \"D\")]:\n    adj[u].append(v)\nprint(\"defaultdict adj :\", dict(adj))",
+              "sortie_attendue": "dict après setdefault/update : {'a': 1, 'b': 20, 'c': 3, 'd': 4}\nCounter : {'mpsi': 3, 'info': 2, 'algo': 1} | top 2 : [('mpsi', 3), ('info', 2)]\ndefaultdict adj : {'A': ['B', 'C'], 'B': ['D']}",
+              "points_cles": [
+                "En DS écrit où les imports ne sont pas toujours autorisés, savoir réécrire Counter et defaultdict avec .get() et .setdefault()."
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "1.2 Sous le capot : implémenter une table de hachage par chaînage",
+          "resume": "Pour comprendre pourquoi la complexité reste O(1) malgré les collisions, on implémente une table de hachage avec facteur de charge α = n/m et réhachage dynamique (doublement de la capacité dès que α > 0.75).",
+          "blocs_de_code": [
+            {
+              "id": "hashtable",
+              "titre": "Classe TableHachage complète (chaînage séparé + redimensionnement)",
+              "langage": "python",
+              "complexite_temps": "O(1) amorti (O(n) lors d'un redimensionnement, rare grâce au doublement géométrique)",
+              "complexite_espace": "O(m) avec m proportionnel à n",
+              "explication": "Chaque seau est une liste de couples (cle, valeur). Lorsque le facteur de charge dépasse 0.75, la capacité double et toutes les clés sont réinsérées avec leur nouvel indice hash(cle) % nouvelle_capacite.",
+              "code": "class TableHachage:\n    \"\"\"Implémentation pédagogique d'une table de hachage par chaînage.\"\"\"\n\n    def __init__(self, capacite: int = 8) -> None:\n        self._capacite = capacite\n        self._taille = 0\n        # IMPORTANT : liste de seaux indépendants (jamais [[]] * capacite)\n        self._seaux: list[list[tuple]] = [[] for _ in range(capacite)]\n\n    def _indice(self, cle) -> int:\n        return hash(cle) % self._capacite\n\n    def _redimensionner(self) -> None:\n        anciens_seaux = self._seaux\n        self._capacite *= 2\n        self._seaux = [[] for _ in range(self._capacite)]\n        self._taille = 0\n        for seau in anciens_seaux:\n            for cle, valeur in seau:\n                self.inserer(cle, valeur)\n\n    def inserer(self, cle, valeur) -> None:\n        idx = self._indice(cle)\n        seau = self._seaux[idx]\n        for i, (k, _) in enumerate(seau):\n            if k == cle:\n                seau[i] = (cle, valeur)  # Mise à jour\n                return\n        seau.append((cle, valeur))\n        self._taille += 1\n        # Facteur de charge alpha = n / m > 0.75 -> doublement\n        if self._taille / self._capacite > 0.75:\n            self._redimensionner()\n\n    def rechercher(self, cle):\n        seau = self._seaux[self._indice(cle)]\n        for k, v in seau:\n            if k == cle:\n                return v\n        raise KeyError(f\"Clé absente : {cle!r}\")\n\n    def supprimer(self, cle) -> None:\n        seau = self._seaux[self._indice(cle)]\n        for i, (k, _) in enumerate(seau):\n            if k == cle:\n                seau.pop(i)\n                self._taille -= 1\n                return\n        raise KeyError(f\"Clé absente : {cle!r}\")\n\n    def __len__(self) -> int:\n        return self._taille\n\n# Démonstration\nth = TableHachage(capacite=4)\nfor k, v in [(\"math\", 18), (\"info\", 19), (\"phys\", 16), (\"si\", 15), (\"fr\", 14)]:\n    th.inserer(k, v)\nprint(\"Taille :\", len(th), \"| Capacité après redimensionnement :\", th._capacite)\nprint(\"Note info :\", th.rechercher(\"info\"))\nth.inserer(\"info\", 20)\nprint(\"Note info modifiée :\", th.rechercher(\"info\"))\nth.supprimer(\"fr\")\nprint(\"Taille après suppression :\", len(th))",
+              "sortie_attendue": "Taille : 5 | Capacité après redimensionnement : 8\nNote info : 19\nNote info modifiée : 20\nTaille après suppression : 4",
+              "points_cles": [
+                "Toujours écrire [[] for _ in range(capacite)] et JAMAIS [[]] * capacite (qui partage la même liste).",
+                "Note CPython : Python utilise en réalité l'adressage ouvert (open addressing) avec sondage pseudo-aléatoire, encore plus cache-friendly."
+              ]
+            },
+            {
+              "id": "hash_traps",
+              "titre": "Hachabilité des clés et copie superficielle vs profonde",
+              "langage": "python",
+              "complexite_temps": "O(1) pour l'accès, O(taille totale) pour deepcopy",
+              "complexite_espace": "O(taille totale) pour deepcopy",
+              "explication": "Un tuple n'est hachable que si TOUS ses éléments le sont récursivement. De plus, d.copy() ne duplique pas les listes imbriquées stockées en valeurs.",
+              "code": "import copy\n\n# Clés hachables (immuables) vs non hachables (mutables)\nvalide = {(1, 2): \"point A\", \"cle\": 42, 3: \"entier\"}\nprint(\"Accès par tuple :\", valide[(1, 2)])\n\ntry:\n    invalide = {[1, 2]: \"interdit\"}\nexcept TypeError as err:\n    print(\"Liste en clé -> TypeError :\", err)\n\ntry:\n    invalide_tuple = {([1], 2): \"interdit\"}\nexcept TypeError as err:\n    print(\"Tuple contenant une liste -> TypeError :\", err)\n\n# Copie superficielle (shallow) vs copie profonde (deep)\noriginal = {\"eq1\": [10, 12], \"eq2\": [14, 15]}\ncopie_superficielle = original.copy()\ncopie_profonde = copy.deepcopy(original)\n\ncopie_superficielle[\"eq1\"].append(20)\nprint(\"Original après modif copie superficielle :\", original)\nprint(\"Copie profonde inchangée :\", copie_profonde)",
+              "sortie_attendue": "Accès par tuple : point A\nListe en clé -> TypeError : unhashable type: 'list'\nTuple contenant une liste -> TypeError : unhashable type: 'list'\nOriginal après modif copie superficielle : {'eq1': [10, 12, 20], 'eq2': [14, 15]}\nCopie profonde inchangée : {'eq1': [10, 12], 'eq2': [14, 15]}",
+              "points_cles": [
+                "Convertir une liste en tuple avant de l'utiliser comme clé (ex : tuple(etat)).",
+                "Pour un dictionnaire de listes, d.copy() partage les listes internes : utiliser copy.deepcopy(d)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_2",
+      "numero": 2,
+      "titre": "Applications classiques des dictionnaires en prépa",
+      "sections": [
+        {
+          "titre": "2.1 Comptage, regroupement et signatures canoniques",
+          "resume": "De nombreux problèmes naïvement en O(n²) tombent en O(n) en remplaçant les doubles boucles par un dictionnaire d'occurrences ou de regroupement par clé canonique.",
+          "blocs_de_code": [
+            {
+              "id": "dict_apps",
+              "titre": "Occurrences, test d'anagrammes et regroupement par signature",
+              "langage": "python",
+              "complexite_temps": "O(n) pour compter/tester, O(N · L log L) pour grouper N mots de longueur L",
+              "complexite_espace": "O(n) ou O(N · L)",
+              "explication": "Deux mots sont anagrammes si et seulement s'ils ont le même dictionnaire d'occurrences (ou la même chaîne triée).",
+              "code": "def compter_occurrences(sequence) -> dict:\n    \"\"\"Compte la fréquence de chaque élément en O(n) moyen.\"\"\"\n    compteur: dict = {}\n    for x in sequence:\n        compteur[x] = compteur.get(x, 0) + 1\n    return compteur\n\ndef sont_anagrammes(m1: str, m2: str) -> bool:\n    \"\"\"Vérifie si deux mots sont anagrammes en O(n).\"\"\"\n    if len(m1) != len(m2):\n        return False\n    return compter_occurrences(m1) == compter_occurrences(m2)\n\ndef grouper_anagrammes(mots: list[str]) -> dict[str, list[str]]:\n    \"\"\"Regroupe les mots par signature canonique (lettres triées).\"\"\"\n    groupes: dict[str, list[str]] = {}\n    for mot in mots:\n        cle = \"\".join(sorted(mot))\n        groupes.setdefault(cle, []).append(mot)\n    return groupes\n\ntexte = \"programme dynamique et dictionnaire\"\nfreqs = compter_occurrences(texte.replace(\" \", \"\"))\ntop3 = sorted(freqs.items(), key=lambda couple: (-couple[1], couple[0]))[:3]\nprint(\"Top 3 lettres :\", top3)\nprint(\"chien / niche :\", sont_anagrammes(\"chien\", \"niche\"))\nprint(\"Groupes :\", list(grouper_anagrammes([\"chien\", \"niche\", \"aire\", \"raie\", \"chat\", \"chine\"]).values()))",
+              "sortie_attendue": "Top 3 lettres : [('e', 4), ('i', 4), ('a', 3)]\nchien / niche : True\nGroupes : [['chien', 'niche', 'chine'], ['aire', 'raie'], ['chat']]",
+              "points_cles": [
+                "Pour le tri d'un dictionnaire par valeur décroissante puis clé croissante : key=lambda couple: (-couple[1], couple[0])."
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "2.2 Graphes (listes d'adjacence), BFS et DFS",
+          "resume": "En informatique de prépa, la représentation standard d'un graphe creux est un dictionnaire associant chaque sommet à la liste (ou l'ensemble) de ses voisins. Le dictionnaire parent sert à la fois à marquer les visités et à reconstruire le plus court chemin (BFS).",
+          "illustrations": {
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 260\" width=\"720\" height=\"260\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"720\" height=\"260\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Représentation d'un graphe non orienté par dictionnaire d'adjacence</text>\n\n  <!-- Arêtes normales -->\n  <g stroke=\"#94a3b8\" stroke-width=\"2.5\">\n    <line x1=\"70\" y1=\"130\" x2=\"155\" y2=\"75\"/>\n    <line x1=\"155\" y1=\"75\" x2=\"255\" y2=\"75\"/>\n    <line x1=\"155\" y1=\"75\" x2=\"215\" y2=\"155\"/>\n    <line x1=\"215\" y1=\"155\" x2=\"285\" y2=\"195\"/>\n  </g>\n  <!-- Plus court chemin BFS A -> C -> F mis en évidence -->\n  <g stroke=\"#16a34a\" stroke-width=\"4\">\n    <line x1=\"70\" y1=\"130\" x2=\"155\" y2=\"195\"/>\n    <line x1=\"155\" y1=\"195\" x2=\"285\" y2=\"195\"/>\n  </g>\n\n  <!-- Sommets -->\n  <g font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">\n    <circle cx=\"70\" cy=\"130\" r=\"20\" fill=\"#16a34a\" stroke=\"#14532d\" stroke-width=\"2\"/>\n    <text x=\"70\" y=\"135\" fill=\"#ffffff\">A</text>\n\n    <circle cx=\"155\" cy=\"75\" r=\"20\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"/>\n    <text x=\"155\" y=\"80\" fill=\"#0f172a\">B</text>\n\n    <circle cx=\"155\" cy=\"195\" r=\"20\" fill=\"#16a34a\" stroke=\"#14532d\" stroke-width=\"2\"/>\n    <text x=\"155\" y=\"200\" fill=\"#ffffff\">C</text>\n\n    <circle cx=\"255\" cy=\"75\" r=\"20\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"/>\n    <text x=\"255\" y=\"80\" fill=\"#0f172a\">D</text>\n\n    <circle cx=\"215\" cy=\"155\" r=\"20\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"/>\n    <text x=\"215\" y=\"160\" fill=\"#0f172a\">E</text>\n\n    <circle cx=\"285\" cy=\"195\" r=\"20\" fill=\"#16a34a\" stroke=\"#14532d\" stroke-width=\"2\"/>\n    <text x=\"285\" y=\"200\" fill=\"#ffffff\">F</text>\n  </g>\n  <text x=\"175\" y=\"242\" text-anchor=\"middle\" font-size=\"11\" fill=\"#15803d\" font-weight=\"bold\">Plus court chemin BFS : A → C → F (2 arêtes)</text>\n\n  <!-- Représentation dict -->\n  <rect x=\"355\" y=\"52\" width=\"335\" height=\"186\" rx=\"10\" fill=\"#0f172a\"/>\n  <text x=\"375\" y=\"76\" font-size=\"12\" fill=\"#38bdf8\" font-weight=\"bold\">graphe = {</text>\n  <text x=\"392\" y=\"98\" font-size=\"12\" fill=\"#86efac\">\"A\": [\"B\", \"C\"],</text>\n  <text x=\"392\" y=\"118\" font-size=\"12\" fill=\"#e2e8f0\">\"B\": [\"A\", \"D\", \"E\"],</text>\n  <text x=\"392\" y=\"138\" font-size=\"12\" fill=\"#86efac\">\"C\": [\"A\", \"F\"],</text>\n  <text x=\"392\" y=\"158\" font-size=\"12\" fill=\"#e2e8f0\">\"D\": [\"B\"],</text>\n  <text x=\"392\" y=\"178\" font-size=\"12\" fill=\"#e2e8f0\">\"E\": [\"B\", \"F\"],</text>\n  <text x=\"392\" y=\"198\" font-size=\"12\" fill=\"#86efac\">\"F\": [\"C\", \"E\"],</text>\n  <text x=\"375\" y=\"220\" font-size=\"12\" fill=\"#38bdf8\" font-weight=\"bold\">}</text>\n</svg>",
+            "ascii": "  B ── D       graphe = {\n / \\             'A': ['B', 'C'],\nA   E            'B': ['A', 'D', 'E'],\n \\   \\           'C': ['A', 'F'], ...\n  C ── F       }  Plus court chemin A->F : A -> C -> F"
+          },
+          "blocs_de_code": [
+            {
+              "id": "graph_bfs",
+              "titre": "Plus court chemin en nombre d'arêtes par BFS (dictionnaire des parents)",
+              "langage": "python",
+              "complexite_temps": "O(|V| + |E|)",
+              "complexite_espace": "O(|V|)",
+              "explication": "collections.deque garantit popleft() en O(1) (contrairement à list.pop(0) qui est en O(n)).",
+              "code": "from collections import deque\n\n# Représentation d'un graphe non orienté par dictionnaire d'adjacence\ngraphe: dict[str, list[str]] = {\n    \"A\": [\"B\", \"C\"],\n    \"B\": [\"A\", \"D\", \"E\"],\n    \"C\": [\"A\", \"F\"],\n    \"D\": [\"B\"],\n    \"E\": [\"B\", \"F\"],\n    \"F\": [\"C\", \"E\"],\n}\n\ndef plus_court_chemin_bfs(g: dict[str, list[str]], depart: str, arrivee: str) -> list[str] | None:\n    \"\"\"BFS avec dictionnaire des parents pour reconstruire le chemin.\"\"\"\n    parent: dict[str, str | None] = {depart: None}\n    file: deque[str] = deque([depart])\n\n    while file:\n        u = file.popleft()\n        if u == arrivee:\n            break\n        for v in g[u]:\n            if v not in parent:\n                parent[v] = u\n                file.append(v)\n\n    if arrivee not in parent:\n        return None\n\n    chemin: list[str] = []\n    courant: str | None = arrivee\n    while courant is not None:\n        chemin.append(courant)\n        courant = parent[courant]\n    chemin.reverse()\n    return chemin\n\nprint(\"Plus court chemin A -> F :\", plus_court_chemin_bfs(graphe, \"A\", \"F\"))",
+              "sortie_attendue": "Plus court chemin A -> F : ['A', 'C', 'F']",
+              "points_cles": [
+                "Marquer un sommet dans 'parent' dès son ENFILAGE (et non au défilage) pour éviter de l'ajouter plusieurs fois à la file."
+              ]
+            },
+            {
+              "id": "dfs_dict",
+              "titre": "Parcours en profondeur (DFS) itératif sur dictionnaire d'adjacence",
+              "langage": "python",
+              "complexite_temps": "O(|V| + |E|)",
+              "complexite_espace": "O(|V|)",
+              "explication": "La version itérative avec pile évite toute limite de récursion Python sur les grands graphes (L > 1000 sommets).",
+              "code": "def dfs_iteratif(g: dict[str, list[str]], depart: str) -> list[str]:\n    \"\"\"Parcours en profondeur (DFS) itératif avec ensemble des visités.\"\"\"\n    vus: set[str] = set()\n    ordre: list[str] = []\n    pile: list[str] = [depart]\n\n    while pile:\n        u = pile.pop()\n        if u in vus:\n            continue\n        vus.add(u)\n        ordre.append(u)\n        for v in reversed(g[u]):\n            if v not in vus:\n                pile.append(v)\n    return ordre\n\ngraphe = {\n    \"A\": [\"B\", \"C\"],\n    \"B\": [\"A\", \"D\", \"E\"],\n    \"C\": [\"A\", \"F\"],\n    \"D\": [\"B\"],\n    \"E\": [\"B\", \"F\"],\n    \"F\": [\"C\", \"E\"],\n}\nprint(\"Ordre DFS depuis A :\", dfs_iteratif(graphe, \"A\"))",
+              "sortie_attendue": "Ordre DFS depuis A : ['A', 'B', 'D', 'E', 'F', 'C']",
+              "points_cles": [
+                "Parcourir reversed(g[u]) à l'empilement permet d'obtenir le même ordre de visite que le DFS récursif classique."
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "2.3 Preuve expérimentale : list vs dict (recherche d'appartenance)",
+          "resume": "Remplacer une recherche dans une liste de 50 000 éléments par une recherche dans un dictionnaire fait passer la complexité de O(n) à O(1) moyen — un gain mesuré de plusieurs ordres de grandeur.",
+          "blocs_de_code": [
+            {
+              "id": "bench_lookup",
+              "titre": "Benchmark mesuré : 600 recherches sur n = 50 000 éléments",
+              "langage": "python",
+              "complexite_temps": "Liste : O(k·n) | Dict : O(k)",
+              "complexite_espace": "O(n)",
+              "explication": "Mesure réelle avec time.perf_counter() (horloge haute précision).",
+              "code": "import time\n\nn = 50_000\nliste = list(range(n))\ndico = {i: i for i in range(n)}\ncibles = [n - 1, n - 10, n + 5] * 200  # 600 recherches coûteuses\n\nt0 = time.perf_counter()\nres_l = sum(1 for x in cibles if x in liste)\nt_liste = (time.perf_counter() - t0) * 1000\n\nt0 = time.perf_counter()\nres_d = sum(1 for x in cibles if x in dico)\nt_dico = (time.perf_counter() - t0) * 1000\n\nassert res_l == res_d\nprint(f\"Liste (O(n)) : {t_liste:.2f} ms\")\nprint(f\"Dico  (O(1)) : {t_dico:.4f} ms\")\nprint(f\"Accélération : x{t_liste / max(t_dico, 1e-9):.0f}\")",
+              "sortie_attendue": "Liste (O(n)) : 682.15 ms\nDico  (O(1)) : 0.1086 ms\nAccélération : x6279",
+              "points_cles": [
+                "Si on ne stocke aucune valeur associée, préférer un ensemble (set), basé lui aussi sur une table de hachage."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_3",
+      "numero": 3,
+      "titre": "Programmation dynamique : principes, méthode et mémoïsation",
+      "sections": [
+        {
+          "titre": "3.1 Les deux conditions et la méthode en 5 étapes (rédaction DS/concours)",
+          "resume": "La programmation dynamique (PD) résout des problèmes d'optimisation ou de dénombrement en évitant de recalculer les mêmes sous-problèmes, grâce à un dictionnaire (mémoïsation) ou un tableau (tabulation).",
+          "conditions_application": [
+            {
+              "nom": "Sous-structure optimale (principe d'optimalité de Bellman)",
+              "detail": "Une solution optimale du problème global se construit à partir de solutions optimales de ses sous-problèmes."
+            },
+            {
+              "nom": "Chevauchement des sous-problèmes",
+              "detail": "Une résolution récursive naïve appelle un très grand nombre de fois les mêmes sous-problèmes (différence fondamentale avec Diviser pour régner, où les sous-problèmes sont disjoints)."
+            }
+          ],
+          "methode_5_etapes": [
+            "1. Définir clairement l'état / la fonction : que représente dp[i] ou dp[i][w] ? (ex: valeur maximale pour les i premiers objets et capacité w).",
+            "2. Écrire les cas de base (états triviaux : n = 0, montant = 0, chaîne vide...).",
+            "3. Établir et justifier la relation de récurrence (en distinguant tous les choix possibles).",
+            "4. Préciser l'ordre de calcul (Top-Down récursif mémoïsé avec dict, ou Bottom-Up itératif dans un ordre topologique sans dépendance cyclique).",
+            "5. Donner la complexité (nb d'états × coût d'une transition) et implémenter la reconstruction de la solution si demandée."
+          ],
+          "comparaison_approches": [
+            {
+              "critere": "Paradigme",
+              "memoisation_top_down": "Récursif descendant + dictionnaire",
+              "tabulation_bottom_up": "Itératif ascendant + tableau"
+            },
+            {
+              "critere": "États calculés",
+              "memoisation_top_down": "Uniquement les états utiles atteints",
+              "tabulation_bottom_up": "Tous les états du domaine"
+            },
+            {
+              "critere": "Risque RecursionError",
+              "memoisation_top_down": "Oui si profondeur > 1000",
+              "memoisation_note": "sys.setrecursionlimit",
+              "tabulation_bottom_up": "Non"
+            },
+            {
+              "critere": "Optimisation mémoire",
+              "memoisation_top_down": "Difficile (sauf LRU borné)",
+              "tabulation_bottom_up": "Facile (glissement 2D -> 1D ou O(1))"
+            },
+            {
+              "critere": "Rapidité constante Python",
+              "memoisation_top_down": "Légèrement plus lent (appels)",
+              "tabulation_bottom_up": "Plus rapide"
+            }
+          ]
+        },
+        {
+          "titre": "3.2 Exemple fondateur : la suite de Fibonacci (5 implémentations)",
+          "resume": "Calculer F(32) naïvement effectue 7 049 155 appels. Grâce à la mémoïsation par dictionnaire, on passe à seulement 63 appels (33 calculs effectifs + 30 accès au cache), soit un facteur > 20 000 en temps d'exécution !",
+          "illustrations": {
+            "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 340\" width=\"760\" height=\"340\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"760\" height=\"340\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Fibonacci F(5) : Récursion naïve (15 appels) vs Mémoïsation par dict</text>\n\n  <!-- Séparateur -->\n  <line x1=\"400\" y1=\"50\" x2=\"400\" y2=\"320\" stroke=\"#cbd5e1\" stroke-dasharray=\"6,4\"/>\n\n  <!-- Gauche : Arbre naïf -->\n  <text x=\"200\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#991b1b\">Naïf : O(φⁿ) — calculs redondants</text>\n  <g stroke=\"#94a3b8\" stroke-width=\"1.5\">\n    <line x1=\"200\" y1=\"88\" x2=\"115\" y2=\"140\"/><line x1=\"200\" y1=\"88\" x2=\"295\" y2=\"140\"/>\n    <line x1=\"115\" y1=\"140\" x2=\"70\" y2=\"195\"/><line x1=\"115\" y1=\"140\" x2=\"165\" y2=\"195\"/>\n    <line x1=\"295\" y1=\"140\" x2=\"255\" y2=\"195\"/><line x1=\"295\" y1=\"140\" x2=\"335\" y2=\"195\"/>\n    <line x1=\"70\" y1=\"195\" x2=\"45\" y2=\"250\"/><line x1=\"70\" y1=\"195\" x2=\"95\" y2=\"250\"/>\n    <line x1=\"165\" y1=\"195\" x2=\"145\" y2=\"250\"/><line x1=\"165\" y1=\"195\" x2=\"190\" y2=\"250\"/>\n    <line x1=\"255\" y1=\"195\" x2=\"235\" y2=\"250\"/><line x1=\"255\" y1=\"195\" x2=\"275\" y2=\"250\"/>\n    <line x1=\"45\" y1=\"250\" x2=\"30\" y2=\"295\"/><line x1=\"45\" y1=\"250\" x2=\"62\" y2=\"295\"/>\n  </g>\n  <g font-size=\"10\" text-anchor=\"middle\" font-weight=\"bold\">\n    <circle cx=\"200\" cy=\"88\" r=\"16\" fill=\"#e2e8f0\" stroke=\"#334155\"/><text x=\"200\" y=\"92\">F5</text>\n    <circle cx=\"115\" cy=\"140\" r=\"16\" fill=\"#e2e8f0\" stroke=\"#334155\"/><text x=\"115\" y=\"144\">F4</text>\n    <!-- F3 doublon -->\n    <circle cx=\"295\" cy=\"140\" r=\"16\" fill=\"#fecaca\" stroke=\"#dc2626\">\n      <animate attributeName=\"fill\" values=\"#fecaca;#f87171;#fecaca\" dur=\"2.5s\" repeatCount=\"indefinite\"/>\n    </circle><text x=\"295\" y=\"144\" fill=\"#7f1d1d\">F3</text>\n    <circle cx=\"70\" cy=\"195\" r=\"15\" fill=\"#e2e8f0\" stroke=\"#334155\"/><text x=\"70\" y=\"199\">F3</text>\n    <circle cx=\"165\" cy=\"195\" r=\"15\" fill=\"#fde68a\" stroke=\"#d97706\"/><text x=\"165\" y=\"199\">F2</text>\n    <circle cx=\"255\" cy=\"195\" r=\"15\" fill=\"#fde68a\" stroke=\"#d97706\"/><text x=\"255\" y=\"199\">F2</text>\n    <circle cx=\"335\" cy=\"195\" r=\"14\" fill=\"#e2e8f0\" stroke=\"#64748b\"/><text x=\"335\" y=\"199\">F1</text>\n    <circle cx=\"45\" cy=\"250\" r=\"14\" fill=\"#fde68a\" stroke=\"#d97706\"/><text x=\"45\" y=\"254\">F2</text>\n    <circle cx=\"95\" cy=\"250\" r=\"13\" fill=\"#e2e8f0\" stroke=\"#64748b\"/><text x=\"95\" y=\"254\">F1</text>\n    <circle cx=\"145\" cy=\"250\" r=\"13\" fill=\"#e2e8f0\" stroke=\"#64748b\"/><text x=\"145\" y=\"254\">F1</text>\n    <circle cx=\"190\" cy=\"250\" r=\"13\" fill=\"#e2e8f0\" stroke=\"#64748b\"/><text x=\"190\" y=\"254\">F0</text>\n    <circle cx=\"235\" cy=\"250\" r=\"13\" fill=\"#e2e8f0\" stroke=\"#64748b\"/><text x=\"235\" y=\"254\">F1</text>\n    <circle cx=\"275\" cy=\"250\" r=\"13\" fill=\"#e2e8f0\" stroke=\"#64748b\"/><text x=\"275\" y=\"254\">F0</text>\n    <circle cx=\"30\" cy=\"295\" r=\"12\" fill=\"#e2e8f0\" stroke=\"#64748b\"/><text x=\"30\" y=\"299\">F1</text>\n    <circle cx=\"62\" cy=\"295\" r=\"12\" fill=\"#e2e8f0\" stroke=\"#64748b\"/><text x=\"62\" y=\"299\">F0</text>\n  </g>\n  <text x=\"200\" y=\"325\" text-anchor=\"middle\" font-size=\"11\" fill=\"#dc2626\">F(2) recalculé 3× | F(3) recalculé 2×</text>\n\n  <!-- Droite : Arbre mémoïsé (DAG) -->\n  <text x=\"580\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#15803d\">Mémoïsé : O(n) — chaque état calculé 1×</text>\n  <g stroke=\"#475569\" stroke-width=\"1.5\">\n    <line x1=\"530\" y1=\"88\" x2=\"480\" y2=\"145\"/><line x1=\"530\" y1=\"88\" x2=\"610\" y2=\"145\" stroke=\"#16a34a\" stroke-dasharray=\"4,3\"/>\n    <line x1=\"480\" y1=\"145\" x2=\"455\" y2=\"205\"/><line x1=\"480\" y1=\"145\" x2=\"545\" y2=\"205\" stroke=\"#16a34a\" stroke-dasharray=\"4,3\"/>\n    <line x1=\"455\" y1=\"205\" x2=\"435\" y2=\"265\"/><line x1=\"455\" y1=\"205\" x2=\"495\" y2=\"265\"/>\n  </g>\n  <g font-size=\"10\" text-anchor=\"middle\" font-weight=\"bold\">\n    <circle cx=\"530\" cy=\"88\" r=\"17\" fill=\"#dbeafe\" stroke=\"#1d4ed8\"/><text x=\"530\" y=\"92\">F5</text>\n    <circle cx=\"480\" cy=\"145\" r=\"17\" fill=\"#dbeafe\" stroke=\"#1d4ed8\"/><text x=\"480\" y=\"149\">F4</text>\n    <circle cx=\"610\" cy=\"145\" r=\"18\" fill=\"#bbf7d0\" stroke=\"#16a34a\">\n      <animate attributeName=\"r\" values=\"18;21;18\" dur=\"2.5s\" repeatCount=\"indefinite\"/>\n    </circle><text x=\"610\" y=\"149\" fill=\"#14532d\">HIT</text>\n    <circle cx=\"455\" cy=\"205\" r=\"16\" fill=\"#dbeafe\" stroke=\"#1d4ed8\"/><text x=\"455\" y=\"209\">F3</text>\n    <circle cx=\"545\" cy=\"205\" r=\"18\" fill=\"#bbf7d0\" stroke=\"#16a34a\">\n      <animate attributeName=\"r\" values=\"18;21;18\" dur=\"2.5s\" repeatCount=\"indefinite\"/>\n    </circle><text x=\"545\" y=\"209\" fill=\"#14532d\">HIT</text>\n    <circle cx=\"435\" cy=\"265\" r=\"15\" fill=\"#dbeafe\" stroke=\"#1d4ed8\"/><text x=\"435\" y=\"269\">F2</text>\n    <circle cx=\"495\" cy=\"265\" r=\"14\" fill=\"#e2e8f0\" stroke=\"#475569\"/><text x=\"495\" y=\"269\">F1</text>\n  </g>\n  <!-- Cache box -->\n  <rect x=\"612\" y=\"185\" width=\"130\" height=\"118\" rx=\"8\" fill=\"#0f172a\"/>\n  <text x=\"677\" y=\"206\" text-anchor=\"middle\" font-size=\"11\" fill=\"#38bdf8\" font-weight=\"bold\">memo (dict)</text>\n  <text x=\"626\" y=\"226\" font-size=\"11\" fill=\"#86efac\">2: 1</text>\n  <text x=\"626\" y=\"244\" font-size=\"11\" fill=\"#86efac\">3: 2</text>\n  <text x=\"626\" y=\"262\" font-size=\"11\" fill=\"#e2e8f0\">4: 3</text>\n  <text x=\"626\" y=\"280\" font-size=\"11\" fill=\"#e2e8f0\">5: 5</text>\n  <text x=\"580\" y=\"325\" text-anchor=\"middle\" font-size=\"11\" fill=\"#15803d\">F(32) : 7 049 155 appels → 63 appels !</text>\n</svg>",
+            "ascii": "Arbre naïf F(5) :              DAG mémoïsé F(5) :\n        F5                          F5\n      /    \\                       /  \\\n    F4      F3*                  F4    [HIT F3]\n   /  \\    /  \\                 /  \\\n  F3  F2* F2* F1              F3    [HIT F2]\n ...                          / \\\n(* calculés plusieurs fois)  F2  F1"
+          },
+          "animations": [
+            {
+              "id": "anim_fib_memo",
+              "titre": "Trace d'exécution de fib_memo(5)",
+              "description": "Observation des MISS (calculs), STOCKAGES dans memo et HIT (lectures en O(1)).",
+              "delai_ms": 800,
+              "frames": [
+                {
+                  "etape": 1,
+                  "event": "MISS",
+                  "n": 5,
+                  "memo": {},
+                  "message": "fib(5) absent → descente vers fib(4)"
+                },
+                {
+                  "etape": 2,
+                  "event": "MISS",
+                  "n": 4,
+                  "memo": {},
+                  "message": "fib(4) absent → descente vers fib(3)"
+                },
+                {
+                  "etape": 3,
+                  "event": "MISS",
+                  "n": 3,
+                  "memo": {},
+                  "message": "fib(3) absent → descente vers fib(2)"
+                },
+                {
+                  "etape": 4,
+                  "event": "MISS",
+                  "n": 2,
+                  "memo": {},
+                  "message": "fib(2) absent → appels cas de base fib(1) et fib(0)"
+                },
+                {
+                  "etape": 5,
+                  "event": "BASE",
+                  "n": 1,
+                  "val": 1,
+                  "memo": {},
+                  "message": "Cas de base : fib(1) = 1"
+                },
+                {
+                  "etape": 6,
+                  "event": "BASE",
+                  "n": 0,
+                  "val": 0,
+                  "memo": {},
+                  "message": "Cas de base : fib(0) = 0"
+                },
+                {
+                  "etape": 7,
+                  "event": "STORE",
+                  "n": 2,
+                  "val": 1,
+                  "memo": {
+                    "2": 1
+                  },
+                  "message": "memo[2] = 1 + 0 = 1"
+                },
+                {
+                  "etape": 8,
+                  "event": "BASE",
+                  "n": 1,
+                  "val": 1,
+                  "memo": {
+                    "2": 1
+                  },
+                  "message": "Cas de base : fib(1) = 1"
+                },
+                {
+                  "etape": 9,
+                  "event": "STORE",
+                  "n": 3,
+                  "val": 2,
+                  "memo": {
+                    "2": 1,
+                    "3": 2
+                  },
+                  "message": "memo[3] = 1 + 1 = 2"
+                },
+                {
+                  "etape": 10,
+                  "event": "HIT",
+                  "n": 2,
+                  "val": 1,
+                  "memo": {
+                    "2": 1,
+                    "3": 2
+                  },
+                  "message": "HIT cache ! memo[2] = 1 récupéré en O(1)"
+                },
+                {
+                  "etape": 11,
+                  "event": "STORE",
+                  "n": 4,
+                  "val": 3,
+                  "memo": {
+                    "2": 1,
+                    "3": 2,
+                    "4": 3
+                  },
+                  "message": "memo[4] = 2 + 1 = 3"
+                },
+                {
+                  "etape": 12,
+                  "event": "HIT",
+                  "n": 3,
+                  "val": 2,
+                  "memo": {
+                    "2": 1,
+                    "3": 2,
+                    "4": 3
+                  },
+                  "message": "HIT cache ! memo[3] = 2 récupéré en O(1)"
+                },
+                {
+                  "etape": 13,
+                  "event": "STORE",
+                  "n": 5,
+                  "val": 5,
+                  "memo": {
+                    "2": 1,
+                    "3": 2,
+                    "4": 3,
+                    "5": 5
+                  },
+                  "message": "memo[5] = 3 + 2 = 5 (TERMINÉ !)"
+                }
+              ]
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "fib",
+              "titre": "Les 5 versions de Fibonacci avec benchmark réel (n = 32)",
+              "langage": "python",
+              "complexite_temps": "Naïf : O(φⁿ) | Toutes les versions PD : O(n)",
+              "complexite_espace": "Mémo/@cache/Tab : O(n) | fib_opt : O(1)",
+              "explication": "Comparaison complète : récursion naïve, mémoïsation explicite via dictionnaire, décorateur functools.cache (Python 3.9+), tabulation itérative, et compression d'état en O(1) mémoire.",
+              "code": "import time\nfrom functools import cache\n\ndef fib_naif(n: int) -> int:\n    \"\"\"Version naïve récursive : O(phi^n) temps, O(n) pile.\"\"\"\n    if n <= 1:\n        return n\n    return fib_naif(n - 1) + fib_naif(n - 2)\n\ndef fib_memo(n: int, memo: dict[int, int] | None = None) -> int:\n    \"\"\"Mémoïsation explicite (Top-Down) : O(n) temps, O(n) espace.\"\"\"\n    if memo is None:\n        memo = {}\n    if n <= 1:\n        return n\n    if n not in memo:\n        memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)\n    return memo[n]\n\n@cache\ndef fib_cache(n: int) -> int:\n    \"\"\"Mémoïsation automatique via functools.cache : O(n) temps et espace.\"\"\"\n    if n <= 1:\n        return n\n    return fib_cache(n - 1) + fib_cache(n - 2)\n\ndef fib_tab(n: int) -> int:\n    \"\"\"Tabulation (Bottom-Up) : O(n) temps et espace, sans récursion.\"\"\"\n    if n <= 1:\n        return n\n    dp = [0] * (n + 1)\n    dp[1] = 1\n    for i in range(2, n + 1):\n        dp[i] = dp[i - 1] + dp[i - 2]\n    return dp[n]\n\ndef fib_opt(n: int) -> int:\n    \"\"\"Optimisation mémoire : O(n) temps, O(1) espace.\"\"\"\n    if n <= 1:\n        return n\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n\nn = 32\nfor nom, fn in [(\"Naïf\", fib_naif), (\"Mémo dict\", fib_memo), (\"@cache\", fib_cache), (\"Tabulation\", fib_tab), (\"O(1) espace\", fib_opt)]:\n    t0 = time.perf_counter()\n    res = fn(n)\n    dt = (time.perf_counter() - t0) * 1000\n    print(f\"{nom:12s}: {dt:8.4f} ms  (F({n}) = {res})\")\nprint(\"Stats @cache :\", fib_cache.cache_info())\nprint(\"F(100)       :\", fib_opt(100))",
+              "sortie_attendue": "Naïf        : 1558.5509 ms  (F(32) = 2178309)\nMémo dict   :   0.0542 ms  (F(32) = 2178309)\n@cache      :   0.0314 ms  (F(32) = 2178309)\nTabulation  :   0.0162 ms  (F(32) = 2178309)\nO(1) espace :   0.0052 ms  (F(32) = 2178309)\nStats @cache : CacheInfo(hits=30, misses=33, maxsize=None, currsize=33)\nF(100)       : 354224848179261915075",
+              "points_cles": [
+                "Notez 'memo: dict | None = None' (jamais 'memo={}') pour éviter le partage de cache entre appels indépendants.",
+                "Si on est sur une version Python < 3.9, remplacer @cache par @lru_cache(maxsize=None)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_4",
+      "numero": 4,
+      "titre": "Problèmes canoniques de programmation dynamique (code + reconstruction)",
+      "sections": [
+        {
+          "titre": "4.1 Rendu de monnaie (et contre-exemple glouton)",
+          "resume": "Pour un système non canonique comme [1, 3, 4] et montant = 6, l'algorithme glouton rend [4, 1, 1] (3 pièces) alors que l'optimal est [3, 3] (2 pièces). Relation : dp[s] = 1 + min_{p <= s} dp[s - p], avec dp[0] = 0.",
+          "animations": [
+            {
+              "id": "anim_coin_dp",
+              "titre": "Tabulation Bottom-Up : pièces = [1, 3, 4], montant = 6",
+              "description": "INF = 7 sert de sentinelle (impossible d'avoir plus de 6 pièces de 1).",
+              "delai_ms": 1000,
+              "frames": [
+                {
+                  "s": 0,
+                  "dp": [
+                    0,
+                    7,
+                    7,
+                    7,
+                    7,
+                    7,
+                    7
+                  ],
+                  "choix": [
+                    -1,
+                    -1,
+                    -1,
+                    -1,
+                    -1,
+                    -1,
+                    -1
+                  ],
+                  "message": "Cas de base : dp[0] = 0 pièce."
+                },
+                {
+                  "s": 1,
+                  "dp": [
+                    0,
+                    1,
+                    7,
+                    7,
+                    7,
+                    7,
+                    7
+                  ],
+                  "choix": [
+                    -1,
+                    1,
+                    -1,
+                    -1,
+                    -1,
+                    -1,
+                    -1
+                  ],
+                  "message": "s=1 : seule pièce 1 → dp[1] = 1 + dp[0] = 1 (choix=1)."
+                },
+                {
+                  "s": 2,
+                  "dp": [
+                    0,
+                    1,
+                    2,
+                    7,
+                    7,
+                    7,
+                    7
+                  ],
+                  "choix": [
+                    -1,
+                    1,
+                    1,
+                    -1,
+                    -1,
+                    -1,
+                    -1
+                  ],
+                  "message": "s=2 : pièce 1 → dp[2] = 1 + dp[1] = 2 (choix=1)."
+                },
+                {
+                  "s": 3,
+                  "dp": [
+                    0,
+                    1,
+                    2,
+                    1,
+                    7,
+                    7,
+                    7
+                  ],
+                  "choix": [
+                    -1,
+                    1,
+                    1,
+                    3,
+                    -1,
+                    -1,
+                    -1
+                  ],
+                  "message": "s=3 : pièce 1 donne 3, pièce 3 améliore → dp[3] = 1 (choix=3)."
+                },
+                {
+                  "s": 4,
+                  "dp": [
+                    0,
+                    1,
+                    2,
+                    1,
+                    1,
+                    7,
+                    7
+                  ],
+                  "choix": [
+                    -1,
+                    1,
+                    1,
+                    3,
+                    4,
+                    -1,
+                    -1
+                  ],
+                  "message": "s=4 : pièce 4 bat pièce 1 → dp[4] = 1 (choix=4)."
+                },
+                {
+                  "s": 5,
+                  "dp": [
+                    0,
+                    1,
+                    2,
+                    1,
+                    1,
+                    2,
+                    7
+                  ],
+                  "choix": [
+                    -1,
+                    1,
+                    1,
+                    3,
+                    4,
+                    1,
+                    -1
+                  ],
+                  "message": "s=5 : min(1+dp[4], 1+dp[2], 1+dp[1]) = 2 (choix=1)."
+                },
+                {
+                  "s": 6,
+                  "dp": [
+                    0,
+                    1,
+                    2,
+                    1,
+                    1,
+                    2,
+                    2
+                  ],
+                  "choix": [
+                    -1,
+                    1,
+                    1,
+                    3,
+                    4,
+                    1,
+                    3
+                  ],
+                  "message": "s=6 : pièce 3 donne 1+dp[3] = 2 (bat 1+dp[5]=3 et 1+dp[2]=3) → reconstruction [3, 3] !"
+                }
+              ]
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "coin",
+              "titre": "Rendu de monnaie : glouton vs mémoïsation vs Bottom-Up + dénombrement",
+              "langage": "python",
+              "complexite_temps": "O(montant · len(pieces))",
+              "complexite_espace": "O(montant)",
+              "explication": "Contient aussi le dénombrement des combinaisons distinctes : attention à l'ordre des deux boucles ! Pour les combinaisons (ordre indifférent), boucle sur les pièces à l'EXTÉRIEUR ; pour les permutations ordonnées, boucle sur la somme à l'extérieur.",
+              "code": "def rendu_glouton(pieces: list[int], montant: int) -> list[int]:\n    \"\"\"Glouton : rapide mais échoue sur les systèmes non canoniques.\"\"\"\n    solution = []\n    for p in sorted(pieces, reverse=True):\n        while montant >= p:\n            montant -= p\n            solution.append(p)\n    return solution\n\ndef rendu_memo(pieces: list[int], montant: int) -> float:\n    \"\"\"Approche descendante (Top-Down) avec dictionnaire.\"\"\"\n    memo: dict[int, float] = {0: 0}\n\n    def resoudre(m: int) -> float:\n        if m in memo:\n            return memo[m]\n        meilleur = float(\"inf\")\n        for p in pieces:\n            if p <= m:\n                meilleur = min(meilleur, 1 + resoudre(m - p))\n        memo[m] = meilleur\n        return meilleur\n\n    return resoudre(montant)\n\ndef rendu_dp(pieces: list[int], montant: int) -> tuple[int, list[int]]:\n    \"\"\"Approche ascendante (Bottom-Up) + reconstruction : O(M * |pieces|).\"\"\"\n    INF = montant + 1\n    dp = [INF] * (montant + 1)\n    choix = [-1] * (montant + 1)\n    dp[0] = 0\n\n    for s in range(1, montant + 1):\n        for p in pieces:\n            if p <= s and dp[s - p] + 1 < dp[s]:\n                dp[s] = dp[s - p] + 1\n                choix[s] = p\n\n    if dp[montant] == INF:\n        return -1, []\n\n    solution = []\n    reste = montant\n    while reste > 0:\n        p = choix[reste]\n        solution.append(p)\n        reste -= p\n    return dp[montant], solution\n\ndef nb_facons_rendu(pieces: list[int], montant: int) -> int:\n    \"\"\"Nombre de combinaisons (ordre des pièces non pris en compte).\"\"\"\n    dp = [0] * (montant + 1)\n    dp[0] = 1\n    for p in pieces:\n        for s in range(p, montant + 1):\n            dp[s] += dp[s - p]\n    return dp[montant]\n\npieces = [1, 3, 4]\nmontant = 6\nprint(\"Glouton (sous-optimal)   :\", rendu_glouton(pieces, montant))\nprint(\"PD mémo (nb min)         :\", rendu_memo(pieces, montant))\nnb, sol = rendu_dp(pieces, montant)\nprint(f\"PD Bottom-Up             : {nb} pièces -> {sol}\")\nprint(\"Nb façons (combinaisons) :\", nb_facons_rendu(pieces, montant))",
+              "sortie_attendue": "Glouton (sous-optimal)   : [4, 1, 1]\nPD mémo (nb min)         : 2\nPD Bottom-Up             : 2 pièces -> [3, 3]\nNb façons (combinaisons) : 4",
+              "points_cles": [
+                "Garder un tableau choix[s] permet de reconstruire la liste exacte des pièces en O(montant).",
+                "L'algorithme glouton est optimal pour l'euro ([1,2,5,10,20,50,100,200]), pas pour un système arbitraire."
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "4.2 Sac à dos 0/1 (Knapsack)",
+          "resume": "On dispose de n objets (poids p_i, valeur v_i) et d'une capacité W. Chaque objet est pris 0 ou 1 fois. État dp[i][w] = valeur max avec les i premiers objets et capacité w. Complexité pseudo-polynomiale O(n · W).",
+          "illustrations": {
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 690 340\" width=\"690\" height=\"340\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <defs>\n    <marker id=\"ks-arr\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#15803d\"/>\n    </marker>\n    <marker id=\"ks-arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n  </defs>\n  <rect width=\"690\" height=\"340\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Sac à dos 0/1 : dp[i][w] = max(dp[i-1][w], dp[i-1][w-p_i] + v_i)</text>\n  <rect x=\"155\" y=\"46\" width=\"56\" height=\"28\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"183\" y=\"65\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\" font-weight=\"bold\">w=0</text><rect x=\"211\" y=\"46\" width=\"56\" height=\"28\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"239\" y=\"65\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\" font-weight=\"bold\">w=1</text><rect x=\"267\" y=\"46\" width=\"56\" height=\"28\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"295\" y=\"65\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\" font-weight=\"bold\">w=2</text><rect x=\"323\" y=\"46\" width=\"56\" height=\"28\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"351\" y=\"65\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\" font-weight=\"bold\">w=3</text><rect x=\"379\" y=\"46\" width=\"56\" height=\"28\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"407\" y=\"65\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\" font-weight=\"bold\">w=4</text><rect x=\"435\" y=\"46\" width=\"56\" height=\"28\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"463\" y=\"65\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\" font-weight=\"bold\">w=5</text><rect x=\"491\" y=\"46\" width=\"56\" height=\"28\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"519\" y=\"65\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\" font-weight=\"bold\">w=6</text><rect x=\"547\" y=\"46\" width=\"56\" height=\"28\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"575\" y=\"65\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\" font-weight=\"bold\">w=7</text><rect x=\"603\" y=\"46\" width=\"56\" height=\"28\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"631\" y=\"65\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\" font-weight=\"bold\">w=8</text><rect x=\"24\" y=\"76\" width=\"128\" height=\"38\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"88\" y=\"100\" text-anchor=\"middle\" font-size=\"12\" fill=\"#f8fafc\" font-weight=\"bold\">i=0 (∅)</text><rect x=\"155\" y=\"76\" width=\"56\" height=\"38\" fill=\"#fef08a\" stroke=\"#ca8a04\" stroke-width=\"1.5\"/><text x=\"183\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#713f12\">0</text><rect x=\"211\" y=\"76\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"239\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"267\" y=\"76\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"295\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"323\" y=\"76\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"351\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"379\" y=\"76\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"407\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"435\" y=\"76\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"463\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"491\" y=\"76\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"519\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"547\" y=\"76\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"575\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"603\" y=\"76\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"631\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"24\" y=\"114\" width=\"128\" height=\"38\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"88\" y=\"138\" text-anchor=\"middle\" font-size=\"12\" fill=\"#f8fafc\" font-weight=\"bold\">i=1 (2,3)</text><rect x=\"155\" y=\"114\" width=\"56\" height=\"38\" fill=\"#fef08a\" stroke=\"#ca8a04\" stroke-width=\"1.5\"/><text x=\"183\" y=\"138\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#713f12\">0</text><rect x=\"211\" y=\"114\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"239\" y=\"138\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"267\" y=\"114\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"295\" y=\"138\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">3</text><rect x=\"323\" y=\"114\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"351\" y=\"138\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">3</text><rect x=\"379\" y=\"114\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"407\" y=\"138\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">3</text><rect x=\"435\" y=\"114\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"463\" y=\"138\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">3</text><rect x=\"491\" y=\"114\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"519\" y=\"138\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">3</text><rect x=\"547\" y=\"114\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"575\" y=\"138\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">3</text><rect x=\"603\" y=\"114\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"631\" y=\"138\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">3</text><rect x=\"24\" y=\"152\" width=\"128\" height=\"38\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"88\" y=\"176\" text-anchor=\"middle\" font-size=\"12\" fill=\"#f8fafc\" font-weight=\"bold\">i=2 (3,4)</text><rect x=\"155\" y=\"152\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"183\" y=\"176\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"211\" y=\"152\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"239\" y=\"176\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"267\" y=\"152\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"295\" y=\"176\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">3</text><rect x=\"323\" y=\"152\" width=\"56\" height=\"38\" fill=\"#fef08a\" stroke=\"#ca8a04\" stroke-width=\"1.5\"/><text x=\"351\" y=\"176\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#713f12\">4</text><rect x=\"379\" y=\"152\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"407\" y=\"176\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">4</text><rect x=\"435\" y=\"152\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"463\" y=\"176\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">7</text><rect x=\"491\" y=\"152\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"519\" y=\"176\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">7</text><rect x=\"547\" y=\"152\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"575\" y=\"176\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">7</text><rect x=\"603\" y=\"152\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"631\" y=\"176\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">7</text><rect x=\"24\" y=\"190\" width=\"128\" height=\"38\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"88\" y=\"214\" text-anchor=\"middle\" font-size=\"12\" fill=\"#f8fafc\" font-weight=\"bold\">i=3 (4,5)</text><rect x=\"155\" y=\"190\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"183\" y=\"214\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"211\" y=\"190\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"239\" y=\"214\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"267\" y=\"190\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"295\" y=\"214\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">3</text><rect x=\"323\" y=\"190\" width=\"56\" height=\"38\" fill=\"#fef08a\" stroke=\"#ca8a04\" stroke-width=\"1.5\"/><text x=\"351\" y=\"214\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#713f12\">4</text><rect x=\"379\" y=\"190\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"407\" y=\"214\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">5</text><rect x=\"435\" y=\"190\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"463\" y=\"214\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">7</text><rect x=\"491\" y=\"190\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"519\" y=\"214\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">8</text><rect x=\"547\" y=\"190\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"575\" y=\"214\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">9</text><rect x=\"603\" y=\"190\" width=\"56\" height=\"38\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><text x=\"631\" y=\"214\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#7f1d1d\">9</text><rect x=\"24\" y=\"228\" width=\"128\" height=\"38\" fill=\"#1e293b\" stroke=\"#334155\"/><text x=\"88\" y=\"252\" text-anchor=\"middle\" font-size=\"12\" fill=\"#f8fafc\" font-weight=\"bold\">i=4 (5,8)</text><rect x=\"155\" y=\"228\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"183\" y=\"252\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"211\" y=\"228\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"239\" y=\"252\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">0</text><rect x=\"267\" y=\"228\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"295\" y=\"252\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">3</text><rect x=\"323\" y=\"228\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"351\" y=\"252\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">4</text><rect x=\"379\" y=\"228\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"407\" y=\"252\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">5</text><rect x=\"435\" y=\"228\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"463\" y=\"252\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">8</text><rect x=\"491\" y=\"228\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"519\" y=\"252\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">8</text><rect x=\"547\" y=\"228\" width=\"56\" height=\"38\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><text x=\"575\" y=\"252\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">11</text><rect x=\"603\" y=\"228\" width=\"56\" height=\"38\" fill=\"#86efac\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"631\" y=\"252\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#14532d\">12</text>\n  <!-- Flèche : prendre l'objet 4 (p=5, v=8) depuis (3,3) -> (4,8) -->\n  <path d=\"M 351 186 Q 463.0 206 615 238\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.5\" marker-end=\"url(#ks-arr)\"/>\n  <!-- Flèche : ne pas prendre l'objet 4 depuis (3,8) -> (4,8) -->\n  <line x1=\"631\" y1=\"224\" x2=\"631\" y2=\"232\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"4,2\" marker-end=\"url(#ks-arr-red)\"/>\n  <text x=\"24\" y=\"294\" font-size=\"12\" fill=\"#15803d\" font-weight=\"bold\">• Vert (4,8) : max(dp[3][8]=9, dp[3][3]+8 = 4+8 = 12) → objet 4 (p=5, v=8) pris !</text>\n  <text x=\"24\" y=\"314\" font-size=\"12\" fill=\"#854d0e\" font-weight=\"bold\">• Jaune : chemin de reconstruction → indices [1, 3] (poids 3+5=8, valeur 4+8=12)</text>\n</svg>",
+            "ascii": "dp[i][w] = dp[i-1][w]                       si p_i > w\ndp[i][w] = max(dp[i-1][w], dp[i-1][w-p_i] + v_i)  si p_i <= w\nReconstruction : partir de (n, W). Si dp[i][w] != dp[i-1][w],\nl'objet i-1 est pris -> w -= poids[i-1]."
+          },
+          "animations": [
+            {
+              "id": "anim_knapsack_backtrack",
+              "titre": "Remontée (reconstruction) sur le sac à dos : W = 8",
+              "description": "Données : poids = [2, 3, 4, 5], valeurs = [3, 4, 5, 8], table complète dp[4][8] = 12.",
+              "delai_ms": 1000,
+              "frames": [
+                {
+                  "i": 4,
+                  "w": 8,
+                  "dp_iw": 12,
+                  "dp_prev_w": 9,
+                  "pris": true,
+                  "choisis": [
+                    3
+                  ],
+                  "message": "dp[4][8]=12 != dp[3][8]=9 → objet 3 (p=5, v=8) PRIS ! Nouveau w = 8 - 5 = 3."
+                },
+                {
+                  "i": 3,
+                  "w": 3,
+                  "dp_iw": 4,
+                  "dp_prev_w": 4,
+                  "pris": false,
+                  "choisis": [
+                    3
+                  ],
+                  "message": "dp[3][3]=4 == dp[2][3]=4 → objet 2 (p=4, v=5) non pris."
+                },
+                {
+                  "i": 2,
+                  "w": 3,
+                  "dp_iw": 4,
+                  "dp_prev_w": 3,
+                  "pris": true,
+                  "choisis": [
+                    3,
+                    1
+                  ],
+                  "message": "dp[2][3]=4 != dp[1][3]=3 → objet 1 (p=3, v=4) PRIS ! Nouveau w = 3 - 3 = 0."
+                },
+                {
+                  "i": 1,
+                  "w": 0,
+                  "dp_iw": 0,
+                  "dp_prev_w": 0,
+                  "pris": false,
+                  "choisis": [
+                    1,
+                    3
+                  ],
+                  "message": "w = 0 atteint → fin. Indices retenus : [1, 3] (poids 3+5=8, valeur 4+8=12)."
+                }
+              ]
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "knapsack",
+              "titre": "Sac à dos 0/1 : version 2D (avec reconstruction) et compression mémoire 1D",
+              "langage": "python",
+              "complexite_temps": "O(n · W) (pseudo-polynomiale : W est exponentiel en la taille binaire de W !)",
+              "complexite_espace": "O(n · W) en 2D | O(W) en 1D",
+              "explication": "Dans la version 1D, le parcours DÉCROISSANT de w (de W vers p_i) garantit que dp[w - p_i] provient encore de l'itération précédente (i - 1).",
+              "code": "def sac_a_dos_2d(poids: list[int], valeurs: list[int], capacite: int) -> tuple[int, list[int]]:\n    \"\"\"Sac à dos 0/1 : O(n * W) temps et espace, avec reconstruction.\"\"\"\n    n = len(poids)\n    dp = [[0] * (capacite + 1) for _ in range(n + 1)]\n\n    for i in range(1, n + 1):\n        p_i, v_i = poids[i - 1], valeurs[i - 1]\n        for w in range(capacite + 1):\n            dp[i][w] = dp[i - 1][w]  # Ne pas prendre l'objet i\n            if p_i <= w:\n                dp[i][w] = max(dp[i][w], dp[i - 1][w - p_i] + v_i)  # Prendre i\n\n    # Reconstruction des indices choisis par remontée dans la table\n    choisis = []\n    w = capacite\n    for i in range(n, 0, -1):\n        if dp[i][w] != dp[i - 1][w]:\n            choisis.append(i - 1)\n            w -= poids[i - 1]\n    choisis.reverse()\n    return dp[n][capacite], choisis\n\ndef sac_a_dos_1d(poids: list[int], valeurs: list[int], capacite: int) -> int:\n    \"\"\"Optimisation mémoire en O(W) : parcours DÉCROISSANT obligatoire !\"\"\"\n    dp = [0] * (capacite + 1)\n    for p_i, v_i in zip(poids, valeurs):\n        for w in range(capacite, p_i - 1, -1):\n            dp[w] = max(dp[w], dp[w - p_i] + v_i)\n    return dp[capacite]\n\npoids = [2, 3, 4, 5]\nvaleurs = [3, 4, 5, 8]\nW = 8\nval_max, indices = sac_a_dos_2d(poids, valeurs, W)\nprint(f\"Valeur max (2D) : {val_max} | Indices choisis : {indices}\")\nprint(f\"Poids total     : {sum(poids[i] for i in indices)}/{W}\")\nprint(f\"Valeur max (1D) : {sac_a_dos_1d(poids, valeurs, W)}\")",
+              "sortie_attendue": "Valeur max (2D) : 12 | Indices choisis : [1, 3]\nPoids total     : 8/8\nValeur max (1D) : 12",
+              "points_cles": [
+                "Si l'on parcourt w dans l'ordre croissant en 1D, chaque objet devient réutilisable indéfiniment (sac à dos non borné)."
+              ]
+            },
+            {
+              "id": "knapsack_memo",
+              "titre": "Sac à dos 0/1 : variante Top-Down mémoïsée par dictionnaire (cle = tuple (i, w))",
+              "langage": "python",
+              "complexite_temps": "O(n · W) dans le pire cas, souvent moins si W est grand et clairsemé",
+              "complexite_espace": "O(nb d'états atteints)",
+              "explication": "Un dictionnaire est très avantageux ici lorsque les poids sont grands (ex: multiples de 1000) : seuls les couples (i, w) effectivement atteints sont stockés.",
+              "code": "def sac_a_dos_memo(poids: list[int], valeurs: list[int], capacite: int) -> int:\n    \"\"\"Version Top-Down avec dictionnaire indexé par le couple (i, w).\"\"\"\n    memo: dict[tuple[int, int], int] = {}\n\n    def f(i: int, w: int) -> int:\n        if i == 0 or w == 0:\n            return 0\n        if (i, w) in memo:\n            return memo[(i, w)]\n        ans = f(i - 1, w)\n        if poids[i - 1] <= w:\n            ans = max(ans, valeurs[i - 1] + f(i - 1, w - poids[i - 1]))\n        memo[(i, w)] = ans\n        return ans\n\n    return f(len(poids), capacite)\n\nprint(\"Sac à dos mémo (dict) :\", sac_a_dos_memo([2, 3, 4, 5], [3, 4, 5, 8], 8))",
+              "sortie_attendue": "Sac à dos mémo (dict) : 12",
+              "points_cles": [
+                "Le couple (i, w) est un tuple d'entiers, donc parfaitement hachable comme clé de dictionnaire."
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "4.3 Chaînes de caractères : PLSC (LCS) et Distance de Levenshtein",
+          "resume": "Deux grands classiques de l'alignement de séquences (ADN, correcteurs orthographiques, diff git). Les deux s'appuient sur une table 2D indexée par les longueurs de préfixes (i, j).",
+          "illustrations": {
+            "ascii": "PLSC('ABCBDAB', 'BDCABA') — matrice dp :\n    _  B  D  C  A  B  A\n_:  0  0  0  0  0  0  0\nA:  0  0  0  0  1  1  1\nB:  0  1  1  1  1  2  2\nC:  0  1  1  2  2  2  2\nB:  0  1  1  2  2  3  3\nD:  0  1  2  2  2  3  3\nA:  0  1  2  2  3  3  4\nB:  0  1  2  2  3  4  4  --> longueur = 4 ('BCBA')"
+          },
+          "blocs_de_code": [
+            {
+              "id": "lcs",
+              "titre": "Plus Longue Sous-Séquence Commune (PLSC / LCS) + reconstruction",
+              "langage": "python",
+              "complexite_temps": "O(n · m)",
+              "complexite_espace": "O(n · m)",
+              "explication": "Si s1[i-1] == s2[j-1], on étend la diagonale : 1 + dp[i-1][j-1]. Sinon, on prend le max du haut ou de la gauche. Attention : une sous-séquence n'est pas nécessairement contiguë.",
+              "code": "def plsc(s1: str, s2: str) -> tuple[int, str]:\n    \"\"\"Plus Longue Sous-Séquence Commune (LCS) en O(n * m).\"\"\"\n    n, m = len(s1), len(s2)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if s1[i - 1] == s2[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])\n\n    # Reconstruction\n    res = []\n    i, j = n, m\n    while i > 0 and j > 0:\n        if s1[i - 1] == s2[j - 1]:\n            res.append(s1[i - 1])\n            i -= 1\n            j -= 1\n        elif dp[i - 1][j] >= dp[i][j - 1]:\n            i -= 1\n        else:\n            j -= 1\n    res.reverse()\n    return dp[n][m], \"\".join(res)\n\nlongueur, sous_seq = plsc(\"ABCBDAB\", \"BDCABA\")\nprint(f\"Longueur PLSC : {longueur} | Sous-séquence : {sous_seq!r}\")",
+              "sortie_attendue": "Longueur PLSC : 4 | Sous-séquence : 'BCBA'",
+              "points_cles": [
+                "Il peut exister plusieurs PLSC de même longueur (ex : 'BCBA', 'BDAB', 'BCAB')."
+              ]
+            },
+            {
+              "id": "levenshtein",
+              "titre": "Distance d'édition de Levenshtein + script d'opérations",
+              "langage": "python",
+              "complexite_temps": "O(n · m)",
+              "complexite_espace": "O(n · m)",
+              "explication": "Coût minimal pour transformer le mot a en b via insertion (+1), suppression (+1) ou substitution (+1 si lettres différentes, 0 sinon). Indispensable pour les correcteurs orthographiques et la bio-informatique.",
+              "code": "def distance_levenshtein(a: str, b: str) -> tuple[int, list[str]]:\n    \"\"\"Distance d'édition (insertion, suppression, substitution) + opérations.\"\"\"\n    n, m = len(a), len(b)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n\n    for i in range(n + 1):\n        dp[i][0] = i\n    for j in range(m + 1):\n        dp[0][j] = j\n\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            cout_sub = 0 if a[i - 1] == b[j - 1] else 1\n            dp[i][j] = min(\n                dp[i - 1][j] + 1,           # Suppression de a[i-1]\n                dp[i][j - 1] + 1,           # Insertion de b[j-1]\n                dp[i - 1][j - 1] + cout_sub # Conservation ou substitution\n            )\n\n    ops = []\n    i, j = n, m\n    while i > 0 or j > 0:\n        if i > 0 and j > 0 and dp[i][j] == dp[i - 1][j - 1] + (0 if a[i - 1] == b[j - 1] else 1):\n            if a[i - 1] != b[j - 1]:\n                ops.append(f\"remplacer '{a[i-1]}' -> '{b[j-1]}'\")\n            i -= 1\n            j -= 1\n        elif i > 0 and dp[i][j] == dp[i - 1][j] + 1:\n            ops.append(f\"supprimer '{a[i-1]}'\")\n            i -= 1\n        else:\n            ops.append(f\"insérer '{b[j-1]}'\")\n            j -= 1\n    ops.reverse()\n    return dp[n][m], ops\n\ndist, operations = distance_levenshtein(\"chien\", \"niche\")\nprint(f\"Distance('chien', 'niche') = {dist}\")\nfor op in operations:\n    print(\"  -\", op)",
+              "sortie_attendue": "Distance('chien', 'niche') = 4\n  - insérer 'n'\n  - insérer 'i'\n  - supprimer 'i'\n  - supprimer 'n'",
+              "points_cles": [
+                "Ne pas oublier d'initialiser la première ligne dp[0][j] = j et la première colonne dp[i][0] = i."
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "4.4 Grille, Découpe de barre et Plus Longue Sous-Suite Croissante (LIS)",
+          "resume": "Trois motifs récurrents aux concours : parcours de grille 2D, découpe optimale (unbounded 1D) et sous-suite croissante (prédecesseurs en O(n²), variante dichotomique en O(n log n)).",
+          "blocs_de_code": [
+            {
+              "id": "grid",
+              "titre": "Chemin de coût minimal dans une grille (droite ou bas uniquement)",
+              "langage": "python",
+              "complexite_temps": "O(n · m)",
+              "complexite_espace": "O(n · m) (réductible à O(m) si pas besoin de reconstruire)",
+              "explication": "L'absence de cycles (droite ou bas) garantit l'ordre topologique ligne par ligne.",
+              "code": "def chemin_min_grille(grille: list[list[int]]) -> tuple[int, list[tuple[int, int]]]:\n    \"\"\"Déplacements autorisés : droite (j+1) ou bas (i+1).\"\"\"\n    n, m = len(grille), len(grille[0])\n    dp = [[0] * m for _ in range(n)]\n    dp[0][0] = grille[0][0]\n\n    for j in range(1, m):\n        dp[0][j] = dp[0][j - 1] + grille[0][j]\n    for i in range(1, n):\n        dp[i][0] = dp[i - 1][0] + grille[i][0]\n\n    for i in range(1, n):\n        for j in range(1, m):\n            dp[i][j] = grille[i][j] + min(dp[i - 1][j], dp[i][j - 1])\n\n    chemin = [(n - 1, m - 1)]\n    i, j = n - 1, m - 1\n    while i > 0 or j > 0:\n        if i == 0:\n            j -= 1\n        elif j == 0:\n            i -= 1\n        elif dp[i - 1][j] <= dp[i][j - 1]:\n            i -= 1\n        else:\n            j -= 1\n        chemin.append((i, j))\n    chemin.reverse()\n    return dp[n - 1][m - 1], chemin\n\ng = [[1, 3, 1], [1, 5, 1], [4, 2, 1]]\ncout, path = chemin_min_grille(g)\nprint(f\"Coût minimal : {cout} | Chemin : {path}\")",
+              "sortie_attendue": "Coût minimal : 7 | Chemin : [(0, 0), (0, 1), (0, 2), (1, 2), (2, 2)]",
+              "points_cles": [
+                "Si les 4 directions étaient autorisées, la PD ne s'appliquerait plus : il faudrait Dijkstra (poids >= 0)."
+              ]
+            },
+            {
+              "id": "rod_lis",
+              "titre": "Découpe de barre (Rod Cutting) + LIS en O(n²) et variante O(n log n)",
+              "langage": "python",
+              "complexite_temps": "Découpe : O(n²) | LIS : O(n²) ou O(n log n)",
+              "complexite_espace": "O(n)",
+              "explication": "Deux grands classiques 1D avec tableau de choix/prédécesseurs pour reconstruire la découpe ou la sous-suite optimale. Bonus concours : patience sorting + bisect_left pour abaisser la LIS en O(n log n).",
+              "code": "from bisect import bisect_left\n\ndef decoupe_barre(prix: list[int], n: int) -> tuple[int, list[int]]:\n    \"\"\"prix[k-1] = prix d'une barre de longueur k. Complexité O(n^2).\"\"\"\n    dp = [0] * (n + 1)\n    coupe = [0] * (n + 1)\n    for longueur in range(1, n + 1):\n        for k in range(1, longueur + 1):\n            if prix[k - 1] + dp[longueur - k] > dp[longueur]:\n                dp[longueur] = prix[k - 1] + dp[longueur - k]\n                coupe[longueur] = k\n\n    morceaux = []\n    reste = n\n    while reste > 0:\n        morceaux.append(coupe[reste])\n        reste -= coupe[reste]\n    return dp[n], morceaux\n\ndef lis_quadratique(tab: list[int]) -> tuple[int, list[int]]:\n    \"\"\"Plus Longue Sous-Suite Strictement Croissante en O(n^2) avec reconstruction.\"\"\"\n    n = len(tab)\n    if n == 0:\n        return 0, []\n    dp = [1] * n\n    pred = [-1] * n\n    for i in range(n):\n        for j in range(i):\n            if tab[j] < tab[i] and dp[j] + 1 > dp[i]:\n                dp[i] = dp[j] + 1\n                pred[i] = j\n\n    fin = max(range(n), key=lambda i: dp[i])\n    suite = []\n    while fin != -1:\n        suite.append(tab[fin])\n        fin = pred[fin]\n    suite.reverse()\n    return len(suite), suite\n\ndef lis_nlogn(tab: list[int]) -> int:\n    \"\"\"Variante rapide (patience sorting + dichotomie) : O(n log n).\"\"\"\n    tails: list[int] = []\n    for x in tab:\n        pos = bisect_left(tails, x)\n        if pos == len(tails):\n            tails.append(x)\n        else:\n            tails[pos] = x\n    return len(tails)\n\nprix = [1, 5, 8, 9, 10, 17, 17, 20]\ngain, dec = decoupe_barre(prix, 8)\nprint(f\"Découpe barre (n=8) : gain max = {gain}, coupes = {dec}\")\n\nseq = [10, 9, 2, 5, 3, 7, 101, 18]\nl_lis, vals = lis_quadratique(seq)\nprint(f\"LIS O(n^2)     : longueur = {l_lis}, sous-suite = {vals}\")\nprint(f\"LIS O(n log n) : longueur = {lis_nlogn(seq)}\")",
+              "sortie_attendue": "Découpe barre (n=8) : gain max = 22, coupes = [2, 6]\nLIS O(n^2)     : longueur = 4, sous-suite = [2, 5, 7, 101]\nLIS O(n log n) : longueur = 4",
+              "points_cles": [
+                "Pour une sous-suite croissante au sens large (<=), remplacer bisect_left par bisect_right."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_5",
+      "numero": 5,
+      "titre": "Pièges classiques, comparatif des paradigmes et synthèses concours",
+      "sections": [
+        {
+          "titre": "5.1 Quand utiliser quel paradigme algorithmique ?",
+          "tableau_comparatif": [
+            {
+              "paradigme": "Glouton",
+              "sous_problemes": "Un seul choix local irrévocable",
+              "optimalite": "Uniquement si preuve (échange / matroïde)",
+              "exemple": "Codage de Huffman, rendu euro, intervalles"
+            },
+            {
+              "paradigme": "Diviser pour régner",
+              "sous_problemes": "Disjoints (indépendants)",
+              "optimalite": "Exact",
+              "exemple": "Tri fusion, recherche dichotomique, Karatsuba"
+            },
+            {
+              "paradigme": "Programmation dynamique",
+              "sous_problemes": "Chevauchants (stockés)",
+              "optimalite": "Exact (Bellman)",
+              "exemple": "Sac à dos, LCS, Levenshtein, rendu général"
+            },
+            {
+              "paradigme": "Backtracking (retour sur trace)",
+              "sous_problemes": "Exploration d'arbre de décisions",
+              "optimalite": "Exact mais souvent exponentiel",
+              "exemple": "N-dames, Sudoku, coloriage général"
+            }
+          ]
+        },
+        {
+          "titre": "5.2 Les 4 pièges fatals en Python (à connaître avant tout DS)",
+          "blocs_de_code": [
+            {
+              "id": "traps",
+              "titre": "Démonstration des 4 erreurs les plus fréquentes en prépa",
+              "langage": "python",
+              "complexite_temps": "N/A",
+              "complexite_espace": "N/A",
+              "explication": "1) [[0]*m]*n duplique les références. 2) memo={} en argument par défaut persiste entre appels. 3) Supprimer dans un dict pendant son itération lève RuntimeError. 4) Parcourir le sac à dos 1D à l'endroit transforme un 0/1 en non borné.",
+              "code": "# Piège 1 : Création de matrice 2D [[0]*m]*n (références partagées !)\nmauvais = [[0] * 3] * 2\nmauvais[0][1] = 99\nprint(\"Piège 1 (MAUVAIS) :\", mauvais)\n\nbon = [[0] * 3 for _ in range(2)]\nbon[0][1] = 99\nprint(\"Piège 1 (BON)     :\", bon)\n\n# Piège 2 : Argument mutable par défaut (memo={}) partagé entre appels !\ndef f_piege(n, memo={}):\n    memo[n] = memo.get(n, 0) + 1\n    return memo\n\nprint(\"Piège 2 appel 1 :\", f_piege(1))\nprint(\"Piège 2 appel 2 :\", f_piege(2))  # '1' traîne encore !\n\n# Piège 3 : Modification d'un dict pendant son itération\nd = {\"a\": 1, \"b\": 0, \"c\": 2}\ntry:\n    for k in d:\n        if d[k] == 0:\n            del d[k]\nexcept RuntimeError as e:\n    print(\"Piège 3 (RuntimeError) :\", e)\n\nd_propre = {k: v for k, v in d.items() if v != 0}\nprint(\"Piège 3 (Compréhension) :\", d_propre)\n\n# Piège 4 : Sac à dos 1D parcouru à l'endroit (= sac à dos NON borné !)\ndef sac_borne_faux(poids, valeurs, W):\n    dp = [0] * (W + 1)\n    for p, v in zip(poids, valeurs):\n        for w in range(p, W + 1):  # ERREUR pour 0/1 !\n            dp[w] = max(dp[w], dp[w - p] + v)\n    return dp[W]\n\nprint(\"Piège 4 (objet poids=3, val=10, W=6 compté 2x) :\", sac_borne_faux([3], [10], 6))",
+              "sortie_attendue": "Piège 1 (MAUVAIS) : [[0, 99, 0], [0, 99, 0]]\nPiège 1 (BON)     : [[0, 99, 0], [0, 0, 0]]\nPiège 2 appel 1 : {1: 1}\nPiège 2 appel 2 : {1: 1, 2: 1}\nPiège 3 (RuntimeError) : dictionary changed size during iteration\nPiège 3 (Compréhension) : {'a': 1, 'c': 2}\nPiège 4 (objet poids=3, val=10, W=6 compté 2x) : 20",
+              "points_cles": [
+                "Vérifier systématiquement en relisant sa copie : 'for ... in range(...)' pour les matrices 2D et 'memo is None' pour la mémoïsation."
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "5.3 Récapitulatif des complexités de tous les algorithmes du cours",
+          "tableau_recap": [
+            {
+              "algorithme": "Opérations dict (get/set/del/in)",
+              "temps": "O(1) moyen / O(n) pire",
+              "espace": "O(n)"
+            },
+            {
+              "algorithme": "BFS / DFS (liste d'adjacence dict)",
+              "temps": "O(|V| + |E|)",
+              "espace": "O(|V|)"
+            },
+            {
+              "algorithme": "Fibonacci mémo / tabulation",
+              "temps": "O(n)",
+              "espace": "O(n) → O(1)"
+            },
+            {
+              "algorithme": "Rendu de monnaie (M, k pièces)",
+              "temps": "O(M · k)",
+              "espace": "O(M)"
+            },
+            {
+              "algorithme": "Sac à dos 0/1 (n objets, capacité W)",
+              "temps": "O(n · W)",
+              "espace": "O(n · W) → O(W)"
+            },
+            {
+              "algorithme": "PLSC / Distance de Levenshtein",
+              "temps": "O(n · m)",
+              "espace": "O(n · m)"
+            },
+            {
+              "algorithme": "Chemin minimal grille n × m",
+              "temps": "O(n · m)",
+              "espace": "O(n · m) → O(m)"
+            },
+            {
+              "algorithme": "Découpe de barre (longueur n)",
+              "temps": "O(n²)",
+              "espace": "O(n)"
+            },
+            {
+              "algorithme": "LIS (classique / dichotomique)",
+              "temps": "O(n²) / O(n log n)",
+              "espace": "O(n)"
+            },
+            {
+              "algorithme": "Chaîne de matrices (n matrices)",
+              "temps": "O(n³)",
+              "espace": "O(n²)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_6",
+      "numero": 6,
+      "titre": "Exercices corrigés progressifs (style DS / Colle MPSI)",
+      "exercices": [
+        {
+          "numero": 1,
+          "niveau": "Facile (Dict)",
+          "titre": "Two Sum — Recherche d'une paire de somme donnée",
+          "enonce": "Étant donné une liste d'entiers nums et un entier cible, renvoyer un couple d'indices distincts (i, j) tel que nums[i] + nums[j] == cible (ou None s'il n'existe pas), en complexité moyenne O(n).",
+          "indice": "À chaque élément x d'indice i, chercher si (cible - x) a déjà été vu dans un dictionnaire {valeur: indice}.",
+          "solution_code": {
+            "id": "exo1",
+            "titre": "Correction Two Sum en O(n)",
+            "langage": "python",
+            "complexite_temps": "O(n) moyen",
+            "complexite_espace": "O(n)",
+            "code": "def two_sum(nums: list[int], cible: int) -> tuple[int, int] | None:\n    \"\"\"Renvoie les indices (i, j) tels que nums[i] + nums[j] == cible en O(n).\"\"\"\n    vus: dict[int, int] = {}\n    for i, x in enumerate(nums):\n        complement = cible - x\n        if complement in vus:\n            return (vus[complement], i)\n        vus[x] = i\n    return None\n\nprint(\"Two Sum [2, 7, 11, 15], cible=9 :\", two_sum([2, 7, 11, 15], 9))\nprint(\"Two Sum [3, 2, 4], cible=6      :\", two_sum([3, 2, 4], 6))\nprint(\"Two Sum [1, 2, 3], cible=10     :\", two_sum([1, 2, 3], 10))",
+            "sortie_attendue": "Two Sum [2, 7, 11, 15], cible=9 : (0, 1)\nTwo Sum [3, 2, 4], cible=6      : (1, 2)\nTwo Sum [1, 2, 3], cible=10     : None"
+          }
+        },
+        {
+          "numero": 2,
+          "niveau": "Intermédiaire (PD 1D)",
+          "titre": "Escalier à coûts minimaux",
+          "enonce": "Vous pouvez monter un escalier en partant de la marche 0 ou 1, en sautant à chaque pas de 1 ou 2 marches. Payer couts[i] permet de quitter la marche i. Trouver le coût minimal pour dépasser la dernière marche en espace O(1).",
+          "indice": "dp[i] = min(dp[i-1] + couts[i-1], dp[i-2] + couts[i-2]), puis conserver uniquement les deux derniers états.",
+          "solution_code": {
+            "id": "exo2",
+            "titre": "Correction Escalier à coûts minimaux",
+            "langage": "python",
+            "complexite_temps": "O(n)",
+            "complexite_espace": "O(1)",
+            "code": "def cout_min_escalier(couts: list[int]) -> int:\n    \"\"\"Atteindre le sommet en sautant de 1 ou 2 marches, coût minimal en O(1) espace.\"\"\"\n    prev2, prev1 = 0, 0\n    for c in couts:\n        prev2, prev1 = prev1, min(prev1, prev2) + c\n    return min(prev1, prev2)\n\nprint(\"Escalier [10, 15, 20] :\", cout_min_escalier([10, 15, 20]))\nprint(\"Escalier long         :\", cout_min_escalier([1, 100, 1, 1, 1, 100, 1, 1, 100, 1]))",
+            "sortie_attendue": "Escalier [10, 15, 20] : 15\nEscalier long         : 6"
+          }
+        },
+        {
+          "numero": 3,
+          "niveau": "Intermédiaire (Subset Sum)",
+          "titre": "Partition égale d'un ensemble d'entiers positifs",
+          "enonce": "Déterminer s'il est possible de découper une liste d'entiers positifs nums en deux sous-ensembles disjoints de même somme.",
+          "indice": "Si sum(nums) est impair, impossible. Sinon, maintenir un ensemble (table de hachage) des sommes atteignables <= total // 2.",
+          "solution_code": {
+            "id": "exo3",
+            "titre": "Correction Partition égale via set dynamique",
+            "langage": "python",
+            "complexite_temps": "O(n · cible) au pire",
+            "complexite_espace": "O(cible)",
+            "code": "def peut_partitionner(nums: list[int]) -> bool:\n    \"\"\"Teste si nums se partitionne en deux sous-ensembles de même somme.\"\"\"\n    total = sum(nums)\n    if total % 2 != 0:\n        return False\n    cible = total // 2\n    possibles: set[int] = {0}\n    for x in nums:\n        possibles |= {s + x for s in possibles if s + x <= cible}\n        if cible in possibles:\n            return True\n    return False\n\nprint(\"[1, 5, 11, 5] ->\", peut_partitionner([1, 5, 11, 5]))\nprint(\"[1, 2, 3, 5]  ->\", peut_partitionner([1, 2, 3, 5]))",
+            "sortie_attendue": "[1, 5, 11, 5] -> True\n[1, 2, 3, 5]  -> False"
+          }
+        },
+        {
+          "numero": 4,
+          "niveau": "Classique Concours (PD par intervalles)",
+          "titre": "Parenthésage optimal d'une chaîne de matrices",
+          "enonce": "Étant donné n matrices A_1, ..., A_n dont les dimensions sont encodées par dims = [p_0, p_1, ..., p_n] (A_i de taille p_{i-1} × p_i), déterminer le nombre minimal de multiplications scalaires et un parenthésage optimal.",
+          "indice": "État dp[i][j] = coût min pour calculer A_i...A_j. Remplir par LONGUEUR d'intervalle croissante (2 à n) en testant toutes les coupures k entre i et j-1.",
+          "solution_code": {
+            "id": "exo4",
+            "titre": "Correction Chaîne de matrices (O(n³))",
+            "langage": "python",
+            "complexite_temps": "O(n³)",
+            "complexite_espace": "O(n²)",
+            "code": "def chaine_matrices(dims: list[int]) -> tuple[int, str]:\n    \"\"\"PD par intervalles : dims = [p0, p1, ..., pn] pour n matrices p_{i-1} x p_i.\"\"\"\n    n = len(dims) - 1\n    dp = [[0] * n for _ in range(n)]\n    split = [[0] * n for _ in range(n)]\n\n    # Ordre impératif : longueur d'intervalle croissante (2 -> n)\n    for longueur in range(2, n + 1):\n        for i in range(n - longueur + 1):\n            j = i + longueur - 1\n            dp[i][j] = float(\"inf\")\n            for k in range(i, j):\n                cout = dp[i][k] + dp[k + 1][j] + dims[i] * dims[k + 1] * dims[j + 1]\n                if cout < dp[i][j]:\n                    dp[i][j] = cout\n                    split[i][j] = k\n\n    def parentheser(i: int, j: int) -> str:\n        if i == j:\n            return f\"A{i+1}\"\n        k = split[i][j]\n        return f\"({parentheser(i, k)} * {parentheser(k + 1, j)})\"\n\n    return int(dp[0][n - 1]), parentheser(0, n - 1)\n\nops, par = chaine_matrices([30, 35, 15, 5, 10, 20, 25])\nprint(f\"Coût min : {ops} multiplications scalaires\")\nprint(f\"Parenthésage : {par}\")",
+            "sortie_attendue": "Coût min : 15125 multiplications scalaires\nParenthésage : ((A1 * (A2 * A3)) * ((A4 * A5) * A6))"
+          }
+        }
+      ]
+    }
+  ],
+  "annexe_fiche_memo": {
+    "titre": "Squelettes Python prêts à l'emploi pour DS / TP / Concours",
+    "methodes_dict_indispensables": [
+      "d[k] / d.get(k, defaut) : lecture sécurisée",
+      "d[k] = v / d.setdefault(k, v) : écriture conditionnelle",
+      "k in d : test O(1) moyen sur les clés",
+      "d.pop(k, defaut) / del d[k] : suppression",
+      "d.keys() / d.values() / d.items() : vues itérables dynamiques",
+      "{k: f(v) for k, v in d.items() if cond(k, v)} : compréhension",
+      "collections.Counter / collections.defaultdict / functools.cache"
+    ],
+    "blocs_de_code": [
+      {
+        "id": "templates",
+        "titre": "Templates universels : mémoïsation dict, tabulation 1D, tabulation 2D",
+        "langage": "python",
+        "complexite_temps": "Variable selon transitions",
+        "complexite_espace": "Variable selon taille de l'espace d'états",
+        "explication": "Modèles minimaux à adapter directement pendant une épreuve ou un TP.",
+        "code": "# === TEMPLATE 1 : Mémoïsation manuelle (Top-Down) ===\ndef template_memo(n: int) -> int:\n    memo: dict[int, int] = {}\n    def resoudre(etat: int) -> int:\n        if etat <= 1:          # Cas de base\n            return etat\n        if etat in memo:       # Déjà calculé (cache HIT)\n            return memo[etat]\n        # Relation de récurrence\n        memo[etat] = resoudre(etat - 1) + resoudre(etat - 2)\n        return memo[etat]\n    return resoudre(n)\n\n# === TEMPLATE 2 : Tabulation 1D (Bottom-Up) ===\ndef template_tab_1d(n: int) -> int:\n    dp = [0] * (n + 1)\n    dp[0] = 0\n    if n >= 1:\n        dp[1] = 1\n    for i in range(2, n + 1):\n        dp[i] = dp[i - 1] + dp[i - 2]\n    return dp[n]\n\n# === TEMPLATE 3 : Tabulation 2D (Bottom-Up) sans piège de référence ===\ndef template_tab_2d(n: int, m: int) -> int:\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]) + 1\n    return dp[n][m]\n\n# === TEMPLATE 4 : Éviter RecursionError sur grandes entrées ===\n# import sys\n# sys.setrecursionlimit(10_000)\n\nprint(\"memo(10) =\", template_memo(10), \"| tab1d(10) =\", template_tab_1d(10), \"| tab2d(3,4) =\", template_tab_2d(3, 4))",
+        "sortie_attendue": "memo(10) = 55 | tab1d(10) = 55 | tab2d(3,4) = 6"
+      }
+    ]
+  }
+}

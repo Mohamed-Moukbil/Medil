@@ -12,6 +12,12 @@ import { INFO_FONCTIONS_RECURSIVES_CONTENT } from "./info-fonctions-recursives";
 import { INFO_ALGORITHMES_GLOUTONS_CONTENT } from "./info-algorithmes-gloutons";
 import { INFO_MATRICES_IMAGES_CONTENT } from "./info-matrices-images";
 import { INFO_TRIS_CONTENT } from "./info-tris";
+import { INFO_METHODES_ANALYSE_CONTENT } from "./info-methodes-analyse";
+import { INFO_REPRESENTATION_NOMBRES_CONTENT } from "./info-representation-nombres";
+import { INFO_GRAPHES_PLUS_COURTS_CHEMINS_CONTENT } from "./info-graphes-plus-courts-chemins";
+import { INFO_BASES_DE_DONNEES_CONTENT } from "./info-bases-de-donnees";
+import { INFO_DICTIONNAIRES_PROGRAMMATION_DYNAMIQUE_CONTENT } from "./info-dictionnaires-programmation-dynamique";
+import { INFO_IA_JEUX_CONTENT } from "./info-ia-jeux";
 import { loadInformatiqueRichChapter } from "./informatique-rich-chapters";
 import { INFORMATIQUE_MPSI_PCSI_CHAPTERS } from "./informatique-mpsi-pcsi";
 import type { MathsRichBlock } from "./maths-rich-types";
@@ -83,14 +89,6 @@ describe("chapitres riches d’informatique tronc commun MPSI/PCSI (premier seme
       await expect(loadInformatiqueRichChapter(id)).resolves.toBe(content);
     }
 
-    // Le second semestre reste au format compact.
-    const semestre2 = INFORMATIQUE_MPSI_PCSI_CHAPTERS.find(
-      (entry) => entry.id === "methodes-programmation-analyse",
-    );
-    expect(semestre2?.sections.length).toBeGreaterThan(0);
-    await expect(
-      loadInformatiqueRichChapter("methodes-programmation-analyse"),
-    ).resolves.toBeNull();
   });
 
   it("conservent les parties, sous-parties, médias et blocs de code des 9 JSON", () => {
@@ -179,6 +177,111 @@ describe("chapitres riches d’informatique tronc commun MPSI/PCSI (premier seme
 
   it("ne laisse aucune syntaxe brute dans les textes des neuf chapitres riches", () => {
     for (const { content } of RICH_INFO_CHAPTERS) {
+      for (const text of collectText({ sections: content.sections })) {
+        const output = renderCourseText(text);
+        expect(output).not.toContain("$");
+        expect(output).not.toContain("**");
+      }
+    }
+  });
+});
+
+const RICH_INFO_CHAPTERS_2 = [
+  { id: "methodes-programmation-analyse", content: INFO_METHODES_ANALYSE_CONTENT, sections: 8, subsections: 8, illustrations: 0, animations: 3, codes: 21 },
+  { id: "representation-des-nombres", content: INFO_REPRESENTATION_NOMBRES_CONTENT, sections: 9, subsections: 9, illustrations: 8, animations: 4, codes: 27 },
+  { id: "bases-des-graphes", content: INFO_GRAPHES_PLUS_COURTS_CHEMINS_CONTENT, sections: 6, subsections: 6, illustrations: 3, animations: 6, codes: 23 },
+  { id: "bases-de-donnees", content: INFO_BASES_DE_DONNEES_CONTENT, sections: 10, subsections: 17, illustrations: 0, animations: 0, codes: 26 },
+  { id: "dictionnaires-programmation-dynamique", content: INFO_DICTIONNAIRES_PROGRAMMATION_DYNAMIQUE_CONTENT, sections: 7, subsections: 19, illustrations: 2, animations: 6, codes: 27 },
+  { id: "algorithmique-ia-jeux", content: INFO_IA_JEUX_CONTENT, sections: 8, subsections: 8, illustrations: 6, animations: 13, codes: 28 },
+] as const;
+
+describe("chapitres riches d’informatique tronc commun MPSI/PCSI (second semestre)", () => {
+  it("remplacent les sections compactes des sections 2.1 à 3.3, chargés à la demande", async () => {
+    for (const { id, content, sections } of RICH_INFO_CHAPTERS_2) {
+      const chapter = INFORMATIQUE_MPSI_PCSI_CHAPTERS.find((entry) => entry.id === id);
+      expect(chapter?.sections).toEqual([]);
+      expect(chapter?.richContent).toBeUndefined();
+      expect(chapter?.richSectionCount).toBe(sections);
+      await expect(loadInformatiqueRichChapter(id)).resolves.toBe(content);
+    }
+
+    // Le tronc commun MPSI/PCSI est désormais entièrement au format riche.
+    for (const chapter of INFORMATIQUE_MPSI_PCSI_CHAPTERS) {
+      expect(chapter.sections).toEqual([]);
+    }
+  });
+
+  it("conservent parties, sous-parties, médias et blocs de code des 6 JSON", () => {
+    for (const { content, sections, subsections, illustrations, animations, codes } of RICH_INFO_CHAPTERS_2) {
+      expect(content.sections).toHaveLength(sections);
+      expect(content.sections.map((section) => section.id)).toEqual(
+        Array.from({ length: sections }, (_, index) => String(index + 1)),
+      );
+      expect(subsectionsOf(content)).toHaveLength(subsections);
+      for (const subsection of subsectionsOf(content)) {
+        expect(subsection.blocks.length).toBeGreaterThan(0);
+        expect(subsection.title.length).toBeGreaterThan(0);
+      }
+
+      const blocks = blocksOf(content);
+      expect(blocks.every((block) => KNOWN_BLOCK_TYPES.includes(block.type))).toBe(true);
+      const ills = blocks.filter((block) => block.type === "illustration");
+      const anims = blocks.filter((block) => block.type === "animation");
+      expect(ills).toHaveLength(illustrations);
+      expect(anims).toHaveLength(animations);
+      expect(ills.every((block) => Boolean(block.svg))).toBe(true);
+      expect(
+        anims.every(
+          (block) =>
+            Boolean(block.svg) &&
+            block.svg?.startsWith("<svg") &&
+            block.svg.includes("<animate"),
+        ),
+      ).toBe(true);
+      const codeBlocks = blocks.filter((block) => block.type === "code");
+      expect(codeBlocks).toHaveLength(codes);
+      expect(codeBlocks.every((block) => Boolean(block.code?.trim()))).toBe(true);
+    }
+  });
+
+  it("gardent définitions, tableaux et exercices des six chapitres du second semestre", () => {
+    const methodes = blocksOf(INFO_METHODES_ANALYSE_CONTENT);
+    expect(methodes.filter((block) => block.type === "definition")).toHaveLength(18);
+    expect(methodes.filter((block) => block.type === "truth_table")).toHaveLength(2);
+
+    expect(
+      blocksOf(INFO_REPRESENTATION_NOMBRES_CONTENT).filter(
+        (block) => block.type === "truth_table",
+      ),
+    ).toHaveLength(2);
+    expect(
+      blocksOf(INFO_REPRESENTATION_NOMBRES_CONTENT).filter(
+        (block) => block.type === "exercise",
+      ),
+    ).toHaveLength(6);
+
+    expect(
+      blocksOf(INFO_GRAPHES_PLUS_COURTS_CHEMINS_CONTENT).filter(
+        (block) => block.type === "truth_table",
+      ),
+    ).toHaveLength(2);
+
+    const bdd = blocksOf(INFO_BASES_DE_DONNEES_CONTENT);
+    expect(bdd.filter((block) => block.type === "truth_table")).toHaveLength(2);
+    expect(bdd.filter((block) => block.type === "exercise")).toHaveLength(3);
+
+    const dict = blocksOf(INFO_DICTIONNAIRES_PROGRAMMATION_DYNAMIQUE_CONTENT);
+    expect(dict.filter((block) => block.type === "truth_table")).toHaveLength(4);
+    expect(dict.filter((block) => block.type === "exercise")).toHaveLength(4);
+
+    const ia = blocksOf(INFO_IA_JEUX_CONTENT);
+    expect(ia.filter((block) => block.type === "definition")).toHaveLength(18);
+    expect(ia.filter((block) => block.type === "truth_table")).toHaveLength(1);
+    expect(ia.filter((block) => block.type === "exercise")).toHaveLength(6);
+  });
+
+  it("ne laisse aucune syntaxe brute dans les textes des six chapitres du second semestre", () => {
+    for (const { content } of RICH_INFO_CHAPTERS_2) {
       for (const text of collectText({ sections: content.sections })) {
         const output = renderCourseText(text);
         expect(output).not.toContain("$");

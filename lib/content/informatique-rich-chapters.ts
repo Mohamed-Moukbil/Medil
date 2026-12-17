@@ -47,6 +47,29 @@ const RICH_CHAPTER_LOADERS: Record<
   "tris": async () => ({
     content: (await import("./info-tris")).INFO_TRIS_CONTENT,
   }),
+  "methodes-programmation-analyse": async () => ({
+    content: (await import("./info-methodes-analyse"))
+      .INFO_METHODES_ANALYSE_CONTENT,
+  }),
+  "representation-des-nombres": async () => ({
+    content: (await import("./info-representation-nombres"))
+      .INFO_REPRESENTATION_NOMBRES_CONTENT,
+  }),
+  "bases-des-graphes": async () => ({
+    content: (await import("./info-graphes-plus-courts-chemins"))
+      .INFO_GRAPHES_PLUS_COURTS_CHEMINS_CONTENT,
+  }),
+  "bases-de-donnees": async () => ({
+    content: (await import("./info-bases-de-donnees"))
+      .INFO_BASES_DE_DONNEES_CONTENT,
+  }),
+  "dictionnaires-programmation-dynamique": async () => ({
+    content: (await import("./info-dictionnaires-programmation-dynamique"))
+      .INFO_DICTIONNAIRES_PROGRAMMATION_DYNAMIQUE_CONTENT,
+  }),
+  "algorithmique-ia-jeux": async () => ({
+    content: (await import("./info-ia-jeux")).INFO_IA_JEUX_CONTENT,
+  }),
 };
 
 /** Contenu riche du chapitre, ou `null` pour les chapitres au format compact. */

@@ -1,0 +1,353 @@
+{
+  "titre": "Bases de données — Informatique Tronc Commun (ITC)",
+  "niveau": "CPGE MPSI",
+  "sgbd_reference": "SQL standard / SQLite 3",
+  "schema_fil_rouge": {
+    "description": "Un film possède 0, 1 ou plusieurs citations. Une citation peut avoir un id_film NULL pour illustrer les jointures externes et les pièges liés à NULL.",
+    "tables": [
+      {
+        "nom": "films",
+        "colonnes": [
+          {
+            "nom": "id_film",
+            "type": "INT",
+            "contraintes": [
+              "PRIMARY KEY"
+            ]
+          },
+          {
+            "nom": "titre",
+            "type": "VARCHAR(100)",
+            "contraintes": [
+              "NOT NULL"
+            ]
+          },
+          {
+            "nom": "annee",
+            "type": "INT",
+            "contraintes": [
+              "CHECK (annee >= 1895)"
+            ]
+          }
+        ],
+        "donnees_exemple": [
+          [
+            1,
+            "Inception",
+            2010
+          ],
+          [
+            2,
+            "Matrix",
+            1999
+          ],
+          [
+            3,
+            "Interstellar",
+            2014
+          ],
+          [
+            4,
+            "Metropolis",
+            1927
+          ],
+          [
+            5,
+            "Dune",
+            2021
+          ]
+        ]
+      },
+      {
+        "nom": "citations",
+        "colonnes": [
+          {
+            "nom": "id_citation",
+            "type": "INT",
+            "contraintes": [
+              "PRIMARY KEY"
+            ]
+          },
+          {
+            "nom": "texte",
+            "type": "VARCHAR(255)",
+            "contraintes": [
+              "NOT NULL"
+            ]
+          },
+          {
+            "nom": "id_film",
+            "type": "INT",
+            "contraintes": [
+              "FOREIGN KEY REFERENCES films(id_film)",
+              "NULL autorisé pour pédagogie"
+            ]
+          }
+        ],
+        "donnees_exemple": [
+          [
+            10,
+            "Le reve est reel",
+            1
+          ],
+          [
+            11,
+            "Il faut rever un peu plus grand",
+            1
+          ],
+          [
+            12,
+            "Pilule rouge ou pilule bleue",
+            2
+          ],
+          [
+            13,
+            "Libere ton esprit",
+            2
+          ],
+          [
+            14,
+            "La gravite traverse le temps",
+            3
+          ],
+          [
+            15,
+            "Citation sans film",
+            null
+          ]
+        ]
+      }
+    ]
+  },
+  "ordre_execution_logique_sql": [
+    "1. FROM et JOIN (construction de la relation de travail et jointures)",
+    "2. WHERE (filtrage des lignes individuelles avant regroupement)",
+    "3. GROUP BY (partitionnement des lignes en groupes)",
+    "4. HAVING (filtrage des groupes obtenus)",
+    "5. SELECT (projection des colonnes et calcul des expressions/agrégats)",
+    "6. DISTINCT (élimination des doublons éventuels)",
+    "7. ORDER BY (tri du résultat)",
+    "8. LIMIT / OFFSET (troncature du nombre de lignes retournées)"
+  ],
+  "modules": [
+    {
+      "id": 1,
+      "titre": "Modèle relationnel, clés et création de tables (DDL/DML)",
+      "resume": "Une base relationnelle est un ensemble de tables (relations). Chaque colonne est un attribut défini sur un domaine de valeurs ; chaque ligne est un n-uplet (enregistrement).",
+      "definitions": {
+        "cle_primaire": "Attribut (ou ensemble minimal d'attributs) identifiant de manière unique chaque ligne d'une table. Ne peut jamais être NULL.",
+        "cle_etrangere": "Attribut faisant référence à la clé primaire d'une autre table (ou de la même table) pour garantir l'intégrité référentielle.",
+        "relation_n_m": "Pour relier plusieurs-à-plusieurs (ex: films et acteurs), on crée une table d'association dont la clé primaire est souvent la paire (clé_1, clé_2).",
+        "valeur_null": "Marqueur d'absence d'information (et non une valeur). Toute comparaison classique avec NULL (=, !=, <, >) évalue à UNKNOWN (logique ternaire TRUE / FALSE / UNKNOWN)."
+      },
+      "blocs_code": [
+        {
+          "id": "m1_create_insert",
+          "titre": "Création du schéma films/citations et insertion des données",
+          "langage": "sql",
+          "code": "CREATE TABLE films (\n    id_film INT PRIMARY KEY,\n    titre   VARCHAR(100) NOT NULL,\n    annee   INT CHECK (annee >= 1895)\n);\n\nCREATE TABLE citations (\n    id_citation INT PRIMARY KEY,\n    texte       VARCHAR(255) NOT NULL,\n    id_film     INT,\n    FOREIGN KEY (id_film) REFERENCES films(id_film)\n);\n\nINSERT INTO films (id_film, titre, annee) VALUES\n    (1, 'Inception', 2010),\n    (2, 'Matrix', 1999),\n    (3, 'Interstellar', 2014),\n    (4, 'Metropolis', 1927),\n    (5, 'Dune', 2021);\n\nINSERT INTO citations (id_citation, texte, id_film) VALUES\n    (10, 'Le reve est reel', 1),\n    (11, 'Il faut rever un peu plus grand', 1),\n    (12, 'Pilule rouge ou pilule bleue', 2),\n    (13, 'Libere ton esprit', 2),\n    (14, 'La gravite traverse le temps', 3),\n    (15, 'Citation sans film', NULL);",
+          "resultat_ou_comportement": "Crée les 2 tables avec contraintes d'intégrité et peuple 5 films et 6 citations.",
+          "remarque_concours": "En SQLite, les clés étrangères ne sont appliquées qu'après exécution de : PRAGMA foreign_keys = ON;"
+        },
+        {
+          "id": "m1_table_assoc",
+          "titre": "Modéliser une relation plusieurs-à-plusieurs (n - m)",
+          "langage": "sql",
+          "code": "CREATE TABLE acteurs (\n    id_acteur INT PRIMARY KEY,\n    nom       VARCHAR(100) NOT NULL\n);\n\n-- Table d'association à clé primaire composée\nCREATE TABLE casting (\n    id_acteur INT,\n    id_film   INT,\n    role      VARCHAR(100),\n    PRIMARY KEY (id_acteur, id_film),\n    FOREIGN KEY (id_acteur) REFERENCES acteurs(id_acteur),\n    FOREIGN KEY (id_film)   REFERENCES films(id_film)\n);",
+          "resultat_ou_comportement": "Un acteur peut jouer dans plusieurs films et un film a plusieurs acteurs, sans duplication.",
+          "remarque_concours": "Dans un schéma textuel de concours, on souligne les clés primaires et on précède ou suffixe les clés étrangères (ex: #id_film)."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "titre": "Requêtes de base : projection (π), restriction (σ) et tri",
+      "resume": "Interroger une unique table en sélectionnant les colonnes voulues (SELECT), en filtrant les lignes (WHERE), en dédupliquant (DISTINCT) et en triant (ORDER BY).",
+      "correspondance_algebre_relationnelle": {
+        "projection_pi": "SELECT col1, col2 FROM T  (ajouter DISTINCT pour un vrai ensemble mathématique sans doublons)",
+        "selection_sigma": "SELECT * FROM T WHERE condition",
+        "renommage_rho": "SELECT col AS alias FROM T AS t"
+      },
+      "blocs_code": [
+        {
+          "id": "m2_where_patterns",
+          "titre": "Filtrage classique : BETWEEN, IN, LIKE, IS NULL et opérateurs logiques",
+          "langage": "sql",
+          "code": "-- Films sortis entre 1995 et 2020 inclus, du plus récent au plus ancien\nSELECT titre, annee\nFROM films\nWHERE annee BETWEEN 1995 AND 2020\nORDER BY annee DESC, titre ASC;\n\n-- Filtrage textuel : % = 0 ou plusieurs caractères, _ = exactement 1 caractère\nSELECT titre\nFROM films\nWHERE titre LIKE 'M%' OR annee < 1950;\n\n-- Filtrage sur valeur absente (obligatoirement IS NULL, jamais = NULL)\nSELECT id_citation, texte\nFROM citations\nWHERE id_film IS NULL;\n\n-- Filtrage par liste explicite et limitation du nombre de résultats\nSELECT DISTINCT annee\nFROM films\nWHERE id_film IN (1, 2, 5)\nORDER BY annee ASC\nLIMIT 2;",
+          "resultat_ou_comportement": "1) Interstellar, Inception, Matrix. 2) Matrix, Metropolis. 3) (15, 'Citation sans film'). 4) 1999, 2010.",
+          "remarque_concours": "L'ordre par défaut de ORDER BY est ASC (croissant). Attention : AND est prioritaire sur OR, mets toujours des parenthèses dès qu'ils sont mélangés."
+        },
+        {
+          "id": "m2_calcul_alias",
+          "titre": "Expressions calculées et alias",
+          "langage": "sql",
+          "code": "SELECT titre, (2026 - annee) AS age_film\nFROM films\nWHERE (2026 - annee) > 15\nORDER BY age_film DESC;",
+          "resultat_ou_comportement": "Retourne Metropolis (99), Matrix (27) et Inception (16).",
+          "remarque_concours": "On ne peut pas utiliser un alias défini dans SELECT à l'intérieur du WHERE (car WHERE s'exécute avant SELECT), mais on peut l'utiliser dans ORDER BY."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "titre": "Produit cartésien (×) et jointures (⋈)",
+      "resume": "Croiser plusieurs tables pour reconstituer l'information répartie grâce aux clés étrangères.",
+      "blocs_code": [
+        {
+          "id": "m3_cross_inner",
+          "titre": "Produit cartésien vs Jointure interne (INNER JOIN)",
+          "langage": "sql",
+          "code": "-- Produit cartésien (5 x 6 = 30 lignes : presque toujours une erreur si non filtré !)\nSELECT f.titre, c.texte\nFROM films AS f\nCROSS JOIN citations AS c;\n\n-- Jointure interne (ne garde que les paires qui correspondent)\nSELECT f.titre, c.texte\nFROM films AS f\nINNER JOIN citations AS c ON f.id_film = c.id_film;\n\n-- Écriture équivalente historique (à connaître en lecture d'énoncé)\nSELECT f.titre, c.texte\nFROM films AS f, citations AS c\nWHERE f.id_film = c.id_film;",
+          "resultat_ou_comportement": "La jointure interne renvoie exactement 5 lignes (Metropolis, Dune et la citation 15 sont exclus).",
+          "remarque_concours": "Toujours préfixer les attributs ambigus (f.id_film, c.id_film) et privilégier INNER JOIN ... ON ... pour éviter d'oublier la condition de jointure."
+        },
+        {
+          "id": "m3_outer_joins",
+          "titre": "Jointures externes : LEFT, RIGHT et FULL OUTER JOIN",
+          "langage": "sql",
+          "code": "-- LEFT JOIN : garde TOUS les films (7 lignes : Metropolis et Dune ont texte = NULL)\nSELECT f.titre, c.texte\nFROM films AS f\nLEFT JOIN citations AS c ON f.id_film = c.id_film;\n\n-- Anti-jointure : trouver les films sans aucune citation\nSELECT f.titre\nFROM films AS f\nLEFT JOIN citations AS c ON f.id_film = c.id_film\nWHERE c.id_citation IS NULL;\n\n-- RIGHT JOIN : garde TOUTES les citations (6 lignes : citation 15 a titre = NULL)\nSELECT f.titre, c.texte\nFROM films AS f\nRIGHT JOIN citations AS c ON f.id_film = c.id_film;\n\n-- FULL OUTER JOIN : garde tout des deux côtés (8 lignes)\nSELECT f.titre, c.texte\nFROM films AS f\nFULL OUTER JOIN citations AS c ON f.id_film = c.id_film;",
+          "resultat_ou_comportement": "Anti-jointure renvoie ('Metropolis') et ('Dune'). FULL OUTER JOIN combine les 5 correspondances + 2 films seuls + 1 citation seule.",
+          "remarque_concours": "SQLite supporte RIGHT JOIN et FULL OUTER JOIN depuis la version 3.39.0 ; sur une version ancienne ou dans certains corrigés, on remplace RIGHT JOIN par LEFT JOIN en inversant l'ordre des tables."
+        },
+        {
+          "id": "m3_self_join",
+          "titre": "Auto-jointure (comparer une table avec elle-même)",
+          "langage": "sql",
+          "code": "-- Paires de films distincts sortis à 10 ans d'écart ou moins\nSELECT f1.titre AS film_1, f2.titre AS film_2, ABS(f1.annee - f2.annee) AS ecart\nFROM films AS f1\nINNER JOIN films AS f2\n    ON f1.id_film < f2.id_film\n   AND ABS(f1.annee - f2.annee) <= 10;",
+          "resultat_ou_comportement": "Renvoie (Inception, Interstellar, 4) et (Interstellar, Dune, 7).",
+          "remarque_concours": "Utiliser f1.id_film < f2.id_film supprime à la fois les couples (a, a) et les doublons symétriques (a, b) / (b, a)."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "titre": "Opérateurs ensemblistes : UNION, INTERSECT, EXCEPT",
+      "resume": "Combiner verticalement deux requêtes ayant des schémas compatibles (même nombre de colonnes, types compatibles).",
+      "blocs_code": [
+        {
+          "id": "m4_set_ops",
+          "titre": "Union, intersection et différence ensembliste",
+          "langage": "sql",
+          "code": "-- UNION (élimine les doublons) vs UNION ALL (conserve les doublons, plus rapide)\nSELECT id_film FROM films\nUNION\nSELECT id_film FROM citations WHERE id_film IS NOT NULL;\n\n-- INTERSECT : identifiants présents dans les deux tables (films cités)\nSELECT id_film FROM films\nINTERSECT\nSELECT id_film FROM citations;\n\n-- EXCEPT : identifiants de films qui n'apparaissent dans aucune citation\nSELECT id_film FROM films\nEXCEPT\nSELECT id_film FROM citations WHERE id_film IS NOT NULL;",
+          "resultat_ou_comportement": "UNION : {1,2,3,4,5}. INTERSECT : {1,2,3}. EXCEPT : {4,5}.",
+          "remarque_concours": "Contrairement à SELECT, les opérateurs UNION, INTERSECT et EXCEPT éliminent implicitement les doublons (sauf UNION ALL). Les noms des colonnes finales sont ceux de la première requête."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "titre": "Agrégation, GROUP BY et HAVING",
+      "resume": "Calculer des statistiques globales ou par groupe de lignes. Toutes les fonctions d'agrégation (SUM, AVG, MIN, MAX, COUNT(col)) ignorent NULL, sauf COUNT(*) qui compte toutes les lignes.",
+      "blocs_code": [
+        {
+          "id": "m5_agregats_globaux",
+          "titre": "Différence critique COUNT(*), COUNT(col), COUNT(DISTINCT col) et agrégats",
+          "langage": "sql",
+          "code": "SELECT\n    COUNT(*)              AS nb_total_lignes,\n    COUNT(id_film)        AS nb_citations_rattachees,\n    COUNT(DISTINCT id_film) AS nb_films_distincts_cites\nFROM citations;\n\nSELECT\n    ROUND(AVG(annee), 1) AS annee_moyenne,\n    MIN(annee)           AS plus_ancien,\n    MAX(annee)           AS plus_recent\nFROM films;",
+          "resultat_ou_comportement": "1re requête : 6, 5, 3. 2e requête : 1994.2, 1927, 2021.",
+          "remarque_concours": "Pour une somme ou moyenne avec des NULL, AVG(x) divise par COUNT(x), PAS par COUNT(*)."
+        },
+        {
+          "id": "m5_groupby_having",
+          "titre": "Compter par groupe avec conservation des zéros et filtrage HAVING",
+          "langage": "sql",
+          "code": "-- Nombre de citations pour CHAQUE film (y compris les zéros grâce à LEFT JOIN + COUNT(c.id_citation))\nSELECT f.id_film, f.titre, COUNT(c.id_citation) AS nb_citations\nFROM films AS f\nLEFT JOIN citations AS c ON f.id_film = c.id_film\nGROUP BY f.id_film, f.titre\nORDER BY nb_citations DESC, f.titre ASC;\n\n-- Ne conserver que les films sortis après 1990 ayant au moins 2 citations\nSELECT f.id_film, f.titre, COUNT(c.id_citation) AS nb_citations\nFROM films AS f\nINNER JOIN citations AS c ON f.id_film = c.id_film\nWHERE f.annee > 1990\nGROUP BY f.id_film, f.titre\nHAVING COUNT(c.id_citation) >= 2;",
+          "resultat_ou_comportement": "1re : Inception (2), Matrix (2), Interstellar (1), Dune (0), Metropolis (0). 2e : Inception (2), Matrix (2).",
+          "remarque_concours": "Règle d'or : toute colonne présente dans SELECT en dehors d'une fonction d'agrégation doit figurer dans GROUP BY (on regroupe toujours par la clé primaire f.id_film pour éviter de fusionner deux films homonymes)."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "titre": "Sous-requêtes, requêtes corrélées et division relationnelle (∀)",
+      "resume": "Le cœur des questions difficiles aux concours : imbriquer des requêtes, exprimer 'il existe' (EXISTS) et traduire 'pour tout' (∀) par double négation (¬∃¬).",
+      "blocs_code": [
+        {
+          "id": "m6_sous_requetes",
+          "titre": "Sous-requête scalaire, IN / NOT IN sécurisé et EXISTS / NOT EXISTS",
+          "langage": "sql",
+          "code": "-- Scalaire : film(s) le(s) plus récent(s) (gère proprement les ex æquo, contrairement à LIMIT 1)\nSELECT titre, annee\nFROM films\nWHERE annee = (SELECT MAX(annee) FROM films);\n\n-- NOT IN sécurisé : filtrer les NULL dans la sous-requête !\nSELECT titre\nFROM films\nWHERE id_film NOT IN (\n    SELECT id_film\n    FROM citations\n    WHERE id_film IS NOT NULL\n);\n\n-- Requête corrélée NOT EXISTS : version la plus robuste (insensible aux NULL)\nSELECT f.titre\nFROM films AS f\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM citations AS c\n    WHERE c.id_film = f.id_film\n);",
+          "resultat_ou_comportement": "1re : ('Dune', 2021). 2e et 3e : ('Metropolis'), ('Dune').",
+          "remarque_concours": "Si la sous-requête de NOT IN renvoie ne serait-ce qu'un seul NULL, la condition (x != v1 AND x != NULL) vaut UNKNOWN ou FALSE pour TOUTES les lignes : le résultat est vide !"
+        },
+        {
+          "id": "m6_division_universelle",
+          "titre": "Quantificateur universel (∀) : division relationnelle sur eleves/matieres/validations",
+          "langage": "sql",
+          "code": "-- Schéma : eleves(id_eleve, nom), matieres(id_matiere), validations(id_eleve, id_matiere)\n-- Question : trouver les élèves ayant validé TOUTES les matières.\n\n-- Méthode 1 (Double négation : il n'existe aucune matière qu'il n'a pas validée)\nSELECT e.id_eleve, e.nom\nFROM eleves AS e\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM matieres AS m\n    WHERE NOT EXISTS (\n        SELECT 1\n        FROM validations AS v\n        WHERE v.id_eleve = e.id_eleve\n          AND v.id_matiere = m.id_matiere\n    )\n);\n\n-- Méthode 2 (Comptage : valide si la table matieres est non vide et clés intègres)\nSELECT e.id_eleve, e.nom\nFROM eleves AS e\nINNER JOIN validations AS v ON e.id_eleve = v.id_eleve\nGROUP BY e.id_eleve, e.nom\nHAVING COUNT(DISTINCT v.id_matiere) = (SELECT COUNT(*) FROM matieres);",
+          "resultat_ou_comportement": "Retourne exactement les élèves dont l'ensemble des matières validées couvre toute la table matieres.",
+          "remarque_concours": "La méthode par double NOT EXISTS reste mathématiquement exacte même si la table matieres est vide (vérité par vacuité), et reste facilement adaptable à un sous-ensemble filtré de matieres."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "titre": "Exécuter des requêtes SQL depuis Python avec sqlite3",
+      "resume": "Automatiser la création, le peuplement et l'interrogation d'une base SQLite en Python en utilisant des requêtes paramétrées (?) pour empêcher les injections SQL.",
+      "blocs_code": [
+        {
+          "id": "m7_python_sqlite3",
+          "titre": "Script Python complet exécutable en mémoire",
+          "langage": "python",
+          "code": "import sqlite3\n\nconn = sqlite3.connect(':memory:')\nconn.execute('PRAGMA foreign_keys = ON;')\n\ntry:\n    with conn:\n        conn.execute('''\n            CREATE TABLE films (\n                id_film INT PRIMARY KEY,\n                titre   VARCHAR(100) NOT NULL,\n                annee   INT CHECK (annee >= 1895)\n            )\n        ''')\n        conn.execute('''\n            CREATE TABLE citations (\n                id_citation INT PRIMARY KEY,\n                texte       VARCHAR(255) NOT NULL,\n                id_film     INT,\n                FOREIGN KEY (id_film) REFERENCES films(id_film)\n            )\n        ''')\n        conn.executemany(\n            'INSERT INTO films (id_film, titre, annee) VALUES (?, ?, ?)',\n            [\n                (1, 'Inception', 2010),\n                (2, 'Matrix', 1999),\n                (3, 'Interstellar', 2014),\n                (4, 'Metropolis', 1927),\n                (5, 'Dune', 2021),\n            ]\n        )\n        conn.executemany(\n            'INSERT INTO citations (id_citation, texte, id_film) VALUES (?, ?, ?)',\n            [\n                (10, 'Le reve est reel', 1),\n                (11, 'Il faut rever un peu plus grand', 1),\n                (12, 'Pilule rouge ou pilule bleue', 2),\n                (13, 'Libere ton esprit', 2),\n                (14, 'La gravite traverse le temps', 3),\n                (15, 'Citation sans film', None),\n            ]\n        )\n\n    seuil_annee = 1995\n    curseur = conn.execute('''\n        SELECT f.titre, COUNT(c.id_citation) AS nb\n        FROM films AS f\n        LEFT JOIN citations AS c ON f.id_film = c.id_film\n        WHERE f.annee >= ?\n        GROUP BY f.id_film, f.titre\n        ORDER BY nb DESC, f.titre ASC\n    ''', (seuil_annee,))\n\n    for titre, nb in curseur.fetchall():\n        print(f'{titre} : {nb} citation(s)')\nfinally:\n    conn.close()",
+          "resultat_ou_comportement": "Affiche :\nInception : 2 citation(s)\nMatrix : 2 citation(s)\nInterstellar : 1 citation(s)\nDune : 0 citation(s)",
+          "remarque_concours": "Ne construis jamais une requête SQL avec une f-string (f'... WHERE annee >= {x}') : passe toujours un tuple en second argument avec le marqueur ?."
+        }
+      ]
+    }
+  ],
+  "pieges_concours": [
+    {
+      "titre": "Comparer avec = NULL ou != NULL",
+      "code_errone": "SELECT * FROM citations WHERE id_film = NULL;",
+      "pourquoi_faux": "En logique ternaire, NULL = NULL évalue à UNKNOWN (considéré comme faux par WHERE) : renvoie 0 ligne.",
+      "code_correct": "SELECT * FROM citations WHERE id_film IS NULL;"
+    },
+    {
+      "titre": "NOT IN avec une sous-requête contenant NULL",
+      "code_errone": "SELECT titre FROM films WHERE id_film NOT IN (SELECT id_film FROM citations);",
+      "pourquoi_faux": "La citation 15 ayant id_film = NULL, la comparaison renvoie UNKNOWN/FALSE pour tous les films : résultat vide.",
+      "code_correct": "SELECT f.titre FROM films AS f WHERE NOT EXISTS (SELECT 1 FROM citations AS c WHERE c.id_film = f.id_film);"
+    },
+    {
+      "titre": "COUNT(*) après un LEFT JOIN",
+      "code_errone": "SELECT f.titre, COUNT(*) FROM films AS f LEFT JOIN citations AS c ON f.id_film = c.id_film GROUP BY f.id_film, f.titre;",
+      "pourquoi_faux": "Metropolis et Dune génèrent 1 ligne avec c.* = NULL : COUNT(*) compte 1 au lieu de 0.",
+      "code_correct": "SELECT f.titre, COUNT(c.id_citation) FROM films AS f LEFT JOIN citations AS c ON f.id_film = c.id_film GROUP BY f.id_film, f.titre;"
+    },
+    {
+      "titre": "Mettre une fonction d'agrégation dans WHERE",
+      "code_errone": "SELECT id_film FROM citations WHERE COUNT(*) >= 2 GROUP BY id_film;",
+      "pourquoi_faux": "WHERE filtre les lignes avant la création des groupes : les agrégats n'existent pas encore.",
+      "code_correct": "SELECT id_film FROM citations WHERE id_film IS NOT NULL GROUP BY id_film HAVING COUNT(*) >= 2;"
+    },
+    {
+      "titre": "Oublier la condition de jointure",
+      "code_errone": "SELECT f.titre, c.texte FROM films AS f, citations AS c;",
+      "pourquoi_faux": "Réalise un produit cartésien silencieux de 30 lignes au lieu des 5 associations réelles.",
+      "code_correct": "SELECT f.titre, c.texte FROM films AS f INNER JOIN citations AS c ON f.id_film = c.id_film;"
+    }
+  ],
+  "exercices_corriges": [
+    {
+      "id": 1,
+      "difficulte": "Facile",
+      "enonce": "Afficher les films sortis après 2000 (strictement) avec leur nombre de citations, y compris 0, triés par nombre décroissant puis par titre croissant.",
+      "code_solution": "SELECT f.titre, COUNT(c.id_citation) AS nb_citations\nFROM films AS f\nLEFT JOIN citations AS c ON f.id_film = c.id_film\nWHERE f.annee > 2000\nGROUP BY f.id_film, f.titre\nORDER BY nb_citations DESC, f.titre ASC;",
+      "explication": "WHERE filtre les films avant le regroupement (sans éliminer ceux sans citation car le filtrage porte sur f.annee, pas sur une colonne de c), puis LEFT JOIN + COUNT(c.id_citation) affiche 0 pour Dune."
+    },
+    {
+      "id": 2,
+      "difficulte": "Moyen",
+      "enonce": "Donner les titres et années des films strictement plus récents que la moyenne des années de la table films.",
+      "code_solution": "SELECT titre, annee\nFROM films\nWHERE annee > (SELECT AVG(annee) FROM films)\nORDER BY annee ASC;",
+      "explication": "La moyenne des 5 années vaut 1994.2. La requête retourne donc Matrix (1999), Inception (2010), Interstellar (2014) et Dune (2021)."
+    },
+    {
+      "id": 3,
+      "difficulte": "Concours (Classique)",
+      "enonce": "À partir des tables films(id_film, titre, annee) et citations(id_citation, texte, id_film), retourner le titre du ou des films ayant strictement le plus grand nombre de citations (sans utiliser LIMIT).",
+      "code_solution": "SELECT f.titre, COUNT(c.id_citation) AS nb\nFROM films AS f\nINNER JOIN citations AS c ON f.id_film = c.id_film\nGROUP BY f.id_film, f.titre\nHAVING COUNT(c.id_citation) = (\n    SELECT MAX(nb_c) FROM (\n        SELECT COUNT(id_citation) AS nb_c\n        FROM citations\n        WHERE id_film IS NOT NULL\n        GROUP BY id_film\n    ) AS comptes\n);",
+      "explication": "En SQL standard/SQLite, on ne peut pas imbriquer MAX(COUNT(...)) directement. On passe par une table dérivée (ou un WITH / CTE) pour calculer les effectifs, puis on prend le maximum. Retourne Inception (2) et Matrix (2)."
+    }
+  ]
+}

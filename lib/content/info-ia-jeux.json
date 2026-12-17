@@ -1,0 +1,1604 @@
+{
+  "meta": {
+    "title": "Algorithmique pour l'intelligence artificielle et l'étude des jeux",
+    "subtitle": "Cours complet Informatique Tronc Commun (ITC) CPGE — Passerelle MPSI vers MP/PC/PSI/PT",
+    "curriculum_note": "Note de programme : l'intitulé « Algorithmique pour l'intelligence artificielle et l'étude des jeux » correspond officiellement au semestre 4 (2e année : MP, PC, PSI, PT) du tronc commun d'informatique CPGE (ITC). Ce cours s'appuie uniquement sur les prérequis de MPSI (Python, récursivité, complexité, parcours de graphes BFS/DFS, programmation dynamique) pour être parfaitement accessible dès la première année.",
+    "language": "fr",
+    "format_version": "1.0.0",
+    "date": "2026-12-17",
+    "stats": {
+      "total_modules": 7,
+      "total_code_blocks": 21,
+      "python_verified_blocks": 20,
+      "svg_illustrations": 6,
+      "ascii_diagrams": 7,
+      "svg_smil_animations": 6,
+      "step_animations": 7
+    },
+    "schema_guide": {
+      "code_blocks": "Chaque bloc contient: id, title, language, filename_hint, difficulty, description, code (exécutable tel quel), complexity, expected_output (issu d'une exécution Python réelle), verified_in_python, pedagogical_notes.",
+      "illustrations": "Contient des schémas SVG vectoriels autonomes (format: 'svg') et des schémas texte (format: 'ascii').",
+      "animations": "Contient des SVG animés SMIL autonomes (format: 'svg_animated', ouvrables dans tout navigateur) ET des traces structurées image par image (format: 'step_animation') générées directement par exécution des algorithmes Python.",
+      "tip_viewer": "Le bloc de code 'm7_player_html_canvas' fournit une page HTML/Canvas autonome permettant d'animer immédiatement ce fichier JSON dans un navigateur."
+    }
+  },
+  "prerequisites_mpsi": {
+    "title": "Rappels MPSI mobilisés",
+    "checklist": [
+      "Structures Python : list, dict, set, tuple (immuable et hashable pour les caches/mémoïsation !), collections.deque et collections.Counter, module heapq.",
+      "Récursivité et pile d'appels (profondeur d'arbre, cas de base, invariants).",
+      "Complexité asymptotique en temps et en espace (O, Θ), cas moyen vs pire cas.",
+      "Graphes orientés : listes d'adjacence, graphe transposé, BFS (file), DFS (pile/récursivité), détection de cycles.",
+      "Programmation dynamique (mémoïsation descendante ou tableau ascendant sur DAG).",
+      "Algèbre / probabilités élémentaires : norme euclidienne, barycentre, logarithme en base 2, variables aléatoires discrètes."
+    ],
+    "code_blocks": [
+      {
+        "id": "prereq_helpers",
+        "title": "Utilitaires de graphes et mémoïsation (boîte à outils MPSI)",
+        "language": "python",
+        "filename_hint": "prereq_helpers.py",
+        "difficulty": "MPSI",
+        "description": "Trois briques MPSI directement réutilisées dans l'étude des jeux (attracteurs, programmation dynamique sur positions de jeu).",
+        "code": "from collections import deque\nfrom typing import Dict, List, Callable\n\ndef bfs_distances(graphe: Dict[int, List[int]], depart: int) -> Dict[int, int]:\n    \"\"\"Parcours en largeur (MPSI) : calcule les distances minimales depuis `depart`.\"\"\"\n    dist = {depart: 0}\n    file = deque([depart])\n    while file:\n        u = file.popleft()\n        for v in graphe.get(u, []):\n            if v not in dist:\n                dist[v] = dist[u] + 1\n                file.append(v)\n    return dist\n\ndef inverser_graphe(graphe: Dict[int, List[int]]) -> Dict[int, List[int]]:\n    \"\"\"Construit le graphe transposé (indispensable pour l'algorithme des attracteurs).\"\"\"\n    inv: Dict[int, List[int]] = {u: [] for u in graphe}\n    for u, voisins in graphe.items():\n        for v in voisins:\n            inv.setdefault(v, []).append(u)\n            inv.setdefault(u, [])\n    return inv\n\ndef memoiser(f: Callable) -> Callable:\n    \"\"\"Décorateur simple de mémoïsation (programmation dynamique descendante).\"\"\"\n    cache = {}\n    def wrapper(*args):\n        if args not in cache:\n            cache[args] = f(*args)\n        return cache[args]\n    return wrapper\n\nif __name__ == \"__main__\":\n    g = {0: [1, 2], 1: [3], 2: [3, 4], 3: [4], 4: []}\n    print(\"Distances BFS depuis 0 :\", bfs_distances(g, 0))\n    print(\"Graphe transposé :\", inverser_graphe(g))\n",
+        "complexity": {
+          "time": "BFS / Transposé : O(|S| + |A|)",
+          "space": "O(|S| + |A|)"
+        },
+        "expected_output": "Distances BFS depuis 0 : {0: 0, 1: 1, 2: 1, 3: 2, 4: 2}\nGraphe transposé : {0: [], 1: [0], 2: [0], 3: [1, 2], 4: [2, 3]}",
+        "verified_in_python": true,
+        "pedagogical_notes": [
+          "En Python, les arguments d'une fonction décorée par memoiser doivent être hashables : préférer tuple à list pour représenter une grille."
+        ]
+      }
+    ]
+  },
+  "modules": [
+    {
+      "id": "m1_fondamentaux_eval",
+      "number": 1,
+      "title": "Fondamentaux de l'IA et évaluation d'un classifieur",
+      "summary": "Typologie de l'apprentissage automatique, séparation train/test sans fuite de données, normalisation, matrice de confusion, métriques binaires et validation croisée k-fold.",
+      "objectives": [
+        "Distinguer apprentissage supervisé (classification/régression), non supervisé et par renforcement.",
+        "Mettre en œuvre une séparation train/test et une normalisation sans fuite de données (data leakage).",
+        "Calculer et interpréter une matrice de confusion, l'accuracy, la précision, le rappel et le score F1.",
+        "Implémenter une validation croisée k-fold générique pour régler les hyperparamètres."
+      ],
+      "concepts": [
+        {
+          "name": "Typologie du Machine Learning",
+          "definition": "Supervisé : données étiquetées (X, y) pour apprendre f : X → y (classification si y discret, régression si y continu). Non supervisé : données brutes X sans étiquette (clustering / partitionnement). Renforcement : un agent interagit avec un environnement et maximise une récompense cumulée.",
+          "formula_latex": "\\mathcal{D} = \\{(x_i, y_i)\\}_{i=1}^{n}, \\quad x_i \\in \\mathbb{R}^p"
+        },
+        {
+          "name": "Sur-apprentissage, sous-apprentissage et compromis biais-variance",
+          "definition": "Sous-apprentissage (biais fort) : modèle trop simple, erreur élevée sur train ET test. Sur-apprentissage (variance forte) : modèle trop complexe qui mémorise le bruit du train, erreur très faible sur train mais élevée sur test.",
+          "exam_trap": "Ne JAMAIS choisir un hyperparamètre (k de k-NN, profondeur d'un arbre) en mesurant le score sur le jeu de test : il faut un jeu de validation ou une validation croisée k-fold."
+        },
+        {
+          "name": "Matrice de confusion et métriques",
+          "definition": "En classification binaire : VP (vrais positifs), VN (vrais négatifs), FP (faux positifs, erreur de type I), FN (faux négatifs, erreur de type II). Sur des classes déséquilibrées, l'accuracy seule est trompeuse !",
+          "formula_latex": "\\text{Acc}=\\frac{VP+VN}{n},\\quad P=\\frac{VP}{VP+FP},\\quad R=\\frac{VP}{VP+FN},\\quad F_1=\\frac{2PR}{P+R}"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m1_pipeline",
+          "title": "Pipeline train/test et normalisation sans fuite",
+          "format": "svg",
+          "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 220\" width=\"760\" height=\"220\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"760\" height=\"220\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"380\" y=\"28\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Pipeline d'apprentissage supervisé (sans fuite de données)</text>\n  <rect x=\"24\" y=\"60\" width=\"120\" height=\"64\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"84\" y=\"88\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Données (X, y)</text>\n  <text x=\"84\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e40af\">Mélange aléatoire</text>\n  <line x1=\"144\" y1=\"92\" x2=\"176\" y2=\"92\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <polygon points=\"176,87 186,92 176,97\" fill=\"#475569\"/>\n  <rect x=\"188\" y=\"48\" width=\"120\" height=\"44\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"248\" y=\"75\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#14532d\">Train (75-80%)</text>\n  <rect x=\"188\" y=\"106\" width=\"120\" height=\"44\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"248\" y=\"133\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#78350f\">Test (20-25%)</text>\n  <line x1=\"308\" y1=\"70\" x2=\"342\" y2=\"70\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <polygon points=\"342,65 352,70 342,75\" fill=\"#16a34a\"/>\n  <line x1=\"308\" y1=\"128\" x2=\"342\" y2=\"128\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <polygon points=\"342,123 352,128 342,133\" fill=\"#d97706\"/>\n  <rect x=\"354\" y=\"48\" width=\"150\" height=\"44\" rx=\"8\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"2\"/>\n  <text x=\"429\" y=\"67\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#4c1d95\">fit(X_train) + transform</text>\n  <text x=\"429\" y=\"82\" text-anchor=\"middle\" font-size=\"10\" fill=\"#5b21b6\">μ, σ (ou min, max) ici</text>\n  <line x1=\"429\" y1=\"92\" x2=\"429\" y2=\"104\" stroke=\"#7c3aed\" stroke-width=\"2\" stroke-dasharray=\"3,2\"/>\n  <rect x=\"354\" y=\"106\" width=\"150\" height=\"44\" rx=\"8\" fill=\"#f3e8ff\" stroke=\"#9333ea\" stroke-width=\"2\"/>\n  <text x=\"429\" y=\"125\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#581c87\">transform(X_test) seul</text>\n  <text x=\"429\" y=\"140\" text-anchor=\"middle\" font-size=\"10\" fill=\"#6b21a8\">Pas de fit sur le test !</text>\n  <line x1=\"504\" y1=\"70\" x2=\"538\" y2=\"70\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <polygon points=\"538,65 548,70 538,75\" fill=\"#475569\"/>\n  <rect x=\"550\" y=\"48\" width=\"184\" height=\"44\" rx=\"8\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"2\"/>\n  <text x=\"642\" y=\"67\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0c4a6e\">Modèle / validation k-fold</text>\n  <text x=\"642\" y=\"82\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0369a1\">Choix hyperparamètres (k, prof.)</text>\n  <line x1=\"504\" y1=\"128\" x2=\"538\" y2=\"128\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <polygon points=\"538,123 548,128 538,133\" fill=\"#475569\"/>\n  <rect x=\"550\" y=\"106\" width=\"184\" height=\"44\" rx=\"8\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"642\" y=\"125\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#7f1d1d\">Évaluation finale</text>\n  <text x=\"642\" y=\"140\" text-anchor=\"middle\" font-size=\"10\" fill=\"#991b1b\">Matrice de confusion, F1</text>\n  <text x=\"380\" y=\"192\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Règle d'or concours : les paramètres de normalisation et le choix de k ne doivent JAMAIS regarder X_test.</text>\n</svg>"
+        },
+        {
+          "id": "ill_m1_ascii_cm",
+          "title": "Matrice de confusion (classe positive = 1)",
+          "format": "ascii",
+          "content": "                  Prédit 0    Prédit 1\n  Vrai 0        [  VN = 5  |  FP = 1  ]   (SP = VN/(VN+FP))\n  Vrai 1        [  FN = 1  |  VP = 3  ]   (Rappel = VP/(VP+FN))\n\n  Accuracy = 8/10 = 0.80 | Précision = 3/4 = 0.75 | Rappel = 3/4 = 0.75 | F1 = 0.75"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m1_kfold_svg",
+          "title": "Rotation des plis en validation croisée 5-fold",
+          "format": "svg_animated",
+          "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 170\" width=\"600\" height=\"170\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"600\" height=\"170\" rx=\"10\" fill=\"#0f172a\"/>\n  <text x=\"300\" y=\"28\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#f8fafc\">Animation Validation Croisée 5-Fold (rotation du pli de validation)</text>\n  <rect x=\"40\" y=\"55\" width=\"98\" height=\"44\" rx=\"6\" fill=\"#22c55e\">\n    <animate attributeName=\"fill\" values=\"#f59e0b;#22c55e;#22c55e;#22c55e;#22c55e;#f59e0b\" dur=\"7.5s\" repeatCount=\"indefinite\"/>\n  </rect>\n  <rect x=\"145\" y=\"55\" width=\"98\" height=\"44\" rx=\"6\" fill=\"#22c55e\">\n    <animate attributeName=\"fill\" values=\"#22c55e;#f59e0b;#22c55e;#22c55e;#22c55e;#22c55e\" dur=\"7.5s\" repeatCount=\"indefinite\"/>\n  </rect>\n  <rect x=\"250\" y=\"55\" width=\"98\" height=\"44\" rx=\"6\" fill=\"#22c55e\">\n    <animate attributeName=\"fill\" values=\"#22c55e;#22c55e;#f59e0b;#22c55e;#22c55e;#22c55e\" dur=\"7.5s\" repeatCount=\"indefinite\"/>\n  </rect>\n  <rect x=\"355\" y=\"55\" width=\"98\" height=\"44\" rx=\"6\" fill=\"#22c55e\">\n    <animate attributeName=\"fill\" values=\"#22c55e;#22c55e;#22c55e;#f59e0b;#22c55e;#22c55e\" dur=\"7.5s\" repeatCount=\"indefinite\"/>\n  </rect>\n  <rect x=\"460\" y=\"55\" width=\"98\" height=\"44\" rx=\"6\" fill=\"#22c55e\">\n    <animate attributeName=\"fill\" values=\"#22c55e;#22c55e;#22c55e;#22c55e;#f59e0b;#22c55e\" dur=\"7.5s\" repeatCount=\"indefinite\"/>\n  </rect>\n  <text x=\"89\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">Fold 1</text>\n  <text x=\"194\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">Fold 2</text>\n  <text x=\"299\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">Fold 3</text>\n  <text x=\"404\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">Fold 4</text>\n  <text x=\"509\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">Fold 5</text>\n  <rect x=\"170\" y=\"122\" width=\"16\" height=\"16\" rx=\"3\" fill=\"#22c55e\"/>\n  <text x=\"192\" y=\"135\" font-size=\"11\" fill=\"#e2e8f0\">Train (4 plis)</text>\n  <rect x=\"305\" y=\"122\" width=\"16\" height=\"16\" rx=\"3\" fill=\"#f59e0b\"/>\n  <text x=\"327\" y=\"135\" font-size=\"11\" fill=\"#e2e8f0\">Validation (1 pli)</text>\n</svg>"
+        },
+        {
+          "id": "anim_m1_kfold_steps",
+          "title": "Trace étape par étape d'une validation croisée 5-fold",
+          "format": "step_animation",
+          "frames": [
+            {
+              "step": 1,
+              "val_fold": 0,
+              "train_folds": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "caption": "Itération 1/5 : on entraîne sur les plis [2, 3, 4, 5] et on évalue sur le pli 1."
+            },
+            {
+              "step": 2,
+              "val_fold": 1,
+              "train_folds": [
+                0,
+                2,
+                3,
+                4
+              ],
+              "caption": "Itération 2/5 : on entraîne sur les plis [1, 3, 4, 5] et on évalue sur le pli 2."
+            },
+            {
+              "step": 3,
+              "val_fold": 2,
+              "train_folds": [
+                0,
+                1,
+                3,
+                4
+              ],
+              "caption": "Itération 3/5 : on entraîne sur les plis [1, 2, 4, 5] et on évalue sur le pli 3."
+            },
+            {
+              "step": 4,
+              "val_fold": 3,
+              "train_folds": [
+                0,
+                1,
+                2,
+                4
+              ],
+              "caption": "Itération 4/5 : on entraîne sur les plis [1, 2, 3, 5] et on évalue sur le pli 4."
+            },
+            {
+              "step": 5,
+              "val_fold": 4,
+              "train_folds": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "caption": "Itération 5/5 : on entraîne sur les plis [1, 2, 3, 4] et on évalue sur le pli 5."
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m1_split_norm",
+          "title": "Séparation train/test et normalisation (Min-Max & Z-score)",
+          "language": "python",
+          "filename_hint": "split_and_normalize.py",
+          "difficulty": "MPSI / ITC",
+          "description": "Implémente le découpage train/test déterministe (graine fixée) et sépare strictement fit (sur train uniquement) et transform (sur train et test).",
+          "code": "import math\nimport random\nfrom typing import List, Tuple\n\ndef train_test_split(\n    X: List[List[float]],\n    y: List,\n    ratio_test: float = 0.25,\n    graine: int = 42\n) -> Tuple[List[List[float]], List[List[float]], List, List]:\n    \"\"\"Sépare (X, y) en ensembles d'apprentissage et de test (sans fuite de données).\"\"\"\n    n = len(X)\n    assert n == len(y) and 0 < ratio_test < 1\n    indices = list(range(n))\n    random.Random(graine).shuffle(indices)\n    n_test = max(1, int(round(n * ratio_test)))\n    idx_test, idx_train = indices[:n_test], indices[n_test:]\n    return (\n        [X[i] for i in idx_train], [X[i] for i in idx_test],\n        [y[i] for i in idx_train], [y[i] for i in idx_test],\n    )\n\ndef fit_minmax(X_train: List[List[float]]) -> List[Tuple[float, float]]:\n    \"\"\"Calcule (min, max) par caractéristique UNIQUEMENT sur X_train.\"\"\"\n    p = len(X_train[0])\n    return [(min(x[j] for x in X_train), max(x[j] for x in X_train)) for j in range(p)]\n\ndef transform_minmax(X: List[List[float]], params: List[Tuple[float, float]]) -> List[List[float]]:\n    \"\"\"Applique la normalisation Min-Max dans [0, 1] (les valeurs test peuvent déborder légèrement).\"\"\"\n    return [\n        [0.0 if mx == mn else (x[j] - mn) / (mx - mn) for j, (mn, mx) in enumerate(params)]\n        for x in X\n    ]\n\ndef fit_zscore(X_train: List[List[float]]) -> List[Tuple[float, float]]:\n    \"\"\"Calcule (moyenne, écart-type) par caractéristique sur X_train.\"\"\"\n    n, p = len(X_train), len(X_train[0])\n    params = []\n    for j in range(p):\n        mu = sum(x[j] for x in X_train) / n\n        var = sum((x[j] - mu) ** 2 for x in X_train) / n\n        params.append((mu, math.sqrt(var)))\n    return params\n\ndef transform_zscore(X: List[List[float]], params: List[Tuple[float, float]]) -> List[List[float]]:\n    \"\"\"Applique la standardisation (x - mu) / sigma.\"\"\"\n    return [\n        [0.0 if sigma == 0 else (x[j] - mu) / sigma for j, (mu, sigma) in enumerate(params)]\n        for x in X\n    ]\n\nif __name__ == \"__main__\":\n    X = [[1.0, 100.0], [2.0, 200.0], [3.0, 300.0], [4.0, 400.0], [5.0, 500.0], [6.0, 600.0]]\n    y = [0, 0, 0, 1, 1, 1]\n    X_tr, X_te, y_tr, y_te = train_test_split(X, y, ratio_test=0.33, graine=42)\n    p_mm = fit_minmax(X_tr)\n    print(\"X_train normalisé (Min-Max) :\", [[round(v, 3) for v in r] for r in transform_minmax(X_tr, p_mm)])\n    print(\"X_test normalisé (Min-Max)  :\", [[round(v, 3) for v in r] for r in transform_minmax(X_te, p_mm)])\n    p_zs = fit_zscore(X_tr)\n    print(\"Paramètres Z-score (mu, sigma) :\", [(round(m, 2), round(s, 2)) for m, s in p_zs])\n",
+          "complexity": {
+            "time": "O(n · p)",
+            "space": "O(n · p)"
+          },
+          "expected_output": "X_train normalisé (Min-Max) : [[0.4, 0.4], [0.8, 0.8], [0.0, 0.0], [1.0, 1.0]]\nX_test normalisé (Min-Max)  : [[0.6, 0.6], [0.2, 0.2]]\nParamètres Z-score (mu, sigma) : [(3.75, 1.92), (375.0, 192.03)]",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Appeler fit_minmax(X) avant train_test_split crée une fuite de données subtile mais sanctionnée aux concours !"
+          ]
+        },
+        {
+          "id": "m1_metrics",
+          "title": "Matrice de confusion et métriques binaires (Accuracy, Précision, Rappel, F1)",
+          "language": "python",
+          "filename_hint": "metrics.py",
+          "difficulty": "MPSI / ITC",
+          "description": "Construit la matrice de confusion multiclasse et calcule toutes les métriques binaires en gérant les divisions par zéro.",
+          "code": "from typing import Dict, List, Tuple\n\ndef matrice_confusion(y_vrai: List, y_pred: List, classes: List = None) -> Tuple[List, List[List[int]]]:\n    \"\"\"\n    Matrice de confusion M : M[i][j] = nb d'exemples de vraie classe classes[i]\n    prédits comme classes[j].\n    \"\"\"\n    assert len(y_vrai) == len(y_pred)\n    if classes is None:\n        classes = sorted(set(y_vrai) | set(y_pred))\n    index = {c: i for i, c in enumerate(classes)}\n    m = len(classes)\n    M = [[0] * m for _ in range(m)]\n    for v, p in zip(y_vrai, y_pred):\n        M[index[v]][index[p]] += 1\n    return classes, M\n\ndef metriques_binaires(y_vrai: List[int], y_pred: List[int], pos: int = 1) -> Dict[str, float]:\n    \"\"\"Calcule accuracy, precision, rappel (recall) et F1-score pour une classe positive.\"\"\"\n    vp = sum(1 for v, p in zip(y_vrai, y_pred) if v == pos and p == pos)\n    vn = sum(1 for v, p in zip(y_vrai, y_pred) if v != pos and p != pos)\n    fp = sum(1 for v, p in zip(y_vrai, y_pred) if v != pos and p == pos)\n    fn = sum(1 for v, p in zip(y_vrai, y_pred) if v == pos and p != pos)\n    total = vp + vn + fp + fn\n    acc = (vp + vn) / total if total else 0.0\n    prec = vp / (vp + fp) if (vp + fp) else 0.0\n    rec = vp / (vp + fn) if (vp + fn) else 0.0\n    f1 = 2 * prec * rec / (prec + rec) if (prec + rec) else 0.0\n    return {\"VP\": vp, \"VN\": vn, \"FP\": fp, \"FN\": fn,\n            \"accuracy\": round(acc, 4), \"precision\": round(prec, 4),\n            \"recall\": round(rec, 4), \"f1\": round(f1, 4)}\n\nif __name__ == \"__main__\":\n    y_vrai = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0]\n    y_pred = [1, 1, 1, 0, 1, 0, 0, 0, 0, 0]\n    classes, M = matrice_confusion(y_vrai, y_pred)\n    print(\"Classes :\", classes)\n    print(\"Matrice de confusion :\", M)\n    print(\"Métriques binaires :\", metriques_binaires(y_vrai, y_pred, pos=1))\n",
+          "complexity": {
+            "time": "O(n + |C|^2)",
+            "space": "O(|C|^2)"
+          },
+          "expected_output": "Classes : [0, 1]\nMatrice de confusion : [[5, 1], [1, 3]]\nMétriques binaires : {'VP': 3, 'VN': 5, 'FP': 1, 'FN': 1, 'accuracy': 0.8, 'precision': 0.75, 'recall': 0.75, 'f1': 0.75}",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Convention : ligne i = vraie classe, colonne j = classe prédite (toujours la préciser explicitement sur une copie !)."
+          ]
+        },
+        {
+          "id": "m1_kfold",
+          "title": "Validation croisée k-fold générique",
+          "language": "python",
+          "filename_hint": "kfold.py",
+          "difficulty": "ITC S4",
+          "description": "Découpe les indices mélangés par tranche (indices[i::k_folds]) pour garantir des plis équilibrés même si n n'est pas multiple de k.",
+          "code": "import random\nfrom typing import Callable, List\n\ndef validation_croisee_kfold(\n    X: List[List[float]],\n    y: List,\n    k_folds: int,\n    eval_fn: Callable[[List, List, List, List], float],\n    graine: int = 0\n) -> float:\n    \"\"\"\n    Validation croisée k-fold générique.\n    eval_fn(X_train, y_train, X_val, y_val) -> exactitude (float).\n    \"\"\"\n    n = len(X)\n    assert 2 <= k_folds <= n\n    indices = list(range(n))\n    random.Random(graine).shuffle(indices)\n    folds = [indices[i::k_folds] for i in range(k_folds)]\n    scores = []\n    for f in range(k_folds):\n        idx_val = set(folds[f])\n        X_val = [X[i] for i in folds[f]]\n        y_val = [y[i] for i in folds[f]]\n        X_tr = [X[i] for i in indices if i not in idx_val]\n        y_tr = [y[i] for i in indices if i not in idx_val]\n        scores.append(eval_fn(X_tr, y_tr, X_val, y_val))\n    return sum(scores) / len(scores)\n\nif __name__ == \"__main__\":\n    X = [[i] for i in range(10)]\n    y = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1]\n    def classifieur_seuil(X_tr, y_tr, X_va, y_va):\n        pred = [0 if x[0] < 4.5 else 1 for x in X_va]\n        return sum(p == v for p, v in zip(pred, y_va)) / len(y_va)\n    score = validation_croisee_kfold(X, y, k_folds=5, eval_fn=classifieur_seuil, graine=1)\n    print(f\"Accuracy moyenne (5-fold) : {score:.3f}\")\n",
+          "complexity": {
+            "time": "O(k · (T_fit + T_pred))",
+            "space": "O(n · p)"
+          },
+          "expected_output": "Accuracy moyenne (5-fold) : 1.000",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Pour k = n, on obtient le Leave-One-Out (LOO) : utile sur de très petits jeux de données."
+          ]
+        }
+      ],
+      "pitfalls": [
+        "Confondre précision (fiabilité des alarmes positives) et rappel (taux de détection des vrais positifs).",
+        "Oublier de mélanger les données avant de découper (catastrophique si le dataset est trié par étiquette !).",
+        "Normaliser l'ensemble du dataset avant la séparation train/test."
+      ],
+      "exercises": [
+        {
+          "title": "Détection de fraude ultra-déséquilibrée",
+          "statement": "Sur 1000 transactions, 10 sont frauduleuses. Un classifieur constant prédit toujours « non fraude » (0). Calculer sa matrice de confusion, son accuracy, sa précision, son rappel et son F1.",
+          "solution": "VN=990, FN=10, FP=0, VP=0 → Accuracy = 99% (!) mais Rappel = 0%, Précision = 0 (indéfinie), F1 = 0. D'où la nécessité d'utiliser F1/rappel/précision plutôt que l'accuracy seule."
+        }
+      ]
+    },
+    {
+      "id": "m2_knn",
+      "number": 2,
+      "title": "Algorithme des k plus proches voisins (k-NN)",
+      "summary": "Apprentissage paresseux non paramétrique : choix de la distance, recherche optimisée par tas (heapq) et vectorisation NumPy, vote majoritaire / pondéré, régression et fléau de la dimension.",
+      "objectives": [
+        "Implémenter les distances L1, L2, Minkowski et Hamming et justifier la normalisation.",
+        "Coder k-NN en classification (simple & pondérée) et en régression en O(n·p + n·log k).",
+        "Analyser l'influence de k (biais-variance) et vectoriser k-NN avec NumPy."
+      ],
+      "concepts": [
+        {
+          "name": "Principe (Lazy Learning)",
+          "definition": "k-NN n'effectue aucun calcul lors de l'apprentissage (il stocke simplement D_train). Toute la charge de calcul est reportée à l'inférence : on trouve les k points les plus proches de la requête x et on agrège leurs étiquettes (vote majoritaire ou moyenne).",
+          "formula_latex": "\\hat{y}(x) = \\arg\\max_{c \\in \\mathcal{C}} \\sum_{i \\in \\mathcal{N}_k(x)} w_i \\,\\mathbf{1}_{y_i = c}, \\quad w_i = 1 \\text{ ou } \\frac{1}{d(x, x_i) + \\varepsilon}"
+        },
+        {
+          "name": "Distances et fléau de la dimension",
+          "definition": "Si deux caractéristiques ont des échelles très différentes (ex: âge ∈ [0,100] et salaire ∈ [20000,100000]), la distance euclidienne ignore l'âge. En grande dimension p, les distances entre points tendent à s'uniformiser (curse of dimensionality), rendant la notion de « voisin proche » moins discriminante.",
+          "formula_latex": "d_p(a, b) = \\left(\\sum_{j=1}^{p} |a_j - b_j|^p\\right)^{1/p}"
+        },
+        {
+          "name": "Complexité algorithmique",
+          "definition": "Stockage : O(n·p). Prédiction par tri complet : O(n·p + n·log n). Prédiction optimisée par tas de taille k (heapq.nsmallest) : O(n·p + n·log k). En NumPy avec argpartition : moyenne O(n) pour la sélection des k indices.",
+          "exam_trap": "Choisir k pair en classification binaire peut créer des égalités : toujours spécifier une règle déterministe (ex: plus proche voisin, poids 1/(d+ε), ou ordre lexicographique)."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m2_knn",
+          "title": "Bascule de prédiction selon k (k=1 → A, k=3 → B, k=5 → A)",
+          "format": "svg",
+          "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 370\" width=\"540\" height=\"370\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"540\" height=\"370\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"270\" y=\"26\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#0f172a\">k-NN : bascule de prédiction selon k (requête q = (3, 3))</text>\n  <ellipse cx=\"285.0\" cy=\"196.0\" rx=\"40.5\" ry=\"36.0\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\" stroke-dasharray=\"5,3\"/>\n  <ellipse cx=\"285.0\" cy=\"196.0\" rx=\"93.6\" ry=\"83.2\" fill=\"#ea580c\" fill-opacity=\"0.06\" stroke=\"#ea580c\" stroke-width=\"2\" stroke-dasharray=\"6,4\"/>\n  <ellipse cx=\"285.0\" cy=\"196.0\" rx=\"134.1\" ry=\"119.2\" fill=\"#2563eb\" fill-opacity=\"0.04\" stroke=\"#0f172a\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <circle cx=\"321.0\" cy=\"196.0\" r=\"9\" fill=\"#2563eb\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\"333.0\" y=\"200.0\" font-size=\"10\" fill=\"#1e293b\">A (d=0.40)</text>\n  <circle cx=\"213.0\" cy=\"196.0\" r=\"9\" fill=\"#ea580c\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\"225.0\" y=\"200.0\" font-size=\"10\" fill=\"#1e293b\">B (d=0.80)</text>\n  <circle cx=\"285.0\" cy=\"276.0\" r=\"9\" fill=\"#ea580c\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\"297.0\" y=\"280.0\" font-size=\"10\" fill=\"#1e293b\">B (d=1.00)</text>\n  <circle cx=\"285.0\" cy=\"92.0\" r=\"9\" fill=\"#2563eb\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\"297.0\" y=\"96.0\" font-size=\"10\" fill=\"#1e293b\">A (d=1.30)</text>\n  <circle cx=\"177.0\" cy=\"132.0\" r=\"9\" fill=\"#2563eb\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\"189.0\" y=\"136.0\" font-size=\"10\" fill=\"#1e293b\">A (d=1.44)</text>\n  <circle cx=\"420.0\" cy=\"236.0\" r=\"9\" fill=\"#2563eb\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\"432.0\" y=\"240.0\" font-size=\"10\" fill=\"#1e293b\">A (d=1.58)</text>\n  <circle cx=\"132.0\" cy=\"260.0\" r=\"9\" fill=\"#ea580c\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\"144.0\" y=\"264.0\" font-size=\"10\" fill=\"#1e293b\">B (d=1.88)</text>\n  <circle cx=\"393.0\" cy=\"68.0\" r=\"9\" fill=\"#2563eb\" stroke=\"#fff\" stroke-width=\"2\"/><text x=\"405.0\" y=\"72.0\" font-size=\"10\" fill=\"#1e293b\">A (d=2.00)</text>\n  <polygon points=\"285.0,185.0 295.0,204.0 275.0,204.0\" fill=\"#16a34a\" stroke=\"#052e16\" stroke-width=\"1.5\"/>\n  <text x=\"285.0\" y=\"218.0\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#14532d\">q (3,3)</text>\n  <text x=\"18\" y=\"346\" font-size=\"11\" font-weight=\"600\" fill=\"#2563eb\">k=1 → A (1/0)</text>\n  <text x=\"135\" y=\"346\" font-size=\"11\" font-weight=\"600\" fill=\"#ea580c\">k=3 → B (2B vs 1A)</text>\n  <text x=\"290\" y=\"346\" font-size=\"11\" font-weight=\"600\" fill=\"#0f172a\">k=5 → A (3A vs 2B)</text>\n  <text x=\"430\" y=\"346\" font-size=\"10\" fill=\"#475569\">(pondéré k=3 → A)</text>\n</svg>"
+        },
+        {
+          "id": "ill_m2_ascii",
+          "title": "Évolution du vote autour de q = (3.0, 3.0)",
+          "format": "ascii",
+          "content": "  Rang  Point       Classe  Dist L2   Vote cumulé (simple)\n  1     (3.4, 3.0)  A       0.40      A:1, B:0  -> k=1 : A\n  2     (2.2, 3.0)  B       0.80      A:1, B:1\n  3     (3.0, 2.0)  B       1.00      A:1, B:2  -> k=3 : B (mais pondéré : A gagne !)\n  4     (3.0, 4.3)  A       1.30      A:2, B:2\n  5     (1.8, 3.8)  A       1.44      A:3, B:2  -> k=5 : A"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m2_knn_svg",
+          "title": "Expansion du rayon de voisinage autour de q",
+          "format": "svg_animated",
+          "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 340\" width=\"540\" height=\"340\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"540\" height=\"340\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"270\" y=\"26\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#f8fafc\">Animation k-NN : expansion de la boule autour de q (3,3)</text>\n  <ellipse cx=\"285.0\" cy=\"181.0\" rx=\"10\" ry=\"9\" fill=\"#38bdf8\" fill-opacity=\"0.12\" stroke=\"#38bdf8\" stroke-width=\"2.5\">\n    <animate attributeName=\"rx\" values=\"10;40;95;135;175;10\" dur=\"6s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"ry\" values=\"9;36;84;120;155;9\" dur=\"6s\" repeatCount=\"indefinite\"/>\n  </ellipse>\n  <circle cx=\"321.0\" cy=\"181.0\" r=\"8\" fill=\"#38bdf8\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><circle cx=\"213.0\" cy=\"181.0\" r=\"8\" fill=\"#fb923c\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><circle cx=\"285.0\" cy=\"261.0\" r=\"8\" fill=\"#fb923c\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><circle cx=\"285.0\" cy=\"77.0\" r=\"8\" fill=\"#38bdf8\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><circle cx=\"177.0\" cy=\"117.0\" r=\"8\" fill=\"#38bdf8\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><circle cx=\"420.0\" cy=\"221.0\" r=\"8\" fill=\"#38bdf8\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><circle cx=\"132.0\" cy=\"245.0\" r=\"8\" fill=\"#fb923c\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><circle cx=\"393.0\" cy=\"53.0\" r=\"8\" fill=\"#38bdf8\" stroke=\"#0f172a\" stroke-width=\"1.5\"/>\n  <polygon points=\"285.0,170.0 294.0,188.0 276.0,188.0\" fill=\"#4ade80\" stroke=\"#052e16\" stroke-width=\"1.5\"/>\n  <text x=\"270\" y=\"324\" text-anchor=\"middle\" font-size=\"11\" fill=\"#cbd5e1\">Bleu = classe A · Orange = classe B · Vert = requête q (k passe de 1 à 7)</text>\n</svg>"
+        },
+        {
+          "id": "anim_m2_knn_steps",
+          "title": "Découverte progressive des voisins de q=(3.0, 3.0)",
+          "format": "step_animation",
+          "query_point": [
+            3.0,
+            3.0
+          ],
+          "frames": [
+            {
+              "k": 1,
+              "radius": 0.4,
+              "added": {
+                "pt": [
+                  3.4,
+                  3.0
+                ],
+                "class": "A"
+              },
+              "votes": {
+                "A": 1,
+                "B": 0
+              },
+              "pred_simple": "A"
+            },
+            {
+              "k": 2,
+              "radius": 0.8,
+              "added": {
+                "pt": [
+                  2.2,
+                  3.0
+                ],
+                "class": "B"
+              },
+              "votes": {
+                "A": 1,
+                "B": 1
+              },
+              "pred_simple": "A (tie-break)"
+            },
+            {
+              "k": 3,
+              "radius": 1.0,
+              "added": {
+                "pt": [
+                  3.0,
+                  2.0
+                ],
+                "class": "B"
+              },
+              "votes": {
+                "A": 1,
+                "B": 2
+              },
+              "pred_simple": "B"
+            },
+            {
+              "k": 4,
+              "radius": 1.3,
+              "added": {
+                "pt": [
+                  3.0,
+                  4.3
+                ],
+                "class": "A"
+              },
+              "votes": {
+                "A": 2,
+                "B": 2
+              },
+              "pred_simple": "A (tie-break)"
+            },
+            {
+              "k": 5,
+              "radius": 1.44,
+              "added": {
+                "pt": [
+                  1.8,
+                  3.8
+                ],
+                "class": "A"
+              },
+              "votes": {
+                "A": 3,
+                "B": 2
+              },
+              "pred_simple": "A"
+            },
+            {
+              "k": 6,
+              "radius": 1.58,
+              "added": {
+                "pt": [
+                  4.5,
+                  2.5
+                ],
+                "class": "A"
+              },
+              "votes": {
+                "A": 4,
+                "B": 2
+              },
+              "pred_simple": "A"
+            },
+            {
+              "k": 7,
+              "radius": 1.88,
+              "added": {
+                "pt": [
+                  1.3,
+                  2.2
+                ],
+                "class": "B"
+              },
+              "votes": {
+                "A": 4,
+                "B": 3
+              },
+              "pred_simple": "A"
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m2_distances",
+          "title": "Distances classiques (Euclidienne, Manhattan, Minkowski, Hamming)",
+          "language": "python",
+          "filename_hint": "distances.py",
+          "difficulty": "MPSI / ITC",
+          "description": "Implémentations pures Python réutilisables pour des données numériques ou catégorielles/ADN.",
+          "code": "import math\nfrom typing import Sequence\n\ndef distance_euclidienne(a: Sequence[float], b: Sequence[float]) -> float:\n    \"\"\"Norme L2 : sqrt(sum((ai - bi)^2)).\"\"\"\n    assert len(a) == len(b)\n    return math.sqrt(sum((ai - bi) ** 2 for ai, bi in zip(a, b)))\n\ndef distance_manhattan(a: Sequence[float], b: Sequence[float]) -> float:\n    \"\"\"Norme L1 : sum(|ai - bi|).\"\"\"\n    assert len(a) == len(b)\n    return sum(abs(ai - bi) for ai, bi in zip(a, b))\n\ndef distance_minkowski(a: Sequence[float], b: Sequence[float], p: float) -> float:\n    \"\"\"Norme Lp (p >= 1) généralisant L1 et L2.\"\"\"\n    assert len(a) == len(b) and p >= 1\n    return sum(abs(ai - bi) ** p for ai, bi in zip(a, b)) ** (1.0 / p)\n\ndef distance_hamming(s1: Sequence, s2: Sequence) -> int:\n    \"\"\"Nombre de positions où s1 et s2 diffèrent (attributs catégoriels / chaînes).\"\"\"\n    assert len(s1) == len(s2)\n    return sum(1 for x, y in zip(s1, s2) if x != y)\n\nif __name__ == \"__main__\":\n    p, q = (1.0, 2.0), (4.0, 6.0)\n    print(\"Euclidienne (L2) :\", distance_euclidienne(p, q))\n    print(\"Manhattan   (L1) :\", distance_manhattan(p, q))\n    print(\"Minkowski   (L3) :\", round(distance_minkowski(p, q, 3), 4))\n    print(\"Hamming          :\", distance_hamming(\"ACGTAC\", \"ACGGTC\"))\n",
+          "complexity": {
+            "time": "O(p)",
+            "space": "O(1)"
+          },
+          "expected_output": "Euclidienne (L2) : 5.0\nManhattan   (L1) : 7.0\nMinkowski   (L3) : 4.4979\nHamming          : 2",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Pour comparer des distances L2 entre elles, inutile d'appliquer math.sqrt (fonction strictement croissante) : comparer les carrés évite un appel coûteux et les erreurs d'arrondi."
+          ]
+        },
+        {
+          "id": "m2_knn_complet",
+          "title": "k-NN complet : classification simple & pondérée, régression et choix de k",
+          "language": "python",
+          "filename_hint": "knn.py",
+          "difficulty": "ITC S4",
+          "description": "Utilise heapq.nsmallest avec clé (distance, indice) pour éviter tout TypeError en cas d'ex-aequo et passe de O(n log n) à O(n log k). Montre une bascule réelle A → B → A.",
+          "code": "import heapq\nimport math\nfrom collections import Counter\nfrom typing import Callable, List, Sequence, Tuple\n\ndef dist_l2(a: Sequence[float], b: Sequence[float]) -> float:\n    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))\n\ndef knn_classifie(\n    X_train: List[List[float]],\n    y_train: List,\n    x_requete: Sequence[float],\n    k: int,\n    distance: Callable = dist_l2,\n    pondere: bool = False,\n    eps: float = 1e-9,\n):\n    \"\"\"\n    Classification k-NN via heapq.nsmallest : O(n * p + n * log(k)).\n    Tie-breaking déterministe : ordre croissant des étiquettes.\n    \"\"\"\n    assert 1 <= k <= len(X_train)\n    voisins = heapq.nsmallest(\n        k,\n        ((distance(x, x_requete), i) for i, x in enumerate(X_train)),\n    )\n    if not pondere:\n        votes = Counter(y_train[i] for _, i in voisins)\n        return min(votes.keys(), key=lambda c: (-votes[c], c))\n    poids = Counter()\n    for d, i in voisins:\n        poids[y_train[i]] += 1.0 / (d + eps)\n    return min(poids.keys(), key=lambda c: (-poids[c], c))\n\ndef knn_regresse(\n    X_train: List[List[float]],\n    y_train: List[float],\n    x_requete: Sequence[float],\n    k: int,\n    distance: Callable = dist_l2,\n) -> float:\n    \"\"\"Régression k-NN : moyenne des cibles des k plus proches voisins.\"\"\"\n    voisins = heapq.nsmallest(\n        k,\n        ((distance(x, x_requete), i) for i, x in enumerate(X_train)),\n    )\n    return sum(y_train[i] for _, i in voisins) / k\n\ndef choisir_meilleur_k(X_train, y_train, X_val, y_val, k_max: int) -> Tuple[int, float]:\n    \"\"\"Sélectionne k maximisant l'exactitude sur la validation (jamais sur le test).\"\"\"\n    meilleur_k, meilleur_score = 1, -1.0\n    for k in range(1, min(k_max, len(X_train)) + 1):\n        preds = [knn_classifie(X_train, y_train, x, k) for x in X_val]\n        acc = sum(p == v for p, v in zip(preds, y_val)) / len(y_val)\n        if acc > meilleur_score:\n            meilleur_k, meilleur_score = k, acc\n    return meilleur_k, meilleur_score\n\nif __name__ == \"__main__\":\n    # Exemple pédagogique où la classe prédite BASCULE quand k augmente !\n    # Point requête q=(3.0, 3.0) : le plus proche voisin (d=0.4) est \"A\" (bruit isolé),\n    # les voisins 2 et 3 sont \"B\", puis autour (rayon larger) \"A\" revient majoritaire !\n    X_tr = [\n        [3.4, 3.0],  # A (d=0.40) - voisin isolé\n        [2.2, 3.0],  # B (d=0.80)\n        [3.0, 2.0],  # B (d=1.00)\n        [3.0, 4.3],  # A (d=1.30)\n        [1.8, 3.8],  # A (d=1.44)\n        [4.5, 2.5],  # A (d=1.58)\n        [1.3, 2.2],  # B (d=1.88)\n        [4.2, 4.6],  # A (d=2.00)\n    ]\n    y_tr = [\"A\", \"B\", \"B\", \"A\", \"A\", \"A\", \"B\", \"A\"]\n    q = [3.0, 3.0]\n    for k in (1, 3, 5, 7):\n        print(f\"k={k} -> simple: {knn_classifie(X_tr, y_tr, q, k)}, pondéré: {knn_classifie(X_tr, y_tr, q, k, pondere=True)}\")\n    y_reg = [12.0, 20.0, 22.0, 14.0, 11.0, 13.0, 19.0, 15.0]\n    print(\"Régression k=3 :\", round(knn_regresse(X_tr, y_reg, q, 3), 2))\n",
+          "complexity": {
+            "time": "Apprentissage O(1) · Inférence O(n·p + n·log k)",
+            "space": "O(n·p + k)"
+          },
+          "expected_output": "k=1 -> simple: A, pondéré: A\nk=3 -> simple: B, pondéré: A\nk=5 -> simple: A, pondéré: A\nk=7 -> simple: A, pondéré: A\nRégression k=3 : 18.0",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Regardez k=3 : en vote simple 'B' l'emporte (2 contre 1), mais en vote pondéré 'A' gagne car le voisin 'A' est bien plus proche (d=0.40, poids 2.5 contre 1.25+1.00=2.25) !"
+          ]
+        },
+        {
+          "id": "m2_knn_numpy",
+          "title": "k-NN vectorisé par lots avec NumPy (broadcasting + argpartition)",
+          "language": "python",
+          "filename_hint": "knn_numpy.py",
+          "difficulty": "Concours Centrale/Mines",
+          "description": "Calcule d'un coup toute la matrice des distances au carré via l'identité remarquable ||a-b||² = ||a||² + ||b||² - 2a·b.",
+          "code": "import numpy as np\n\ndef knn_predict_batch_numpy(X_train: np.ndarray, y_train: np.ndarray, X_test: np.ndarray, k: int) -> np.ndarray:\n    \"\"\"\n    Version vectorisée NumPy (classique Centrale/Mines) par diffusion (broadcasting) :\n    ||a - b||^2 = ||a||^2 + ||b||^2 - 2 a·b\n    Évite les boucles Python explicites !\n    \"\"\"\n    # X_train: (n, p), X_test: (m, p) -> distances_carre: (m, n)\n    n_test = np.sum(X_test ** 2, axis=1, keepdims=True)       # (m, 1)\n    n_train = np.sum(X_train ** 2, axis=1, keepdims=True).T   # (1, n)\n    d2 = n_test + n_train - 2.0 * (X_test @ X_train.T)        # (m, n)\n    # argpartition en O(n) au lieu d'un tri complet O(n log n)\n    idx_k = np.argpartition(d2, kth=k - 1, axis=1)[:, :k]     # (m, k)\n    preds = []\n    for row in idx_k:\n        labels, counts = np.unique(y_train[row], return_counts=True)\n        preds.append(labels[np.argmax(counts)])\n    return np.array(preds)\n\nif __name__ == \"__main__\":\n    X_tr = np.array([[0.0, 0.0], [1.0, 0.5], [0.5, 1.0], [5.0, 5.0], [5.5, 4.5], [4.5, 5.5]])\n    y_tr = np.array([0, 0, 0, 1, 1, 1])\n    X_te = np.array([[0.2, 0.3], [4.8, 5.1], [2.5, 2.5]])\n    print(\"Prédictions NumPy (k=3) :\", knn_predict_batch_numpy(X_tr, y_tr, X_te, k=3).tolist())\n",
+          "complexity": {
+            "time": "O(m·n·p) vectorisé en C",
+            "space": "O(m·n)"
+          },
+          "expected_output": "Prédictions NumPy (k=3) : [0, 1, 0]",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Attention en virgule flottante : d2 peut valoir -1e-16 au lieu de 0 si a == b ; si vous prenez sqrt(d2), utilisez d2 = np.maximum(d2, 0.0)."
+          ]
+        }
+      ],
+      "pitfalls": [
+        "Oublier de normaliser les features avant d'appliquer k-NN.",
+        "Mettre (distance, point) dans un tas ou un tri : si deux distances sont égales, Python compare les points (coûteux ou impossible) ; toujours utiliser (distance, indice).",
+        "Croire que k=1 est optimal car l'exactitude sur le train vaut 100% (sur-apprentissage maximal !)."
+      ],
+      "exercises": [
+        {
+          "title": "Structure spatiale KD-Tree (ouverture)",
+          "statement": "Expliquer pourquoi k-NN naïf est lent sur n = 10^6 points et comment un arbre k-d accélère la recherche en faible dimension (p=2 ou 3).",
+          "solution": "Un arbre k-d partitionne récursivement l'espace par hyperplans orthogonaux (selon la médiane de chaque coordonnée alternée). Il réduit la recherche à O(log n) en moyenne en faible dimension, mais se dégrade vers O(n) quand p devient grand (fléau de la dimension)."
+        }
+      ]
+    },
+    {
+      "id": "m3_kmeans",
+      "number": 3,
+      "title": "Apprentissage non supervisé : algorithme des k-moyennes (k-means)",
+      "summary": "Partitionnement en k clusters minimisant l'inertie intraclasse : algorithme de Lloyd, preuve de terminaison, k-means++, méthode du coude et compression d'image par quantification vectorielle.",
+      "objectives": [
+        "Écrire et interpréter l'inertie intraclasse W et démontrer la terminaison finie de Lloyd.",
+        "Implémenter k-means avec gestion des clusters vides, k-means++ et multi-start.",
+        "Appliquer k-means au choix de k (méthode du coude) et à la réduction de palette RGB."
+      ],
+      "concepts": [
+        {
+          "name": "Inertie intraclasse (fonction objectif)",
+          "definition": "Étant donnés n points et une partition (C_1, ..., C_k) de centroïdes μ_1, ..., μ_k, k-means cherche à minimiser la somme des carrés des distances au centroïde le plus proche.",
+          "formula_latex": "W(C, \\mu) = \\sum_{j=1}^{k} \\sum_{x \\in C_j} \\|x - \\mu_j\\|_2^2"
+        },
+        {
+          "name": "Preuve de terminaison (classique oral/écrit !)",
+          "definition": "1) À centroïdes fixés, réassigner chaque point au centroïde le plus proche ne peut pas augmenter W. 2) À partition fixée, remplacer chaque centroïde par le barycentre de son cluster minimise strictement ∑_{x∈C_j} ||x - m||² (théorème de Huygens-Koenig : ∑||x-m||² = ∑||x-μ_j||² + |C_j|·||μ_j-m||²). Ainsi W décroît à chaque itération où la partition change. Comme le nombre de partitions de n points en k groupes est fini (≤ k^n), aucune partition n'est visitée deux fois et l'algorithme termine en temps fini !",
+          "exam_trap": "La convergence garantie est vers un MINIMUM LOCAL, pas forcément global ! Elle dépend fortement de l'initialisation."
+        },
+        {
+          "name": "Limites géométriques",
+          "definition": "k-means produit des cellules de Voronoï convexes : il échoue sur des clusters en lunes entrelacées, des anneaux concentriques ou des tailles/densités très différentes."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m3_kmeans",
+          "title": "Partition finale k-means (k=3) et segments d'inertie",
+          "format": "svg",
+          "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 350\" width=\"540\" height=\"350\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"540\" height=\"350\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"270\" y=\"25\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#0f172a\">k-means (k=3) : partition finale et inertie W = 3.345</text>\n  <line x1=\"45\" y1=\"315\" x2=\"500\" y2=\"315\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <line x1=\"45\" y1=\"315\" x2=\"45\" y2=\"40\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <line x1=\"115.0\" y1=\"273.0\" x2=\"129.0\" y2=\"259.4\" stroke=\"#ea580c\" stroke-opacity=\"0.4\" stroke-width=\"1.5\"/><circle cx=\"115.0\" cy=\"273.0\" r=\"6\" fill=\"#ea580c\" stroke=\"#fff\" stroke-width=\"1.5\"/><line x1=\"143.0\" y1=\"239.4\" x2=\"129.0\" y2=\"259.4\" stroke=\"#ea580c\" stroke-opacity=\"0.4\" stroke-width=\"1.5\"/><circle cx=\"143.0\" cy=\"239.4\" r=\"6\" fill=\"#ea580c\" stroke=\"#fff\" stroke-width=\"1.5\"/><line x1=\"101.0\" y1=\"247.8\" x2=\"129.0\" y2=\"259.4\" stroke=\"#ea580c\" stroke-opacity=\"0.4\" stroke-width=\"1.5\"/><circle cx=\"101.0\" cy=\"247.8\" r=\"6\" fill=\"#ea580c\" stroke=\"#fff\" stroke-width=\"1.5\"/><line x1=\"157.0\" y1=\"277.2\" x2=\"129.0\" y2=\"259.4\" stroke=\"#ea580c\" stroke-opacity=\"0.4\" stroke-width=\"1.5\"/><circle cx=\"157.0\" cy=\"277.2\" r=\"6\" fill=\"#ea580c\" stroke=\"#fff\" stroke-width=\"1.5\"/><line x1=\"395.0\" y1=\"96.6\" x2=\"414.2\" y2=\"92.4\" stroke=\"#16a34a\" stroke-opacity=\"0.4\" stroke-width=\"1.5\"/><circle cx=\"395.0\" cy=\"96.6\" r=\"6\" fill=\"#16a34a\" stroke=\"#fff\" stroke-width=\"1.5\"/><line x1=\"430.0\" y1=\"113.4\" x2=\"414.2\" y2=\"92.4\" stroke=\"#16a34a\" stroke-opacity=\"0.4\" stroke-width=\"1.5\"/><circle cx=\"430.0\" cy=\"113.4\" r=\"6\" fill=\"#16a34a\" stroke=\"#fff\" stroke-width=\"1.5\"/><line x1=\"381.0\" y1=\"75.6\" x2=\"414.2\" y2=\"92.4\" stroke=\"#16a34a\" stroke-opacity=\"0.4\" stroke-width=\"1.5\"/><circle cx=\"381.0\" cy=\"75.6\" r=\"6\" fill=\"#16a34a\" stroke=\"#fff\" stroke-width=\"1.5\"/><line x1=\"451.0\" y1=\"84.0\" x2=\"414.2\" y2=\"92.4\" stroke=\"#16a34a\" stroke-opacity=\"0.4\" stroke-width=\"1.5\"/><circle cx=\"451.0\" cy=\"84.0\" r=\"6\" fill=\"#16a34a\" stroke=\"#fff\" stroke-width=\"1.5\"/><line x1=\"129.0\" y1=\"63.0\" x2=\"150.0\" y2=\"73.5\" stroke=\"#0284c7\" stroke-opacity=\"0.4\" stroke-width=\"1.5\"/><circle cx=\"129.0\" cy=\"63.0\" r=\"6\" fill=\"#0284c7\" stroke=\"#fff\" stroke-width=\"1.5\"/><line x1=\"171.0\" y1=\"79.8\" x2=\"150.0\" y2=\"73.5\" stroke=\"#0284c7\" stroke-opacity=\"0.4\" stroke-width=\"1.5\"/><circle cx=\"171.0\" cy=\"79.8\" r=\"6\" fill=\"#0284c7\" stroke=\"#fff\" stroke-width=\"1.5\"/><line x1=\"115.0\" y1=\"96.6\" x2=\"150.0\" y2=\"73.5\" stroke=\"#0284c7\" stroke-opacity=\"0.4\" stroke-width=\"1.5\"/><circle cx=\"115.0\" cy=\"96.6\" r=\"6\" fill=\"#0284c7\" stroke=\"#fff\" stroke-width=\"1.5\"/><line x1=\"185.0\" y1=\"54.6\" x2=\"150.0\" y2=\"73.5\" stroke=\"#0284c7\" stroke-opacity=\"0.4\" stroke-width=\"1.5\"/><circle cx=\"185.0\" cy=\"54.6\" r=\"6\" fill=\"#0284c7\" stroke=\"#fff\" stroke-width=\"1.5\"/><rect x=\"142.0\" y=\"65.5\" width=\"16\" height=\"16\" rx=\"2\" fill=\"#0284c7\" stroke=\"#0f172a\" stroke-width=\"2\"/><text x=\"162.0\" y=\"77.5\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">μ0</text><rect x=\"121.0\" y=\"251.39999999999998\" width=\"16\" height=\"16\" rx=\"2\" fill=\"#ea580c\" stroke=\"#0f172a\" stroke-width=\"2\"/><text x=\"141.0\" y=\"263.4\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">μ1</text><rect x=\"406.2\" y=\"84.4\" width=\"16\" height=\"16\" rx=\"2\" fill=\"#16a34a\" stroke=\"#0f172a\" stroke-width=\"2\"/><text x=\"426.2\" y=\"96.4\" font-size=\"10\" font-weight=\"700\" fill=\"#0f172a\">μ2</text>\n  <text x=\"270\" y=\"338\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Carrés : centroïdes μ_j (barycentres) · Segments : distances contribuant à l'inertie intraclasse W</text>\n</svg>"
+        },
+        {
+          "id": "ill_m3_elbow_ascii",
+          "title": "Méthode du coude (valeurs réelles de methode_du_coude)",
+          "format": "ascii",
+          "content": "  Inertie W\n  92.0 | *\n       |  \\\n  32.3 |   *\n       |    \\\n   3.3 |     *  <-- COUDE net à k = 3 !\n   2.6 |      *--*\n       +---------------> k\n         1  2  3  4  5"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m3_kmeans_svg",
+          "title": "Trajectoire réelle des centroïdes (5 demi-étapes)",
+          "format": "svg_animated",
+          "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 350\" width=\"540\" height=\"350\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"540\" height=\"350\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"270\" y=\"25\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#f8fafc\">Animation k-means (5 demi-étapes réelles de Lloyd)</text>\n  <circle cx=\"115.0\" cy=\"273.0\" r=\"6\" fill=\"#ea580c\" stroke=\"#0f172a\" stroke-width=\"1.2\"><animate attributeName=\"fill\" values=\"#ea580c;#ea580c;#ea580c;#ea580c;#ea580c\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></circle><circle cx=\"143.0\" cy=\"239.4\" r=\"6\" fill=\"#0284c7\" stroke=\"#0f172a\" stroke-width=\"1.2\"><animate attributeName=\"fill\" values=\"#0284c7;#0284c7;#ea580c;#ea580c;#ea580c\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></circle><circle cx=\"101.0\" cy=\"247.8\" r=\"6\" fill=\"#0284c7\" stroke=\"#0f172a\" stroke-width=\"1.2\"><animate attributeName=\"fill\" values=\"#0284c7;#0284c7;#ea580c;#ea580c;#ea580c\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></circle><circle cx=\"157.0\" cy=\"277.2\" r=\"6\" fill=\"#16a34a\" stroke=\"#0f172a\" stroke-width=\"1.2\"><animate attributeName=\"fill\" values=\"#16a34a;#16a34a;#ea580c;#ea580c;#ea580c\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></circle><circle cx=\"395.0\" cy=\"96.6\" r=\"6\" fill=\"#16a34a\" stroke=\"#0f172a\" stroke-width=\"1.2\"><animate attributeName=\"fill\" values=\"#16a34a;#16a34a;#16a34a;#16a34a;#16a34a\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></circle><circle cx=\"430.0\" cy=\"113.4\" r=\"6\" fill=\"#16a34a\" stroke=\"#0f172a\" stroke-width=\"1.2\"><animate attributeName=\"fill\" values=\"#16a34a;#16a34a;#16a34a;#16a34a;#16a34a\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></circle><circle cx=\"381.0\" cy=\"75.6\" r=\"6\" fill=\"#0284c7\" stroke=\"#0f172a\" stroke-width=\"1.2\"><animate attributeName=\"fill\" values=\"#0284c7;#0284c7;#16a34a;#16a34a;#16a34a\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></circle><circle cx=\"451.0\" cy=\"84.0\" r=\"6\" fill=\"#16a34a\" stroke=\"#0f172a\" stroke-width=\"1.2\"><animate attributeName=\"fill\" values=\"#16a34a;#16a34a;#16a34a;#16a34a;#16a34a\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></circle><circle cx=\"129.0\" cy=\"63.0\" r=\"6\" fill=\"#0284c7\" stroke=\"#0f172a\" stroke-width=\"1.2\"><animate attributeName=\"fill\" values=\"#0284c7;#0284c7;#0284c7;#0284c7;#0284c7\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></circle><circle cx=\"171.0\" cy=\"79.8\" r=\"6\" fill=\"#0284c7\" stroke=\"#0f172a\" stroke-width=\"1.2\"><animate attributeName=\"fill\" values=\"#0284c7;#0284c7;#0284c7;#0284c7;#0284c7\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></circle><circle cx=\"115.0\" cy=\"96.6\" r=\"6\" fill=\"#0284c7\" stroke=\"#0f172a\" stroke-width=\"1.2\"><animate attributeName=\"fill\" values=\"#0284c7;#0284c7;#0284c7;#0284c7;#0284c7\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></circle><circle cx=\"185.0\" cy=\"54.6\" r=\"6\" fill=\"#0284c7\" stroke=\"#0f172a\" stroke-width=\"1.2\"><animate attributeName=\"fill\" values=\"#0284c7;#0284c7;#0284c7;#0284c7;#0284c7\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></circle>\n  <rect x=\"93.0\" y=\"239.8\" width=\"16\" height=\"16\" rx=\"2\" fill=\"#0284c7\" stroke=\"#f8fafc\" stroke-width=\"2\"><animate attributeName=\"x\" values=\"93.0;167.0;167.0;142.0;142.0\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/><animate attributeName=\"y\" values=\"239.8;114.4;114.4;65.5;65.5\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></rect><rect x=\"107.0\" y=\"265.0\" width=\"16\" height=\"16\" rx=\"2\" fill=\"#ea580c\" stroke=\"#f8fafc\" stroke-width=\"2\"><animate attributeName=\"x\" values=\"107.0;107.0;107.0;121.0;121.0\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/><animate attributeName=\"y\" values=\"265.0;265.0;265.0;251.39999999999998;251.39999999999998\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></rect><rect x=\"149.0\" y=\"269.2\" width=\"16\" height=\"16\" rx=\"2\" fill=\"#16a34a\" stroke=\"#f8fafc\" stroke-width=\"2\"><animate attributeName=\"x\" values=\"149.0;350.2;350.2;406.2;406.2\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/><animate attributeName=\"y\" values=\"269.2;134.8;134.8;84.4;84.4\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></rect>\n  <text x=\"270\" y=\"336\" text-anchor=\"middle\" font-size=\"11\" fill=\"#cbd5e1\">W : 204.6 → 60.3532 → 18.1799 → 3.345 → 3.345</text>\n</svg>"
+        },
+        {
+          "id": "anim_m3_kmeans_steps",
+          "title": "Frames exactes de convergence de Lloyd (utilisables par le lecteur HTML)",
+          "format": "step_animation",
+          "points": [
+            [
+              1.0,
+              1.0
+            ],
+            [
+              1.4,
+              1.8
+            ],
+            [
+              0.8,
+              1.6
+            ],
+            [
+              1.6,
+              0.9
+            ],
+            [
+              5.0,
+              5.2
+            ],
+            [
+              5.5,
+              4.8
+            ],
+            [
+              4.8,
+              5.7
+            ],
+            [
+              5.8,
+              5.5
+            ],
+            [
+              1.2,
+              6.0
+            ],
+            [
+              1.8,
+              5.6
+            ],
+            [
+              1.0,
+              5.2
+            ],
+            [
+              2.0,
+              6.2
+            ]
+          ],
+          "k": 3,
+          "frames": [
+            {
+              "iter": 0,
+              "phase": "assignation",
+              "centroides": [
+                [
+                  0.8,
+                  1.6
+                ],
+                [
+                  1.0,
+                  1.0
+                ],
+                [
+                  1.6,
+                  0.9
+                ]
+              ],
+              "assignations": [
+                1,
+                0,
+                0,
+                2,
+                2,
+                2,
+                0,
+                2,
+                0,
+                0,
+                0,
+                0
+              ],
+              "inertie": 204.6
+            },
+            {
+              "iter": 0,
+              "phase": "barycentre",
+              "centroides": [
+                [
+                  1.857,
+                  4.586
+                ],
+                [
+                  1.0,
+                  1.0
+                ],
+                [
+                  4.475,
+                  4.1
+                ]
+              ],
+              "assignations": [
+                1,
+                0,
+                0,
+                2,
+                2,
+                2,
+                0,
+                2,
+                0,
+                0,
+                0,
+                0
+              ],
+              "inertie": 60.3532
+            },
+            {
+              "iter": 1,
+              "phase": "assignation",
+              "centroides": [
+                [
+                  1.857,
+                  4.586
+                ],
+                [
+                  1.0,
+                  1.0
+                ],
+                [
+                  4.475,
+                  4.1
+                ]
+              ],
+              "assignations": [
+                1,
+                1,
+                1,
+                1,
+                2,
+                2,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ],
+              "inertie": 18.1799
+            },
+            {
+              "iter": 1,
+              "phase": "barycentre",
+              "centroides": [
+                [
+                  1.5,
+                  5.75
+                ],
+                [
+                  1.2,
+                  1.325
+                ],
+                [
+                  5.275,
+                  5.3
+                ]
+              ],
+              "assignations": [
+                1,
+                1,
+                1,
+                1,
+                2,
+                2,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ],
+              "inertie": 3.345
+            },
+            {
+              "iter": 2,
+              "phase": "assignation",
+              "centroides": [
+                [
+                  1.5,
+                  5.75
+                ],
+                [
+                  1.2,
+                  1.325
+                ],
+                [
+                  5.275,
+                  5.3
+                ]
+              ],
+              "assignations": [
+                1,
+                1,
+                1,
+                1,
+                2,
+                2,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0
+              ],
+              "inertie": 3.345
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m3_kmeans",
+          "title": "k-means (Lloyd), k-means++, clusters vides, historique et méthode du coude",
+          "language": "python",
+          "filename_hint": "kmeans.py",
+          "difficulty": "ITC S4",
+          "description": "Implémentation complète de référence avec trace exacte de l'inertie W à chaque demi-étape (assignation / barycentre) et multi-start k-means++.",
+          "code": "import random\nfrom typing import List, Tuple\n\nPoint = List[float]\n\ndef dist2(a: Point, b: Point) -> float:\n    \"\"\"Distance euclidienne au carré (évite sqrt inutile lors des comparaisons).\"\"\"\n    return sum((x - y) ** 2 for x, y in zip(a, b))\n\ndef inertie_intraclasse(X: List[Point], assignations: List[int], centroides: List[Point]) -> float:\n    \"\"\"W = somme sur i de ||x_i - mu_{c(i)}||^2.\"\"\"\n    return sum(dist2(X[i], centroides[assignations[i]]) for i in range(len(X)))\n\ndef initialiser_kmeans_pp(X: List[Point], k: int, rng: random.Random) -> List[Point]:\n    \"\"\"Initialisation k-means++ : choix probabiliste proportionnel à D(x)^2.\"\"\"\n    centroides = [list(rng.choice(X))]\n    while len(centroides) < k:\n        d2_min = [min(dist2(x, c) for c in centroides) for x in X]\n        total = sum(d2_min)\n        if total == 0:\n            centroides.append(list(rng.choice(X)))\n            continue\n        seuil = rng.random() * total\n        cumul = 0.0\n        choisi = X[-1]\n        for x, d in zip(X, d2_min):\n            cumul += d\n            if cumul >= seuil:\n                choisi = x\n                break\n        centroides.append(list(choisi))\n    return centroides\n\ndef kmeans_lloyd(\n    X: List[Point],\n    k: int,\n    max_iter: int = 100,\n    init: str = \"kmeans++\",\n    init_centroides: List[Point] = None,\n    graine: int = 42,\n    garder_historique: bool = False,\n):\n    \"\"\"\n    Algorithme des k-moyennes (Lloyd) avec gestion des clusters vides et trace.\n    \"\"\"\n    n, p = len(X), len(X[0])\n    assert 1 <= k <= n\n    rng = random.Random(graine)\n    if init_centroides is not None:\n        centroides = [list(c) for c in init_centroides]\n    elif init == \"kmeans++\":\n        centroides = initialiser_kmeans_pp(X, k, rng)\n    else:\n        centroides = [list(x) for x in rng.sample(X, k)]\n\n    assignations = [-1] * n\n    historique = []\n\n    for it in range(max_iter):\n        nouvelles = [min(range(k), key=lambda j: dist2(x, centroides[j])) for x in X]\n        w_assign = inertie_intraclasse(X, nouvelles, centroides)\n        if garder_historique:\n            historique.append({\n                \"iter\": it, \"phase\": \"assignation\",\n                \"centroides\": [[round(v, 3) for v in c] for c in centroides],\n                \"assignations\": list(nouvelles),\n                \"inertie\": round(w_assign, 4),\n            })\n        if nouvelles == assignations:\n            break\n        assignations = nouvelles\n\n        groupes: List[List[Point]] = [[] for _ in range(k)]\n        for x, c in zip(X, assignations):\n            groupes[c].append(x)\n\n        nouveaux_centroides = []\n        for j in range(k):\n            if groupes[j]:\n                nouveaux_centroides.append([sum(pt[d] for pt in groupes[j]) / len(groupes[j]) for d in range(p)])\n            else:\n                idx_loin = max(range(n), key=lambda i: dist2(X[i], centroides[assignations[i]]))\n                nouveaux_centroides.append(list(X[idx_loin]))\n        centroides = nouveaux_centroides\n        w_update = inertie_intraclasse(X, assignations, centroides)\n        if garder_historique:\n            historique.append({\n                \"iter\": it, \"phase\": \"barycentre\",\n                \"centroides\": [[round(v, 3) for v in c] for c in centroides],\n                \"assignations\": list(assignations),\n                \"inertie\": round(w_update, 4),\n            })\n\n    inertie = inertie_intraclasse(X, assignations, centroides)\n    return centroides, assignations, inertie, historique\n\ndef methode_du_coude(X: List[Point], k_max: int = 6, n_essais: int = 5) -> List[Tuple[int, float]]:\n    \"\"\"Retourne [(k, meilleure_inertie)] pour k dans 1..k_max (multi-start).\"\"\"\n    return [\n        (k, round(min(kmeans_lloyd(X, k, init=\"kmeans++\", graine=g)[2] for g in range(n_essais)), 3))\n        for k in range(1, min(k_max, len(X)) + 1)\n    ]\n\nif __name__ == \"__main__\":\n    X = [\n        [1.0, 1.0], [1.4, 1.8], [0.8, 1.6], [1.6, 0.9],\n        [5.0, 5.2], [5.5, 4.8], [4.8, 5.7], [5.8, 5.5],\n        [1.2, 6.0], [1.8, 5.6], [1.0, 5.2], [2.0, 6.2],\n    ]\n    # Centroïdes initiaux délibérément regroupés en bas à gauche pour illustrer la convergence !\n    c_init = [[0.8, 1.6], [1.0, 1.0], [1.6, 0.9]]\n    c, a, w, hist = kmeans_lloyd(X, k=3, init_centroides=c_init, garder_historique=True)\n    print(\"Centroïdes finaux :\", [[round(v, 2) for v in pt] for pt in c])\n    print(\"Assignations :\", a)\n    print(f\"Inertie finale : {w:.4f} (en {len(hist)} demi-étapes)\")\n    print(\"Courbe d'inertie W :\", [h[\"inertie\"] for h in hist])\n    print(\"Courbe du coude (k, W) :\", methode_du_coude(X, k_max=5))\n",
+          "complexity": {
+            "time": "O(T · k · n · p)",
+            "space": "O(n · p + k · p)"
+          },
+          "expected_output": "Centroïdes finaux : [[1.5, 5.75], [1.2, 1.33], [5.28, 5.3]]\nAssignations : [1, 1, 1, 1, 2, 2, 2, 2, 0, 0, 0, 0]\nInertie finale : 3.3450 (en 5 demi-étapes)\nCourbe d'inertie W : [204.6, 60.3532, 18.1799, 3.345, 3.345]\nCourbe du coude (k, W) : [(1, 92.052), (2, 32.251), (3, 3.345), (4, 2.615), (5, 2.006)]",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Vérifiez la décroissance monotone de W dans la sortie : 204.6 → 60.35 → 18.18 → 3.345 → 3.345 (arrêt exact dès que la partition est stable)."
+          ]
+        },
+        {
+          "id": "m3_quantification_rgb",
+          "title": "Application : compression d'image RGB (quantification vectorielle)",
+          "language": "python",
+          "filename_hint": "quantify_rgb.py",
+          "difficulty": "Concours Mines/CCINP",
+          "description": "Remplace chaque pixel (R, G, B) par le centroïde de sa classe pour passer de 24 bits/pixel à log2(k) bits/pixel + palette.",
+          "code": "from typing import List, Tuple\n\nRGB = Tuple[int, int, int]\n\ndef quantifier_couleurs(pixels: List[RGB], k: int, max_iter: int = 20) -> Tuple[List[RGB], List[int]]:\n    \"\"\"\n    Compression d'image par k-means (quantification vectorielle).\n    Initialisation déterministe « farthest-first » pour bien séparer la palette initiale.\n    \"\"\"\n    n = len(pixels)\n    def d2(p, q): return sum((p[d] - q[d]) ** 2 for d in range(3))\n\n    centroides = [[float(v) for v in pixels[0]]]\n    while len(centroides) < k:\n        idx_loin = max(range(n), key=lambda i: min(d2(pixels[i], c) for c in centroides))\n        centroides.append([float(v) for v in pixels[idx_loin]])\n\n    assign = [-1] * n\n    for _ in range(max_iter):\n        new_assign = [min(range(k), key=lambda j: d2(pixels[i], centroides[j])) for i in range(n)]\n        if new_assign == assign:\n            break\n        assign = new_assign\n        for j in range(k):\n            grp = [pixels[i] for i in range(n) if assign[i] == j]\n            if grp:\n                centroides[j] = [sum(px[d] for px in grp) / len(grp) for d in range(3)]\n    palette = [(round(c[0]), round(c[1]), round(c[2])) for c in centroides]\n    return palette, assign\n\nif __name__ == \"__main__\":\n    pixels = [\n        (250, 10, 15), (235, 25, 20), (15, 20, 240), (30, 35, 220),\n        (240, 15, 30), (20, 210, 40), (35, 230, 50), (25, 25, 250),\n    ]\n    palette, indices = quantifier_couleurs(pixels, k=3)\n    print(\"Palette (k=3) :\", palette)\n    print(\"Indices compressés :\", indices)\n",
+          "complexity": {
+            "time": "O(T · k · n · 3)",
+            "space": "O(n + k)"
+          },
+          "expected_output": "Palette (k=3) : [(242, 17, 22), (23, 27, 237), (28, 220, 45)]\nIndices compressés : [0, 0, 1, 1, 0, 2, 2, 1]",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "L'initialisation farthest-first garantit une palette initiale bien étalée (rouge, bleu, vert parfaitement retrouvés)."
+          ]
+        }
+      ],
+      "pitfalls": [
+        "Oublier le cas d'un cluster vide (division par zéro lors du calcul de la moyenne !).",
+        "Comparer l'inertie W pour choisir k en prenant le minimum : W décroît TOUJOURS avec k (W = 0 pour k = n) ; il faut chercher le coude.",
+        "Oublier que k-means est sensible à l'échelle (normaliser X avant !)."
+      ],
+      "exercises": [
+        {
+          "title": "Démontrer la propriété de Huygens-Koenig",
+          "statement": "Soit C un ensemble fini non vide de points de ℝ^p et μ son barycentre. Montrer que m ↦ ∑_{x∈C} ||x - m||² atteint son unique minimum en m = μ.",
+          "solution": "Écrire x - m = (x - μ) + (μ - m) et développer le produit scalaire. Le terme croisé 2⟨∑(x - μ), μ - m⟩ s'annule par définition du barycentre μ = (1/|C|)∑x. Il reste ∑||x-μ||² + |C|·||μ-m||² ≥ ∑||x-μ||², avec égalité ssi m = μ."
+        }
+      ]
+    },
+    {
+      "id": "m4_arbres_decision",
+      "number": 4,
+      "title": "Arbres de décision (ID3 et CART)",
+      "summary": "Classification supervisée interprétable par partitionnement récursif de l'espace : impureté de Gini, entropie de Shannon, gain d'information, seuils continus et prévention du sur-apprentissage.",
+      "objectives": [
+        "Calculer l'entropie de Shannon, l'indice de Gini et le gain d'information d'une coupure.",
+        "Construire récursivement un arbre ID3 (attributs discrets) et un arbre binaire CART (attributs continus).",
+        "Prévenir le sur-apprentissage par critères d'arrêt (max_depth, min_samples_split)."
+      ],
+      "concepts": [
+        {
+          "name": "Critères d'impureté",
+          "definition": "Un nœud est pur si tous ses exemples appartiennent à la même classe (Gini = Entropie = 0). L'impureté est maximale quand les classes sont équiprobables (Gini = 1 - 1/|C|, Entropie = log2(|C|)).",
+          "formula_latex": "G(S) = 1 - \\sum_{c} p_c^2, \\qquad H(S) = -\\sum_{c} p_c \\log_2(p_c)"
+        },
+        {
+          "name": "Gain d'information (principe glouton)",
+          "definition": "À chaque nœud, on choisit l'attribut (ID3) ou la paire (attribut j, seuil t) (CART) qui maximise la baisse d'impureté pondérée par la taille des sous-ensembles. C'est une heuristique gloutonne (ne garantit pas l'arbre de taille minimale, problème NP-complet !).",
+          "formula_latex": "\\text{Gain}(S, A) = I(S) - \\sum_{v} \\frac{|S_v|}{|S|} I(S_v)"
+        },
+        {
+          "name": "Régularisation / Élagage",
+          "definition": "Sans limite, un arbre peut isoler chaque point d'entraînement (feuilles de taille 1, sur-apprentissage). On applique un pré-élagage (max_depth, min_samples_split, gain minimal) ou un post-élagage (validation sur un jeu séparé). Les forêts aléatoires (Random Forests) réduisent la variance en moyennant de nombreux arbres."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m4_id3",
+          "title": "Arbre ID3 construit sur le jeu Météo",
+          "format": "svg",
+          "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" width=\"640\" height=\"300\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"300\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"320\" y=\"24\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#0f172a\">Arbre de décision ID3 généré sur le jeu Météo (n = 8)</text>\n  <!-- Edges -->\n  <line x1=\"320\" y1=\"82\" x2=\"100\" y2=\"148\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"320\" y1=\"82\" x2=\"320\" y2=\"148\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"320\" y1=\"82\" x2=\"520\" y2=\"148\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"320\" y1=\"186\" x2=\"250\" y2=\"238\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"320\" y1=\"186\" x2=\"390\" y2=\"238\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"520\" y1=\"186\" x2=\"465\" y2=\"238\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"520\" y1=\"186\" x2=\"575\" y2=\"238\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <!-- Edge labels -->\n  <text x=\"190\" y=\"110\" font-size=\"11\" font-weight=\"600\" fill=\"#0f172a\">Nuage</text>\n  <text x=\"327\" y=\"118\" font-size=\"11\" font-weight=\"600\" fill=\"#0f172a\">Pluie</text>\n  <text x=\"430\" y=\"110\" font-size=\"11\" font-weight=\"600\" fill=\"#0f172a\">Soleil</text>\n  <text x=\"262\" y=\"213\" font-size=\"10\" fill=\"#334155\">Faible</text>\n  <text x=\"360\" y=\"213\" font-size=\"10\" fill=\"#334155\">Fort</text>\n  <text x=\"470\" y=\"213\" font-size=\"10\" fill=\"#334155\">Haute</text>\n  <text x=\"554\" y=\"213\" font-size=\"10\" fill=\"#334155\">Normale</text>\n  <!-- Root -->\n  <rect x=\"250\" y=\"42\" width=\"140\" height=\"42\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"320\" y=\"60\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Météo ?</text>\n  <text x=\"320\" y=\"75\" text-anchor=\"middle\" font-size=\"10\" fill=\"#1e40af\">n=8 · H=0.954 bits</text>\n  <!-- Level 1 -->\n  <rect x=\"52\" y=\"146\" width=\"96\" height=\"40\" rx=\"20\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"100\" y=\"164\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#14532d\">Oui</text>\n  <text x=\"100\" y=\"178\" text-anchor=\"middle\" font-size=\"10\" fill=\"#166534\">n=2 · H=0</text>\n  <rect x=\"255\" y=\"146\" width=\"130\" height=\"42\" rx=\"8\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"2\"/>\n  <text x=\"320\" y=\"164\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#4c1d95\">Vent ?</text>\n  <text x=\"320\" y=\"179\" text-anchor=\"middle\" font-size=\"10\" fill=\"#5b21b6\">n=3 · H=0.918</text>\n  <rect x=\"455\" y=\"146\" width=\"130\" height=\"42\" rx=\"8\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"2\"/>\n  <text x=\"520\" y=\"164\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#4c1d95\">Humidité ?</text>\n  <text x=\"520\" y=\"179\" text-anchor=\"middle\" font-size=\"10\" fill=\"#5b21b6\">n=3 · H=0.918</text>\n  <!-- Leaves -->\n  <rect x=\"210\" y=\"238\" width=\"80\" height=\"36\" rx=\"18\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"250\" y=\"255\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#14532d\">Oui (n=2)</text>\n  <text x=\"250\" y=\"268\" text-anchor=\"middle\" font-size=\"9\" fill=\"#166534\">H=0</text>\n  <rect x=\"350\" y=\"238\" width=\"80\" height=\"36\" rx=\"18\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"390\" y=\"255\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#7f1d1d\">Non (n=1)</text>\n  <text x=\"390\" y=\"268\" text-anchor=\"middle\" font-size=\"9\" fill=\"#991b1b\">H=0</text>\n  <rect x=\"425\" y=\"238\" width=\"80\" height=\"36\" rx=\"18\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"465\" y=\"255\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#7f1d1d\">Non (n=2)</text>\n  <text x=\"465\" y=\"268\" text-anchor=\"middle\" font-size=\"9\" fill=\"#991b1b\">H=0</text>\n  <rect x=\"535\" y=\"238\" width=\"80\" height=\"36\" rx=\"18\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"575\" y=\"255\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#14532d\">Oui (n=1)</text>\n  <text x=\"575\" y=\"268\" text-anchor=\"middle\" font-size=\"9\" fill=\"#166534\">H=0</text>\n</svg>"
+        },
+        {
+          "id": "ill_m4_ascii",
+          "title": "Comparaison Gini vs Entropie (classification binaire)",
+          "format": "ascii",
+          "content": "  p (classe 1)   0.00   0.10   0.25   0.50   0.75   0.90   1.00\n  Gini(p)        0.00   0.18   0.38   0.50   0.38   0.18   0.00\n  Entropie(p)    0.00   0.47   0.81   1.00   0.81   0.47   0.00\n  (Même forme concave ! Gini évite log2 -> légèrement plus rapide.)"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m4_traversal_svg",
+          "title": "Trajet d'une observation de la racine à la feuille",
+          "format": "svg_animated",
+          "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\" width=\"640\" height=\"240\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"240\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"320\" y=\"24\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#f8fafc\">Parcours décisionnel : {Météo=Soleil, Vent=Fort, Humidité=Normale} → Oui</text>\n  <line x1=\"320\" y1=\"74\" x2=\"490\" y2=\"128\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/>\n  <line x1=\"490\" y1=\"158\" x2=\"555\" y2=\"196\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/>\n  <rect x=\"255\" y=\"42\" width=\"130\" height=\"34\" rx=\"7\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <text x=\"320\" y=\"64\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#f8fafc\">Météo ?</text>\n  <rect x=\"425\" y=\"126\" width=\"130\" height=\"34\" rx=\"7\" fill=\"#1e293b\" stroke=\"#a855f7\" stroke-width=\"2\"/>\n  <text x=\"490\" y=\"148\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#f8fafc\">Humidité ?</text>\n  <rect x=\"515\" y=\"192\" width=\"80\" height=\"30\" rx=\"15\" fill=\"#16a34a\"/>\n  <text x=\"555\" y=\"212\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#fff\">Oui ✓</text>\n  <circle r=\"8\" fill=\"#facc15\" stroke=\"#fff\" stroke-width=\"2\">\n    <animateMotion dur=\"3.5s\" repeatCount=\"indefinite\" path=\"M 320 59 L 490 143 L 555 207\"/>\n  </circle>\n  <text x=\"422\" y=\"96\" font-size=\"11\" fill=\"#7dd3fc\">Soleil</text>\n  <text x=\"542\" y=\"176\" font-size=\"11\" fill=\"#c084fc\">Normale</text>\n</svg>"
+        },
+        {
+          "id": "anim_m4_steps",
+          "title": "Étapes de construction récursive de l'arbre ID3",
+          "format": "step_animation",
+          "frames": [
+            {
+              "step": 1,
+              "noeud": "racine (n=8)",
+              "H": 0.954,
+              "action": "Meilleur gain : attribut 'Météo' -> séparation en Nuage, Pluie, Soleil."
+            },
+            {
+              "step": 2,
+              "noeud": "Météo = Nuage (n=2)",
+              "H": 0.0,
+              "action": "Nœud pur ! Création de la feuille 'Oui'."
+            },
+            {
+              "step": 3,
+              "noeud": "Météo = Pluie (n=3)",
+              "H": 0.918,
+              "action": "Meilleur gain : attribut 'Vent' -> Faible (Oui, n=2) / Fort (Non, n=1)."
+            },
+            {
+              "step": 4,
+              "noeud": "Météo = Soleil (n=3)",
+              "H": 0.918,
+              "action": "Meilleur gain : attribut 'Humidité' -> Haute (Non, n=2) / Normale (Oui, n=1)."
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m4_impurete",
+          "title": "Indice de Gini, Entropie de Shannon et Gain d'information",
+          "language": "python",
+          "filename_hint": "impurity.py",
+          "difficulty": "MPSI / ITC",
+          "description": "Fonctions élémentaires de mesure d'impureté avec gestion propre de 0·log2(0)=0 et évitement du -0.0 flottant.",
+          "code": "import math\nfrom collections import Counter\nfrom typing import List\n\ndef gini(labels: List) -> float:\n    \"\"\"Indice de Gini : 1 - sum(p_c^2). Nul si l'ensemble est pur.\"\"\"\n    n = len(labels)\n    if n == 0:\n        return 0.0\n    return 1.0 - sum((c / n) ** 2 for c in Counter(labels).values())\n\ndef entropie_shannon(labels: List) -> float:\n    \"\"\"Entropie de Shannon (en bits) : -sum(p_c * log2(p_c)).\"\"\"\n    n = len(labels)\n    if n == 0:\n        return 0.0\n    h = -sum((c / n) * math.log2(c / n) for c in Counter(labels).values() if c > 0)\n    return 0.0 if h == 0.0 else h\n\ndef gain_information(y_parent: List, groupes_enfants: List[List], critere=entropie_shannon) -> float:\n    \"\"\"Gain = Impureté(parent) - moyenne pondérée des impuretés des enfants.\"\"\"\n    n = len(y_parent)\n    imp_enfants = sum((len(g) / n) * critere(g) for g in groupes_enfants if g)\n    return critere(y_parent) - imp_enfants\n\nif __name__ == \"__main__\":\n    y = [\"Oui\", \"Oui\", \"Oui\", \"Non\", \"Non\", \"Non\"]\n    print(\"Gini (50/50)       :\", round(gini(y), 4))\n    print(\"Entropie (50/50)   :\", round(entropie_shannon(y), 4))\n    print(\"Gain split parfait :\", round(gain_information(y, [[\"Oui\"]*3, [\"Non\"]*3]), 4))\n    print(\"Gain split Gini    :\", round(gain_information(y, [[\"Oui\"]*2 + [\"Non\"], [\"Oui\"] + [\"Non\"]*2], gini), 4))\n",
+          "complexity": {
+            "time": "O(n)",
+            "space": "O(|C|)"
+          },
+          "expected_output": "Gini (50/50)       : 0.5\nEntropie (50/50)   : 1.0\nGain split parfait : 1.0\nGain split Gini    : 0.0556",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "En binaire, Gini = 2p(1-p). Le gain d'information est toujours >= 0 par concavité de Gini et de l'entropie (inégalité de Jensen) !"
+          ]
+        },
+        {
+          "id": "m4_arbre_id3",
+          "title": "Arbre de décision ID3 complet (attributs discrets) + affichage & prédiction",
+          "language": "python",
+          "filename_hint": "id3.py",
+          "difficulty": "ITC S4",
+          "description": "Construit l'arbre en dictionnaires imbriqués, gère les valeurs inédites en inférence grâce au champ 'defaut' (classe majoritaire du nœud parent).",
+          "code": "import math\nfrom collections import Counter\nfrom typing import Dict, List, Optional\n\ndef entropie(labels: List) -> float:\n    n = len(labels)\n    if n == 0:\n        return 0.0\n    h = -sum((c / n) * math.log2(c / n) for c in Counter(labels).values() if c > 0)\n    return 0.0 if abs(h) < 1e-12 else h\n\ndef classe_majoritaire(labels: List):\n    counts = Counter(labels)\n    return min(counts.keys(), key=lambda c: (-counts[c], c))\n\ndef meilleur_attribut_id3(exemples: List[Dict], attributs: List[str], cible: str) -> Optional[str]:\n    y = [e[cible] for e in exemples]\n    h_parent = entropie(y)\n    meilleur_gain, meilleur_attr = 0.0, None\n    for attr in attributs:\n        partitions: Dict = {}\n        for e in exemples:\n            partitions.setdefault(e[attr], []).append(e[cible])\n        h_apres = sum((len(g) / len(y)) * entropie(g) for g in partitions.values())\n        gain = h_parent - h_apres\n        if gain > meilleur_gain + 1e-12:\n            meilleur_gain, meilleur_attr = gain, attr\n    return meilleur_attr\n\ndef construire_id3(exemples: List[Dict], attributs: List[str], cible: str, profondeur: int = 0, max_profondeur: int = 10) -> dict:\n    labels = [e[cible] for e in exemples]\n    majorite = classe_majoritaire(labels)\n    if len(set(labels)) == 1 or not attributs or profondeur >= max_profondeur:\n        return {\"type\": \"feuille\", \"classe\": majorite, \"n\": len(labels), \"entropie\": round(entropie(labels), 3)}\n    attr = meilleur_attribut_id3(exemples, attributs, cible)\n    if attr is None:\n        return {\"type\": \"feuille\", \"classe\": majorite, \"n\": len(labels), \"entropie\": round(entropie(labels), 3)}\n    restants = [a for a in attributs if a != attr]\n    enfants = {\n        v: construire_id3([e for e in exemples if e[attr] == v], restants, cible, profondeur + 1, max_profondeur)\n        for v in sorted({e[attr] for e in exemples})\n    }\n    return {\"type\": \"noeud\", \"attribut\": attr, \"defaut\": majorite, \"n\": len(labels),\n            \"entropie\": round(entropie(labels), 3), \"enfants\": enfants}\n\ndef predire_id3(arbre: dict, observation: Dict):\n    if arbre[\"type\"] == \"feuille\":\n        return arbre[\"classe\"]\n    val = observation.get(arbre[\"attribut\"])\n    return predire_id3(arbre[\"enfants\"][val], observation) if val in arbre[\"enfants\"] else arbre[\"defaut\"]\n\ndef afficher_arbre(arbre: dict, prefixe: str = \"\"):\n    if arbre[\"type\"] == \"feuille\":\n        print(f\"{prefixe}-> Classe: {arbre['classe']} (n={arbre['n']}, H={arbre['entropie']})\")\n    else:\n        print(f\"{prefixe}[{arbre['attribut']} ?] (n={arbre['n']}, H={arbre['entropie']})\")\n        for v, enf in arbre[\"enfants\"].items():\n            print(f\"{prefixe}  = {v}:\")\n            afficher_arbre(enf, prefixe + \"    \")\n\nif __name__ == \"__main__\":\n    donnees = [\n        {\"Meteo\": \"Soleil\", \"Vent\": \"Faible\", \"Humidite\": \"Haute\",   \"Jouer\": \"Non\"},\n        {\"Meteo\": \"Soleil\", \"Vent\": \"Fort\",   \"Humidite\": \"Haute\",   \"Jouer\": \"Non\"},\n        {\"Meteo\": \"Nuage\",  \"Vent\": \"Faible\", \"Humidite\": \"Haute\",   \"Jouer\": \"Oui\"},\n        {\"Meteo\": \"Pluie\",  \"Vent\": \"Faible\", \"Humidite\": \"Haute\",   \"Jouer\": \"Oui\"},\n        {\"Meteo\": \"Pluie\",  \"Vent\": \"Faible\", \"Humidite\": \"Normale\", \"Jouer\": \"Oui\"},\n        {\"Meteo\": \"Pluie\",  \"Vent\": \"Fort\",   \"Humidite\": \"Normale\", \"Jouer\": \"Non\"},\n        {\"Meteo\": \"Nuage\",  \"Vent\": \"Fort\",   \"Humidite\": \"Normale\", \"Jouer\": \"Oui\"},\n        {\"Meteo\": \"Soleil\", \"Vent\": \"Faible\", \"Humidite\": \"Normale\", \"Jouer\": \"Oui\"},\n    ]\n    arbre = construire_id3(donnees, [\"Meteo\", \"Vent\", \"Humidite\"], \"Jouer\")\n    afficher_arbre(arbre)\n    test = {\"Meteo\": \"Soleil\", \"Vent\": \"Fort\", \"Humidite\": \"Normale\"}\n    print(\"Prédiction pour\", test, \"->\", predire_id3(arbre, test))\n",
+          "complexity": {
+            "time": "Construction ~ O(prof · |A| · n)",
+            "space": "O(nb nœuds)"
+          },
+          "expected_output": "[Meteo ?] (n=8, H=0.954)\n  = Nuage:\n    -> Classe: Oui (n=2, H=0.0)\n  = Pluie:\n    [Vent ?] (n=3, H=0.918)\n      = Faible:\n        -> Classe: Oui (n=2, H=0.0)\n      = Fort:\n        -> Classe: Non (n=1, H=0.0)\n  = Soleil:\n    [Humidite ?] (n=3, H=0.918)\n      = Haute:\n        -> Classe: Non (n=2, H=0.0)\n      = Normale:\n        -> Classe: Oui (n=1, H=0.0)\nPrédiction pour {'Meteo': 'Soleil', 'Vent': 'Fort', 'Humidite': 'Normale'} -> Oui",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Remarque : la prédiction ne dépend plus de n mais uniquement de la profondeur O(prof), ce qui rend les arbres très rapides en inférence."
+          ]
+        },
+        {
+          "id": "m4_arbre_cart",
+          "title": "Arbre binaire CART pour attributs numériques continus",
+          "language": "python",
+          "filename_hint": "cart.py",
+          "difficulty": "ITC S4",
+          "description": "Recherche exhaustive du meilleur seuil (j, t) aux milieux des valeurs distinctes triées, avec critère de Gini et pré-élagage.",
+          "code": "from collections import Counter\nfrom typing import List, Optional, Tuple\n\ndef gini(y: List) -> float:\n    n = len(y)\n    return 0.0 if n == 0 else 1.0 - sum((c / n) ** 2 for c in Counter(y).values())\n\ndef meilleur_seuil_cart(X: List[List[float]], y: List) -> Tuple[Optional[int], Optional[float], float]:\n    \"\"\"Cherche (feature j, seuil t) minimisant l'impureté de Gini pondérée.\"\"\"\n    n, p = len(X), len(X[0])\n    g_parent = gini(y)\n    meilleur_gain, best_j, best_t = 0.0, None, None\n    for j in range(p):\n        valeurs = sorted({x[j] for x in X})\n        for idx in range(len(valeurs) - 1):\n            t = 0.5 * (valeurs[idx] + valeurs[idx + 1])\n            y_g = [y[i] for i in range(n) if X[i][j] <= t]\n            y_d = [y[i] for i in range(n) if X[i][j] > t]\n            if not y_g or not y_d:\n                continue\n            g_apres = (len(y_g) / n) * gini(y_g) + (len(y_d) / n) * gini(y_d)\n            gain = g_parent - g_apres\n            if gain > meilleur_gain + 1e-12:\n                meilleur_gain, best_j, best_t = gain, j, t\n    return best_j, best_t, meilleur_gain\n\ndef construire_cart(X: List[List[float]], y: List, profondeur: int = 0, max_profondeur: int = 3, min_samples_split: int = 2) -> dict:\n    counts = Counter(y)\n    maj = min(counts.keys(), key=lambda c: (-counts[c], c))\n    if len(counts) == 1 or profondeur >= max_profondeur or len(y) < min_samples_split:\n        return {\"feuille\": True, \"classe\": maj, \"n\": len(y), \"gini\": round(gini(y), 3)}\n    j, t, gain = meilleur_seuil_cart(X, y)\n    if j is None:\n        return {\"feuille\": True, \"classe\": maj, \"n\": len(y), \"gini\": round(gini(y), 3)}\n    idx_g = [i for i in range(len(X)) if X[i][j] <= t]\n    idx_d = [i for i in range(len(X)) if X[i][j] > t]\n    return {\n        \"feuille\": False, \"feature\": j, \"seuil\": round(t, 3),\n        \"gain\": round(gain, 3), \"n\": len(y), \"gini\": round(gini(y), 3),\n        \"gauche\": construire_cart([X[i] for i in idx_g], [y[i] for i in idx_g], profondeur + 1, max_profondeur, min_samples_split),\n        \"droite\": construire_cart([X[i] for i in idx_d], [y[i] for i in idx_d], profondeur + 1, max_profondeur, min_samples_split),\n    }\n\ndef predire_cart(noeud: dict, x: List[float]):\n    while not noeud[\"feuille\"]:\n        noeud = noeud[\"gauche\"] if x[noeud[\"feature\"]] <= noeud[\"seuil\"] else noeud[\"droite\"]\n    return noeud[\"classe\"]\n\nif __name__ == \"__main__\":\n    X = [[1.0, 2.0], [1.5, 1.8], [2.0, 5.0], [2.5, 4.5], [5.0, 1.0], [6.0, 1.5], [5.5, 5.5], [6.0, 6.0]]\n    y = [0, 0, 1, 1, 0, 0, 1, 1]\n    arbre = construire_cart(X, y, max_profondeur=2)\n    print(\"Racine :\", {k: v for k, v in arbre.items() if k not in (\"gauche\", \"droite\")})\n    preds = [predire_cart(arbre, x) for x in X]\n    print(\"Exactitude sur train :\", sum(p == v for p, v in zip(preds, y)) / len(y))\n",
+          "complexity": {
+            "time": "O(prof · p · n²) naïf (O(prof · p · n log n) avec tri incrémental)",
+            "space": "O(nb nœuds)"
+          },
+          "expected_output": "Racine : {'feuille': False, 'feature': 1, 'seuil': 3.25, 'gain': 0.5, 'n': 8, 'gini': 0.5}\nExactitude sur train : 1.0",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Contrairement à ID3, un même attribut numérique peut être réutilisé plusieurs fois dans une même branche avec des seuils différents."
+          ]
+        }
+      ],
+      "pitfalls": [
+        "Oublier de traiter le cas où une valeur catégorielle vue en test n'existait pas dans le nœud d'entraînement (KeyError !).",
+        "Calculer log2(0) lors d'un calcul d'entropie sur une classe absente.",
+        "Croire que les arbres nécessitent de normaliser les features : faux ! Les arbres sont invariants par transformation monotone de chaque feature."
+      ],
+      "exercises": [
+        {
+          "title": "Démontrer que Gain(S, A) ≥ 0",
+          "statement": "En utilisant l'inégalité de Jensen, justifier pourquoi le gain d'information pour l'entropie et pour Gini est toujours positif ou nul.",
+          "solution": "Les fonctions H et G sont concaves en le vecteur de fréquences p = (p_1, ..., p_k). Or p(S) = ∑ (|S_v|/|S|) p(S_v). Par concavité, I(p(S)) ≥ ∑ (|S_v|/|S|) I(p(S_v)), d'où Gain(S, A) ≥ 0."
+        }
+      ]
+    },
+    {
+      "id": "m5_theorie_jeux_attracteurs",
+      "number": 5,
+      "title": "Jeux à deux joueurs : graphes d'états, attracteurs et jeux de Nim",
+      "summary": "Modélisation des jeux finis déterministes à information complète et somme nulle : positions G/P/N, calcul rétrograde par attracteurs (avec gestion des cycles !), Nim (Bouton/XOR) et Sprague-Grundy (mex).",
+      "objectives": [
+        "Modéliser un jeu impartial par un graphe orienté G=(S, A) et identifier les positions terminales.",
+        "Appliquer et coder l'algorithme des attracteurs sur un graphe POUVANT contenir des cycles.",
+        "Résoudre un jeu de soustraction par programmation dynamique et Nim par somme XOR."
+      ],
+      "concepts": [
+        {
+          "name": "Classification G / P / N (noyau et attracteur)",
+          "definition": "Dans un jeu fini en convention normale (celui qui ne peut plus jouer perd) : (P) Perdante : terminal sans coup, ou TOUS les coups mènent à G. (G) Gagnante : IL EXISTE un coup menant à P. (N) Nulle : ni G ni P (partie infinie si les deux joueurs jouent au mieux, possible uniquement s'il y a des cycles !).",
+          "formula_latex": "s \\in G \\iff \\exists t \\in N^+(s),\\; t \\in P \\qquad ; \\qquad s \\in P \\iff \\forall t \\in N^+(s),\\; t \\in G",
+          "exam_trap": "Sur un graphe AVEC cycles, un simple DFS récursif boucle indéfiniment ! Il faut l'algorithme des attracteurs (BFS inverse avec compteur de degrés sortants)."
+        },
+        {
+          "name": "Théorème de Bouton (jeu de Nim)",
+          "definition": "Pour k tas de tailles t_1, ..., t_k, soit S = t_1 ⊕ t_2 ⊕ ... ⊕ t_k (XOR bit à bit). La position est P si et seulement si S = 0. Si S ≠ 0, prendre le bit de poids fort b de S : il existe au moins un tas t_i ayant ce bit à 1 ; le réduire à (t_i ⊕ S) < t_i ramène la somme XOR à 0 !",
+          "formula_latex": "S = \\bigoplus_{i=1}^{k} t_i = 0 \\iff (t_1,\\dots,t_k) \\in P"
+        },
+        {
+          "name": "Théorème de Sprague-Grundy (bonus concours)",
+          "definition": "Sur un jeu impartial acyclique, on définit g(s) = mex({g(t) : s → t}). Alors s ∈ P ⇔ g(s) = 0, et pour une somme disjonctive de sous-jeux indépendants, g(s_1, s_2) = g(s_1) ⊕ g(s_2)."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m5_attracteurs",
+          "title": "Graphe orienté avec cycle nul D ⇄ C et propagation T → B → F → H",
+          "format": "svg",
+          "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" width=\"640\" height=\"280\" font-family=\"system-ui, sans-serif\">\n  <defs>\n    <marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#475569\"/>\n    </marker>\n    <marker id=\"arrG\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#16a34a\"/>\n    </marker>\n  </defs>\n  <rect width=\"640\" height=\"280\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"320\" y=\"26\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#0f172a\">Graphe de jeu avec cycle : Attracteur Gagnant / Perdant / Nul</text>\n  <!-- Edges -->\n  <line x1=\"112\" y1=\"90\" x2=\"218\" y2=\"90\" stroke=\"#16a34a\" stroke-width=\"2.5\" marker-end=\"url(#arrG)\"/>\n  <line x1=\"270\" y1=\"90\" x2=\"378\" y2=\"90\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n  <line x1=\"430\" y1=\"90\" x2=\"538\" y2=\"90\" stroke=\"#16a34a\" stroke-width=\"2.5\" marker-end=\"url(#arrG)\"/>\n  <line x1=\"106\" y1=\"110\" x2=\"224\" y2=\"196\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n  <line x1=\"395\" y1=\"184\" x2=\"404\" y2=\"116\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n  <line x1=\"370\" y1=\"205\" x2=\"270\" y2=\"205\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n  <path d=\"M 218 205 Q 150 250 118 205 Q 150 165 218 195\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n  <text x=\"150\" y=\"246\" font-size=\"10\" fill=\"#475569\" text-anchor=\"middle\">D ⇄ C (cycle nul)</text>\n  <!-- Nodes: H(G,3) F(P,2) B(G,1) T(P,0) A(N) C(N) D(N) -->\n  <circle cx=\"86\" cy=\"90\" r=\"24\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2.5\"/>\n  <text x=\"86\" y=\"88\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#14532d\">H (G)</text>\n  <text x=\"86\" y=\"102\" text-anchor=\"middle\" font-size=\"9\" fill=\"#166534\">d=3</text>\n  <circle cx=\"244\" cy=\"90\" r=\"24\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <text x=\"244\" y=\"88\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#7f1d1d\">F (P)</text>\n  <text x=\"244\" y=\"102\" text-anchor=\"middle\" font-size=\"9\" fill=\"#991b1b\">d=2</text>\n  <circle cx=\"404\" cy=\"90\" r=\"24\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2.5\"/>\n  <text x=\"404\" y=\"88\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#14532d\">B (G)</text>\n  <text x=\"404\" y=\"102\" text-anchor=\"middle\" font-size=\"9\" fill=\"#166534\">d=1</text>\n  <circle cx=\"564\" cy=\"90\" r=\"24\" fill=\"#fee2e2\" stroke=\"#991b1b\" stroke-width=\"3.5\"/>\n  <text x=\"564\" y=\"88\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#7f1d1d\">T (P)</text>\n  <text x=\"564\" y=\"102\" text-anchor=\"middle\" font-size=\"9\" fill=\"#991b1b\">d=0</text>\n  <circle cx=\"395\" cy=\"205\" r=\"24\" fill=\"#e2e8f0\" stroke=\"#64748b\" stroke-width=\"2.5\"/>\n  <text x=\"395\" y=\"203\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#1e293b\">A (N)</text>\n  <text x=\"395\" y=\"217\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">d=∞</text>\n  <circle cx=\"244\" cy=\"205\" r=\"24\" fill=\"#e2e8f0\" stroke=\"#64748b\" stroke-width=\"2.5\"/>\n  <text x=\"244\" y=\"203\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#1e293b\">C (N)</text>\n  <text x=\"244\" y=\"217\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">d=∞</text>\n  <circle cx=\"118\" cy=\"205\" r=\"22\" fill=\"#e2e8f0\" stroke=\"#64748b\" stroke-width=\"2.5\"/>\n  <text x=\"118\" y=\"209\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e293b\">D (N)</text>\n  <text x=\"320\" y=\"268\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Flèches vertes : coup optimal gagnant · Depuis A, aller en C force une nulle (évite B → T).</text>\n</svg>"
+        },
+        {
+          "id": "ill_m5_ascii",
+          "title": "Preuve rapide de l'invariance XOR (Nim [3, 4, 5])",
+          "format": "ascii",
+          "content": "  3 = 011_2\n  4 = 100_2\n  5 = 101_2\n  -----------\n  S = 010_2 = 2 ≠ 0  ==> Position GAGNANTE (G)\n  Bit de poids fort de S : 2^1. Tas 3 a ce bit à 1.\n  Nouveau tas : 3 ^ 2 = 011 ^ 010 = 001 = 1 (retrait de 2).\n  Vérif : [1, 4, 5] -> 001 ^ 100 ^ 101 = 000 ==> Position PERDANTE (P) !"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m5_attr_svg",
+          "title": "Propagation couche par couche de l'attracteur",
+          "format": "svg_animated",
+          "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 180\" width=\"600\" height=\"180\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"600\" height=\"180\" rx=\"10\" fill=\"#0f172a\"/>\n  <text x=\"300\" y=\"26\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#f8fafc\">Propagation rétrograde de l'attracteur : T → B → F → H</text>\n  <line x1=\"115\" y1=\"92\" x2=\"215\" y2=\"92\" stroke=\"#64748b\" stroke-width=\"2.5\"/>\n  <line x1=\"265\" y1=\"92\" x2=\"365\" y2=\"92\" stroke=\"#64748b\" stroke-width=\"2.5\"/>\n  <line x1=\"415\" y1=\"92\" x2=\"515\" y2=\"92\" stroke=\"#64748b\" stroke-width=\"2.5\"/>\n  <circle cx=\"90\" cy=\"92\" r=\"24\" fill=\"#475569\" stroke=\"#f8fafc\" stroke-width=\"2\">\n    <animate attributeName=\"fill\" values=\"#475569;#475569;#475569;#475569;#22c55e;#22c55e\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </circle>\n  <text x=\"90\" y=\"97\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">H (3)</text>\n  <circle cx=\"240\" cy=\"92\" r=\"24\" fill=\"#475569\" stroke=\"#f8fafc\" stroke-width=\"2\">\n    <animate attributeName=\"fill\" values=\"#475569;#475569;#475569;#ef4444;#ef4444;#ef4444\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </circle>\n  <text x=\"240\" y=\"97\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">F (2)</text>\n  <circle cx=\"390\" cy=\"92\" r=\"24\" fill=\"#475569\" stroke=\"#f8fafc\" stroke-width=\"2\">\n    <animate attributeName=\"fill\" values=\"#475569;#475569;#22c55e;#22c55e;#22c55e;#22c55e\" dur=\"5s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </circle>\n  <text x=\"390\" y=\"97\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">B (1)</text>\n  <circle cx=\"540\" cy=\"92\" r=\"24\" fill=\"#ef4444\" stroke=\"#f8fafc\" stroke-width=\"2.5\"/>\n  <text x=\"540\" y=\"97\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#fff\">T (0)</text>\n  <text x=\"300\" y=\"152\" text-anchor=\"middle\" font-size=\"11\" fill=\"#cbd5e1\">Rouge = Perdant (P) · Vert = Gagnant (G) · Entre parenthèses : distance au terminal T</text>\n</svg>"
+        },
+        {
+          "id": "anim_m5_attr_steps",
+          "title": "Trace exacte de attracteur_gagnant sur G_cyc",
+          "format": "step_animation",
+          "graphe": {
+            "H": [
+              "F",
+              "C"
+            ],
+            "F": [
+              "B"
+            ],
+            "B": [
+              "T"
+            ],
+            "A": [
+              "B",
+              "C"
+            ],
+            "C": [
+              "D"
+            ],
+            "D": [
+              "C"
+            ],
+            "T": []
+          },
+          "frames": [
+            {
+              "sommet": "T",
+              "statut": "P",
+              "dist": 0,
+              "raison": "Position terminale perdante"
+            },
+            {
+              "sommet": "B",
+              "statut": "G",
+              "dist": 1,
+              "raison": "Un coup (B->T) mène à P"
+            },
+            {
+              "sommet": "F",
+              "statut": "P",
+              "dist": 2,
+              "raison": "TOUS ses successeurs mènent à G"
+            },
+            {
+              "sommet": "H",
+              "statut": "G",
+              "dist": 3,
+              "raison": "Un coup (H->F) mène à P"
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m5_attracteurs",
+          "title": "Algorithme des attracteurs (calcul rétrograde) avec gestion des CYCLES",
+          "language": "python",
+          "filename_hint": "attractors.py",
+          "difficulty": "ITC S4",
+          "description": "BFS inverse en O(|S| + |A|) calculant statut exact (G, P ou N), distance au terminal (pour gagner vite ou perdre lentement) et coup optimal.",
+          "code": "from collections import deque\nfrom typing import Dict, List, Set\n\ndef attracteur_gagnant(graphe: Dict[str, List[str]], terminaux_perdants: Set[str], garder_trace: bool = False):\n    \"\"\"\n    Algorithme des attracteurs (calcul rétrograde) sur graphe orienté QUELCONQUE (avec CYCLES).\n    Retourne : statut (G/P/N), distance (en nb de coups jusqu'au terminal), coup_optimal, trace.\n    \"\"\"\n    pred: Dict[str, List[str]] = {u: [] for u in graphe}\n    deg_restant: Dict[str, int] = {u: len(vs) for u, vs in graphe.items()}\n    for u, voisins in graphe.items():\n        for v in voisins:\n            pred.setdefault(v, []).append(u)\n            deg_restant.setdefault(v, 0)\n\n    statut: Dict[str, str] = {u: \"N\" for u in pred}\n    distance: Dict[str, int] = {}\n    coup_optimal: Dict[str, str] = {}\n    file: deque = deque()\n    trace = []\n\n    for t in sorted(terminaux_perdants):\n        statut[t] = \"P\"\n        distance[t] = 0\n        file.append(t)\n        if garder_trace:\n            trace.append({\"sommet\": t, \"statut\": \"P\", \"dist\": 0, \"raison\": \"Position terminale perdante\"})\n\n    while file:\n        v = file.popleft()\n        for u in sorted(pred[v]):\n            if statut[u] != \"N\":\n                continue\n            if statut[v] == \"P\":\n                statut[u] = \"G\"\n                distance[u] = distance[v] + 1\n                coup_optimal[u] = v\n                file.append(u)\n                if garder_trace:\n                    trace.append({\"sommet\": u, \"statut\": \"G\", \"dist\": distance[u], \"raison\": f\"Un coup ({u}->{v}) mène à P\"})\n            elif statut[v] == \"G\":\n                deg_restant[u] -= 1\n                if deg_restant[u] == 0:\n                    statut[u] = \"P\"\n                    distance[u] = distance[v] + 1\n                    file.append(u)\n                    if garder_trace:\n                        trace.append({\"sommet\": u, \"statut\": \"P\", \"dist\": distance[u], \"raison\": \"TOUS ses successeurs mènent à G\"})\n\n    return statut, distance, coup_optimal, trace\n\nif __name__ == \"__main__\":\n    # Graphe de jeu illustrant G, P (multi-étapes : T -> B -> F -> H) ET cycle nul (C <-> D) + choix nul (A)!\n    G = {\n        \"H\": [\"F\", \"C\"],\n        \"F\": [\"B\"],\n        \"B\": [\"T\"],\n        \"A\": [\"B\", \"C\"],\n        \"C\": [\"D\"],\n        \"D\": [\"C\"],\n        \"T\": [],\n    }\n    statut, dist, coup, trace = attracteur_gagnant(G, {\"T\"}, garder_trace=True)\n    for s in sorted(statut):\n        print(f\"{s} : statut={statut[s]}, dist={dist.get(s, 'inf')}, coup_opt={coup.get(s)}\")\n    print(\"Ordre de découverte :\", [(t[\"sommet\"], t[\"statut\"], t[\"dist\"]) for t in trace])\n",
+          "complexity": {
+            "time": "O(|S| + |A|)",
+            "space": "O(|S| + |A|)"
+          },
+          "expected_output": "A : statut=N, dist=inf, coup_opt=None\nB : statut=G, dist=1, coup_opt=T\nC : statut=N, dist=inf, coup_opt=None\nD : statut=N, dist=inf, coup_opt=None\nF : statut=P, dist=2, coup_opt=None\nH : statut=G, dist=3, coup_opt=F\nT : statut=P, dist=0, coup_opt=None\nOrdre de découverte : [('T', 'P', 0), ('B', 'G', 1), ('F', 'P', 2), ('H', 'G', 3)]",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Pourquoi A n'est-il jamais marqué G ou P ? Il a deux coups (B qui est G, C qui est N). Son deg_restant passe de 2 à 1 et n'atteint jamais 0 !"
+          ]
+        },
+        {
+          "id": "m5_nim_soustraction",
+          "title": "Jeu de soustraction (DP) et Nim classique (Théorème de Bouton / XOR)",
+          "language": "python",
+          "filename_hint": "nim_and_subtraction.py",
+          "difficulty": "MPSI / ITC",
+          "description": "Compare la programmation dynamique sur {1, 3, 4} (période 7 : P si n ≡ 0 ou 2 mod 7) et la résolution O(k) du Nim généralisé.",
+          "code": "from functools import reduce\nfrom typing import List, Optional, Tuple\n\ndef analyser_soustraction(n_max: int, coups: List[int]) -> Tuple[List[str], List[Optional[int]]]:\n    \"\"\"Jeu impartial : n allumettes, on retire k dans `coups`. Plus de coup = défaite.\"\"\"\n    statut = [\"P\"] * (n_max + 1)\n    meilleur_coup: List[Optional[int]] = [None] * (n_max + 1)\n    for n in range(1, n_max + 1):\n        for k in sorted(coups):\n            if k <= n and statut[n - k] == \"P\":\n                statut[n] = \"G\"\n                meilleur_coup[n] = k\n                break\n    return statut, meilleur_coup\n\ndef nim_coup_optimal(tas: List[int]) -> Tuple[Optional[Tuple[int, int]], int]:\n    \"\"\"Théorème de Bouton (XOR) pour le jeu de Nim classique.\"\"\"\n    nim_sum = reduce(lambda a, b: a ^ b, tas, 0)\n    if nim_sum == 0:\n        return None, 0\n    for i, t in enumerate(tas):\n        cible = t ^ nim_sum\n        if cible < t:\n            return (i, t - cible), nim_sum\n    return None, nim_sum\n\nif __name__ == \"__main__\":\n    statuts, coups_opt = analyser_soustraction(12, [1, 3, 4])\n    print(\"Soustraction {1,3,4} (n=0..12) :\", \"\".join(statuts))\n    print(\"Coups optimaux n=5,6,7 :\", coups_opt[5], coups_opt[6], coups_opt[7])\n    tas = [3, 4, 5]\n    coup, xor_val = nim_coup_optimal(tas)\n    print(f\"Nim {tas} -> XOR={xor_val}, coup optimal (idx_tas, retrait)={coup}\")\n    print(f\"Nim [3, 4, 7] -> XOR={nim_coup_optimal([3, 4, 7])[1]} (position perdante)\")\n",
+          "complexity": {
+            "time": "Soustraction O(n·|coups|) · Nim O(k)",
+            "space": "O(n) / O(1)"
+          },
+          "expected_output": "Soustraction {1,3,4} (n=0..12) : PGPGGGGPGPGGG\nCoups optimaux n=5,6,7 : 3 4 None\nNim [3, 4, 5] -> XOR=2, coup optimal (idx_tas, retrait)=(0, 2)\nNim [3, 4, 7] -> XOR=0 (position perdante)",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Ne confondez pas jeu normal (ne plus jouer = perdre) et jeu misère (ne plus jouer = gagner) : dans Nim misère, la règle change uniquement lorsque tous les tas valent ≤ 1 !"
+          ]
+        },
+        {
+          "id": "m5_grundy_mex",
+          "title": "Bonus X-ENS/Mines : fonction de Sprague-Grundy (mex)",
+          "language": "python",
+          "filename_hint": "sprague_grundy.py",
+          "difficulty": "Approfondissement",
+          "description": "Permet de résoudre instantanément une somme de plusieurs tas soumis à des règles de retrait arbitraires.",
+          "code": "from typing import List, Set\n\ndef mex(valeurs: Set[int]) -> int:\n    \"\"\"Minimum Excluded value : plus petit entier naturel absent de l'ensemble.\"\"\"\n    g = 0\n    while g in valeurs:\n        g += 1\n    return g\n\ndef valeurs_grundy_soustraction(n_max: int, coups: List[int]) -> List[int]:\n    \"\"\"\n    Théorème de Sprague-Grundy (bonus concours X-ENS / Mines) :\n    g(u) = mex({g(v) : u -> v}).\n    u est perdante (P) <=> g(u) == 0.\n    Pour une somme disjonctive de jeux (piles indépendantes) : g(u1, u2) = g(u1) ^ g(u2) !\n    \"\"\"\n    g = [0] * (n_max + 1)\n    for n in range(1, n_max + 1):\n        succ_g = {g[n - k] for k in coups if k <= n}\n        g[n] = mex(succ_g)\n    return g\n\nif __name__ == \"__main__\":\n    g = valeurs_grundy_soustraction(12, [1, 3, 4])\n    print(\"Grundy soustraction {1,3,4} (n=0..12) :\", g)\n    print(\"Positions P (g==0) :\", [n for n, val in enumerate(g) if val == 0])\n    # Somme de deux tas de taille 5 et 6 avec coups {1, 3, 4} :\n    print(\"Somme (5, 6) -> g(5)^g(6) =\", g[5] ^ g[6], \"->\", \"G\" if (g[5] ^ g[6]) else \"P\")\n",
+          "complexity": {
+            "time": "O(n · |coups|)",
+            "space": "O(n)"
+          },
+          "expected_output": "Grundy soustraction {1,3,4} (n=0..12) : [0, 1, 0, 1, 2, 3, 2, 0, 1, 0, 1, 2, 3]\nPositions P (g==0) : [0, 2, 7, 9]\nSomme (5, 6) -> g(5)^g(6) = 1 -> G",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Vérifiez : les positions où g(n) == 0 sont exactement [0, 2, 7, 9], identiques aux 'P' de PGPGGGGPGPGGG !"
+          ]
+        }
+      ],
+      "pitfalls": [
+        "Oublier de décrémenter le degré sortant uniquement pour les successeurs marqués G (un successeur marqué P rend immédiatement le parent G sans attendre les autres coups).",
+        "Penser qu'un jeu à deux joueurs est forcément symétrique : pour un jeu asymétrique (ex: échecs), le graphe encode explicitement le trait (joueur courant) dans chaque sommet (position, joueur)."
+      ],
+      "exercises": [
+        {
+          "title": "Adapter l'attracteur aux jeux à 2 joueurs avec positions gagnantes pour J1 et J2",
+          "statement": "Comment adapter attracteur_gagnant si les positions terminales peuvent être gagnantes pour J1, gagnantes pour J2, ou nulles (ex: échecs simplifiés) ?",
+          "solution": "Encodez chaque sommet par (etat, joueur_au_trait). L'attracteur de J1 marque u 'W1' si : (joueur==J1 et ∃v W1) OU (joueur==J2 et ∀v W1). On applique la même logique avec un compteur de degrés sortants pour les sommets où J2 a le trait !"
+        }
+      ]
+    },
+    {
+      "id": "m6_minimax_alphabeta",
+      "number": 6,
+      "title": "Exploration d'arbres de jeu : Minimax, Négamax, Alpha-Beta et MCTS",
+      "summary": "Quand le graphe est trop grand pour l'attracteur complet : exploration arborescente à profondeur bornée avec heuristique, élagage Alpha-Beta exact, Négamax avec table de transposition et ouverture MCTS (UCB1).",
+      "objectives": [
+        "Implémenter Minimax et Négamax avec profondeur bornée et heuristique d'évaluation.",
+        "Justifier et coder les coupures α (dans MIN) et β (dans MAX) et montrer que la valeur retournée est identique à Minimax.",
+        "Quantifier l'effet de l'ordonnancement des coups sur Alpha-Beta : O(b^d) → O(b^{d/2}).",
+        "Comprendre les 4 phases de Monte-Carlo Tree Search (UCB1)."
+      ],
+      "concepts": [
+        {
+          "name": "Minimax et Négamax",
+          "definition": "MAX maximise la valeur retournée, MIN la minimise. Grâce à la somme nulle, max(a, b) = -min(-a, -b), ce qui fusionne les deux cas dans Négamax en évaluant toujours du point de vue du joueur ayant le trait.",
+          "formula_latex": "V(s) = \\begin{cases} h(s) & \\text{si terminal ou } d=0 \\\\ \\max_{s' \\in \\text{succ}(s)} V(s') & \\text{si MAX} \\\\ \\min_{s' \\in \\text{succ}(s)} V(s') & \\text{si MIN} \\end{cases}"
+        },
+        {
+          "name": "Invariants de l'élagage Alpha-Beta",
+          "definition": "α = meilleure valeur déjà garantie pour MAX sur le chemin de la racine au nœud courant (borne inférieure). β = meilleure valeur déjà garantie pour MIN (borne supérieure). Dès que α ≥ β, le nœud courant ne peut plus influencer la décision de son ancêtre : on coupe le reste des fils !",
+          "formula_latex": "\\text{Pire cas : } O(b^d) \\qquad ; \\qquad \\text{Meilleur ordonnancement : } O(b^{d/2})",
+          "exam_trap": "Utiliser α ≥ β (coupe stricte ou large) : la coupe large α ≥ β ne change pas la valeur retournée mais évite d'explorer des branches au mieux égales."
+        },
+        {
+          "name": "Monte-Carlo Tree Search (MCTS / UCB1)",
+          "definition": "Utilisé lorsque concevoir une heuristique fiable est difficile (Go, Hex...). Quatre phases répétées : Sélection (maximiser UCB1), Expansion, Simulation aléatoire (rollout), Rétropropagation des victoires.",
+          "formula_latex": "\\text{UCB1}(i) = \\frac{w_i}{n_i} + c\\sqrt{\\frac{\\ln N}{n_i}}"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m6_alphabeta",
+          "title": "Arbre binaire complet avec coupure β (L4) et coupure α (B2)",
+          "format": "svg",
+          "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 310\" width=\"680\" height=\"310\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"680\" height=\"310\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"340\" y=\"24\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#0f172a\">Élagage Alpha-Beta sur arbre binaire (15 → 11 nœuds visités)</text>\n  <!-- Edges -->\n  <line x1=\"340\" y1=\"62\" x2=\"180\" y2=\"122\" stroke=\"#16a34a\" stroke-width=\"2.5\"/>\n  <line x1=\"340\" y1=\"62\" x2=\"500\" y2=\"122\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <line x1=\"180\" y1=\"122\" x2=\"100\" y2=\"192\" stroke=\"#16a34a\" stroke-width=\"2.5\"/>\n  <line x1=\"180\" y1=\"122\" x2=\"260\" y2=\"192\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <line x1=\"500\" y1=\"122\" x2=\"420\" y2=\"192\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <line x1=\"500\" y1=\"122\" x2=\"580\" y2=\"192\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"6,4\"/>\n  <!-- Leaf edges -->\n  <line x1=\"100\" y1=\"192\" x2=\"60\" y2=\"256\" stroke=\"#64748b\" stroke-width=\"1.8\"/>\n  <line x1=\"100\" y1=\"192\" x2=\"140\" y2=\"256\" stroke=\"#16a34a\" stroke-width=\"2.5\"/>\n  <line x1=\"260\" y1=\"192\" x2=\"220\" y2=\"256\" stroke=\"#64748b\" stroke-width=\"1.8\"/>\n  <line x1=\"260\" y1=\"192\" x2=\"300\" y2=\"256\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"6,4\"/>\n  <line x1=\"420\" y1=\"192\" x2=\"380\" y2=\"256\" stroke=\"#64748b\" stroke-width=\"1.8\"/>\n  <line x1=\"420\" y1=\"192\" x2=\"460\" y2=\"256\" stroke=\"#64748b\" stroke-width=\"1.8\"/>\n  <line x1=\"580\" y1=\"192\" x2=\"540\" y2=\"256\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <line x1=\"580\" y1=\"192\" x2=\"620\" y2=\"256\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-dasharray=\"4,4\"/>\n  <!-- Cutoff labels -->\n  <text x=\"285\" y=\"226\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">✂ β</text>\n  <text x=\"546\" y=\"154\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">✂ α</text>\n  <!-- MAX/MIN Nodes -->\n  <polygon points=\"340,42 362,74 318,74\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"340\" y=\"68\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">R=5</text>\n  <text x=\"392\" y=\"60\" font-size=\"10\" fill=\"#334155\">MAX (α=5)</text>\n  <polygon points=\"180,140 202,108 158,108\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"180\" y=\"124\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#78350f\">A=5</text>\n  <text x=\"115\" y=\"125\" font-size=\"10\" fill=\"#78350f\">MIN β=5</text>\n  <polygon points=\"500,140 522,108 478,108\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"500\" y=\"124\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#78350f\">B=2</text>\n  <text x=\"526\" y=\"125\" font-size=\"10\" fill=\"#dc2626\">β=2 ≤ α=5</text>\n  <polygon points=\"100,174 120,204 80,204\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"100\" y=\"198\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#1e3a8a\">A1=5</text>\n  <polygon points=\"260,174 280,204 240,204\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"260\" y=\"198\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#1e3a8a\">A2=6</text>\n  <text x=\"260\" y=\"169\" text-anchor=\"middle\" font-size=\"9\" fill=\"#dc2626\">α=6 ≥ β=5</text>\n  <polygon points=\"420,174 440,204 400,204\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"420\" y=\"198\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#1e3a8a\">B1=2</text>\n  <polygon points=\"580,174 600,204 560,204\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-dasharray=\"4,2\"/>\n  <text x=\"580\" y=\"198\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#991b1b\">B2 ✂</text>\n  <!-- Leaves -->\n  <rect x=\"44\" y=\"254\" width=\"32\" height=\"22\" rx=\"4\" fill=\"#e2e8f0\" stroke=\"#64748b\"/><text x=\"60\" y=\"269\" text-anchor=\"middle\" font-size=\"11\">3</text>\n  <rect x=\"124\" y=\"254\" width=\"32\" height=\"22\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"140\" y=\"269\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\">5</text>\n  <rect x=\"204\" y=\"254\" width=\"32\" height=\"22\" rx=\"4\" fill=\"#e2e8f0\" stroke=\"#64748b\"/><text x=\"220\" y=\"269\" text-anchor=\"middle\" font-size=\"11\">6</text>\n  <rect x=\"284\" y=\"254\" width=\"32\" height=\"22\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-dasharray=\"3,2\"/><text x=\"300\" y=\"269\" text-anchor=\"middle\" font-size=\"11\" fill=\"#991b1b\">9 ✂</text>\n  <rect x=\"364\" y=\"254\" width=\"32\" height=\"22\" rx=\"4\" fill=\"#e2e8f0\" stroke=\"#64748b\"/><text x=\"380\" y=\"269\" text-anchor=\"middle\" font-size=\"11\">1</text>\n  <rect x=\"444\" y=\"254\" width=\"32\" height=\"22\" rx=\"4\" fill=\"#e2e8f0\" stroke=\"#64748b\"/><text x=\"460\" y=\"269\" text-anchor=\"middle\" font-size=\"11\">2</text>\n  <rect x=\"524\" y=\"254\" width=\"32\" height=\"22\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-dasharray=\"3,2\"/><text x=\"540\" y=\"269\" text-anchor=\"middle\" font-size=\"11\" fill=\"#991b1b\">0 ✂</text>\n  <rect x=\"604\" y=\"254\" width=\"32\" height=\"22\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-dasharray=\"3,2\"/><text x=\"620\" y=\"269\" text-anchor=\"middle\" font-size=\"11\" fill=\"#991b1b\">-1 ✂</text>\n  <text x=\"340\" y=\"298\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">△ MAX · ▽ MIN · Vert : variante principale R → A → A1 → L2 (5) · Rouge pointillé : branches élaguées</text>\n</svg>"
+        },
+        {
+          "id": "ill_m6_ascii",
+          "title": "Comparatif ordonnancement des coups (facteur de branchement b=35, prof d=6)",
+          "format": "ascii",
+          "content": "  Minimax pur                  :  35^6 ≈ 1 838 265 625 nœuds\n  Alpha-Beta (meilleur ordre)  :  35^3 ≈        42 875 nœuds  (× 42 875 !)\n  En pratique (heuristique)    :  O(b^(3d/4)) — double presque la profondeur."
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m6_ab_svg",
+          "title": "Parcours DFS et élagage Alpha-Beta en direct",
+          "format": "svg_animated",
+          "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 230\" width=\"640\" height=\"230\" font-family=\"system-ui, sans-serif\">\n  <rect width=\"640\" height=\"230\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"320\" y=\"24\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#f8fafc\">Animation Alpha-Beta : parcours DFS et coupes β puis α</text>\n  <line x1=\"320\" y1=\"60\" x2=\"180\" y2=\"112\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"320\" y1=\"60\" x2=\"460\" y2=\"112\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"180\" y1=\"112\" x2=\"110\" y2=\"170\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"180\" y1=\"112\" x2=\"250\" y2=\"170\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"460\" y1=\"112\" x2=\"390\" y2=\"170\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"460\" y1=\"112\" x2=\"530\" y2=\"170\" stroke=\"#64748b\" stroke-width=\"2\" stroke-dasharray=\"5,4\">\n    <animate attributeName=\"stroke\" values=\"#64748b;#64748b;#64748b;#ef4444;#ef4444\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </line>\n  <circle cx=\"320\" cy=\"60\" r=\"16\" fill=\"#2563eb\"><animate attributeName=\"r\" values=\"16;20;16;16;16\" dur=\"6s\" repeatCount=\"indefinite\"/></circle>\n  <text x=\"320\" y=\"65\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#fff\">R</text>\n  <circle cx=\"180\" cy=\"112\" r=\"15\" fill=\"#d97706\"/>\n  <text x=\"180\" y=\"117\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#fff\">A</text>\n  <circle cx=\"460\" cy=\"112\" r=\"15\" fill=\"#d97706\">\n    <animate attributeName=\"stroke\" values=\"none;none;#ef4444;#ef4444;none\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n    <animate attributeName=\"stroke-width\" values=\"0;0;3;3;0\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </circle>\n  <text x=\"460\" y=\"117\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#fff\">B</text>\n  <circle cx=\"110\" cy=\"170\" r=\"14\" fill=\"#0284c7\"/><text x=\"110\" y=\"175\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">A1</text>\n  <circle cx=\"250\" cy=\"170\" r=\"14\" fill=\"#0284c7\">\n    <animate attributeName=\"fill\" values=\"#0284c7;#ef4444;#ef4444;#0284c7;#0284c7\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </circle><text x=\"250\" y=\"175\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">A2</text>\n  <circle cx=\"390\" cy=\"170\" r=\"14\" fill=\"#0284c7\"/><text x=\"390\" y=\"175\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">B1</text>\n  <circle cx=\"530\" cy=\"170\" r=\"14\" fill=\"#475569\">\n    <animate attributeName=\"fill\" values=\"#475569;#475569;#475569;#ef4444;#ef4444\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </circle><text x=\"530\" y=\"175\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#fff\">B2</text>\n  <circle r=\"7\" fill=\"#facc15\" stroke=\"#fff\" stroke-width=\"1.5\">\n    <animateMotion dur=\"6s\" repeatCount=\"indefinite\" path=\"M 320 60 L 180 112 L 110 170 L 180 112 L 250 170 L 180 112 L 320 60 L 460 112 L 390 170 L 460 112 L 320 60\"/>\n  </circle>\n  <text x=\"320\" y=\"212\" text-anchor=\"middle\" font-size=\"11\" fill=\"#cbd5e1\">A2 coupe L4 (β=5 ≤ α=6) · B coupe B2 (β=2 ≤ α=5) · B2 n'est jamais visité !</text>\n</svg>"
+        },
+        {
+          "id": "anim_m6_ab_steps",
+          "title": "Trace complète des 24 événements Alpha-Beta sur arbre_demo",
+          "format": "step_animation",
+          "arbre": {
+            "R": [
+              "A",
+              "B"
+            ],
+            "A": [
+              "A1",
+              "A2"
+            ],
+            "B": [
+              "B1",
+              "B2"
+            ],
+            "A1": [
+              "L1",
+              "L2"
+            ],
+            "A2": [
+              "L3",
+              "L4"
+            ],
+            "B1": [
+              "L5",
+              "L6"
+            ],
+            "B2": [
+              "L7",
+              "L8"
+            ],
+            "L1": 3,
+            "L2": 5,
+            "L3": 6,
+            "L4": 9,
+            "L5": 1,
+            "L6": 2,
+            "L7": 0,
+            "L8": -1
+          },
+          "frames": [
+            {
+              "event": "enter",
+              "noeud": "R",
+              "role": "MAX",
+              "alpha": "-inf",
+              "beta": "+inf"
+            },
+            {
+              "event": "enter",
+              "noeud": "A",
+              "role": "MIN",
+              "alpha": "-inf",
+              "beta": "+inf"
+            },
+            {
+              "event": "enter",
+              "noeud": "A1",
+              "role": "MAX",
+              "alpha": "-inf",
+              "beta": "+inf"
+            },
+            {
+              "event": "enter",
+              "noeud": "L1",
+              "role": "MIN",
+              "alpha": "-inf",
+              "beta": "+inf"
+            },
+            {
+              "event": "leaf",
+              "noeud": "L1",
+              "valeur": 3
+            },
+            {
+              "event": "enter",
+              "noeud": "L2",
+              "role": "MIN",
+              "alpha": 3,
+              "beta": "+inf"
+            },
+            {
+              "event": "leaf",
+              "noeud": "L2",
+              "valeur": 5
+            },
+            {
+              "event": "exit",
+              "noeud": "A1",
+              "valeur": 5
+            },
+            {
+              "event": "enter",
+              "noeud": "A2",
+              "role": "MAX",
+              "alpha": "-inf",
+              "beta": 5
+            },
+            {
+              "event": "enter",
+              "noeud": "L3",
+              "role": "MIN",
+              "alpha": "-inf",
+              "beta": 5
+            },
+            {
+              "event": "leaf",
+              "noeud": "L3",
+              "valeur": 6
+            },
+            {
+              "event": "prune",
+              "noeud": "A2",
+              "type": "beta",
+              "coupes": [
+                "L4"
+              ],
+              "alpha": 6,
+              "beta": 5
+            },
+            {
+              "event": "exit",
+              "noeud": "A2",
+              "valeur": 6
+            },
+            {
+              "event": "exit",
+              "noeud": "A",
+              "valeur": 5
+            },
+            {
+              "event": "enter",
+              "noeud": "B",
+              "role": "MIN",
+              "alpha": 5,
+              "beta": "+inf"
+            },
+            {
+              "event": "enter",
+              "noeud": "B1",
+              "role": "MAX",
+              "alpha": 5,
+              "beta": "+inf"
+            },
+            {
+              "event": "enter",
+              "noeud": "L5",
+              "role": "MIN",
+              "alpha": 5,
+              "beta": "+inf"
+            },
+            {
+              "event": "leaf",
+              "noeud": "L5",
+              "valeur": 1
+            },
+            {
+              "event": "enter",
+              "noeud": "L6",
+              "role": "MIN",
+              "alpha": 5,
+              "beta": "+inf"
+            },
+            {
+              "event": "leaf",
+              "noeud": "L6",
+              "valeur": 2
+            },
+            {
+              "event": "exit",
+              "noeud": "B1",
+              "valeur": 2
+            },
+            {
+              "event": "prune",
+              "noeud": "B",
+              "type": "alpha",
+              "coupes": [
+                "B2"
+              ],
+              "alpha": 5,
+              "beta": 2
+            },
+            {
+              "event": "exit",
+              "noeud": "B",
+              "valeur": 2
+            },
+            {
+              "event": "exit",
+              "noeud": "R",
+              "valeur": 5
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m6_minimax_alphabeta",
+          "title": "Minimax et Élagage Alpha-Beta comparés avec trace complète",
+          "language": "python",
+          "filename_hint": "minimax_alphabeta.py",
+          "difficulty": "ITC S4",
+          "description": "Journalise chaque entrée, feuille, sortie et coupure α/β sur un arbre à 8 feuilles (15 nœuds → 11 nœuds visités, même valeur 5).",
+          "code": "import math\nfrom typing import Dict, List, Tuple, Union\n\nArbre = Dict[str, Union[int, List[str]]]\n\ndef minimax(noeud: str, est_max: bool, arbre: Arbre, stats: Dict[str, int]) -> Tuple[int, List[str]]:\n    \"\"\"Minimax exact retournant (valeur, variante_principale).\"\"\"\n    stats[\"visites\"] += 1\n    val = arbre[noeud]\n    if isinstance(val, int):\n        return val, [noeud]\n    if est_max:\n        meilleur, pv = -math.inf, []\n        for enf in val:\n            score, chemin = minimax(enf, False, arbre, stats)\n            if score > meilleur:\n                meilleur, pv = score, [noeud] + chemin\n        return int(meilleur), pv\n    meilleur, pv = math.inf, []\n    for enf in val:\n        score, chemin = minimax(enf, True, arbre, stats)\n        if score < meilleur:\n            meilleur, pv = score, [noeud] + chemin\n    return int(meilleur), pv\n\ndef alphabeta(\n    noeud: str, alpha: float, beta: float, est_max: bool,\n    arbre: Arbre, stats: Dict[str, int], trace: List[dict] = None,\n) -> int:\n    \"\"\"Élagage Alpha-Beta exact (même valeur que Minimax).\"\"\"\n    stats[\"visites\"] += 1\n    val = arbre[noeud]\n    if trace is not None:\n        trace.append({\n            \"event\": \"enter\", \"noeud\": noeud, \"role\": \"MAX\" if est_max else \"MIN\",\n            \"alpha\": \"-inf\" if alpha == -math.inf else alpha,\n            \"beta\": \"+inf\" if beta == math.inf else beta,\n        })\n    if isinstance(val, int):\n        if trace is not None:\n            trace.append({\"event\": \"leaf\", \"noeud\": noeud, \"valeur\": val})\n        return val\n\n    if est_max:\n        meilleur = -math.inf\n        for i, enf in enumerate(val):\n            v = alphabeta(enf, alpha, beta, False, arbre, stats, trace)\n            meilleur = max(meilleur, v)\n            alpha = max(alpha, meilleur)\n            if beta <= alpha:  # Coupure beta\n                coupes = val[i + 1:]\n                if coupes:\n                    stats[\"coupes\"] += len(coupes)\n                    if trace is not None:\n                        trace.append({\"event\": \"prune\", \"noeud\": noeud, \"type\": \"beta\",\n                                      \"coupes\": coupes, \"alpha\": alpha, \"beta\": \"+inf\" if beta == math.inf else beta})\n                break\n        if trace is not None:\n            trace.append({\"event\": \"exit\", \"noeud\": noeud, \"valeur\": int(meilleur)})\n        return int(meilleur)\n\n    meilleur = math.inf\n    for i, enf in enumerate(val):\n        v = alphabeta(enf, alpha, beta, True, arbre, stats, trace)\n        meilleur = min(meilleur, v)\n        beta = min(beta, meilleur)\n        if beta <= alpha:  # Coupure alpha\n            coupes = val[i + 1:]\n            if coupes:\n                stats[\"coupes\"] += len(coupes)\n                if trace is not None:\n                    trace.append({\"event\": \"prune\", \"noeud\": noeud, \"type\": \"alpha\",\n                                  \"coupes\": coupes, \"alpha\": \"-inf\" if alpha == -math.inf else alpha, \"beta\": beta})\n            break\n    if trace is not None:\n        trace.append({\"event\": \"exit\", \"noeud\": noeud, \"valeur\": int(meilleur)})\n    return int(meilleur)\n\nif __name__ == \"__main__\":\n    arbre_demo: Arbre = {\n        \"R\":  [\"A\", \"B\"], \"A\": [\"A1\", \"A2\"], \"B\": [\"B1\", \"B2\"],\n        \"A1\": [\"L1\", \"L2\"], \"A2\": [\"L3\", \"L4\"], \"B1\": [\"L5\", \"L6\"], \"B2\": [\"L7\", \"L8\"],\n        \"L1\": 3, \"L2\": 5, \"L3\": 6, \"L4\": 9, \"L5\": 1, \"L6\": 2, \"L7\": 0, \"L8\": -1,\n    }\n    st_mm = {\"visites\": 0}\n    val_mm, pv = minimax(\"R\", True, arbre_demo, st_mm)\n    st_ab = {\"visites\": 0, \"coupes\": 0}\n    trace = []\n    val_ab = alphabeta(\"R\", -math.inf, math.inf, True, arbre_demo, st_ab, trace)\n    print(f\"Minimax    : valeur={val_mm}, PV={pv}, nœuds visités={st_mm['visites']}\")\n    print(f\"Alpha-Beta : valeur={val_ab}, nœuds visités={st_ab['visites']}, branches coupées={st_ab['coupes']}\")\n    print(\"Coupes :\", [t for t in trace if t[\"event\"] == \"prune\"])\n",
+          "complexity": {
+            "time": "Minimax O(b^d) · Alpha-Beta O(b^{d/2}) à O(b^d)",
+            "space": "O(b · d)"
+          },
+          "expected_output": "Minimax    : valeur=5, PV=['R', 'A', 'A1', 'L2'], nœuds visités=15\nAlpha-Beta : valeur=5, nœuds visités=11, branches coupées=2\nCoupes : [{'event': 'prune', 'noeud': 'A2', 'type': 'beta', 'coupes': ['L4'], 'alpha': 6, 'beta': 5}, {'event': 'prune', 'noeud': 'B', 'type': 'alpha', 'coupes': ['B2'], 'alpha': 5, 'beta': 2}]",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Vérifiez les 2 coupes : A2 (MAX) atteint α=6 alors que β=5 venu de A → coupe β de L4 ; puis B (MIN) atteint β=2 alors que α=5 venu de R → coupe α du sous-arbre B2."
+          ]
+        },
+        {
+          "id": "m6_negamax_morpion",
+          "title": "Négamax + Alpha-Beta + mémoïsation : IA invincible au Morpion",
+          "language": "python",
+          "filename_hint": "negamax_tictactoe.py",
+          "difficulty": "ITC S4",
+          "description": "Utilise un tuple immuable de 9 entiers (clé de dictionnaire), favorise les victoires rapides via (10 - profondeur), et ordonne centre → coins → bords.",
+          "code": "from typing import Dict, Optional, Tuple\n\nLIGNES_GAGNANTES = [\n    (0, 1, 2), (3, 4, 5), (6, 7, 8),\n    (0, 3, 6), (1, 4, 7), (2, 5, 8),\n    (0, 4, 8), (2, 4, 6),\n]\n\ndef vainqueur(grille: Tuple[int, ...]) -> Optional[int]:\n    for a, b, c in LIGNES_GAGNANTES:\n        s = grille[a] + grille[b] + grille[c]\n        if s == 3:  return 1\n        if s == -3: return -1\n    return 0 if 0 not in grille else None\n\ndef negamax_ab(grille: Tuple[int, ...], joueur: int, alpha: int, beta: int,\n               profondeur: int, cache: Dict, stats: Dict[str, int]) -> int:\n    \"\"\"Négamax + Alpha-Beta + cache des valeurs exactes.\"\"\"\n    stats[\"visites\"] += 1\n    fin = vainqueur(grille)\n    if fin is not None:\n        return 0 if fin == 0 else joueur * fin * (10 - profondeur)\n    cle = (grille, joueur)\n    if cle in cache:\n        return cache[cle]\n    meilleur = -100\n    alpha_init = alpha\n    for c in (4, 0, 2, 6, 8, 1, 3, 5, 7):\n        if grille[c] == 0:\n            suiv = grille[:c] + (joueur,) + grille[c + 1:]\n            score = -negamax_ab(suiv, -joueur, -beta, -alpha, profondeur + 1, cache, stats)\n            if score > meilleur:\n                meilleur = score\n            if meilleur > alpha:\n                alpha = meilleur\n            if alpha >= beta:\n                break\n    if alpha_init < meilleur < beta:\n        cache[cle] = meilleur\n    return meilleur\n\ndef meilleur_coup_morpion(grille: Tuple[int, ...], joueur: int) -> Tuple[int, int, int]:\n    cache: Dict = {}\n    stats = {\"visites\": 0}\n    best_c, best_s = -1, -100\n    for c in (4, 0, 2, 6, 8, 1, 3, 5, 7):\n        if grille[c] == 0:\n            suiv = grille[:c] + (joueur,) + grille[c + 1:]\n            score = -negamax_ab(suiv, -joueur, -100, 100, 1, cache, stats)\n            if score > best_s:\n                best_s, best_c = score, c\n    return best_c, best_s, stats[\"visites\"]\n\nif __name__ == \"__main__\":\n    coup, score, visites = meilleur_coup_morpion((0,) * 9, 1)\n    print(f\"Grille vide : coup optimal={coup}, score={score}, nœuds={visites}\")\n    g_tactique = (1, 0, 0, 1, -1, 0, 0, 0, -1)\n    coup_t, score_t, vis_t = meilleur_coup_morpion(g_tactique, 1)\n    print(f\"Position tactique : coup gagnant={coup_t}, score={score_t}, nœuds={vis_t}\")\n",
+          "complexity": {
+            "time": "O(b^{d/2}) fortement réduit par cache",
+            "space": "O(états explorés)"
+          },
+          "expected_output": "Grille vide : coup optimal=4, score=0, nœuds=10543\nPosition tactique : coup gagnant=6, score=9, nœuds=81",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Attention au bug subtil des tables de transposition : ne mettre en cache que les scores EXACTS (alpha_init < meilleur < beta), sinon des bornes tronquées corrompraient d'autres appels !"
+          ]
+        },
+        {
+          "id": "m6_mcts",
+          "title": "Ouverture concours : Monte-Carlo Tree Search (UCB1) sur le Morpion",
+          "language": "python",
+          "filename_hint": "mcts_tictactoe.py",
+          "difficulty": "Approfondissement",
+          "description": "Implémentation complète en 55 lignes sans aucune heuristique métier : trouve instantanément le coup gagnant (case 2) grâce à 516/600 visites !",
+          "code": "import math\nimport random\nfrom typing import List, Optional, Tuple\n\nLIGNES = [(0,1,2),(3,4,5),(6,7,8),(0,3,6),(1,4,7),(2,5,8),(0,4,8),(2,4,6)]\n\ndef vainqueur_ttt(g: Tuple[int, ...]) -> Optional[int]:\n    for a, b, c in LIGNES:\n        s = g[a] + g[b] + g[c]\n        if abs(s) == 3:\n            return s // 3\n    return 0 if 0 not in g else None\n\nclass NoeudMCTS:\n    def __init__(self, etat: Tuple[int, ...], joueur: int, parent=None, coup=None):\n        self.etat = etat\n        self.joueur = joueur\n        self.parent = parent\n        self.coup = coup\n        self.enfants: List[NoeudMCTS] = []\n        self.coups_non_explores = [i for i, v in enumerate(etat) if v == 0]\n        self.visites = 0\n        self.victoires = 0.0\n\n    def ucb1(self, c: float = math.sqrt(2)) -> float:\n        if self.visites == 0:\n            return math.inf\n        return (self.victoires / self.visites) + c * math.sqrt(math.log(self.parent.visites) / self.visites)\n\ndef mcts(etat_racine: Tuple[int, ...], joueur: int, iterations: int = 600, graine: int = 42):\n    \"\"\"Monte-Carlo Tree Search : Sélection UCB1, Expansion, Simulation, Rétropropagation.\"\"\"\n    rng = random.Random(graine)\n    racine = NoeudMCTS(etat_racine, joueur)\n    for _ in range(iterations):\n        noeud = racine\n        while not noeud.coups_non_explores and noeud.enfants:\n            noeud = max(noeud.enfants, key=lambda n: n.ucb1())\n        if noeud.coups_non_explores and vainqueur_ttt(noeud.etat) is None:\n            coup = noeud.coups_non_explores.pop(rng.randrange(len(noeud.coups_non_explores)))\n            enfant = NoeudMCTS(noeud.etat[:coup] + (noeud.joueur,) + noeud.etat[coup + 1:], -noeud.joueur, noeud, coup)\n            noeud.enfants.append(enfant)\n            noeud = enfant\n        etat_sim, j_sim = noeud.etat, noeud.joueur\n        res = vainqueur_ttt(etat_sim)\n        while res is None:\n            mv = rng.choice([i for i, v in enumerate(etat_sim) if v == 0])\n            etat_sim = etat_sim[:mv] + (j_sim,) + etat_sim[mv + 1:]\n            j_sim = -j_sim\n            res = vainqueur_ttt(etat_sim)\n        cur = noeud\n        while cur is not None:\n            cur.visites += 1\n            if cur.parent is not None:\n                cur.victoires += 1.0 if res == cur.parent.joueur else (0.5 if res == 0 else 0.0)\n            cur = cur.parent\n    meilleur = max(racine.enfants, key=lambda n: n.visites)\n    resume = sorted([(e.coup, e.visites, round(e.victoires / e.visites, 3)) for e in racine.enfants], key=lambda t: -t[1])\n    return meilleur.coup, resume[:3]\n\nif __name__ == \"__main__\":\n    g = (1, 1, 0, -1, -1, 0, 0, 0, 0)\n    coup, top3 = mcts(g, joueur=1, iterations=600, graine=42)\n    print(f\"MCTS recommande la case {coup} ; Top-3 (coup, visites, taux_gain) : {top3}\")\n",
+          "complexity": {
+            "time": "O(iterations · longueur_partie)",
+            "space": "O(iterations)"
+          },
+          "expected_output": "MCTS recommande la case 2 ; Top-3 (coup, visites, taux_gain) : [(2, 516, 1.0), (5, 37, 0.568), (6, 20, 0.325)]",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Le premier terme w_i/n_i assure l'exploitation (coups forts) ; le second terme c·√(ln(N)/n_i) assure l'exploration (coups peu testés)."
+          ]
+        }
+      ],
+      "pitfalls": [
+        "Confondre l'appel Négamax : on doit inverser ET permuter les bornes : -negamax(..., -beta, -alpha) !",
+        "Dans une fonction heuristique à profondeur bornée, oublier de valoriser une victoire rapide (+1000 + prof_restante) par rapport à une victoire lente.",
+        "Mettre en cache la valeur d'une position ayant subi une coupure α ou β sans stocker son type de borne (EXACT / LOWER / UPPER)."
+      ],
+      "exercises": [
+        {
+          "title": "Démonstration de correction d'Alpha-Beta",
+          "statement": "Montrer que si un nœud MIN est coupé dès que v ≤ α, la valeur exacte renvoyée à la racine reste identique à celle de Minimax.",
+          "solution": "Soit v* la vraie valeur Minimax du nœud MIN courant. Puisque v* est le minimum sur tous ses fils, v* ≤ v ≤ α. Or α est déjà garanti par MAX à un ancêtre du nœud courant : MAX préférera donc la branche donnant α (ou une meilleure valeur encore) plutôt que ce nœud MIN. La valeur précise de v* n'affecte jamais la décision de MAX."
+        }
+      ]
+    },
+    {
+      "id": "m7_concours_projets",
+      "number": 7,
+      "title": "Synthèse Concours, Benchmarks et Lecteur d'animations HTML",
+      "summary": "Tableau comparatif complet de complexité, deux mini-projets corrigés (Puissance 4 Alpha-Beta & Pipeline IA comparé), fiche de révision écrits/oraux et lecteur visuel HTML5/Canvas.",
+      "objectives": [
+        "Mémoriser en un coup d'œil les complexités et hypothèses d'utilisation de chaque algorithme du programme.",
+        "Implémenter une heuristique tactique et un undo en place (jouer/annuler) pour un jeu sur grille.",
+        "Visualiser les animations JSON directement dans un navigateur."
+      ],
+      "concepts": [
+        {
+          "name": "Tableau comparatif de synthèse (concours)",
+          "comparison_table": [
+            {
+              "algo": "k-NN",
+              "type": "Supervisé",
+              "temps": "Fit O(1) / Pred O(n·p + n log k)",
+              "espace": "O(n·p)",
+              "hyperparams": "k, distance, pondération"
+            },
+            {
+              "algo": "k-means (Lloyd)",
+              "type": "Non supervisé",
+              "temps": "O(T·k·n·p)",
+              "espace": "O(n·p)",
+              "hyperparams": "k, init (k-means++)"
+            },
+            {
+              "algo": "Arbre ID3 / CART",
+              "type": "Supervisé",
+              "temps": "Pred O(prof)",
+              "espace": "O(nb nœuds)",
+              "hyperparams": "max_depth, min_samples, critère"
+            },
+            {
+              "algo": "Attracteurs",
+              "type": "Jeu complet (cycles OK)",
+              "temps": "O(|S| + |A|)",
+              "espace": "O(|S| + |A|)",
+              "hyperparams": "Aucun (exact)"
+            },
+            {
+              "algo": "Minimax",
+              "type": "Jeu (arbre)",
+              "temps": "O(b^d)",
+              "espace": "O(b·d)",
+              "hyperparams": "profondeur d, heuristique h"
+            },
+            {
+              "algo": "Alpha-Beta",
+              "type": "Jeu (arbre)",
+              "temps": "O(b^{d/2}) à O(b^d)",
+              "espace": "O(b·d)",
+              "hyperparams": "d, h, ordonnancement"
+            },
+            {
+              "algo": "MCTS (UCB1)",
+              "type": "Jeu (simulation)",
+              "temps": "O(iter · L)",
+              "espace": "O(iter)",
+              "hyperparams": "nb itérations, constante c"
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m7_decision_guide",
+          "title": "Arbre de choix : quel algorithme utiliser face à un sujet de concours ?",
+          "format": "ascii",
+          "content": "  Problème de données ?\n   ├─ Pas d'étiquettes y  --> k-means (+ coude / k-means++)\n   └─ Étiquettes y présentes :\n       ├─ Données tabulaires interprétables / échelles mixtes --> Arbre (ID3 / CART)\n       └─ Géométrie locale simple (normaliser !)             --> k-NN (+ k-fold)\n\n  Problème de jeu à 2 joueurs (somme nulle, info complète) ?\n   ├─ Petit graphe (≤ 10^5 états, cycles possibles)          --> Attracteurs (G/P/N)\n   ├─ Somme de tas indépendants impartiaux                   --> Nim (XOR) / Grundy (mex)\n   └─ Arbre gigantesque (Puissance 4, Échecs, Awale)         --> Alpha-Beta + heuristique (+ cache) ou MCTS"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m7_p4_speedup",
+          "title": "Gain mesuré d'Alpha-Beta sur Mini Puissance 4 (5×6)",
+          "format": "step_animation",
+          "frames": [
+            {
+              "prof": 3,
+              "minimax_nodes": 259,
+              "alphabeta_nodes": 98,
+              "speedup": 2.64,
+              "value": 3
+            },
+            {
+              "prof": 4,
+              "minimax_nodes": 1554,
+              "alphabeta_nodes": 406,
+              "speedup": 3.83,
+              "value": 12
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m7_exo_puissance4_ab",
+          "title": "Problème corrigé 1 : Mini Puissance 4 (5×6) — Benchmark Minimax vs Alpha-Beta",
+          "language": "python",
+          "filename_hint": "puissance4_benchmark.py",
+          "difficulty": "Concours Mines/Centrale",
+          "description": "Modifie la grille en place avec jouer/annuler (zéro copie mémoire !), ordonne les colonnes du centre vers les bords et mesure exactement le speedup à profondeur 3 et 4.",
+          "code": "import math\nfrom typing import List\n\nclass Puissance4:\n    \"\"\"Mini Puissance 4 (5 lignes x 6 colonnes) pour benchmarker Minimax vs Alpha-Beta.\"\"\"\n    def __init__(self, lignes: int = 5, cols: int = 6):\n        self.L, self.C = lignes, cols\n        self.grille = [[0] * cols for _ in range(lignes)]\n\n    def coups_valides(self) -> List[int]:\n        centre = self.C // 2\n        ordre = sorted(range(self.C), key=lambda c: abs(c - centre))\n        return [c for c in ordre if self.grille[0][c] == 0]\n\n    def jouer(self, col: int, joueur: int) -> int:\n        for r in range(self.L - 1, -1, -1):\n            if self.grille[r][col] == 0:\n                self.grille[r][col] = joueur\n                return r\n        raise ValueError(\"Colonne pleine\")\n\n    def annuler(self, r: int, col: int):\n        self.grille[r][col] = 0\n\n    def a_gagne(self, joueur: int) -> bool:\n        G, L, C = self.grille, self.L, self.C\n        for r in range(L):\n            for c in range(C):\n                if G[r][c] != joueur: continue\n                for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):\n                    if all(0 <= r + k * dr < L and 0 <= c + k * dc < C and G[r + k * dr][c + k * dc] == joueur for k in range(4)):\n                        return True\n        return False\n\n    def heuristique(self, joueur: int) -> int:\n        centre = self.C // 2\n        score = 3 * sum(1 if self.grille[r][centre] == joueur else (-1 if self.grille[r][centre] == -joueur else 0) for r in range(self.L))\n        G, L, C = self.grille, self.L, self.C\n        for r in range(L):\n            for c in range(C):\n                for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):\n                    if 0 <= r + 3 * dr < L and 0 <= c + 3 * dc < C:\n                        fen = [G[r + k * dr][c + k * dc] for k in range(4)]\n                        cj, co, cv = fen.count(joueur), fen.count(-joueur), fen.count(0)\n                        if cj == 3 and cv == 1: score += 10\n                        elif cj == 2 and cv == 2: score += 2\n                        elif co == 3 and cv == 1: score -= 12\n        return score\n\ndef minimax_p4(jeu: Puissance4, prof: int, est_max: bool, stats: dict) -> float:\n    stats[\"noeuds\"] += 1\n    if jeu.a_gagne(1):  return 1000 + prof\n    if jeu.a_gagne(-1): return -1000 - prof\n    coups = jeu.coups_valides()\n    if prof == 0 or not coups: return jeu.heuristique(1)\n    best = -math.inf if est_max else math.inf\n    for c in coups:\n        r = jeu.jouer(c, 1 if est_max else -1)\n        v = minimax_p4(jeu, prof - 1, not est_max, stats)\n        jeu.annuler(r, c)\n        best = max(best, v) if est_max else min(best, v)\n    return best\n\ndef alphabeta_p4(jeu: Puissance4, prof: int, alpha: float, beta: float, est_max: bool, stats: dict) -> float:\n    stats[\"noeuds\"] += 1\n    if jeu.a_gagne(1):  return 1000 + prof\n    if jeu.a_gagne(-1): return -1000 - prof\n    coups = jeu.coups_valides()\n    if prof == 0 or not coups: return jeu.heuristique(1)\n    if est_max:\n        val = -math.inf\n        for c in coups:\n            r = jeu.jouer(c, 1)\n            val = max(val, alphabeta_p4(jeu, prof - 1, alpha, beta, False, stats))\n            jeu.annuler(r, c)\n            alpha = max(alpha, val)\n            if alpha >= beta: break\n        return val\n    val = math.inf\n    for c in coups:\n        r = jeu.jouer(c, -1)\n        val = min(val, alphabeta_p4(jeu, prof - 1, alpha, beta, True, stats))\n        jeu.annuler(r, c)\n        beta = min(beta, val)\n        if alpha >= beta: break\n    return val\n\nif __name__ == \"__main__\":\n    p4 = Puissance4()\n    p4.jouer(2, 1); p4.jouer(2, -1); p4.jouer(3, 1)\n    for prof in (3, 4):\n        st_mm = {\"noeuds\": 0}\n        v_mm = minimax_p4(p4, prof=prof, est_max=False, stats=st_mm)\n        st_ab = {\"noeuds\": 0}\n        v_ab = alphabeta_p4(p4, prof=prof, alpha=-math.inf, beta=math.inf, est_max=False, stats=st_ab)\n        print(f\"Prof {prof} -> Minimax: {v_mm} ({st_mm['noeuds']} nœuds) | Alpha-Beta: {v_ab} ({st_ab['noeuds']} nœuds) | x{st_mm['noeuds']/st_ab['noeuds']:.2f}\")\n",
+          "complexity": {
+            "time": "Alpha-Beta ÷ 2.64 (d=3) et ÷ 3.83 (d=4)",
+            "space": "O(L·C + d)"
+          },
+          "expected_output": "Prof 3 -> Minimax: 3 (259 nœuds) | Alpha-Beta: 3 (98 nœuds) | x2.64\nProf 4 -> Minimax: 12 (1554 nœuds) | Alpha-Beta: 12 (406 nœuds) | x3.83",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Vérification indispensable : les valeurs retournées par Minimax et Alpha-Beta coïncident exactement (3 et 12) !"
+          ]
+        },
+        {
+          "id": "m7_exo_pipeline_ia",
+          "title": "Problème corrigé 2 : Pipeline IA 2D comparant k-NN (supervisé) et k-means (non supervisé)",
+          "language": "python",
+          "filename_hint": "pipeline_ia_demo.py",
+          "difficulty": "ITC S4",
+          "description": "Génère 3 nuages gaussiens reproductibles, évalue k-NN sur le split test et mesure la pureté des clusters k-means.",
+          "code": "import random\nfrom collections import Counter\nfrom typing import List\n\ndef generer_nuages(graine: int = 7):\n    rng = random.Random(graine)\n    centres = {\"A\": (1.5, 1.5), \"B\": (6.0, 2.0), \"C\": (3.5, 6.0)}\n    X, y = [], []\n    for label, (cx, cy) in centres.items():\n        for _ in range(8):\n            X.append([round(cx + rng.gauss(0, 0.7), 2), round(cy + rng.gauss(0, 0.7), 2)])\n            y.append(label)\n    return X, y\n\ndef dist2(a: List[float], b: List[float]) -> float:\n    return sum((u - v) ** 2 for u, v in zip(a, b))\n\ndef eval_knn_vs_kmeans(graine: int = 7):\n    X, y = generer_nuages(graine)\n    rng = random.Random(graine)\n    idx = list(range(len(X))); rng.shuffle(idx)\n    X_tr, y_tr = [X[i] for i in idx[:18]], [y[i] for i in idx[:18]]\n    X_te, y_te = [X[i] for i in idx[18:]], [y[i] for i in idx[18:]]\n\n    bon = 0\n    for xt, yt in zip(X_te, y_te):\n        voisins = sorted(range(len(X_tr)), key=lambda i: dist2(X_tr[i], xt))[:3]\n        pred = Counter(y_tr[i] for i in voisins).most_common(1)[0][0]\n        bon += (pred == yt)\n    acc_knn = bon / len(y_te)\n\n    centroides = [list(X[0]), list(X[8]), list(X[16])]\n    for _ in range(15):\n        assign = [min(range(3), key=lambda j: dist2(x, centroides[j])) for x in X]\n        for j in range(3):\n            grp = [X[i] for i in range(len(X)) if assign[i] == j]\n            if grp:\n                centroides[j] = [sum(p[d] for p in grp) / len(grp) for d in range(2)]\n    pure = sum(Counter(y[i] for i in range(len(X)) if assign[i] == j).most_common(1)[0][1] for j in range(3)) / len(X)\n    return round(acc_knn, 3), round(pure, 3), [[round(v, 2) for v in c] for c in centroides]\n\nif __name__ == \"__main__\":\n    acc, purete, c = eval_knn_vs_kmeans()\n    print(f\"Accuracy k-NN (test) : {acc} | Pureté k-means (3 clusters) : {purete}\")\n    print(\"Centroïdes retrouvés :\", c)\n",
+          "complexity": {
+            "time": "O(n²)",
+            "space": "O(n)"
+          },
+          "expected_output": "Accuracy k-NN (test) : 1.0 | Pureté k-means (3 clusters) : 1.0\nCentroïdes retrouvés : [[1.5, 1.69], [5.81, 1.97], [3.24, 6.01]]",
+          "verified_in_python": true,
+          "pedagogical_notes": [
+            "Pour k-means, les numéros de clusters (0, 1, 2) sont arbitraires : la 'pureté' est invariante par permutation des identifiants de clusters."
+          ]
+        },
+        {
+          "id": "m7_player_html_canvas",
+          "title": "Lecteur interactif HTML5/Canvas (charge directement ce JSON !)",
+          "language": "html",
+          "filename_hint": "visualiseur_cours.html",
+          "difficulty": "Bonus",
+          "description": "Enregistrez ce bloc en visualiseur_cours.html, ouvrez-le dans votre navigateur, puis sélectionnez cours_ia_jeux_cpge_itc.json pour animer k-means image par image et afficher le SVG animé Alpha-Beta.",
+          "code": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"UTF-8\">\n<title>Visualiseur JSON — Cours IA &amp; Jeux CPGE</title>\n<style>\n  body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 24px; }\n  canvas { background: #1e293b; border-radius: 10px; border: 1px solid #334155; display: block; margin: 12px 0; }\n  button { background: #38bdf8; color: #0f172a; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; margin-right: 8px; }\n  .svg-box { background: #ffffff; border-radius: 10px; padding: 12px; margin-top: 16px; display: inline-block; }\n  pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; color: #7dd3fc; max-height: 300px; }\n</style>\n</head>\n<body>\n<h2>Lecteur interactif — cours_ia_jeux_cpge_itc.json</h2>\n<input type=\"file\" id=\"loader\" accept=\".json\" />\n<p>Animation <b>k-means (Lloyd)</b> pilotée directement par les frames calculées en Python :</p>\n<div>\n  <button id=\"prev\">◀ Préc.</button>\n  <button id=\"play\">▶ Lecture / Pause</button>\n  <button id=\"next\">Suiv. ▶</button>\n  <span id=\"info\">Chargez cours_ia_jeux_cpge_itc.json</span>\n</div>\n<canvas id=\"cv\" width=\"540\" height=\"360\"></canvas>\n<h3>Aperçu SVG animé embarqué (Alpha-Beta)</h3>\n<div id=\"svgSlot\" class=\"svg-box\"></div>\n<h3>Extrait de code Python</h3>\n<pre id=\"codeView\"></pre>\n<script>\nconst colors = [\"#38bdf8\", \"#f97316\", \"#22c55e\", \"#a855f7\"];\nlet frames = [], points = [], idx = 0, timer = null;\nconst ctx = document.getElementById(\"cv\").getContext(\"2d\");\n\nfunction draw() {\n  if (!frames.length) return;\n  const f = frames[idx];\n  ctx.clearRect(0, 0, 540, 360);\n  const sx = x => 45 + x * 70, sy = y => 320 - y * 42;\n  points.forEach((p, i) => {\n    const c = colors[f.assignations[i] % colors.length];\n    const ctr = f.centroides[f.assignations[i]];\n    ctx.strokeStyle = c + \"55\"; ctx.lineWidth = 1.5;\n    ctx.beginPath(); ctx.moveTo(sx(p[0]), sy(p[1])); ctx.lineTo(sx(ctr[0]), sy(ctr[1])); ctx.stroke();\n    ctx.fillStyle = c;\n    ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), 7, 0, Math.PI * 2); ctx.fill();\n  });\n  f.centroides.forEach((c, j) => {\n    ctx.strokeStyle = \"#f8fafc\"; ctx.fillStyle = colors[j % colors.length]; ctx.lineWidth = 2.5;\n    ctx.beginPath(); ctx.rect(sx(c[0]) - 8, sy(c[1]) - 8, 16, 16); ctx.fill(); ctx.stroke();\n  });\n  document.getElementById(\"info\").textContent =\n    `Étape ${idx+1}/${frames.length} | iter=${f.iter} (${f.phase}) | Inertie W = ${f.inertie}`;\n}\n\ndocument.getElementById(\"loader\").addEventListener(\"change\", async e => {\n  const data = JSON.parse(await e.target.files[0].text());\n  const km = data.modules.find(m => m.id === \"m3_kmeans\");\n  const anim = km.animations.find(a => a.format === \"step_animation\");\n  points = anim.points; frames = anim.frames; idx = 0; draw();\n  const ab = data.modules.find(m => m.id === \"m6_minimax_alphabeta\");\n  const svgAnim = ab.animations.find(a => a.format === \"svg_animated\");\n  if (svgAnim) document.getElementById(\"svgSlot\").innerHTML = svgAnim.content;\n  document.getElementById(\"codeView\").textContent = km.code_blocks[0].code;\n});\ndocument.getElementById(\"prev\").onclick = () => { idx = Math.max(0, idx - 1); draw(); };\ndocument.getElementById(\"next\").onclick = () => { idx = Math.min(frames.length - 1, idx + 1); draw(); };\ndocument.getElementById(\"play\").onclick = () => {\n  if (timer) { clearInterval(timer); timer = null; return; }\n  timer = setInterval(() => { idx = (idx + 1) % frames.length; draw(); }, 950);\n};\n</script>\n</body>\n</html>",
+          "complexity": {
+            "time": "Temps réel 60 fps",
+            "space": "Négligeable"
+          },
+          "expected_output": "(Page HTML/JS autonome : ouvrir dans un navigateur puis charger cours_ia_jeux_cpge_itc.json)",
+          "verified_in_python": false,
+          "pedagogical_notes": [
+            "100% hors-ligne, aucune dépendance externe (ni CDN ni bibliothèque JS)."
+          ]
+        }
+      ],
+      "pitfalls": [
+        "Copier la grille entière (deepcopy) à chaque appel récursif Minimax/Alpha-Beta : privilégier jouer/annuler en place (ou tuple immuable pour les très petites grilles comme Morpion).",
+        "Ne pas vérifier sur de petits exemples que votre Alpha-Beta retourne strictement la même valeur que Minimax."
+      ],
+      "concours_checklist": [
+        "Normalisation fit sur train seul / validation croisée k-fold pour choisir k.",
+        "Preuve de terminaison de k-means par décroissance stricte de l'inertie W.",
+        "Formules exactes de Gini, Entropie de Shannon et Gain d'information (+ inégalité de Jensen).",
+        "Algorithme des attracteurs sur graphe AVEC cycles (degrés sortants, BFS transposé, statut N).",
+        "Théorème de Bouton (XOR) pour Nim et invariants α / β + coupure α ≥ β.",
+        "Symétrie Négamax : -negamax(succ, -j, -beta, -alpha) et complexité O(b^{d/2})."
+      ]
+    }
+  ]
+}

@@ -26,7 +26,7 @@ export { animationBlock, exerciseBlock, illustrationBlock, norm, normTitle };
  */
 function wrapBareMath(segment: string): string {
   return segment.replace(
-    /\b(?:O|Theta|Omega|Θ)\((?:[^()]|\([^()]*\))*\)|\blog_2\((?:[^()]|\([^()]*\))*\)|\b[A-Za-z]\^\d+\b|\b\d+\^[A-Za-z]\b|\b\d+\^\d+\b/g,
+    /\b(?:O|Theta|Omega|Θ)\((?:[^()]|\([^()]*\))*\)|\blog_2\((?:[^()]|\([^()]*\))*\)|\b[A-Za-z]\^\d+\b|\b\d+\^[A-Za-z]\b|\b\d+\^-?\d+\b/g,
     (match) => {
       const inner = match
         .replace(/\bTheta\b/g, "\\Theta")
@@ -49,7 +49,12 @@ function wrapBareMathOutsideSegments(value: string): string {
 
 /** Prose des cours d’informatique : normalisation riche sans backticks résiduels. */
 export function normInfo(value: string | undefined | null): string | undefined {
-  const normalized = norm(value);
+  if (typeof value !== "string") return undefined;
+  // Puissances Python en prose (`2**-53`, `x**2`) : `**` y est un opérateur,
+  // pas du gras Markdown — on le convertit en exposant `^` avant normalisation
+  // (le gras légitime, précédé d’un espace ou suivi d’une ponctuation, est intact).
+  const powered = value.replace(/([A-Za-z0-9_)\]])\*\*(?=[-\dA-Za-z_(])/g, "$1^");
+  const normalized = norm(powered);
   if (!normalized) return normalized;
   return wrapBareMathOutsideSegments(normalized).replace(/`/g, "");
 }
@@ -70,6 +75,9 @@ export function frameCaption(frames: unknown[] | undefined): string | undefined 
     "message",
     "note",
     "decision",
+    "event",
+    "phase",
+    "etat",
   ];
   const parts: string[] = [];
   for (const frame of frames ?? []) {

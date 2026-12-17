@@ -1,0 +1,766 @@
+{
+  "schema_version": "1.0",
+  "titre": "Méthodes de programmation et analyse des algorithmes",
+  "programme": "CPGE MPSI — Informatique Tronc Commun (ITC)",
+  "langage": "python",
+  "version_langage_recommandee": "Python 3.10+",
+  "prerequis": [
+    "Bases de Python : types scalaires, listes, tuples, dictionnaires, ensembles",
+    "Structures de contrôle : conditions, boucles for et while, fonctions",
+    "Raisonnement par récurrence et manipulations simples de sommes et logarithmes"
+  ],
+  "objectifs_pedagogiques": [
+    "Spécifier une fonction (préconditions, postconditions) et construire un jeu de tests pertinents",
+    "Prouver la terminaison (variant) et la correction partielle (invariant) d'une boucle",
+    "Évaluer la complexité temporelle et spatiale dans le pire cas, le meilleur cas et en moyenne",
+    "Concevoir et analyser des algorithmes récursifs et de type diviser pour régner",
+    "Maîtriser la recherche dichotomique et les tris classiques (insertion, fusion, rapide)",
+    "Identifier la logique d'une approche gloutonne, ses preuves d'optimalité et ses contre-exemples"
+  ],
+  "chapitres": [
+    {
+      "id": "ch1_specification_tests",
+      "numero": 1,
+      "titre": "Spécification, programmation défensive et tests",
+      "resume": "Avant d'écrire une boucle, on définit précisément le contrat d'une fonction : ce qu'elle attend en entrée (préconditions) et ce qu'elle garantit en sortie (postconditions), puis on vérifie ce contrat sur les cas nominaux et les cas limites.",
+      "concepts_cles": [
+        {
+          "terme": "Précondition",
+          "definition": "Condition portant sur les arguments d'entrée que l'appelant doit respecter pour que le comportement de la fonction soit garanti."
+        },
+        {
+          "terme": "Postcondition",
+          "definition": "Propriété garantie sur la valeur retournée (et les éventuels effets de bord) dès lors que les préconditions sont satisfaites."
+        },
+        {
+          "terme": "Assertion (assert)",
+          "definition": "Instruction qui vérifie une condition booléenne à l'exécution et lève AssertionError si elle est fausse. Utile pour vérifier préconditions, invariants et tests unitaires."
+        },
+        {
+          "terme": "Cas limites",
+          "definition": "Entrées particulières où apparaissent la majorité des erreurs : tableau vide, singleton, valeur absente, doublons, bornes 0 ou n-1."
+        }
+      ],
+      "blocs_code": [
+        {
+          "id": "sp_fonction_specifiee",
+          "titre": "Fonction spécifiée avec contrat, typage et tests unitaires",
+          "langage": "python",
+          "description": "Recherche de l'indice du maximum d'une liste non vide (en cas d'égalité, renvoie la première occurrence).",
+          "code": "def indice_maximum(tab: list[float]) -> int:\n    \"\"\"Renvoie le plus petit indice i tel que tab[i] == max(tab).\n\n    Précondition : len(tab) >= 1\n    Postcondition : 0 <= i < len(tab), tab[i] >= tab[k] pour tout k,\n                    et tab[k] < tab[i] pour tout k < i.\n    \"\"\"\n    assert len(tab) >= 1, 'Le tableau ne doit pas être vide'\n    idx_max = 0\n    for i in range(1, len(tab)):\n        if tab[i] > tab[idx_max]:  # '>' strict conserve la première occurrence\n            idx_max = i\n    return idx_max\n\n\ndef tester_indice_maximum() -> None:\n    # Cas nominal\n    assert indice_maximum([3, 7, 2, 9, 4]) == 3\n    # Cas limites : singleton, maximum en début, en fin, valeurs négatives, doublons\n    assert indice_maximum([42]) == 0\n    assert indice_maximum([10, 5, 2]) == 0\n    assert indice_maximum([1, 2, 10]) == 2\n    assert indice_maximum([-8, -3, -10]) == 1\n    assert indice_maximum([5, 9, 9, 2]) == 1\n\ntester_indice_maximum()",
+          "complexite_temps": "O(n)",
+          "complexite_espace": "O(1)",
+          "trace_ou_sortie": "Aucune exception levée : tous les tests passent.",
+          "points_attention": [
+            "Remplacer '>' par '>=' renvoie la dernière occurrence au lieu de la première.",
+            "Initialiser val_max = 0 au lieu de tab[0] échoue si tous les éléments sont négatifs."
+          ]
+        },
+        {
+          "id": "sp_pieges_python",
+          "titre": "Pièges classiques en Python : flottants, aliasing et effets de bord",
+          "langage": "python",
+          "description": "Trois bugs omniprésents dans les copies de concours et les TP.",
+          "code": "# 1. Comparaison de flottants (norme IEEE 754)\nassert (0.1 + 0.2) != 0.3\nEPS = 1e-9\nassert abs((0.1 + 0.2) - 0.3) < EPS\n\n# 2. Aliasing dans une matrice : [[0]*m]*n partage la même ligne en mémoire !\nmauvaise = [[0] * 3] * 2\nmauvaise[0][1] = 99\nassert mauvaise == [[0, 99, 0], [0, 99, 0]]  # Bug !\n\nbonne = [[0] * 3 for _ in range(2)]\nbonne[0][1] = 99\nassert bonne == [[0, 99, 0], [0, 0, 0]]      # Correct\n\n# 3. Mutabilité des paramètres : ne pas modifier la liste appelante sans le documenter\ndef sans_negatifs_pure(tab: list[int]) -> list[int]:\n    return [x for x in tab if x >= 0]\n\n# 4. Valeur par défaut mutable (évaluée une seule fois à la définition !)\ndef ajout_propre(x: int, lst: list[int] | None = None) -> list[int]:\n    if lst is None:\n        lst = []\n    lst.append(x)\n    return lst",
+          "complexite_temps": "O(n*m) pour la construction de la matrice",
+          "complexite_espace": "O(n*m)",
+          "trace_ou_sortie": "Toutes les assertions passent.",
+          "points_attention": [
+            "Ne jamais tester l'égalité exacte entre deux flottants issus d'un calcul.",
+            "Toujours construire un tableau 2D par compréhension [[val] * m for _ in range(n)]."
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "schema_ascii",
+          "titre": "Aliasing mémoire vs lignes indépendantes",
+          "contenu": "mauvaise = [[0]*3]*2        bonne = [[0]*3 for _ in range(2)]\n[ ref_A, ref_A ]            [ ref_A, ref_B ]\n    |      |                    |      |\n    +------+--> [0, 99, 0]      v      v\n                            [0, 99, 0] [0, 0, 0]"
+        }
+      ]
+    },
+    {
+      "id": "ch2_terminaison_correction",
+      "numero": 2,
+      "titre": "Terminaison et correction (variants et invariants de boucle)",
+      "resume": "Pour prouver rigoureusement qu'un algorithme fait ce qu'on attend de lui, on démontre séparément sa terminaison (grâce à un variant) et sa correction partielle (grâce à un invariant). La conjonction des deux forme la correction totale.",
+      "concepts_cles": [
+        {
+          "terme": "Variant de boucle (terminaison)",
+          "definition": "Expression entière v associée à l'état du programme telle que : (1) v >= 0 avant et après chaque itération (ou v >= 0 tant que l'on entre dans la boucle), et (2) v décroît strictement à chaque tour. Comme toute suite strictement décroissante d'entiers naturels est finie, la boucle termine."
+        },
+        {
+          "terme": "Invariant de boucle (correction partielle)",
+          "definition": "Propriété logique P(k) portant sur les variables après k itérations, démontrée en 3 étapes : Initialisation (P(0) vrai avant la boucle), Conservation (P(k) et condition de boucle vraies => P(k+1) vrai), Conclusion (P(k_fin) et négation de la condition => postcondition)."
+        },
+        {
+          "terme": "Correction totale",
+          "definition": "Correction totale = Terminaison + Correction partielle."
+        }
+      ],
+      "blocs_code": [
+        {
+          "id": "corr_division_euclidienne",
+          "titre": "Division euclidienne par soustractions successives",
+          "langage": "python",
+          "description": "Exemple modèle de preuve par variant et invariant.",
+          "code": "def division_euclidienne(a: int, b: int) -> tuple[int, int]:\n    \"\"\"Calcule (q, r) tels que a == b * q + r et 0 <= r < b.\n\n    Précondition : a >= 0 et b > 0\n    Variant : v = r (entier >= 0, décroît de b >= 1 à chaque tour)\n    Invariant : a == b * q + r et r >= 0\n    \"\"\"\n    assert a >= 0 and b > 0\n    q, r = 0, a\n    # Initialisation : a == b*0 + a et a >= 0\n    while r >= b:\n        r -= b  # Conservation : r >= b implique r - b >= 0\n        q += 1  # Conservation : b*(q+1) + (r-b) == b*q + r == a\n    # Conclusion : invariant vrai et r < b => 0 <= r < b et a == b*q + r\n    return q, r\n\nassert division_euclidienne(17, 5) == (3, 2)\nassert division_euclidienne(20, 5) == (4, 0)\nassert division_euclidienne(0, 7) == (0, 0)",
+          "complexite_temps": "O(a / b) = O(q)",
+          "complexite_espace": "O(1)",
+          "trace_ou_sortie": "(3, 2), (4, 0), (0, 0)",
+          "points_attention": [
+            "Si b == 0, le variant ne décroît pas strictement : boucle infinie sans précondition.",
+            "Pour la terminaison d'une boucle for i in range(n), elle est immédiate."
+          ]
+        },
+        {
+          "id": "corr_somme_tableau",
+          "titre": "Somme d'un tableau (invariant de préfixe)",
+          "langage": "python",
+          "description": "Forme standard des invariants sur les boucles for.",
+          "code": "def somme_tableau(tab: list[float]) -> float:\n    \"\"\"Renvoie la somme des éléments de tab.\n\n    Invariant en début d'itération i (0 <= i <= len(tab)) :\n        acc == sum(tab[0:i])\n    \"\"\"\n    acc = 0.0\n    # Init (i=0) : acc == 0.0 == sum(tab[0:0])\n    for i in range(len(tab)):\n        acc += tab[i]  # Maintenant acc == sum(tab[0:i+1])\n    # Fin (i=len(tab)) : acc == sum(tab[0:len(tab)])\n    return acc\n\nassert somme_tableau([]) == 0.0\nassert somme_tableau([1, -2, 5.5]) == 4.5",
+          "complexite_temps": "O(n)",
+          "complexite_espace": "O(1)",
+          "trace_ou_sortie": "0.0, 4.5",
+          "points_attention": [
+            "Préciser toujours la convention : l'invariant est vérifié en début de tour (avant le corps) ou en fin de tour."
+          ]
+        },
+        {
+          "id": "corr_expo_rapide_iter",
+          "titre": "Exponentiation rapide itérative (invariant multiplicatif)",
+          "langage": "python",
+          "description": "Algorithme fondamental de MPSI : calcule x^n en O(log n) multiplications.",
+          "code": "def puissance_rapide_iter(x: float, n: int) -> float:\n    \"\"\"Calcule x**n pour x réel et n entier >= 0.\n\n    Variant : exp (entier >= 0, strictement décroissant : exp // 2 < exp si exp > 0)\n    Invariant : acc * (base ** exp) == x ** n et exp >= 0\n    \"\"\"\n    assert n >= 0\n    acc = 1.0\n    base = x\n    exp = n\n    while exp > 0:\n        if exp % 2 == 1:\n            acc *= base       # acc*base * base**(exp-1) == acc * base**exp\n        base *= base          # (base^2)**(exp//2) == base**(2*(exp//2))\n        exp //= 2\n    # À la sortie : exp == 0 donc acc * base**0 == acc == x**n\n    return acc\n\nassert puissance_rapide_iter(3, 13) == 1594323\nassert puissance_rapide_iter(5, 0) == 1\nassert puissance_rapide_iter(2, 10) == 1024",
+          "complexite_temps": "O(log n)",
+          "complexite_espace": "O(1)",
+          "trace_ou_sortie": "1594323, 1, 1024",
+          "points_attention": [
+            "La propriété clé est : si exp = 2k + 1, x^(2k+1) = x * (x^2)^k ; si exp = 2k, x^(2k) = (x^2)^k.",
+            "À la dernière itération, exp vaut 1 (impair) et la multiplication finale base *= base est faite mais inutile (optimisable)."
+          ]
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_expo_rapide_3_13",
+          "titre": "Animation pas à pas : puissance_rapide_iter(3, 13)",
+          "description": "Vérification numérique de l'invariant acc * base**exp == 3**13 = 1594323 et décroissance du variant exp.",
+          "invariant": "acc * (base ** exp) == 1594323",
+          "variant": "exp",
+          "frames": [
+            {
+              "etape": 0,
+              "phase": "Init",
+              "acc": 1,
+              "base": 3,
+              "exp": 13,
+              "parite": "impair",
+              "calcul_invariant": "1 * 3^13 = 1594323",
+              "ok": true
+            },
+            {
+              "etape": 1,
+              "phase": "Après itér. 1",
+              "acc": 3,
+              "base": 9,
+              "exp": 6,
+              "parite": "pair",
+              "calcul_invariant": "3 * 9^6 = 1594323",
+              "ok": true
+            },
+            {
+              "etape": 2,
+              "phase": "Après itér. 2",
+              "acc": 3,
+              "base": 81,
+              "exp": 3,
+              "parite": "impair",
+              "calcul_invariant": "3 * 81^3 = 1594323",
+              "ok": true
+            },
+            {
+              "etape": 3,
+              "phase": "Après itér. 3",
+              "acc": 243,
+              "base": 6561,
+              "exp": 1,
+              "parite": "impair",
+              "calcul_invariant": "243 * 6561^1 = 1594323",
+              "ok": true
+            },
+            {
+              "etape": 4,
+              "phase": "Sortie (exp == 0)",
+              "acc": 1594323,
+              "base": 43046721,
+              "exp": 0,
+              "parite": "arrêt",
+              "calcul_invariant": "1594323 * 43046721^0 = 1594323",
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch3_complexite",
+      "numero": 3,
+      "titre": "Analyse de la complexité temporelle et spatiale",
+      "resume": "La complexité mesure l'évolution du nombre d'opérations élémentaires (temps) et de la mémoire supplémentaire allouée (espace) en fonction de la taille n des données, indépendamment du matériel.",
+      "concepts_cles": [
+        {
+          "terme": "Notation de Landau O(g(n))",
+          "definition": "f(n) = O(g(n)) signifie qu'il existe C > 0 et n0 ∈ ℕ tels que pour tout n >= n0, |f(n)| <= C * g(n). On ne garde que le terme dominant et on oublie les constantes multiplicatives."
+        },
+        {
+          "terme": "Meilleur cas / pire cas / cas moyen",
+          "definition": "En prépa, sauf mention explicite, on analyse la complexité dans le pire cas : max sur toutes les entrées de taille n."
+        },
+        {
+          "terme": "Coût des opérations Python courantes (taille n)",
+          "definition": "list: accès t[i], len(t), append, pop() en O(1) amorti ; insert(0, x), pop(0), x in t en O(n) ; slice t[a:b] en O(b-a). dict / set: recherche, insertion, suppression en O(1) en moyenne (pire cas O(n))."
+        }
+      ],
+      "blocs_code": [
+        {
+          "id": "cplx_doublons_comparaison",
+          "titre": "Compromis temps-espace : détection de doublons O(n^2) vs O(n)",
+          "langage": "python",
+          "description": "Utiliser un set fait passer la complexité temporelle de quadratique à linéaire moyenne au prix d'une mémoire O(n).",
+          "code": "def contient_doublon_naif(tab: list[int]) -> bool:\n    \"\"\"Complexité pire cas : n(n-1)/2 comparaisons = O(n^2), espace O(1).\"\"\"\n    n = len(tab)\n    for i in range(n):\n        for j in range(i + 1, n):\n            if tab[i] == tab[j]:\n                return True\n    return False\n\n\ndef contient_doublon_set(tab: list[int]) -> bool:\n    \"\"\"Complexité moyenne : O(n) temps, O(n) espace grâce à la table de hachage.\"\"\"\n    vus: set[int] = set()\n    for x in tab:\n        if x in vus:  # O(1) en moyenne\n            return True\n        vus.add(x)    # O(1) en moyenne\n    return False\n\nassert not contient_doublon_naif([1, 2, 3, 4])\nassert contient_doublon_naif([1, 2, 3, 2])\nassert not contient_doublon_set([1, 2, 3, 4])\nassert contient_doublon_set([1, 2, 3, 2])",
+          "complexite_temps": "O(n^2) vs O(n) en moyenne",
+          "complexite_espace": "O(1) vs O(n)",
+          "trace_ou_sortie": "Toutes les assertions passent.",
+          "points_attention": [
+            "Écrire 'if x in liste_vus' avec une list au lieu d'un set reste en O(n^2) caché !"
+          ]
+        },
+        {
+          "id": "cplx_piege_slices",
+          "titre": "Piège des tranches (slices) en récursivité : O(n^2) caché vs O(n)",
+          "langage": "python",
+          "description": "Passer t[1:] copie n-1 éléments à chaque appel : la somme vaut n(n+1)/2.",
+          "code": "def somme_rec_slice(tab: list[int]) -> int:\n    \"\"\"PIÈGE : tab[1:] est en O(len(tab)) => temps total O(n^2) !\"\"\"\n    if len(tab) == 0:\n        return 0\n    return tab[0] + somme_rec_slice(tab[1:])\n\n\ndef somme_rec_indice(tab: list[int], i: int = 0) -> int:\n    \"\"\"CORRECT : passage d'indice en O(1) => temps total O(n), pile O(n).\"\"\"\n    if i == len(tab):\n        return 0\n    return tab[i] + somme_rec_indice(tab, i + 1)\n\nassert somme_rec_slice([1, 2, 3, 4]) == 10\nassert somme_rec_indice([1, 2, 3, 4]) == 10",
+          "complexite_temps": "O(n^2) (slice) vs O(n) (indice)",
+          "complexite_espace": "O(n^2) cumulé (slice) vs O(n) pile (indice)",
+          "trace_ou_sortie": "10, 10",
+          "points_attention": [
+            "Toujours compter le coût des opérations cachées (slices, concaténation de chaînes s += c, x in liste)."
+          ]
+        },
+        {
+          "id": "cplx_mesure_empirique",
+          "titre": "Mesure expérimentale par doublement de taille",
+          "langage": "python",
+          "description": "Permet de vérifier la classe de complexité : si T(2n)/T(n) ≈ 2 → O(n) ; ≈ 4 → O(n^2).",
+          "code": "import time\nfrom collections.abc import Callable\n\ndef ratio_doublement(\n    algo: Callable[[list[int]], object],\n    generateur: Callable[[int], list[int]],\n    tailles: list[int],\n) -> list[tuple[int, float, float | None]]:\n    resultats: list[tuple[int, float, float | None]] = []\n    t_prec: float | None = None\n    for n in tailles:\n        donnee = generateur(n)\n        t0 = time.perf_counter()\n        algo(donnee)\n        t1 = time.perf_counter()\n        dt = t1 - t0\n        ratio = dt / t_prec if t_prec and t_prec > 0 else None\n        resultats.append((n, round(dt, 6), round(ratio, 2) if ratio is not None else None))\n        t_prec = dt\n    return resultats\n\n# Exemple : pire cas (aucun doublon) sur contient_doublon_naif\n# print(ratio_doublement(contient_doublon_naif, lambda n: list(range(n)), [500, 1000, 2000, 4000]))\n# Ratios attendus autour de 4.0 (signature quadratique)",
+          "complexite_temps": "Dépend de l'algorithme mesuré",
+          "complexite_espace": "O(n_max)",
+          "trace_ou_sortie": "Liste de triplets (n, duree_sec, ratio_T2n_sur_Tn).",
+          "points_attention": [
+            "Utiliser time.perf_counter() (horloge monotone haute précision) plutôt que time.time()."
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "donnees_graphique",
+          "titre": "Comparaison numérique des classes de complexité",
+          "axes": {
+            "x": "n (taille de l'entrée)",
+            "y": "ordre de grandeur des opérations"
+          },
+          "valeurs": [
+            {
+              "n": 10,
+              "O(1)": 1,
+              "O(log2 n)": 3.3,
+              "O(n)": 10,
+              "O(n log2 n)": 33,
+              "O(n^2)": 100,
+              "O(2^n)": 1024
+            },
+            {
+              "n": 100,
+              "O(1)": 1,
+              "O(log2 n)": 6.6,
+              "O(n)": 100,
+              "O(n log2 n)": 664,
+              "O(n^2)": 10000,
+              "O(2^n)": "1.27e30"
+            },
+            {
+              "n": 1000,
+              "O(1)": 1,
+              "O(log2 n)": 10.0,
+              "O(n)": 1000,
+              "O(n log2 n)": 9966,
+              "O(n^2)": 1000000,
+              "O(2^n)": "1.07e301"
+            },
+            {
+              "n": 1000000,
+              "O(1)": 1,
+              "O(log2 n)": 19.9,
+              "O(n)": 1000000,
+              "O(n log2 n)": 19931569,
+              "O(n^2)": "1e12",
+              "O(2^n)": "astronomique"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch4_recursivite",
+      "numero": 4,
+      "titre": "Récursivité, pile d'appels et équations de récurrence",
+      "resume": "Une fonction récursive résout un problème en s'appelant sur un ou plusieurs sous-problèmes strictement plus petits jusqu'à atteindre un cas de base. Sa complexité s'étudie via une équation de récurrence sur T(n).",
+      "concepts_cles": [
+        {
+          "terme": "Structure d'une fonction récursive",
+          "definition": "(1) Cas de base (sans appel récursif), (2) Appel(s) récursif(s) sur des arguments faisant décroître strictement un variant entier >= 0, (3) Combinaison des résultats."
+        },
+        {
+          "terme": "Pile d'exécution",
+          "definition": "Chaque appel empile un cadre (variables locales, adresse de retour). En Python, la profondeur maximale vaut par défaut ~1000 (RecursionError au-delà ; consultable via sys.getrecursionlimit())."
+        },
+        {
+          "terme": "Récurrences classiques à connaître",
+          "definition": "T(n) = T(n-1) + O(1) => O(n) | T(n) = T(n/2) + O(1) => O(log n) | T(n) = 2T(n/2) + O(n) => O(n log n) | T(n) = 2T(n-1) + O(1) => O(2^n)."
+        }
+      ],
+      "blocs_code": [
+        {
+          "id": "rec_expo_rapide",
+          "titre": "Exponentiation rapide récursive (sans double appel !)",
+          "langage": "python",
+          "description": "Stocker demi évite de recalculer deux fois le même sous-problème.",
+          "code": "def puissance_rapide_rec(x: float, n: int) -> float:\n    \"\"\"Complexité : T(n) = T(n//2) + O(1) => O(log n) temps et O(log n) pile.\"\"\"\n    assert n >= 0\n    if n == 0:\n        return 1.0\n    demi = puissance_rapide_rec(x, n // 2)\n    if n % 2 == 0:\n        return demi * demi\n    return demi * demi * x\n\n# PIÈGE : écrire 'return p(x, n//2) * p(x, n//2)' donne\n# T(n) = 2*T(n//2) + O(1) = O(n) au lieu de O(log n) !\n\nassert puissance_rapide_rec(2, 5) == 32\nassert puissance_rapide_rec(3, 10) == 59049",
+          "complexite_temps": "O(log n)",
+          "complexite_espace": "O(log n) (pile d'appels)",
+          "trace_ou_sortie": "32, 59049",
+          "points_attention": [
+            "Toujours factoriser les appels récursifs identiques dans une variable locale."
+          ]
+        },
+        {
+          "id": "rec_fibonacci_comparaison",
+          "titre": "Suite de Fibonacci : naïf O(φ^n) vs mémoïsé O(n) vs itératif O(n)/O(1)",
+          "langage": "python",
+          "description": "Illustration spectaculaire du coût des recalculs redondants.",
+          "code": "def fib_naif(n: int) -> int:\n    \"\"\"Exponentiel : T(n) = T(n-1) + T(n-2) + O(1) = O(phi^n), phi ≈ 1.618.\"\"\"\n    assert n >= 0\n    if n <= 1:\n        return n\n    return fib_naif(n - 1) + fib_naif(n - 2)\n\n\ndef fib_memo(n: int, cache: dict[int, int] | None = None) -> int:\n    \"\"\"Récursif mémoïsé : O(n) temps, O(n) espace (cache + pile).\"\"\"\n    assert n >= 0\n    if cache is None:\n        cache = {0: 0, 1: 1}\n    if n not in cache:\n        cache[n] = fib_memo(n - 1, cache) + fib_memo(n - 2, cache)\n    return cache[n]\n\n\ndef fib_iter(n: int) -> int:\n    \"\"\"Itératif optimal : O(n) temps, O(1) espace (hors taille des grands entiers).\"\"\"\n    assert n >= 0\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n\nassert fib_naif(10) == fib_memo(10) == fib_iter(10) == 55\nassert fib_memo(50) == fib_iter(50) == 12586269025",
+          "complexite_temps": "O(φ^n) vs O(n) vs O(n)",
+          "complexite_espace": "O(n) vs O(n) vs O(1)",
+          "trace_ou_sortie": "55, 12586269025",
+          "points_attention": [
+            "Sur fib_naif(50), le programme devient inutilisable (milliards d'appels).",
+            "En Python, la récursivité terminale n'est PAS optimisée par l'interpréteur."
+          ]
+        },
+        {
+          "id": "rec_hanoi",
+          "titre": "Tours de Hanoï (récursivité double canonique)",
+          "langage": "python",
+          "description": "Déplace n disques du piquet source vers cible via aux en exactement 2^n - 1 coups.",
+          "code": "def hanoi(n: int, source: str = 'A', cible: str = 'C', aux: str = 'B') -> list[tuple[str, str]]:\n    \"\"\"Complexité optimale : 2^n - 1 déplacements (impossible de faire moins).\"\"\"\n    assert n >= 0\n    if n == 0:\n        return []\n    mouvements = hanoi(n - 1, source, aux, cible)\n    mouvements.append((source, cible))\n    mouvements.extend(hanoi(n - 1, aux, cible, source))\n    return mouvements\n\nassert hanoi(2) == [('A', 'B'), ('A', 'C'), ('B', 'C')]\nassert len(hanoi(4)) == 15  # 2**4 - 1",
+          "complexite_temps": "Θ(2^n)",
+          "complexite_espace": "Θ(2^n) pour la liste retournée (pile O(n))",
+          "trace_ou_sortie": "[('A', 'B'), ('A', 'C'), ('B', 'C')], 15",
+          "points_attention": [
+            "Exemple où une complexité exponentielle est inévitable car la sortie elle-même a une taille 2^n - 1."
+          ]
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_pile_puissance_2_5",
+          "titre": "Animation de la pile d'appels : puissance_rapide_rec(2, 5)",
+          "frames": [
+            {
+              "etape": 1,
+              "action": "empile",
+              "pile": [
+                "p(2,5)"
+              ],
+              "detail": "n=5 != 0, appelle p(2, 2)"
+            },
+            {
+              "etape": 2,
+              "action": "empile",
+              "pile": [
+                "p(2,5)",
+                "p(2,2)"
+              ],
+              "detail": "n=2 != 0, appelle p(2, 1)"
+            },
+            {
+              "etape": 3,
+              "action": "empile",
+              "pile": [
+                "p(2,5)",
+                "p(2,2)",
+                "p(2,1)"
+              ],
+              "detail": "n=1 != 0, appelle p(2, 0)"
+            },
+            {
+              "etape": 4,
+              "action": "cas_de_base",
+              "pile": [
+                "p(2,5)",
+                "p(2,2)",
+                "p(2,1)",
+                "p(2,0)->1"
+              ],
+              "detail": "n=0, retourne 1.0"
+            },
+            {
+              "etape": 5,
+              "action": "depile",
+              "pile": [
+                "p(2,5)",
+                "p(2,2)",
+                "p(2,1)->2"
+              ],
+              "detail": "1*1*2 = 2.0 (n=1 impair)"
+            },
+            {
+              "etape": 6,
+              "action": "depile",
+              "pile": [
+                "p(2,5)",
+                "p(2,2)->4"
+              ],
+              "detail": "2*2 = 4.0 (n=2 pair)"
+            },
+            {
+              "etape": 7,
+              "action": "depile",
+              "pile": [
+                "p(2,5)->32"
+              ],
+              "detail": "4*4*2 = 32.0 (n=5 impair)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch5_recherche_tris",
+      "numero": 5,
+      "titre": "Recherche dichotomique et algorithmes de tri classiques",
+      "resume": "Le paradigme Diviser pour régner (découper en sous-problèmes indépendants, résoudre récursivement, combiner) permet d'atteindre O(log n) pour la recherche et O(n log n) pour le tri.",
+      "concepts_cles": [
+        {
+          "terme": "Recherche dichotomique",
+          "definition": "Précondition indispensable : tableau TRIÉ. À chaque étape on divise par deux la longueur de la zone de recherche [g, d]. Invariant : si cible ∈ tab, alors son indice appartient à [g, d]. Variant : d - g + 1."
+        },
+        {
+          "terme": "Tri en place et tri stable",
+          "definition": "En place : espace auxiliaire O(1) (ou O(log n) de pile pour le tri rapide). Stable : préserve l'ordre relatif initial des éléments égaux."
+        }
+      ],
+      "tableau_comparatif_tris": [
+        {
+          "algorithme": "Tri par insertion",
+          "meilleur_cas": "O(n)",
+          "moyen": "O(n^2)",
+          "pire_cas": "O(n^2)",
+          "espace_aux": "O(1)",
+          "stable": true,
+          "en_place": true
+        },
+        {
+          "algorithme": "Tri par sélection",
+          "meilleur_cas": "O(n^2)",
+          "moyen": "O(n^2)",
+          "pire_cas": "O(n^2)",
+          "espace_aux": "O(1)",
+          "stable": false,
+          "en_place": true
+        },
+        {
+          "algorithme": "Tri fusion",
+          "meilleur_cas": "O(n log n)",
+          "moyen": "O(n log n)",
+          "pire_cas": "O(n log n)",
+          "espace_aux": "O(n)",
+          "stable": true,
+          "en_place": false
+        },
+        {
+          "algorithme": "Tri rapide (Lomuto)",
+          "meilleur_cas": "O(n log n)",
+          "moyen": "O(n log n)",
+          "pire_cas": "O(n^2)",
+          "espace_aux": "O(log n) moy. / O(n) pire",
+          "stable": false,
+          "en_place": true
+        }
+      ],
+      "blocs_code": [
+        {
+          "id": "algo_dichotomie",
+          "titre": "Recherche dichotomique : versions itérative et récursive",
+          "langage": "python",
+          "description": "Renvoie un indice de cible dans un tableau trié par ordre croissant, ou -1 si absent.",
+          "code": "def recherche_dicho_iter(tab: list[int], cible: int) -> int:\n    \"\"\"Complexité : O(log n) temps, O(1) espace.\"\"\"\n    g, d = 0, len(tab) - 1\n    while g <= d:\n        m = (g + d) // 2\n        if tab[m] == cible:\n            return m\n        elif tab[m] < cible:\n            g = m + 1\n        else:\n            d = m - 1\n    return -1\n\n\ndef recherche_dicho_rec(tab: list[int], cible: int, g: int = 0, d: int | None = None) -> int:\n    \"\"\"Complexité : O(log n) temps, O(log n) pile (AUCUN slicing !).\"\"\"\n    if d is None:\n        d = len(tab) - 1\n    if g > d:\n        return -1\n    m = (g + d) // 2\n    if tab[m] == cible:\n        return m\n    if tab[m] < cible:\n        return recherche_dicho_rec(tab, cible, m + 1, d)\n    return recherche_dicho_rec(tab, cible, g, m - 1)\n\nL = [1, 6, 8, 12, 21, 22, 30, 33, 45, 56]\nassert recherche_dicho_iter(L, 33) == 7\nassert recherche_dicho_iter(L, 19) == -1\nassert recherche_dicho_rec(L, 1) == 0\nassert recherche_dicho_rec([], 5) == -1",
+          "complexite_temps": "O(log n)",
+          "complexite_espace": "O(1) itératif / O(log n) récursif",
+          "trace_ou_sortie": "7, -1, 0, -1",
+          "points_attention": [
+            "Utiliser g = m (au lieu de m + 1) ou d = m (au lieu de m - 1) peut provoquer une boucle infinie.",
+            "En cas de slicing tab[m+1:], la complexité dégénère en O(n) au lieu de O(log n) !"
+          ]
+        },
+        {
+          "id": "algo_tri_insertion",
+          "titre": "Tri par insertion (en place et stable)",
+          "langage": "python",
+          "description": "Idéal pour les petits tableaux ou les tableaux presque triés (O(n) si déjà trié).",
+          "code": "def tri_insertion(tab: list[int]) -> None:\n    \"\"\"Trie tab en place par ordre croissant.\n\n    Invariant en début d'itération i : le préfixe tab[0:i] est trié\n    et contient les mêmes éléments qu'initialement (permutation).\n    \"\"\"\n    for i in range(1, len(tab)):\n        cle = tab[i]\n        j = i - 1\n        while j >= 0 and tab[j] > cle:  # '>' strict garantit la stabilité\n            tab[j + 1] = tab[j]\n            j -= 1\n        tab[j + 1] = cle\n\ntest = [5, 2, 4, 6, 1, 3]\ntri_insertion(test)\nassert test == [1, 2, 3, 4, 5, 6]",
+          "complexite_temps": "O(n) meilleur cas, O(n^2) pire cas",
+          "complexite_espace": "O(1)",
+          "trace_ou_sortie": "[1, 2, 3, 4, 5, 6]",
+          "points_attention": [
+            "Tester 'j >= 0 and tab[j] > cle' dans cet ordre (évaluation paresseuse) pour éviter tab[-1] !"
+          ]
+        },
+        {
+          "id": "algo_tri_fusion",
+          "titre": "Tri fusion (Diviser pour régner, O(n log n) garanti)",
+          "langage": "python",
+          "description": "Découpe en deux moitiés, trie récursivement, puis fusionne deux listes triées en temps linéaire.",
+          "code": "def fusion(gauche: list[int], droite: list[int]) -> list[int]:\n    \"\"\"Fusionne deux listes triées en O(len(gauche) + len(droite)).\"\"\"\n    res: list[int] = []\n    i = j = 0\n    while i < len(gauche) and j < len(droite):\n        if gauche[i] <= droite[j]:  # '<=' préserve la stabilité\n            res.append(gauche[i])\n            i += 1\n        else:\n            res.append(droite[j])\n            j += 1\n    res.extend(gauche[i:])\n    res.extend(droite[j:])\n    return res\n\n\ndef tri_fusion(tab: list[int]) -> list[int]:\n    \"\"\"Renvoie une nouvelle liste triée. T(n) = 2*T(n/2) + O(n) => O(n log n).\"\"\"\n    n = len(tab)\n    if n <= 1:\n        return tab[:]\n    m = n // 2\n    return fusion(tri_fusion(tab[:m]), tri_fusion(tab[m:]))\n\nassert tri_fusion([38, 27, 43, 3, 9, 82, 10]) == [3, 9, 10, 27, 38, 43, 82]\nassert tri_fusion([]) == []",
+          "complexite_temps": "Θ(n log n) dans tous les cas",
+          "complexite_espace": "O(n)",
+          "trace_ou_sortie": "[3, 9, 10, 27, 38, 43, 82], []",
+          "points_attention": [
+            "Ici les slices tab[:m] et tab[m:] coûtent O(n), soit exactement le même ordre que fusion : ils ne dégradent pas le O(n log n).",
+            "Contrairement au tri par insertion, tri_fusion ne modifie pas tab sur place."
+          ]
+        },
+        {
+          "id": "algo_tri_rapide",
+          "titre": "Tri rapide en place (partition de Lomuto + choix aléatoire du pivot)",
+          "langage": "python",
+          "description": "Très rapide en pratique ; la randomisation du pivot évite le pire cas O(n^2) sur une liste déjà triée.",
+          "code": "import random\n\ndef partition(tab: list[int], g: int, d: int) -> int:\n    \"\"\"Partitionne tab[g..d] autour du pivot tab[d].\n\n    Invariant de la boucle for j in range(g, d) :\n        - tab[g..i-1] <= pivot\n        - tab[i..j-1] >  pivot\n    \"\"\"\n    # Pivot aléatoire pour éviter le pire cas systématique sur entrée triée\n    k = random.randint(g, d)\n    tab[k], tab[d] = tab[d], tab[k]\n    pivot = tab[d]\n    i = g\n    for j in range(g, d):\n        if tab[j] <= pivot:\n            tab[i], tab[j] = tab[j], tab[i]\n            i += 1\n    tab[i], tab[d] = tab[d], tab[i]\n    return i\n\n\ndef tri_rapide_rec(tab: list[int], g: int, d: int) -> None:\n    if g < d:\n        p = partition(tab, g, d)\n        tri_rapide_rec(tab, g, p - 1)\n        tri_rapide_rec(tab, p + 1, d)\n\n\ndef tri_rapide(tab: list[int]) -> None:\n    tri_rapide_rec(tab, 0, len(tab) - 1)\n\ndata = [5, 2, 4, 6, 1, 3]\ntri_rapide(data)\nassert data == [1, 2, 3, 4, 5, 6]",
+          "complexite_temps": "O(n log n) en moyenne, O(n^2) pire cas",
+          "complexite_espace": "O(log n) en moyenne (pile), O(n) pire cas",
+          "trace_ou_sortie": "[1, 2, 3, 4, 5, 6]",
+          "points_attention": [
+            "Si le pivot tombe systématiquement sur le min ou le max, T(n) = T(n-1) + O(n) => O(n^2).",
+            "Sans appel à random, une liste déjà triée déclenche ce pire cas."
+          ]
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_tri_insertion",
+          "titre": "Animation pas à pas : tri_insertion([5, 2, 4, 6, 1, 3])",
+          "frames": [
+            {
+              "etape": 0,
+              "i": 0,
+              "cle": null,
+              "tab": [
+                5,
+                2,
+                4,
+                6,
+                1,
+                3
+              ],
+              "zone_triee_fin": 0,
+              "note": "Init : [5] est trié"
+            },
+            {
+              "etape": 1,
+              "i": 1,
+              "cle": 2,
+              "tab": [
+                2,
+                5,
+                4,
+                6,
+                1,
+                3
+              ],
+              "zone_triee_fin": 1,
+              "note": "Décale 5, insère 2"
+            },
+            {
+              "etape": 2,
+              "i": 2,
+              "cle": 4,
+              "tab": [
+                2,
+                4,
+                5,
+                6,
+                1,
+                3
+              ],
+              "zone_triee_fin": 2,
+              "note": "Décale 5, insère 4"
+            },
+            {
+              "etape": 3,
+              "i": 3,
+              "cle": 6,
+              "tab": [
+                2,
+                4,
+                5,
+                6,
+                1,
+                3
+              ],
+              "zone_triee_fin": 3,
+              "note": "Déjà à sa place (5 <= 6)"
+            },
+            {
+              "etape": 4,
+              "i": 4,
+              "cle": 1,
+              "tab": [
+                1,
+                2,
+                4,
+                5,
+                6,
+                3
+              ],
+              "zone_triee_fin": 4,
+              "note": "Décale 6, 5, 4, 2, insère 1"
+            },
+            {
+              "etape": 5,
+              "i": 5,
+              "cle": 3,
+              "tab": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "zone_triee_fin": 5,
+              "note": "Décale 6, 5, 4, insère 3 -> Trié"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch6_gloutons",
+      "numero": 6,
+      "titre": "Algorithmes gloutons",
+      "resume": "Un algorithme glouton construit une solution étape par étape en choisissant à chaque fois l'option qui paraît localement optimale, sans jamais revenir sur ses choix. C'est rapide mais pas toujours optimal globalement.",
+      "concepts_cles": [
+        {
+          "terme": "Principe et limites",
+          "definition": "On obtient presque toujours une solution valide très vite, mais l'optimalité globale exige une preuve (souvent un argument d'échange : montrer qu'on peut transformer toute solution optimale en la solution gloutonne sans dégrader le score)."
+        },
+        {
+          "terme": "Système canonique (rendu de monnaie)",
+          "definition": "Système de pièces pour lequel l'algorithme glouton donne toujours le nombre minimal de pièces (ex : système euro [200, 100, 50, 20, 10, 5, 2, 1])."
+        }
+      ],
+      "blocs_code": [
+        {
+          "id": "glouton_rendu_monnaie",
+          "titre": "Rendu de monnaie glouton et contre-exemple non canonique",
+          "langage": "python",
+          "description": "Optimal pour le système euro, mais sous-optimal pour [4, 3, 1] avec montant = 6.",
+          "code": "def rendu_monnaie_glouton(montant: int, pieces: list[int]) -> list[int]:\n    \"\"\"Précondition : montant >= 0, pieces triées par ordre décroissant et contenant 1.\"\"\"\n    assert montant >= 0\n    reste = montant\n    solution: list[int] = []\n    for p in pieces:\n        while reste >= p:\n            solution.append(p)\n            reste -= p\n    assert reste == 0\n    return solution\n\neuros = [200, 100, 50, 20, 10, 5, 2, 1]\nassert rendu_monnaie_glouton(47, euros) == [20, 20, 5, 2]\n\n# Contre-exemple célèbre : optimal = [3, 3] (2 pièces), glouton = [4, 1, 1] (3 pièces)\nassert rendu_monnaie_glouton(6, [4, 3, 1]) == [4, 1, 1]",
+          "complexite_temps": "O(len(pieces) + len(solution)) (améliorable avec // et % en O(len(pieces)))",
+          "complexite_espace": "O(len(solution))",
+          "trace_ou_sortie": "[20, 20, 5, 2], [4, 1, 1]",
+          "points_attention": [
+            "Ne jamais supposer qu'un glouton est optimal sans démonstration ou vérification de canonicité."
+          ]
+        },
+        {
+          "id": "glouton_selection_activites",
+          "titre": "Sélection d'activités (ordonnancement d'intervalles)",
+          "langage": "python",
+          "description": "Stratégie gloutonne optimale : trier par date de fin croissante (preuve par argument d'échange).",
+          "code": "def selection_activites(activites: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    \"\"\"Renvoie un sous-ensemble maximal d'activités (début, fin) deux à deux compatibles.\"\"\"\n    triees = sorted(activites, key=lambda act: act[1])\n    selection: list[tuple[int, int]] = []\n    fin_courante = float('-inf')\n    for debut, fin in triees:\n        assert debut <= fin\n        if debut >= fin_courante:\n            selection.append((debut, fin))\n            fin_courante = fin\n    return selection\n\nplanning = [(1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11), (8, 12), (2, 14), (12, 16)]\nassert selection_activites(planning) == [(1, 4), (5, 7), (8, 11), (12, 16)]",
+          "complexite_temps": "O(n log n) (dominé par le tri)",
+          "complexite_espace": "O(n)",
+          "trace_ou_sortie": "[(1, 4), (5, 7), (8, 11), (12, 16)]",
+          "points_attention": [
+            "Trier par date de début croissante ou par durée minimale ne donne PAS toujours l'optimum !"
+          ]
+        },
+        {
+          "id": "glouton_contre_exemple_sac",
+          "titre": "Contre-exemple : sac à dos 0/1 par ratio valeur/poids",
+          "langage": "python",
+          "description": "Le glouton par ratio décroissant est optimal pour le sac à dos fractionnaire, pas pour le 0/1.",
+          "code": "def sac_01_glouton(objets: list[tuple[int, int]], capacite: int) -> tuple[int, list[tuple[int, int]]]:\n    \"\"\"objets : liste de (valeur, poids). Heuristique non optimale en 0/1.\"\"\"\n    tries = sorted(objets, key=lambda o: o[0] / o[1], reverse=True)\n    valeur_tot = 0\n    poids_tot = 0\n    pris: list[tuple[int, int]] = []\n    for v, w in tries:\n        if poids_tot + w <= capacite:\n            pris.append((v, w))\n            valeur_tot += v\n            poids_tot += w\n    return valeur_tot, pris\n\n# Optimal : prendre (5, 5) + (5, 5) = valeur 10 pour poids 10\n# Glouton prend (7, 6) car 7/6 ≈ 1.17 > 1.0 et reste bloqué à valeur 7 !\nassert sac_01_glouton([(7, 6), (5, 5), (5, 5)], 10) == (7, [(7, 6)])",
+          "complexite_temps": "O(n log n)",
+          "complexite_espace": "O(n)",
+          "trace_ou_sortie": "(7, [(7, 6)])",
+          "points_attention": [
+            "Pour obtenir la solution exacte du sac à dos 0/1, on utilise la programmation dynamique (en 2e année)."
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "schema_ascii",
+          "titre": "Sélection d'activités retenues sur l'axe du temps",
+          "contenu": "t:  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16\n       [========]  [=====]  [========]  [===========]   <- choisies\n          (1,4)     (5,7)     (8,11)       (12,16)\n             [=====]        [===========]               <- écartées (conflit)"
+        }
+      ]
+    },
+    {
+      "id": "ch7_ouverture_dp",
+      "numero": 7,
+      "titre": "Ouverture (transition 2e année) : programmation dynamique",
+      "resume": "Quand une approche gloutonne échoue et que les sous-problèmes se chevauchent, la programmation dynamique stocke chaque sous-résultat une seule fois (mémoïsation descendante ou tabulation ascendante).",
+      "concepts_cles": [
+        {
+          "terme": "Approche ascendante (bottom-up)",
+          "definition": "Remplir un tableau dp du plus petit sous-problème vers le problème cible, en respectant l'ordre topologique des dépendances."
+        }
+      ],
+      "blocs_code": [
+        {
+          "id": "dp_rendu_monnaie_optimal",
+          "titre": "Rendu de monnaie optimal pour tout système de pièces",
+          "langage": "python",
+          "description": "Résout exactement le cas [1, 3, 4] pour montant = 6 et reconstruit la combinaison.",
+          "code": "def rendu_monnaie_dp(montant: int, pieces: list[int]) -> list[int] | None:\n    \"\"\"Complexité : O(montant * len(pieces)) temps, O(montant) espace.\"\"\"\n    assert montant >= 0 and all(p > 0 for p in pieces)\n    inf = montant + 1\n    dp = [inf] * (montant + 1)      # dp[s] = nb minimal de pièces pour faire s\n    choix = [-1] * (montant + 1)    # dernière pièce choisie pour atteindre s\n    dp[0] = 0\n    for s in range(1, montant + 1):\n        for p in pieces:\n            if p <= s and dp[s - p] + 1 < dp[s]:\n                dp[s] = dp[s - p] + 1\n                choix[s] = p\n    if dp[montant] == inf:\n        return None\n    res: list[int] = []\n    s = montant\n    while s > 0:\n        p = choix[s]\n        res.append(p)\n        s -= p\n    return res\n\nassert rendu_monnaie_dp(6, [1, 3, 4]) == [3, 3]\nassert rendu_monnaie_dp(3, [2, 4]) is None",
+          "complexite_temps": "O(montant * len(pieces)) (pseudo-polynomial)",
+          "complexite_espace": "O(montant)",
+          "trace_ou_sortie": "[3, 3], None",
+          "points_attention": [
+            "Attention au vocabulaire : O(montant * k) est pseudo-polynomial (exponentiel en le nombre de bits log(montant))."
+          ]
+        }
+      ]
+    }
+  ],
+  "fiche_synthese_concours": {
+    "methodologie_type_sujet": [
+      "1. Donner la spécification / cas de base et vérifier les cas limites ([], singleton, 0).",
+      "2. Justifier la terminaison (variant entier >= 0 strictement décroissant) puis la correction (invariant : init, conservation, conclusion).",
+      "3. Établir la complexité (compter les tours de boucle ou écrire l'équation de récurrence T(n) et la résoudre).",
+      "4. Si l'algorithme est glouton, justifier par argument d'échange ou exhiber un contre-exemple."
+    ],
+    "pieges_frequents": [
+      "Utiliser tab[1:] dans une fonction récursive linéaire (passe de O(n) à O(n^2)).",
+      "Faire deux appels identiques f(n // 2) + f(n // 2) au lieu de stocker le résultat dans une variable.",
+      "Oublier la précondition 'tableau trié' pour la recherche dichotomique.",
+      "Confondre x in liste (O(n)) et x in set / dict (O(1) en moyenne).",
+      "Allouer une matrice avec [[0] * m] * n (aliasing de lignes)."
+    ]
+  }
+}

@@ -1,0 +1,1058 @@
+{
+  "metadata": {
+    "titre": "Représentation des nombres",
+    "sous_titre": "Cours complet d'Informatique Tronc Commun (ITC) — CPGE MPSI",
+    "niveau": "CPGE 1re année (MPSI / PCSI / PTSI)",
+    "programme_reference": "Programme officiel d'Informatique Tronc Commun (ITC) — 2021",
+    "langue": "fr",
+    "version": "1.0.0",
+    "format_schema": {
+      "description": "Document pédagogique structuré en JSON. Chaque bloc de code Python a été exécuté et vérifié ; sa sortie exacte figure dans 'sortie_attendue'.",
+      "types_visuels": [
+        "illustrations[].svg : SVG vectoriel autonome prêt à être rendu dans une page HTML/Markdown/React",
+        "illustrations[].representation_ascii : équivalent texte/ASCII pour affichage terminal",
+        "animations[].etapes : séquence JSON de frames pas-à-pas pour animateur interactif",
+        "animations[].svg_anime : SVG autonome animé nativement via SMIL (<animate>)"
+      ]
+    },
+    "prerequis": [
+      "Division euclidienne et congruences modulo m",
+      "Polynômes et évaluation (méthode de Horner)",
+      "Bases de Python : boucles, fonctions, chaînes, listes, assertions"
+    ],
+    "objectifs_pedagogiques": [
+      "Convertir un entier entre la base 10 et une base b ≥ 2 (notamment 2, 8 et 16)",
+      "Maîtriser la représentation des entiers naturels et relatifs en complément à deux (CA2) sur n bits",
+      "Comprendre l'arithmétique modulaire hardware, la détection d'overflow et les opérations bit-à-bit",
+      "Connaître la norme IEEE 754 (binary32 et binary64) : signe, exposant biaisé, mantisse et cas spéciaux",
+      "Anticiper et corriger les erreurs d'arrondi flottant (non-associativité, absorption, annulation catastrophique, instabilité)",
+      "Implémenter en Python des algorithmes de conversion, de simulation binaire et de calcul numérique stable"
+    ]
+  },
+  "sommaire": [
+    {
+      "numero": 1,
+      "id": "ch1-bases",
+      "titre": "Systèmes de numération et changements de base"
+    },
+    {
+      "numero": 2,
+      "id": "ch2-entiers-naturels",
+      "titre": "Entiers naturels non signés et opérations bit à bit"
+    },
+    {
+      "numero": 3,
+      "id": "ch3-entiers-relatifs",
+      "titre": "Entiers relatifs et complément à deux (CA2)"
+    },
+    {
+      "numero": 4,
+      "id": "ch4-virgule-fixe",
+      "titre": "Représentation des réels en virgule fixe et nombres dyadiques"
+    },
+    {
+      "numero": 5,
+      "id": "ch5-ieee754",
+      "titre": "Norme IEEE 754 : nombres à virgule flottante"
+    },
+    {
+      "numero": 6,
+      "id": "ch6-erreurs-stabilite",
+      "titre": "Erreurs d'arrondi, pièges et stabilité numérique"
+    }
+  ],
+  "chapitres": [
+    {
+      "id": "ch1-bases",
+      "numero": 1,
+      "titre": "Systèmes de numération et changements de base",
+      "resume_executif": "Dans un ordinateur, toute information est codée sous forme binaire (bits 0/1). Le théorème de décomposition en base b garantit l'existence et l'unicité de l'écriture positionnelle d'un entier naturel. Les bases 8 et 16 servent de notations compactes du binaire.",
+      "notions_cles": [
+        "Numération positionnelle en base b >= 2",
+        "Théorème d'existence et d'unicité de la décomposition",
+        "Nombre de chiffres en base b : floor(log_b(n)) + 1",
+        "Algorithme des divisions euclidiennes successives",
+        "Schéma de Horner pour l'évaluation base b -> base 10",
+        "Groupements de bits : 1 chiffre hexadécimal = 4 bits, 1 chiffre octal = 3 bits",
+        "Unités mémoire : bit, octet, préfixes SI vs IEC (ko/Kio, Mo/Mio, Go/Gio)"
+      ],
+      "sections": [
+        {
+          "id": "ch1-s1",
+          "titre": "1.1 Décomposition positionnelle et nombre de chiffres",
+          "contenu_cours": "Soit b un entier >= 2 appelé la base. Pour tout entier naturel n >= 1, il existe un unique entier k >= 0 et une unique suite finie de chiffres (a_0, a_1, ..., a_k) dans {0, ..., b-1} avec a_k != 0 tels que n = sum_{i=0}^{k} a_i * b^i. Le chiffre a_k est le chiffre de poids fort (MSB) et a_0 le chiffre de poids faible (LSB). Le nombre de chiffres nécessaires pour écrire n >= 1 en base b est k + 1 = floor(log_b(n)) + 1. Pour n = 0, un seul chiffre ('0') suffit.",
+          "formules_latex": [
+            "n = \\sum_{i=0}^{k} a_i \\, b^i, \\quad a_i \\in \\llbracket 0, b-1 \\rrbracket, \\quad a_k \\neq 0",
+            "\\text{nb\\_chiffres}_b(n) = \\lfloor \\log_b(n) \\rfloor + 1 \\quad (n \\ge 1)",
+            "b^k \\le n < b^{k+1}"
+          ],
+          "exemples_commentes": [
+            "181 en base 10 = 1×128 + 0×64 + 1×32 + 1×16 + 0×8 + 1×4 + 0×2 + 1×1 = (10110101)_2.",
+            "En base 16 (chiffres 0..9 puis A=10, B=11, C=12, D=13, E=14, F=15) : (1011 0101)_2 = (B5)_16 = 11×16 + 5 = 181.",
+            "Attention aux préfixes : 1 Gio = 2^30 octets = 1 073 741 824 octets, alors que 1 Go = 10^9 octets."
+          ],
+          "points_attention": [
+            "Ne jamais utiliser log(n)/log(b) sans précaution pour les très grands entiers à cause des erreurs d'arrondi flottant ! Préférer une boucle de divisions entières ou n.bit_length() en base 2.",
+            "En Python, 0b..., 0o..., 0x... ne créent PAS des types différents : ce sont tous des int."
+          ],
+          "blocs_code": [
+            {
+              "id": "ch1-code-1",
+              "titre": "Conversions base 10 ↔ base b (algorithmes manuels + Horner)",
+              "langage": "python",
+              "niveau": "fondamental",
+              "description": "Implémentation propre des conversions universelles (bases 2 à 36) sans utiliser bin()/hex()/int(s, b). Le schéma de Horner évite le calcul des puissances b^i et reste en complexité linéaire.",
+              "complexite": {
+                "temps": "O(log_b(n))",
+                "espace": "O(log_b(n))"
+              },
+              "code": "ALPHABET = \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n\ndef vers_base(n: int, b: int) -> str:\n    \"\"\"Convertit un entier naturel n >= 0 en base b (2 <= b <= 36).\"\"\"\n    assert n >= 0 and 2 <= b <= 36\n    if n == 0:\n        return \"0\"\n    chiffres = []\n    while n > 0:\n        chiffres.append(ALPHABET[n % b])\n        n //= b\n    # Les restes sont produits du LSB vers le MSB : on inverse\n    return \"\".join(reversed(chiffres))\n\ndef depuis_base_horner(s: str, b: int) -> int:\n    \"\"\"Convertit la chaîne s (en base b) en int via le schéma de Horner.\"\"\"\n    assert 2 <= b <= 36 and len(s) > 0\n    val = 0\n    for c in s.upper():\n        d = ALPHABET.index(c)\n        assert 0 <= d < b, f\"Chiffre invalide {c!r} pour la base {b}\"\n        val = val * b + d\n    return val\n\ndef nb_chiffres(n: int, b: int) -> int:\n    \"\"\"Nombre exact de chiffres en base b sans calcul flottant.\"\"\"\n    assert n >= 0 and b >= 2\n    if n == 0:\n        return 1\n    k = 0\n    while n > 0:\n        n //= b\n        k += 1\n    return k\n\nfor x in (0, 42, 181, 2026):\n    b2, b8, b16 = vers_base(x, 2), vers_base(x, 8), vers_base(x, 16)\n    assert depuis_base_horner(b2, 2) == x\n    assert depuis_base_horner(b16, 16) == x\n    print(f\"{x:4d} -> b2={b2:>12} ({nb_chiffres(x, 2):2d} bits) | b8={b8:>4} | b16={b16:>3}\")",
+              "sortie_attendue": "   0 -> b2=           0 ( 1 bits) | b8=   0 | b16=  0\n  42 -> b2=      101010 ( 6 bits) | b8=  52 | b16= 2A\n 181 -> b2=    10110101 ( 8 bits) | b8= 265 | b16= B5\n2026 -> b2= 11111101010 (11 bits) | b8=3752 | b16=7EA"
+            },
+            {
+              "id": "ch1-code-2",
+              "titre": "Conversion rapide binaire ↔ hexadécimal par regroupements de 4 bits",
+              "langage": "python",
+              "niveau": "fondamental",
+              "description": "Comme 16 = 2^4, aucune division n'est nécessaire : un chiffre hexadécimal correspond exactement à 4 bits (un nibble/quartet).",
+              "complexite": {
+                "temps": "O(|s|)",
+                "espace": "O(|s|)"
+              },
+              "code": "BIN_TO_HEX = {f\"{i:04b}\": f\"{i:X}\" for i in range(16)}\nHEX_TO_BIN = {v: k for k, v in BIN_TO_HEX.items()}\n\ndef bin_vers_hex(bstr: str) -> str:\n    \"\"\"Regroupe les bits par paquets de 4 depuis la droite (LSB).\"\"\"\n    bstr = bstr.replace(\" \", \"\").replace(\"_\", \"\")\n    reste = len(bstr) % 4\n    if reste != 0:\n        bstr = \"0\" * (4 - reste) + bstr\n    return \"\".join(BIN_TO_HEX[bstr[i:i+4]] for i in range(0, len(bstr), 4))\n\ndef hex_vers_bin(hstr: str) -> str:\n    \"\"\"Remplace chaque chiffre hexadécimal par son quartet (4 bits).\"\"\"\n    hstr = hstr.upper().removeprefix(\"0X\").replace(\"_\", \"\")\n    return \" \".join(HEX_TO_BIN[c] for c in hstr)\n\nprint(\"10110101 ->\", bin_vers_hex(\"10110101\"))\nprint(\"1111101010 ->\", bin_vers_hex(\"1111101010\"))\nprint(\"0xDEAD ->\", hex_vers_bin(\"0xDEAD\"))\nprint(\"0xB5   ->\", hex_vers_bin(\"0xB5\"))",
+              "sortie_attendue": "10110101 -> B5\n1111101010 -> 3EA\n0xDEAD -> 1101 1110 1010 1101\n0xB5   -> 1011 0101"
+            },
+            {
+              "id": "ch1-code-3",
+              "titre": "Outils natifs Python et comparaison des préfixes SI / IEC",
+              "langage": "python",
+              "niveau": "fondamental",
+              "description": "Maîtrise des primitives Python à connaître par cœur en TP/DS et quantification de l'écart SI vs IEC.",
+              "complexite": {
+                "temps": "O(1)",
+                "espace": "O(1)"
+              },
+              "code": "n = 181\nprint(f\"bin={bin(n)}, oct={oct(n)}, hex={hex(n)}\")\nprint(f\"f-strings : {n:08b} | {n:04x} | {n:04X} | {n:#x}\")\nprint(f\"Littéraux identiques : {0b10110101 == 0o265 == 0xB5 == 181}\")\nprint(f\"bit_length(181) = {n.bit_length()}, bit_length(0) = {(0).bit_length()}\")\nprint(f\"int('FF', 16) = {int('FF', 16)}, int('101010', 2) = {int('101010', 2)}\")\n\n# Piège classique des disques durs : Go (10^9) vs Gio (2^30)\nfor exp_si, exp_iec, nom_si, nom_iec in [(3, 10, \"ko\", \"Kio\"), (6, 20, \"Mo\", \"Mio\"), (9, 30, \"Go\", \"Gio\"), (12, 40, \"To\", \"Tio\")]:\n    si, iec = 10**exp_si, 2**exp_iec\n    print(f\"1 {nom_iec} = {iec:>15,} o | 1 {nom_si} = {si:>15,} o | écart = {(iec/si - 1)*100:5.2f}%\")",
+              "sortie_attendue": "bin=0b10110101, oct=0o265, hex=0xb5\nf-strings : 10110101 | 00b5 | 00B5 | 0xb5\nLittéraux identiques : True\nbit_length(181) = 8, bit_length(0) = 0\nint('FF', 16) = 255, int('101010', 2) = 42\n1 Kio =           1,024 o | 1 ko =           1,000 o | écart =  2.40%\n1 Mio =       1,048,576 o | 1 Mo =       1,000,000 o | écart =  4.86%\n1 Gio =   1,073,741,824 o | 1 Go =   1,000,000,000 o | écart =  7.37%\n1 Tio = 1,099,511,627,776 o | 1 To = 1,000,000,000,000 o | écart =  9.95%"
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ch1-ill-1",
+          "titre": "Décomposition d'un octet en binaire, hexadécimal et décimal",
+          "type": "svg",
+          "legende": "Les 8 bits d'un octet se découpent en deux quartets de 4 bits pour obtenir directement les deux chiffres hexadécimaux.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 280\" width=\"820\" height=\"280\" font-family=\"Inter, Arial, sans-serif\">\n<rect x=\"0\" y=\"0\" width=\"820\" height=\"280\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n<text x=\"410\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Décomposition d'un octet : (10110101)₂ = (B5)₁₆ = (181)₁₀</text>\n<text x=\"195\" y=\"54\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#1d4ed8\">Quartet haut (bits 7..4)</text>\n<text x=\"535\" y=\"54\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#047857\">Quartet bas (bits 3..0)</text>\n<rect x=\"40\" y=\"62\" width=\"318\" height=\"106\" rx=\"8\" fill=\"#dbeafe\" fill-opacity=\"0.45\" stroke=\"#3b82f6\" stroke-dasharray=\"5,3\" stroke-width=\"1.5\"/>\n<rect x=\"378\" y=\"62\" width=\"318\" height=\"106\" rx=\"8\" fill=\"#d1fae5\" fill-opacity=\"0.45\" stroke=\"#10b981\" stroke-dasharray=\"5,3\" stroke-width=\"1.5\"/>\n<text x=\"82\" y=\"82\" text-anchor=\"middle\" font-size=\"11\" fill=\"#334155\">2^7 = 128</text>\n<rect x=\"50\" y=\"90\" width=\"64\" height=\"50\" rx=\"6\" fill=\"#1e3a8a\" stroke=\"#1e40af\" stroke-width=\"2\"/>\n<text x=\"82\" y=\"123\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#ffffff\">1</text>\n<text x=\"82\" y=\"160\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#0f172a\">+128</text>\n<text x=\"160\" y=\"82\" text-anchor=\"middle\" font-size=\"11\" fill=\"#334155\">2^6 = 64</text>\n<rect x=\"128\" y=\"90\" width=\"64\" height=\"50\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1e40af\" stroke-width=\"2\"/>\n<text x=\"160\" y=\"123\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#64748b\">0</text>\n<text x=\"160\" y=\"160\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#94a3b8\">0</text>\n<text x=\"238\" y=\"82\" text-anchor=\"middle\" font-size=\"11\" fill=\"#334155\">2^5 = 32</text>\n<rect x=\"206\" y=\"90\" width=\"64\" height=\"50\" rx=\"6\" fill=\"#1e3a8a\" stroke=\"#1e40af\" stroke-width=\"2\"/>\n<text x=\"238\" y=\"123\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#ffffff\">1</text>\n<text x=\"238\" y=\"160\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#0f172a\">+32</text>\n<text x=\"316\" y=\"82\" text-anchor=\"middle\" font-size=\"11\" fill=\"#334155\">2^4 = 16</text>\n<rect x=\"284\" y=\"90\" width=\"64\" height=\"50\" rx=\"6\" fill=\"#1e3a8a\" stroke=\"#1e40af\" stroke-width=\"2\"/>\n<text x=\"316\" y=\"123\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#ffffff\">1</text>\n<text x=\"316\" y=\"160\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#0f172a\">+16</text>\n<text x=\"420\" y=\"82\" text-anchor=\"middle\" font-size=\"11\" fill=\"#334155\">2^3 = 8</text>\n<rect x=\"388\" y=\"90\" width=\"64\" height=\"50\" rx=\"6\" fill=\"#ffffff\" stroke=\"#047857\" stroke-width=\"2\"/>\n<text x=\"420\" y=\"123\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#64748b\">0</text>\n<text x=\"420\" y=\"160\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#94a3b8\">0</text>\n<text x=\"498\" y=\"82\" text-anchor=\"middle\" font-size=\"11\" fill=\"#334155\">2^2 = 4</text>\n<rect x=\"466\" y=\"90\" width=\"64\" height=\"50\" rx=\"6\" fill=\"#065f46\" stroke=\"#047857\" stroke-width=\"2\"/>\n<text x=\"498\" y=\"123\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#ffffff\">1</text>\n<text x=\"498\" y=\"160\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#0f172a\">+4</text>\n<text x=\"576\" y=\"82\" text-anchor=\"middle\" font-size=\"11\" fill=\"#334155\">2^1 = 2</text>\n<rect x=\"544\" y=\"90\" width=\"64\" height=\"50\" rx=\"6\" fill=\"#ffffff\" stroke=\"#047857\" stroke-width=\"2\"/>\n<text x=\"576\" y=\"123\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#64748b\">0</text>\n<text x=\"576\" y=\"160\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#94a3b8\">0</text>\n<text x=\"654\" y=\"82\" text-anchor=\"middle\" font-size=\"11\" fill=\"#334155\">2^0 = 1</text>\n<rect x=\"622\" y=\"90\" width=\"64\" height=\"50\" rx=\"6\" fill=\"#065f46\" stroke=\"#047857\" stroke-width=\"2\"/>\n<text x=\"654\" y=\"123\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#ffffff\">1</text>\n<text x=\"654\" y=\"160\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#0f172a\">+1</text>\n<text x=\"82\" y=\"186\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#dc2626\">MSB (poids fort)</text>\n<text x=\"654\" y=\"186\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#0f766e\">LSB (poids faible)</text>\n<path d=\"M 199 170 L 199 198\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n<rect x=\"135\" y=\"198\" width=\"128\" height=\"32\" rx=\"6\" fill=\"#1d4ed8\"/>\n<text x=\"199\" y=\"219\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#ffffff\">(1011)₂ = 11 = B₁₆</text>\n<path d=\"M 537 170 L 537 198\" stroke=\"#047857\" stroke-width=\"2\"/>\n<rect x=\"473\" y=\"198\" width=\"128\" height=\"32\" rx=\"6\" fill=\"#047857\"/>\n<text x=\"537\" y=\"219\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#ffffff\">(0101)₂ = 5 = 5₁₆</text>\n<rect x=\"708\" y=\"90\" width=\"96\" height=\"78\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n<text x=\"756\" y=\"114\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#92400e\">Base 10</text>\n<text x=\"756\" y=\"142\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"800\" fill=\"#78350f\">181</text>\n<text x=\"756\" y=\"160\" text-anchor=\"middle\" font-size=\"9\" fill=\"#92400e\">128+32+16+4+1</text>\n<text x=\"410\" y=\"260\" text-anchor=\"middle\" font-size=\"12\" fill=\"#475569\">En Python : 0b10110101 == 0xB5 == 0o265 == 181  (1 octet = 8 bits)</text>\n</svg>",
+          "representation_ascii": "Bit index:   7    6    5    4  |  3    2    1    0\nPoids:      128   64   32   16 |  8    4    2    1\nBits:        1    0    1    1  |  0    1    0    1\nHexa:               B          |         5          => 0xB5 = 181"
+        }
+      ],
+      "animations": [
+        {
+          "id": "ch1-anim-1",
+          "titre": "Conversion 181₁₀ → binaire par divisions euclidiennes successives",
+          "type": "step_by_step_avec_svg_anime",
+          "description": "À chaque étape on divise le quotient courant par 2. Les restes lus de la fin vers le début (bas → haut) donnent les bits du MSB au LSB.",
+          "duree_par_etape_ms": 900,
+          "parametres": {
+            "n": 181,
+            "base": 2
+          },
+          "etapes": [
+            {
+              "etape": 1,
+              "dividende": 181,
+              "quotient": 90,
+              "reste": 1,
+              "bits_accumules": "1"
+            },
+            {
+              "etape": 2,
+              "dividende": 90,
+              "quotient": 45,
+              "reste": 0,
+              "bits_accumules": "01"
+            },
+            {
+              "etape": 3,
+              "dividende": 45,
+              "quotient": 22,
+              "reste": 1,
+              "bits_accumules": "101"
+            },
+            {
+              "etape": 4,
+              "dividende": 22,
+              "quotient": 11,
+              "reste": 0,
+              "bits_accumules": "0101"
+            },
+            {
+              "etape": 5,
+              "dividende": 11,
+              "quotient": 5,
+              "reste": 1,
+              "bits_accumules": "10101"
+            },
+            {
+              "etape": 6,
+              "dividende": 5,
+              "quotient": 2,
+              "reste": 1,
+              "bits_accumules": "110101"
+            },
+            {
+              "etape": 7,
+              "dividende": 2,
+              "quotient": 1,
+              "reste": 0,
+              "bits_accumules": "0110101"
+            },
+            {
+              "etape": 8,
+              "dividende": 1,
+              "quotient": 0,
+              "reste": 1,
+              "bits_accumules": "10110101"
+            }
+          ],
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 740 330\" width=\"740\" height=\"330\" font-family=\"monospace, sans-serif\">\n<rect x=\"0\" y=\"0\" width=\"740\" height=\"330\" rx=\"12\" fill=\"#0f172a\"/>\n<text x=\"370\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#f8fafc\" font-family=\"Inter, Arial, sans-serif\">Animation : conversion 181₁₀ → binaire par divisions par 2</text>\n<text x=\"80\" y=\"58\" font-size=\"11.5\" fill=\"#94a3b8\">Dividende ÷ 2 = Quotient</text>\n<text x=\"345\" y=\"58\" font-size=\"11.5\" fill=\"#fbbf24\">Reste</text>\n<text x=\"455\" y=\"58\" font-size=\"11.5\" fill=\"#34d399\">Lecture inverse (MSB ← LSB)</text>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.000;0.028;0.92;1\" dur=\"9s\" repeatCount=\"indefinite\"/><text x=\"80\" y=\"85\" font-size=\"14\" fill=\"#e2e8f0\">181 ÷ 2 = 90</text><rect x=\"340\" y=\"70\" width=\"40\" height=\"21\" rx=\"4\" fill=\"#78350f\"/><text x=\"360\" y=\"85\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">1</text><text x=\"455\" y=\"85\" font-size=\"14\" font-weight=\"700\" fill=\"#34d399\">bit[0] = 1  →  \"1\"</text></g>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.100;0.128;0.92;1\" dur=\"9s\" repeatCount=\"indefinite\"/><text x=\"80\" y=\"111\" font-size=\"14\" fill=\"#e2e8f0\"> 90 ÷ 2 = 45</text><rect x=\"340\" y=\"96\" width=\"40\" height=\"21\" rx=\"4\" fill=\"#78350f\"/><text x=\"360\" y=\"111\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">0</text><text x=\"455\" y=\"111\" font-size=\"14\" font-weight=\"700\" fill=\"#34d399\">bit[1] = 0  →  \"01\"</text></g>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.200;0.228;0.92;1\" dur=\"9s\" repeatCount=\"indefinite\"/><text x=\"80\" y=\"137\" font-size=\"14\" fill=\"#e2e8f0\"> 45 ÷ 2 = 22</text><rect x=\"340\" y=\"122\" width=\"40\" height=\"21\" rx=\"4\" fill=\"#78350f\"/><text x=\"360\" y=\"137\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">1</text><text x=\"455\" y=\"137\" font-size=\"14\" font-weight=\"700\" fill=\"#34d399\">bit[2] = 1  →  \"101\"</text></g>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.300;0.328;0.92;1\" dur=\"9s\" repeatCount=\"indefinite\"/><text x=\"80\" y=\"163\" font-size=\"14\" fill=\"#e2e8f0\"> 22 ÷ 2 = 11</text><rect x=\"340\" y=\"148\" width=\"40\" height=\"21\" rx=\"4\" fill=\"#78350f\"/><text x=\"360\" y=\"163\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">0</text><text x=\"455\" y=\"163\" font-size=\"14\" font-weight=\"700\" fill=\"#34d399\">bit[3] = 0  →  \"0101\"</text></g>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.400;0.428;0.92;1\" dur=\"9s\" repeatCount=\"indefinite\"/><text x=\"80\" y=\"189\" font-size=\"14\" fill=\"#e2e8f0\"> 11 ÷ 2 =  5</text><rect x=\"340\" y=\"174\" width=\"40\" height=\"21\" rx=\"4\" fill=\"#78350f\"/><text x=\"360\" y=\"189\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">1</text><text x=\"455\" y=\"189\" font-size=\"14\" font-weight=\"700\" fill=\"#34d399\">bit[4] = 1  →  \"10101\"</text></g>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.500;0.528;0.92;1\" dur=\"9s\" repeatCount=\"indefinite\"/><text x=\"80\" y=\"215\" font-size=\"14\" fill=\"#e2e8f0\">  5 ÷ 2 =  2</text><rect x=\"340\" y=\"200\" width=\"40\" height=\"21\" rx=\"4\" fill=\"#78350f\"/><text x=\"360\" y=\"215\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">1</text><text x=\"455\" y=\"215\" font-size=\"14\" font-weight=\"700\" fill=\"#34d399\">bit[5] = 1  →  \"110101\"</text></g>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.600;0.628;0.92;1\" dur=\"9s\" repeatCount=\"indefinite\"/><text x=\"80\" y=\"241\" font-size=\"14\" fill=\"#e2e8f0\">  2 ÷ 2 =  1</text><rect x=\"340\" y=\"226\" width=\"40\" height=\"21\" rx=\"4\" fill=\"#78350f\"/><text x=\"360\" y=\"241\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">0</text><text x=\"455\" y=\"241\" font-size=\"14\" font-weight=\"700\" fill=\"#34d399\">bit[6] = 0  →  \"0110101\"</text></g>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.700;0.728;0.92;1\" dur=\"9s\" repeatCount=\"indefinite\"/><text x=\"80\" y=\"267\" font-size=\"14\" fill=\"#e2e8f0\">  1 ÷ 2 =  0</text><rect x=\"340\" y=\"252\" width=\"40\" height=\"21\" rx=\"4\" fill=\"#78350f\"/><text x=\"360\" y=\"267\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">1</text><text x=\"455\" y=\"267\" font-size=\"14\" font-weight=\"700\" fill=\"#34d399\">bit[7] = 1  →  \"10110101\"</text></g>\n<line x1=\"408\" y1=\"278\" x2=\"408\" y2=\"70\" stroke=\"#fbbf24\" stroke-width=\"2\" stroke-dasharray=\"4,3\"/>\n<polygon points=\"403,75 408,65 413,75\" fill=\"#fbbf24\"/>\n<rect x=\"120\" y=\"288\" width=\"500\" height=\"28\" rx=\"6\" fill=\"#1e293b\" stroke=\"#34d399\" stroke-width=\"1.2\"/>\n<text x=\"370\" y=\"307\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#34d399\">Résultat final : 181₁₀ = (10110101)₂</text>\n</svg>"
+        }
+      ],
+      "exercices_corriges": [
+        {
+          "id": "ch1-ex-1",
+          "titre": "Conversions croisées et complexité spatiale",
+          "enonce": "1) Convertir 2026 en binaire et en hexadécimal. 2) Combien de bits minimum faut-il pour numéroter 1 000 000 de pixels ? 3) Quelle est la base b telle que (132)_b = (42)_10 ?",
+          "indice": "Pour la question 3, écrire l'équation polynomiale b^2 + 3b + 2 = 42 et vérifier b > 3.",
+          "correction": "1) 2026 = 0x7EA = (11111101010)_2. 2) 2^19 = 524 288 < 1 000 000 <= 2^20 = 1 048 576 : il faut 20 bits. 3) b^2 + 3b - 40 = 0 => (b+8)(b-5)=0 => b = 5 (les chiffres 1, 3, 2 sont bien < 5)."
+        }
+      ]
+    },
+    {
+      "id": "ch2-entiers-naturels",
+      "numero": 2,
+      "titre": "Entiers naturels non signés et opérations bit à bit",
+      "resume_executif": "Sur n bits, un entier naturel non signé couvre exactement l'intervalle [[0, 2^n - 1]]. L'addition matérielle repose sur des portes logiques élémentaires (Full Adder) en cascade ; tout dépassement provoque un calcul modulo 2^n (overflow) sur les processeurs à taille fixe, alors que Python gère des entiers de taille arbitraire.",
+      "notions_cles": [
+        "Intervalle non signé sur n bits : [[0, 2^n - 1]] (8 bits : 0..255 ; 32 bits : 0..4 294 967 295)",
+        "Addition binaire, demi-additionneur (Half Adder), additionneur complet (Full Adder)",
+        "Dépassement de capacité (overflow) : calcul modulo 2^n",
+        "Opérateurs bit-à-bit : &, |, ^, ~, <<, >>",
+        "Multiplication binaire et exponentiation rapide"
+      ],
+      "sections": [
+        {
+          "id": "ch2-s1",
+          "titre": "2.1 Arithmétique binaire et dépassement sur taille fixe",
+          "contenu_cours": "En langage machine ou en C (uint8_t, uint32_t, uint64_t), un entier non signé occupe un nombre fixe n de bits. L'addition de deux entiers a, b in [[0, 2^n - 1]] produit un résultat s = (a + b) mod 2^n et un bit de retenue sortante (carry) valant 1 ssi a + b >= 2^n. En revanche, le type int de Python est à précision arbitraire : sa taille mémoire s'étend dynamiquement tant qu'il reste de la RAM.",
+          "formules_latex": [
+            "x \\in \\llbracket 0, 2^n - 1 \\rrbracket, \\quad \\text{cardinal} = 2^n",
+            "s_i = a_i \\oplus b_i \\oplus c_i, \\quad c_{i+1} = (a_i \\land b_i) \\lor (c_i \\land (a_i \\oplus b_i))",
+            "x \\ll k = x \\times 2^k, \\quad x \\gg k = \\lfloor x / 2^k \\rfloor \\quad (x \\ge 0)"
+          ],
+          "exemples_commentes": [
+            "Sur 8 bits : 200 + 100 = 300 ≡ 44 (mod 256), avec carry = 1 (overflow non signé).",
+            "Test ultra-rapide si x > 0 est une puissance de 2 : (x & (x - 1)) == 0.",
+            "Code de Gray : g(n) = n ^ (n >> 1) — deux entiers consécutifs ne diffèrent que d'un seul bit !"
+          ],
+          "points_attention": [
+            "En Python, ~x vaut -(x + 1) (complément à deux infini conceptuel !). Pour inverser seulement n bits en non signé, il faut masquer : (~x) & ((1 << n) - 1).",
+            "Attention à la priorité des opérateurs en Python : == est prioritaire sur &, donc écrire (x & 1) == 0 et surtout pas x & 1 == 0."
+          ],
+          "blocs_code": [
+            {
+              "id": "ch2-code-1",
+              "titre": "Simulation matérielle : Half Adder, Full Adder et additionneur n bits",
+              "langage": "python",
+              "niveau": "fondamental",
+              "description": "Modélisation exacte en Python d'un additionneur ripple-carry n bits tel qu'il est câblé dans une ALU (Unité Arithmétique et Logique).",
+              "complexite": {
+                "temps": "O(n)",
+                "espace": "O(n)"
+              },
+              "code": "def half_adder(a: int, b: int) -> tuple[int, int]:\n    \"\"\"Retourne (somme, retenue_sortante).\"\"\"\n    return a ^ b, a & b\n\ndef full_adder(a: int, b: int, cin: int) -> tuple[int, int]:\n    \"\"\"Additionneur complet 1 bit : retourne (somme, cout).\"\"\"\n    s1, c1 = half_adder(a, b)\n    s, c2 = half_adder(s1, cin)\n    return s, c1 | c2\n\ndef add_unsigned_nbits(a: int, b: int, n: int = 8) -> tuple[int, int, str]:\n    \"\"\"Additionne a et b sur n bits non signés. Retourne (résultat_mod, carry, bits).\"\"\"\n    bits_s = []\n    c = 0\n    for i in range(n):\n        ai = (a >> i) & 1\n        bi = (b >> i) & 1\n        si, c = full_adder(ai, bi, c)\n        bits_s.append(str(si))\n    bits_str = \"\".join(reversed(bits_s))\n    return int(bits_str, 2), c, bits_str\n\nfor a, b in [(45, 73), (200, 100), (255, 1)]:\n    res, carry, bstr = add_unsigned_nbits(a, b, 8)\n    print(f\"{a:3d} + {b:3d} -> {res:3d} ({bstr}) | carry(overflow)={carry} | vrai={a+b}\")",
+              "sortie_attendue": " 45 +  73 -> 118 (01110110) | carry(overflow)=0 | vrai=118\n200 + 100 ->  44 (00101100) | carry(overflow)=1 | vrai=300\n255 +   1 ->   0 (00000000) | carry(overflow)=1 | vrai=256"
+            },
+            {
+              "id": "ch2-code-2",
+              "titre": "Boîte à outils bit-à-bit, masques et code de Gray",
+              "langage": "python",
+              "niveau": "intermediaire",
+              "description": "Astuces classiques sur les bits (effacement du LSB à 1, masques, binaire réfléchi de Gray) souvent rencontrées en colle, DS ou algorithmique.",
+              "complexite": {
+                "temps": "O(nb_bits_à_1) pour popcount, O(1) pour est_puissance_de_2 et gray",
+                "espace": "O(1)"
+              },
+              "code": "def inverser_nbits(x: int, n: int) -> int:\n    \"\"\"Inverse uniquement les n bits de poids faible (évite le signe de ~x).\"\"\"\n    masque = (1 << n) - 1\n    return (~x) & masque\n\ndef est_puissance_de_2(x: int) -> bool:\n    return x > 0 and (x & (x - 1)) == 0\n\ndef popcount(x: int) -> int:\n    \"\"\"Nombre de bits à 1 (algorithme de Brian Kernighan).\"\"\"\n    c = 0\n    while x > 0:\n        x &= x - 1  # efface le bit à 1 le plus à droite\n        c += 1\n    return c\n\ndef gray(n: int) -> int:\n    \"\"\"Encode n en binaire réfléchi de Gray.\"\"\"\n    return n ^ (n >> 1)\n\ndef inv_gray(g: int) -> int:\n    \"\"\"Décode un entier de Gray vers binaire naturel.\"\"\"\n    n = 0\n    while g > 0:\n        n ^= g\n        g >>= 1\n    return n\n\nprint(\"inverser_nbits(0b10110010, 8) =\", format(inverser_nbits(0b10110010, 8), \"08b\"))\nprint(\"puissances de 2 dans 0..16 :\", [x for x in range(17) if est_puissance_de_2(x)])\nprint(\"popcount(0b10110101) =\", popcount(0b10110101))\nprint(\"Suite de Gray 3 bits :\")\nfor i in range(8):\n    g = gray(i)\n    assert inv_gray(g) == i\n    print(f\"  {i} -> binaire {i:03b} | Gray {g:03b}\")",
+              "sortie_attendue": "inverser_nbits(0b10110010, 8) = 01001101\npuissances de 2 dans 0..16 : [1, 2, 4, 8, 16]\npopcount(0b10110101) = 5\nSuite de Gray 3 bits :\n  0 -> binaire 000 | Gray 000\n  1 -> binaire 001 | Gray 001\n  2 -> binaire 010 | Gray 011\n  3 -> binaire 011 | Gray 010\n  4 -> binaire 100 | Gray 110\n  5 -> binaire 101 | Gray 111\n  6 -> binaire 110 | Gray 101\n  7 -> binaire 111 | Gray 100"
+            },
+            {
+              "id": "ch2-code-3",
+              "titre": "Multiplication russe et exponentiation rapide binaire (lien MPSI)",
+              "langage": "python",
+              "niveau": "tp_mpsi",
+              "description": "La décomposition binaire de l'exposant ou du multiplicateur est exactement le cœur algorithmique de la multiplication russe et de l'exponentiation rapide.",
+              "complexite": {
+                "temps": "O(log b) opérations arithmétiques",
+                "espace": "O(1)"
+              },
+              "code": "def mult_russe(a: int, b: int) -> int:\n    \"\"\"Multiplie a et b uniquement par décalages et additions.\"\"\"\n    res = 0\n    while b > 0:\n        if b & 1:\n            res += a\n        a <<= 1\n        b >>= 1\n    return res\n\ndef exp_rapide_mod(a: int, e: int, mod: int) -> int:\n    \"\"\"Calcule a^e mod mod en O(log e) multiplications.\"\"\"\n    res = 1 % mod\n    a %= mod\n    while e > 0:\n        if e & 1:\n            res = (res * a) % mod\n        a = (a * a) % mod\n        e >>= 1\n    return res\n\nprint(\"mult_russe(37, 29) =\", mult_russe(37, 29), \"| vérif =\", 37 * 29)\nprint(\"2^100 mod 1000000007 =\", exp_rapide_mod(2, 100, 10**9 + 7), \"| vérif pow =\", pow(2, 100, 10**9 + 7))\n\n# Précision arbitraire Python : 2**100 sans overflow !\ngrand = 1 << 100\nprint(\"Python int 2^100 a\", grand.bit_length(), \"bits et vaut :\", grand)",
+              "sortie_attendue": "mult_russe(37, 29) = 1073 | vérif = 1073\n2^100 mod 1000000007 = 976371285 | vérif pow = 976371285\nPython int 2^100 a 101 bits et vaut : 1267650600228229401496703205376"
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ch2-ill-1",
+          "titre": "Additionneur complet (Full Adder) et cascade 4 bits",
+          "type": "svg",
+          "legende": "La retenue se propage du bit 0 (LSB) vers le bit 3 (MSB). Sur un additionneur n bits, la retenue sortante c_n détecte l'overflow non signé.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 780 260\" width=\"780\" height=\"260\" font-family=\"Inter, Arial, sans-serif\">\n  <rect x=\"0\" y=\"0\" width=\"780\" height=\"260\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"390\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#0f172a\">Additionneur complet (Full Adder) et cascade 4 bits (Ripple-Carry)</text>\n  <rect x=\"45\" y=\"55\" width=\"235\" height=\"165\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"162\" y=\"80\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#1e3a8a\">Full Adder (1 bit)</text>\n  <text x=\"162\" y=\"118\" text-anchor=\"middle\" font-size=\"12\" fill=\"#0f172a\" font-family=\"monospace\">s = a ⊕ b ⊕ c_in</text>\n  <text x=\"162\" y=\"146\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#0f172a\" font-family=\"monospace\">c_out = (a ∧ b) ∨</text>\n  <text x=\"162\" y=\"164\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#0f172a\" font-family=\"monospace\">(c_in ∧ (a ⊕ b))</text>\n  <text x=\"162\" y=\"198\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#475569\">Coût : 2 XOR, 2 AND, 1 OR</text>\n  <line x1=\"15\" y1=\"95\" x2=\"45\" y2=\"95\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"12\" y=\"99\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">a</text>\n  <line x1=\"15\" y1=\"135\" x2=\"45\" y2=\"135\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"12\" y=\"139\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#0f172a\">b</text>\n  <line x1=\"15\" y1=\"175\" x2=\"45\" y2=\"175\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"30\" y=\"192\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#dc2626\">c_in</text>\n  <line x1=\"280\" y1=\"115\" x2=\"315\" y2=\"115\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"320\" y=\"119\" font-size=\"11\" font-weight=\"700\" fill=\"#059669\">s</text>\n  <line x1=\"280\" y1=\"165\" x2=\"315\" y2=\"165\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"320\" y=\"169\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">c_out</text>\n  <text x=\"565\" y=\"54\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"700\" fill=\"#334155\">Cascade sur 4 bits (propagation de la retenue)</text>\n  <rect x=\"650\" y=\"95\" width=\"76\" height=\"80\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n  <text x=\"688\" y=\"128\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">FA 0</text>\n  <text x=\"688\" y=\"146\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">a₀, b₀ → s₀</text>\n  <rect x=\"552\" y=\"95\" width=\"76\" height=\"80\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n  <text x=\"590\" y=\"128\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">FA 1</text>\n  <text x=\"590\" y=\"146\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">a₁, b₁ → s₁</text>\n  <rect x=\"454\" y=\"95\" width=\"76\" height=\"80\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n  <text x=\"492\" y=\"128\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">FA 2</text>\n  <text x=\"492\" y=\"146\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">a₂, b₂ → s₂</text>\n  <rect x=\"356\" y=\"95\" width=\"76\" height=\"80\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n  <text x=\"394\" y=\"128\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">FA 3</text>\n  <text x=\"394\" y=\"146\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">a₃, b₃ → s₃</text>\n  <line x1=\"752\" y1=\"135\" x2=\"726\" y2=\"135\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"752\" y=\"126\" text-anchor=\"middle\" font-size=\"10\" fill=\"#dc2626\">c₀=0</text>\n  <line x1=\"650\" y1=\"135\" x2=\"628\" y2=\"135\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"639\" y=\"126\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#dc2626\">c₁</text>\n  <line x1=\"552\" y1=\"135\" x2=\"530\" y2=\"135\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"541\" y=\"126\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#dc2626\">c₂</text>\n  <line x1=\"454\" y1=\"135\" x2=\"432\" y2=\"135\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"443\" y=\"126\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#dc2626\">c₃</text>\n  <line x1=\"356\" y1=\"135\" x2=\"338\" y2=\"135\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"348\" y=\"198\" text-anchor=\"start\" font-size=\"10\" font-weight=\"700\" fill=\"#dc2626\">c₄ (carry/overflow non signé)</text>\n  <line x1=\"688\" y1=\"175\" x2=\"688\" y2=\"210\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"688\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#059669\">s₀</text>\n  <line x1=\"590\" y1=\"175\" x2=\"590\" y2=\"210\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"590\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#059669\">s₁</text>\n  <line x1=\"492\" y1=\"175\" x2=\"492\" y2=\"210\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"492\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#059669\">s₂</text>\n  <line x1=\"394\" y1=\"175\" x2=\"394\" y2=\"210\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"394\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#059669\">s₃</text>\n  <text x=\"565\" y=\"246\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">L'overflow signé (CA2) survient exactement quand c₃ ≠ c₄</text>\n</svg>",
+          "representation_ascii": "  c3    c2    c1    c0=0\n  [FA3] <- [FA2] <- [FA1] <- [FA0]\n   |        |        |        |\n  s3       s2       s1       s0"
+        }
+      ],
+      "animations": [],
+      "exercices_corriges": [
+        {
+          "id": "ch2-ex-1",
+          "titre": "Overflow non signé et invariant d'exponentiation rapide",
+          "enonce": "1) Quel est le résultat de (250 + 15) en arithmétique non signée sur 8 bits ? 2) Expliquer pourquoi popcount(x) avec x &= x - 1 effectue au plus k itérations où k est le nombre de bits à 1 de x.",
+          "indice": "Pour 2), écrire x en binaire sous la forme ...1000...0 et regarder x - 1.",
+          "correction": "1) 250 + 15 = 265 ≡ 9 (mod 256), retenue sortante carry = 1. 2) Si x = ...10^p, alors x - 1 = ...01^p. Le ET bit à bit x & (x - 1) vaut ...00^p : il annule exactement le bit 1 le plus à droite sans toucher aux bits plus forts."
+        }
+      ]
+    },
+    {
+      "id": "ch3-entiers-relatifs",
+      "numero": 3,
+      "titre": "Entiers relatifs et complément à deux (CA2)",
+      "resume_executif": "Pour coder les entiers relatifs sur n bits sans double zéro et sans circuit distinct pour les négatifs, tous les processeurs modernes utilisent le complément à deux (CA2) : un entier x in [[-2^(n-1), 2^(n-1) - 1]] est représenté par x mod 2^n. L'addition et la soustraction fonctionnent exactement comme en non signé.",
+      "notions_cles": [
+        "Limites du codage signe + valeur absolue (double zéro +0/-0, addition compliquée)",
+        "Définition du complément à deux : x représenté par x mod 2^n",
+        "Poids du MSB égal à -2^(n-1) : formule directe de décodage",
+        "Intervalle asymétrique : [[-2^(n-1), 2^(n-1) - 1]]",
+        "Opposé de x : inverser tous les bits puis ajouter 1 (modulo 2^n)",
+        "Piège : opposé de -2^(n-1) = -2^(n-1) (overflow !)",
+        "Détection de l'overflow signé : signes identiques -> signe opposé, ou c_{n-1} != c_n",
+        "Extension de signe (sign extension) de n bits vers m > n bits"
+      ],
+      "sections": [
+        {
+          "id": "ch3-s1",
+          "titre": "3.1 Théorie, opposé et addition modulaire en CA2",
+          "contenu_cours": "En complément à deux sur n bits, on identifie Z/2^n Z au système de représentants [[-2^(n-1), 2^(n-1) - 1]]. Ainsi, un motif binaire (a_{n-1} ... a_0)_2 représente l'entier relatif x = -a_{n-1}·2^(n-1) + sum_{i=0}^{n-2} a_i·2^i. Le bit a_{n-1} indique donc immédiatement le signe (0 pour x >= 0, 1 pour x < 0), et le zéro possède une unique écriture (00...0). Pour obtenir l'opposé -x, on remarque que x + x̄ = 2^n - 1, d'où -x ≡ x̄ + 1 (mod 2^n).",
+          "formules_latex": [
+            "x \\in \\llbracket -2^{n-1}, \\, 2^{n-1} - 1 \\rrbracket",
+            "x = -a_{n-1}\\, 2^{n-1} + \\sum_{i=0}^{n-2} a_i\\, 2^i",
+            "\\text{rep}(x) = x \\bmod 2^n \\in \\llbracket 0, 2^n - 1 \\rrbracket",
+            "-x \\equiv \\overline{x} + 1 \\pmod{2^n}",
+            "\\text{overflow}_{\\text{CA2}} \\iff (c_{n-1} \\oplus c_n = 1) \\iff (\\text{sgn}(a)=\\text{sgn}(b) \\ne \\text{sgn}(a+b))"
+          ],
+          "exemples_commentes": [
+            "Sur 8 bits, -42 : 42 = 00101010 -> inversion 11010101 -> +1 = 11010110 (soit 214 = 256 - 42).",
+            "Vérification poids MSB : -128 + 64 + 16 + 4 + 2 = -128 + 86 = -42.",
+            "Piège overflow sur 8 bits : 100 + 50 = 150 -> en CA2 150 - 256 = -106 ! Deux positifs donnent un négatif.",
+            "Extension de signe : -42 sur 8 bits (11010110) passé sur 16 bits devient 11111111 11010110 (on recopie le MSB)."
+          ],
+          "points_attention": [
+            "En C, l'overflow signé est un comportement indéfini (Undefined Behavior), alors que sur un octet matériel/unsigned il reboucle modulo 2^n.",
+            "En CA2, une retenue sortante c_n = 1 ne signifie PAS forcément overflow ! Exemple : (-1) + 1 = 0 sur 8 bits donne 11111111 + 00000001 = (1)00000000 (c_7=1, c_8=1 -> pas d'overflow)."
+          ],
+          "blocs_code": [
+            {
+              "id": "ch3-code-1",
+              "titre": "Simulateur complet de complément à deux (CA2) sur n bits",
+              "langage": "python",
+              "niveau": "fondamental",
+              "description": "Encodage, décodage, calcul d'opposé (mettant en évidence le cas -(-128) = -128) et addition avec vérification exacte du critère d'overflow c_{n-1} != c_n.",
+              "complexite": {
+                "temps": "O(n)",
+                "espace": "O(n)"
+              },
+              "code": "def encoder_ca2(x: int, n: int = 8) -> str:\n    \"\"\"Encode un entier relatif x in [-2^(n-1), 2^(n-1)-1] en CA2 sur n bits.\"\"\"\n    lo, hi = -(1 << (n - 1)), (1 << (n - 1)) - 1\n    if not (lo <= x <= hi):\n        raise ValueError(f\"{x} hors de l'intervalle CA2 {n} bits [{lo}, {hi}]\")\n    return format(x & ((1 << n) - 1), f\"0{n}b\")\n\ndef decoder_ca2(bstr: str) -> int:\n    \"\"\"Décode une chaîne binaire CA2 via le poids négatif du MSB.\"\"\"\n    n = len(bstr)\n    u = int(bstr, 2)\n    msb = int(bstr[0])\n    return u - msb * (1 << n)\n\ndef oppose_ca2(bstr: str) -> str:\n    \"\"\"Calcule -x par inversion des bits puis +1 modulo 2^n.\"\"\"\n    n = len(bstr)\n    inv = \"\".join(\"1\" if c == \"0\" else \"0\" for c in bstr)\n    return format((int(inv, 2) + 1) & ((1 << n) - 1), f\"0{n}b\")\n\ndef add_ca2(a_bits: str, b_bits: str) -> dict:\n    \"\"\"Additionne deux mots CA2 de même longueur et détecte l'overflow signé.\"\"\"\n    assert len(a_bits) == len(b_bits)\n    n = len(a_bits)\n    c = 0\n    c_in_msb = 0\n    res_bits = []\n    for i in range(n - 1, -1, -1):\n        if i == 0:\n            c_in_msb = c\n        tot = int(a_bits[i]) + int(b_bits[i]) + c\n        res_bits.append(str(tot & 1))\n        c = tot >> 1\n    c_out_msb = c\n    s_bits = \"\".join(reversed(res_bits))\n    overflow_signed = (c_in_msb != c_out_msb)\n    return {\n        \"a\": decoder_ca2(a_bits),\n        \"b\": decoder_ca2(b_bits),\n        \"somme_bits\": s_bits,\n        \"somme_dec\": decoder_ca2(s_bits),\n        \"carry_in_msb\": c_in_msb,\n        \"carry_out_msb\": c_out_msb,\n        \"overflow_signe\": overflow_signed\n    }\n\nfor val in (0, 1, 42, -1, -42, 127, -128):\n    b = encoder_ca2(val, 8)\n    assert decoder_ca2(b) == val\n    neg = oppose_ca2(b)\n    print(f\"{val:4d} -> {b} | opposé -> {neg} ({decoder_ca2(neg):4d})\")\n\nprint(\"\\nTests d'addition CA2 8 bits :\")\nfor x, y in [(-42, 17), (-1, 1), (100, 50), (-100, -50)]:\n    r = add_ca2(encoder_ca2(x, 8), encoder_ca2(y, 8))\n    print(f\"  {r['a']:4d} + {r['b']:4d} = {r['somme_dec']:4d} ({r['somme_bits']}) | c7={r['carry_in_msb']}, c8={r['carry_out_msb']} | overflow={r['overflow_signe']}\")",
+              "sortie_attendue": "   0 -> 00000000 | opposé -> 00000000 (   0)\n   1 -> 00000001 | opposé -> 11111111 (  -1)\n  42 -> 00101010 | opposé -> 11010110 ( -42)\n  -1 -> 11111111 | opposé -> 00000001 (   1)\n -42 -> 11010110 | opposé -> 00101010 (  42)\n 127 -> 01111111 | opposé -> 10000001 (-127)\n-128 -> 10000000 | opposé -> 10000000 (-128)\n\nTests d'addition CA2 8 bits :\n   -42 +   17 =  -25 (11100111) | c7=0, c8=0 | overflow=False\n    -1 +    1 =    0 (00000000) | c7=1, c8=1 | overflow=False\n   100 +   50 = -106 (10010110) | c7=1, c8=0 | overflow=True\n  -100 +  -50 =  106 (01101010) | c7=0, c8=1 | overflow=True"
+            },
+            {
+              "id": "ch3-code-2",
+              "titre": "Extension de signe et soustraction A - B = A + (~B + 1)",
+              "langage": "python",
+              "niveau": "intermediaire",
+              "description": "Comment un processeur transforme une soustraction en addition via le complément à deux et préserve la valeur lors d'un changement de largeur de registre.",
+              "complexite": {
+                "temps": "O(n)",
+                "espace": "O(n)"
+              },
+              "code": "def extension_signe(bstr: str, nouvelle_taille: int) -> str:\n    \"\"\"Étend un mot CA2 vers nouvelle_taille >= len(bstr) sans changer sa valeur.\"\"\"\n    assert nouvelle_taille >= len(bstr)\n    return bstr[0] * (nouvelle_taille - len(bstr)) + bstr\n\ndef soustraire_ca2(a: int, b: int, n: int = 8) -> tuple[int, str]:\n    \"\"\"Calcule a - b mod 2^n comme a + oppose(b) en CA2.\"\"\"\n    masque = (1 << n) - 1\n    a_u = a & masque\n    neg_b_u = ((~b) + 1) & masque\n    s_u = (a_u + neg_b_u) & masque\n    s_val = s_u - (1 << n) if (s_u >> (n - 1)) & 1 else s_u\n    return s_val, format(s_u, f\"0{n}b\")\n\nb8 = format((-42) & 0xFF, \"08b\")\nb16 = extension_signe(b8, 16)\nprint(f\"-42 sur  8 bits : {b8}\")\nprint(f\"-42 sur 16 bits : {b16} -> valeur = {int(b16, 2) - (1 << 16)}\")\nprint(\"17 - 42 (CA2 8b) =\", soustraire_ca2(17, 42, 8))\nprint(\"-100 - 50 (CA2 8b, overflow) =\", soustraire_ca2(-100, 50, 8))",
+              "sortie_attendue": "-42 sur  8 bits : 11010110\n-42 sur 16 bits : 1111111111010110 -> valeur = -42\n17 - 42 (CA2 8b) = (-25, '11100111')\n-100 - 50 (CA2 8b, overflow) = (106, '01101010')"
+            },
+            {
+              "id": "ch3-code-3",
+              "titre": "Équivalent C (comparaison pédagogique) : int8_t / uint8_t",
+              "langage": "c",
+              "niveau": "avance",
+              "description": "Comparaison rapide avec le C : contrairement à Python, les registres entiers y sont bornés (8, 16, 32 ou 64 bits).",
+              "complexite": {
+                "temps": "N/A",
+                "espace": "N/A"
+              },
+              "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint8_t u = 250;\n    u = u + 15;          // garanti modulo 256 -> 9\n    int8_t  a = 100, b = 50;\n    int8_t  s = (int8_t)((uint8_t)a + (uint8_t)b); // -106 (repli CA2)\n    printf(\"uint8: %u | int8 repli CA2: %d\\n\", u, s);\n    return 0;\n}",
+              "sortie_attendue": "uint8: 9 | int8 repli CA2: -106"
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ch3-ill-1",
+          "titre": "Roue du complément à deux sur 4 bits",
+          "type": "svg",
+          "legende": "Visualisation circulaire de Z/16Z identifiée à [[-8, +7]]. Ajouter 1 fait tourner d'un cran dans le sens horaire ; traverser la frontière +7/-8 déclenche un overflow signé.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 400\" width=\"760\" height=\"400\" font-family=\"Inter, Arial, sans-serif\">\n<rect x=\"0\" y=\"0\" width=\"760\" height=\"400\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n<text x=\"380\" y=\"28\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Roue du complément à deux (CA2) sur 4 bits : arithmétique modulo 16</text>\n<circle cx=\"250\" cy=\"210\" r=\"145\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n<circle cx=\"250\" cy=\"210\" r=\"102\" fill=\"#f1f5f9\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n<text x=\"250\" y=\"202\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">Z / 16Z</text>\n<text x=\"250\" y=\"222\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">[-8, +7]</text>\n<text x=\"250.0\" y=\"45.0\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">0000</text>\n<text x=\"250.0\" y=\"90.5\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#047857\">0</text>\n<text x=\"314.7\" y=\"57.9\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">0001</text>\n<text x=\"297.3\" y=\"99.9\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">+1</text>\n<text x=\"369.5\" y=\"94.5\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">0010</text>\n<text x=\"337.3\" y=\"126.7\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">+2</text>\n<text x=\"406.1\" y=\"149.3\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">0011</text>\n<text x=\"364.1\" y=\"166.7\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">+3</text>\n<text x=\"419.0\" y=\"214.0\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">0100</text>\n<text x=\"373.5\" y=\"214.0\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">+4</text>\n<text x=\"406.1\" y=\"278.7\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">0101</text>\n<text x=\"364.1\" y=\"261.3\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">+5</text>\n<text x=\"369.5\" y=\"333.5\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">0110</text>\n<text x=\"337.3\" y=\"301.3\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">+6</text>\n<text x=\"314.7\" y=\"370.1\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">0111</text>\n<text x=\"297.3\" y=\"328.1\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">+7</text>\n<text x=\"250.0\" y=\"383.0\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">1000</text>\n<text x=\"250.0\" y=\"337.5\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">-8</text>\n<text x=\"185.3\" y=\"370.1\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">1001</text>\n<text x=\"202.7\" y=\"328.1\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">-7</text>\n<text x=\"130.5\" y=\"333.5\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">1010</text>\n<text x=\"162.7\" y=\"301.3\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">-6</text>\n<text x=\"93.9\" y=\"278.7\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">1011</text>\n<text x=\"135.9\" y=\"261.3\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">-5</text>\n<text x=\"81.0\" y=\"214.0\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">1100</text>\n<text x=\"126.5\" y=\"214.0\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">-4</text>\n<text x=\"93.9\" y=\"149.3\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">1101</text>\n<text x=\"135.9\" y=\"166.7\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">-3</text>\n<text x=\"130.5\" y=\"94.5\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">1110</text>\n<text x=\"162.7\" y=\"126.7\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">-2</text>\n<text x=\"185.3\" y=\"57.9\" text-anchor=\"middle\" font-size=\"10.5\" font-family=\"monospace\" font-weight=\"700\" fill=\"#334155\">1111</text>\n<text x=\"202.7\" y=\"99.9\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#dc2626\">-1</text>\n<line x1=\"250\" y1=\"304\" x2=\"250\" y2=\"395\" stroke=\"#f59e0b\" stroke-width=\"3\" stroke-dasharray=\"6,3\"/>\n<text x=\"250\" y=\"409\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">⚠ Frontière Overflow signé (+7 + 1 ≡ -8)</text>\n<rect x=\"465\" y=\"75\" width=\"265\" height=\"275\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n<text x=\"597\" y=\"102\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#0f172a\">Propriétés clés (n bits)</text>\n<text x=\"482\" y=\"132\" font-size=\"11.5\" font-weight=\"600\" fill=\"#047857\">● Zéro unique : 0000 = 0</text>\n<text x=\"482\" y=\"158\" font-size=\"11.5\" font-weight=\"600\" fill=\"#1d4ed8\">● Positifs (MSB = 0) : 0 à 2^(n-1)-1</text>\n<text x=\"482\" y=\"184\" font-size=\"11.5\" font-weight=\"600\" fill=\"#dc2626\">● Négatifs (MSB = 1) : -2^(n-1) à -1</text>\n<text x=\"482\" y=\"210\" font-size=\"11.5\" font-weight=\"600\" fill=\"#334155\">● +1 = rotation horaire de 1 cran</text>\n<text x=\"482\" y=\"236\" font-size=\"11.5\" font-weight=\"600\" fill=\"#334155\">● -1 = rotation anti-horaire</text>\n<text x=\"482\" y=\"262\" font-size=\"11.5\" font-weight=\"600\" fill=\"#7c3aed\">● Opposé de x : (inverser bits) + 1</text>\n<text x=\"482\" y=\"288\" font-size=\"11.5\" font-weight=\"600\" fill=\"#b45309\">● Piège : -(-8) ≡ -8 (mod 16)</text>\n<text x=\"482\" y=\"314\" font-size=\"11.5\" font-weight=\"600\" fill=\"#0f172a\">● Poids du MSB : -2^(n-1) = -8</text>\n<text x=\"597\" y=\"338\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#64748b\">Généralisation octet (n=8) : [-128, +127]</text>\n</svg>",
+          "representation_ascii": "0000(0) -> ... -> 0111(+7) ||OVERFLOW|| 1000(-8) -> ... -> 1111(-1) -> 0000(0)"
+        },
+        {
+          "id": "ch3-ill-2",
+          "titre": "Comparaison des 3 codages entiers sur 8 bits",
+          "type": "svg",
+          "legende": "Le complément à deux élimine le double zéro et gagne la valeur -128.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 780 230\" width=\"780\" height=\"230\" font-family=\"Inter, Arial, sans-serif\">\n  <rect x=\"0\" y=\"0\" width=\"780\" height=\"230\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"390\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#0f172a\">Comparaison des trois codages entiers sur 8 bits (256 valeurs possibles)</text>\n  <line x1=\"420\" y1=\"50\" x2=\"420\" y2=\"195\" stroke=\"#94a3b8\" stroke-dasharray=\"4,4\" stroke-width=\"1.5\"/>\n  <text x=\"420\" y=\"212\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#475569\">0</text>\n  <text x=\"20\" y=\"82\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">Non signé</text>\n  <rect x=\"420\" y=\"65\" width=\"320\" height=\"26\" rx=\"5\" fill=\"#10b981\"/>\n  <text x=\"580\" y=\"82\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ffffff\">[0, 255]  (2⁸ valeurs)</text>\n  <text x=\"20\" y=\"128\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">Signe + VA</text>\n  <rect x=\"260\" y=\"111\" width=\"160\" height=\"26\" rx=\"5\" fill=\"#f59e0b\"/>\n  <rect x=\"420\" y=\"111\" width=\"160\" height=\"26\" rx=\"5\" fill=\"#3b82f6\"/>\n  <text x=\"420\" y=\"128\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#ffffff\">+0 / -0</text>\n  <text x=\"252\" y=\"128\" text-anchor=\"end\" font-size=\"11\" fill=\"#92400e\">-127</text>\n  <text x=\"588\" y=\"128\" font-size=\"11\" fill=\"#1e40af\">+127 (double zéro)</text>\n  <text x=\"20\" y=\"174\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">Complément à 2</text>\n  <rect x=\"256\" y=\"157\" width=\"164\" height=\"26\" rx=\"5\" fill=\"#ef4444\"/>\n  <rect x=\"420\" y=\"157\" width=\"160\" height=\"26\" rx=\"5\" fill=\"#2563eb\"/>\n  <text x=\"420\" y=\"174\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#ffffff\">0</text>\n  <text x=\"248\" y=\"174\" text-anchor=\"end\" font-size=\"11\" font-weight=\"700\" fill=\"#b91c1c\">-128</text>\n  <text x=\"588\" y=\"174\" font-size=\"11\" font-weight=\"700\" fill=\"#1d4ed8\">+127 (zéro unique, asymétrique)</text>\n</svg>",
+          "representation_ascii": "Non signé : [0, 255] | Signe+VA : [-127, +127] (deux 0) | CA2 : [-128, +127] (un 0)"
+        }
+      ],
+      "animations": [
+        {
+          "id": "ch3-anim-1",
+          "titre": "Addition CA2 bit-à-bit sur 8 bits : (-42) + (+17) = (-25)",
+          "type": "step_by_step_avec_svg_anime",
+          "description": "Propagation des bits de somme et des retenues de la droite (bit 0) vers la gauche (bit 7), puis comparaison de c7 et c8.",
+          "duree_par_etape_ms": 800,
+          "parametres": {
+            "a": -42,
+            "b": 17,
+            "n": 8
+          },
+          "etapes": [
+            {
+              "bit": 0,
+              "a": 0,
+              "b": 1,
+              "cin": 0,
+              "s": 1,
+              "cout": 0
+            },
+            {
+              "bit": 1,
+              "a": 1,
+              "b": 0,
+              "cin": 0,
+              "s": 1,
+              "cout": 0
+            },
+            {
+              "bit": 2,
+              "a": 1,
+              "b": 0,
+              "cin": 0,
+              "s": 1,
+              "cout": 0
+            },
+            {
+              "bit": 3,
+              "a": 0,
+              "b": 0,
+              "cin": 0,
+              "s": 0,
+              "cout": 0
+            },
+            {
+              "bit": 4,
+              "a": 1,
+              "b": 1,
+              "cin": 0,
+              "s": 0,
+              "cout": 1
+            },
+            {
+              "bit": 5,
+              "a": 0,
+              "b": 0,
+              "cin": 1,
+              "s": 1,
+              "cout": 0
+            },
+            {
+              "bit": 6,
+              "a": 1,
+              "b": 0,
+              "cin": 0,
+              "s": 1,
+              "cout": 0
+            },
+            {
+              "bit": 7,
+              "a": 1,
+              "b": 0,
+              "cin": 0,
+              "s": 1,
+              "cout": 0
+            }
+          ],
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 280\" width=\"760\" height=\"280\" font-family=\"monospace, sans-serif\">\n<rect x=\"0\" y=\"0\" width=\"760\" height=\"280\" rx=\"12\" fill=\"#0f172a\"/>\n<text x=\"380\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#f8fafc\" font-family=\"Inter, Arial, sans-serif\">Animation : addition CA2 sur 8 bits : (−42) + (+17) = (−25)</text>\n<text x=\"45\" y=\"75\" font-size=\"12\" fill=\"#fbbf24\">Retenues c</text>\n<text x=\"45\" y=\"115\" font-size=\"13\" fill=\"#93c5fd\">A = -42</text>\n<text x=\"45\" y=\"155\" font-size=\"13\" fill=\"#86efac\">B = +17</text>\n<line x1=\"160\" y1=\"172\" x2=\"640\" y2=\"172\" stroke=\"#64748b\" stroke-width=\"2\"/>\n<text x=\"45\" y=\"205\" font-size=\"13\" font-weight=\"700\" fill=\"#e2e8f0\">S = -25</text>\n<text x=\"150\" y=\"155\" font-size=\"18\" font-weight=\"700\" fill=\"#e2e8f0\">+</text>\n<text x=\"200\" y=\"115\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#93c5fd\">1</text>\n<text x=\"200\" y=\"155\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#86efac\">0</text>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.700;0.731;0.90;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"180\" y=\"182\" width=\"40\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"200\" y=\"205\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#38bdf8\">1</text><text x=\"200\" y=\"75\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">0</text></g>\n<text x=\"252\" y=\"115\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#93c5fd\">1</text>\n<text x=\"252\" y=\"155\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#86efac\">0</text>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.600;0.631;0.90;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"232\" y=\"182\" width=\"40\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"252\" y=\"205\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#38bdf8\">1</text><text x=\"252\" y=\"75\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">0</text></g>\n<text x=\"304\" y=\"115\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#93c5fd\">0</text>\n<text x=\"304\" y=\"155\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#86efac\">0</text>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.500;0.531;0.90;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"284\" y=\"182\" width=\"40\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"304\" y=\"205\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#38bdf8\">1</text><text x=\"304\" y=\"75\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">1</text></g>\n<text x=\"356\" y=\"115\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#93c5fd\">1</text>\n<text x=\"356\" y=\"155\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#86efac\">1</text>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.400;0.431;0.90;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"336\" y=\"182\" width=\"40\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"356\" y=\"205\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#38bdf8\">0</text><text x=\"356\" y=\"75\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">0</text></g>\n<text x=\"408\" y=\"115\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#93c5fd\">0</text>\n<text x=\"408\" y=\"155\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#86efac\">0</text>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.300;0.331;0.90;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"388\" y=\"182\" width=\"40\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"408\" y=\"205\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#38bdf8\">0</text><text x=\"408\" y=\"75\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">0</text></g>\n<text x=\"460\" y=\"115\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#93c5fd\">1</text>\n<text x=\"460\" y=\"155\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#86efac\">0</text>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.200;0.231;0.90;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"440\" y=\"182\" width=\"40\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"460\" y=\"205\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#38bdf8\">1</text><text x=\"460\" y=\"75\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">0</text></g>\n<text x=\"512\" y=\"115\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#93c5fd\">1</text>\n<text x=\"512\" y=\"155\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#86efac\">0</text>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.100;0.131;0.90;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"492\" y=\"182\" width=\"40\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"512\" y=\"205\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#38bdf8\">1</text><text x=\"512\" y=\"75\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">0</text></g>\n<text x=\"564\" y=\"115\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#93c5fd\">0</text>\n<text x=\"564\" y=\"155\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#86efac\">1</text>\n<g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.000;0.031;0.90;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"544\" y=\"182\" width=\"40\" height=\"34\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"564\" y=\"205\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#38bdf8\">1</text><text x=\"564\" y=\"75\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#fbbf24\">0</text></g>\n<text x=\"380\" y=\"248\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\" font-family=\"Inter, Arial, sans-serif\">Retenue entrante MSB = 0, retenue sortante MSB = 0 → même valeur ⇒ AUCUN OVERFLOW</text>\n</svg>"
+        }
+      ],
+      "exercices_corriges": [
+        {
+          "id": "ch3-ex-1",
+          "titre": "Codage de -1 et détection d'overflow",
+          "enonce": "1) Que représente 11111111 en CA2 sur 8 bits ? 2) On additionne 01100100 (+100) et 00110010 (+50) en CA2 sur 8 bits. Calculer la somme binaire, l'interpréter en CA2 et conclure.",
+          "indice": "Pour 2), observer les retenues c7 (entrante au MSB) et c8 (sortante).",
+          "correction": "1) -128 + 127 = -1. 2) 01100100 + 00110010 = 10010110 (soit 150 - 256 = -106 en CA2). c7 = 1, c8 = 0 => c7 != c8 : OVERFLOW signé !"
+        }
+      ]
+    },
+    {
+      "id": "ch4-virgule-fixe",
+      "numero": 4,
+      "titre": "Représentation des réels en virgule fixe et nombres dyadiques",
+      "resume_executif": "Pour représenter la partie fractionnaire d'un réel en base 2, on multiplie successivement par 2 en prélevant les parties entières. Seuls les nombres dyadiques (a / 2^k) admettent un développement binaire fini : 0.1 en base 10 est déjà infini périodique en base 2 !",
+      "notions_cles": [
+        "Développement binaire fractionnaire : sum a_{-i} * 2^{-i}",
+        "Nombres dyadiques : D = { a / 2^k | a in Z, k in N }",
+        "Algorithme de conversion par multiplications par 2 et détection de cycle",
+        "Limites de la virgule fixe : compromis rigide entre plage de valeurs et précision"
+      ],
+      "sections": [
+        {
+          "id": "ch4-s1",
+          "titre": "4.1 Partie fractionnaire, nombres dyadiques et virgule fixe",
+          "contenu_cours": "Un réel x >= 0 s'écrit en base 2 sous la forme x = sum_{i=-p}^{k} a_i * 2^i (éventuellement avec une série infinie si p = +inf). Un rationnel irréductible p/q possède un développement fini en base 2 si et seulement si q est une puissance de 2 : on parle de nombre dyadique. En particulier, 1/10 = 1/(2×5) possède le facteur premier 5 au dénominateur : il n'est PAS dyadique et s'écrit (0.0001100110011...)_2. La virgule fixe (Q_{m,f}) alloue m bits à la partie entière et f bits à la partie fractionnaire : le pas est constant (2^{-f}), mais impossible de représenter à la fois l'infiniment petit (10^{-30}) et l'infiniment grand (10^{30}).",
+          "formules_latex": [
+            "x = \\sum_{i=0}^{k} a_i\\, 2^i + \\sum_{j=1}^{p} b_j\\, 2^{-j}",
+            "\\mathbb{D}_2 = \\left\\{ \\frac{a}{2^k} \\;\\middle|\\; a \\in \\mathbb{Z},\\; k \\in \\mathbb{N} \\right\\}",
+            "(0.1)_{10} = \\left(0.0\\overline{0011}\\right)_2 = \\frac{1}{16} + \\frac{1}{32} + \\frac{1}{256} + \\frac{1}{512} + \\cdots"
+          ],
+          "exemples_commentes": [
+            "0.625 = 0.5 + 0.125 = 1/2 + 1/8 = (0.101)_2 (exact, dyadique : 5/8).",
+            "0.1 : les restes fractionnaires forment le cycle 0.2 -> 0.4 -> 0.8 -> 0.6 -> 0.2, donnant la période '0011'.",
+            "En virgule fixe signée Q8.8 (16 bits), le pas est 1/256 ≈ 0.0039 et l'intervalle [-128, 127.996]."
+          ],
+          "points_attention": [
+            "Pour détecter rigoureusement la période d'une fraction p/q en base 2, ne JAMAIS utiliser de float ! Travailler en arithmétique entière exacte avec Fraction ou (num, den)."
+          ],
+          "blocs_code": [
+            {
+              "id": "ch4-code-1",
+              "titre": "Conversion exacte d'un rationnel p/q en binaire avec détection de période",
+              "langage": "python",
+              "niveau": "fondamental",
+              "description": "Cet algorithme exact (zéro erreur flottante) identifie instantanément les nombres dyadiques et met la période infinie entre crochets [xxxx].",
+              "complexite": {
+                "temps": "O(q) au pire (théorème des tiroirs)",
+                "espace": "O(q)"
+              },
+              "code": "from math import gcd\n\ndef fraction_vers_binaire(num: int, den: int) -> str:\n    \"\"\"Convertit exactement num/den >= 0 en écriture binaire (avec période entre crochets).\"\"\"\n    assert num >= 0 and den > 0\n    g = gcd(num, den)\n    num, den = num // g, den // g\n\n    ent = num // den\n    reste = num % den\n    partie_ent = format(ent, \"b\")\n    if reste == 0:\n        return partie_ent\n\n    # Détection de cycle exacte par dictionnaire {reste: position}\n    vus = {}\n    bits_frac = []\n    pos = 0\n    while reste != 0 and reste not in vus:\n        vus[reste] = pos\n        reste *= 2\n        if reste >= den:\n            bits_frac.append(\"1\")\n            reste -= den\n        else:\n            bits_frac.append(\"0\")\n        pos += 1\n\n    if reste == 0:\n        return f\"{partie_ent}.{''.join(bits_frac)}\"\n    debut = vus[reste]\n    avant = \"\".join(bits_frac[:debut])\n    periode = \"\".join(bits_frac[debut:])\n    return f\"{partie_ent}.{avant}[{periode}]\"\n\nfor p, q in [(5, 8), (13, 2), (1, 10), (1, 5), (1, 3), (3, 10), (22, 7)]:\n    print(f\"{p:2d}/{q:<2d} = {p/q:<10.6f} -> ({fraction_vers_binaire(p, q)})₂\")",
+              "sortie_attendue": " 5/8  = 0.625000   -> (0.101)₂\n13/2  = 6.500000   -> (110.1)₂\n 1/10 = 0.100000   -> (0.0[0011])₂\n 1/5  = 0.200000   -> (0.[0011])₂\n 1/3  = 0.333333   -> (0.[01])₂\n 3/10 = 0.300000   -> (0.0[1001])₂\n22/7  = 3.142857   -> (11.[001])₂"
+            },
+            {
+              "id": "ch4-code-2",
+              "titre": "Mini-bibliothèque virgule fixe signée Q(m, f)",
+              "langage": "python",
+              "niveau": "intermediaire",
+              "description": "Implémentation concrète d'un type Qm.f illustrant pourquoi les petits produits perdent vite toute précision en virgule fixe.",
+              "complexite": {
+                "temps": "O(1)",
+                "espace": "O(1)"
+              },
+              "code": "class VirguleFixe:\n    \"\"\"Représentation en virgule fixe signée avec f bits fractionnaires.\"\"\"\n    def __init__(self, valeur_brute: int, f: int = 8):\n        self.raw = valeur_brute\n        self.f = f\n\n    @classmethod\n    def depuis_float(cls, x: float, f: int = 8) -> \"VirguleFixe\":\n        return cls(round(x * (1 << f)), f)\n\n    def vers_float(self) -> float:\n        return self.raw / (1 << self.f)\n\n    def __add__(self, other: \"VirguleFixe\") -> \"VirguleFixe\":\n        assert self.f == other.f\n        return VirguleFixe(self.raw + other.raw, self.f)\n\n    def __mul__(self, other: \"VirguleFixe\") -> \"VirguleFixe\":\n        assert self.f == other.f\n        # Après multiplication, l'échelle vaut 2^(2f) : on décale de f bits à droite\n        return VirguleFixe((self.raw * other.raw) >> self.f, self.f)\n\na = VirguleFixe.depuis_float(0.1, f=8)\nb = VirguleFixe.depuis_float(0.2, f=8)\nprint(f\"Q8.8 : 0.1 stocké comme {a.raw}/256 = {a.vers_float():.6f}\")\nprint(f\"Q8.8 : 0.2 stocké comme {b.raw}/256 = {b.vers_float():.6f}\")\nprint(f\"Q8.8 : 0.1 + 0.2 = {(a + b).vers_float():.6f}\")\nprint(f\"Q8.8 : 0.1 * 0.2 = {(a * b).vers_float():.6f} (grosse erreur relative !)\")",
+              "sortie_attendue": "Q8.8 : 0.1 stocké comme 26/256 = 0.101562\nQ8.8 : 0.2 stocké comme 51/256 = 0.199219\nQ8.8 : 0.1 + 0.2 = 0.300781\nQ8.8 : 0.1 * 0.2 = 0.019531 (grosse erreur relative !)"
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ch4-ill-1",
+          "titre": "Cycle infini de conversion de (0.1)₁₀ en base 2",
+          "type": "svg",
+          "legende": "À partir de 0.2, les multiplications par 2 bouclent sur quatre valeurs et produisent indéfiniment la séquence 0011.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 250\" width=\"760\" height=\"250\" font-family=\"Inter, Arial, sans-serif\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"250\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"380\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#0f172a\">Pourquoi (0.1)₁₀ est infini périodique en base 2 : cycle des restes</text>\n  <rect x=\"36\" y=\"95\" width=\"90\" height=\"46\" rx=\"23\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"81\" y=\"123\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#0f172a\">0.1</text>\n  <line x1=\"126\" y1=\"118\" x2=\"188\" y2=\"118\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <polygon points=\"188,113 198,118 188,123\" fill=\"#334155\"/>\n  <text x=\"160\" y=\"108\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#0f172a\">×2 → bit 0</text>\n  <rect x=\"190\" y=\"55\" width=\"535\" height=\"145\" rx=\"12\" fill=\"#fef2f2\" stroke=\"#ef4444\" stroke-dasharray=\"6,3\" stroke-width=\"1.8\"/>\n  <text x=\"457\" y=\"75\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#b91c1c\">Cycle infini de période 4 : bits (0011)</text>\n  <rect x=\"210\" y=\"95\" width=\"84\" height=\"46\" rx=\"23\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"252\" y=\"123\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1e3a8a\">0.2</text>\n  <line x1=\"294\" y1=\"118\" x2=\"334\" y2=\"118\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <polygon points=\"334,113 344,118 334,123\" fill=\"#2563eb\"/>\n  <text x=\"317\" y=\"108\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#1e40af\">×2→0</text>\n  <rect x=\"344\" y=\"95\" width=\"84\" height=\"46\" rx=\"23\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"386\" y=\"123\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1e3a8a\">0.4</text>\n  <line x1=\"428\" y1=\"118\" x2=\"468\" y2=\"118\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <polygon points=\"468,113 478,118 468,123\" fill=\"#2563eb\"/>\n  <text x=\"451\" y=\"108\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#1e40af\">×2→0</text>\n  <rect x=\"478\" y=\"95\" width=\"84\" height=\"46\" rx=\"23\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"520\" y=\"123\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#1e3a8a\">0.8</text>\n  <line x1=\"562\" y1=\"118\" x2=\"602\" y2=\"118\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <polygon points=\"602,113 612,118 602,123\" fill=\"#dc2626\"/>\n  <text x=\"585\" y=\"108\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#b91c1c\">×2→1</text>\n  <rect x=\"612\" y=\"95\" width=\"84\" height=\"46\" rx=\"23\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"654\" y=\"123\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#991b1b\">0.6</text>\n  <path d=\"M 654 141 L 654 176 L 252 176 L 252 149\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.2\"/>\n  <polygon points=\"247,151 252,141 257,151\" fill=\"#dc2626\"/>\n  <rect x=\"380\" y=\"162\" width=\"150\" height=\"22\" rx=\"4\" fill=\"#fef2f2\"/>\n  <text x=\"455\" y=\"177\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">×2 = 1.2 → bit 1, reste 0.2</text>\n  <text x=\"380\" y=\"226\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\" font-weight=\"700\" fill=\"#0f172a\">(0.1)₁₀ = (0.0 0011 0011 0011 0011 ...)₂  — non dyadique !</text>\n</svg>",
+          "representation_ascii": "0.1 -> 0.2 (bit 0) -> [ 0.2->0.4 (0) -> 0.4->0.8 (0) -> 0.8->0.6 (1) -> 0.6->0.2 (1) ]* => 0.0[0011]₂"
+        }
+      ],
+      "animations": [],
+      "exercices_corriges": [
+        {
+          "id": "ch4-ex-1",
+          "titre": "Critère dyadique et écriture périodique",
+          "enonce": "Parmi 3/16, 7/20, 11/32, 1/6, lesquels ont une écriture binaire finie ? Donner le développement binaire de 1/3.",
+          "indice": "Factoriser le dénominateur après simplification.",
+          "correction": "3/16 (16=2^4) et 11/32 (32=2^5) sont dyadiques (finis). 7/20 (facteur 5) et 1/6 (facteur 3) sont infinis périodiques. 1/3 = (0.[01])_2."
+        }
+      ]
+    },
+    {
+      "id": "ch5-ieee754",
+      "numero": 5,
+      "titre": "Norme IEEE 754 : nombres à virgule flottante",
+      "resume_executif": "La norme IEEE 754 généralise la notation scientifique en base 2 : (-1)^s × m × 2^e. Grâce au bit implicite caché, à l'exposant biaisé et aux valeurs spéciales (subnormaux, ±0, ±∞, NaN), le format binary64 (float Python) couvre de ~10^-308 à ~10^308 avec ~15 à 17 chiffres décimaux significatifs.",
+      "notions_cles": [
+        "Format binary32 (1 + 8 + 23, biais 127) et binary64 (1 + 11 + 52, biais 1023)",
+        "Exposant biaisé E = e + d pour comparer les flottants positifs comme des entiers",
+        "Bit caché (implicite) '1.' pour les nombres normalisés",
+        "Cas spéciaux : +0/-0, subnormaux (0.f × 2^(1-d)), +∞/-∞, NaN",
+        "Distribution non uniforme : le pas (ULP) double à chaque puissance de 2",
+        "Arrondi au plus proche (tie-to-even : en cas d'égalité, bit de poids faible pair)"
+      ],
+      "sections": [
+        {
+          "id": "ch5-s1",
+          "titre": "5.1 Anatomie binary32 / binary64 et encodage manuel",
+          "contenu_cours": "Un nombre flottant IEEE 754 de paramètres (k bits d'exposant, p bits de mantisse stockée) occupe 1 + k + p bits. Son biais est d = 2^{k-1} - 1. Pour 1 <= E <= 2^k - 2 (cas normalisé), la valeur représentée est (-1)^s × (1 + f / 2^p) × 2^{E - d}. Le 1 devant la virgule est toujours égal à 1 : on ne le stocke pas (bit implicite), ce qui offre 1 bit gratuit de précision (24 bits effectifs en binary32, 53 en binary64). L'exposant biaisé permet en outre à l'ordre lexicographique binaire des flottants positifs de coïncider avec l'ordre usuel !",
+          "formules_latex": [
+            "x = (-1)^s \\times \\left(1 + \\frac{f}{2^p}\\right) \\times 2^{E - d}, \\quad d = 2^{k-1} - 1",
+            "\\text{binary32}: (k, p, d) = (8, 23, 127), \\quad \\text{binary64}: (k, p, d) = (11, 52, 1023)",
+            "x_{\\min, \\text{norm}} = 2^{1 - d}, \\quad x_{\\min, \\text{sub}} = 2^{1 - d - p}, \\quad x_{\\max} = (2 - 2^{-p}) \\, 2^{d}",
+            "\\varepsilon_{\\text{machine}} = 2^{-p} \\quad (\\text{binary64} : 2^{-52} \\approx 2.22 \\times 10^{-16})"
+          ],
+          "exemples_commentes": [
+            "Encodage de -13.625 en binary32 : s=1, 13.625 = 1101.101_2 = 1.101101_2 × 2^3, E = 3+127 = 130 = 10000010_2, f = 1011010...0 -> 0xC15A0000.",
+            "Subnormaux : assurent un sous-dépassement progressif (gradual underflow) afin que x - y == 0 ⟺ x == y pour deux flottants finis !",
+            "NaN (Not a Number) : unique valeur flottante telle que x != x vaut True !"
+          ],
+          "points_attention": [
+            "Deux définitions de epsilon machine coexistent : ε = 2^{-p} (plus petit ε tel que 1 + ε > 1, soit sys.float_info.epsilon = 2^{-52} en Python) et l'erreur relative d'arrondi maximale u = ε/2 = 2^{-p-1} = 2^{-53}.",
+            "Zéros signés : +0.0 == -0.0 vaut True, mais copysign(1.0, -0.0) = -1.0 et en C/matériel 1.0/-0.0 = -inf !",
+            "En Python, tester math.isnan(x), jamais x == float('nan')."
+          ],
+          "blocs_code": [
+            {
+              "id": "ch5-code-1",
+              "titre": "Inspecteur bit-à-bit IEEE 754 (binary32 & binary64) via struct",
+              "langage": "python",
+              "niveau": "fondamental",
+              "description": "Utilise le module standard struct pour lire la représentation mémoire exacte (big-endian) d'un flottant 32 ou 64 bits et identifier sa catégorie.",
+              "complexite": {
+                "temps": "O(1)",
+                "espace": "O(1)"
+              },
+              "code": "import struct\n\ndef inspecter_ieee754(x: float, fmt: str = \"binary64\") -> dict:\n    \"\"\"Extrait les vrais bits IEEE 754 stockés en mémoire pour x.\"\"\"\n    if fmt == \"binary64\":\n        raw = struct.unpack(\">Q\", struct.pack(\">d\", x))[0]\n        k, p, n = 11, 52, 64\n    elif fmt == \"binary32\":\n        raw = struct.unpack(\">I\", struct.pack(\">f\", x))[0]\n        k, p, n = 8, 23, 32\n    else:\n        raise ValueError(\"fmt doit être 'binary32' ou 'binary64'\")\n\n    biais = (1 << (k - 1)) - 1\n    e_max = (1 << k) - 1\n    bits = format(raw, f\"0{n}b\")\n    s = int(bits[0])\n    E = int(bits[1:1 + k], 2)\n    f = int(bits[1 + k:], 2)\n\n    if E == 0 and f == 0:\n        categorie = \"zéro signé (-0.0)\" if s else \"zéro signé (+0.0)\"\n    elif E == 0:\n        categorie = f\"subnormal (e_fixe={1 - biais})\"\n    elif E == e_max and f == 0:\n        categorie = \"-inf\" if s else \"+inf\"\n    elif E == e_max:\n        categorie = \"NaN\"\n    else:\n        categorie = f\"normalisé (e={E - biais})\"\n\n    return {\n        \"x\": x, \"hex\": f\"0x{raw:0{n//4}X}\",\n        \"s\": bits[0], \"E_bits\": bits[1:1+k], \"E\": E,\n        \"f_bits\": bits[1+k:], \"categorie\": categorie\n    }\n\nfor val in [-13.625, 0.1, 0.0, -0.0, 5e-324, float(\"inf\"), float(\"nan\")]:\n    info = inspecter_ieee754(val, \"binary32\" if val == -13.625 else \"binary64\")\n    f_preview = info[\"f_bits\"][:12] + (\"...\" if len(info[\"f_bits\"]) > 12 else \"\")\n    print(f\"{str(val):>8} | {info['hex']:<18} | s={info['s']} E={info['E']:4d} f={f_preview:<15} | {info['categorie']}\")",
+              "sortie_attendue": " -13.625 | 0xC15A0000         | s=1 E= 130 f=101101000000... | normalisé (e=3)\n     0.1 | 0x3FB999999999999A | s=0 E=1019 f=100110011001... | normalisé (e=-4)\n     0.0 | 0x0000000000000000 | s=0 E=   0 f=000000000000... | zéro signé (+0.0)\n    -0.0 | 0x8000000000000000 | s=1 E=   0 f=000000000000... | zéro signé (-0.0)\n  5e-324 | 0x0000000000000001 | s=0 E=   0 f=000000000000... | subnormal (e_fixe=-1022)\n     inf | 0x7FF0000000000000 | s=0 E=2047 f=000000000000... | +inf\n     nan | 0x7FF8000000000000 | s=0 E=2047 f=100000000000... | NaN"
+            },
+            {
+              "id": "ch5-code-2",
+              "titre": "Encodeur / décodeur IEEE 754 complet from scratch (avec round-to-nearest-even)",
+              "langage": "python",
+              "niveau": "avance",
+              "description": "Implémentation rigoureuse vérifiée bit-pour-bit contre le matériel IEEE 754 binary32 sur normalisés, subnormaux, -0.0 et overflow (+inf).",
+              "complexite": {
+                "temps": "O(|e|)",
+                "espace": "O(p)"
+              },
+              "code": "from fractions import Fraction\nimport struct\n\ndef encoder_ieee754_manuel(x: float, k: int = 8, p: int = 23) -> str:\n    \"\"\"Encode un float fini en IEEE 754 paramétrable (k bits exp, p bits mantisse)\n    avec arrondi exact au plus proche pair (round-to-nearest-even).\"\"\"\n    biais = (1 << (k - 1)) - 1\n    if x == 0.0:\n        signe = \"1\" if (struct.unpack(\">Q\", struct.pack(\">d\", x))[0] >> 63) else \"0\"\n        return signe + \"0\" * (k + p)\n\n    signe = \"1\" if x < 0 else \"0\"\n    ax = Fraction(abs(x))  # Valeur exacte dyadique du float Python !\n\n    e = 0\n    while ax >= (Fraction(1 << (e + 1)) if e + 1 >= 0 else Fraction(1, 1 << (-(e + 1)))):\n        e += 1\n    while ax < (Fraction(1 << e) if e >= 0 else Fraction(1, 1 << (-e))):\n        e -= 1\n\n    e_min = 1 - biais\n    e_max = biais\n\n    def arrondi_pair(frac: Fraction) -> int:\n        q, r = divmod(frac.numerator, frac.denominator)\n        if 2 * r > frac.denominator:\n            return q + 1\n        if 2 * r < frac.denominator:\n            return q\n        return q + (q & 1)  # Tie-to-even\n\n    if e < e_min:\n        scale = e_min - p\n        m_int = arrondi_pair(ax * (1 << -scale) if scale < 0 else ax // (1 << scale))\n        if m_int == (1 << p):\n            return signe + format(1, f\"0{k}b\") + \"0\" * p\n        return signe + \"0\" * k + format(m_int, f\"0{p}b\")\n\n    mant_scaled = ax * (Fraction(1, 1 << (e - p)) if e >= p else Fraction(1 << (p - e)))\n    m_int = arrondi_pair(mant_scaled)\n    if m_int == (1 << (p + 1)):  # Débordement d'arrondi : 1.111... -> 10.000...\n        m_int >>= 1\n        e += 1\n    if e > e_max:\n        return signe + \"1\" * k + \"0\" * p  # Overflow -> ±inf\n    E = e + biais\n    f = m_int - (1 << p)  # Retire le bit caché\n    return signe + format(E, f\"0{k}b\") + format(f, f\"0{p}b\")\n\ndef decoder_ieee754_manuel(bits: str, k: int = 8, p: int = 23) -> float:\n    biais = (1 << (k - 1)) - 1\n    s = -1.0 if bits[0] == \"1\" else 1.0\n    E = int(bits[1:1 + k], 2)\n    f = int(bits[1 + k:], 2)\n    if E == (1 << k) - 1:\n        return float(\"nan\") if f else s * float(\"inf\")\n    if E == 0:\n        return s * (f / (1 << p)) * (2.0 ** (1 - biais))\n    return s * (1.0 + f / (1 << p)) * (2.0 ** (E - biais))\n\nfor val in [-13.625, 0.1, 1.5, -0.0, 2.5e-40, 1e39]:\n    b_man = encoder_ieee754_manuel(val, 8, 23)\n    try:\n        b_hw = format(struct.unpack(\">I\", struct.pack(\">f\", val))[0], \"032b\")\n        assert b_man == b_hw, f\"Mismatch sur {val}: {b_man} != {b_hw}\"\n    except OverflowError:\n        b_hw = format(struct.unpack(\">I\", struct.pack(\">f\", float(\"inf\")))[0], \"032b\")\n        assert b_man == b_hw\n    print(f\"OK {val:<8} -> {b_man[0]}|{b_man[1:9]}|{b_man[9:]}  (décodé={decoder_ieee754_manuel(b_man, 8, 23)})\")\n\nprint(\"\\nMini-float 8 bits (1-4-3) :\")\nfor val in [1.0, 1.5, -3.25, 0.015625]:\n    bm = encoder_ieee754_manuel(val, 4, 3)\n    print(f\"  {val:>8} -> {bm[0]}|{bm[1:5]}|{bm[5:]} = {decoder_ieee754_manuel(bm, 4, 3)}\")",
+              "sortie_attendue": "OK -13.625  -> 1|10000010|10110100000000000000000  (décodé=-13.625)\nOK 0.1      -> 0|01111011|10011001100110011001101  (décodé=0.10000000149011612)\nOK 1.5      -> 0|01111111|10000000000000000000000  (décodé=1.5)\nOK -0.0     -> 1|00000000|00000000000000000000000  (décodé=-0.0)\nOK 2.5e-40  -> 0|00000000|00000101011100011100110  (décodé=2.500000538263333e-40)\nOK 1e+39    -> 0|11111111|00000000000000000000000  (décodé=inf)\n\nMini-float 8 bits (1-4-3) :\n       1.0 -> 0|0111|000 = 1.0\n       1.5 -> 0|0111|100 = 1.5\n     -3.25 -> 1|1000|101 = -3.25\n  0.015625 -> 0|0001|000 = 0.015625"
+            },
+            {
+              "id": "ch5-code-3",
+              "titre": "Constantes système, epsilon machine, ULP et cas spéciaux en Python",
+              "langage": "python",
+              "niveau": "fondamental",
+              "description": "Retrouver expérimentalement 2^-52, mesurer la croissance de l'ULP, manipuler frexp/ulp/nextafter/NaN et observer le tie-to-even de round().",
+              "complexite": {
+                "temps": "O(p)",
+                "espace": "O(1)"
+              },
+              "code": "import sys, math\n\n# Calcul expérimental d'epsilon machine (binary64)\neps = 1.0\np = 0\nwhile 1.0 + eps / 2.0 > 1.0:\n    eps /= 2.0\n    p += 1\n\nprint(f\"eps calculé = {eps:.3e} = 2^(-{p}) | sys.float_info.epsilon = {sys.float_info.epsilon:.3e}\")\nprint(f\"max normalisé = {sys.float_info.max:.3e} | min normalisé = {sys.float_info.min:.3e}\")\nprint(f\"ulp(1.0) = {math.ulp(1.0):.3e} | ulp(1024.0) = {math.ulp(1024.0):.3e} | ulp(1e16) = {math.ulp(1e16):.1f}\")\nprint(f\"nextafter(0.0, 1.0) [plus petit subnormal] = {math.nextafter(0.0, 1.0):.3e}\")\n\nnan = float(\"nan\")\nprint(f\"NaN == NaN ? {nan == nan} | math.isnan(nan) ? {math.isnan(nan)}\")\nprint(f\"+0.0 == -0.0 ? {0.0 == -0.0} | copysign(1, -0.0) = {math.copysign(1.0, -0.0)}\")\nprint(f\"math.frexp(13.625) = {math.frexp(13.625)}  (0.8515625 * 2^4 = 13.625)\")\nprint(f\"Arrondi au pair (banker's rounding) : round(2.5)={round(2.5)}, round(3.5)={round(3.5)}\")",
+              "sortie_attendue": "eps calculé = 2.220e-16 = 2^(-52) | sys.float_info.epsilon = 2.220e-16\nmax normalisé = 1.798e+308 | min normalisé = 2.225e-308\nulp(1.0) = 2.220e-16 | ulp(1024.0) = 2.274e-13 | ulp(1e16) = 2.0\nnextafter(0.0, 1.0) [plus petit subnormal] = 4.941e-324\nNaN == NaN ? False | math.isnan(nan) ? True\n+0.0 == -0.0 ? True | copysign(1, -0.0) = -1.0\nmath.frexp(13.625) = (0.8515625, 4)  (0.8515625 * 2^4 = 13.625)\nArrondi au pair (banker's rounding) : round(2.5)=2, round(3.5)=4"
+            }
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ch5-ill-1",
+          "titre": "Anatomie des formats binary32 et binary64",
+          "type": "svg",
+          "legende": "Exemple détaillé de -13.625 stocké sur 32 bits (0xC15A0000) et gabarit 64 bits utilisé par Python.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 840 310\" width=\"840\" height=\"310\" font-family=\"Inter, Arial, sans-serif\">\n  <rect x=\"0\" y=\"0\" width=\"840\" height=\"310\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"420\" y=\"28\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Anatomie IEEE 754 : binary32 (float32) et binary64 (float Python)</text>\n  <text x=\"30\" y=\"64\" font-size=\"12.5\" font-weight=\"700\" fill=\"#0f172a\">binary32 (32 bits, biais d = 127) — Exemple : -13.625 = 0xC15A0000</text>\n  <rect x=\"30\" y=\"76\" width=\"44\" height=\"44\" rx=\"5\" fill=\"#dc2626\"/>\n  <text x=\"52\" y=\"103\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#ffffff\" font-family=\"monospace\">1</text>\n  <text x=\"52\" y=\"136\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#dc2626\">Signe (1)</text>\n  <rect x=\"78\" y=\"76\" width=\"196\" height=\"44\" rx=\"5\" fill=\"#2563eb\"/>\n  <text x=\"176\" y=\"103\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#ffffff\" font-family=\"monospace\">10000010</text>\n  <text x=\"176\" y=\"136\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#1d4ed8\">Exposant biaisé E (8 bits) = 130 → e = 3</text>\n  <rect x=\"278\" y=\"76\" width=\"532\" height=\"44\" rx=\"5\" fill=\"#059669\"/>\n  <text x=\"544\" y=\"103\" text-anchor=\"middle\" font-size=\"14.5\" font-weight=\"700\" fill=\"#ffffff\" font-family=\"monospace\">10110100000000000000000</text>\n  <text x=\"544\" y=\"136\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">Mantisse fractionnaire f (23 bits) — bit implicite \"1.\" caché → 1.101101₂</text>\n  <text x=\"34\" y=\"72\" font-size=\"9\" fill=\"#64748b\">31</text>\n  <text x=\"80\" y=\"72\" font-size=\"9\" fill=\"#64748b\">30</text>\n  <text x=\"260\" y=\"72\" font-size=\"9\" fill=\"#64748b\">23</text>\n  <text x=\"280\" y=\"72\" font-size=\"9\" fill=\"#64748b\">22</text>\n  <text x=\"800\" y=\"72\" text-anchor=\"end\" font-size=\"9\" fill=\"#64748b\">0</text>\n  <rect x=\"30\" y=\"150\" width=\"780\" height=\"36\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#f59e0b\" stroke-width=\"1.2\"/>\n  <text x=\"420\" y=\"173\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"700\" fill=\"#78350f\">(-1)¹ × (1 + 1/2 + 0/4 + 1/8 + 1/16 + 0/32 + 1/64) × 2^(130-127) = -1 × 1.703125 × 8 = -13.625</text>\n  <text x=\"30\" y=\"214\" font-size=\"12.5\" font-weight=\"700\" fill=\"#0f172a\">binary64 (64 bits, biais d = 1023) — Standard du type float en Python</text>\n  <rect x=\"30\" y=\"226\" width=\"38\" height=\"44\" rx=\"5\" fill=\"#dc2626\"/>\n  <text x=\"49\" y=\"253\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#ffffff\">s</text>\n  <text x=\"49\" y=\"286\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#dc2626\">1 bit (63)</text>\n  <rect x=\"72\" y=\"226\" width=\"160\" height=\"44\" rx=\"5\" fill=\"#2563eb\"/>\n  <text x=\"152\" y=\"253\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"700\" fill=\"#ffffff\">E (11 bits)</text>\n  <text x=\"152\" y=\"286\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#1d4ed8\">bits 62..52 (e ∈ [-1022, 1023])</text>\n  <rect x=\"236\" y=\"226\" width=\"574\" height=\"44\" rx=\"5\" fill=\"#059669\"/>\n  <text x=\"523\" y=\"253\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"700\" fill=\"#ffffff\">Mantisse fractionnaire f (52 bits) — précision : 53 bits ≈ 15 à 17 chiffres décimaux</text>\n  <text x=\"523\" y=\"286\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\" fill=\"#047857\">bits 51..0   |   ε_machine = 2⁻⁵² ≈ 2.22 × 10⁻¹⁶</text>\n</svg>",
+          "representation_ascii": "binary32: [s:1][   E:8   ][         f:23          ]\nbinary64: [s:1][    E:11    ][               f:52                ]"
+        },
+        {
+          "id": "ch5-ill-2",
+          "titre": "Densité non uniforme et doublement de l'ULP",
+          "type": "svg",
+          "legende": "Il y a autant de flottants représentables dans [1, 2[ que dans [1024, 2048[ ! L'espacement absolu (ULP) double à chaque octave.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 220\" width=\"800\" height=\"220\" font-family=\"Inter, Arial, sans-serif\">\n<rect x=\"0\" y=\"0\" width=\"800\" height=\"220\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n<text x=\"400\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#0f172a\">Distribution non uniforme des flottants (jouet : 2 bits de mantisse, pas ULP ×2 à chaque octave)</text>\n<line x1=\"40\" y1=\"125\" x2=\"760\" y2=\"125\" stroke=\"#334155\" stroke-width=\"2.5\"/>\n<polygon points=\"758,119 770,125 758,131\" fill=\"#334155\"/>\n<rect x=\"60.0\" y=\"102\" width=\"85.0\" height=\"46\" rx=\"4\" fill=\"#fef3c7\" fill-opacity=\"0.7\"/>\n<text x=\"102.5\" y=\"94\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"700\" fill=\"#b45309\">Subnormaux</text>\n<line x1=\"60.0\" y1=\"112\" x2=\"60.0\" y2=\"138\" stroke=\"#d97706\" stroke-width=\"2\"/>\n<line x1=\"81.2\" y1=\"112\" x2=\"81.2\" y2=\"138\" stroke=\"#d97706\" stroke-width=\"2\"/>\n<line x1=\"102.5\" y1=\"112\" x2=\"102.5\" y2=\"138\" stroke=\"#d97706\" stroke-width=\"2\"/>\n<line x1=\"123.8\" y1=\"112\" x2=\"123.8\" y2=\"138\" stroke=\"#d97706\" stroke-width=\"2\"/>\n<line x1=\"145.0\" y1=\"103\" x2=\"145.0\" y2=\"147\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n<line x1=\"166.2\" y1=\"112\" x2=\"166.2\" y2=\"138\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n<line x1=\"187.5\" y1=\"112\" x2=\"187.5\" y2=\"138\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n<line x1=\"208.8\" y1=\"112\" x2=\"208.8\" y2=\"138\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n<line x1=\"230.0\" y1=\"103\" x2=\"230.0\" y2=\"147\" stroke=\"#059669\" stroke-width=\"2.5\"/>\n<line x1=\"272.5\" y1=\"112\" x2=\"272.5\" y2=\"138\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n<line x1=\"315.0\" y1=\"112\" x2=\"315.0\" y2=\"138\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n<line x1=\"357.5\" y1=\"112\" x2=\"357.5\" y2=\"138\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n<line x1=\"400.0\" y1=\"103\" x2=\"400.0\" y2=\"147\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n<line x1=\"485.0\" y1=\"112\" x2=\"485.0\" y2=\"138\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n<line x1=\"570.0\" y1=\"112\" x2=\"570.0\" y2=\"138\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n<line x1=\"655.0\" y1=\"112\" x2=\"655.0\" y2=\"138\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n<line x1=\"740.0\" y1=\"103\" x2=\"740.0\" y2=\"147\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n<text x=\"60.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">0</text>\n<text x=\"145.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">1</text>\n<text x=\"230.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">2</text>\n<text x=\"400.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">4</text>\n<text x=\"740.0\" y=\"162\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\">8</text>\n<text x=\"187.5\" y=\"80\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1d4ed8\">ULP = 0.25</text>\n<text x=\"315.0\" y=\"80\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#047857\">ULP = 0.50</text>\n<text x=\"570.0\" y=\"80\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">ULP = 1.00</text>\n<text x=\"400\" y=\"196\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#475569\">Même nombre de flottants dans [1, 2[, dans [2, 4[ et dans [4, 8[ (ici 4 chacun ; en binary64 : 2⁵² chacun !)</text>\n</svg>",
+          "representation_ascii": "0 ... [subnorm] ... 1|.|.|.|2|  .  |  .  |  .  |4|     .     |     .     |8"
+        },
+        {
+          "id": "ch5-ill-3",
+          "titre": "Tableau des cas spéciaux IEEE 754",
+          "type": "svg",
+          "legende": "Les deux valeurs extrêmes de E (tous à 0 ou tous à 1) sont réservées pour ±0, subnormaux, ±∞ et NaN.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 780 235\" width=\"780\" height=\"235\" font-family=\"Inter, Arial, sans-serif\">\n  <rect x=\"0\" y=\"0\" width=\"780\" height=\"235\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"390\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#0f172a\">Classification des encodages IEEE 754 selon E (exposant biaisé) et f (mantisse)</text>\n  <rect x=\"30\" y=\"48\" width=\"180\" height=\"36\" fill=\"#0f172a\"/>\n  <text x=\"120\" y=\"71\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#ffffff\">Valeur de E</text>\n  <rect x=\"210\" y=\"48\" width=\"270\" height=\"36\" fill=\"#1e293b\"/>\n  <text x=\"345\" y=\"71\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#ffffff\">f = 0 (tous bits à 0)</text>\n  <rect x=\"480\" y=\"48\" width=\"270\" height=\"36\" fill=\"#334155\"/>\n  <text x=\"615\" y=\"71\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#ffffff\">f ≠ 0 (au moins un bit à 1)</text>\n  <rect x=\"30\" y=\"84\" width=\"180\" height=\"44\" fill=\"#e2e8f0\" stroke=\"#cbd5e1\"/>\n  <text x=\"120\" y=\"111\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f172a\">E = 0 (00...0)</text>\n  <rect x=\"210\" y=\"84\" width=\"270\" height=\"44\" fill=\"#dcfce7\" stroke=\"#cbd5e1\"/>\n  <text x=\"345\" y=\"103\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#166534\">Zéro signé : +0.0 ou -0.0</text>\n  <text x=\"345\" y=\"120\" text-anchor=\"middle\" font-size=\"10\" fill=\"#15803d\">(-1)ˢ × 0</text>\n  <rect x=\"480\" y=\"84\" width=\"270\" height=\"44\" fill=\"#fef3c7\" stroke=\"#cbd5e1\"/>\n  <text x=\"615\" y=\"103\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#92400e\">Nombre subnormal (dénormalisé)</text>\n  <text x=\"615\" y=\"120\" text-anchor=\"middle\" font-size=\"10\" fill=\"#b45309\">(-1)ˢ × (0.f)₂ × 2^(1-d)</text>\n  <rect x=\"30\" y=\"128\" width=\"180\" height=\"44\" fill=\"#e2e8f0\" stroke=\"#cbd5e1\"/>\n  <text x=\"120\" y=\"155\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f172a\">1 ≤ E ≤ 2ᵏ - 2</text>\n  <rect x=\"210\" y=\"128\" width=\"540\" height=\"44\" fill=\"#dbeafe\" stroke=\"#cbd5e1\"/>\n  <text x=\"480\" y=\"147\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Nombre normalisé (cas usuel, bit implicite 1)</text>\n  <text x=\"480\" y=\"164\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#1d4ed8\">(-1)ˢ × (1.f)₂ × 2^(E-d)   |   biais d = 2^(k-1) - 1</text>\n  <rect x=\"30\" y=\"172\" width=\"180\" height=\"44\" fill=\"#e2e8f0\" stroke=\"#cbd5e1\"/>\n  <text x=\"120\" y=\"199\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0f172a\">E = 2ᵏ - 1 (11...1)</text>\n  <rect x=\"210\" y=\"172\" width=\"270\" height=\"44\" fill=\"#fee2e2\" stroke=\"#cbd5e1\"/>\n  <text x=\"345\" y=\"191\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#991b1b\">Infini signé : +∞ ou -∞</text>\n  <text x=\"345\" y=\"208\" text-anchor=\"middle\" font-size=\"10\" fill=\"#b91c1c\">ex. overflow ou 1e309</text>\n  <rect x=\"480\" y=\"172\" width=\"270\" height=\"44\" fill=\"#f3e8ff\" stroke=\"#cbd5e1\"/>\n  <text x=\"615\" y=\"191\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#6b21a8\">NaN (Not a Number)</text>\n  <text x=\"615\" y=\"208\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7e22ce\">ex. 0/0, ∞-∞ (NaN ≠ NaN !)</text>\n</svg>",
+          "representation_ascii": "E=0,f=0: ±0 | E=0,f!=0: subnormal | 0<E<Emax: normalisé | E=Emax,f=0: ±inf | E=Emax,f!=0: NaN"
+        }
+      ],
+      "animations": [
+        {
+          "id": "ch5-anim-1",
+          "titre": "Encodage pas-à-pas de −13.625 en IEEE 754 binary32",
+          "type": "step_by_step_avec_svg_anime",
+          "description": "Décomposition complète du codage matériel en 6 étapes visuelles jusqu'à l'hexadécimal 0xC15A0000.",
+          "duree_par_etape_ms": 1100,
+          "parametres": {
+            "valeur": -13.625,
+            "format": "binary32"
+          },
+          "etapes": [
+            {
+              "etape": 1,
+              "nom": "Signe",
+              "valeur": "s = 1"
+            },
+            {
+              "etape": 2,
+              "nom": "Binaire virgule fixe",
+              "valeur": "1101.101₂"
+            },
+            {
+              "etape": 3,
+              "nom": "Normalisation",
+              "valeur": "1.101101₂ × 2³ (e = 3)"
+            },
+            {
+              "etape": 4,
+              "nom": "Biaisage exposant",
+              "valeur": "E = 3 + 127 = 130 = 10000010₂"
+            },
+            {
+              "etape": 5,
+              "nom": "Mantisse 23 bits",
+              "valeur": "10110100000000000000000"
+            },
+            {
+              "etape": 6,
+              "nom": "Assemblage final",
+              "valeur": "11000001010110100000000000000000 = 0xC15A0000"
+            }
+          ],
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 780 280\" width=\"780\" height=\"280\" font-family=\"Inter, Arial, sans-serif\">\n<rect x=\"0\" y=\"0\" width=\"780\" height=\"280\" rx=\"12\" fill=\"#0f172a\"/>\n<text x=\"390\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#f8fafc\">Animation : encodage IEEE 754 binary32 de −13.625</text>\n<g opacity=\"0.2\"><animate attributeName=\"opacity\" values=\"0.2;0.2;1;1;0.2\" keyTimes=\"0;0.000;0.037;0.92;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"30\" y=\"52\" width=\"175\" height=\"28\" rx=\"6\" fill=\"#dc2626\"/><text x=\"117\" y=\"71\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ffffff\">1. Signe</text><rect x=\"215\" y=\"52\" width=\"535\" height=\"28\" rx=\"6\" fill=\"#1e293b\" stroke=\"#dc2626\" stroke-width=\"1.3\"/><text x=\"230\" y=\"71\" font-size=\"12\" font-family=\"monospace\" font-weight=\"700\" fill=\"#f8fafc\">−13.625 &lt; 0  ⇒  s = 1</text></g>\n<g opacity=\"0.2\"><animate attributeName=\"opacity\" values=\"0.2;0.2;1;1;0.2\" keyTimes=\"0;0.138;0.175;0.92;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"30\" y=\"88\" width=\"175\" height=\"28\" rx=\"6\" fill=\"#3b82f6\"/><text x=\"117\" y=\"107\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ffffff\">2. Binaire fixe</text><rect x=\"215\" y=\"88\" width=\"535\" height=\"28\" rx=\"6\" fill=\"#1e293b\" stroke=\"#3b82f6\" stroke-width=\"1.3\"/><text x=\"230\" y=\"107\" font-size=\"12\" font-family=\"monospace\" font-weight=\"700\" fill=\"#f8fafc\">13 = 1101₂ ; 0.625 = 0.101₂  ⇒  1101.101₂</text></g>\n<g opacity=\"0.2\"><animate attributeName=\"opacity\" values=\"0.2;0.2;1;1;0.2\" keyTimes=\"0;0.275;0.312;0.92;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"30\" y=\"124\" width=\"175\" height=\"28\" rx=\"6\" fill=\"#8b5cf6\"/><text x=\"117\" y=\"143\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ffffff\">3. Normalisation</text><rect x=\"215\" y=\"124\" width=\"535\" height=\"28\" rx=\"6\" fill=\"#1e293b\" stroke=\"#8b5cf6\" stroke-width=\"1.3\"/><text x=\"230\" y=\"143\" font-size=\"12\" font-family=\"monospace\" font-weight=\"700\" fill=\"#f8fafc\">1101.101₂ = 1.101101₂ × 2³  (exposant e = 3)</text></g>\n<g opacity=\"0.2\"><animate attributeName=\"opacity\" values=\"0.2;0.2;1;1;0.2\" keyTimes=\"0;0.413;0.450;0.92;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"30\" y=\"160\" width=\"175\" height=\"28\" rx=\"6\" fill=\"#0ea5e9\"/><text x=\"117\" y=\"179\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ffffff\">4. Exposant biaisé</text><rect x=\"215\" y=\"160\" width=\"535\" height=\"28\" rx=\"6\" fill=\"#1e293b\" stroke=\"#0ea5e9\" stroke-width=\"1.3\"/><text x=\"230\" y=\"179\" font-size=\"12\" font-family=\"monospace\" font-weight=\"700\" fill=\"#f8fafc\">E = e + 127 = 130 = 10000010₂</text></g>\n<g opacity=\"0.2\"><animate attributeName=\"opacity\" values=\"0.2;0.2;1;1;0.2\" keyTimes=\"0;0.550;0.588;0.92;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"30\" y=\"196\" width=\"175\" height=\"28\" rx=\"6\" fill=\"#10b981\"/><text x=\"117\" y=\"215\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ffffff\">5. Mantisse (23 bits)</text><rect x=\"215\" y=\"196\" width=\"535\" height=\"28\" rx=\"6\" fill=\"#1e293b\" stroke=\"#10b981\" stroke-width=\"1.3\"/><text x=\"230\" y=\"215\" font-size=\"12\" font-family=\"monospace\" font-weight=\"700\" fill=\"#f8fafc\">bit caché '1.' retiré → f = 10110100000000000000000</text></g>\n<g opacity=\"0.2\"><animate attributeName=\"opacity\" values=\"0.2;0.2;1;1;0.2\" keyTimes=\"0;0.688;0.725;0.92;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"30\" y=\"232\" width=\"175\" height=\"28\" rx=\"6\" fill=\"#f59e0b\"/><text x=\"117\" y=\"251\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ffffff\">6. Assemblage 32 bits</text><rect x=\"215\" y=\"232\" width=\"535\" height=\"28\" rx=\"6\" fill=\"#1e293b\" stroke=\"#f59e0b\" stroke-width=\"1.3\"/><text x=\"230\" y=\"251\" font-size=\"12\" font-family=\"monospace\" font-weight=\"700\" fill=\"#f8fafc\">1 | 10000010 | 10110100000000000000000 = 0xC15A0000</text></g>\n</svg>"
+        }
+      ],
+      "exercices_corriges": [
+        {
+          "id": "ch5-ex-1",
+          "titre": "Décodage IEEE 754 binary32 à la main",
+          "enonce": "Décoder le flottant binary32 représenté en hexadécimal par 0x41280000.",
+          "indice": "Convertir chaque chiffre hexa en 4 bits, puis découper 1 | 8 | 23.",
+          "correction": "0x41280000 = 0100 0001 0010 1000 0... -> s=0, E=10000010_2=130 (e=3), f=01010... -> 1.0101_2 × 2^3 = 1010.1_2 = 10 + 0.5 = 10.5."
+        }
+      ]
+    },
+    {
+      "id": "ch6-erreurs-stabilite",
+      "numero": 6,
+      "titre": "Erreurs d'arrondi, pièges et stabilité numérique",
+      "resume_executif": "L'addition flottante n'est ni exacte ni associative. Quatre pathologies dominent le calcul scientifique : le test d'égalité naïf, l'absorption des petits termes, l'annulation catastrophique (soustraction de deux nombres presque égaux) et l'amplification exponentielle d'erreur dans les récurrences mal conditionnées.",
+      "notions_cles": [
+        "Pourquoi 0.1 + 0.2 != 0.3 et usage de math.isclose()",
+        "Absorption : 1.0 + 2^-53 == 1.0 et 1e16 + 1.0 == 1e16",
+        "Non-associativité : (a + b) + c != a + (b + c)",
+        "Annulation catastrophique : reformulation algébrique (quantité conjuguée, Viète)",
+        "Sommation de Kahan pour accumuler avec erreur compensée",
+        "Récurrences numériques : sens avant instable vs sens arrière stable",
+        "Alternatives exactes en Python : fractions.Fraction et decimal.Decimal"
+      ],
+      "sections": [
+        {
+          "id": "ch6-s1",
+          "titre": "6.1 Pathologies classiques et algorithmes stabilisés",
+          "contenu_cours": "En calcul flottant, l'erreur relative d'une opération élémentaire est bornée par u = 2^{-53} ≈ 1.11×10^{-16}. Cependant, la soustraction de deux nombres x ≈ y dont les arrondis diffèrent provoque une perte massive de chiffres significatifs (annulation catastrophique). De plus, lors d'une grande somme, additionner des petits termes à un grand accumulateur les fait disparaître purement et simplement (absorption). En MPSI, on évite ces pièges en : (1) utilisant math.isclose, (2) triant les termes par valeur absolue croissante ou en appliquant la sommation de Kahan, (3) reformulant algébriquement les expressions sensibles, (4) inversant les récurrences instables.",
+          "formules_latex": [
+            "\\text{isclose}(a, b) \\iff |a - b| \\le \\max\\big(\\text{rel\\_tol}\\cdot\\max(|a|,|b|),\\; \\text{abs\\_tol}\\big)",
+            "\\text{Trinôme } (b > 0) : \\quad x_1 = \\frac{-b - \\sqrt{\\Delta}}{2a}, \\quad x_2 = \\frac{c}{a\\, x_1}",
+            "I_n = \\int_0^1 \\frac{x^n}{x+5}\\,dx \\implies I_n + 5 I_{n-1} = \\frac{1}{n} \\iff I_{n-1} = \\frac{1/n - I_n}{5}"
+          ],
+          "exemples_commentes": [
+            "Série harmonique partielle : sommer du plus petit au plus grand (k=N -> 1) est bien plus précis que k=1 -> N.",
+            "Dans I_n = (1/n) - 5 I_{n-1}, toute erreur initiale ε est multipliée par (-5)^n (explosion !). En arrière, I_{n-1} = (1/n - I_n)/5 divise l'erreur par 5 à chaque pas !",
+            "Pour calculer exp(-x) quand x > 0 est grand, la série alternée sum (-x)^k/k! subit une annulation catastrophique : calculer 1 / exp(x) à la place !"
+          ],
+          "points_attention": [
+            "Une formule mathématiquement équivalente peut donner un résultat numériquement catastrophique en flottant.",
+            "Toujours choisir abs_tol lorsque l'on compare une valeur à 0.0 avec math.isclose (sinon rel_tol * 0 = 0 !)."
+          ],
+          "blocs_code": [
+            {
+              "id": "ch6-code-1",
+              "titre": "Démonstration des 4 pièges : 0.1+0.2, absorption, non-associativité, Decimal/Fraction",
+              "langage": "python",
+              "niveau": "fondamental",
+              "description": "Les exemples incontournables à tester en début d'année de MPSI pour perdre définitivement l'illusion de l'arithmétique réelle exacte.",
+              "complexite": {
+                "temps": "O(1)",
+                "espace": "O(1)"
+              },
+              "code": "import math\nfrom decimal import Decimal\nfrom fractions import Fraction\n\nprint(\"0.1 + 0.2 == 0.3 ?\", 0.1 + 0.2 == 0.3, f\"(valeur = {0.1 + 0.2:.17f})\")\nprint(\"math.isclose(0.1+0.2, 0.3) ?\", math.isclose(0.1 + 0.2, 0.3))\nprint(\"1e16 + 1.0 == 1e16 ?\", (1e16 + 1.0) == 1e16)\nprint(\"1.0 + 2**-53 == 1.0 ?\", (1.0 + 2**-53) == 1.0)\n\na, b, c = 1e16, -1e16, 1.0\nprint(f\"(a + b) + c = {(a + b) + c}  vs  a + (b + c) = {a + (b + c)}\")\n\nx = 0.0\nfor _ in range(10):\n    x += 0.1\nprint(f\"10 × 0.1 par somme = {x:.17f} (x == 1.0 ? {x == 1.0})\")\n\nprint(\"Fraction('0.1') + Fraction('0.2') == Fraction('0.3') ?\",\n      Fraction(\"0.1\") + Fraction(\"0.2\") == Fraction(\"0.3\"))\nprint(\"Decimal('0.1') + Decimal('0.2') == Decimal('0.3') ?\",\n      Decimal(\"0.1\") + Decimal(\"0.2\") == Decimal(\"0.3\"))",
+              "sortie_attendue": "0.1 + 0.2 == 0.3 ? False (valeur = 0.30000000000000004)\nmath.isclose(0.1+0.2, 0.3) ? True\n1e16 + 1.0 == 1e16 ? True\n1.0 + 2**-53 == 1.0 ? True\n(a + b) + c = 1.0  vs  a + (b + c) = 0.0\n10 × 0.1 par somme = 0.99999999999999989 (x == 1.0 ? False)\nFraction('0.1') + Fraction('0.2') == Fraction('0.3') ? True\nDecimal('0.1') + Decimal('0.2') == Decimal('0.3') ? True"
+            },
+            {
+              "id": "ch6-code-2",
+              "titre": "Annulation catastrophique : trinôme, (1 - cos x)/x² et exp(-x)",
+              "langage": "python",
+              "niveau": "intermediaire",
+              "description": "Trois réécritures algébriques classiques (Viète, trigonométrie, passage à l'inverse) éliminant l'annulation catastrophique.",
+              "complexite": {
+                "temps": "O(n_termes)",
+                "espace": "O(1)"
+              },
+              "code": "import math\n\na, b, c = 1.0, 1e8, 1.0\ndelta = b*b - 4*a*c\nr_naive = (-b + math.sqrt(delta)) / (2*a)\nr_grande = (-b - math.copysign(math.sqrt(delta), b)) / (2*a)\nr_stable = c / (a * r_grande)\nprint(f\"Trinôme : racine naïve  = {r_naive:.17e}\")\nprint(f\"Trinôme : racine stable = {r_stable:.17e} (vraie ≈ -1e-8)\")\n\nfor k in (4, 6, 8, 9):\n    x = 10.0**(-k)\n    f_naive = (1.0 - math.cos(x)) / (x * x)\n    f_stable = 2.0 * (math.sin(x / 2.0) / x) ** 2\n    print(f\"x=1e-{k} | naïf={f_naive:.15f} | stable={f_stable:.15f}\")\n\ndef taylor_exp(x: float, n_termes: int = 120) -> float:\n    terme, s = 1.0, 1.0\n    for k in range(1, n_termes):\n        terme *= x / k\n        s += terme\n    return s\n\nprint(f\"\\nexp(-25) série directe  = {taylor_exp(-25.0):.6e}  (faux d'un facteur ~59 000 !)\")\nprint(f\"exp(-25) 1/taylor(25)   = {1.0 / taylor_exp(25.0):.15e}\")\nprint(f\"exp(-25) math.exp(-25)  = {math.exp(-25.0):.15e}\")",
+              "sortie_attendue": "Trinôme : racine naïve  = -7.45058059692382812e-09\nTrinôme : racine stable = -1.00000000000000002e-08 (vraie ≈ -1e-8)\nx=1e-4 | naïf=0.499999996961265 | stable=0.499999999583333\nx=1e-6 | naïf=0.500044450291171 | stable=0.499999999999958\nx=1e-8 | naïf=0.000000000000000 | stable=0.500000000000000\nx=1e-9 | naïf=0.000000000000000 | stable=0.500000000000000\n\nexp(-25) série directe  = 8.181279e-07  (faux d'un facteur ~59 000 !)\nexp(-25) 1/taylor(25)   = 1.388794386496401e-11\nexp(-25) math.exp(-25)  = 1.388794386496402e-11"
+            },
+            {
+              "id": "ch6-code-3",
+              "titre": "Sommation de Kahan (erreur compensée) vs somme naïve",
+              "langage": "python",
+              "niveau": "tp_mpsi",
+              "description": "En TP, comparer sum(), le tri croissant, Kahan et math.fsum() (qui maintient une somme exacte de flottants) montre immédiatement l'impact de l'ordre d'addition.",
+              "complexite": {
+                "temps": "O(n)",
+                "espace": "O(1)"
+              },
+              "code": "import math\n\ndef somme_kahan(vals: list[float]) -> float:\n    \"\"\"Somme compensée de Kahan : conserve les bits perdus dans une variable c.\"\"\"\n    s = 0.0\n    c = 0.0\n    for x in vals:\n        y = x - c\n        t = s + y\n        c = (t - s) - y\n        s = t\n    return s\n\n# Test sévère : 1.0 suivi de 10 000 fois 1e-16 (vraie somme = 1 + 1e-12)\ndonnees = [1.0] + [1e-16] * 10000\nprint(\"Vraie valeur mathématique : 1.0000000000010000\")\nprint(f\"sum() naïve               : {sum(donnees):.16f}\")\nprint(f\"somme_kahan()             : {somme_kahan(donnees):.16f}\")\nprint(f\"math.fsum() (exacte)      : {math.fsum(donnees):.16f}\")\n\nN = 100_000\nh_asc = sum(1.0 / k for k in range(1, N + 1))\nh_desc = sum(1.0 / k for k in range(N, 0, -1))\nh_kahan = somme_kahan([1.0 / k for k in range(1, N + 1)])\nh_ref = math.fsum(1.0 / k for k in range(1, N + 1))\nprint(f\"\\nHarmonique N={N} :\")\nprint(f\"  erreur croissante   : {abs(h_asc - h_ref):.3e}\")\nprint(f\"  erreur décroissante : {abs(h_desc - h_ref):.3e}\")\nprint(f\"  erreur Kahan        : {abs(h_kahan - h_ref):.3e}\")",
+              "sortie_attendue": "Vraie valeur mathématique : 1.0000000000010000\nsum() naïve               : 1.0000000000000000\nsomme_kahan()             : 1.0000000000010001\nmath.fsum() (exacte)      : 1.0000000000010001\n\nHarmonique N=100000 :\n  erreur croissante   : 9.237e-14\n  erreur décroissante : 1.954e-14\n  erreur Kahan        : 0.000e+00"
+            },
+            {
+              "id": "ch6-code-4",
+              "titre": "Classique TP MPSI : récurrence instable vs stable pour I_n = ∫ x^n/(x+5) dx",
+              "langage": "python",
+              "niveau": "tp_mpsi",
+              "description": "Un des plus beaux exemples du programme MPSI : pour n >= 20, l'algorithme direct donne un résultat complètement absurde, alors que la récurrence arrière converge à 12+ décimales exactes !",
+              "complexite": {
+                "temps": "O(M)",
+                "espace": "O(1)"
+              },
+              "code": "import math\n\ndef integrale_avant_instable(n: int) -> float:\n    \"\"\"Sens avant : l'erreur initiale sur I_0 est multipliée par (-5)^n !\"\"\"\n    I = math.log(6.0 / 5.0)\n    for k in range(1, n + 1):\n        I = 1.0 / k - 5.0 * I\n    return I\n\ndef integrale_arriere_stable(n: int, M: int = 50) -> float:\n    \"\"\"Sens arrière : part de I_M ≈ 0 ; l'erreur est divisée par 5 à chaque pas !\"\"\"\n    assert M >= n\n    I = 0.0\n    for k in range(M, n, -1):\n        I = (1.0 / k - I) / 5.0\n    return I\n\nfor n in (5, 10, 15, 20, 25):\n    av = integrale_avant_instable(n)\n    ar = integrale_arriere_stable(n, M=50)\n    print(f\"n={n:2d} | avant (instable) = {av:>14.6e} | arrière (stable) = {ar:.12f}\")",
+              "sortie_attendue": "n= 5 | avant (instable) =   2.846835e-02 | arrière (stable) = 0.028468352225\nn=10 | avant (instable) =   1.536755e-02 | arrière (stable) = 0.015367550448\nn=15 | avant (instable) =   1.052194e-02 | arrière (stable) = 0.010520733534\nn=20 | avant (instable) =   4.242637e-03 | arrière (stable) = 0.007997523028\nn=25 | avant (instable) =   1.174047e+01 | arrière (stable) = 0.006450305267"
+            }
+          ]
+        }
+      ],
+      "illustrations": [],
+      "animations": [
+        {
+          "id": "ch6-anim-1",
+          "titre": "Absorption d'un flottant lors de l'alignement des exposants",
+          "type": "step_by_step_avec_svg_anime",
+          "description": "Montre pourquoi le terme 2^-53 est intégralement expulsé au-delà des 53 bits de mantisse lors de l'addition avec 1.0.",
+          "duree_par_etape_ms": 1200,
+          "parametres": {
+            "grand": 1.0,
+            "petit": "2^-53"
+          },
+          "etapes": [
+            {
+              "etape": 1,
+              "action": "Stockage de 1.0",
+              "detail": "1.000...0 × 2^0 (53 bits)"
+            },
+            {
+              "etape": 2,
+              "action": "Alignement de 2^-53",
+              "detail": "Décalage à droite de 53 crans"
+            },
+            {
+              "etape": 3,
+              "action": "Troncature et arrondi au pair",
+              "detail": "Le bit sort du registre → 1.0 + 2^-53 = 1.0"
+            }
+          ],
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 780 230\" width=\"780\" height=\"230\" font-family=\"Inter, Arial, sans-serif\">\n  <rect x=\"0\" y=\"0\" width=\"780\" height=\"230\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"390\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#f8fafc\">Animation : phénomène d'absorption (1.0 + 2⁻⁵³ == 1.0 en binary64)</text>\n  <rect x=\"60\" y=\"65\" width=\"440\" height=\"44\" rx=\"6\" fill=\"#1e3a8a\" stroke=\"#60a5fa\" stroke-width=\"2\"/>\n  <text x=\"280\" y=\"92\" text-anchor=\"middle\" font-size=\"13\" font-family=\"monospace\" font-weight=\"700\" fill=\"#ffffff\">1.000000000000 ... 00000  (53 bits exacts)</text>\n  <text x=\"280\" y=\"57\" text-anchor=\"middle\" font-size=\"11\" fill=\"#93c5fd\">Registre mantisse de binary64 (capacité : 53 bits)</text>\n  <rect x=\"506\" y=\"65\" width=\"220\" height=\"44\" rx=\"6\" fill=\"#450a0a\" stroke=\"#ef4444\" stroke-dasharray=\"5,3\" stroke-width=\"1.8\"/>\n  <text x=\"616\" y=\"92\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#fca5a5\">Zone tronquée (hors mantisse)</text>\n  <g>\n    <animateTransform attributeName=\"transform\" type=\"translate\" values=\"0,0; 0,0; 445,0; 445,0; 0,0\" keyTimes=\"0;0.15;0.55;0.88;1\" dur=\"6s\" repeatCount=\"indefinite\"/>\n    <rect x=\"60\" y=\"135\" width=\"76\" height=\"36\" rx=\"6\" fill=\"#059669\" stroke=\"#34d399\" stroke-width=\"2\"/>\n    <text x=\"98\" y=\"158\" text-anchor=\"middle\" font-size=\"12\" font-family=\"monospace\" font-weight=\"700\" fill=\"#ffffff\">1 × 2⁻⁵³</text>\n  </g>\n  <text x=\"390\" y=\"205\" text-anchor=\"middle\" font-size=\"12\" fill=\"#e2e8f0\">Pour additionner, on aligne l'exposant : le bit '1' de 2⁻⁵³ est décalé de 53 crans vers la droite et arrondi au pair → résultat inchangé : 1.0 !</text>\n</svg>"
+        }
+      ],
+      "exercices_corriges": [
+        {
+          "id": "ch6-ex-1",
+          "titre": "Somme d'entiers et limite de représentation exacte dans un float",
+          "enonce": "Quel est le plus petit entier positif k tel que float(k) + 1.0 == float(k) en IEEE 754 binary64 ?",
+          "indice": "À partir de quelle puissance de 2 l'ULP atteint-il 2.0 ?",
+          "correction": "Sur [2^52, 2^53[, ULP = 1.0 (tous les entiers sont encore exactement représentés). À partir de 2^53 = 9 007 199 254 740 992, ULP = 2.0 : les entiers impairs ne sont plus représentables et 2^53 + 1 est arrondi au pair vers 2^53 !"
+        }
+      ]
+    }
+  ],
+  "tp_synthese": [
+    {
+      "id": "tp-1",
+      "titre": "TP Synthèse : Seuil 2^53 et stabilité du calcul de variance",
+      "enonce": "Vérifier numériquement le seuil 2^53 où les entiers consécutifs ne sont plus distinguables en float, et comparer l'exactitude d'un calcul de variance (formule centrée en deux passes vs formule développée E[X^2] - E[X]^2 sensible à l'annulation catastrophique).",
+      "blocs_code": [
+        {
+          "id": "tp-code-1",
+          "titre": "Seuil 2^53 et stabilité du calcul de variance (1 passe vs 2 passes)",
+          "langage": "python",
+          "niveau": "tp_mpsi",
+          "description": "La formule de König-Huygens Var(X) = E[X²] - E[X]² est parfaite sur papier mais dangereuse en machine dès que l'écart-type est petit devant la moyenne.",
+          "complexite": {
+            "temps": "O(n)",
+            "espace": "O(1)"
+          },
+          "code": "import math\n\nN53 = 2**53\nprint(f\"2^53 - 1 + 1 == 2^53 ? {(float(N53 - 1) + 1.0) == float(N53)}\")\nprint(f\"2^53     + 1 == 2^53 ? {(float(N53) + 1.0) == float(N53)}  (ULP = {math.ulp(float(N53))})\")\nprint(f\"2^53 + 1 stocké en float : {int(float(N53 + 1))} (arrondi au pair !)\")\n\ndata = [1e9 + 1.0, 1e9 + 2.0, 1e9 + 3.0]\nn = len(data)\nmu = sum(data) / n\nvar_naive = sum(x * x for x in data) / n - mu * mu\nvar_stable = sum((x - mu) ** 2 for x in data) / n\n\nprint(f\"\\nVariance vraie   = {2/3:.12f}\")\nprint(f\"Variance naïve   = {var_naive:.12f}  (désastre !)\")\nprint(f\"Variance centrée = {var_stable:.12f}  (exacte !)\")",
+          "sortie_attendue": "2^53 - 1 + 1 == 2^53 ? True\n2^53     + 1 == 2^53 ? True  (ULP = 2.0)\n2^53 + 1 stocké en float : 9007199254740992 (arrondi au pair !)\n\nVariance vraie   = 0.666666666667\nVariance naïve   = 0.000000000000  (désastre !)\nVariance centrée = 0.666666666667  (exacte !)"
+        }
+      ]
+    }
+  ],
+  "qcm_auto_evaluation": [
+    {
+      "id": "q1",
+      "question": "Quel est le nombre minimal de bits pour représenter en non signé les entiers de 0 à 1000 inclus ?",
+      "choix": [
+        "8 bits",
+        "9 bits",
+        "10 bits",
+        "11 bits"
+      ],
+      "reponse_index": 2,
+      "explication": "2^9 = 512 < 1001 <= 2^10 = 1024 : 10 bits couvrent [0, 1023]."
+    },
+    {
+      "id": "q2",
+      "question": "En complément à deux sur 8 bits, quel intervalle d'entiers relatifs est représentable ?",
+      "choix": [
+        "[-127, 127]",
+        "[-128, 127]",
+        "[-128, 128]",
+        "[0, 255]"
+      ],
+      "reponse_index": 1,
+      "explication": "[-2^(n-1), 2^(n-1) - 1] donne [-128, 127] pour n = 8."
+    },
+    {
+      "id": "q3",
+      "question": "Dans quelle situation une addition en complément à deux déclenche-t-elle un overflow signé ?",
+      "choix": [
+        "Dès que la retenue sortante du MSB vaut 1",
+        "Lorsque les deux opérandes ont le même signe et le résultat a le signe opposé",
+        "Lorsque les deux opérandes sont de signes opposés",
+        "Uniquement pour les nombres négatifs"
+      ],
+      "reponse_index": 1,
+      "explication": "Équivalent à c_{n-1} != c_n. La somme de deux nombres de signes opposés ne peut jamais déborder."
+    },
+    {
+      "id": "q4",
+      "question": "Pourquoi float(0.1) + float(0.2) == float(0.3) vaut-il False en Python ?",
+      "choix": [
+        "Un bug de l'interpréteur Python 3",
+        "0.1 et 0.2 ne sont pas dyadiques et sont arrondis en binaire",
+        "La norme IEEE 754 arrondit toujours vers zéro",
+        "Parce que 0.3 dépasse 2^53"
+      ],
+      "reponse_index": 1,
+      "explication": "1/10 et 2/10 ont un facteur 5 au dénominateur : développement binaire infini périodique."
+    },
+    {
+      "id": "q5",
+      "question": "En IEEE 754 binary64, quelle valeur d'exposant biaisé E correspond aux zéros et aux nombres subnormaux ?",
+      "choix": [
+        "E = 0",
+        "E = 1",
+        "E = 1023",
+        "E = 2047"
+      ],
+      "reponse_index": 0,
+      "explication": "E = 0 (tous les bits d'exposant à 0) code ±0 si f=0 et un subnormal si f≠0."
+    },
+    {
+      "id": "q6",
+      "question": "Quelle expression teste correctement qu'un flottant x est un NaN ?",
+      "choix": [
+        "x == float('nan')",
+        "x is None",
+        "math.isnan(x)",
+        "x == 0/0"
+      ],
+      "reponse_index": 2,
+      "explication": "Selon IEEE 754, NaN != NaN vaut toujours True ! Utiliser math.isnan(x)."
+    }
+  ],
+  "fiche_revision_rapide": {
+    "tableaux_valeurs": {
+      "correspondance_hex_bin": {
+        "0": "0000",
+        "1": "0001",
+        "2": "0010",
+        "3": "0011",
+        "4": "0100",
+        "5": "0101",
+        "6": "0110",
+        "7": "0111",
+        "8": "1000",
+        "9": "1001",
+        "A": "1010",
+        "B": "1011",
+        "C": "1100",
+        "D": "1101",
+        "E": "1110",
+        "F": "1111"
+      },
+      "comparaison_formats_ieee754": [
+        {
+          "format": "binary16 (half)",
+          "bits_totaux": 16,
+          "signe": 1,
+          "exposant_k": 5,
+          "mantisse_p": 10,
+          "biais_d": 15,
+          "eps_machine": "2^-10 ≈ 9.77e-4"
+        },
+        {
+          "format": "binary32 (single / float32)",
+          "bits_totaux": 32,
+          "signe": 1,
+          "exposant_k": 8,
+          "mantisse_p": 23,
+          "biais_d": 127,
+          "eps_machine": "2^-23 ≈ 1.19e-7"
+        },
+        {
+          "format": "binary64 (double / float Python)",
+          "bits_totaux": 64,
+          "signe": 1,
+          "exposant_k": 11,
+          "mantisse_p": 52,
+          "biais_d": 1023,
+          "eps_machine": "2^-52 ≈ 2.22e-16"
+        }
+      ]
+    },
+    "formules_indispensables": [
+      "Non signé (n bits) : [[0, 2^n - 1]]",
+      "CA2 (n bits) : [[-2^(n-1), 2^(n-1) - 1]], opposé -x ≡ ~x + 1 (mod 2^n)",
+      "Overflow CA2 : c_{n-1} ≠ c_n",
+      "IEEE 754 normalisé : (-1)^s × (1 + f/2^p) × 2^(E - d) avec d = 2^(k-1) - 1",
+      "IEEE 754 subnormal : (-1)^s × (f/2^p) × 2^(1 - d) avec E = 0",
+      "Entiers consécutifs exacts en binary64 : jusqu'à 2^53 = 9 007 199 254 740 992"
+    ],
+    "pieges_classiques_colle_ds": [
+      "Confondre ~x en Python (-(x+1)) avec l'inversion de n bits (~x & ((1<<n)-1)).",
+      "Croire qu'une retenue sortante c_n = 1 implique toujours un overflow en CA2 (faux pour (-1)+1=0 !).",
+      "Oublier que 0.1 + 0.2 != 0.3 et écrire if x == 0.0: après des calculs flottants.",
+      "Écrire a == float('nan') au lieu de math.isnan(a).",
+      "Oublier le bit implicite '1.' lors du décodage d'un flottant normalisé IEEE 754.",
+      "Calculer une récurrence instable dans le mauvais sens (ex. I_n + 5 I_{n-1} = 1/n)."
+    ],
+    "fonctions_python_a_connaitre": [
+      "bin(n), oct(n), hex(n), format(n, '08b'), int(s, base), n.bit_length()",
+      "math.isclose(a, b, rel_tol=1e-9, abs_tol=0.0)",
+      "math.isnan(x), math.isinf(x), math.isfinite(x), math.copysign(x, y)",
+      "math.frexp(x), math.ldexp(m, e), math.ulp(x), math.nextafter(x, y), math.fsum(it)",
+      "struct.pack('>d', x) / struct.unpack('>Q', ...), decimal.Decimal, fractions.Fraction"
+    ]
+  }
+}
