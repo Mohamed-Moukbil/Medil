@@ -1,0 +1,905 @@
+{
+  "metadata": {
+    "titre": "Gestion de la mémoire d'un programme",
+    "sous_titre": "Cours complet, blocs de code annotés, schémas/animations SVG et exercices corrigés",
+    "filiere": "CPGE MP2I — Informatique",
+    "langages": [
+      "C (C11)",
+      "OCaml",
+      "Bash / Outils Linux"
+    ],
+    "niveau": "Première année de CPGE (MP2I)",
+    "langue": "fr",
+    "version": "1.0",
+    "format_illustrations": "SVG / SVG animé (SMIL natif, sans JavaScript) + fallback ASCII",
+    "objectifs_pedagogiques": [
+      "Cartographier l'espace d'adressage virtuel d'un processus (text, rodata, data, bss, tas, pile).",
+      "Maîtriser les pointeurs, l'arithmétique des pointeurs, la dégradation des tableaux et les pointeurs de fonctions en C.",
+      "Comprendre le fonctionnement de la pile d'appels (stack frames), de la récursivité et du stack overflow.",
+      "Calculer l'alignement mémoire, le padding d'une structure et manipuler l'endianness.",
+      "Allouer, redimensionner et libérer proprement la mémoire dynamique sur le tas (malloc, calloc, realloc, free).",
+      "Implémenter des structures de données dynamiques sans fuite mémoire (tableau dynamique, liste chaînée, matrice 2D).",
+      "Identifier, prévenir et corriger les bugs mémoire classiques à l'aide de Valgrind et AddressSanitizer/UBSan.",
+      "Comparer la gestion manuelle du C avec la gestion automatique par Garbage Collector en OCaml."
+    ],
+    "prerequis": [
+      "Bases de la programmation impérative en C (variables, boucles, fonctions, types primitifs).",
+      "Représentation binaire et hexadécimale des entiers (bits, octets, adresses)."
+    ],
+    "options_compilation_recommandees": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 -fsanitize=address,undefined",
+    "legende_categories_code": {
+      "exemple": "Exemple illustratif du cours",
+      "implementation": "Implémentation complète réutilisable",
+      "buggy": "Code volontairement bogué (anti-exemple à ne pas reproduire)",
+      "fixed": "Version corrigée et sécurisée",
+      "outil": "Commande, Makefile ou trace d'outil de diagnostic",
+      "correction": "Correction complète d'un exercice TD/TP"
+    }
+  },
+  "chapitres": [
+    {
+      "id": "ch01_architecture_memoire",
+      "numero": 1,
+      "titre": "Architecture mémoire d'un processus",
+      "resume": "Comment l'OS et le compilateur organisent la mémoire virtuelle d'un programme exécutable en segments aux droits et durées de vie distincts.",
+      "sections": [
+        {
+          "id": "ch01_s01_segments",
+          "titre": "1.1 Cartographie mémoire et segments",
+          "contenu_cours": "Lorsqu'un programme compilé est exécuté, le système d'exploitation lui fournit un espace d'adressage virtuel (traduit en adresses physiques par la MMU). Cet espace est découpé en plusieurs segments : .text (code machine, lecture/exécution), .rodata (constantes et chaînes littérales, lecture seule), .data (variables globales et static initialisées), .bss (globales et static non initialisées, mises à 0 par l'OS), le tas (heap, allocation dynamique croissant vers les adresses hautes) et la pile (stack, variables locales et appels de fonctions croissant vers les adresses basses).",
+          "tableau": {
+            "titre": "Synthèse des segments mémoire",
+            "colonnes": [
+              "Segment",
+              "Contenu",
+              "Droits",
+              "Durée de vie",
+              "Initialisation"
+            ],
+            "lignes": [
+              [
+                ".text",
+                "Instructions machine",
+                "R-X",
+                "Exécution entière",
+                "Chargé depuis l'exécutable"
+              ],
+              [
+                ".rodata",
+                "Constantes, chaînes littérales",
+                "R--",
+                "Exécution entière",
+                "Chargé depuis l'exécutable"
+              ],
+              [
+                ".data",
+                "Globales / static initialisées (≠ 0)",
+                "RW-",
+                "Exécution entière",
+                "Valeur explicite"
+              ],
+              [
+                ".bss",
+                "Globales / static non initialisées (ou 0)",
+                "RW-",
+                "Exécution entière",
+                "0 garanti"
+              ],
+              [
+                "Tas (Heap)",
+                "Blocs malloc / calloc / realloc",
+                "RW-",
+                "Manuelle (jusqu'à free)",
+                "Indéterminée (sauf calloc → 0)"
+              ],
+              [
+                "Pile (Stack)",
+                "Variables locales, paramètres, adresses retour",
+                "RW-",
+                "Durée de l'appel",
+                "Indéterminée !"
+              ]
+            ]
+          },
+          "illustrations": [
+            {
+              "id": "illus_cartographie_memoire",
+              "titre": "Cartographie mémoire virtuelle d'un processus (x86-64)",
+              "type": "animated_svg",
+              "animated": true,
+              "caption": "La pile croît vers les adresses basses et le tas vers les adresses hautes.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 440\" width=\"760\" height=\"440\" font-family=\"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace\"><title>Cartographie memoire d un processus Linux 64-bit</title><defs><marker id=\"arrow-indigo\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#4338ca\"/></marker><marker id=\"arrow-teal\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d9488\"/></marker><marker id=\"arrow-rose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#e11d48\"/></marker><marker id=\"arrow-slate\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#475569\"/></marker><pattern id=\"hatch\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"8\" stroke=\"#cbd5e1\" stroke-width=\"3\"/></pattern></defs><rect x=\"0\" y=\"0\" width=\"760\" height=\"440\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"380\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Cartographie mémoire virtuelle d'un processus (x86-64)</text><text x=\"380\" y=\"48\" text-anchor=\"middle\" font-size=\"11\" fill=\"#64748b\">Adresses hautes (haut) vers adresses basses (bas) — croissance opposée de la pile et du tas</text><text x=\"115\" y=\"78\" text-anchor=\"end\" font-size=\"11\" fill=\"#475569\">0x7FFF...FFFF</text><text x=\"115\" y=\"135\" text-anchor=\"end\" font-size=\"11\" fill=\"#475569\">ulimit (~8 Mo)</text><text x=\"115\" y=\"258\" text-anchor=\"end\" font-size=\"11\" fill=\"#475569\">brk / sbrk</text><text x=\"115\" y=\"300\" text-anchor=\"end\" font-size=\"11\" fill=\"#475569\">__bss_end</text><text x=\"115\" y=\"336\" text-anchor=\"end\" font-size=\"11\" fill=\"#475569\">__data_start</text><text x=\"115\" y=\"405\" text-anchor=\"end\" font-size=\"11\" fill=\"#475569\">0x0040...0000</text><rect x=\"130\" y=\"64\" width=\"320\" height=\"32\" rx=\"4\" fill=\"#334155\"/><text x=\"290\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#ffffff\">Espace noyau / argv / envp</text><rect x=\"130\" y=\"98\" width=\"320\" height=\"58\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"290\" y=\"122\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e3a8a\">PILE (Stack)</text><text x=\"290\" y=\"140\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1d4ed8\">Variables locales, paramètres, adresses de retour</text><rect x=\"130\" y=\"156\" width=\"320\" height=\"10\" fill=\"#93c5fd\" opacity=\"0.65\"><animate attributeName=\"height\" values=\"4;28;4\" dur=\"4s\" repeatCount=\"indefinite\"/></rect><line x1=\"470\" y1=\"125\" x2=\"470\" y2=\"188\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arrow-indigo)\"><animate attributeName=\"y2\" values=\"165;195;165\" dur=\"4s\" repeatCount=\"indefinite\"/></line><text x=\"484\" y=\"158\" font-size=\"11\" font-weight=\"bold\" fill=\"#1d4ed8\">Croît vers le bas ↓</text><text x=\"484\" y=\"172\" font-size=\"10\" fill=\"#64748b\">(LIFO, automatique, rapide)</text><rect x=\"130\" y=\"160\" width=\"320\" height=\"90\" fill=\"url(#hatch)\" stroke=\"#94a3b8\" stroke-dasharray=\"5,4\"/><text x=\"290\" y=\"208\" text-anchor=\"middle\" font-size=\"11\" font-style=\"italic\" fill=\"#475569\">Zone libre (adresses non allouées)</text><rect x=\"130\" y=\"248\" width=\"320\" height=\"4\" fill=\"#5eead4\" opacity=\"0.75\"><animate attributeName=\"y\" values=\"248;224;248\" dur=\"4s\" repeatCount=\"indefinite\"/><animate attributeName=\"height\" values=\"4;28;4\" dur=\"4s\" repeatCount=\"indefinite\"/></rect><line x1=\"470\" y1=\"278\" x2=\"470\" y2=\"215\" stroke=\"#0d9488\" stroke-width=\"2.5\" marker-end=\"url(#arrow-teal)\"><animate attributeName=\"y2\" values=\"236;206;236\" dur=\"4s\" repeatCount=\"indefinite\"/></line><text x=\"484\" y=\"248\" font-size=\"11\" font-weight=\"bold\" fill=\"#0f766e\">Croît vers le haut ↑</text><text x=\"484\" y=\"262\" font-size=\"10\" fill=\"#64748b\">(malloc/calloc/realloc/free)</text><rect x=\"130\" y=\"252\" width=\"320\" height=\"46\" rx=\"4\" fill=\"#ccfbf1\" stroke=\"#0d9488\" stroke-width=\"1.5\"/><text x=\"290\" y=\"272\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#134e4a\">TAS (Heap)</text><text x=\"290\" y=\"288\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f766e\">Allocation dynamique (gestion manuelle en C)</text><rect x=\"130\" y=\"302\" width=\"320\" height=\"30\" rx=\"4\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/><text x=\"290\" y=\"321\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#92400e\">BSS — globales/static non initialisées (mises à 0)</text><rect x=\"130\" y=\"335\" width=\"320\" height=\"30\" rx=\"4\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"1.5\"/><text x=\"290\" y=\"354\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#9a3412\">DATA — globales/static initialisées</text><rect x=\"130\" y=\"368\" width=\"320\" height=\"24\" rx=\"4\" fill=\"#fce7f3\" stroke=\"#db2777\" stroke-width=\"1.5\"/><text x=\"290\" y=\"384\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#9d174d\">RODATA — constantes, chaînes littérales (R--)</text><rect x=\"130\" y=\"395\" width=\"320\" height=\"32\" rx=\"4\" fill=\"#e0e7ff\" stroke=\"#4338ca\" stroke-width=\"1.5\"/><text x=\"290\" y=\"415\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#312e81\">TEXT — code machine exécutable (R-X)</text><text x=\"484\" y=\"322\" font-size=\"10\" fill=\"#92400e\">Durée de vie : programme entier</text><text x=\"484\" y=\"354\" font-size=\"10\" fill=\"#9a3412\">Permissions : RW-</text><text x=\"484\" y=\"384\" font-size=\"10\" fill=\"#9d174d\">Écriture interdite → SIGSEGV</text><text x=\"484\" y=\"415\" font-size=\"10\" fill=\"#312e81\">Partagé, lecture seule</text></svg>",
+              "ascii_fallback": "Adresses hautes (0x7FFF...)\n+--------------------------+\n| argv / envp / noyau      |\n+--------------------------+\n| PILE (Stack)          ↓  |  variables locales, appels\n+--------------------------+\n|      (zone libre)        |\n+--------------------------+\n| TAS (Heap)            ↑  |  malloc / calloc / realloc\n+--------------------------+\n| BSS (non init → 0)       |\n| DATA (globales init)     |\n| RODATA (const/\"str\")     |\n| TEXT (code machine)      |\n+--------------------------+\nAdresses basses (0x0040...)"
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "code_01_segments_adresses",
+              "titre": "Inspecter en direct l'adresse de chaque segment",
+              "langage": "c",
+              "categorie": "exemple",
+              "description": "Affiche l'adresse réelle d'une fonction (.text), d'une chaîne littérale (.rodata), de variables globales (.data/.bss), d'un bloc sur le tas et d'une variable locale sur la pile.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdint.h>\n\nint g_init = 42;             /* Segment .data */\nint g_non_init;              /* Segment .bss (initialisé à 0) */\nconst int g_const = 100;     /* Segment .rodata */\n\nvoid fonction_exemple(void) {\n    /* Code exécutable dans .text */\n}\n\nint main(void) {\n    static int s_init = 7;   /* Segment .data (portée locale, durée de vie totale) */\n    static int s_bss;        /* Segment .bss (initialisé à 0) */\n\n    int local = 12;          /* Pile (Stack) */\n    const char *lit = \"MP2I\";/* Pointeur 'lit' sur la pile ; chaîne dans .rodata ! */\n\n    int *sur_tas = malloc(sizeof(*sur_tas)); /* Pointeur sur pile, cible sur tas */\n    if (sur_tas == NULL) {\n        return EXIT_FAILURE;\n    }\n    *sur_tas = 99;\n\n    printf(\"TEXT   (fonction) : %p\\n\", (void *)(uintptr_t)fonction_exemple);\n    printf(\"RODATA (lit)      : %p\\n\", (const void *)lit);\n    printf(\"RODATA (g_const)  : %p\\n\", (const void *)&g_const);\n    printf(\"DATA   (g_init)   : %p\\n\", (void *)&g_init);\n    printf(\"DATA   (s_init)   : %p\\n\", (void *)&s_init);\n    printf(\"BSS    (g_non_in) : %p  (valeur = %d)\\n\", (void *)&g_non_init, g_non_init);\n    printf(\"BSS    (s_bss)    : %p  (valeur = %d)\\n\", (void *)&s_bss, s_bss);\n    printf(\"TAS    (sur_tas)  : %p\\n\", (void *)sur_tas);\n    printf(\"PILE   (local)    : %p\\n\", (void *)&local);\n    printf(\"PILE   (&sur_tas) : %p\\n\", (void *)&sur_tas);\n\n    free(sur_tas);\n    sur_tas = NULL;\n    return EXIT_SUCCESS;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 segments.c -o segments && ./segments",
+              "sortie_attendue": "TEXT   (fonction) : 0x55a1b2c01169\nRODATA (lit)      : 0x55a1b2c02004\nRODATA (g_const)  : 0x55a1b2c0200c\nDATA   (g_init)   : 0x55a1b2c04010\nDATA   (s_init)   : 0x55a1b2c04014\nBSS    (g_non_in) : 0x55a1b2c04020  (valeur = 0)\nBSS    (s_bss)    : 0x55a1b2c04024  (valeur = 0)\nTAS    (sur_tas)  : 0x55a1d1f2a2a0\nPILE   (local)    : 0x7ffc83e1a4bc\nPILE   (&sur_tas) : 0x7ffc83e1a4c8",
+              "points_cles": [
+                "Remarque : les adresses exactes changent à chaque exécution à cause de l'ASLR (Address Space Layout Randomization).",
+                "Note ISO C : la conversion pointeur de fonction -> void * n'est pas garantie par -Wpedantic ; inclure <stdint.h> et utiliser uintptr_t est plus propre, ou utiliser la syntaxe spécifique POSIX sous Linux.",
+                "On constate l'ordre croissant strict des segments : TEXT < RODATA < DATA < BSS < TAS <<<< PILE."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch01_s02_duree_vie",
+          "titre": "1.2 Portée (scope) et durée de vie (storage duration)",
+          "contenu_cours": "Ne confondez jamais la portée (où le nom est visible dans le code source) et la durée de vie (quand l'emplacement mémoire existe pendant l'exécution). Une variable locale déclarée 'static' a une portée locale (visible uniquement dans sa fonction) mais une durée de vie statique (stockée dans .data/.bss, elle conserve sa valeur d'un appel à l'autre).",
+          "blocs_de_code": [
+            {
+              "id": "code_01_static_local",
+              "titre": "Différence entre variable automatique et variable locale static",
+              "langage": "c",
+              "categorie": "exemple",
+              "description": "Montre que 'compteur_static' persiste entre deux appels (segment .bss), alors que 'compteur_auto' est recréé sur la pile à chaque appel.",
+              "code": "#include <stdio.h>\n\nvoid appel(void) {\n    int auto_var = 0;          /* Pile : réinitialisé à chaque appel */\n    static int static_var = 0; /* BSS : initialisé une seule fois avant main() */\n\n    auto_var++;\n    static_var++;\n    printf(\"auto_var = %d (addr %p) | static_var = %d (addr %p)\\n\",\n           auto_var, (void *)&auto_var,\n           static_var, (void *)&static_var);\n}\n\nint main(void) {\n    appel();\n    appel();\n    appel();\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 static_demo.c -o static_demo && ./static_demo",
+              "sortie_attendue": "auto_var = 1 (addr 0x7ffc...40) | static_var = 1 (addr 0x55...18)\nauto_var = 1 (addr 0x7ffc...40) | static_var = 2 (addr 0x55...18)\nauto_var = 1 (addr 0x7ffc...40) | static_var = 3 (addr 0x55...18)",
+              "points_cles": [
+                "Ne pas abuser des variables static/globales : elles rendent les fonctions non réentrantes et non thread-safe.",
+                "Une variable globale déclarée 'static' limite sa portée au fichier courant (liaison interne)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch02_pointeurs_arithmetique",
+      "numero": 2,
+      "titre": "Adresses, pointeurs, tableaux et arithmétique en C",
+      "resume": "Manipulation directe des adresses mémoire, déréférencement, const-correctness, tableaux (array decay), chaînes de caractères et pointeurs de fonctions.",
+      "sections": [
+        {
+          "id": "ch02_s01_bases",
+          "titre": "2.1 Déclaration, opérateurs & et *, NULL et passage par adresse",
+          "contenu_cours": "Un pointeur de type T * est une variable dont la valeur est l'adresse mémoire d'un objet de type T. Sur une architecture 64 bits, tous les pointeurs de données occupent généralement 8 octets, quel que soit T. L'opérateur & fournit l'adresse d'une lvalue ; l'opérateur * déréférence un pointeur valide. En C, tout passage de paramètre se fait par VALEUR : pour modifier une variable de l'appelant, on passe son adresse par valeur (simulation du passage par référence).",
+          "illustrations": [
+            {
+              "id": "illus_pointeur_deref",
+              "titre": "Animation du déréférencement d'un pointeur (*p = 99)",
+              "type": "animated_svg",
+              "animated": true,
+              "caption": "p contient 0x1004 ; modifier *p modifie directement la case mémoire de x.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 260\" width=\"720\" height=\"260\" font-family=\"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace\"><title>Animation dereferencement de pointeur</title><defs><marker id=\"arrow-indigo\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#4338ca\"/></marker><marker id=\"arrow-teal\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d9488\"/></marker><marker id=\"arrow-rose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#e11d48\"/></marker><marker id=\"arrow-slate\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#475569\"/></marker><pattern id=\"hatch\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"8\" stroke=\"#cbd5e1\" stroke-width=\"3\"/></pattern></defs><rect x=\"0\" y=\"0\" width=\"720\" height=\"260\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"360\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Pointeur &amp; déréférencement : int x = 42; int *p = &amp;x; *p = 99;</text><rect x=\"200\" y=\"42\" width=\"320\" height=\"28\" rx=\"6\" fill=\"#1e293b\"/><text x=\"360\" y=\"61\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\"><tspan>1) int x = 42; int *p = &amp;x;<animate attributeName=\"opacity\" values=\"1;1;0;0;0;0\" keyTimes=\"0;0.30;0.34;0.66;0.70;1\" dur=\"6s\" repeatCount=\"indefinite\"/></tspan></text><text x=\"360\" y=\"61\" text-anchor=\"middle\" font-size=\"12\" fill=\"#fbbf24\"><tspan>2) Déréférencement : suit 0x1004<animate attributeName=\"opacity\" values=\"0;0;1;1;0;0\" keyTimes=\"0;0.30;0.34;0.64;0.68;1\" dur=\"6s\" repeatCount=\"indefinite\"/></tspan></text><text x=\"360\" y=\"61\" text-anchor=\"middle\" font-size=\"12\" fill=\"#4ade80\"><tspan>3) *p = 99; (x vaut maintenant 99)<animate attributeName=\"opacity\" values=\"0;0;0;0;1;1\" keyTimes=\"0;0.30;0.34;0.64;0.68;1\" dur=\"6s\" repeatCount=\"indefinite\"/></tspan></text><text x=\"165\" y=\"102\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#4338ca\">Variable p (int *)</text><text x=\"165\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" fill=\"#64748b\">adresse : 0x1010</text><rect x=\"85\" y=\"126\" width=\"160\" height=\"62\" rx=\"8\" fill=\"#e0e7ff\" stroke=\"#4338ca\" stroke-width=\"2\"/><text x=\"165\" y=\"162\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#312e81\">0x1004</text><text x=\"165\" y=\"180\" text-anchor=\"middle\" font-size=\"10\" fill=\"#4338ca\">taille : 8 octets (64-bit)</text><path d=\"M 245 157 C 310 157, 360 157, 455 157\" stroke=\"#4338ca\" stroke-width=\"2.5\" fill=\"none\" marker-end=\"url(#arrow-indigo)\"/><text x=\"350\" y=\"145\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#4338ca\">*p</text><circle r=\"6\" fill=\"#f59e0b\" cy=\"157\" cx=\"245\"><animate attributeName=\"cx\" values=\"245;245;452;452\" keyTimes=\"0;0.33;0.62;1\" dur=\"6s\" repeatCount=\"indefinite\"/><animate attributeName=\"opacity\" values=\"0;1;1;0\" keyTimes=\"0;0.33;0.62;0.70\" dur=\"6s\" repeatCount=\"indefinite\"/></circle><text x=\"540\" y=\"102\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f766e\">Variable x (int)</text><text x=\"540\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" fill=\"#64748b\">adresse : 0x1004</text><rect x=\"460\" y=\"126\" width=\"160\" height=\"62\" rx=\"8\" fill=\"#ccfbf1\" stroke=\"#0d9488\" stroke-width=\"2\"><animate attributeName=\"fill\" values=\"#ccfbf1;#ccfbf1;#fef3c7;#bbf7d0;#bbf7d0\" keyTimes=\"0;0.60;0.66;0.74;1\" dur=\"6s\" repeatCount=\"indefinite\"/></rect><text x=\"540\" y=\"164\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"bold\" fill=\"#134e4a\">42<animate attributeName=\"opacity\" values=\"1;1;0;0\" keyTimes=\"0;0.65;0.67;1\" dur=\"6s\" repeatCount=\"indefinite\"/></text><text x=\"540\" y=\"164\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"bold\" fill=\"#166534\">99<animate attributeName=\"opacity\" values=\"0;0;1;1\" keyTimes=\"0;0.65;0.67;1\" dur=\"6s\" repeatCount=\"indefinite\"/></text><text x=\"540\" y=\"180\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f766e\">taille : 4 octets</text><text x=\"360\" y=\"226\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">&amp;x donne l'adresse de x (0x1004)  |  p stocke cette adresse  |  *p accède directement au contenu de 0x1004</text><text x=\"360\" y=\"244\" text-anchor=\"middle\" font-size=\"10\" fill=\"#64748b\">Astuce MP2I : vérifier p != NULL avant tout déréférencement *p.</text></svg>",
+              "ascii_fallback": "p [ 0x1004 ] --------> x [ 42 ]  === (*p = 99) ===>  x [ 99 ]"
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "code_02_pointeurs_bases_swap",
+              "titre": "Bases des pointeurs, sizeof et fonction swap()",
+              "langage": "c",
+              "categorie": "exemple",
+              "description": "Illustre &, *, NULL, la taille constante des pointeurs, ainsi que la classique comparaison entre swap raté (par valeur) et swap réussi (par adresse).",
+              "code": "#include <stdio.h>\n\n/* ÉCHEC : a et b sont des COPIES locales sur la pile de swap_raté */\nvoid swap_rate(int a, int b) {\n    int tmp = a;\n    a = b;\n    b = tmp;\n}\n\n/* SUCCÈS : pa et pb contiennent les adresses des variables de l'appelant */\nvoid swap_ok(int *pa, int *pb) {\n    if (pa == NULL || pb == NULL) {\n        return; /* Sécurité : ne jamais déréférencer NULL */\n    }\n    int tmp = *pa;\n    *pa = *pb;\n    *pb = tmp;\n}\n\nint main(void) {\n    int x = 10, y = 25;\n    int *p = NULL; /* TOUJOURS initialiser un pointeur (NULL si pas encore d'adresse) */\n\n    p = &x;\n    *p = 42; /* x vaut désormais 42 */\n\n    printf(\"x = %d, *p = %d, p = %p, &x = %p\\n\", x, *p, (void *)p, (void *)&x);\n    printf(\"sizeof(char*) = %zu, sizeof(int*) = %zu, sizeof(double*) = %zu\\n\",\n           sizeof(char *), sizeof(int *), sizeof(double *));\n\n    swap_rate(x, y);\n    printf(\"Après swap_rate : x = %d, y = %d\\n\", x, y);\n\n    swap_ok(&x, &y);\n    printf(\"Après swap_ok   : x = %d, y = %d\\n\", x, y);\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 swap.c -o swap && ./swap",
+              "sortie_attendue": "x = 42, *p = 42, p = 0x7ffc...10, &x = 0x7ffc...10\nsizeof(char*) = 8, sizeof(int*) = 8, sizeof(double*) = 8\nAprès swap_rate : x = 42, y = 25\nAprès swap_ok   : x = 25, y = 42",
+              "points_cles": [
+                "Piège syntaxique : 'int* a, b;' déclare a comme pointeur (int *) et b comme simple int ! Préférer 'int *a, *b;' ou une déclaration par ligne.",
+                "La valeur NULL signifie 'ne pointe vers aucun objet valide'. Déréférencer NULL provoque un comportement indéfini (généralement SIGSEGV)."
+              ]
+            },
+            {
+              "id": "code_02_const_pointeurs",
+              "titre": "Les 3 combinaisons de const avec un pointeur (lecture droite → gauche)",
+              "langage": "c",
+              "categorie": "exemple",
+              "description": "Maîtriser la const-correctness permet au compilateur de protéger contre les modifications accidentelles.",
+              "code": "#include <stdio.h>\n\n/* Fonction qui s'engage à ne PAS modifier la zone pointée */\nint somme(const int *tab, size_t n) {\n    int s = 0;\n    for (size_t i = 0; i < n; i++) {\n        s += tab[i];\n    }\n    return s;\n}\n\nint main(void) {\n    int a = 1, b = 2;\n\n    /* 1. Pointeur vers un int constant : *p1 non modifiable, p1 modifiable */\n    const int *p1 = &a;   /* équivalent à : int const *p1 = &a; */\n    /* *p1 = 10; */       /* ERREUR de compilation */\n    p1 = &b;              /* OK */\n\n    /* 2. Pointeur constant vers un int modifiable : *p2 modifiable, p2 figé */\n    int *const p2 = &a;\n    *p2 = 10;             /* OK : a vaut 10 */\n    /* p2 = &b; */        /* ERREUR de compilation */\n\n    /* 3. Pointeur constant vers un int constant : rien n'est modifiable */\n    const int *const p3 = &b;\n    /* *p3 = 20; */       /* ERREUR */\n    /* p3 = &a;  */       /* ERREUR */\n\n    int t[] = {a, b, *p1, *p2, *p3};\n    printf(\"somme = %d\\n\", somme(t, 5));\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 const_ptr.c -o const_ptr && ./const_ptr",
+              "sortie_attendue": "somme = 26",
+              "points_cles": [
+                "Règle mnémotechnique (clock/spiral rule) : lire la déclaration de droite à gauche.",
+                "const int *p : 'p est un pointeur vers un int constant'.",
+                "int *const p : 'p est un pointeur constant vers un int'."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch02_s02_arithmetique_tableaux",
+          "titre": "2.2 Arithmétique des pointeurs, array decay et chaînes de caractères",
+          "contenu_cours": "Ajouter un entier k à un pointeur p de type T * calcule l'adresse (adresse_de_p) + k * sizeof(T). Soustraire deux pointeurs p et q pointant dans le même tableau (ou juste après la fin) renvoie un entier signé de type ptrdiff_t égal au nombre d'éléments qui les séparent. Un nom de tableau se dégrade ('array decay') en pointeur vers son premier élément dans la quasi-totalité des expressions, SAUF avec sizeof, & (adresse du tableau entier) et _Alignof.",
+          "illustrations": [
+            {
+              "id": "illus_arithmetique_pointeurs",
+              "titre": "Animation de l'arithmétique des pointeurs sur un tableau d'int",
+              "type": "animated_svg",
+              "animated": true,
+              "caption": "À chaque p++, le pointeur avance de sizeof(int) = 4 octets.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 740 250\" width=\"740\" height=\"250\" font-family=\"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace\"><title>Animation arithmetique des pointeurs</title><defs><marker id=\"arrow-indigo\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#4338ca\"/></marker><marker id=\"arrow-teal\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d9488\"/></marker><marker id=\"arrow-rose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#e11d48\"/></marker><marker id=\"arrow-slate\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#475569\"/></marker><pattern id=\"hatch\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"8\" stroke=\"#cbd5e1\" stroke-width=\"3\"/></pattern></defs><rect x=\"0\" y=\"0\" width=\"740\" height=\"250\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"370\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Arithmétique des pointeurs : p + k avance de k × sizeof(*p) octets</text><text x=\"370\" y=\"47\" text-anchor=\"middle\" font-size=\"11\" fill=\"#64748b\">Exemple : int tab[4] = {10, 20, 30, 40}; (sizeof(int) = 4 octets) — int *p = tab;</text><rect x=\"110\" y=\"82\" width=\"124\" height=\"64\" rx=\"6\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"1.8\"/><text x=\"172\" y=\"116\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#0c4a6e\">10</text><text x=\"172\" y=\"138\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0369a1\">tab[0]</text><text x=\"172\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#475569\">0x2000</text><rect x=\"240\" y=\"82\" width=\"124\" height=\"64\" rx=\"6\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"1.8\"/><text x=\"302\" y=\"116\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#0c4a6e\">20</text><text x=\"302\" y=\"138\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0369a1\">tab[1]</text><text x=\"302\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#475569\">0x2004</text><rect x=\"370\" y=\"82\" width=\"124\" height=\"64\" rx=\"6\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"1.8\"/><text x=\"432\" y=\"116\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#0c4a6e\">30</text><text x=\"432\" y=\"138\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0369a1\">tab[2]</text><text x=\"432\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#475569\">0x2008</text><rect x=\"500\" y=\"82\" width=\"124\" height=\"64\" rx=\"6\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"1.8\"/><text x=\"562\" y=\"116\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#0c4a6e\">40</text><text x=\"562\" y=\"138\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0369a1\">tab[3]</text><text x=\"562\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#475569\">0x200C</text><g><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0,0;130,0;260,0;390,0;0,0\" keyTimes=\"0;0.25;0.5;0.75;1\" calcMode=\"discrete\" dur=\"6s\" repeatCount=\"indefinite\"/><path d=\"M 172 184 L 172 152\" stroke=\"#e11d48\" stroke-width=\"3\" marker-end=\"url(#arrow-rose)\"/><rect x=\"122\" y=\"186\" width=\"100\" height=\"32\" rx=\"6\" fill=\"#ffe4e6\" stroke=\"#e11d48\" stroke-width=\"1.5\"/><text x=\"172\" y=\"206\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#9f1239\">p</text></g><text x=\"237\" y=\"115\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"bold\" fill=\"#e11d48\">+4B</text><text x=\"367\" y=\"115\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"bold\" fill=\"#e11d48\">+4B</text><text x=\"497\" y=\"115\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"bold\" fill=\"#e11d48\">+4B</text><text x=\"370\" y=\"236\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">p + 1 ajoute 1 × sizeof(int) = 4 octets (et NON 1 octet !)  |  *(p + i) ≡ tab[i]</text></svg>",
+              "ascii_fallback": "tab: [10] 0x2000 | [20] 0x2004 | [30] 0x2008 | [40] 0x200C  (p+1 == +4 octets)"
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "code_02_arithmetique_decay",
+              "titre": "Arithmétique, ptrdiff_t et piège sizeof(tab) vs sizeof(ptr)",
+              "langage": "c",
+              "categorie": "exemple",
+              "description": "Démontre la différence de taille entre un tableau statique et son pointeur dégradé en paramètre, ainsi que le parcours par pointeurs.",
+              "code": "#include <stdio.h>\n#include <stddef.h> /* pour ptrdiff_t */\n\nvoid inspecter_param(const int tab[]) {\n    /* Ici tab est équivalent à 'const int *tab' (array decay) ! */\n    printf(\"Dans fonction : sizeof(tab) = %zu (taille d'un pointeur)\\n\", sizeof(tab));\n}\n\nsize_t mon_strlen(const char *s) {\n    const char *debut = s;\n    while (*s != '\\0') {\n        s++;\n    }\n    return (size_t)(s - debut); /* diff de deux pointeurs -> ptrdiff_t */\n}\n\nint main(void) {\n    int tab[4] = {10, 20, 30, 40};\n    printf(\"Dans main     : sizeof(tab) = %zu (4 * sizeof(int))\\n\", sizeof(tab));\n    inspecter_param(tab);\n\n    /* Parcours idiomatique par pointeurs [begin, end[ */\n    for (const int *p = tab, *fin = tab + 4; p < fin; p++) {\n        ptrdiff_t idx = p - tab;\n        printf(\"tab[%td] = %d  @ %p  (via p[0]=%d, *(tab+idx)=%d)\\n\",\n               idx, *p, (const void *)p, p[0], *(tab + idx));\n    }\n\n    printf(\"longueur(\\\"prepa\\\") = %zu\\n\", mon_strlen(\"prepa\"));\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Wno-sizeof-array-argument -Werror -g -O0 decay.c -o decay && ./decay",
+              "sortie_attendue": "Dans main     : sizeof(tab) = 16 (4 * sizeof(int))\nDans fonction : sizeof(tab) = 8 (taille d'un pointeur)\ntab[0] = 10  @ 0x7ffc...00  (via p[0]=10, *(tab+idx)=10)\ntab[1] = 20  @ 0x7ffc...04  (via p[0]=20, *(tab+idx)=20)\ntab[2] = 30  @ 0x7ffc...08  (via p[0]=30, *(tab+idx)=30)\ntab[3] = 40  @ 0x7ffc...0c  (via p[0]=40, *(tab+idx)=40)\nlongueur(\"prepa\") = 5",
+              "points_cles": [
+                "tab[i] est rigoureusement défini par la norme comme *(tab + i) (ce qui rend même i[tab] légal, mais à ne jamais écrire !).",
+                "On a le droit de former le pointeur 'one-past-the-end' (tab + 4) pour comparer, mais INTERDICTION de le déréférencer.",
+                "C'est pourquoi en C on passe toujours la taille n à côté d'un tableau en paramètre.",
+                "GCC avertit volontairement sur sizeof(tab) quand tab est déclaré 'const int tab[]' en paramètre (-Wsizeof-array-argument), précisément pour prévenir cette erreur classique."
+              ]
+            },
+            {
+              "id": "code_02_char_array_vs_ptr",
+              "titre": "char s1[] = \"MP2I\" (pile, modifiable) vs const char *s2 = \"MP2I\" (.rodata, lecture seule)",
+              "langage": "c",
+              "categorie": "buggy",
+              "description": "Explique l'un des segfaults les plus célèbres en colle de MP2I.",
+              "code": "#include <stdio.h>\n\nint main(void) {\n    /* s1 est un tableau de 5 octets COPIÉ sur la pile : {'M','P','2','I','\\0'} */\n    char s1[] = \"MP2I\";\n    s1[0] = 'X'; /* OK ! Modifie la copie sur la pile -> \"XP2I\" */\n    printf(\"s1 = %s (sizeof = %zu)\\n\", s1, sizeof(s1));\n\n    /* s2 pointe directement dans .rodata (mémoire en lecture seule) */\n    char *s2 = \"MP2I\"; /* À écrire : const char *s2 = \"MP2I\"; */\n    printf(\"s2 = %s (sizeof = %zu)\\n\", s2, sizeof(s2));\n\n    /* BUG FATAL : Comportement indéfini -> SIGSEGV sur Linux ! */\n    s2[0] = 'X';\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 str_crash.c -o str_crash && ./str_crash",
+              "sortie_attendue": "s1 = XP2I (sizeof = 5)\ns2 = MP2I (sizeof = 8)\nSegmentation fault (core dumped)",
+              "points_cles": [
+                "Toujours déclarer les pointeurs vers des chaînes littérales avec 'const char *'.",
+                "Utiliser l'option -Wwrite-strings pour transformer ce piège en erreur de compilation."
+              ]
+            },
+            {
+              "id": "code_02_void_ptr_qsort_fnptr",
+              "titre": "Pointeurs génériques (void *) et pointeurs de fonctions (qsort, swap générique)",
+              "langage": "c",
+              "categorie": "implementation",
+              "description": "Montre comment le C implémente la généricité grâce à void *, memcpy et aux pointeurs de fonctions — très utile pour les tris et structures génériques.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n/* Échange deux objets quelconques de 'taille' octets */\nvoid swap_generique(void *a, void *b, size_t taille) {\n    if (a == b || taille == 0) {\n        return;\n    }\n    unsigned char buf[256]; /* Petit tampon sur pile pour les petits types */\n    if (taille <= sizeof(buf)) {\n        memcpy(buf, a, taille);\n        memcpy(a, b, taille);\n        memcpy(b, buf, taille);\n    } else {\n        unsigned char *tmp = malloc(taille);\n        if (tmp == NULL) {\n            return;\n        }\n        memcpy(tmp, a, taille);\n        memcpy(a, b, taille);\n        memcpy(b, tmp, taille);\n        free(tmp);\n    }\n}\n\n/* Comparateur pour qsort (décroissant sur des int) */\nint cmp_int_desc(const void *pa, const void *pb) {\n    int a = *(const int *)pa;\n    int b = *(const int *)pb;\n    return (b > a) - (b < a); /* Évite le débordement entier de (b - a) ! */\n}\n\n/* Pointeur de fonction passé en paramètre */\nvoid appliquer(int *tab, size_t n, int (*f)(int)) {\n    for (size_t i = 0; i < n; i++) {\n        tab[i] = f(tab[i]);\n    }\n}\n\nint carre(int x) { return x * x; }\n\nint main(void) {\n    int t[] = {3, 1, 4, 1, 5, 9};\n    size_t n = sizeof(t) / sizeof(t[0]);\n\n    double u = 1.5, v = 9.25;\n    swap_generique(&u, &v, sizeof(double));\n    printf(\"u = %.2f, v = %.2f\\n\", u, v);\n\n    qsort(t, n, sizeof(t[0]), cmp_int_desc);\n    appliquer(t, n, carre);\n\n    for (size_t i = 0; i < n; i++) {\n        printf(\"%d \", t[i]);\n    }\n    putchar('\\n');\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 generique.c -o generique && ./generique",
+              "sortie_attendue": "u = 9.25, v = 1.50\n81 25 16 9 1 1",
+              "points_cles": [
+                "On ne peut ni déréférencer ni faire d'arithmétique directement sur un void * en ISO C : il faut d'abord le convertir vers un type concret.",
+                "Dans cmp_int_desc, l'astuce (b > a) - (b < a) évite tout overflow quand a = INT_MIN et b = 1."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch03_pile_recursivite",
+      "numero": 3,
+      "titre": "La pile d'appels (Call Stack) et la récursivité",
+      "resume": "Anatomie d'un cadre d'activation, évolution mémoire des appels récursifs, récursivité terminale, stack overflow et retour d'adresse locale.",
+      "sections": [
+        {
+          "id": "ch03_s01_stack_frames",
+          "titre": "3.1 Cadres d'activation et trace récursive",
+          "contenu_cours": "Chaque appel de fonction empile un cadre d'activation (stack frame) contenant ses paramètres, l'adresse de retour dans l'appelant, la sauvegarde du pointeur de base (%rbp) et ses variables locales automatiques. Lorsque la fonction retourne, le sommet de pile (%rsp) remonte instantanément (O(1)) : la mémoire du cadre n'est pas effacée, elle redevient simplement réutilisable par le prochain appel.",
+          "illustrations": [
+            {
+              "id": "illus_pile_recursivite",
+              "titre": "Animation de la pile d'appels lors de fact(3)",
+              "type": "animated_svg",
+              "animated": true,
+              "caption": "Chaque appel récursif consomme un nouveau stack frame jusqu'au cas de base n = 0.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 380\" width=\"760\" height=\"380\" font-family=\"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace\"><title>Animation pile d appels recursivite fact(3)</title><defs><marker id=\"arrow-indigo\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#4338ca\"/></marker><marker id=\"arrow-teal\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d9488\"/></marker><marker id=\"arrow-rose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#e11d48\"/></marker><marker id=\"arrow-slate\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#475569\"/></marker><pattern id=\"hatch\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"8\" stroke=\"#cbd5e1\" stroke-width=\"3\"/></pattern></defs><rect x=\"0\" y=\"0\" width=\"760\" height=\"380\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"380\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Évolution de la pile d'appels : fact(3)</text><text x=\"380\" y=\"46\" text-anchor=\"middle\" font-size=\"11\" fill=\"#64748b\">Empilement des cadres d'activation (stack frames) vers les adresses basses, puis dépilement LIFO</text><rect x=\"110\" y=\"65\" width=\"330\" height=\"285\" rx=\"8\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"6,4\"/><text x=\"275\" y=\"366\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">← Sommet de pile (adresses basses, %rsp) ←</text><rect x=\"130\" y=\"78\" width=\"290\" height=\"52\" rx=\"6\" fill=\"#334155\"/><text x=\"145\" y=\"100\" font-size=\"12\" font-weight=\"bold\" fill=\"#ffffff\">main()</text><text x=\"145\" y=\"118\" font-size=\"10\" fill=\"#cbd5e1\">res = ?   |  adresse retour : OS</text><g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;1;1;1;1;1;1;0\" keyTimes=\"0;0.1;0.2;0.5;0.7;0.82;0.92;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"130\" y=\"138\" width=\"290\" height=\"46\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"145\" y=\"159\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">fact(n = 3)</text><text x=\"145\" y=\"175\" font-size=\"10\" fill=\"#1d4ed8\">attend 3 * fact(2)  |  retour → main</text></g><g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;1;1;0;0\" keyTimes=\"0;0.15;0.25;0.5;0.65;0.78;0.82;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"130\" y=\"192\" width=\"290\" height=\"46\" rx=\"6\" fill=\"#ccfbf1\" stroke=\"#0d9488\" stroke-width=\"1.5\"/><text x=\"145\" y=\"213\" font-size=\"12\" font-weight=\"bold\" fill=\"#134e4a\">fact(n = 2)</text><text x=\"145\" y=\"229\" font-size=\"10\" fill=\"#0f766e\">attend 2 * fact(1)  |  retour → fact(3)</text></g><g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;0;1;1;0;0;0\" keyTimes=\"0;0.28;0.38;0.55;0.65;0.70;0.8;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"130\" y=\"246\" width=\"290\" height=\"46\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/><text x=\"145\" y=\"267\" font-size=\"12\" font-weight=\"bold\" fill=\"#92400e\">fact(n = 1)</text><text x=\"145\" y=\"283\" font-size=\"10\" fill=\"#b45309\">attend 1 * fact(0)  |  retour → fact(2)</text></g><g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;0;0;1;0;0;0\" keyTimes=\"0;0.40;0.48;0.52;0.58;0.60;0.8;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"130\" y=\"300\" width=\"290\" height=\"42\" rx=\"6\" fill=\"#ffe4e6\" stroke=\"#e11d48\" stroke-width=\"1.5\"/><text x=\"145\" y=\"320\" font-size=\"12\" font-weight=\"bold\" fill=\"#9f1239\">fact(n = 0)  [cas de base]</text><text x=\"145\" y=\"334\" font-size=\"10\" fill=\"#be123c\">renvoie 1 immédiatement !</text></g><rect x=\"468\" y=\"78\" width=\"265\" height=\"260\" rx=\"8\" fill=\"#ffffff\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"485\" y=\"102\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">Contenu d'un stack frame :</text><text x=\"485\" y=\"124\" font-size=\"11\" fill=\"#334155\">• Arguments (n)</text><text x=\"485\" y=\"143\" font-size=\"11\" fill=\"#334155\">• Adresse de retour (%rip)</text><text x=\"485\" y=\"162\" font-size=\"11\" fill=\"#334155\">• Ancien pointeur de base (%rbp)</text><text x=\"485\" y=\"181\" font-size=\"11\" fill=\"#334155\">• Variables locales automatiques</text><line x1=\"485\" y1=\"198\" x2=\"715\" y2=\"198\" stroke=\"#e2e8f0\" stroke-width=\"1\"/><text x=\"485\" y=\"219\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">Valeurs de retour :</text><text x=\"485\" y=\"242\" font-size=\"11\" fill=\"#be123c\">fact(0) → 1</text><text x=\"485\" y=\"261\" font-size=\"11\" fill=\"#b45309\">fact(1) → 1 × 1 = 1</text><text x=\"485\" y=\"280\" font-size=\"11\" fill=\"#0f766e\">fact(2) → 2 × 1 = 2</text><text x=\"485\" y=\"299\" font-size=\"11\" fill=\"#1d4ed8\">fact(3) → 3 × 2 = 6</text><text x=\"485\" y=\"324\" font-size=\"10\" fill=\"#64748b\">Complexité spatiale pile : O(n)</text></svg>",
+              "ascii_fallback": "main()\n  └─ fact(3)\n       └─ fact(2)\n            └─ fact(1)\n                 └─ fact(0) => 1\n(retours: 1 -> 1 -> 2 -> 6)"
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "code_03_trace_stack_fact",
+              "titre": "Observer physiquement la pile qui descend pendant fact(4)",
+              "langage": "c",
+              "categorie": "exemple",
+              "description": "Affiche l'adresse mémoire du paramètre n à chaque appel : on constate que l'adresse diminue à chaque niveau de récursion.",
+              "code": "#include <stdio.h>\n\nlong long fact(int n) {\n    /* Chaque appel possède SA PROPRE variable n à une adresse différente */\n    printf(\"Entrée fact(%d) : &n = %p\\n\", n, (void *)&n);\n    if (n <= 1) {\n        printf(\"Sortie fact(%d) -> 1\\n\", n);\n        return 1;\n    }\n    long long res = (long long)n * fact(n - 1);\n    printf(\"Sortie fact(%d) -> %lld\\n\", n, res);\n    return res;\n}\n\n/* Version récursive terminale (un accumulateur porte le résultat) */\nlong long fact_term(int n, long long acc) {\n    if (n <= 1) {\n        return acc;\n    }\n    return fact_term(n - 1, acc * n); /* Appel en position terminale */\n}\n\nint main(void) {\n    printf(\"Résultat = %lld\\n\", fact(4));\n    printf(\"Terminal = %lld\\n\", fact_term(4, 1));\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 fact_stack.c -o fact_stack && ./fact_stack",
+              "sortie_attendue": "Entrée fact(4) : &n = 0x7ffc8a10443c\nEntrée fact(3) : &n = 0x7ffc8a10440c  (-48 octets)\nEntrée fact(2) : &n = 0x7ffc8a1043dc  (-48 octets)\nEntrée fact(1) : &n = 0x7ffc8a1043ac  (-48 octets)\nSortie fact(1) -> 1\nSortie fact(2) -> 2\nSortie fact(3) -> 6\nSortie fact(4) -> 24\nRésultat = 24\nTerminal = 24",
+              "points_cles": [
+                "Sur cet exemple, chaque frame occupe 48 octets (aligné sur 16 octets selon l'ABI System V x86-64).",
+                "En C, la norme n'impose PAS l'optimisation des appels terminaux (TCO), contrairement à OCaml ! Avec -O2, GCC la réalise souvent, mais en -O0 fact_term consomme toujours O(n) sur la pile."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch03_s02_pieges_pile",
+          "titre": "3.2 Dépassement de pile et retour d'adresse locale",
+          "contenu_cours": "La pile a une taille limitée (souvent 8 Mo sous Linux, vérifiable avec 'ulimit -s'). Un grand tableau local (ex: int big[5000000]) ou une récursion trop profonde déclenche un Stack Overflow (SIGSEGV). Autre piège fatal : renvoyer l'adresse d'une variable locale, qui est invalidée dès la fin de la fonction.",
+          "blocs_de_code": [
+            {
+              "id": "code_03_retour_local_buggy",
+              "titre": "ANTI-EXEMPLE : retourner l'adresse d'une variable locale",
+              "langage": "c",
+              "categorie": "buggy",
+              "description": "Le cadre de creer_entier_faux() est détruit au return : le pointeur renvoyé est un dangling pointer vers la pile !",
+              "code": "#include <stdio.h>\n\nint *creer_entier_faux(int v) {\n    int local = v;   /* Vit sur la pile de creer_entier_faux */\n    return &local;   /* BUG : warning -Wreturn-local-addr, UB à l'exécution ! */\n}\n\nvoid ecraser_pile(void) {\n    int dummy = 999999; /* Réutilise le même espace mémoire sur la pile */\n    (void)dummy;\n}\n\nint main(void) {\n    int *p = creer_entier_faux(42);\n    ecraser_pile();\n    printf(\"*p = %d (valeur corrompue ou crash !)\\n\", *p);\n    return 0;\n}",
+              "points_cles": [
+                "À la compilation, GCC émet : warning: function returns address of local variable [-Wreturn-local-addr].",
+                "Même un tableau local (char buf[64]; return buf;) souffre exactement du même bug !"
+              ]
+            },
+            {
+              "id": "code_03_retour_local_fixed",
+              "titre": "CORRECTION : 3 solutions propres (valeur, tas, buffer appelant)",
+              "langage": "c",
+              "categorie": "fixed",
+              "description": "Les trois façons canoniques de retourner des données en C sans pointeur pendant.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\n/* Solution 1 : retourner la valeur (idéal pour les petits types / structs) */\nint creer_par_valeur(int v) {\n    return v;\n}\n\n/* Solution 2 : allouer sur le tas (l'appelant devient responsable du free) */\nint *creer_sur_tas(int v) {\n    int *p = malloc(sizeof(*p));\n    if (p == NULL) {\n        return NULL;\n    }\n    *p = v;\n    return p;\n}\n\n/* Solution 3 : l'appelant fournit la mémoire (très utilisé en systèmes embarqués) */\nvoid remplir_buffer(int *dest, int v) {\n    if (dest != NULL) {\n        *dest = v;\n    }\n}\n\nint main(void) {\n    int a = creer_par_valeur(10);\n    int *b = creer_sur_tas(20);\n    int c = 0;\n    remplir_buffer(&c, 30);\n\n    if (b != NULL) {\n        printf(\"a=%d, *b=%d, c=%d\\n\", a, *b, c);\n        free(b);\n        b = NULL;\n    }\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 -fsanitize=address,undefined retour_ok.c -o retour_ok && ./retour_ok",
+              "sortie_attendue": "a=10, *b=20, c=30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch04_alignement_endianness",
+      "numero": 4,
+      "titre": "Représentation mémoire : alignement, padding, unions et endianness",
+      "resume": "Pourquoi sizeof(struct) n'est pas toujours la somme des sizeof de ses champs, comment économiser de la mémoire et inspecter l'ordre des octets.",
+      "sections": [
+        {
+          "id": "ch04_s01_padding",
+          "titre": "4.1 Alignement matériel et octets de bourrage (padding)",
+          "contenu_cours": "Pour accéder rapidement à la mémoire, le processeur exige (ou préfère fortement) que les objets de taille k octets soient stockés à des adresses multiples de leur alignement _Alignof(T) (souvent égal à min(k, 8) sur x86-64). Le compilateur insère donc des octets inutilisés appelés padding entre les champs et à la fin de la structure (afin que les éléments d'un tableau struct S tab[N] restent tous alignés). Trier les champs par alignement décroissant minimise généralement la taille totale.",
+          "illustrations": [
+            {
+              "id": "illus_padding_struct",
+              "titre": "Comparaison de padding entre struct Bad et struct Good",
+              "type": "svg",
+              "animated": false,
+              "caption": "Réordonner {char, int, char} en {int, char, char} fait passer la taille de 12 à 8 octets (-33%).",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 290\" width=\"760\" height=\"290\" font-family=\"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace\"><title>Alignement et padding des structs en C</title><defs><marker id=\"arrow-indigo\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#4338ca\"/></marker><marker id=\"arrow-teal\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d9488\"/></marker><marker id=\"arrow-rose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#e11d48\"/></marker><marker id=\"arrow-slate\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#475569\"/></marker><pattern id=\"hatch\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"8\" stroke=\"#cbd5e1\" stroke-width=\"3\"/></pattern></defs><rect x=\"0\" y=\"0\" width=\"760\" height=\"290\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"380\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Alignement mémoire et octets de bourrage (padding) dans une struct</text><text x=\"380\" y=\"46\" text-anchor=\"middle\" font-size=\"11\" fill=\"#64748b\">Règle courante : un type de taille k (1, 2, 4, 8) est aligné sur un multiple de k. Taille totale multiple de l'alignement max.</text><text x=\"50\" y=\"84\" font-size=\"12\" font-weight=\"bold\" fill=\"#9f1239\">struct Bad { char a; int b; char c; };  →  sizeof = 12 octets (6 octets utiles, 50% perdus !)</text><rect x=\"50\" y=\"96\" width=\"52\" height=\"52\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"76\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">a</text><text x=\"76\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+0</text><rect x=\"104\" y=\"96\" width=\"52\" height=\"52\" rx=\"4\" fill=\"url(#hatch)\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"130\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#64748b\">pad</text><text x=\"130\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+1</text><rect x=\"158\" y=\"96\" width=\"52\" height=\"52\" rx=\"4\" fill=\"url(#hatch)\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"184\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#64748b\">pad</text><text x=\"184\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+2</text><rect x=\"212\" y=\"96\" width=\"52\" height=\"52\" rx=\"4\" fill=\"url(#hatch)\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"238\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#64748b\">pad</text><text x=\"238\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+3</text><rect x=\"266\" y=\"96\" width=\"52\" height=\"52\" rx=\"4\" fill=\"#ccfbf1\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"292\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#134e4a\">b[0]</text><text x=\"292\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+4</text><rect x=\"320\" y=\"96\" width=\"52\" height=\"52\" rx=\"4\" fill=\"#ccfbf1\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"346\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#134e4a\">b[1]</text><text x=\"346\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+5</text><rect x=\"374\" y=\"96\" width=\"52\" height=\"52\" rx=\"4\" fill=\"#ccfbf1\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"400\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#134e4a\">b[2]</text><text x=\"400\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+6</text><rect x=\"428\" y=\"96\" width=\"52\" height=\"52\" rx=\"4\" fill=\"#ccfbf1\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"454\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#134e4a\">b[3]</text><text x=\"454\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+7</text><rect x=\"482\" y=\"96\" width=\"52\" height=\"52\" rx=\"4\" fill=\"#fef3c7\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"508\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#92400e\">c</text><text x=\"508\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+8</text><rect x=\"536\" y=\"96\" width=\"52\" height=\"52\" rx=\"4\" fill=\"url(#hatch)\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"562\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#64748b\">pad</text><text x=\"562\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+9</text><rect x=\"590\" y=\"96\" width=\"52\" height=\"52\" rx=\"4\" fill=\"url(#hatch)\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"616\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#64748b\">pad</text><text x=\"616\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+10</text><rect x=\"644\" y=\"96\" width=\"52\" height=\"52\" rx=\"4\" fill=\"url(#hatch)\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"670\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#64748b\">pad</text><text x=\"670\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+11</text><text x=\"50\" y=\"186\" font-size=\"12\" font-weight=\"bold\" fill=\"#166534\">struct Good { int b; char a; char c; };  →  sizeof = 8 octets (réordonné : décroissant !)</text><rect x=\"50\" y=\"198\" width=\"52\" height=\"52\" rx=\"4\" fill=\"#ccfbf1\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"76\" y=\"224\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#134e4a\">b[0]</text><text x=\"76\" y=\"242\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+0</text><rect x=\"104\" y=\"198\" width=\"52\" height=\"52\" rx=\"4\" fill=\"#ccfbf1\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"130\" y=\"224\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#134e4a\">b[1]</text><text x=\"130\" y=\"242\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+1</text><rect x=\"158\" y=\"198\" width=\"52\" height=\"52\" rx=\"4\" fill=\"#ccfbf1\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"184\" y=\"224\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#134e4a\">b[2]</text><text x=\"184\" y=\"242\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+2</text><rect x=\"212\" y=\"198\" width=\"52\" height=\"52\" rx=\"4\" fill=\"#ccfbf1\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"238\" y=\"224\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#134e4a\">b[3]</text><text x=\"238\" y=\"242\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+3</text><rect x=\"266\" y=\"198\" width=\"52\" height=\"52\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"292\" y=\"224\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">a</text><text x=\"292\" y=\"242\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+4</text><rect x=\"320\" y=\"198\" width=\"52\" height=\"52\" rx=\"4\" fill=\"#fef3c7\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"346\" y=\"224\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#92400e\">c</text><text x=\"346\" y=\"242\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+5</text><rect x=\"374\" y=\"198\" width=\"52\" height=\"52\" rx=\"4\" fill=\"url(#hatch)\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"400\" y=\"224\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#64748b\">pad</text><text x=\"400\" y=\"242\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+6</text><rect x=\"428\" y=\"198\" width=\"52\" height=\"52\" rx=\"4\" fill=\"url(#hatch)\" stroke=\"#64748b\" stroke-width=\"1.2\"/><text x=\"454\" y=\"224\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#64748b\">pad</text><text x=\"454\" y=\"242\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">+7</text><rect x=\"515\" y=\"198\" width=\"180\" height=\"52\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"605\" y=\"220\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#166534\">−33% mémoire</text><text x=\"605\" y=\"238\" text-anchor=\"middle\" font-size=\"10\" fill=\"#15803d\">Sur 10M d'éléments : −40 Mo !</text><text x=\"380\" y=\"274\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Astuce : trier les champs par alignement décroissant (double/ptr → int → short → char). Vérifier avec offsetof().</text></svg>",
+              "ascii_fallback": "Bad  (12B): [a][pad][pad][pad][b0][b1][b2][b3][c][pad][pad][pad]\nGood ( 8B): [b0][b1][b2][b3][a][c][pad][pad]"
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "code_04_padding_offsetof",
+              "titre": "Mesurer sizeof, alignof et offsetof dans une struct",
+              "langage": "c",
+              "categorie": "exemple",
+              "description": "Utilise stddef.h (offsetof) et _Alignof (C11) pour visualiser l'emplacement exact de chaque champ en mémoire.",
+              "code": "#include <stdio.h>\n#include <stddef.h>\n\nstruct Bad {\n    char a;   /* offset 0, puis 3 octets de padding */\n    int b;    /* offset 4 */\n    char c;   /* offset 8, puis 3 octets de padding final */\n};\n\nstruct Good {\n    int b;    /* offset 0 */\n    char a;   /* offset 4 */\n    char c;   /* offset 5, puis 2 octets de padding final */\n};\n\nint main(void) {\n    printf(\"struct Bad  : sizeof = %zu, align = %zu\\n\",\n           sizeof(struct Bad), _Alignof(struct Bad));\n    printf(\"  offsets   : a=%zu, b=%zu, c=%zu\\n\",\n           offsetof(struct Bad, a),\n           offsetof(struct Bad, b),\n           offsetof(struct Bad, c));\n\n    printf(\"struct Good : sizeof = %zu, align = %zu\\n\",\n           sizeof(struct Good), _Alignof(struct Good));\n    printf(\"  offsets   : b=%zu, a=%zu, c=%zu\\n\",\n           offsetof(struct Good, b),\n           offsetof(struct Good, a),\n           offsetof(struct Good, c));\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 padding.c -o padding && ./padding",
+              "sortie_attendue": "struct Bad  : sizeof = 12, align = 4\n  offsets   : a=0, b=4, c=8\nstruct Good : sizeof = 8, align = 4\n  offsets   : b=0, a=4, c=5",
+              "points_cles": [
+                "Ne jamais comparer deux structs avec memcmp() à cause des octets de padding dont le contenu peut être indéterminé !",
+                "À cause du padding, 'sizeof(struct S) >= somme des sizeof(champs)'."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch04_s02_union_endianness",
+          "titre": "4.2 Unions étiquetées et boutisme (endianness)",
+          "contenu_cours": "Une union fait se chevaucher tous ses champs à la même adresse (taille = max des tailles des champs, arrondie à l'alignement max). Couplée à une enum, elle permet de coder l'équivalent d'un type somme d'OCaml ('tagged union'). Le boutisme (endianness) décrit l'ordre des octets d'un entier multi-octets : en little-endian (x86-64, ARM courant), l'octet de poids faible (LSB) est à l'adresse la plus basse.",
+          "blocs_de_code": [
+            {
+              "id": "code_04_tagged_union_endian",
+              "titre": "Tagged union (type somme) et détection du boutisme via unsigned char *",
+              "langage": "c",
+              "categorie": "implementation",
+              "description": "Inspecte les 4 octets de 0x12345678 sans violer la règle de strict aliasing (unsigned char * a le droit d'aliaser tout objet).",
+              "code": "#include <stdio.h>\n#include <stdint.h>\n\n/* Détection portable de l'endianness */\nint est_little_endian(void) {\n    uint32_t x = 0x12345678U;\n    const unsigned char *octets = (const unsigned char *)&x;\n    printf(\"Octets de 0x%08X en mémoire : \", x);\n    for (size_t i = 0; i < sizeof(x); i++) {\n        printf(\"%02X \", octets[i]);\n    }\n    putchar('\\n');\n    return octets[0] == 0x78;\n}\n\n/* Type somme façon OCaml : type valeur = Entier of int | Flottant of double */\nenum Kind { KIND_INT, KIND_DOUBLE };\n\nstruct Valeur {\n    enum Kind kind;\n    union {\n        int i;\n        double d;\n    } data;\n};\n\nvoid afficher_valeur(struct Valeur v) {\n    switch (v.kind) {\n        case KIND_INT:    printf(\"Entier(%d)\\n\", v.data.i); break;\n        case KIND_DOUBLE: printf(\"Flottant(%.3f)\\n\", v.data.d); break;\n    }\n}\n\nint main(void) {\n    printf(\"Little-endian ? %s\\n\", est_little_endian() ? \"OUI\" : \"NON\");\n\n    struct Valeur v1 = { .kind = KIND_INT,    .data = { .i = 42 } };\n    struct Valeur v2 = { .kind = KIND_DOUBLE, .data = { .d = 3.141 } };\n    printf(\"sizeof(struct Valeur) = %zu\\n\", sizeof(struct Valeur));\n    afficher_valeur(v1);\n    afficher_valeur(v2);\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 endian_union.c -o endian_union && ./endian_union",
+              "sortie_attendue": "Octets de 0x12345678 en mémoire : 78 56 34 12 \nLittle-endian ? OUI\nsizeof(struct Valeur) = 16\nEntier(42)\nFlottant(3.141)",
+              "points_cles": [
+                "En C, la règle de strict aliasing autorise toujours la lecture octet par octet via unsigned char *.",
+                "struct Valeur vaut 16 octets : enum (4) + padding (4) + union (8)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch05_tas_allocation",
+      "numero": 5,
+      "titre": "Le tas (Heap) et l'allocation dynamique en C",
+      "resume": "Maîtriser malloc, calloc, realloc et free, comprendre le fonctionnement interne d'un allocateur et allouer des tableaux 2D efficacement.",
+      "sections": [
+        {
+          "id": "ch05_s01_malloc_calloc_realloc_free",
+          "titre": "5.1 Les 4 primitives de <stdlib.h> et leurs idiomes sécurisés",
+          "contenu_cours": "malloc(n) alloue n octets non initialisés. calloc(nb, sz) alloue nb * sz octets initialisés à 0 (et détecte souvent le débordement arithmétique du produit). realloc(p, new_sz) redimensionne le bloc en préservant les min(ancienne, nouvelle) premiers octets — il peut déplacer le bloc en mémoire et invalider l'ancienne adresse ! free(p) libère un bloc préalablement alloué (free(NULL) ne fait rien). L'allocateur place un en-tête (header) juste avant l'adresse retournée pour retenir la taille du bloc.",
+          "illustrations": [
+            {
+              "id": "illus_tas_malloc_free",
+              "titre": "Animation : header d'allocateur, free() et coalescing",
+              "type": "animated_svg",
+              "animated": true,
+              "caption": "free(B) crée un trou libre ; free(C) permet de fusionner B et C contre la fragmentation externe.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 290\" width=\"760\" height=\"290\" font-family=\"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace\"><title>Animation allocation et liberation sur le tas</title><defs><marker id=\"arrow-indigo\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#4338ca\"/></marker><marker id=\"arrow-teal\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d9488\"/></marker><marker id=\"arrow-rose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#e11d48\"/></marker><marker id=\"arrow-slate\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#475569\"/></marker><pattern id=\"hatch\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"8\" stroke=\"#cbd5e1\" stroke-width=\"3\"/></pattern></defs><rect x=\"0\" y=\"0\" width=\"760\" height=\"290\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"380\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Tas (Heap) : en-têtes d'allocateur, free() et fragmentation externe</text><rect x=\"130\" y=\"42\" width=\"500\" height=\"26\" rx=\"6\" fill=\"#1e293b\"/><text x=\"380\" y=\"59\" text-anchor=\"middle\" font-size=\"11\" fill=\"#38bdf8\">État 1 : A = malloc(16); B = malloc(24); C = malloc(16);<animate attributeName=\"opacity\" values=\"1;1;0;0;0;0\" keyTimes=\"0;0.30;0.34;0.64;0.68;1\" dur=\"8s\" repeatCount=\"indefinite\"/></text><text x=\"380\" y=\"59\" text-anchor=\"middle\" font-size=\"11\" fill=\"#fb7185\">État 2 : free(B);  → bloc B marqué LIBRE (trou entre A et C !)<animate attributeName=\"opacity\" values=\"0;0;1;1;0;0\" keyTimes=\"0;0.30;0.34;0.64;0.68;1\" dur=\"8s\" repeatCount=\"indefinite\"/></text><text x=\"380\" y=\"59\" text-anchor=\"middle\" font-size=\"11\" fill=\"#4ade80\">État 3 : free(C);  → fusion (coalescing) des blocs libres B + C !<animate attributeName=\"opacity\" values=\"0;0;0;0;1;1\" keyTimes=\"0;0.30;0.34;0.64;0.68;1\" dur=\"8s\" repeatCount=\"indefinite\"/></text><rect x=\"40\" y=\"102\" width=\"680\" height=\"82\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"46\" y=\"108\" width=\"38\" height=\"70\" rx=\"3\" fill=\"#475569\"/><text x=\"65\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"bold\" fill=\"#fff\">hdr</text><text x=\"65\" y=\"154\" text-anchor=\"middle\" font-size=\"8\" fill=\"#cbd5e1\">16|1</text><rect x=\"86\" y=\"108\" width=\"120\" height=\"70\" rx=\"3\" fill=\"#ccfbf1\" stroke=\"#0d9488\" stroke-width=\"1.5\"/><text x=\"146\" y=\"140\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#134e4a\">Bloc A</text><text x=\"146\" y=\"158\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f766e\">16 octets (occupé)</text><rect x=\"212\" y=\"108\" width=\"38\" height=\"70\" rx=\"3\" fill=\"#475569\"/><text x=\"231\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"bold\" fill=\"#fff\">hdr</text><text x=\"231\" y=\"154\" text-anchor=\"middle\" font-size=\"8\" fill=\"#cbd5e1\">24|?</text><rect x=\"252\" y=\"108\" width=\"180\" height=\"70\" rx=\"3\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"><animate attributeName=\"fill\" values=\"#dbeafe;#dbeafe;#fef3c7;#fef3c7;#e2e8f0;#e2e8f0\" keyTimes=\"0;0.31;0.35;0.65;0.70;1\" dur=\"8s\" repeatCount=\"indefinite\"/></rect><text x=\"342\" y=\"140\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e3a8a\">Bloc B (occupé)<animate attributeName=\"opacity\" values=\"1;1;0;0\" keyTimes=\"0;0.32;0.34;1\" dur=\"8s\" repeatCount=\"indefinite\"/></text><text x=\"342\" y=\"140\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#92400e\">LIBRE (24 octets)<animate attributeName=\"opacity\" values=\"0;0;1;1;0;0\" keyTimes=\"0;0.32;0.34;0.65;0.68;1\" dur=\"8s\" repeatCount=\"indefinite\"/></text><rect x=\"438\" y=\"108\" width=\"38\" height=\"70\" rx=\"3\" fill=\"#475569\"/><text x=\"457\" y=\"140\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"bold\" fill=\"#fff\">hdr</text><text x=\"457\" y=\"154\" text-anchor=\"middle\" font-size=\"8\" fill=\"#cbd5e1\">16|?</text><rect x=\"478\" y=\"108\" width=\"120\" height=\"70\" rx=\"3\" fill=\"#e0e7ff\" stroke=\"#4338ca\" stroke-width=\"1.5\"><animate attributeName=\"fill\" values=\"#e0e7ff;#e0e7ff;#e2e8f0;#e2e8f0\" keyTimes=\"0;0.66;0.70;1\" dur=\"8s\" repeatCount=\"indefinite\"/></rect><text x=\"538\" y=\"140\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#312e81\">Bloc C<animate attributeName=\"opacity\" values=\"1;1;0;0\" keyTimes=\"0;0.66;0.68;1\" dur=\"8s\" repeatCount=\"indefinite\"/></text><g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1\" keyTimes=\"0;0.68;0.72;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"252\" y=\"108\" width=\"346\" height=\"70\" rx=\"3\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\" stroke-dasharray=\"6,3\"/><text x=\"425\" y=\"140\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#166534\">Bloc libre fusionné (B + hdr + C)</text><text x=\"425\" y=\"158\" text-anchor=\"middle\" font-size=\"10\" fill=\"#15803d\">Coalescing anti-fragmentation externe</text></g><rect x=\"604\" y=\"108\" width=\"110\" height=\"70\" rx=\"3\" fill=\"url(#hatch)\" stroke=\"#94a3b8\"/><text x=\"659\" y=\"146\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Fin du tas</text><text x=\"40\" y=\"216\" font-size=\"11\" font-weight=\"bold\" fill=\"#0f172a\">À savoir pour free(ptr) :</text><text x=\"40\" y=\"236\" font-size=\"11\" fill=\"#334155\">1) free() ne prend PAS la taille en argument : l'allocateur la lit dans le header (juste avant ptr) !</text><text x=\"40\" y=\"254\" font-size=\"11\" fill=\"#334155\">2) D'où l'interdiction formelle de passer à free() un pointeur décalé (ex: free(p + 1)).</text><text x=\"40\" y=\"272\" font-size=\"10\" fill=\"#64748b\">L'espace libéré retourne dans la free-list du processus (pas forcément immédiatement au système d'exploitation).</text></svg>",
+              "ascii_fallback": "[hdr|  A  ][hdr|  B  ][hdr|  C  ] -> free(B) -> [hdr|  A  ][hdr|LIBRE][hdr|  C  ] -> free(C) -> [hdr|  A  ][hdr|  LIBRE FUSIONNÉ  ]"
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "code_05_alloc_securisee",
+              "titre": "Idiomes d'or : malloc, calloc, realloc (avec pointeur temporaire) et free",
+              "langage": "c",
+              "categorie": "implementation",
+              "description": "Montre la garde anti-overflow sur n * sizeof(*p), l'absence de cast devant malloc, le piège realloc et la mise à NULL après free.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdint.h>\n\n/* Wrapper sûr : vérifie le débordement entier de n * elem_size */\nvoid *xcalloc_safe(size_t n, size_t elem_size) {\n    if (n > 0 && elem_size > SIZE_MAX / n) {\n        return NULL; /* Overflow évité ! */\n    }\n    return calloc(n, elem_size);\n}\n\nint main(void) {\n    size_t n = 5;\n\n    /* Idiome recommandé : sizeof(*tab) suit automatiquement si le type change */\n    int *tab = malloc(n * sizeof(*tab));\n    if (tab == NULL) {\n        perror(\"malloc\");\n        return EXIT_FAILURE;\n    }\n    for (size_t i = 0; i < n; i++) {\n        tab[i] = (int)(i + 1) * 10;\n    }\n\n    /* Redimensionnement SÛR : JAMAIS 'tab = realloc(tab, ...)' directement !\n       Si realloc échoue, il renvoie NULL mais l'ancien bloc reste alloué -> FUITE ! */\n    size_t new_n = 8;\n    if (new_n > SIZE_MAX / sizeof(*tab)) {\n        free(tab);\n        return EXIT_FAILURE;\n    }\n    int *tmp = realloc(tab, new_n * sizeof(*tab));\n    if (tmp == NULL) {\n        free(tab); /* L'ancien pointeur est toujours valide et peut être libéré */\n        perror(\"realloc\");\n        return EXIT_FAILURE;\n    }\n    tab = tmp;\n    for (size_t i = n; i < new_n; i++) {\n        tab[i] = (int)(i + 1) * 10;\n    }\n\n    for (size_t i = 0; i < new_n; i++) {\n        printf(\"%d \", tab[i]);\n    }\n    putchar('\\n');\n\n    /* Libération propre */\n    free(tab);\n    tab = NULL;\n\n    /* calloc initialise tous les octets à 0 (entiers = 0, pointeurs/float = prudent) */\n    int *zeros = xcalloc_safe(4, sizeof(*zeros));\n    if (zeros != NULL) {\n        printf(\"zeros[3] = %d\\n\", zeros[3]);\n        free(zeros);\n        zeros = NULL;\n    }\n    return EXIT_SUCCESS;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 -fsanitize=address,undefined alloc_safe.c -o alloc_safe && ./alloc_safe",
+              "sortie_attendue": "10 20 30 40 50 60 70 80 \nzeros[3] = 0",
+              "points_cles": [
+                "En C (contrairement à C++), ne castez PAS le retour de malloc : void * se convertit implicitement en tout pointeur d'objet, et le cast masque l'oubli de #include <stdlib.h> en vieux C.",
+                "Piège realloc : 'p = realloc(p, N);' provoque une fuite mémoire en cas d'échec."
+              ]
+            },
+            {
+              "id": "code_05_mini_allocator",
+              "titre": "Comprendre sous le capot : mini allocateur bump + free-list sur buffer statique",
+              "langage": "c",
+              "categorie": "implementation",
+              "description": "Un simulateur pédagogique d'allocateur mémoire sur un tableau de 1024 octets avec en-tête de bloc (taille + statut libre) et découpage (split) + fusion (coalescing).",
+              "code": "#include <stdio.h>\n#include <stddef.h>\n#include <stdint.h>\n\n#define ARENA_SIZE 1024\n#define ALIGNMENT  8\n\nstatic size_t aligner(size_t n) {\n    return (n + (ALIGNMENT - 1)) & ~(ALIGNMENT - 1);\n}\n\ntypedef struct BlockHeader {\n    size_t taille;            /* Taille utile (payload) */\n    int libre;                /* 1 si libre, 0 si occupé */\n    struct BlockHeader *next; /* Liste chaînée des blocs */\n} BlockHeader;\n\nstatic unsigned char arena[ARENA_SIZE];\nstatic BlockHeader *tete = NULL;\n\nvoid arena_init(void) {\n    tete = (BlockHeader *)arena;\n    tete->taille = ARENA_SIZE - sizeof(BlockHeader);\n    tete->libre = 1;\n    tete->next = NULL;\n}\n\nvoid *arena_malloc(size_t n) {\n    if (n == 0) return NULL;\n    size_t req = aligner(n);\n    for (BlockHeader *cur = tete; cur != NULL; cur = cur->next) {\n        if (cur->libre && cur->taille >= req) {\n            /* Split si l'excédent permet d'héberger un header + au moins 8 octets */\n            if (cur->taille >= req + sizeof(BlockHeader) + ALIGNMENT) {\n                unsigned char *split_addr = (unsigned char *)(cur + 1) + req;\n                BlockHeader *suite = (BlockHeader *)split_addr;\n                suite->taille = cur->taille - req - sizeof(BlockHeader);\n                suite->libre = 1;\n                suite->next = cur->next;\n                cur->taille = req;\n                cur->next = suite;\n            }\n            cur->libre = 0;\n            return (void *)(cur + 1); /* Renvoie l'adresse JUSTE APRÈS le header */\n        }\n    }\n    return NULL; /* Plus de place (ou fragmentation externe !) */\n}\n\nvoid arena_coalesce(void) {\n    BlockHeader *cur = tete;\n    while (cur != NULL && cur->next != NULL) {\n        if (cur->libre && cur->next->libre) {\n            cur->taille += sizeof(BlockHeader) + cur->next->taille;\n            cur->next = cur->next->next;\n        } else {\n            cur = cur->next;\n        }\n    }\n}\n\nvoid arena_free(void *ptr) {\n    if (ptr == NULL) return;\n    BlockHeader *hdr = ((BlockHeader *)ptr) - 1; /* Recule d'un header ! */\n    hdr->libre = 1;\n    arena_coalesce();\n}\n\nvoid arena_dump(const char *msg) {\n    printf(\"=== %s ===\\n\", msg);\n    int id = 0;\n    for (BlockHeader *cur = tete; cur != NULL; cur = cur->next, id++) {\n        printf(\"  Bloc #%d : %s | taille=%4zu octets | payload=%p\\n\",\n               id, cur->libre ? \"LIBRE \" : \"OCCUPE\", cur->taille, (void *)(cur + 1));\n    }\n}\n\nint main(void) {\n    arena_init();\n    void *a = arena_malloc(100);\n    void *b = arena_malloc(200);\n    void *c = arena_malloc(64);\n    arena_dump(\"Après 3 allocations\");\n    arena_free(b);\n    arena_dump(\"Après free(b) -> trou au milieu !\");\n    arena_free(c);\n    arena_dump(\"Après free(c) -> fusion avec b et reste\");\n    arena_free(a);\n    arena_dump(\"Tout libéré\");\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 mini_alloc.c -o mini_alloc && ./mini_alloc",
+              "points_cles": [
+                "On comprend immédiatement pourquoi free(p + 1) corrompt le tas : 'hdr = ((BlockHeader *)ptr) - 1' lirait des octets arbitraires !",
+                "Cet allocateur illustre la stratégie 'first-fit', l'alignement à 8 octets, le splitting et le coalescing."
+              ],
+              "sortie_attendue": "=== Après 3 allocations ===\n  Bloc #0 : OCCUPE | taille= 104 octets | payload=0x5558a0b24058\n  Bloc #1 : OCCUPE | taille= 200 octets | payload=0x5558a0b240d8\n  Bloc #2 : OCCUPE | taille=  64 octets | payload=0x5558a0b241b8\n  Bloc #3 : LIBRE  | taille= 560 octets | payload=0x5558a0b24210\n=== Après free(b) -> trou au milieu ! ===\n  Bloc #0 : OCCUPE | taille= 104 octets | payload=0x5558a0b24058\n  Bloc #1 : LIBRE  | taille= 200 octets | payload=0x5558a0b240d8\n  Bloc #2 : OCCUPE | taille=  64 octets | payload=0x5558a0b241b8\n  Bloc #3 : LIBRE  | taille= 560 octets | payload=0x5558a0b24210\n=== Après free(c) -> fusion avec b et reste ===\n  Bloc #0 : OCCUPE | taille= 104 octets | payload=0x5558a0b24058\n  Bloc #1 : LIBRE  | taille= 872 octets | payload=0x5558a0b240d8\n=== Tout libéré ===\n  Bloc #0 : LIBRE  | taille=1000 octets | payload=0x5558a0b24058"
+            }
+          ]
+        },
+        {
+          "id": "ch05_s02_matrices_2d",
+          "titre": "5.2 Tableaux 2D dynamiques : tableau de pointeurs vs bloc contigu",
+          "contenu_cours": "Pour allouer une matrice de 'rows' lignes et 'cols' colonnes dont les dimensions sont connues à l'exécution, on dispose de deux architectures classiques. La méthode par bloc contigu unique est nettement préférée en calcul scientifique et en concours : un seul malloc/free, excellente localité de cache CPU, et moins d'appels système.",
+          "blocs_de_code": [
+            {
+              "id": "code_05_matrice_2d_compare",
+              "titre": "Comparaison complète : tableau de pointeurs (int **) vs bloc contigu (1D)",
+              "langage": "c",
+              "categorie": "implementation",
+              "description": "Implémente proprement les deux méthodes avec rollback en cas d'échec partiel pour la méthode 1.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\n/* ---- MÉTHODE 1 : Tableau de pointeurs (lignes dispersées sur le tas) ---- */\nint **mat_ptr_create(size_t rows, size_t cols) {\n    int **m = malloc(rows * sizeof(*m));\n    if (m == NULL) return NULL;\n    for (size_t i = 0; i < rows; i++) {\n        m[i] = calloc(cols, sizeof(*m[i]));\n        if (m[i] == NULL) {\n            /* ROLLBACK indispensable pour éviter les fuites en cas d'échec ! */\n            for (size_t j = 0; j < i; j++) {\n                free(m[j]);\n            }\n            free(m);\n            return NULL;\n        }\n    }\n    return m;\n}\n\nvoid mat_ptr_free(int **m, size_t rows) {\n    if (m == NULL) return;\n    for (size_t i = 0; i < rows; i++) {\n        free(m[i]);\n    }\n    free(m);\n}\n\n/* ---- MÉTHODE 2 (RECOMMANDÉE) : Un seul bloc contigu + accès i*cols + j ---- */\ntypedef struct {\n    size_t rows;\n    size_t cols;\n    int *data;\n} Matrice;\n\nMatrice *mat_create(size_t rows, size_t cols) {\n    Matrice *m = malloc(sizeof(*m));\n    if (m == NULL) return NULL;\n    m->rows = rows;\n    m->cols = cols;\n    m->data = calloc(rows * cols, sizeof(*m->data));\n    if (m->data == NULL) {\n        free(m);\n        return NULL;\n    }\n    return m;\n}\n\nstatic inline int *mat_at(Matrice *m, size_t i, size_t j) {\n    return &m->data[i * m->cols + j];\n}\n\nvoid mat_free(Matrice *m) {\n    if (m == NULL) return;\n    free(m->data);\n    free(m);\n}\n\nint main(void) {\n    size_t R = 3, C = 4;\n\n    int **m1 = mat_ptr_create(R, C);\n    if (m1 != NULL) {\n        m1[2][3] = 77;\n        printf(\"m1[2][3] = %d\\n\", m1[2][3]);\n        mat_ptr_free(m1, R);\n    }\n\n    Matrice *m2 = mat_create(R, C);\n    if (m2 != NULL) {\n        *mat_at(m2, 2, 3) = 88;\n        printf(\"m2(2,3)  = %d\\n\", *mat_at(m2, 2, 3));\n        mat_free(m2);\n    }\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 -fsanitize=address,undefined mat2d.c -o mat2d && ./mat2d",
+              "sortie_attendue": "m1[2][3] = 77\nm2(2,3)  = 88",
+              "points_cles": [
+                "Astuce hybride : on peut allouer 1 bloc data de R*C éléments ET un tableau de R pointeurs où row[i] = &data[i*C] pour garder la syntaxe row[i][j] ET la contiguïté !",
+                "Pour libérer une structure composite (Matrice *), toujours libérer les sous-blocs internes (m->data) AVANT le conteneur (m)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch06_structures_dynamiques",
+      "numero": 6,
+      "titre": "Structures de données dynamiques et propriété (ownership)",
+      "resume": "Tableau dynamique avec doublement amorti O(1), listes chaînées sans use-after-free, et discipline d'ownership (create/destroy).",
+      "sections": [
+        {
+          "id": "ch06_s01_dynarray",
+          "titre": "6.1 Tableau dynamique (Vector) avec stratégie de doublement",
+          "contenu_cours": "Un tableau dynamique encapsule un pointeur vers un bloc du tas (data), le nombre d'éléments effectivement stockés (size) et la taille allouée (capacity). Lorsque size == capacity, on double la capacité (O(n) ponctuel, mais O(1) amorti par insertion). Attention : tout pointeur vers un élément interne (&da->data[i]) est invalidé dès qu'un push provoque un realloc !",
+          "illustrations": [
+            {
+              "id": "illus_dynarray_doublement",
+              "titre": "Animation du doublement de capacité d'un tableau dynamique",
+              "type": "animated_svg",
+              "animated": true,
+              "caption": "La réallocation double la capacité (2 → 4), copie les éléments et libère l'ancien bloc.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 270\" width=\"760\" height=\"270\" font-family=\"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace\"><title>Animation doublement de capacite d un tableau dynamique</title><defs><marker id=\"arrow-indigo\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#4338ca\"/></marker><marker id=\"arrow-teal\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d9488\"/></marker><marker id=\"arrow-rose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#e11d48\"/></marker><marker id=\"arrow-slate\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#475569\"/></marker><pattern id=\"hatch\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"8\" stroke=\"#cbd5e1\" stroke-width=\"3\"/></pattern></defs><rect x=\"0\" y=\"0\" width=\"760\" height=\"270\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"380\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Tableau dynamique : doublement de capacité (coût amorti O(1))</text><text x=\"380\" y=\"46\" text-anchor=\"middle\" font-size=\"11\" fill=\"#64748b\">Lorsque size == capacity (2 == 2), on alloue capacity * 2 = 4, on copie, puis on libère l'ancien bloc</text><text x=\"60\" y=\"88\" font-size=\"11\" font-weight=\"bold\" fill=\"#475569\">Ancien buffer (cap = 2)</text><rect x=\"60\" y=\"96\" width=\"60\" height=\"44\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"90\" y=\"123\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e3a8a\">10</text><rect x=\"122\" y=\"96\" width=\"60\" height=\"44\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/><text x=\"152\" y=\"123\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e3a8a\">20</text><g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1\" keyTimes=\"0;0.70;0.75;1\" dur=\"7s\" repeatCount=\"indefinite\"/><line x1=\"56\" y1=\"92\" x2=\"186\" y2=\"144\" stroke=\"#e11d48\" stroke-width=\"3\"/><line x1=\"186\" y1=\"92\" x2=\"56\" y2=\"144\" stroke=\"#e11d48\" stroke-width=\"3\"/><text x=\"121\" y=\"162\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#be123c\">free(ancien)</text></g><path d=\"M 192 118 L 282 118\" stroke=\"#0d9488\" stroke-width=\"2.5\" marker-end=\"url(#arrow-teal)\"/><text x=\"237\" y=\"108\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#0f766e\">copie + realloc</text><text x=\"296\" y=\"88\" font-size=\"11\" font-weight=\"bold\" fill=\"#0f766e\">Nouveau buffer (cap = 4)</text><rect x=\"296\" y=\"96\" width=\"60\" height=\"44\" rx=\"4\" fill=\"#ccfbf1\" stroke=\"#0d9488\" stroke-width=\"1.5\"/><rect x=\"358\" y=\"96\" width=\"60\" height=\"44\" rx=\"4\" fill=\"#ccfbf1\" stroke=\"#0d9488\" stroke-width=\"1.5\"/><rect x=\"420\" y=\"96\" width=\"60\" height=\"44\" rx=\"4\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-dasharray=\"4,3\"/><rect x=\"482\" y=\"96\" width=\"60\" height=\"44\" rx=\"4\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-dasharray=\"4,3\"/><text x=\"326\" y=\"123\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#134e4a\" opacity=\"0\">10<animate attributeName=\"opacity\" values=\"0;0;1;1\" keyTimes=\"0;0.25;0.30;1\" dur=\"7s\" repeatCount=\"indefinite\"/></text><text x=\"388\" y=\"123\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#134e4a\" opacity=\"0\">20<animate attributeName=\"opacity\" values=\"0;0;1;1\" keyTimes=\"0;0.42;0.47;1\" dur=\"7s\" repeatCount=\"indefinite\"/></text><g opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1\" keyTimes=\"0;0.80;0.85;1\" dur=\"7s\" repeatCount=\"indefinite\"/><rect x=\"420\" y=\"96\" width=\"60\" height=\"44\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"450\" y=\"123\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#166534\">30</text></g><rect x=\"572\" y=\"76\" width=\"160\" height=\"90\" rx=\"8\" fill=\"#ffffff\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"652\" y=\"98\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#0f172a\">Analyse MP2I</text><text x=\"652\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">1+2+4+...+n &lt; 2n</text><text x=\"652\" y=\"136\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f766e\">Push : O(1) amorti</text><text x=\"652\" y=\"154\" text-anchor=\"middle\" font-size=\"10\" fill=\"#b45309\">Pire cas : O(n)</text><text x=\"380\" y=\"210\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Si on augmentait la capacité de +1 à chaque ajout, n insertions coûteraient Θ(n²) copies !</text><text x=\"380\" y=\"232\" text-anchor=\"middle\" font-size=\"10\" fill=\"#be123c\">Piège : garder un pointeur &amp;da-&gt;data[i] après un push() provoque un dangling pointer si réallocation.</text></svg>",
+              "ascii_fallback": "[10|20] (cap=2) --push(30)--> [10|20|30|__] (cap=4) + free(ancien)"
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "code_06_dynarray_complet",
+              "titre": "Implémentation complète d'un tableau dynamique (dynarray) sans fuite",
+              "langage": "c",
+              "categorie": "implementation",
+              "description": "Inclut création, push (doublement ×2), pop (réduction /2 à 25% pour éviter le thrashing), lecture bornée et destruction.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <stdint.h>\n\ntypedef struct {\n    int *data;\n    size_t size;\n    size_t capacity;\n} DynArray;\n\nDynArray *da_create(size_t init_cap) {\n    if (init_cap == 0) init_cap = 4;\n    DynArray *da = malloc(sizeof(*da));\n    if (da == NULL) return NULL;\n    da->data = malloc(init_cap * sizeof(*da->data));\n    if (da->data == NULL) {\n        free(da);\n        return NULL;\n    }\n    da->size = 0;\n    da->capacity = init_cap;\n    return da;\n}\n\nstatic bool da_reserve(DynArray *da, size_t new_cap) {\n    if (new_cap > SIZE_MAX / sizeof(*da->data)) return false;\n    int *tmp = realloc(da->data, new_cap * sizeof(*da->data));\n    if (tmp == NULL) return false;\n    da->data = tmp;\n    da->capacity = new_cap;\n    return true;\n}\n\nbool da_push(DynArray *da, int val) {\n    if (da->size == da->capacity) {\n        size_t next_cap = (da->capacity > SIZE_MAX / 2) ? SIZE_MAX : da->capacity * 2;\n        if (next_cap == da->capacity || !da_reserve(da, next_cap)) {\n            return false;\n        }\n    }\n    da->data[da->size++] = val;\n    return true;\n}\n\nbool da_pop(DynArray *da, int *out) {\n    if (da->size == 0) return false;\n    int val = da->data[--da->size];\n    if (out != NULL) *out = val;\n    /* Hystérésis : réduire de moitié seulement quand size <= capacity / 4 */\n    if (da->capacity > 4 && da->size <= da->capacity / 4) {\n        da_reserve(da, da->capacity / 2); /* Échec toléré sans perdre de données */\n    }\n    return true;\n}\n\nvoid da_destroy(DynArray *da) {\n    if (da == NULL) return;\n    free(da->data);\n    free(da);\n}\n\nint main(void) {\n    DynArray *da = da_create(2);\n    if (da == NULL) return EXIT_FAILURE;\n\n    for (int i = 1; i <= 9; i++) {\n        if (!da_push(da, i * 10)) {\n            da_destroy(da);\n            return EXIT_FAILURE;\n        }\n        printf(\"push %2d -> size=%zu, cap=%zu\\n\", i * 10, da->size, da->capacity);\n    }\n\n    int last = 0;\n    while (da_pop(da, &last)) {\n        printf(\"pop  %2d -> size=%zu, cap=%zu\\n\", last, da->size, da->capacity);\n    }\n\n    da_destroy(da);\n    da = NULL;\n    return EXIT_SUCCESS;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 -fsanitize=address,undefined dynarray.c -o dynarray && ./dynarray",
+              "sortie_attendue": "push 10 -> size=1, cap=2\npush 20 -> size=2, cap=2\npush 30 -> size=3, cap=4\npush 40 -> size=4, cap=4\npush 50 -> size=5, cap=8\n...\npush 90 -> size=9, cap=16\npop  90 -> size=8, cap=16\n...\npop  50 -> size=4, cap=8\npop  40 -> size=3, cap=8\npop  30 -> size=2, cap=4\npop  20 -> size=1, cap=4\npop  10 -> size=0, cap=4",
+              "points_cles": [
+                "Pourquoi réduire à size <= capacity / 4 et pas / 2 ? Pour éviter l'oscillation coûteuse (alternance push/pop à la frontière de puissance de 2).",
+                "Vérifiez toujours avec Valgrind/ASan : aucun octet perdu en sortie de programme."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch06_s02_liste_chainee",
+          "titre": "6.2 Listes chaînées : libération propre et inversion en place",
+          "contenu_cours": "Une liste chaînée stocke ses maillons séparément sur le tas, reliés par des pointeurs next. Le piège classique lors de la destruction est de faire 'free(cur); cur = cur->next;' — ce qui lit cur->next dans un bloc déjà libéré (Use-After-Free !). Il faut impérativement sauvegarder 'Node *next = cur->next;' AVANT d'appeler free(cur).",
+          "blocs_de_code": [
+            {
+              "id": "code_06_liste_chainee",
+              "titre": "Liste chaînée complète : push_front, reverse en place, free (buggy vs fixed)",
+              "langage": "c",
+              "categorie": "implementation",
+              "description": "Montre la manipulation propre de double pointeur Node **head pour modifier la tête, et la destruction sûre.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct Node {\n    int val;\n    struct Node *next;\n} Node;\n\nbool list_push_front(Node **head, int val) {\n    Node *n = malloc(sizeof(*n));\n    if (n == NULL) return false;\n    n->val = val;\n    n->next = *head;\n    *head = n;\n    return true;\n}\n\nvoid list_reverse(Node **head) {\n    Node *prev = NULL;\n    Node *cur = *head;\n    while (cur != NULL) {\n        Node *next = cur->next;\n        cur->next = prev;\n        prev = cur;\n        cur = next;\n    }\n    *head = prev;\n}\n\nvoid list_print(const Node *head) {\n    for (const Node *cur = head; cur != NULL; cur = cur->next) {\n        printf(\"%d -> \", cur->val);\n    }\n    puts(\"NULL\");\n}\n\n/* VERSION BUGGÉE (ne pas faire !) :\nvoid list_free_buggy(Node *head) {\n    for (Node *cur = head; cur != NULL; cur = cur->next) {\n        free(cur); // UAF à l'évaluation de cur->next au tour suivant !\n    }\n} */\n\nvoid list_free(Node **head) {\n    Node *cur = *head;\n    while (cur != NULL) {\n        Node *next = cur->next; /* 1. Sauvegarder next AVANT free ! */\n        free(cur);              /* 2. Libérer le maillon courant */\n        cur = next;             /* 3. Avancer */\n    }\n    *head = NULL; /* Évite de laisser un dangling pointer chez l'appelant */\n}\n\nint main(void) {\n    Node *l = NULL;\n    list_push_front(&l, 3);\n    list_push_front(&l, 2);\n    list_push_front(&l, 1);\n    list_print(l);\n\n    list_reverse(&l);\n    list_print(l);\n\n    list_free(&l);\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 -fsanitize=address,undefined liste.c -o liste && ./liste",
+              "sortie_attendue": "1 -> 2 -> 3 -> NULL\n3 -> 2 -> 1 -> NULL",
+              "points_cles": [
+                "Passer Node **head à list_free permet à la fonction de remettre le pointeur de l'appelant à NULL automatiquement.",
+                "Principe d'ownership : la fonction qui alloue documente clairement si l'appelant doit libérer le résultat (ex: my_strdup)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch07_bugs_et_outils",
+      "numero": 7,
+      "titre": "Erreurs classiques de gestion mémoire et outils de débogage",
+      "resume": "Reconnaître et corriger fuite mémoire, use-after-free, double free, buffer overflow, memcpy chevauchant, et exploiter ASan, UBSan et Valgrind.",
+      "sections": [
+        {
+          "id": "ch07_s01_catalogue_bugs",
+          "titre": "7.1 Les 5 erreurs mémoire majeures (avant / après)",
+          "contenu_cours": "Un programme C avec une erreur mémoire peut 'sembler marcher' chez vous puis planter en soutenance ou sur les tests de concours : c'est la nature du comportement indéfini (Undefined Behavior). Compilez TOUJOURS avec les avertissements stricts et testez avec AddressSanitizer ou Valgrind.",
+          "illustrations": [
+            {
+              "id": "illus_dangling_leak",
+              "titre": "Fuite mémoire vs Use-After-Free vs Libération sécurisée",
+              "type": "svg",
+              "animated": false,
+              "caption": "Visualisation des trois scénarios fondamentaux de gestion de pointeurs vers le tas.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 280\" width=\"760\" height=\"280\" font-family=\"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace\"><title>Comparaison fuite memoire, use-after-free et bonne pratique</title><defs><marker id=\"arrow-indigo\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#4338ca\"/></marker><marker id=\"arrow-teal\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d9488\"/></marker><marker id=\"arrow-rose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#e11d48\"/></marker><marker id=\"arrow-slate\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#475569\"/></marker><pattern id=\"hatch\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"8\" stroke=\"#cbd5e1\" stroke-width=\"3\"/></pattern></defs><rect x=\"0\" y=\"0\" width=\"760\" height=\"280\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"380\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Les 3 scénarios critiques : Fuite mémoire vs Use-After-Free vs Sécurisé</text><rect x=\"24\" y=\"50\" width=\"224\" height=\"206\" rx=\"8\" fill=\"#ffffff\" stroke=\"#e11d48\" stroke-width=\"1.5\"/><text x=\"136\" y=\"72\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#9f1239\">1. Fuite mémoire</text><rect x=\"44\" y=\"92\" width=\"60\" height=\"34\" rx=\"4\" fill=\"#e0e7ff\" stroke=\"#4338ca\"/><text x=\"74\" y=\"113\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#312e81\">p=NULL</text><rect x=\"142\" y=\"92\" width=\"84\" height=\"38\" rx=\"4\" fill=\"#ffe4e6\" stroke=\"#e11d48\" stroke-dasharray=\"4,3\"/><text x=\"184\" y=\"115\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#9f1239\">bloc perdu</text><line x1=\"104\" y1=\"109\" x2=\"136\" y2=\"109\" stroke=\"#94a3b8\" stroke-dasharray=\"3,3\"/><text x=\"120\" y=\"103\" text-anchor=\"middle\" font-size=\"14\" fill=\"#e11d48\">×</text><text x=\"136\" y=\"156\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">malloc() sans free().</text><text x=\"136\" y=\"172\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">Plus aucun pointeur</text><text x=\"136\" y=\"188\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">ne référence le bloc.</text><text x=\"136\" y=\"218\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#be123c\">Détecté par : Valgrind / LSan</text><rect x=\"268\" y=\"50\" width=\"224\" height=\"206\" rx=\"8\" fill=\"#ffffff\" stroke=\"#d97706\" stroke-width=\"1.5\"/><text x=\"380\" y=\"72\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#92400e\">2. Dangling / UAF</text><rect x=\"288\" y=\"92\" width=\"60\" height=\"34\" rx=\"4\" fill=\"#e0e7ff\" stroke=\"#4338ca\"/><text x=\"318\" y=\"113\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#312e81\">p=0x50</text><line x1=\"348\" y1=\"109\" x2=\"383\" y2=\"109\" stroke=\"#d97706\" stroke-width=\"2\" marker-end=\"url(#arrow-rose)\"/><rect x=\"388\" y=\"92\" width=\"84\" height=\"38\" rx=\"4\" fill=\"url(#hatch)\" stroke=\"#d97706\" stroke-dasharray=\"4,3\"/><text x=\"430\" y=\"115\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#92400e\">LIBÉRÉ !</text><text x=\"380\" y=\"156\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">free(p) puis *p ou free(p).</text><text x=\"380\" y=\"172\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">p garde une vieille adresse</text><text x=\"380\" y=\"188\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">(Comportement indéfini !)</text><text x=\"380\" y=\"218\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#b45309\">Détecté par : ASan / Valgrind</text><rect x=\"512\" y=\"50\" width=\"224\" height=\"206\" rx=\"8\" fill=\"#ffffff\" stroke=\"#16a34a\" stroke-width=\"1.5\"/><text x=\"624\" y=\"72\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#166534\">3. Libération propre</text><rect x=\"532\" y=\"92\" width=\"80\" height=\"34\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\"/><text x=\"572\" y=\"113\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#166534\">p = NULL</text><text x=\"668\" y=\"114\" text-anchor=\"middle\" font-size=\"10\" fill=\"#15803d\">Bloc rendu</text><text x=\"624\" y=\"156\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">free(p);</text><text x=\"624\" y=\"172\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">p = NULL;</text><text x=\"624\" y=\"188\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">Un second free(NULL) est</text><text x=\"624\" y=\"204\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">garanti sans effet par la norme.</text><text x=\"624\" y=\"232\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#166534\">✓ Zéro fuite, zéro UAF</text></svg>",
+              "ascii_fallback": "Fuite   : p=NULL   x  [bloc orphelin non libéré]\nUAF     : p=0x50  --> [bloc déjà libéré !]\nPropre  : p=NULL      (bloc rendu, free(NULL) sûr)"
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "code_07_buffer_overflow",
+              "titre": "Buffer Overflow, Off-by-One et '\\0' oublié (buggy vs fixed)",
+              "langage": "c",
+              "categorie": "buggy",
+              "description": "Illustre deux bugs fréquents sur les tableaux et chaînes : dépasser d'une case (<= n) et copier une chaîne sans vérifier la taille ni le terminateur nul.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nvoid demo_bugs(void) {\n    /* BUG 1 : Off-by-one sur le tas (indices valides : 0..4, PAS 5) */\n    int *t = malloc(5 * sizeof(*t));\n    if (t != NULL) {\n        for (int i = 0; i <= 5; i++) { /* BUG : i == 5 écrit hors limites ! */\n            t[i] = i;\n        }\n        free(t);\n    }\n\n    /* BUG 2 : Stack buffer overflow avec strcpy (aucune vérification de taille) */\n    char dest[6];\n    strcpy(dest, \"Bonjour!\"); /* 9 octets avec '\\0' dans 6 octets -> OVERFLOW ! */\n    printf(\"%s\\n\", dest);\n}\n\nvoid demo_fixed(void) {\n    /* CORRECTION 1 : borne stricte < n */\n    size_t n = 5;\n    int *t = malloc(n * sizeof(*t));\n    if (t != NULL) {\n        for (size_t i = 0; i < n; i++) {\n            t[i] = (int)i;\n        }\n        free(t);\n        t = NULL;\n    }\n\n    /* CORRECTION 2 : snprintf tronque proprement et garantit le '\\0' */\n    char dest[6];\n    const char *msg = \"Bonjour!\";\n    int ecrits = snprintf(dest, sizeof(dest), \"%s\", msg);\n    if (ecrits >= (int)sizeof(dest)) {\n        printf(\"Chaîne tronquée proprement : '%s'\\n\", dest);\n    }\n}",
+              "points_cles": [
+                "Ne jamais utiliser gets() (retirée du standard C11), et préférer fgets() / snprintf() à scanf(\"%s\") / strcpy().",
+                "Un tableau de n éléments est toujours indexé de 0 à n-1."
+              ]
+            },
+            {
+              "id": "code_07_uaf_doublefree_leak",
+              "titre": "Fuite mémoire, Use-After-Free et Double Free",
+              "langage": "c",
+              "categorie": "buggy",
+              "description": "Catalogue minimal de ces 3 bugs pour apprendre à les reconnaître dans un sujet d'examen.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\nvoid fuite(int cond) {\n    int *p = malloc(100 * sizeof(*p));\n    if (p == NULL) return;\n    if (cond) {\n        return; /* BUG : fuite mémoire sur le chemin de retour anticipé ! */\n    }\n    free(p);\n}\n\nvoid use_after_free_et_double_free(void) {\n    int *p = malloc(sizeof(*p));\n    if (p == NULL) return;\n    *p = 42;\n    free(p);\n    /* BUG A : Use-After-Free (lire/écrire un bloc déjà libéré) */\n    printf(\"%d\\n\", *p);\n    /* BUG B : Double Free (corrompt la free-list de l'allocateur) */\n    free(p);\n}\n\n/* VERSION CORRIGÉE : pattern 'goto cleanup' (très idiomatique dans le noyau Linux) */\nint fonction_propre(int cond) {\n    int ret = -1;\n    int *a = malloc(100 * sizeof(*a));\n    int *b = NULL;\n    if (a == NULL) goto cleanup;\n\n    b = malloc(200 * sizeof(*b));\n    if (b == NULL) goto cleanup;\n\n    if (cond) {\n        ret = 0;\n        goto cleanup; /* Libère toujours a ET b ! */\n    }\n    ret = 1;\n\ncleanup:\n    free(b); /* Sûr même si b == NULL */\n    free(a); /* Sûr même si a == NULL */\n    return ret;\n}",
+              "points_cles": [
+                "Le pattern 'goto cleanup' garantit qu'aucun malloc n'est oublié sur les chemins d'erreur multiples.",
+                "Si deux pointeurs aliasent le même bloc (q = p), mettre p = NULL après free(p) ne met PAS q à NULL !"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch07_s02_outils",
+          "titre": "7.2 AddressSanitizer, UBSan, Valgrind et Makefile MP2I",
+          "contenu_cours": "Ne déboguez jamais une erreur mémoire à l'aveugle avec des printf. Deux outils complémentaires doivent devenir un réflexe : 1) AddressSanitizer + UBSan (-fsanitize=address,undefined), rapide (~2× plus lent), détecte overflows pile/tas, UAF, double free, leaks (LSan), divisions par 0 et signed overflow. 2) Valgrind (memcheck), plus lent (~10-30×) mais sans recompilation spécifique, excellent pour détecter les lectures de valeurs non initialisées (--track-origins=yes) et analyser les fuites.",
+          "blocs_de_code": [
+            {
+              "id": "code_07_outils_bash",
+              "titre": "Commandes essentielles : ASan, UBSan et Valgrind (+ lecture des rapports)",
+              "langage": "bash",
+              "categorie": "outil",
+              "description": "Attention : ne JAMAIS activer ASan et Valgrind simultanément sur le même binaire (conflit d'intercepteurs mémoire).",
+              "code": "# 1. Compilation ultra-stricte + AddressSanitizer + UndefinedBehaviorSanitizer\ngcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O1 -fsanitize=address,undefined prog.c -o prog_asan\n./prog_asan\n\n# 2. Compilation sans sanitize pour Valgrind\ngcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 prog.c -o prog\nvalgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1 ./prog\n\n# 3. Vérifier la limite actuelle de la pile sous Linux\nulimit -s   # ex: 8192 (soit 8 Mo)",
+              "sortie_attendue": "=== Exemple de diagnostic Valgrind (fuite mémoire) ===\n==1234== HEAP SUMMARY:\n==1234==     in use at exit: 400 bytes in 1 blocks\n==1234==   total heap usage: 2 allocs, 1 frees, 408 bytes allocated\n==1234== 400 bytes in 1 blocks are definitely lost in loss record 1 of 1\n==1234==    at 0x4848899: malloc (vg_replace_malloc.c:381)\n==1234==    by 0x109184: fuite (prog.c:5)\n==1234== ERROR SUMMARY: 1 errors from 1 contexts\n\n=== Exemple de diagnostic ASan (Heap-buffer-overflow) ===\n==1299==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x603000000024\nWRITE of size 4 at 0x603000000024 thread T0\n    #0 0x55... in demo_bugs prog.c:9\n0x603000000024 is located 0 bytes after 20-byte region [0x603000000010,0x603000000024)",
+              "points_cles": [
+                "Signification des fuites Valgrind : 'definitely lost' = plus aucun pointeur vers le bloc (bug avéré) ; 'indirectly lost' = pointé uniquement par un bloc perdu ; 'still reachable' = encore pointé à la sortie (souvent global).",
+                "L'objectif en TP/concours : 0 warning, 0 erreur ASan, 'All heap blocks were freed -- no leaks are possible'."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch08_ocaml_gc",
+      "numero": 8,
+      "titre": "Ouverture MP2I : gestion manuelle (C) vs automatique (OCaml & GC)",
+      "resume": "Comprendre la représentation mémoire des valeurs en OCaml (immutabilité, partage structurel, entiers immédiats vs tas) et le principe du Garbage Collector Mark & Sweep.",
+      "sections": [
+        {
+          "id": "ch08_s01_gc_ocaml",
+          "titre": "8.1 Partage structurel en OCaml et algorithme Mark & Sweep",
+          "contenu_cours": "En OCaml, la mémoire des blocs alloués (listes, tuples, enregistrements, tableaux, références, fermetures) est automatiquement récupérée par un ramasse-miettes (Garbage Collector générationnel : tas mineur rapide et tas majeur incrémental). Grâce à l'immutabilité par défaut, deux listes ou arbres peuvent partager les mêmes sous-structures en mémoire sans copie dangereuse (partage structurel). Les entiers OCaml (int, 63 bits sur architecture 64 bits) sont encodés directement (bit de poids faible = 1) sans aucune allocation sur le tas (valeurs immédiates).",
+          "illustrations": [
+            {
+              "id": "illus_gc_mark_sweep",
+              "titre": "Animation du Garbage Collector Mark & Sweep",
+              "type": "animated_svg",
+              "animated": true,
+              "caption": "Phase Mark : parcours depuis les racines. Phase Sweep : libération des blocs inaccessibles, y compris les cycles.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 290\" width=\"760\" height=\"290\" font-family=\"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace\"><title>Animation Garbage Collector Mark and Sweep</title><defs><marker id=\"arrow-indigo\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#4338ca\"/></marker><marker id=\"arrow-teal\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d9488\"/></marker><marker id=\"arrow-rose\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#e11d48\"/></marker><marker id=\"arrow-slate\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#475569\"/></marker><pattern id=\"hatch\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"8\" stroke=\"#cbd5e1\" stroke-width=\"3\"/></pattern></defs><rect x=\"0\" y=\"0\" width=\"760\" height=\"290\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#e2e8f0\" stroke-width=\"1.5\"/><text x=\"380\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Garbage Collector (OCaml) : algorithme Mark &amp; Sweep (Marquage &amp; Balayage)</text><rect x=\"190\" y=\"42\" width=\"380\" height=\"24\" rx=\"5\" fill=\"#1e293b\"/><text x=\"380\" y=\"58\" text-anchor=\"middle\" font-size=\"11\" fill=\"#38bdf8\">1. Graphe initial (racines sur la pile) + cycle isolé<animate attributeName=\"opacity\" values=\"1;1;0;0;0;0\" keyTimes=\"0;0.30;0.34;0.64;0.68;1\" dur=\"8s\" repeatCount=\"indefinite\"/></text><text x=\"380\" y=\"58\" text-anchor=\"middle\" font-size=\"11\" fill=\"#4ade80\">2. MARK : parcours DFS/BFS depuis les racines<animate attributeName=\"opacity\" values=\"0;0;1;1;0;0\" keyTimes=\"0;0.30;0.34;0.64;0.68;1\" dur=\"8s\" repeatCount=\"indefinite\"/></text><text x=\"380\" y=\"58\" text-anchor=\"middle\" font-size=\"11\" fill=\"#fb7185\">3. SWEEP : objets non marqués (même cycliques) libérés !<animate attributeName=\"opacity\" values=\"0;0;0;0;1;1\" keyTimes=\"0;0.30;0.34;0.64;0.68;1\" dur=\"8s\" repeatCount=\"indefinite\"/></text><rect x=\"38\" y=\"98\" width=\"110\" height=\"122\" rx=\"8\" fill=\"#e0e7ff\" stroke=\"#4338ca\" stroke-width=\"1.5\"/><text x=\"93\" y=\"122\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#312e81\">Racines</text><text x=\"93\" y=\"138\" text-anchor=\"middle\" font-size=\"9\" fill=\"#4338ca\">(Pile &amp; Glob.)</text><circle cx=\"93\" cy=\"176\" r=\"14\" fill=\"#4338ca\"/><text x=\"93\" y=\"180\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#fff\">R1</text><line x1=\"107\" y1=\"176\" x2=\"210\" y2=\"140\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arrow-slate)\"/><line x1=\"258\" y1=\"132\" x2=\"342\" y2=\"112\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arrow-slate)\"/><line x1=\"258\" y1=\"146\" x2=\"342\" y2=\"195\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arrow-slate)\"/><circle cx=\"234\" cy=\"138\" r=\"24\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"><animate attributeName=\"fill\" values=\"#e2e8f0;#e2e8f0;#bbf7d0;#bbf7d0\" keyTimes=\"0;0.34;0.40;1\" dur=\"8s\" repeatCount=\"indefinite\"/></circle><text x=\"234\" y=\"143\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">A</text><circle cx=\"366\" cy=\"108\" r=\"24\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"><animate attributeName=\"fill\" values=\"#e2e8f0;#e2e8f0;#bbf7d0;#bbf7d0\" keyTimes=\"0;0.42;0.48;1\" dur=\"8s\" repeatCount=\"indefinite\"/></circle><text x=\"366\" y=\"113\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">B</text><circle cx=\"366\" cy=\"198\" r=\"24\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"><animate attributeName=\"fill\" values=\"#e2e8f0;#e2e8f0;#bbf7d0;#bbf7d0\" keyTimes=\"0;0.48;0.54;1\" dur=\"8s\" repeatCount=\"indefinite\"/></circle><text x=\"366\" y=\"203\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">C</text><g><animate attributeName=\"opacity\" values=\"1;1;0.15;0.15\" keyTimes=\"0;0.68;0.76;1\" dur=\"8s\" repeatCount=\"indefinite\"/><rect x=\"478\" y=\"88\" width=\"238\" height=\"142\" rx=\"10\" fill=\"#fff1f2\" stroke=\"#fda4af\" stroke-dasharray=\"5,4\"/><text x=\"597\" y=\"109\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#be123c\">Cycle inaccessible (collecté !)</text><path d=\"M 562 152 Q 597 125 632 152\" stroke=\"#e11d48\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#arrow-rose)\"/><path d=\"M 632 178 Q 597 205 562 178\" stroke=\"#e11d48\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#arrow-rose)\"/><circle cx=\"538\" cy=\"165\" r=\"24\" fill=\"#e2e8f0\" stroke=\"#e11d48\" stroke-width=\"2\"/><text x=\"538\" y=\"170\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#9f1239\">D</text><circle cx=\"656\" cy=\"165\" r=\"24\" fill=\"#e2e8f0\" stroke=\"#e11d48\" stroke-width=\"2\"/><text x=\"656\" y=\"170\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#9f1239\">E</text></g><text x=\"380\" y=\"262\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Contrairement au comptage de références, Mark &amp; Sweep gère sans problème les cycles (D ↔ E).</text></svg>",
+              "ascii_fallback": "Racine R1 -> A -> B\n               └-> C       [D <-> E] (cycle isolé => COLLECTÉ par Sweep !)"
+            }
+          ],
+          "blocs_de_code": [
+            {
+              "id": "code_08_ocaml_partage",
+              "titre": "Partage structurel et égalité physique (==) vs structurelle (=) en OCaml",
+              "langage": "ocaml",
+              "categorie": "exemple",
+              "description": "Montre que 'x :: l1' réutilise physiquement la liste l1 sans la copier, et que deux listes égales peuvent avoir des adresses distinctes.",
+              "code": "(* En OCaml : '=' teste l'égalité structurelle, '==' teste l'égalité PHYSIQUE (même adresse) *)\nlet l1 = [2; 3; 4]\nlet l2 = 1 :: l1            (* Partage structurel : la queue de l2 EST l1 en mémoire *)\nlet l3 = [2; 3; 4]          (* Nouvelle liste allouée séparément sur le tas *)\n\nlet () =\n  Printf.printf \"List.tl l2 == l1 : %b\\n\" (List.tl l2 == l1); (* true ! Même bloc mémoire *)\n  Printf.printf \"l1 = l3          : %b\\n\" (l1 = l3);          (* true (mêmes valeurs) *)\n  Printf.printf \"l1 == l3         : %b\\n\" (l1 == l3);         (* false (adresses différentes) *)\n\n  (* Cycle de références : un comptage de références naïf fuirait ici,\n     mais le GC Mark & Sweep générationnel d'OCaml le collecte proprement ! *)\n  let creer_cycle () =\n    let a = ref None in\n    let b = ref (Some a) in\n    a := Some b;\n    () (* En sortant, a et b deviennent inaccessibles depuis les racines *)\n  in\n  creer_cycle ();\n  Gc.full_major () (* Déclenche manuellement une collecte majeure *)",
+              "commande_compilation": "ocamlfind ocamlc partage.ml -o partage && ./partage",
+              "sortie_attendue": "List.tl l2 == l1 : true\nl1 = l3          : true\nl1 == l3         : false",
+              "points_cles": [
+                "En OCaml, on peut quand même provoquer un Stack_overflow avec une fonction non récursive terminale (ex: List.map sur 10^6 éléments).",
+                "Ne confondez pas fuite mémoire (impossible en théorie) et rétention involontaire d'objets encore accessibles (ex: un cache global qui grossit indéfiniment)."
+              ]
+            },
+            {
+              "id": "code_08_mini_gc_c",
+              "titre": "Mini Garbage Collector Mark & Sweep implémenté en C (bonus compréhension !)",
+              "langage": "c",
+              "categorie": "implementation",
+              "description": "Simule un mini tas d'objets pouvant former des graphes cycliques et exécute mark_all() puis sweep() depuis une pile de racines.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\n#define MAX_ROOTS 16\n\ntypedef struct Obj {\n    int id;\n    int marked;\n    struct Obj *ref1;\n    struct Obj *ref2;\n    struct Obj *gc_next; /* Liste chaînée interne de TOUS les objets alloués */\n} Obj;\n\ntypedef struct {\n    Obj *roots[MAX_ROOTS];\n    int nb_roots;\n    Obj *all_objects;\n    int count;\n} VM;\n\nObj *vm_alloc(VM *vm, int id) {\n    Obj *o = malloc(sizeof(*o));\n    if (o == NULL) exit(EXIT_FAILURE);\n    o->id = id;\n    o->marked = 0;\n    o->ref1 = NULL;\n    o->ref2 = NULL;\n    o->gc_next = vm->all_objects;\n    vm->all_objects = o;\n    vm->count++;\n    return o;\n}\n\nstatic void mark(Obj *o) {\n    if (o == NULL || o->marked) return; /* Test o->marked évite la boucle infinie sur cycles ! */\n    o->marked = 1;\n    mark(o->ref1);\n    mark(o->ref2);\n}\n\nvoid vm_gc(VM *vm) {\n    /* 1. MARK : marquer tous les objets accessibles depuis les racines */\n    for (int i = 0; i < vm->nb_roots; i++) {\n        mark(vm->roots[i]);\n    }\n    /* 2. SWEEP : parcourir tous les objets, libérer les non marqués, démarquer les survivants */\n    Obj **pp = &vm->all_objects; /* Astuce Linus Torvalds : pointeur sur lien */\n    int freed = 0;\n    while (*pp != NULL) {\n        Obj *cur = *pp;\n        if (!cur->marked) {\n            *pp = cur->gc_next; /* Décrocher du chaînage */\n            printf(\"  [SWEEP] libération de l'objet #%d\\n\", cur->id);\n            free(cur);\n            vm->count--;\n            freed++;\n        } else {\n            cur->marked = 0; /* Réinitialiser pour le prochain cycle GC */\n            pp = &cur->gc_next;\n        }\n    }\n    printf(\"GC terminé : %d libéré(s), %d vivant(s)\\n\", freed, vm->count);\n}\n\nint main(void) {\n    VM vm = { .nb_roots = 0, .all_objects = NULL, .count = 0 };\n    Obj *a = vm_alloc(&vm, 1);\n    Obj *b = vm_alloc(&vm, 2);\n    Obj *d = vm_alloc(&vm, 3);\n    Obj *e = vm_alloc(&vm, 4);\n\n    vm.roots[vm.nb_roots++] = a;\n    a->ref1 = b;\n    /* Cycle isolé d <-> e (inaccessible depuis les racines) */\n    d->ref1 = e;\n    e->ref1 = d;\n\n    printf(\"--- Cycle GC #1 (a->b vivants, d<->e isolés) ---\\n\");\n    vm_gc(&vm);\n\n    printf(\"--- Cycle GC #2 (on retire la racine a) ---\\n\");\n    vm.nb_roots = 0;\n    vm_gc(&vm);\n    return 0;\n}",
+              "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 -fsanitize=address,undefined mini_gc.c -o mini_gc && ./mini_gc",
+              "sortie_attendue": "--- Cycle GC #1 (a->b vivants, d<->e isolés) ---\n  [SWEEP] libération de l'objet #4\n  [SWEEP] libération de l'objet #3\nGC terminé : 2 libéré(s), 2 vivant(s)\n--- Cycle GC #2 (on retire la racine a) ---\n  [SWEEP] libération de l'objet #2\n  [SWEEP] libération de l'objet #1\nGC terminé : 2 libéré(s), 0 vivant(s)",
+              "points_cles": [
+                "Le flag 'marked' sert à la fois à identifier les objets vivants ET à stopper le DFS face aux cycles.",
+                "Admirez l'astuce 'Obj **pp = &vm->all_objects;' qui supprime un nœud d'une liste chaînée sans cas particulier pour la tête !"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "comparaison_c_ocaml": {
+    "titre": "Comparaison synthétique : Gestion mémoire en C vs OCaml",
+    "colonnes": [
+      "Critère",
+      "C (C11)",
+      "OCaml"
+    ],
+    "lignes": [
+      [
+        "Libération du tas",
+        "Manuelle (free)",
+        "Automatique (GC générationnel)"
+      ],
+      [
+        "Fuites mémoire",
+        "Fréquentes (oubli de free)",
+        "Rares (rétention de références globales)"
+      ],
+      [
+        "Use-After-Free / Double Free",
+        "Oui (comportement indéfini)",
+        "Impossible en code sûr (type-safe)"
+      ],
+      [
+        "Débordement de tampon",
+        "Oui (pas de check bornes)",
+        "Exception Invalid_argument levée"
+      ],
+      [
+        "Débordement de pile",
+        "SIGSEGV (Stack overflow)",
+        "Exception Stack_overflow"
+      ],
+      [
+        "Partage structurel",
+        "Risqué (gestion manuelle d'alias)",
+        "Naturel et sûr (immutabilité)"
+      ],
+      [
+        "Coût prévisible / temps réel",
+        "Excellent, contrôle octet par octet",
+        "Pauses GC mineures (faibles mais présentes)"
+      ],
+      [
+        "Représentation des entiers",
+        "Directe (ex: 32 ou 64 bits)",
+        "Immédiate taggée (63 bits sur 64 bits)"
+      ]
+    ]
+  },
+  "exercices_corriges": [
+    {
+      "id": "ex01_trace_memoire",
+      "numero": 1,
+      "difficulte": "Facile",
+      "titre": "Prédire la sortie et tracer pointeurs/tableaux",
+      "enonce": "Sans exécuter le programme, déterminer la sortie exacte et expliquer chaque ligne (notamment l'évolution des pointeurs et l'ordre des modifications).",
+      "code_enonce": {
+        "id": "code_ex01_enonce",
+        "titre": "Énoncé — Exercice 1",
+        "langage": "c",
+        "categorie": "exercice",
+        "description": "Exercice de trace mémoire classique en khôlle d'info MP2I.",
+        "code": "#include <stdio.h>\n\nvoid f(int *p, int **pp) {\n    **pp += 1;\n    *pp = p + 2;\n    *p = **pp * 10;\n}\n\nint main(void) {\n    int tab[4] = {1, 2, 3, 4};\n    int *q = tab;\n    f(tab, &q);\n    printf(\"%d %d %d %d | *q = %d\\n\", tab[0], tab[1], tab[2], tab[3], *q);\n    return 0;\n}"
+      },
+      "explication": "1) Au départ : tab = {1, 2, 3, 4}, q = &tab[0]. Appel f(p=&tab[0], pp=&q).\n2) **pp += 1 : *pp est q (&tab[0]), donc **pp est tab[0] -> tab[0] passe de 1 à 2.\n3) *pp = p + 2 : q pointe désormais vers tab[2] (qui vaut 3).\n4) *p = **pp * 10 : **pp vaut *q == tab[2] == 3, donc *p (tab[0]) devient 30 !\n5) État final : tab = {30, 2, 3, 4} et *q = 3.",
+      "sortie_attendue": "30 2 3 4 | *q = 3"
+    },
+    {
+      "id": "ex02_chasse_aux_bugs",
+      "numero": 2,
+      "difficulte": "Moyen",
+      "titre": "Chasse aux bugs : corriger 6 erreurs mémoire dans une fonction",
+      "enonce": "Le programme ci-dessous contient 6 erreurs mémoire ou de sécurité. Identifiez-les toutes et proposez une version corrigée qui passe ASan/UBSan et Valgrind avec 0 erreur.",
+      "code_enonce": {
+        "id": "code_ex02_buggy",
+        "titre": "Programme à déboguer (6 bugs)",
+        "langage": "c",
+        "categorie": "buggy",
+        "description": "Duplique un tableau d'entiers en ajoutant un élément à la fin.",
+        "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint *copier_et_ajouter(const int *src, int n, int val) {\n    int *dst = malloc(n * sizeof(int));         /* BUG 1 : taille n au lieu de n+1 */\n    for (int i = 0; i <= n; i++) {              /* BUG 2 : i <= n déborde + src[n] hors bornes ! */\n        dst[i] = src[i];                        /* BUG 3 : dst non vérifié != NULL */\n    }\n    dst[n] = val;                               /* écrit hors du bloc alloué */\n    return dst;\n}\n\nint main(void) {\n    int a[3] = {10, 20, 30};\n    int *b = copier_et_ajouter(a, 3, 40);\n    printf(\"b[3] = %d\\n\", b[3]);\n    free(b);\n    printf(\"b[0] = %d\\n\", b[0]);               /* BUG 4 : Use-After-Free ! */\n    free(b);                                    /* BUG 5 : Double Free ! */\n    int *c = malloc(10 * sizeof(int));          /* BUG 6 : Fuite mémoire ! */\n    (void)c;\n    return 0;\n}"
+      },
+      "code_correction": {
+        "id": "code_ex02_fixed",
+        "titre": "Correction complète — Exercice 2",
+        "langage": "c",
+        "categorie": "correction",
+        "description": "Version propre, garde sur SIZE_MAX, vérification NULL, zéro fuite, zéro UAF.",
+        "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <stdint.h>\n\nint *copier_et_ajouter(const int *src, size_t n, int val) {\n    if (n >= SIZE_MAX || (n + 1) > SIZE_MAX / sizeof(int)) {\n        return NULL;\n    }\n    int *dst = malloc((n + 1) * sizeof(*dst));\n    if (dst == NULL) {\n        return NULL;\n    }\n    if (n > 0 && src != NULL) {\n        memcpy(dst, src, n * sizeof(*dst));\n    }\n    dst[n] = val;\n    return dst;\n}\n\nint main(void) {\n    int a[3] = {10, 20, 30};\n    int *b = copier_et_ajouter(a, 3, 40);\n    if (b == NULL) {\n        return EXIT_FAILURE;\n    }\n    printf(\"b[0] = %d, b[3] = %d\\n\", b[0], b[3]);\n    free(b);\n    b = NULL;\n    return EXIT_SUCCESS;\n}",
+        "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 -fsanitize=address,undefined ex02.c -o ex02 && ./ex02",
+        "sortie_attendue": "b[0] = 10, b[3] = 40"
+      }
+    },
+    {
+      "id": "ex03_copie_profonde",
+      "numero": 3,
+      "difficulte": "Moyen",
+      "titre": "Copie superficielle (shallow) vs copie profonde (deep copy)",
+      "enonce": "Implémenter une structure Etudiant possédant une chaîne allouée dynamiquement (nom) et un tableau dynamique de notes. Écrire etudiant_create, etudiant_clone (copie profonde) et etudiant_free.",
+      "code_correction": {
+        "id": "code_ex03_deep_copy",
+        "titre": "Correction complète — Deep copy d'une structure avec pointeurs",
+        "langage": "c",
+        "categorie": "correction",
+        "description": "Montre pourquoi 'Etudiant e2 = *e1;' est dangereux (double free + alias involontaire) et comment faire une vraie copie profonde.",
+        "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char *nom;\n    double *notes;\n    size_t nb_notes;\n} Etudiant;\n\nstatic char *my_strdup(const char *s) {\n    size_t len = strlen(s) + 1;\n    char *dup = malloc(len);\n    if (dup == NULL) return NULL;\n    memcpy(dup, s, len);\n    return dup;\n}\n\nvoid etudiant_free(Etudiant *e) {\n    if (e == NULL) return;\n    free(e->nom);\n    free(e->notes);\n    free(e);\n}\n\nEtudiant *etudiant_create(const char *nom, const double *notes, size_t n) {\n    Etudiant *e = calloc(1, sizeof(*e)); /* calloc met nom/notes à NULL pour rollback sûr */\n    if (e == NULL) return NULL;\n\n    e->nom = my_strdup(nom);\n    if (e->nom == NULL) {\n        etudiant_free(e);\n        return NULL;\n    }\n    if (n > 0) {\n        e->notes = malloc(n * sizeof(*e->notes));\n        if (e->notes == NULL) {\n            etudiant_free(e);\n            return NULL;\n        }\n        memcpy(e->notes, notes, n * sizeof(*e->notes));\n    }\n    e->nb_notes = n;\n    return e;\n}\n\nEtudiant *etudiant_clone(const Etudiant *src) {\n    if (src == NULL) return NULL;\n    return etudiant_create(src->nom, src->notes, src->nb_notes);\n}\n\nint main(void) {\n    double notes[] = {15.5, 18.0, 14.0};\n    Etudiant *e1 = etudiant_create(\"Alice\", notes, 3);\n    Etudiant *e2 = etudiant_clone(e1);\n    if (e1 == NULL || e2 == NULL) {\n        etudiant_free(e1);\n        etudiant_free(e2);\n        return EXIT_FAILURE;\n    }\n\n    e2->nom[0] = 'E'; /* Indépendant de e1 ! */\n    e2->notes[0] = 20.0;\n\n    printf(\"e1 : %s, note[0]=%.1f\\n\", e1->nom, e1->notes[0]);\n    printf(\"e2 : %s, note[0]=%.1f\\n\", e2->nom, e2->notes[0]);\n\n    etudiant_free(e1);\n    etudiant_free(e2); /* Aucun double free ! */\n    return EXIT_SUCCESS;\n}",
+        "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 -fsanitize=address,undefined ex03.c -o ex03 && ./ex03",
+        "sortie_attendue": "e1 : Alice, note[0]=15.5\ne2 : Elice, note[0]=20.0"
+      }
+    },
+    {
+      "id": "ex04_my_memmove",
+      "numero": 4,
+      "difficulte": "Difficile",
+      "titre": "Implémenter my_memmove (gestion du chevauchement mémoire)",
+      "enonce": "Contrairement à memcpy (dont le comportement est indéfini si les buffers se chevauchent), memmove doit fonctionner dans tous les cas. Implémentez my_memmove.",
+      "code_correction": {
+        "id": "code_ex04_memmove",
+        "titre": "Correction complète — my_memmove avec uintptr_t",
+        "langage": "c",
+        "categorie": "correction",
+        "description": "Si dest > src (chevauchement vers la droite), copier de la fin vers le début pour ne pas écraser les octets pas encore lus.",
+        "code": "#include <stdio.h>\n#include <stdint.h>\n#include <stddef.h>\n\nvoid *my_memmove(void *dest, const void *src, size_t n) {\n    unsigned char *d = dest;\n    const unsigned char *s = src;\n    if (d == s || n == 0) {\n        return dest;\n    }\n    /* Conversion en uintptr_t pour comparer proprement deux adresses en ISO C */\n    if ((uintptr_t)d < (uintptr_t)s) {\n        /* Copie avant -> arrière */\n        for (size_t i = 0; i < n; i++) {\n            d[i] = s[i];\n        }\n    } else {\n        /* Copie arrière -> avant (évite d'écraser src[i] avant de le lire !) */\n        for (size_t i = n; i > 0; i--) {\n            d[i - 1] = s[i - 1];\n        }\n    }\n    return dest;\n}\n\nint main(void) {\n    char s1[] = \"ABCDEFG\";\n    /* Décalage vers la droite (chevauchement !) : \"ABCDEFG\" -> \"ABABCDE\" */\n    my_memmove(s1 + 2, s1, 5);\n    printf(\"droite : %s\\n\", s1);\n\n    char s2[] = \"ABCDEFG\";\n    /* Décalage vers la gauche (chevauchement !) : \"ABCDEFG\" -> \"CDEFGFG\" */\n    my_memmove(s2, s2 + 2, 5);\n    printf(\"gauche : %s\\n\", s2);\n    return 0;\n}",
+        "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 -fsanitize=address,undefined ex04.c -o ex04 && ./ex04",
+        "sortie_attendue": "droite : ABABCDE\ngauche : CDEFGFG",
+        "points_cles": [
+          "On écrit 'for (size_t i = n; i > 0; i--) d[i-1] = s[i-1];' car 'i >= 0' sur un size_t (non signé) provoquerait une boucle infinie !"
+        ]
+      }
+    },
+    {
+      "id": "ex05_padding_calcul",
+      "numero": 5,
+      "difficulte": "Moyen",
+      "titre": "Calculer à la main et optimiser la taille d'une structure",
+      "enonce": "Sur x86-64 (char:1, short:2, int:4, double:8, ptr:8), calculer sizeof(struct S1), puis réordonner les champs pour obtenir la taille minimale.",
+      "code_correction": {
+        "id": "code_ex05_padding",
+        "titre": "Correction complète — struct S1 (32B) → struct S2 (16B)",
+        "langage": "c",
+        "categorie": "correction",
+        "description": "Un bon réordonnancement divise exactement par 2 l'empreinte mémoire !",
+        "code": "#include <stdio.h>\n#include <stddef.h>\n\nstruct S1 {\n    char c1;    /* offset 0,  pad 7 */\n    double d;   /* offset 8..15 */\n    char c2;    /* offset 16, pad 1 */\n    short s;    /* offset 18..19 */\n    int i;      /* offset 20..23 */\n    char c3;    /* offset 24, pad 7 (taille multiple de 8) */\n};              /* TOTAL = 32 octets ! */\n\nstruct S2 {\n    double d;   /* offset 0..7 */\n    int i;      /* offset 8..11 */\n    short s;    /* offset 12..13 */\n    char c1;    /* offset 14 */\n    char c2;    /* offset 15 */\n    /* Si c3 est gardé : offset 16, pad 7 -> 24 octets (au lieu de 32) ! */\n};\n\nstruct S2_avec_c3 {\n    double d;   /* offset 0..7 */\n    int i;      /* offset 8..11 */\n    short s;    /* offset 12..13 */\n    char c1;    /* offset 14 */\n    char c2;    /* offset 15 */\n    char c3;    /* offset 16, pad 7 -> TOTAL = 24 octets (-25% !) */\n};\n\nint main(void) {\n    printf(\"sizeof(S1)         = %zu (offsets: c1=%zu d=%zu c2=%zu s=%zu i=%zu c3=%zu)\\n\",\n           sizeof(struct S1), offsetof(struct S1, c1), offsetof(struct S1, d),\n           offsetof(struct S1, c2), offsetof(struct S1, s),\n           offsetof(struct S1, i), offsetof(struct S1, c3));\n    printf(\"sizeof(S2_avec_c3) = %zu\\n\", sizeof(struct S2_avec_c3));\n    printf(\"sizeof(S2_sans_c3) = %zu\\n\", sizeof(struct S2));\n    return 0;\n}",
+        "commande_compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 ex05.c -o ex05 && ./ex05",
+        "sortie_attendue": "sizeof(S1)         = 32 (offsets: c1=0 d=8 c2=16 s=18 i=20 c3=24)\nsizeof(S2_avec_c3) = 24\nsizeof(S2_sans_c3) = 16"
+      }
+    }
+  ],
+  "checklist_anti_bugs": [
+    "Initialiser chaque pointeur à NULL s'il ne reçoit pas immédiatement une adresse valide.",
+    "Écrire 'T *p = malloc(n * sizeof(*p));' (sans cast) et tester systématiquement 'if (p == NULL)'.",
+    "Vérifier l'overflow arithmétique : 'n > SIZE_MAX / sizeof(*p)' avant malloc/realloc pour des tailles dynamiques.",
+    "Pour realloc : toujours stocker le résultat dans un pointeur temporaire 'tmp' avant d'écraser 'p'.",
+    "À chaque malloc/calloc correspond exactement UN free sur TOUS les chemins d'exécution (succès ET erreur).",
+    "Mettre 'p = NULL;' après 'free(p);' si la variable p reste dans la portée.",
+    "Ne jamais retourner l'adresse d'une variable locale ou d'un tableau local.",
+    "Déclarer les chaînes littérales en 'const char *'.",
+    "Utiliser '%p' avec '(void *)ptr' dans printf, '%zu' pour size_t, '%td' pour ptrdiff_t.",
+    "Pour libérer une liste chaînée : sauvegarder cur->next AVANT free(cur).",
+    "Utiliser 'memmove' (et jamais 'memcpy') si deux zones peuvent se chevaucher.",
+    "Avant de rendre un TP : compiler avec '-Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined' et vérifier sous Valgrind."
+  ],
+  "cheatsheet_commandes": [
+    {
+      "outil": "GCC strict",
+      "commande": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -O0 main.c -o main"
+    },
+    {
+      "outil": "ASan + UBSan",
+      "commande": "gcc -std=c11 -g -O1 -fsanitize=address,undefined main.c -o main && ./main"
+    },
+    {
+      "outil": "Valgrind complet",
+      "commande": "valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./main"
+    },
+    {
+      "outil": "Taille pile Linux",
+      "commande": "ulimit -s"
+    },
+    {
+      "outil": "GDB rapide",
+      "commande": "gdb -ex run -ex bt --args ./main"
+    }
+  ],
+  "qcm_revision": [
+    {
+      "question": "Dans quel segment se trouve la chaîne \"MP2I\" dans : const char *s = \"MP2I\"; ?",
+      "choix": [
+        ".stack",
+        ".heap",
+        ".rodata",
+        ".bss"
+      ],
+      "reponse_index": 2,
+      "explication": "La variable pointeur s est sur la pile, mais la chaîne littérale \"MP2I\" est placée en lecture seule dans .rodata."
+    },
+    {
+      "question": "Que fait 'p = p + 3;' si p est de type double * (sizeof(double) = 8) et p vaut 0x1000 ?",
+      "choix": [
+        "p vaut 0x1003",
+        "p vaut 0x1018 (+24 octets)",
+        "p vaut 0x100C (+12 octets)",
+        "Erreur de compilation"
+      ],
+      "reponse_index": 1,
+      "explication": "3 * 8 = 24 = 0x18 en hexadécimal, donc p vaut 0x1018."
+    },
+    {
+      "question": "Que se passe-t-il si l'on appelle free(NULL) en C11 ?",
+      "choix": [
+        "Segmentation fault",
+        "Comportement indéfini",
+        "Aucune opération (garanti sûr)",
+        "Libère toute la pile"
+      ],
+      "reponse_index": 2,
+      "explication": "La norme ISO C garantit explicitement que free(NULL) est sans effet."
+    },
+    {
+      "question": "Pourquoi ne doit-on jamais écrire 'p = realloc(p, n);' ?",
+      "choix": [
+        "Syntaxe invalide",
+        "realloc échoue toujours sur p",
+        "Si realloc échoue et renvoie NULL, l'ancienne adresse est perdue (fuite mémoire)",
+        "Cela provoque un double free"
+      ],
+      "reponse_index": 2,
+      "explication": "En cas d'échec, realloc ne libère pas le bloc d'origine : écraser p avec NULL perd définitivement sa référence."
+    },
+    {
+      "question": "Quel algorithme de GC collecte sans problème un cycle isolé d'objets (A <-> B) ?",
+      "choix": [
+        "Comptage de références seul",
+        "Mark & Sweep",
+        "free(NULL)",
+        "Aucun algorithme"
+      ],
+      "reponse_index": 1,
+      "explication": "Mark & Sweep part des racines : un cycle inaccessible n'est jamais marqué et est libéré lors du sweep."
+    }
+  ]
+}

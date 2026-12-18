@@ -1,0 +1,1185 @@
+{
+  "metadata": {
+    "titre": "Gestion des fichiers et entrées-sorties",
+    "sous_titre": "Cours complet Informatique — CPGE MP2I (C11 & OCaml)",
+    "niveau": "CPGE MP2I (1re année)",
+    "discipline": "Informatique",
+    "langages": [
+      "C (norme C11, <stdio.h>)",
+      "OCaml (bibliothèque standard)",
+      "POSIX (complément)"
+    ],
+    "compilation_recommandee": "gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined -g fichier.c -o prog",
+    "execution_ocaml": "ocamlopt fichier.ml -o prog  (ou en mode script : ocaml fichier.ml)",
+    "version": "1.0",
+    "langue": "fr",
+    "objectifs_pedagogiques": [
+      "Comprendre le modèle de flux tamponnés (FILE *) et les 3 flux standard (stdin, stdout, stderr).",
+      "Maîtriser l'ouverture (modes texte/binaire), la fermeture vérifiée et la gestion robuste des erreurs (errno, perror, feof, ferror).",
+      "Choisir la bonne famille de fonctions d'E/S (caractère, ligne, formatée, binaire par blocs) et éviter les failles classiques (gets, char vs int, while(!feof)).",
+      "Manipuler des fichiers binaires et utiliser le curseur de fichier (fseek, ftell, rewind) pour un accès aléatoire en O(1).",
+      "Implémenter la lecture/écriture sécurisée en OCaml avec canaux typés, Printf/Scanf et libération garantie par Fun.protect.",
+      "Connaître le lien sous-jacent avec les descripteurs de fichiers POSIX (open, read, write, close)."
+    ],
+    "prerequis": [
+      "Pointeurs, tableaux et chaînes de caractères terminées par '\\0' en C.",
+      "Allocation dynamique (malloc, realloc, free) et structures (struct).",
+      "En OCaml : types de base, exceptions (try ... with), récursion terminale et module List."
+    ],
+    "guide_exploitation_json": {
+      "blocs_code": "Chaque bloc contient 'langage', 'niveau' ('essentiel', 'anti-pattern', 'approfondissement', 'corrige'), 'code' (prêt à compiler/exécuter), 'compilation', 'entree_exemple', 'sortie_attendue' et 'points_cles'.",
+      "illustrations": "Chaque objet contient un diagramme vectoriel autonome dans 'svg' (responsive via viewBox) et un équivalent texte dans 'ascii'.",
+      "animations": "Deux schémas intègrent à la fois un SVG animé nativement (SMIL <animate> / <animateTransform>) ET un tableau 'animation_frames' pas-à-pas pour construire un lecteur interactif en JavaScript/React."
+    }
+  },
+  "chapitres": [
+    {
+      "id": "ch01_architecture_flux_tampons",
+      "numero": 1,
+      "titre": "Architecture des E/S, flux standard et tamponnage (buffering)",
+      "resume": "En C, tout périphérique d'entrée-sortie (clavier, terminal, fichier sur disque, tube/pipe) est abstrait par un flux de type FILE *, généralement tamponné en mémoire vive pour limiter les appels système coûteux.",
+      "sections": [
+        {
+          "id": "s1_1_modele_flux",
+          "titre": "1.1 Flux opaque FILE *, flux standard et modes de tamponnage",
+          "explications": [
+            "Un fichier vu par un programme C est une suite finie d'octets accessible séquentiellement ou aléatoirement via un pointeur opaque FILE * défini dans <stdio.h>. On ne déréférence et on ne copie JAMAIS une variable de type FILE par valeur.",
+            "Au lancement de main(), trois flux sont déjà ouverts par le runtime C : stdin (entrée standard, descripteur 0), stdout (sortie standard, descripteur 1) et stderr (sortie d'erreur, descripteur 2).",
+            "Écrire octet par octet directement sur le disque déclencherait un appel système à chaque caractère (très lent). La bibliothèque standard intercale donc un tampon (buffer) en mémoire utilisateur : _IOFBF (entièrement tamponné, défaut pour les fichiers), _IOLBF (tamponné par ligne, défaut pour stdout vers un terminal) et _IONBF (non tamponné, défaut pour stderr).",
+            "Sous Linux/Unix, les redirections shell (<, >, >>, 2>, 2>&1, |) reconnectent stdin/stdout/stderr avant l'exécution du programme, sans modifier une seule ligne de code C."
+          ],
+          "definitions_cles": [
+            {
+              "terme": "FILE *",
+              "definition": "Pointeur vers une structure opaque gérée par la libc contenant notamment le descripteur système (fd), un tampon mémoire, la position courante et les drapeaux d'état (EOF, erreur)."
+            },
+            {
+              "terme": "Flush (vidange)",
+              "definition": "Opération forçant l'écriture immédiate des octets accumulés dans le tampon stdio vers le noyau (déclenchée automatiquement quand le tampon est plein, à '\\n' en mode _IOLBF, lors d'un fclose(), d'un return de main(), ou manuellement par fflush())."
+            },
+            {
+              "terme": "EOF (End Of File)",
+              "definition": "Constante entière négative (typiquement -1) retournée par certaines fonctions de lecture en cas de fin de flux OU d'erreur. Ce n'est PAS un octet stocké à la fin du fichier !"
+            }
+          ],
+          "tableaux": [
+            {
+              "titre": "Les 3 flux standard au démarrage d'un programme",
+              "colonnes": [
+                "Flux C",
+                "Descripteur",
+                "Rôle",
+                "Tamponnage par défaut"
+              ],
+              "lignes": [
+                [
+                  "stdin",
+                  "0",
+                  "Entrée standard (clavier ou redirection <)",
+                  "Tamponné (_IOLBF sur TTY, _IOFBF sur fichier)"
+                ],
+                [
+                  "stdout",
+                  "1",
+                  "Sortie normale (terminal ou redirection >)",
+                  "_IOLBF si terminal, _IOFBF si redirigé"
+                ],
+                [
+                  "stderr",
+                  "2",
+                  "Sortie d'erreurs et diagnostics (2>)",
+                  "_IONBF (non tamponné, affichage immédiat)"
+                ]
+              ]
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "ill_buffering_anim",
+              "titre": "Animation : chemin des données et vidange du tampon stdio",
+              "type": "svg_animation",
+              "legende": "Les appels à fprintf/fwrite remplissent le tampon en mémoire utilisateur ; l'appel système write() vers le noyau ne se produit que lors d'une vidange.",
+              "ascii": "[Programme C] --(ns)--> [Buffer stdio 4-8 Ko] --(plein / \\n / fflush / fclose)--> [Noyau: page cache] --(ms)--> [Disque]",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 300\" width=\"820\" height=\"300\" font-family=\"monospace, sans-serif\">\n  <defs>\n    <marker id=\"arrowBlue\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n    <marker id=\"arrowGreen\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#059669\"/>\n    </marker>\n    <linearGradient id=\"bgGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0%\" stop-color=\"#f8fafc\"/>\n      <stop offset=\"100%\" stop-color=\"#eef2ff\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"820\" height=\"300\" rx=\"12\" fill=\"url(#bgGrad)\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n  <text x=\"410\" y=\"28\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Animation : Écriture tamponnée (fwrite / fprintf → buffer FILE* → noyau → disque)</text>\n\n  <rect x=\"24\" y=\"65\" width=\"155\" height=\"145\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"101\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e3a8a\">Programme C</text>\n  <text x=\"101\" y=\"108\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e40af\">(Espace utilisateur)</text>\n  <rect x=\"42\" y=\"128\" width=\"118\" height=\"36\" rx=\"5\" fill=\"#ffffff\" stroke=\"#60a5fa\"/>\n  <text x=\"101\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" fill=\"#0f172a\">fprintf(f, ...)</text>\n  <text x=\"101\" y=\"190\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">Données rapides (ns)</text>\n\n  <rect x=\"228\" y=\"65\" width=\"185\" height=\"145\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"320\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#92400e\">Buffer stdio (FILE*)</text>\n  <text x=\"320\" y=\"108\" text-anchor=\"middle\" font-size=\"11\" fill=\"#b45309\">Taille typique : 4096/8192 o</text>\n  <rect x=\"248\" y=\"126\" width=\"145\" height=\"32\" rx=\"4\" fill=\"#ffffff\" stroke=\"#d97706\"/>\n  <rect x=\"250\" y=\"128\" width=\"0\" height=\"28\" rx=\"3\" fill=\"#f59e0b\">\n    <animate attributeName=\"width\" values=\"0;45;95;141;141;0;0\" keyTimes=\"0;0.2;0.4;0.6;0.75;0.82;1\" dur=\"5s\" repeatCount=\"indefinite\"/>\n  </rect>\n  <text x=\"320\" y=\"147\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#78350f\">\n    <animate attributeName=\"opacity\" values=\"1;1;1;1;0;1;1\" keyTimes=\"0;0.2;0.4;0.6;0.72;0.88;1\" dur=\"5s\" repeatCount=\"indefinite\"/>\n    accumulation...\n  </text>\n  <text x=\"320\" y=\"182\" text-anchor=\"middle\" font-size=\"10\" fill=\"#92400e\">Vide lors de : plein / '\\n' /</text>\n  <text x=\"320\" y=\"196\" text-anchor=\"middle\" font-size=\"10\" fill=\"#92400e\">fflush(f) / fclose(f)</text>\n\n  <rect x=\"462\" y=\"65\" width=\"160\" height=\"145\" rx=\"8\" fill=\"#d1fae5\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <text x=\"542\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#065f46\">Noyau Linux (OS)</text>\n  <text x=\"542\" y=\"108\" text-anchor=\"middle\" font-size=\"11\" fill=\"#047857\">Page cache / fd</text>\n  <rect x=\"482\" y=\"128\" width=\"120\" height=\"36\" rx=\"5\" fill=\"#ffffff\" stroke=\"#34d399\"/>\n  <text x=\"542\" y=\"150\" text-anchor=\"middle\" font-size=\"11\" fill=\"#064e3b\">syscall write()</text>\n  <text x=\"542\" y=\"190\" text-anchor=\"middle\" font-size=\"10\" fill=\"#065f46\">Appel système coûteux</text>\n\n  <rect x=\"668\" y=\"65\" width=\"128\" height=\"145\" rx=\"8\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"732\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e293b\">Disque / SSD</text>\n  <text x=\"732\" y=\"108\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Persistant</text>\n  <ellipse cx=\"732\" cy=\"134\" rx=\"34\" ry=\"9\" fill=\"#94a3b8\" stroke=\"#334155\"/>\n  <path d=\"M698 134 v32 a34 9 0 0 0 68 0 v-32\" fill=\"#cbd5e1\" stroke=\"#334155\"/>\n  <ellipse cx=\"732\" cy=\"134\" rx=\"34\" ry=\"9\" fill=\"#e2e8f0\" stroke=\"#334155\"/>\n  <text x=\"732\" y=\"194\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">Latence µs–ms</text>\n\n  <line x1=\"179\" y1=\"145\" x2=\"225\" y2=\"145\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arrowBlue)\"/>\n  <line x1=\"413\" y1=\"145\" x2=\"459\" y2=\"145\" stroke=\"#059669\" stroke-width=\"2.5\" marker-end=\"url(#arrowGreen)\"/>\n  <line x1=\"622\" y1=\"145\" x2=\"665\" y2=\"145\" stroke=\"#475569\" stroke-width=\"2.5\" marker-end=\"url(#arrowGreen)\"/>\n\n  <circle cx=\"179\" cy=\"145\" r=\"7\" fill=\"#2563eb\">\n    <animate attributeName=\"cx\" values=\"170;250;250\" keyTimes=\"0;0.15;1\" dur=\"1.25s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"opacity\" values=\"1;1;0\" keyTimes=\"0;0.14;0.2\" dur=\"1.25s\" repeatCount=\"indefinite\"/>\n  </circle>\n  <rect x=\"413\" y=\"138\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#059669\" opacity=\"0\">\n    <animate attributeName=\"x\" values=\"408;476;476\" keyTimes=\"0;0.7;1\" dur=\"5s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"opacity\" values=\"0;0;1;1;0;0\" keyTimes=\"0;0.62;0.65;0.76;0.8;1\" dur=\"5s\" repeatCount=\"indefinite\"/>\n  </rect>\n  <rect x=\"622\" y=\"138\" width=\"18\" height=\"14\" rx=\"3\" fill=\"#334155\" opacity=\"0\">\n    <animate attributeName=\"x\" values=\"616;680;680\" keyTimes=\"0;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.78;0.81;0.92;0.96\" dur=\"5s\" repeatCount=\"indefinite\"/>\n  </rect>\n\n  <rect x=\"24\" y=\"230\" width=\"772\" height=\"50\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"410\" y=\"252\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">\n    Idée clé MP2I : si le programme plante (segfault / _exit) avant fflush() ou fclose(), les données encore dans le buffer stdio sont PERDUES.\n  </text>\n  <text x=\"410\" y=\"270\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">\n    C'est pourquoi stderr est non tamponné (_IONBF) : les messages d'erreur s'affichent immédiatement !\n  </text>\n</svg>",
+              "animation_frames": [
+                {
+                  "etape": 1,
+                  "titre": "Écriture 1",
+                  "etat_buffer": "25% plein",
+                  "curseur": 1,
+                  "description": "fprintf() écrit quelques octets dans le tampon utilisateur (aucun appel système)."
+                },
+                {
+                  "etape": 2,
+                  "titre": "Écriture 2",
+                  "etat_buffer": "60% plein",
+                  "curseur": 2,
+                  "description": "Accumulation rapide en RAM ; le fichier sur disque n'a encore rien reçu."
+                },
+                {
+                  "etape": 3,
+                  "titre": "Tampon plein",
+                  "etat_buffer": "100% plein",
+                  "curseur": 3,
+                  "description": "La libc déclenche automatiquement write() vers le noyau Linux."
+                },
+                {
+                  "etape": 4,
+                  "titre": "Page cache → Disque",
+                  "etat_buffer": "0% (vidé)",
+                  "curseur": 4,
+                  "description": "Le buffer utilisateur est réinitialisé ; le noyau synchronise le page cache vers le SSD/disque."
+                }
+              ]
+            },
+            {
+              "id": "ill_std_streams",
+              "titre": "Flux standard et redirections shell",
+              "type": "svg_schema",
+              "legende": "Séparer les résultats (stdout) des diagnostics (stderr) permet d'utiliser le programme dans un pipeline Unix sans polluer les données.",
+              "ascii": "entree.txt --> [stdin (0)]  --> ( ./prog ) --[stdout (1)]--> out.txt\n                                           --[stderr (2)]--> err.log",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 280\" width=\"800\" height=\"280\" font-family=\"monospace, sans-serif\">\n  <defs>\n    <marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#334155\"/>\n    </marker>\n  </defs>\n  <rect width=\"800\" height=\"280\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n  <text x=\"400\" y=\"28\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Les 3 flux standard et les redirections Shell</text>\n\n  <rect x=\"28\" y=\"96\" width=\"180\" height=\"72\" rx=\"8\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"2\"/>\n  <text x=\"118\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#0c4a6e\">Clavier / Fichier / Pipe</text>\n  <text x=\"118\" y=\"142\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0369a1\">./prog &lt; entree.txt</text>\n  <text x=\"118\" y=\"158\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0369a1\">cmd1 | ./prog</text>\n\n  <rect x=\"295\" y=\"64\" width=\"210\" height=\"156\" rx=\"12\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"2.5\"/>\n  <text x=\"400\" y=\"92\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\" fill=\"#4c1d95\">Processus ./prog</text>\n  <rect x=\"315\" y=\"110\" width=\"170\" height=\"26\" rx=\"4\" fill=\"#ffffff\" stroke=\"#a78bfa\"/>\n  <text x=\"400\" y=\"128\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e293b\">fd 0 : stdin (lecture)</text>\n  <rect x=\"315\" y=\"144\" width=\"170\" height=\"26\" rx=\"4\" fill=\"#ffffff\" stroke=\"#a78bfa\"/>\n  <text x=\"400\" y=\"162\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e293b\">fd 1 : stdout (sortie)</text>\n  <rect x=\"315\" y=\"178\" width=\"170\" height=\"26\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#ef4444\"/>\n  <text x=\"400\" y=\"196\" text-anchor=\"middle\" font-size=\"11\" fill=\"#991b1b\">fd 2 : stderr (erreurs)</text>\n\n  <rect x=\"590\" y=\"64\" width=\"184\" height=\"72\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"682\" y=\"90\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#14532d\">Terminal / Fichier</text>\n  <text x=\"682\" y=\"110\" text-anchor=\"middle\" font-size=\"11\" fill=\"#166534\">&gt; out.txt (écrase)</text>\n  <text x=\"682\" y=\"126\" text-anchor=\"middle\" font-size=\"11\" fill=\"#166534\">&gt;&gt; out.txt (ajoute)</text>\n\n  <rect x=\"590\" y=\"156\" width=\"184\" height=\"72\" rx=\"8\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"682\" y=\"182\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#7f1d1d\">Journal d'erreurs</text>\n  <text x=\"682\" y=\"202\" text-anchor=\"middle\" font-size=\"11\" fill=\"#991b1b\">2&gt; err.log</text>\n  <text x=\"682\" y=\"218\" text-anchor=\"middle\" font-size=\"10\" fill=\"#991b1b\">2&gt;&amp;1 fusionne dans stdout</text>\n\n  <line x1=\"208\" y1=\"123\" x2=\"313\" y2=\"123\" stroke=\"#0284c7\" stroke-width=\"2.5\" marker-end=\"url(#arr)\"/>\n  <text x=\"258\" y=\"114\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0369a1\">stdin</text>\n\n  <line x1=\"485\" y1=\"157\" x2=\"588\" y2=\"100\" stroke=\"#16a34a\" stroke-width=\"2.5\" marker-end=\"url(#arr)\"/>\n  <text x=\"536\" y=\"115\" text-anchor=\"middle\" font-size=\"10\" fill=\"#15803d\">_IOLBF / _IOFBF</text>\n\n  <line x1=\"485\" y1=\"191\" x2=\"588\" y2=\"191\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#arr)\"/>\n  <text x=\"536\" y=\"210\" text-anchor=\"middle\" font-size=\"10\" fill=\"#b91c1c\">_IONBF</text>\n\n  <text x=\"400\" y=\"260\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">\n    Commande type TP : ./prog &lt; in.txt &gt; out.txt 2&gt; err.log\n  </text>\n</svg>"
+            }
+          ],
+          "blocs_code": [
+            {
+              "id": "code_ch1_args_streams",
+              "titre": "Arguments argc/argv et séparation propre stdout / stderr",
+              "langage": "c",
+              "niveau": "essentiel",
+              "description": "Montre comment lire les arguments de la ligne de commande et envoyer les erreurs sur stderr avec un code de retour non nul (EXIT_FAILURE).",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(int argc, char *argv[]) {\n    /* argv[0] est le nom/chemin invoqué pour le programme */\n    if (argc < 2) {\n        fprintf(stderr, \"Usage : %s <fichier1> [fichier2 ...]\\n\", argv[0]);\n        return EXIT_FAILURE;\n    }\n\n    fprintf(stderr, \"[INFO] %d fichier(s) reçu(s).\\n\", argc - 1);\n    for (int i = 1; i < argc; i++) {\n        /* stdout reste propre : on peut le rediriger vers un fichier */\n        printf(\"%d: %s\\n\", i, argv[i]);\n    }\n    return EXIT_SUCCESS;\n}",
+              "compilation": "gcc -std=c11 -Wall -Wextra -Werror args_streams.c -o args_streams",
+              "entree_exemple": "./args_streams notes.csv scores.bin > liste.txt 2> log.txt",
+              "sortie_attendue": "liste.txt : \"1: notes.csv\\n2: scores.bin\\n\" | log.txt : \"[INFO] 2 fichier(s) reçu(s).\\n\"",
+              "points_cles": [
+                "Ne jamais mettre les messages de debug/erreur sur stdout.",
+                "argv[argc] vaut toujours NULL selon la norme C.",
+                "Utiliser EXIT_SUCCESS (0) et EXIT_FAILURE (1) depuis <stdlib.h>."
+              ]
+            },
+            {
+              "id": "code_ch1_fflush_buffering",
+              "titre": "Démonstration du buffering, de fflush(stdout) et de setvbuf",
+              "langage": "c",
+              "niveau": "approfondissement",
+              "description": "Sans '\\n' ni fflush(), une barre de progression sur stdout reste invisible jusqu'à la fin du tampon ou du programme.",
+              "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n#include <stdlib.h>\n#include <time.h>\n\nstatic void pause_ms(long ms) {\n    struct timespec ts = { .tv_sec = ms / 1000, .tv_nsec = (ms % 1000) * 1000000L };\n    nanosleep(&ts, NULL);\n}\n\nint main(void) {\n    /* Mode ligne sur stdout (utile quand stdout est redirigé vers un pipe) */\n    if (setvbuf(stdout, NULL, _IOLBF, 0) != 0) {\n        perror(\"setvbuf\");\n        return EXIT_FAILURE;\n    }\n\n    printf(\"Progression : \");\n    for (int i = 0; i <= 10; i++) {\n        printf(\"#\");\n        fflush(stdout); /* Sans fflush, rien n'apparaît avant le '\\n' final ! */\n        pause_ms(120);\n    }\n    printf(\" termine !\\n\");\n    return EXIT_SUCCESS;\n}",
+              "compilation": "gcc -std=c11 -Wall -Wextra -Werror buffering.c -o buffering",
+              "entree_exemple": "./buffering",
+              "sortie_attendue": "Progression : ########### termine ! (affiché progressivement)",
+              "points_cles": [
+                "setvbuf() doit être appelé APRÈS fopen() et AVANT toute opération de lecture/écriture sur le flux.",
+                "fflush(stdin) a un comportement INDÉFINI en ISO C (ne jamais l'utiliser !)."
+              ]
+            },
+            {
+              "id": "code_ch1_shell_redirections",
+              "titre": "Mémo des redirections et pipes Shell indispensables en TP",
+              "langage": "bash",
+              "niveau": "essentiel",
+              "description": "Tests reproductibles en TP / DS sans retaper les entrées au clavier.",
+              "code": "# 1. Lire stdin depuis un fichier\n./mon_prog < entree.txt\n\n# 2. Écrire stdout dans un fichier (écrase s'il existe)\n./mon_prog > resultat.txt\n\n# 3. Ajouter à la fin d'un fichier existant (append)\n./mon_prog >> journal.txt\n\n# 4. Séparer stdout et stderr\n./mon_prog < entree.txt > out.txt 2> err.log\n\n# 5. Fusionner stderr dans stdout (ordre crucial : > d'abord, puis 2>&1 !)\n./mon_prog > tout.log 2>&1\n\n# 6. Chaîner deux programmes via un tube (pipe)\n./generateur 1000 | ./tri_rapide > tries.txt\n\n# 7. Comparer la sortie avec un corrigé\ndiff -u attendu.txt <(./mon_prog < entree.txt)",
+              "points_cles": [
+                "L'ordre '2>&1 > tout.log' est un piège classique : il envoie stderr vers l'ancien stdout (terminal) !"
+              ]
+            }
+          ],
+          "pieges_classiques": [
+            "Croire que printf(\"debug\") s'affichera avant un segfault sans '\\n' ni fflush(stdout) : faux, utiliser fprintf(stderr, ...).",
+            "Écrire fflush(stdin) pour vider le tampon clavier : comportement indéfini en C standard."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch02_ouverture_fermeture_erreurs",
+      "numero": 2,
+      "titre": "Ouverture, modes d'accès, fermeture et gestion des erreurs",
+      "resume": "Chaque ressource ouverte par fopen() consomme un descripteur noyau limité (ulimit -n) et des buffers mémoire. La discipline MP2I exige de tester systématiquement fopen(), les opérations d'E/S ET fclose() (en écriture).",
+      "sections": [
+        {
+          "id": "s2_1_fopen_modes_erreurs",
+          "titre": "2.1 Modes d'ouverture, alternance R/W et codes d'erreur",
+          "explications": [
+            "fopen(chemin, mode) renvoie NULL en cas d'échec (fichier inexistant en mode \"r\", droits insuffisants, disque plein, trop de fichiers ouverts) et positionne la variable globale errno (header <errno.h>).",
+            "perror(\"msg\") affiche \"msg: <description liée à errno>\\n\" sur stderr ; strerror(errno) (<string.h>) retourne la chaîne correspondante pour construire un message avec fprintf(stderr, ...).",
+            "En mode mixte (\"r+\", \"w+\", \"a+\"), la norme C interdit d'enchaîner directement une lecture après une écriture (ou inversement) sans appel intermédiaire à fflush() ou de repositionnement (fseek, fsetpos, rewind).",
+            "Les fonctions feof(f) et ferror(f) n'anticipent JAMAIS le futur : feof(f) ne passe à vrai QU'APRÈS une tentative de lecture qui a échoué à la fin du fichier. C'est pourquoi 'while (!feof(f))' est presque toujours un bug."
+          ],
+          "tableaux": [
+            {
+              "titre": "Modes d'ouverture fopen() (ajouter 'b' pour binaire : \"rb\", \"wb\", \"r+b\"...)",
+              "colonnes": [
+                "Mode",
+                "Lecture",
+                "Écriture",
+                "Si inexistant",
+                "Si existant",
+                "Position initiale"
+              ],
+              "lignes": [
+                [
+                  "\"r\"",
+                  "Oui",
+                  "Non",
+                  "Échec (NULL)",
+                  "Conservé",
+                  "Début"
+                ],
+                [
+                  "\"w\"",
+                  "Non",
+                  "Oui",
+                  "Créé",
+                  "ÉCRASÉ (tronqué à 0)",
+                  "Début"
+                ],
+                [
+                  "\"a\"",
+                  "Non",
+                  "Oui (ajout seul)",
+                  "Créé",
+                  "Conservé",
+                  "Fin forcée avant chaque écriture"
+                ],
+                [
+                  "\"r+\"",
+                  "Oui",
+                  "Oui",
+                  "Échec (NULL)",
+                  "Conservé",
+                  "Début"
+                ],
+                [
+                  "\"w+\"",
+                  "Oui",
+                  "Oui",
+                  "Créé",
+                  "ÉCRASÉ (tronqué à 0)",
+                  "Début"
+                ],
+                [
+                  "\"a+\"",
+                  "Oui",
+                  "Oui (ajout seul)",
+                  "Créé",
+                  "Conservé",
+                  "Lecture début / écriture fin"
+                ]
+              ]
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "ill_lifecycle",
+              "titre": "Machine à états d'un flux FILE *",
+              "type": "svg_schema",
+              "legende": "clearerr(f) ou rewind(f) remet à zéro les indicateurs EOF et erreur. fclose(f) doit être appelé exactement une fois sur tout pointeur non NULL.",
+              "ascii": "[Fermé] --fopen()--> [Ouvert] --(EOF)--> [feof=1] --clearerr/rewind--> [Ouvert]\n                         |--(erreur)--> [ferror=1]\n                         |--fclose()--> [Refermé, f=NULL]",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 220\" width=\"800\" height=\"220\" font-family=\"monospace, sans-serif\">\n  <defs>\n    <marker id=\"arrL\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#334155\"/>\n    </marker>\n  </defs>\n  <rect width=\"800\" height=\"220\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n  <text x=\"400\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Cycle de vie d'un flux FILE * en C</text>\n\n  <rect x=\"24\" y=\"75\" width=\"130\" height=\"58\" rx=\"28\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"89\" y=\"101\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e293b\">Fermé</text>\n  <text x=\"89\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">(f == NULL)</text>\n\n  <rect x=\"228\" y=\"75\" width=\"150\" height=\"58\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"303\" y=\"101\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">Ouvert (actif)</text>\n  <text x=\"303\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" fill=\"#1d4ed8\">R / W / reposition.</text>\n\n  <rect x=\"462\" y=\"45\" width=\"150\" height=\"48\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"537\" y=\"67\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#92400e\">Indicateur EOF</text>\n  <text x=\"537\" y=\"82\" text-anchor=\"middle\" font-size=\"10\" fill=\"#b45309\">feof(f) != 0</text>\n\n  <rect x=\"462\" y=\"115\" width=\"150\" height=\"48\" rx=\"8\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"537\" y=\"137\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#991b1b\">Indicateur Erreur</text>\n  <text x=\"537\" y=\"152\" text-anchor=\"middle\" font-size=\"10\" fill=\"#b91c1c\">ferror(f) != 0</text>\n\n  <rect x=\"660\" y=\"75\" width=\"118\" height=\"58\" rx=\"28\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"719\" y=\"101\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#14532d\">Refermé</text>\n  <text x=\"719\" y=\"118\" text-anchor=\"middle\" font-size=\"10\" fill=\"#166534\">f = NULL;</text>\n\n  <line x1=\"154\" y1=\"104\" x2=\"225\" y2=\"104\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#arrL)\"/>\n  <text x=\"190\" y=\"96\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">fopen()</text>\n\n  <path d=\"M 378 90 L 459 69\" stroke=\"#d97706\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#arrL)\"/>\n  <path d=\"M 378 118 L 459 139\" stroke=\"#dc2626\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#arrL)\"/>\n  <path d=\"M 462 56 Q 350 28 303 73\" stroke=\"#2563eb\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" fill=\"none\" marker-end=\"url(#arrL)\"/>\n  <text x=\"380\" y=\"47\" text-anchor=\"middle\" font-size=\"9\" fill=\"#1e40af\">rewind() / clearerr()</text>\n\n  <path d=\"M 612 69 L 664 90\" stroke=\"#16a34a\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#arrL)\"/>\n  <path d=\"M 612 139 L 664 118\" stroke=\"#16a34a\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#arrL)\"/>\n  <path d=\"M 303 133 Q 490 202 710 135\" stroke=\"#16a34a\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#arrL)\"/>\n  <text x=\"510\" y=\"189\" text-anchor=\"middle\" font-size=\"10\" fill=\"#15803d\">fclose(f) == 0 (vide aussi le tampon + libère fd)</text>\n</svg>"
+            }
+          ],
+          "blocs_code": [
+            {
+              "id": "code_ch2_safe_pattern",
+              "titre": "Patron robuste d'ouverture, gestion d'erreurs et libération (goto cleanup)",
+              "langage": "c",
+              "niveau": "essentiel",
+              "description": "Modèle recommandé en MP2I pour éviter toute fuite de descripteur lors de retours anticipés et détecter une erreur d'écriture lors du flush final de fclose().",
+              "code": "#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nint copier_texte_simple(const char *src_path, const char *dst_path) {\n    int ret = -1; /* -1 = échec, 0 = succès */\n    FILE *src = NULL;\n    FILE *dst = NULL;\n\n    src = fopen(src_path, \"r\");\n    if (src == NULL) {\n        fprintf(stderr, \"Erreur ouverture '%s' : %s\\n\", src_path, strerror(errno));\n        goto cleanup;\n    }\n\n    dst = fopen(dst_path, \"w\");\n    if (dst == NULL) {\n        fprintf(stderr, \"Erreur création '%s' : %s\\n\", dst_path, strerror(errno));\n        goto cleanup;\n    }\n\n    int c;\n    while ((c = fgetc(src)) != EOF) {\n        if (fputc(c, dst) == EOF) {\n            perror(\"Erreur d'écriture (fputc)\");\n            goto cleanup;\n        }\n    }\n\n    /* Distinguer fin normale (EOF) et vraie erreur de lecture (disque/I-O) */\n    if (ferror(src)) {\n        perror(\"Erreur de lecture (fgetc)\");\n        goto cleanup;\n    }\n\n    /* Toujours vérifier fclose() sur un flux en écriture (flush peut échouer !) */\n    if (fclose(dst) == EOF) {\n        perror(\"Erreur fermeture destination\");\n        dst = NULL; /* Ne pas rappeler fclose() sur dst ! */\n        goto cleanup;\n    }\n    dst = NULL;\n\n    ret = 0;\n\ncleanup:\n    if (dst != NULL) {\n        fclose(dst);\n    }\n    if (src != NULL) {\n        fclose(src);\n    }\n    return ret;\n}",
+              "compilation": "gcc -std=c11 -Wall -Wextra -Werror -c safe_copy.c",
+              "points_cles": [
+                "Initialiser les pointeurs FILE * à NULL permet un bloc cleanup unique et sûr.",
+                "Après fclose(dst), mettre immédiatement dst = NULL pour empêcher un double-close (comportement indéfini).",
+                "On teste ferror(src) après la boucle pour distinguer erreur I/O et fin de fichier."
+              ]
+            },
+            {
+              "id": "code_ch2_antipattern_feof",
+              "titre": "ANTI-PATTERN : la boucle while (!feof(f)) (à ne JAMAIS écrire)",
+              "langage": "c",
+              "niveau": "anti-pattern",
+              "description": "Ce code classique duplique la dernière valeur lue ou traite une variable non initialisée sur un fichier vide.",
+              "code": "#include <stdio.h>\n\n/* MAUVAIS CODE — NE PAS REPRODUIRE */\nvoid lire_entiers_bug(FILE *f) {\n    int x = 0;\n    while (!feof(f)) {          /* Faux ! EOF n'est pas encore atteint après le dernier entier */\n        fscanf(f, \"%d\", &x);    /* Échoue à la fin mais x garde son ancienne valeur ! */\n        printf(\"%d\\n\", x);      /* Le dernier nombre est donc affiché DEUX fois ! */\n    }\n}\n\n/* BON CODE — Tester directement le retour de la fonction de lecture */\nvoid lire_entiers_ok(FILE *f) {\n    int x;\n    while (fscanf(f, \"%d\", &x) == 1) {\n        printf(\"%d\\n\", x);\n    }\n    if (ferror(f)) {\n        perror(\"Erreur de lecture\");\n    } else if (!feof(f)) {\n        fprintf(stderr, \"Avertissement : donnée non entière détectée.\\n\");\n    }\n}",
+              "entree_exemple": "10 20 30\n",
+              "sortie_attendue": "Bug: 10 20 30 30 | OK: 10 20 30",
+              "points_cles": [
+                "Condition de boucle = résultat de la fonction de lecture elle-même (fgetc != EOF, fgets != NULL, fscanf == N, fread > 0).",
+                "Noter le 'else if (!feof(f))' : si fscanf s'arrête sans atteindre EOF, c'est une erreur de format !"
+              ]
+            },
+            {
+              "id": "code_ch2_atomic_write",
+              "titre": "Écriture sécurisée / atomique via fichier temporaire + rename()",
+              "langage": "c",
+              "niveau": "approfondissement",
+              "description": "Évite de corrompre un fichier de sauvegarde existant si le programme plante pendant l'écriture : on écrit dans .tmp puis on remplace avec rename().",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint sauvegarder_atomique(const char *cible, const char *contenu) {\n    char tmp[512];\n    int n = snprintf(tmp, sizeof tmp, \"%s.tmp\", cible);\n    if (n < 0 || (size_t)n >= sizeof tmp) {\n        fprintf(stderr, \"Chemin trop long.\\n\");\n        return -1;\n    }\n\n    FILE *f = fopen(tmp, \"w\");\n    if (!f) {\n        perror(\"fopen tmp\");\n        return -1;\n    }\n\n    if (fputs(contenu, f) == EOF || fclose(f) == EOF) {\n        perror(\"écriture/fermeture tmp\");\n        remove(tmp); /* Nettoyage du fichier temporaire incomplet */\n        return -1;\n    }\n\n    /* Sur POSIX, rename() sur le même système de fichiers est atomique */\n    if (rename(tmp, cible) != 0) {\n        perror(\"rename\");\n        remove(tmp);\n        return -1;\n    }\n    return 0;\n}",
+              "points_cles": [
+                "Sur Linux, utiliser aussi le même répertoire garantit que tmp et cible sont sur la même partition (sinon rename() échoue avec EXDEV).",
+                "Le code évite le cas où fopen(cible, \"w\") efface les données avant que la nouvelle écriture ne réussisse."
+              ]
+            }
+          ],
+          "pieges_classiques": [
+            "Ouvrir un fichier en \"w\" pour lire son contenu : il est immédiatement vidé (taille 0) !",
+            "Ne pas vérifier fclose() en écriture : le buffer peut contenir des données qui échouent à être écrites (quota/disque plein).",
+            "Appeler deux fois fclose(f) sur le même flux : comportement indéfini (souvent crash)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch03_io_texte_caractere_ligne",
+      "numero": 3,
+      "titre": "Entrées-sorties texte : caractère par caractère et ligne par ligne",
+      "resume": "Deux niveaux simples et sûrs pour lire/écrire du texte brut : l'octet/caractère (fgetc, fputc, ungetc) et la ligne bornée (fgets, fputs). L'usage de gets() est strictement interdit (retiré en C11).",
+      "sections": [
+        {
+          "id": "s3_1_car_et_ligne",
+          "titre": "3.1 fgetc/fputc (int vs char), ungetc, fgets/fputs et lignes arbitraires",
+          "explications": [
+            "fgetc(f) lit un octet (converti en unsigned char puis promu en int entre 0 et 255) ou renvoie EOF (-1). Stocker ce retour dans un char crée un bug grave : soit 0xFF est confondu avec EOF (char signé), soit c != EOF est toujours vrai (char non signé).",
+            "ungetc(c, f) remet un caractère dans le flux en lecture (au moins 1 caractère garanti par la norme C) : très pratique pour implémenter un analyseur lexical (tokenizer) qui doit jeter un œil au caractère suivant sans le consommer.",
+            "fgets(buf, cap, f) lit au plus cap - 1 caractères, s'arrête après un '\\n' ou EOF, CONSERVE le '\\n' s'il tient dans le tampon, et ajoute toujours '\\0'. En cas d'échec ou EOF avant toute lecture, elle renvoie NULL.",
+            "Contrairement à puts() (qui ajoute un '\\n'), fputs(s, f) écrit exactement la chaîne s sans ajouter de saut de ligne."
+          ],
+          "illustrations": [
+            {
+              "id": "ill_fgets_fgetc",
+              "titre": "Représentation binaire de fgetc() et remplissage de fgets()",
+              "type": "svg_schema",
+              "legende": "La promotion en int préserve la distinction entre l'octet 0xFF (255) et EOF (-1). fgets() réserve toujours 1 octet pour '\\0'.",
+              "ascii": "fgetc -> int : 0x000000FF (255) != 0xFFFFFFFF (-1 = EOF)\nfgets(buf, 8, f) sur \"MP2I!\\n\" -> ['M','P','2','I','!','\\n','\\0', ?]",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 265\" width=\"800\" height=\"265\" font-family=\"monospace, sans-serif\">\n  <rect width=\"800\" height=\"265\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n  <text x=\"400\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Piège n°1 (fgetc en int) &amp; remplissage de fgets(buf, 8, f)</text>\n\n  <text x=\"30\" y=\"60\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e293b\">1) Pourquoi fgetc() retourne int (32 bits) et jamais char (8 bits) :</text>\n  <rect x=\"30\" y=\"72\" width=\"350\" height=\"44\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\"/>\n  <text x=\"205\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e3a8a\">Octet 0xFF lu (ex: 'ÿ' Latin-1 / donnée binaire)</text>\n  <text x=\"205\" y=\"108\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">0x000000FF  (+255)</text>\n\n  <rect x=\"420\" y=\"72\" width=\"350\" height=\"44\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n  <text x=\"595\" y=\"92\" text-anchor=\"middle\" font-size=\"11\" fill=\"#991b1b\">Fin de fichier ou erreur : EOF</text>\n  <text x=\"595\" y=\"108\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#7f1d1d\">0xFFFFFFFF  (-1)</text>\n  <text x=\"400\" y=\"132\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">Si stocké dans un signed char : 0xFF devient -1 == EOF (arrêt prématuré !) ; si unsigned char : != -1 (boucle infinie !).</text>\n\n  <text x=\"30\" y=\"166\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e293b\">2) fgets(buf, 8, f) sur la ligne \"MP2I!\\n\" (7 octets max lus + '\\0' final) :</text>\n  <g transform=\"translate(80,180)\">\n    <rect x=\"0\" y=\"0\" width=\"76\" height=\"46\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n    <text x=\"38\" y=\"29\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\">'M'</text>\n    <text x=\"38\" y=\"60\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">buf[0]</text>\n\n    <rect x=\"76\" y=\"0\" width=\"76\" height=\"46\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n    <text x=\"114\" y=\"29\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\">'P'</text>\n    <text x=\"114\" y=\"60\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">buf[1]</text>\n\n    <rect x=\"152\" y=\"0\" width=\"76\" height=\"46\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n    <text x=\"190\" y=\"29\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\">'2'</text>\n    <text x=\"190\" y=\"60\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">buf[2]</text>\n\n    <rect x=\"228\" y=\"0\" width=\"76\" height=\"46\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n    <text x=\"266\" y=\"29\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\">'I'</text>\n    <text x=\"266\" y=\"60\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">buf[3]</text>\n\n    <rect x=\"304\" y=\"0\" width=\"76\" height=\"46\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n    <text x=\"342\" y=\"29\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\">'!'</text>\n    <text x=\"342\" y=\"60\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">buf[4]</text>\n\n    <rect x=\"380\" y=\"0\" width=\"76\" height=\"46\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.8\"/>\n    <text x=\"418\" y=\"29\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\">'\\n'</text>\n    <text x=\"418\" y=\"60\" text-anchor=\"middle\" font-size=\"10\" fill=\"#92400e\">buf[5] (gardé!)</text>\n\n    <rect x=\"456\" y=\"0\" width=\"76\" height=\"46\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"1.8\"/>\n    <text x=\"494\" y=\"29\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\">'\\0'</text>\n    <text x=\"494\" y=\"60\" text-anchor=\"middle\" font-size=\"10\" fill=\"#5b21b6\">buf[6]</text>\n\n    <rect x=\"532\" y=\"0\" width=\"76\" height=\"46\" fill=\"#e2e8f0\" stroke=\"#94a3b8\" stroke-dasharray=\"4 2\" stroke-width=\"1.8\"/>\n    <text x=\"570\" y=\"29\" text-anchor=\"middle\" font-size=\"12\" fill=\"#64748b\">?</text>\n    <text x=\"570\" y=\"60\" text-anchor=\"middle\" font-size=\"10\" fill=\"#64748b\">buf[7] libre</text>\n  </g>\n</svg>"
+            }
+          ],
+          "blocs_code": [
+            {
+              "id": "code_ch3_fgetc_bug_vs_ok",
+              "titre": "Piège int vs char avec fgetc() + retrait propre du '\\n' après fgets()",
+              "langage": "c",
+              "niveau": "essentiel",
+              "description": "Montre le bon typage de fgetc() et l'utilitaire classique chomp() utilisant strcspn() pour supprimer '\\n' ou '\\r\\n'.",
+              "code": "#include <stdio.h>\n#include <string.h>\n\n/* Supprime un éventuel '\\n' (ou '\\r\\n' Windows) en fin de chaîne */\nvoid chomp(char *s) {\n    s[strcspn(s, \"\\r\\n\")] = '\\0';\n}\n\n/* Compte les octets d'un flux, y compris les octets 0xFF */\nsize_t compter_octets(FILE *f) {\n    int c; /* OBLIGATOIREMENT int, PAS char ! */\n    size_t n = 0;\n    while ((c = fgetc(f)) != EOF) {\n        n++;\n    }\n    return n;\n}\n\nint main(void) {\n    char ligne[64];\n    printf(\"Votre nom : \");\n    if (fgets(ligne, (int)sizeof ligne, stdin) != NULL) {\n        chomp(ligne);\n        printf(\"Bonjour, [%s] (%zu car.)\\n\", ligne, strlen(ligne));\n    }\n    return 0;\n}",
+              "compilation": "gcc -std=c11 -Wall -Wextra -Werror chomp_demo.c -o chomp_demo",
+              "entree_exemple": "Ada Lovelace\n",
+              "sortie_attendue": "Bonjour, [Ada Lovelace] (12 car.)",
+              "points_cles": [
+                "strcspn(s, \"\\r\\n\") gère élégamment les fichiers créés sous Windows (CRLF) et sous Linux (LF) sans débordement d'indice.",
+                "Si ligne ne contient pas '\\n' après fgets() et !feof(f), c'est que la ligne était plus longue que sizeof(ligne) - 1 !"
+              ]
+            },
+            {
+              "id": "code_ch3_dynamic_getline",
+              "titre": "Lecture d'une ligne de longueur arbitraire en C11 pur (sans getline POSIX)",
+              "langage": "c",
+              "niveau": "approfondissement",
+              "description": "Implémentation portable de read_line() utilisant fgetc() et un tampon dynamique doublant de capacité (coût amorti O(1) par caractère).",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\n/* Retourne une chaîne allouée (à free() par l'appelant) sans '\\n',\n   ou NULL en cas d'EOF immédiat ou d'erreur mémoire/IO. */\nchar *lire_ligne_dynamique(FILE *f, int *erreur) {\n    size_t cap = 64;\n    size_t len = 0;\n    char *buf = malloc(cap);\n    if (!buf) {\n        if (erreur) *erreur = 1;\n        return NULL;\n    }\n\n    int c;\n    while ((c = fgetc(f)) != EOF && c != '\\n') {\n        if (len + 1 >= cap) {\n            size_t new_cap = cap * 2;\n            char *tmp = realloc(buf, new_cap);\n            if (!tmp) {\n                free(buf); /* Ne jamais écraser buf avant test de tmp ! */\n                if (erreur) *erreur = 1;\n                return NULL;\n            }\n            buf = tmp;\n            cap = new_cap;\n        }\n        buf[len++] = (char)c;\n    }\n\n    if (c == EOF && len == 0) {\n        free(buf);\n        if (erreur) *erreur = ferror(f) ? 1 : 0;\n        return NULL;\n    }\n\n    buf[len] = '\\0';\n    if (erreur) *erreur = 0;\n    return buf;\n}",
+              "compilation": "gcc -std=c11 -Wall -Wextra -Werror -c dynamic_line.c",
+              "points_cles": [
+                "Croissance géométrique ×2 : lire une ligne de N caractères prend O(N) en temps total (pas O(N²)).",
+                "Toujours passer par un pointeur temporaire 'tmp = realloc(buf, ...)' pour ne pas perdre buf en cas d'échec.",
+                "Sous Linux/POSIX (-D_POSIX_C_SOURCE=200809L), getline(&line, &cap, f) existe déjà dans <stdio.h>."
+              ]
+            },
+            {
+              "id": "code_ch3_ungetc_lexer",
+              "titre": "Utilisation de ungetc() : mini-lexer entiers & identifiants",
+              "langage": "c",
+              "niveau": "approfondissement",
+              "description": "Montre comment lire un entier naturel sans perdre le délimiteur qui le suit (virgule, parenthèse, opérateur).",
+              "code": "#include <ctype.h>\n#include <stdio.h>\n\n/* Lit un entier non signé dans f et laisse le caractère suivant dans le flux */\nint lire_entier_naturel(FILE *f, long *out) {\n    int c = fgetc(f);\n    while (c != EOF && isspace((unsigned char)c)) {\n        c = fgetc(f);\n    }\n    if (c == EOF || !isdigit((unsigned char)c)) {\n        if (c != EOF) ungetc(c, f);\n        return 0;\n    }\n    long val = 0;\n    while (c != EOF && isdigit((unsigned char)c)) {\n        val = val * 10 + (c - '0');\n        c = fgetc(f);\n    }\n    if (c != EOF) {\n        ungetc(c, f); /* On remet le délimiteur (ex: '+', ';', '\\n') */\n    }\n    *out = val;\n    return 1;\n}\n\nint main(void) {\n    long a, b;\n    if (lire_entier_naturel(stdin, &a) && fgetc(stdin) == '+' && lire_entier_naturel(stdin, &b)) {\n        printf(\"%ld + %ld = %ld\\n\", a, b, a + b);\n    }\n    return 0;\n}",
+              "entree_exemple": "42+18\n",
+              "sortie_attendue": "42 + 18 = 60",
+              "points_cles": [
+                "Toujours caster en (unsigned char) avant d'appeler isspace()/isdigit() (exigence de la norme C pour éviter un UB sur les octets ≥ 128)."
+              ]
+            }
+          ],
+          "pieges_classiques": [
+            "Utiliser gets() : faille de débordement de tampon (buffer overflow), retirée du standard C11.",
+            "Passer un char signé négatif (caractère accentué UTF-8) directement à isalpha()/isspace() sans cast (unsigned char)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch04_io_formatees_parsing",
+      "numero": 4,
+      "titre": "Entrées-sorties formatées et parsing de fichiers texte (CSV, configs)",
+      "resume": "printf/fprintf/snprintf formatent proprement des données vers un flux ou une chaîne. Pour la lecture, scanf/fscanf comportent de nombreux pièges : on privilégie souvent fgets() suivi de sscanf() ou strtol()/strtod().",
+      "sections": [
+        {
+          "id": "s4_1_scanf_fgets_csv",
+          "titre": "4.1 Spécificateurs, valeur de retour, patron fgets + sscanf et CSV",
+          "explications": [
+            "fscanf(f, fmt, ...) retourne le NOMBRE de variables effectivement assignées (ou EOF si la fin est atteinte avant toute assignation). Ne jamais ignorer cette valeur !",
+            "Avec %s, toujours borner la largeur (ex: %63s pour un char buf[64]) afin d'empêcher tout débordement de tampon. De plus, %s s'arrête au premier espace blanc.",
+            "Les conversions %d, %lf, %s ignorent automatiquement les espaces et sauts de ligne initiaux, mais %c ne les ignore PAS ! Pour sauter les blancs avant un caractère, écrire \" %c\" (avec une espace).",
+            "Patron robuste en TP / khôlle : lire une ligne entière avec fgets(), puis la parser avec sscanf() ou strtol()/strtod(). Ainsi, une saisie invalide ne bloque jamais le flux d'entrée sur un caractère non consommé.",
+            "Pour formater dans un tableau de char en mémoire, utiliser snprintf(buf, sizeof buf, ...) plutôt que sprintf() (vulnérable aux dépassements)."
+          ],
+          "tableaux": [
+            {
+              "titre": "Spécificateurs courants printf vs scanf (C11)",
+              "colonnes": [
+                "Type",
+                "printf / fprintf",
+                "scanf / fscanf",
+                "Remarque"
+              ],
+              "lignes": [
+                [
+                  "int",
+                  "%d",
+                  "%d",
+                  "Passer &x à scanf"
+                ],
+                [
+                  "long long",
+                  "%lld",
+                  "%lld",
+                  "64 bits minimum"
+                ],
+                [
+                  "size_t",
+                  "%zu",
+                  "%zu",
+                  "Idéal pour indices et tailles"
+                ],
+                [
+                  "float",
+                  "%f",
+                  "%f",
+                  "En printf, float est promu en double"
+                ],
+                [
+                  "double",
+                  "%f ou %g",
+                  "%lf",
+                  "ATTENTION : %lf obligatoire en scanf !"
+                ],
+                [
+                  "char[] (max 63 car.)",
+                  "%s",
+                  "%63s",
+                  "Largeur max = taille_tab - 1"
+                ]
+              ]
+            }
+          ],
+          "blocs_code": [
+            {
+              "id": "code_ch4_fgets_sscanf_safe",
+              "titre": "Saisie interactive robuste : fgets() + strtol() (anti-boucle infinie)",
+              "langage": "c",
+              "niveau": "essentiel",
+              "description": "Compare l'échec du scanf naïf (qui boucle à l'infini sur 'abc') avec la boucle propre fgets() + strtol() qui vérifie aussi l'absence de caractères parasites et le dépassement (overflow).",
+              "code": "#include <ctype.h>\n#include <errno.h>\n#include <limits.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n/* Demande un entier dans [min_val, max_val] sans jamais boucler ni crasher */\nint demander_entier(const char *prompt, int min_val, int max_val, int *resultat) {\n    char buf[128];\n    while (1) {\n        printf(\"%s\", prompt);\n        fflush(stdout);\n        if (!fgets(buf, (int)sizeof buf, stdin)) {\n            return 0; /* EOF ou erreur */\n        }\n\n        errno = 0;\n        char *fin = NULL;\n        long val = strtol(buf, &fin, 10);\n\n        /* Avancer sur les espaces éventuels en fin de ligne */\n        while (fin && *fin != '\\0' && isspace((unsigned char)*fin)) {\n            fin++;\n        }\n\n        if (fin == buf || *fin != '\\0' || errno == ERANGE || val < min_val || val > max_val) {\n            fprintf(stderr, \"Entrée invalide (attendu : entier entre %d et %d).\\n\", min_val, max_val);\n            continue;\n        }\n        *resultat = (int)val;\n        return 1;\n    }\n}\n\nint main(void) {\n    int age;\n    if (demander_entier(\"Âge (0..130) : \", 0, 130, &age)) {\n        printf(\"Âge enregistré : %d\\n\", age);\n    }\n    return 0;\n}",
+              "compilation": "gcc -std=c11 -Wall -Wextra -Werror safe_input.c -o safe_input",
+              "entree_exemple": "abc\\n200\\n18\\n",
+              "sortie_attendue": "Rejette 'abc' et '200', puis affiche : Âge enregistré : 18",
+              "points_cles": [
+                "Remettre errno = 0 avant strtol() et vérifier ERANGE permet de détecter les overflows.",
+                "Si la chaîne entière est valide, *fin pointe sur '\\0' après avoir ignoré les espaces finaux."
+              ]
+            },
+            {
+              "id": "code_ch4_csv_parser",
+              "titre": "Parsing d'un fichier CSV 'nom;note' avec espaces autorisés dans les noms",
+              "langage": "c",
+              "niveau": "essentiel",
+              "description": "Montre le jeu de caractères scanset %63[^;] très utile en MP2I pour lire un champ contenant des espaces jusqu'au séparateur ';'.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n#define MAX_NOM 64\n\ntypedef struct {\n    char nom[MAX_NOM];\n    double note;\n} Eleve;\n\nint main(void) {\n    const char *chemin = \"notes.csv\";\n    FILE *f = fopen(chemin, \"r\");\n    if (!f) {\n        perror(chemin);\n        return EXIT_FAILURE;\n    }\n\n    char ligne[256];\n    int num_ligne = 0;\n    double somme = 0.0;\n    int nb_valides = 0;\n\n    while (fgets(ligne, (int)sizeof ligne, f) != NULL) {\n        num_ligne++;\n        if (num_ligne == 1 || ligne[0] == '\\n' || ligne[0] == '#') {\n            continue;\n        }\n\n        Eleve e;\n        char extra; /* Détecte d'éventuels caractères parasites après la note */\n        int lu = sscanf(ligne, \" %63[^;];%lf %c\", e.nom, &e.note, &extra);\n        if (lu != 2) {\n            fprintf(stderr, \"Ligne %d ignorée (format invalide) : %s\", num_ligne, ligne);\n            continue;\n        }\n        printf(\"%-20s | %5.2f / 20\\n\", e.nom, e.note);\n        somme += e.note;\n        nb_valides++;\n    }\n\n    fclose(f);\n    if (nb_valides > 0) {\n        printf(\"---------------------|-----------\\n\");\n        printf(\"%-20s | %5.2f / 20\\n\", \"Moyenne\", somme / nb_valides);\n    }\n    return EXIT_SUCCESS;\n}",
+              "entree_exemple": "nom;note\nAlice Martin;17.5\nBob Dupont;13.25\n# commentaire\nLigneCasse\n",
+              "sortie_attendue": "Alice Martin         | 17.50 / 20\nBob Dupont           | 13.25 / 20\nMoyenne              | 15.38 / 20",
+              "points_cles": [
+                "Le truc ' %c' final + 'lu != 2' vérifie qu'il n'y a rien d'inattendu après le double (ex: '14.5abc').",
+                "Dans fprintf/printf, '%-20s' aligne à gauche sur 20 caractères ; '%5.2f' affiche 2 décimales sur au moins 5 colonnes."
+              ]
+            },
+            {
+              "id": "code_ch4_scanf_newline_trap",
+              "titre": "Piège du '\\n' résiduel entre scanf(\"%d\") et fgets()/scanf(\"%c\")",
+              "langage": "c",
+              "niveau": "anti-pattern",
+              "description": "Montre pourquoi un appel à getchar()/fgets() juste après scanf(\"%d\") lit un '\\n' vide et comment le corriger.",
+              "code": "#include <stdio.h>\n\n/* Vide le reste de la ligne courante dans un flux */\nstatic void vider_ligne(FILE *f) {\n    int c;\n    while ((c = fgetc(f)) != '\\n' && c != EOF) {\n        /* on ignore */\n    }\n}\n\nint main(void) {\n    int n = 0;\n    char c = '?';\n    printf(\"Entrez un entier : \");\n    if (scanf(\"%d\", &n) == 1) {\n        /* Solution 1 : \" %c\" (espace initiale saute les blancs) */\n        printf(\"Entrez une lettre : \");\n        if (scanf(\" %c\", &c) == 1) {\n            printf(\"Lu : n=%d, c='%c'\\n\", n, c);\n        }\n        /* Solution 2 (indispensable avant un fgets) : vider_ligne(stdin); */\n        vider_ligne(stdin);\n        char mot[64];\n        printf(\"Entrez une ligne : \");\n        if (fgets(mot, (int)sizeof mot, stdin)) {\n            printf(\"Ligne : %s\", mot);\n        }\n    }\n    return 0;\n}",
+              "entree_exemple": "7\nA\nBonjour MP2I\n",
+              "sortie_attendue": "Lu : n=7, c='A'\\nLigne : Bonjour MP2I",
+              "points_cles": [
+                "scanf(\"%d\") laisse toujours le '\\n' (touche Entrée) dans stdin.",
+                "Oublier l'espace devant %c lit ce '\\n' fantôme."
+              ]
+            }
+          ],
+          "pieges_classiques": [
+            "Oublier le '&' dans scanf(\"%d\", x) (sauf pour un tableau char s[]). Comportement indéfini immédiat.",
+            "Confondre %f (float*) et %lf (double*) dans scanf/fscanf : écrire %f pour un double corrompt la mémoire.",
+            "Utiliser sscanf(ligne, \"%s\", nom) sans largeur maximale (%63s) : faille de débordement."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch05_binaires_acces_aleatoire",
+      "numero": 5,
+      "titre": "Fichiers binaires et accès aléatoire (curseur de fichier)",
+      "resume": "Le mode binaire (\"rb\", \"wb\", \"r+b\") transfère la représentation brute des octets via fread() et fwrite() sans aucune traduction ni formatage texte. Combiné à fseek()/ftell(), il permet de modifier ou lire n'importe quel enregistrement de taille fixe en O(1).",
+      "sections": [
+        {
+          "id": "s5_1_binaire_et_curseur",
+          "titre": "5.1 Texte vs binaire, fread/fwrite, fseek/ftell et portabilité",
+          "explications": [
+            "En mode texte sous Windows, '\\n' est converti en '\\r\\n' à l'écriture (et inversement à la lecture). Sous Linux, pas de conversion, mais mettre \"b\" reste obligatoire pour la portabilité ISO C.",
+            "fwrite(ptr, taille_elem, nb_elem, f) et fread(ptr, taille_elem, nb_elem, f) retournent le NOMBRE D'ÉLÉMENTS effectivement transférés (pas le nombre d'octets, sauf si taille_elem == 1).",
+            "Un curseur de position (offset en octets depuis le début) est associé au flux : fseek(f, offset, whence) le déplace relativement à SEEK_SET (début), SEEK_CUR (position actuelle) ou SEEK_END (fin). ftell(f) retourne la position actuelle en long (-1L en cas d'erreur). rewind(f) équivaut à fseek(f, 0L, SEEK_SET) + clearerr(f).",
+            "Dangers des dumps bruts de struct C : (1) le compilateur insère du padding d'alignement (octets non initialisés !) ; (2) les architectures diffèrent par leur endianness (little-endian x86 vs big-endian réseau) ; (3) écrire un pointeur sur disque est absurde car les adresses mémoire changent à chaque exécution."
+          ],
+          "illustrations": [
+            {
+              "id": "ill_text_vs_bin",
+              "titre": "Représentation texte vs binaire (endianness) et padding d'une struct",
+              "type": "svg_schema",
+              "legende": "L'entier 123456 occupe 6 octets en ASCII contre 4 octets fixes en binaire int32_t. Dans une struct, le padding peut gonfler sizeof().",
+              "ascii": "TEXTE   123456 : [31][32][33][34][35][36] (6 octets ASCII)\nBINAIRE LE     : [40][E2][01][00]         (4 octets, LSB d'abord)\nSTRUCT {char a; int32 b} : [a][pad][pad][pad][b0][b1][b2][b3] (8 octets)",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 280\" width=\"800\" height=\"280\" font-family=\"monospace, sans-serif\">\n  <rect width=\"800\" height=\"280\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n  <text x=\"400\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Stockage de int32_t x = 123456 (= 0x0001E240) &amp; padding struct</text>\n\n  <text x=\"34\" y=\"60\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">Mode TEXTE — fprintf(f, \"%d\", 123456) : 6 octets ASCII</text>\n  <g transform=\"translate(34,70)\">\n    <rect x=\"0\" y=\"0\" width=\"72\" height=\"42\" fill=\"#dbeafe\" stroke=\"#2563eb\"/><text x=\"36\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\">'1'</text><text x=\"36\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" fill=\"#1e40af\">0x31</text>\n    <rect x=\"72\" y=\"0\" width=\"72\" height=\"42\" fill=\"#dbeafe\" stroke=\"#2563eb\"/><text x=\"108\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\">'2'</text><text x=\"108\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" fill=\"#1e40af\">0x32</text>\n    <rect x=\"144\" y=\"0\" width=\"72\" height=\"42\" fill=\"#dbeafe\" stroke=\"#2563eb\"/><text x=\"180\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\">'3'</text><text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" fill=\"#1e40af\">0x33</text>\n    <rect x=\"216\" y=\"0\" width=\"72\" height=\"42\" fill=\"#dbeafe\" stroke=\"#2563eb\"/><text x=\"252\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\">'4'</text><text x=\"252\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" fill=\"#1e40af\">0x34</text>\n    <rect x=\"288\" y=\"0\" width=\"72\" height=\"42\" fill=\"#dbeafe\" stroke=\"#2563eb\"/><text x=\"324\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\">'5'</text><text x=\"324\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" fill=\"#1e40af\">0x35</text>\n    <rect x=\"360\" y=\"0\" width=\"72\" height=\"42\" fill=\"#dbeafe\" stroke=\"#2563eb\"/><text x=\"396\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\">'6'</text><text x=\"396\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" fill=\"#1e40af\">0x36</text>\n    <text x=\"452\" y=\"26\" font-size=\"11\" fill=\"#334155\">Lisible par humain, taille variable</text>\n  </g>\n\n  <text x=\"34\" y=\"140\" font-size=\"12\" font-weight=\"bold\" fill=\"#065f46\">Mode BINAIRE (x86-64 little-endian) — fwrite(&amp;x, sizeof x, 1, f) : 4 octets fixes</text>\n  <g transform=\"translate(34,150)\">\n    <rect x=\"0\" y=\"0\" width=\"72\" height=\"42\" fill=\"#d1fae5\" stroke=\"#059669\"/><text x=\"36\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\">0x40</text><text x=\"36\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" fill=\"#047857\">LSB (+0)</text>\n    <rect x=\"72\" y=\"0\" width=\"72\" height=\"42\" fill=\"#d1fae5\" stroke=\"#059669\"/><text x=\"108\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\">0xE2</text><text x=\"108\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" fill=\"#047857\">(+1)</text>\n    <rect x=\"144\" y=\"0\" width=\"72\" height=\"42\" fill=\"#d1fae5\" stroke=\"#059669\"/><text x=\"180\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\">0x01</text><text x=\"180\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" fill=\"#047857\">(+2)</text>\n    <rect x=\"216\" y=\"0\" width=\"72\" height=\"42\" fill=\"#d1fae5\" stroke=\"#059669\"/><text x=\"252\" y=\"18\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\">0x00</text><text x=\"252\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" fill=\"#047857\">MSB (+3)</text>\n    <text x=\"308\" y=\"26\" font-size=\"11\" fill=\"#334155\">Compact, accès O(1), mais dépendant de l'endianness</text>\n  </g>\n\n  <text x=\"34\" y=\"218\" font-size=\"12\" font-weight=\"bold\" fill=\"#92400e\">Piège du padding dans struct S { char a; int32_t b; }; (sizeof == 8, pas 5 !)</text>\n  <g transform=\"translate(34,226)\">\n    <rect x=\"0\" y=\"0\" width=\"54\" height=\"34\" fill=\"#fef3c7\" stroke=\"#d97706\"/><text x=\"27\" y=\"21\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\">a</text>\n    <rect x=\"54\" y=\"0\" width=\"54\" height=\"34\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-dasharray=\"3 2\"/><text x=\"81\" y=\"21\" text-anchor=\"middle\" font-size=\"9\" fill=\"#991b1b\">pad</text>\n    <rect x=\"108\" y=\"0\" width=\"54\" height=\"34\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-dasharray=\"3 2\"/><text x=\"135\" y=\"21\" text-anchor=\"middle\" font-size=\"9\" fill=\"#991b1b\">pad</text>\n    <rect x=\"162\" y=\"0\" width=\"54\" height=\"34\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-dasharray=\"3 2\"/><text x=\"189\" y=\"21\" text-anchor=\"middle\" font-size=\"9\" fill=\"#991b1b\">pad</text>\n    <rect x=\"216\" y=\"0\" width=\"216\" height=\"34\" fill=\"#d1fae5\" stroke=\"#059669\"/><text x=\"324\" y=\"21\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\">b (4 octets alignés sur 4)</text>\n    <text x=\"452\" y=\"22\" font-size=\"11\" fill=\"#475569\">Ne jamais stocker de pointeur !</text>\n  </g>\n</svg>"
+            },
+            {
+              "id": "ill_fseek_anim",
+              "titre": "Animation : sauts du curseur via fseek() sur un tableau binaire",
+              "type": "svg_animation",
+              "legende": "L'accès à l'enregistrement d'indice i s'effectue directement via fseek(f, (long)(i * sizeof(Enreg)), SEEK_SET) en temps O(1).",
+              "ascii": "Enreg: [#0: 0..3] | [#1: 4..7] | [#2: 8..11] | [#3: 12..15]\nSEEK_SET(8) -> #2 | SEEK_CUR(+4) -> #3 | SEEK_END(-12) -> #1 | rewind() -> #0",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 220\" width=\"800\" height=\"220\" font-family=\"monospace, sans-serif\">\n  <rect width=\"800\" height=\"220\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n  <text x=\"400\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Animation : Déplacement du curseur via fseek() (fichier de 4 × int32 = 16 octets)</text>\n\n  <g transform=\"translate(100,82)\">\n    <rect x=\"0\" y=\"0\" width=\"150\" height=\"62\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n    <text x=\"75\" y=\"26\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">Enreg. #0</text>\n    <text x=\"75\" y=\"45\" text-anchor=\"middle\" font-size=\"10\" fill=\"#1d4ed8\">octets [0..3]</text>\n\n    <rect x=\"150\" y=\"0\" width=\"150\" height=\"62\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n    <text x=\"225\" y=\"26\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#14532d\">Enreg. #1</text>\n    <text x=\"225\" y=\"45\" text-anchor=\"middle\" font-size=\"10\" fill=\"#15803d\">octets [4..7]</text>\n\n    <rect x=\"300\" y=\"0\" width=\"150\" height=\"62\" rx=\"4\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n    <text x=\"375\" y=\"26\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#92400e\">Enreg. #2</text>\n    <text x=\"375\" y=\"45\" text-anchor=\"middle\" font-size=\"10\" fill=\"#b45309\">octets [8..11]</text>\n\n    <rect x=\"450\" y=\"0\" width=\"150\" height=\"62\" rx=\"4\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"2\"/>\n    <text x=\"525\" y=\"26\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#5b21b6\">Enreg. #3</text>\n    <text x=\"525\" y=\"45\" text-anchor=\"middle\" font-size=\"10\" fill=\"#6d28d9\">octets [12..15]</text>\n\n    <g transform=\"translate(0,0)\">\n      <animateTransform attributeName=\"transform\" type=\"translate\"\n        values=\"0,0; 300,0; 450,0; 150,0; 0,0\"\n        keyTimes=\"0; 0.25; 0.5; 0.75; 1\"\n        dur=\"8s\" calcMode=\"discrete\" repeatCount=\"indefinite\"/>\n      <polygon points=\"-10,-18 10,-18 0,-2\" fill=\"#dc2626\"/>\n      <line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"66\" stroke=\"#dc2626\" stroke-width=\"3\"/>\n    </g>\n\n    <text x=\"0\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">0 (SEEK_SET)</text>\n    <text x=\"150\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">4</text>\n    <text x=\"300\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">8</text>\n    <text x=\"450\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">12</text>\n    <text x=\"600\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">16 (SEEK_END)</text>\n  </g>\n\n  <text x=\"400\" y=\"196\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">\n    Cycle : pos 0 → fseek(f, 8, SEEK_SET) → fseek(f, +4, SEEK_CUR) → fseek(f, -12, SEEK_END) → rewind(f)\n  </text>\n</svg>",
+              "animation_frames": [
+                {
+                  "etape": 1,
+                  "titre": "Initial",
+                  "etat_buffer": "offset 0",
+                  "curseur": 0,
+                  "description": "Après fopen(), le curseur est sur l'enregistrement #0 (octet 0)."
+                },
+                {
+                  "etape": 2,
+                  "titre": "fseek(f, 8, SEEK_SET)",
+                  "etat_buffer": "offset 8",
+                  "curseur": 2,
+                  "description": "Saut absolu vers l'enregistrement #2 (2 * 4 = 8)."
+                },
+                {
+                  "etape": 3,
+                  "titre": "fseek(f, +4, SEEK_CUR)",
+                  "etat_buffer": "offset 12",
+                  "curseur": 3,
+                  "description": "Avance relative de 4 octets vers l'enregistrement #3."
+                },
+                {
+                  "etape": 4,
+                  "titre": "fseek(f, -12, SEEK_END)",
+                  "etat_buffer": "offset 4",
+                  "curseur": 1,
+                  "description": "Recul de 12 octets depuis la fin (16 - 12 = 4, enregistrement #1)."
+                },
+                {
+                  "etape": 5,
+                  "titre": "rewind(f)",
+                  "etat_buffer": "offset 0",
+                  "curseur": 0,
+                  "description": "Retour au début et remise à zéro des indicateurs EOF/erreur."
+                }
+              ]
+            }
+          ],
+          "blocs_code": [
+            {
+              "id": "code_ch5_copy_binary_buf",
+              "titre": "Copie binaire rapide par blocs (tampon de 4096 octets)",
+              "langage": "c",
+              "niveau": "essentiel",
+              "description": "Bien plus performant que fgetc()/fputc() pour de gros fichiers (images, archives, vidéos).",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\n#define TAILLE_BLOC 4096\n\nint copier_binaire(const char *src_path, const char *dst_path) {\n    FILE *src = fopen(src_path, \"rb\");\n    if (!src) { perror(src_path); return -1; }\n\n    FILE *dst = fopen(dst_path, \"wb\");\n    if (!dst) { perror(dst_path); fclose(src); return -1; }\n\n    unsigned char buf[TAILLE_BLOC];\n    size_t lus;\n    while ((lus = fread(buf, 1, TAILLE_BLOC, src)) > 0) {\n        if (fwrite(buf, 1, lus, dst) != lus) {\n            perror(\"fwrite\");\n            fclose(src); fclose(dst);\n            return -1;\n        }\n    }\n\n    int err = ferror(src);\n    if (err) perror(\"fread\");\n    if (fclose(dst) == EOF) { perror(\"fclose dst\"); err = 1; }\n    fclose(src);\n    return err ? -1 : 0;\n}",
+              "compilation": "gcc -std=c11 -Wall -Wextra -Werror -c copy_bin.c",
+              "points_cles": [
+                "On passe size = 1 et nmemb = TAILLE_BLOC à fread() pour obtenir le nombre exact d'octets du dernier bloc partiel.",
+                "Tester 'fwrite(..., 1, lus, dst) != lus' attrape toute écriture incomplète."
+              ]
+            },
+            {
+              "id": "code_ch5_random_access_db",
+              "titre": "Base de données binaire : accès direct O(1) et mise à jour in-place (\"r+b\")",
+              "langage": "c",
+              "niveau": "essentiel",
+              "description": "Écrit un tableau de records fixes, calcule leur nombre via fseek/ftell, lit l'enregistrement d'indice i et le modifie sur place sans réécrire le fichier.",
+              "code": "#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    int32_t id;\n    double score;\n    char pseudo[24]; /* Taille fixe : JAMAIS de char * ! */\n} Joueur;\n\nint taille_en_records(FILE *f, size_t *nb) {\n    if (fseek(f, 0, SEEK_END) != 0) return -1;\n    long octets = ftell(f);\n    if (octets < 0 || (size_t)octets % sizeof(Joueur) != 0) return -1;\n    *nb = (size_t)octets / sizeof(Joueur);\n    return 0;\n}\n\nint lire_joueur(FILE *f, size_t idx, Joueur *j) {\n    if (fseek(f, (long)(idx * sizeof(Joueur)), SEEK_SET) != 0) return -1;\n    return fread(j, sizeof(Joueur), 1, f) == 1 ? 0 : -1;\n}\n\nint maj_score(FILE *f, size_t idx, double nouveau_score) {\n    Joueur j;\n    if (lire_joueur(f, idx, &j) != 0) return -1;\n    j.score = nouveau_score;\n    /* Indispensable en mode \"r+b\" : repositionnement avant de passer de R à W */\n    if (fseek(f, (long)(idx * sizeof(Joueur)), SEEK_SET) != 0) return -1;\n    if (fwrite(&j, sizeof(Joueur), 1, f) != 1) return -1;\n    return fflush(f) == 0 ? 0 : -1;\n}\n\nint main(void) {\n    const char *path = \"scores.bin\";\n    /* IMPORTANT : initialiser à 0 (memset) pour ne pas fuiter des octets de padding ! */\n    Joueur init[3];\n    memset(init, 0, sizeof init);\n    init[0].id = 1; init[0].score = 12.5; strcpy(init[0].pseudo, \"Alice\");\n    init[1].id = 2; init[1].score = 15.0; strcpy(init[1].pseudo, \"Bob\");\n    init[2].id = 3; init[2].score = 18.2; strcpy(init[2].pseudo, \"Chloe\");\n\n    FILE *f = fopen(path, \"wb\");\n    if (!f || fwrite(init, sizeof(Joueur), 3, f) != 3 || fclose(f) == EOF) {\n        perror(\"init\");\n        return EXIT_FAILURE;\n    }\n\n    f = fopen(path, \"r+b\");\n    if (!f) { perror(\"open r+b\"); return EXIT_FAILURE; }\n    size_t n = 0;\n    if (taille_en_records(f, &n) == 0) {\n        printf(\"%zu joueurs enregistrés.\\n\", n);\n        maj_score(f, 1, 19.75); /* Modifie Bob sur place */\n        Joueur verif;\n        if (lire_joueur(f, 1, &verif) == 0) {\n            printf(\"Après MAJ : #%d %s -> %.2f\\n\", verif.id, verif.pseudo, verif.score);\n        }\n    }\n    fclose(f);\n    return EXIT_SUCCESS;\n}",
+              "compilation": "gcc -std=c11 -Wall -Wextra -Werror db_bin.c -o db_bin",
+              "sortie_attendue": "3 joueurs enregistrés.\\nAprès MAJ : #2 Bob -> 19.75",
+              "points_cles": [
+                "memset(init, 0, sizeof init) garantit des fichiers reproductibles (pas d'octets poubelles dans le padding).",
+                "Ne pas stocker 'char *pseudo' dans un fichier binaire : utiliser 'char pseudo[24]'.",
+                "Pour les fichiers > 2 Go (long 32 bits sur Windows), préférer fseeko/ftello (POSIX) ou fgetpos/fsetpos (ISO C)."
+              ]
+            },
+            {
+              "id": "code_ch5_portable_endian",
+              "titre": "Sérialisation portable big-endian d'un uint32_t (indépendante du CPU)",
+              "langage": "c",
+              "niveau": "approfondissement",
+              "description": "Évite les incompatibilités little-endian / big-endian lors de l'échange de fichiers binaires entre machines (format réseau, PNG, BMP, protocoles).",
+              "code": "#include <stdint.h>\n#include <stdio.h>\n\nint write_u32_be(FILE *f, uint32_t x) {\n    unsigned char b[4] = {\n        (unsigned char)((x >> 24) & 0xFFu),\n        (unsigned char)((x >> 16) & 0xFFu),\n        (unsigned char)((x >>  8) & 0xFFu),\n        (unsigned char)( x        & 0xFFu)\n    };\n    return fwrite(b, 1, 4, f) == 4 ? 0 : -1;\n}\n\nint read_u32_be(FILE *f, uint32_t *out) {\n    unsigned char b[4];\n    if (fread(b, 1, 4, f) != 4) return -1;\n    *out = ((uint32_t)b[0] << 24) | ((uint32_t)b[1] << 16)\n         | ((uint32_t)b[2] <<  8) |  (uint32_t)b[3];\n    return 0;\n}",
+              "points_cles": [
+                "Les décalages bit à bit rendent le format 100% déterministe et éliminent tout souci de padding et d'alignement.",
+                "Note : pour une struct entière, on sérialise champ par champ."
+              ]
+            },
+            {
+              "id": "code_ch5_hexdump",
+              "titre": "Mini-hexdump pour inspecter visuellement un fichier binaire",
+              "langage": "c",
+              "niveau": "approfondissement",
+              "description": "Outil de débogage ultra-pratique en TP pour vérifier octet par octet ce que votre code écrit réellement.",
+              "code": "#include <ctype.h>\n#include <stdio.h>\n#include <stdlib.h>\n\nint main(int argc, char *argv[]) {\n    if (argc != 2) {\n        fprintf(stderr, \"Usage : %s <fichier>\\n\", argv[0]);\n        return EXIT_FAILURE;\n    }\n    FILE *f = fopen(argv[1], \"rb\");\n    if (!f) { perror(argv[1]); return EXIT_FAILURE; }\n\n    unsigned char buf[16];\n    size_t lus;\n    size_t offset = 0;\n    while ((lus = fread(buf, 1, 16, f)) > 0) {\n        printf(\"%08zx  \", offset);\n        for (size_t i = 0; i < 16; i++) {\n            if (i < lus) printf(\"%02x \", buf[i]);\n            else         printf(\"   \");\n            if (i == 7)  putchar(' ');\n        }\n        printf(\" |\");\n        for (size_t i = 0; i < lus; i++) {\n            putchar(isprint(buf[i]) ? buf[i] : '.');\n        }\n        printf(\"|\\n\");\n        offset += lus;\n    }\n    fclose(f);\n    return EXIT_SUCCESS;\n}",
+              "entree_exemple": "./hexdump scores.bin",
+              "sortie_attendue": "00000000  01 00 00 00 00 00 00 00  00 00 00 00 00 00 29 40  |..............)@|",
+              "points_cles": [
+                "Permet de repérer immédiatement les octets de padding (00 ou aléatoires), les \\r\\n cachés et l'endianness."
+              ]
+            }
+          ],
+          "pieges_classiques": [
+            "Écrire fread(&tab, 1, sizeof(tab), f) et croire qu'elle renvoie 1 : elle renvoie sizeof(tab) !",
+            "Sérialiser une liste chaînée ou une struct contenant un pointeur avec fwrite() : les adresses seront invalides à la relecture.",
+            "Passer de fwrite() à fread() en mode \"r+b\" sans fseek()/fflush() intermédiaire : comportement indéfini."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch06_complement_ocaml",
+      "numero": 6,
+      "titre": "Complément MP2I : Entrées-sorties et fichiers en OCaml",
+      "resume": "En OCaml, la lecture et l'écriture sont des effets de bord encadrés par deux types distincts (in_channel et out_channel), des exceptions (End_of_file, Sys_error) et des formats Printf/Scanf vérifiés statiquement à la compilation.",
+      "sections": [
+        {
+          "id": "s6_1_canaux_ocaml",
+          "titre": "6.1 Canaux, exceptions, Fun.protect, Printf et Scanf",
+          "explications": [
+            "En OCaml, on distingue in_channel (open_in, open_in_bin, stdin) et out_channel (open_out, open_out_bin, stdout, stderr). Le compilateur interdit d'écrire sur un in_channel !",
+            "Une erreur d'ouverture lève Sys_error ; atteindre la fin du fichier lève End_of_file (jamais de valeur sentinelle -1 mélangée aux données valides pour input_line ou input_char).",
+            "Attention aux fuites de descripteurs lorsqu'une exception est levée en cours de traitement : utiliser Fun.protect ~finally:(fun () -> close_in_noerr ic) (OCaml ≥ 4.08) ou try ... with e -> close_in_noerr ic; raise e.",
+            "input_line ic retire automatiquement le '\\n' final (et '\\r' sous Windows). Pour une boucle de lecture jusqu'à EOF en OCaml, écrire une fonction récursive terminale avec accumulateur puis List.rev."
+          ],
+          "illustrations": [
+            {
+              "id": "ill_c_vs_ocaml",
+              "titre": "Parallèle conceptuel entre les E/S en C et en OCaml",
+              "type": "svg_schema",
+              "legende": "OCaml remplace les codes d'erreur manuels (NULL, EOF) par le système de types et les exceptions.",
+              "ascii": "C     : FILE* (R/W)   | NULL/errno | EOF (-1)    | fclose()\nOCaml : in/out_chan   | Sys_error  | End_of_file | Fun.protect + close_*",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 225\" width=\"800\" height=\"225\" font-family=\"monospace, sans-serif\">\n  <rect width=\"800\" height=\"225\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n  <text x=\"400\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Comparaison parallèle : E/S en C vs OCaml (MP2I)</text>\n\n  <rect x=\"28\" y=\"48\" width=\"356\" height=\"156\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"206\" y=\"72\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e3a8a\">C11 (&lt;stdio.h&gt;)</text>\n  <text x=\"44\" y=\"96\" font-size=\"11\" fill=\"#0f172a\">Type flux    : FILE * (opaque, R/W)</text>\n  <text x=\"44\" y=\"116\" font-size=\"11\" fill=\"#0f172a\">Ouverture    : fopen(\"a.txt\", \"r\")</text>\n  <text x=\"44\" y=\"136\" font-size=\"11\" fill=\"#0f172a\">Échec ouv.   : retourne NULL (+ errno)</text>\n  <text x=\"44\" y=\"156\" font-size=\"11\" fill=\"#0f172a\">Fin fichier  : EOF (-1) / NULL</text>\n  <text x=\"44\" y=\"176\" font-size=\"11\" fill=\"#0f172a\">Fermeture    : fclose(f) (check == 0)</text>\n  <text x=\"44\" y=\"194\" font-size=\"10\" fill=\"#1e40af\">Formats vérifiés à l'exécution (-Wformat aide)</text>\n\n  <rect x=\"416\" y=\"48\" width=\"356\" height=\"156\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"594\" y=\"72\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#92400e\">OCaml (Stdlib)</text>\n  <text x=\"432\" y=\"96\" font-size=\"11\" fill=\"#0f172a\">Type canal   : in_channel / out_channel</text>\n  <text x=\"432\" y=\"116\" font-size=\"11\" fill=\"#0f172a\">Ouverture    : open_in \"a.txt\"</text>\n  <text x=\"432\" y=\"136\" font-size=\"11\" fill=\"#0f172a\">Échec ouv.   : exception Sys_error</text>\n  <text x=\"432\" y=\"156\" font-size=\"11\" fill=\"#0f172a\">Fin fichier  : exception End_of_file</text>\n  <text x=\"432\" y=\"176\" font-size=\"11\" fill=\"#0f172a\">Fermeture    : Fun.protect / close_in</text>\n  <text x=\"432\" y=\"194\" font-size=\"10\" fill=\"#b45309\">Printf / Scanf typés statiquement (GADT)</text>\n</svg>"
+            }
+          ],
+          "blocs_code": [
+            {
+              "id": "code_ch6_ocaml_readlines",
+              "titre": "Lecture complète d'un fichier en liste de lignes (récursion terminale + Fun.protect)",
+              "langage": "ocaml",
+              "niveau": "essentiel",
+              "description": "Ne déborde jamais la pile même sur un fichier de 100 000 lignes et ferme toujours le canal même en cas d'exception.",
+              "code": "let lire_lignes (chemin : string) : string list =\n  let ic = open_in chemin in\n  Fun.protect\n    ~finally:(fun () -> close_in_noerr ic)\n    (fun () ->\n       let rec aux acc =\n         match input_line ic with\n         | ligne -> aux (ligne :: acc)\n         | exception End_of_file -> List.rev acc\n       in\n       aux [])\n\nlet ecrire_lignes (chemin : string) (lignes : string list) : unit =\n  let oc = open_out chemin in\n  Fun.protect\n    ~finally:(fun () -> close_out_noerr oc)\n    (fun () ->\n       List.iter (fun l -> Printf.fprintf oc \"%s\\n\" l) lignes)\n\nlet () =\n  if Array.length Sys.argv <> 3 then begin\n    Printf.eprintf \"Usage : %s <entree> <sortie>\\n\" Sys.argv.(0);\n    exit 1\n  end;\n  let lignes = lire_lignes Sys.argv.(1) in\n  ecrire_lignes Sys.argv.(2) (List.rev lignes)",
+              "compilation": "ocamlopt -o reverse_lines reverse_lines.ml",
+              "entree_exemple": "./reverse_lines entree.txt sortie.txt",
+              "sortie_attendue": "sortie.txt contient les lignes de entree.txt en ordre inversé.",
+              "points_cles": [
+                "La syntaxe 'match ... with | x -> ... | exception End_of_file -> ...' garantit que l'appel récursif aux reste TERMINAL (tail-call).",
+                "close_out vide automatiquement le tampon (close_out peut lever Sys_error si l'écriture échoue)."
+              ]
+            },
+            {
+              "id": "code_ch6_ocaml_scanf_freq",
+              "titre": "Parsing avec Scanf + comptage de fréquences (Hashtbl) dans un fichier texte",
+              "langage": "ocaml",
+              "niveau": "essentiel",
+              "description": "Montre Scanf.Scanning.open_in et Scanf.bscanf pour lire des paires mot/entier typées statiquement.",
+              "code": "(* Format attendu dans le fichier : des lignes \"mot score\", ex: \"paris 12\" *)\nlet sommer_par_cle (chemin : string) : (string, int) Hashtbl.t =\n  let sb = Scanf.Scanning.open_in chemin in\n  let tbl = Hashtbl.create 16 in\n  Fun.protect\n    ~finally:(fun () -> Scanf.Scanning.close_in sb)\n    (fun () ->\n       let rec boucle () =\n         match Scanf.bscanf sb \" %s %d\" (fun cle v -> (cle, v)) with\n         | (cle, v) ->\n             let ancien = Option.value (Hashtbl.find_opt tbl cle) ~default:0 in\n             Hashtbl.replace tbl cle (ancien + v);\n             boucle ()\n         | exception End_of_file -> tbl\n       in\n       boucle ())\n\nlet () =\n  let tbl = sommer_par_cle \"points.txt\" in\n  Hashtbl.iter (fun k v -> Printf.printf \"%s -> %d\\n\" k v) tbl",
+              "compilation": "ocamlopt -o sum_keys sum_keys.ml",
+              "entree_exemple": "alice 5\nbob 3\nalice 7\n",
+              "sortie_attendue": "alice -> 12\\nbob -> 3 (l'ordre d'itération de Hashtbl est arbitraire)",
+              "points_cles": [
+                "L'espace devant %s dans \" %s %d\" consomme les blancs/sauts de ligne précédents.",
+                "Si une ligne est mal formée, Scanf lève Scanf.Scan_failure."
+              ]
+            },
+            {
+              "id": "code_ch6_ocaml_binary",
+              "titre": "Copie et lecture binaire par blocs (bytes) en OCaml",
+              "langage": "ocaml",
+              "niveau": "approfondissement",
+              "description": "Équivalent OCaml de fread/fwrite par tampon de 4096 octets avec open_in_bin / open_out_bin.",
+              "code": "let copier_binaire (src : string) (dst : string) : unit =\n  let ic = open_in_bin src in\n  Fun.protect\n    ~finally:(fun () -> close_in_noerr ic)\n    (fun () ->\n       let oc = open_out_bin dst in\n       Fun.protect\n         ~finally:(fun () -> close_out_noerr oc)\n         (fun () ->\n            let buf = Bytes.create 4096 in\n            let rec boucle () =\n              let n = input ic buf 0 4096 in\n              if n > 0 then begin\n                output oc buf 0 n;\n                boucle ()\n              end\n            in\n            boucle ()))",
+              "compilation": "ocamlopt -c copy_bin.ml",
+              "points_cles": [
+                "input retourne 0 à EOF (ne lève pas End_of_file, contrairement à really_input et input_line).",
+                "On utilise Bytes.t (mutable) et non String.t (immuable) comme buffer."
+              ]
+            }
+          ],
+          "pieges_classiques": [
+            "En OCaml, écrire 'try aux (input_line ic :: acc) with End_of_file -> ...' empêche la récursion terminale (Stack_overflow sur gros fichier). Utiliser le pattern '| exception End_of_file ->'.",
+            "Oublier de vider le tampon quand on écrit sur stdout sans '\\n' avant une pause ou une lecture : utiliser flush stdout (ou '%!' dans Printf.printf \"Entrez : %!\").",
+            "Sur open_out, un close_out_noerr avale les erreurs d'écriture finale : pour un code critique, appeler explicitement close_out oc en fin du bloc nominal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch07_annexe_posix",
+      "numero": 7,
+      "titre": "Sous le capot (culture MP2I / MPI) : Descripteurs de fichiers POSIX",
+      "resume": "Sous Unix/Linux, FILE * de la libc n'est qu'une surcouche tamponnée au-dessus des appels système POSIX (open, read, write, lseek, close) manipulant des entiers appelés descripteurs de fichiers (fd).",
+      "sections": [
+        {
+          "id": "s7_1_posix_fds",
+          "titre": "7.1 Appels système POSIX, écritures partielles et EINTR",
+          "explications": [
+            "Un descripteur de fichier (fd) est un entier >= 0 servant d'indice dans la table des fichiers ouverts du processus côté noyau (0=stdin, 1=stdout, 2=stderr).",
+            "Contrairement à stdio.h, read() et write() n'utilisent AUCUN tampon utilisateur : chaque appel traverse la frontière user/kernel. De plus, read() et write() peuvent transférer MOINS d'octets que demandé (lecture/écriture partielle, ou interruption par signal avec errno == EINTR).",
+            "On peut récupérer le fd d'un FILE * via fileno(f) (POSIX), mais il faut éviter de mélanger read/write et fread/fgets sur le même fichier à cause du tampon interne désynchronisé."
+          ],
+          "tableaux": [
+            {
+              "titre": "Correspondance stdio.h (ISO C) vs POSIX (<fcntl.h> / <unistd.h>)",
+              "colonnes": [
+                "Opération",
+                "ISO C (<stdio.h>)",
+                "POSIX (appels système)"
+              ],
+              "lignes": [
+                [
+                  "Identifiant",
+                  "FILE * (pointeur opaque)",
+                  "int fd (indice >= 0)"
+                ],
+                [
+                  "Ouverture",
+                  "fopen(path, \"rb\")",
+                  "open(path, O_RDONLY)"
+                ],
+                [
+                  "Lecture",
+                  "fread(buf, 1, n, f)",
+                  "read(fd, buf, n)"
+                ],
+                [
+                  "Écriture",
+                  "fwrite(buf, 1, n, f)",
+                  "write(fd, buf, n)"
+                ],
+                [
+                  "Positionnement",
+                  "fseek(f, off, SEEK_SET)",
+                  "lseek(fd, off, SEEK_SET)"
+                ],
+                [
+                  "Fermeture",
+                  "fclose(f)",
+                  "close(fd)"
+                ]
+              ]
+            }
+          ],
+          "illustrations": [
+            {
+              "id": "ill_posix_layers",
+              "titre": "Empilement Espace Utilisateur / Espace Noyau",
+              "type": "svg_schema",
+              "legende": "La libc regroupe des milliers d'appels fputc() en un seul write(fd, buf, 4096) pour amortir le coût de passage en mode noyau.",
+              "ascii": "[Code C: fputc] -> [libc: FILE* {fd, buf[4096]}] --syscall--> [Kernel: fd table -> inode -> SSD]",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 245\" width=\"800\" height=\"245\" font-family=\"monospace, sans-serif\">\n  <rect width=\"800\" height=\"245\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n  <text x=\"400\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Couches logicielles : stdio.h (FILE *) au-dessus des appels système POSIX</text>\n\n  <rect x=\"28\" y=\"46\" width=\"744\" height=\"86\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <text x=\"44\" y=\"66\" font-size=\"11\" font-weight=\"bold\" fill=\"#1e3a8a\">ESPACE UTILISATEUR (User Space)</text>\n  <rect x=\"52\" y=\"76\" width=\"290\" height=\"44\" rx=\"6\" fill=\"#ffffff\" stroke=\"#3b82f6\"/>\n  <text x=\"197\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">Votre code C / OCaml</text>\n  <text x=\"197\" y=\"112\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">fprintf / fread / input_line</text>\n\n  <rect x=\"408\" y=\"76\" width=\"340\" height=\"44\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\"/>\n  <text x=\"578\" y=\"96\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#92400e\">libc : struct FILE { int fd; char *buf; ... }</text>\n  <text x=\"578\" y=\"112\" text-anchor=\"middle\" font-size=\"10\" fill=\"#b45309\">Réduit le nombre de syscalls grâce au buffer</text>\n  <line x1=\"342\" y1=\"98\" x2=\"406\" y2=\"98\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n\n  <line x1=\"28\" y1=\"142\" x2=\"772\" y2=\"142\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"8 4\"/>\n  <text x=\"400\" y=\"138\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#dc2626\">Frontière utilisateur / noyau (coût changement de contexte ~100ns–1µs)</text>\n\n  <rect x=\"28\" y=\"150\" width=\"744\" height=\"78\" rx=\"8\" fill=\"#d1fae5\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n  <text x=\"44\" y=\"170\" font-size=\"11\" font-weight=\"bold\" fill=\"#065f46\">ESPACE NOYAU (Kernel Space — POSIX)</text>\n  <rect x=\"52\" y=\"178\" width=\"210\" height=\"38\" rx=\"6\" fill=\"#ffffff\" stroke=\"#10b981\"/>\n  <text x=\"157\" y=\"201\" text-anchor=\"middle\" font-size=\"11\" fill=\"#064e3b\">open() read() write() close()</text>\n  <rect x=\"295\" y=\"178\" width=\"220\" height=\"38\" rx=\"6\" fill=\"#ffffff\" stroke=\"#10b981\"/>\n  <text x=\"405\" y=\"201\" text-anchor=\"middle\" font-size=\"11\" fill=\"#064e3b\">Table des fd → inode + offset</text>\n  <rect x=\"548\" y=\"178\" width=\"200\" height=\"38\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"/>\n  <text x=\"648\" y=\"201\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e293b\">Système de fichiers / SSD</text>\n  <line x1=\"262\" y1=\"197\" x2=\"295\" y2=\"197\" stroke=\"#059669\" stroke-width=\"2\"/>\n  <line x1=\"515\" y1=\"197\" x2=\"548\" y2=\"197\" stroke=\"#059669\" stroke-width=\"2\"/>\n</svg>"
+            }
+          ],
+          "blocs_code": [
+            {
+              "id": "code_ch7_posix_write_all",
+              "titre": "Boucle POSIX write_all() gérant les écritures partielles et EINTR",
+              "langage": "c",
+              "niveau": "approfondissement",
+              "description": "Exemple pédagogique montrant pourquoi les appels système bruts demandent plus de soin que stdio.h (compilé sous Linux/macOS).",
+              "code": "#define _POSIX_C_SOURCE 200809L\n#include <errno.h>\n#include <fcntl.h>\n#include <stdio.h>\n#include <unistd.h>\n\n/* Écrit impérativement tous les 'len' octets, ou retourne -1 */\nssize_t write_all(int fd, const unsigned char *buf, size_t len) {\n    size_t total = 0;\n    while (total < len) {\n        ssize_t n = write(fd, buf + total, len - total);\n        if (n < 0) {\n            if (errno == EINTR) continue; /* Interrompu par un signal : on réessaie */\n            return -1;\n        }\n        total += (size_t)n;\n    }\n    return (ssize_t)total;\n}\n\nint copier_posix(const char *src, const char *dst) {\n    int fd_in = open(src, O_RDONLY);\n    if (fd_in < 0) { perror(\"open src\"); return -1; }\n\n    /* O_TRUNC écrase, 0644 = rw-r--r-- (filtré par umask) */\n    int fd_out = open(dst, O_WRONLY | O_CREAT | O_TRUNC, 0644);\n    if (fd_out < 0) { perror(\"open dst\"); close(fd_in); return -1; }\n\n    unsigned char buf[8192];\n    ssize_t lus;\n    int ok = 0;\n    while ((lus = read(fd_in, buf, sizeof buf)) != 0) {\n        if (lus < 0) {\n            if (errno == EINTR) continue;\n            perror(\"read\");\n            ok = -1;\n            break;\n        }\n        if (write_all(fd_out, buf, (size_t)lus) < 0) {\n            perror(\"write_all\");\n            ok = -1;\n            break;\n        }\n    }\n\n    if (close(fd_out) < 0) { perror(\"close dst\"); ok = -1; }\n    close(fd_in);\n    return ok;\n}",
+              "compilation": "gcc -std=c11 -Wall -Wextra -Werror -c posix_copy.c",
+              "points_cles": [
+                "Sous POSIX, O_CREAT exige obligatoirement un 3e argument mode (ex: 0644).",
+                "write() retourne ssize_t (signé) afin de pouvoir signaler -1 en cas d'erreur."
+              ]
+            }
+          ],
+          "pieges_classiques": [
+            "Oublier que read() peut retourner -1 (avec errno == EINTR) : le traiter comme 0 (EOF) tronquerait silencieusement les données.",
+            "Mélanger fread() et read() sur le même fichier ouvert : résultats incohérents à cause du décalage du buffer stdio."
+          ]
+        }
+      ]
+    }
+  ],
+  "exercices_corriges": [
+    {
+      "id": "ex01_wc_clone",
+      "titre": "Clone minimaliste de wc (lignes, mots, octets)",
+      "difficulte": "facile",
+      "type_concours": "TP",
+      "langage": "c",
+      "enonce": "Écrire un programme C qui compte le nombre de lignes ('\\n'), de mots (suites maximales de caractères non-blancs au sens de isspace) et d'octets pour chaque fichier passé en argument, ou sur stdin s'il n'y a aucun argument. Afficher aussi le total s'il y a plusieurs fichiers.",
+      "indices": [
+        "Utiliser un automate à deux états (dans_mot : booléen 0/1).",
+        "Lire avec int c = fgetc(f) et caster en (unsigned char) pour isspace()."
+      ],
+      "code_solution": {
+        "langage": "c",
+        "code": "#include <ctype.h>\n#include <stdbool.h>\n#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct {\n    size_t lignes;\n    size_t mots;\n    size_t octets;\n} Stats;\n\nstatic Stats compter_flux(FILE *f) {\n    Stats s = {0, 0, 0};\n    bool dans_mot = false;\n    int c;\n    while ((c = fgetc(f)) != EOF) {\n        s.octets++;\n        if (c == '\\n') s.lignes++;\n        if (isspace((unsigned char)c)) {\n            dans_mot = false;\n        } else if (!dans_mot) {\n            dans_mot = true;\n            s.mots++;\n        }\n    }\n    return s;\n}\n\nint main(int argc, char *argv[]) {\n    if (argc == 1) {\n        Stats s = compter_flux(stdin);\n        printf(\"%7zu %7zu %7zu\\n\", s.lignes, s.mots, s.octets);\n        return EXIT_SUCCESS;\n    }\n    Stats total = {0, 0, 0};\n    int err = 0;\n    for (int i = 1; i < argc; i++) {\n        FILE *f = fopen(argv[i], \"rb\");\n        if (!f) { perror(argv[i]); err = 1; continue; }\n        Stats s = compter_flux(f);\n        if (ferror(f)) { perror(argv[i]); err = 1; }\n        fclose(f);\n        printf(\"%7zu %7zu %7zu %s\\n\", s.lignes, s.mots, s.octets, argv[i]);\n        total.lignes += s.lignes;\n        total.mots   += s.mots;\n        total.octets += s.octets;\n    }\n    if (argc > 2) {\n        printf(\"%7zu %7zu %7zu total\\n\", total.lignes, total.mots, total.octets);\n    }\n    return err ? EXIT_FAILURE : EXIT_SUCCESS;\n}"
+      },
+      "complexite": {
+        "temps": "O(N) où N est la taille totale en octets des fichiers lus.",
+        "espace": "O(1) (hors tampon stdio interne de taille constante)."
+      },
+      "commentaires": [
+        "On ouvre en \"rb\" pour compter exactement le nombre réel d'octets sur disque (même sous Windows)."
+      ]
+    },
+    {
+      "id": "ex02_csv_stats",
+      "titre": "Analyse d'un fichier CSV de mesures (min, max, moyenne, médiane)",
+      "difficulte": "moyen",
+      "type_concours": "Colle",
+      "langage": "c",
+      "enonce": "Lire un fichier CSV de mesures de la forme 'capteur;valeur' (nb inconnu de lignes), ignorer l'en-tête et les lignes vides/commentées ('#'), stocker dynamiquement les valeurs valides et afficher min, max, moyenne et médiane (avec qsort).",
+      "indices": [
+        "Stocker les double dans un tableau dynamique qui double de capacité (realloc).",
+        "Utiliser qsort() avec un comparateur qui évite le débordement/perte de précision (ne pas faire return (int)(a-b) !)."
+      ],
+      "code_solution": {
+        "langage": "c",
+        "code": "#include <stdio.h>\n#include <stdlib.h>\n\nstatic int cmp_double(const void *pa, const void *pb) {\n    double a = *(const double *)pa;\n    double b = *(const double *)pb;\n    return (a > b) - (a < b); /* Idiome sûr : renvoie -1, 0 ou +1 */\n}\n\nint main(int argc, char *argv[]) {\n    if (argc != 2) {\n        fprintf(stderr, \"Usage : %s <mesures.csv>\\n\", argv[0]);\n        return EXIT_FAILURE;\n    }\n    FILE *f = fopen(argv[1], \"r\");\n    if (!f) { perror(argv[1]); return EXIT_FAILURE; }\n\n    size_t n = 0, cap = 16;\n    double *vals = malloc(cap * sizeof *vals);\n    if (!vals) { fclose(f); return EXIT_FAILURE; }\n\n    char ligne[256];\n    while (fgets(ligne, (int)sizeof ligne, f)) {\n        if (ligne[0] == '\\n' || ligne[0] == '#') continue;\n        double v;\n        char capteur[64];\n        if (sscanf(ligne, \" %63[^;];%lf\", capteur, &v) != 2) continue;\n        if (n == cap) {\n            cap *= 2;\n            double *tmp = realloc(vals, cap * sizeof *vals);\n            if (!tmp) { perror(\"realloc\"); free(vals); fclose(f); return EXIT_FAILURE; }\n            vals = tmp;\n        }\n        vals[n++] = v;\n    }\n    fclose(f);\n\n    if (n == 0) {\n        fprintf(stderr, \"Aucune mesure valide.\\n\");\n        free(vals);\n        return EXIT_FAILURE;\n    }\n\n    qsort(vals, n, sizeof *vals, cmp_double);\n    double somme = 0.0;\n    for (size_t i = 0; i < n; i++) somme += vals[i];\n    double mediane = (n % 2 == 1) ? vals[n / 2] : 0.5 * (vals[n / 2 - 1] + vals[n / 2]);\n\n    printf(\"n=%zu  min=%.3f  max=%.3f  moy=%.3f  med=%.3f\\n\",\n           n, vals[0], vals[n - 1], somme / (double)n, mediane);\n    free(vals);\n    return EXIT_SUCCESS;\n}"
+      },
+      "complexite": {
+        "temps": "O(n log n) dominé par qsort().",
+        "espace": "O(n) pour stocker les n mesures."
+      },
+      "commentaires": [
+        "L'expression (a > b) - (a < b) marche pour tous les réels finis (même très petits comme 0.001 ou immenses)."
+      ]
+    },
+    {
+      "id": "ex03_reverse_int32_inplace",
+      "titre": "Inversion in-place d'un fichier binaire d'entiers int32_t",
+      "difficulte": "moyen",
+      "type_concours": "DS",
+      "langage": "c",
+      "enonce": "Écrire une fonction inverser_fichier(const char *path) qui renverse l'ordre des int32_t contenus dans un fichier binaire DIRECTEMENT sur le disque (en espace mémoire O(1), sans charger tout le fichier en RAM).",
+      "indices": [
+        "Ouvrir en \"r+b\". Déterminer n = taille_octets / 4 avec fseek(SEEK_END) + ftell.",
+        "Pour i de 0 à n/2 - 1 : lire x = tab[i] et y = tab[n-1-i], puis réécrire y en i et x en n-1-i."
+      ],
+      "code_solution": {
+        "langage": "c",
+        "code": "#include <stdint.h>\n#include <stdio.h>\n\nstatic int lire_i32_at(FILE *f, size_t idx, int32_t *out) {\n    if (fseek(f, (long)(idx * sizeof(int32_t)), SEEK_SET) != 0) return -1;\n    return fread(out, sizeof(int32_t), 1, f) == 1 ? 0 : -1;\n}\n\nstatic int ecrire_i32_at(FILE *f, size_t idx, int32_t val) {\n    if (fseek(f, (long)(idx * sizeof(int32_t)), SEEK_SET) != 0) return -1;\n    return fwrite(&val, sizeof(int32_t), 1, f) == 1 ? 0 : -1;\n}\n\nint inverser_fichier(const char *path) {\n    FILE *f = fopen(path, \"r+b\");\n    if (!f) { perror(path); return -1; }\n\n    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return -1; }\n    long sz = ftell(f);\n    if (sz < 0 || (size_t)sz % sizeof(int32_t) != 0) {\n        fclose(f);\n        return -1;\n    }\n    size_t n = (size_t)sz / sizeof(int32_t);\n\n    for (size_t i = 0; i < n / 2; i++) {\n        size_t j = n - 1 - i;\n        int32_t a, b;\n        if (lire_i32_at(f, i, &a) != 0 || lire_i32_at(f, j, &b) != 0\n            || ecrire_i32_at(f, i, b) != 0 || ecrire_i32_at(f, j, a) != 0) {\n            perror(\"E/S inversion\");\n            fclose(f);\n            return -1;\n        }\n    }\n    return fclose(f) == EOF ? -1 : 0;\n}"
+      },
+      "complexite": {
+        "temps": "O(n) échanges (chacun faisant 4 fseek + 2 fread + 2 fwrite).",
+        "espace": "O(1) en mémoire centrale."
+      },
+      "commentaires": [
+        "Chaque appel passe par fseek(), ce qui respecte automatiquement la règle d'alternance lecture/écriture du mode \"r+b\"."
+      ]
+    },
+    {
+      "id": "ex04_serialize_bst",
+      "titre": "Sérialisation et reconstruction d'un arbre binaire (sans pointeurs !)",
+      "difficulte": "difficile",
+      "type_concours": "TP",
+      "langage": "c",
+      "enonce": "Sauvegarder un arbre binaire d'entiers int32_t dans un fichier binaire avec en-tête magique ('ARBR'), puis le reconstruire exactement à l'identique. Interdiction de stocker des adresses mémoire.",
+      "indices": [
+        "Parcours préfixe avec un marqueur d'1 octet : 0 = arbre vide (NULL), 1 = nœud interne suivi de la valeur int32_t puis des sous-arbres gauche et droit.",
+        "Cette représentation est bijective et permet de reconstruire la topologie exacte en O(n)."
+      ],
+      "code_solution": {
+        "langage": "c",
+        "code": "#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct Node {\n    int32_t val;\n    struct Node *gauche;\n    struct Node *droit;\n} Node;\n\nstatic const unsigned char MAGIC[4] = {'A', 'R', 'B', 'R'};\n\nstatic int sauver_rec(FILE *f, const Node *t) {\n    if (t == NULL) {\n        return fputc(0, f) == 0 ? 0 : -1; /* Sentinelle NULL */\n    }\n    if (fputc(1, f) != 1) return -1;\n    if (fwrite(&t->val, sizeof t->val, 1, f) != 1) return -1;\n    if (sauver_rec(f, t->gauche) != 0) return -1;\n    return sauver_rec(f, t->droit);\n}\n\nint sauver_arbre(const char *path, const Node *racine) {\n    FILE *f = fopen(path, \"wb\");\n    if (!f) return -1;\n    int ok = (fwrite(MAGIC, 1, 4, f) == 4 && sauver_rec(f, racine) == 0) ? 0 : -1;\n    if (fclose(f) == EOF) ok = -1;\n    return ok;\n}\n\nstatic void liberer_arbre(Node *t) {\n    if (!t) return;\n    liberer_arbre(t->gauche);\n    liberer_arbre(t->droit);\n    free(t);\n}\n\nstatic int charger_rec(FILE *f, Node **out) {\n    int tag = fgetc(f);\n    if (tag == 0) { *out = NULL; return 0; }\n    if (tag != 1) return -1; /* EOF prématuré ou fichier corrompu */\n\n    Node *n = malloc(sizeof *n);\n    if (!n) return -1;\n    n->gauche = n->droit = NULL;\n\n    if (fread(&n->val, sizeof n->val, 1, f) != 1\n        || charger_rec(f, &n->gauche) != 0\n        || charger_rec(f, &n->droit) != 0) {\n        liberer_arbre(n);\n        return -1;\n    }\n    *out = n;\n    return 0;\n}\n\nint charger_arbre(const char *path, Node **racine) {\n    FILE *f = fopen(path, \"rb\");\n    if (!f) return -1;\n    unsigned char hdr[4];\n    int ok = -1;\n    if (fread(hdr, 1, 4, f) == 4 && memcmp(hdr, MAGIC, 4) == 0) {\n        ok = charger_rec(f, racine);\n    }\n    fclose(f);\n    return ok;\n}"
+      },
+      "complexite": {
+        "temps": "O(n) pour la sauvegarde et la reconstruction.",
+        "espace": "O(h) sur la pile d'appels (h = hauteur), taille du fichier = 4 + (2n + 1) + 4n = 6n + 5 octets (contre beaucoup plus avec pointeurs)."
+      },
+      "commentaires": [
+        "Vérifier le 'magic header' permet de rejeter instantanément un fichier du mauvais type.",
+        "Pour un format multi-architectures, remplacer fwrite(&t->val) par write_u32_be() du chapitre 5."
+      ]
+    },
+    {
+      "id": "ex05_ocaml_graphe_dot",
+      "titre": "Lecture d'un graphe en OCaml et export au format Graphviz (.dot)",
+      "difficulte": "moyen",
+      "type_concours": "Colle",
+      "langage": "ocaml",
+      "enonce": "Lire un fichier décrivant un graphe orienté : première ligne 'n m' (sommets 0..n-1, nombre d'arêtes m), puis m lignes 'u v'. Construire le tableau des listes d'adjacence puis écrire un fichier .dot visualisable avec Graphviz.",
+      "indices": [
+        "Utiliser Scanf.Scanning.open_in et Array.make n [].",
+        "Fermer proprement les deux canaux avec Fun.protect."
+      ],
+      "code_solution": {
+        "langage": "ocaml",
+        "code": "let lire_graphe (chemin : string) : int list array =\n  let sb = Scanf.Scanning.open_in chemin in\n  Fun.protect\n    ~finally:(fun () -> Scanf.Scanning.close_in sb)\n    (fun () ->\n       let n, m = Scanf.bscanf sb \" %d %d\" (fun n m -> (n, m)) in\n       let adj = Array.make n [] in\n       for _ = 1 to m do\n         let u, v = Scanf.bscanf sb \" %d %d\" (fun u v -> (u, v)) in\n         if u < 0 || u >= n || v < 0 || v >= n then\n           failwith \"Sommet hors bornes\";\n         adj.(u) <- v :: adj.(u)\n       done;\n       Array.map List.rev adj)\n\nlet exporter_dot (chemin : string) (adj : int list array) : unit =\n  let oc = open_out chemin in\n  Fun.protect\n    ~finally:(fun () -> close_out_noerr oc)\n    (fun () ->\n       Printf.fprintf oc \"digraph G {\\n\";\n       Array.iteri (fun u voisins ->\n         Printf.fprintf oc \"  %d;\\n\" u;\n         List.iter (fun v -> Printf.fprintf oc \"  %d -> %d;\\n\" u v) voisins\n       ) adj;\n       Printf.fprintf oc \"}\\n\")\n\nlet () =\n  let adj = lire_graphe \"graphe.txt\" in\n  exporter_dot \"graphe.dot\" adj"
+      },
+      "complexite": {
+        "temps": "O(n + m).",
+        "espace": "O(n + m)."
+      },
+      "commentaires": [
+        "On peut ensuite exécuter 'dot -Tsvg graphe.dot -o graphe.svg' pour générer le dessin du graphe."
+      ]
+    }
+  ],
+  "aide_memoire": {
+    "tableau_modes_fopen": [
+      {
+        "mode": "\"r\" / \"rb\"",
+        "effet": "Lecture seule, échoue si absent."
+      },
+      {
+        "mode": "\"w\" / \"wb\"",
+        "effet": "Écriture seule, crée ou TRONQUE à 0."
+      },
+      {
+        "mode": "\"a\" / \"ab\"",
+        "effet": "Ajout seul en fin de fichier, crée si absent."
+      },
+      {
+        "mode": "\"r+\" / \"r+b\"",
+        "effet": "Lecture/écriture, échoue si absent, conserve le contenu."
+      },
+      {
+        "mode": "\"w+\" / \"w+b\"",
+        "effet": "Lecture/écriture, crée ou TRONQUE à 0."
+      },
+      {
+        "mode": "\"a+\" / \"a+b\"",
+        "effet": "Lecture depuis le début / écriture forcée en fin."
+      }
+    ],
+    "fonctions_c_stdio": [
+      {
+        "signature": "FILE *fopen(const char *path, const char *mode)",
+        "retour_erreur": "NULL (+ errno)"
+      },
+      {
+        "signature": "int fclose(FILE *stream)",
+        "retour_erreur": "EOF (+ errno)"
+      },
+      {
+        "signature": "int fgetc(FILE *stream)",
+        "retour_erreur": "EOF (retourne int !)"
+      },
+      {
+        "signature": "int fputc(int c, FILE *stream)",
+        "retour_erreur": "EOF"
+      },
+      {
+        "signature": "char *fgets(char *s, int size, FILE *stream)",
+        "retour_erreur": "NULL"
+      },
+      {
+        "signature": "int fputs(const char *s, FILE *stream)",
+        "retour_erreur": "EOF"
+      },
+      {
+        "signature": "int fscanf(FILE *stream, const char *fmt, ...)",
+        "retour_erreur": "< nb attendu ou EOF"
+      },
+      {
+        "signature": "size_t fread(void *ptr, size_t size, size_t nmemb, FILE *f)",
+        "retour_erreur": "< nmemb (vérifier feof/ferror)"
+      },
+      {
+        "signature": "size_t fwrite(const void *ptr, size_t size, size_t nmemb, FILE *f)",
+        "retour_erreur": "< nmemb"
+      },
+      {
+        "signature": "int fseek(FILE *stream, long offset, int whence)",
+        "retour_erreur": "!= 0"
+      },
+      {
+        "signature": "long ftell(FILE *stream)",
+        "retour_erreur": "-1L"
+      },
+      {
+        "signature": "void rewind(FILE *stream)",
+        "retour_erreur": "void (clearerr inclus)"
+      },
+      {
+        "signature": "int fflush(FILE *stream)",
+        "retour_erreur": "EOF (UB sur flux lecture)"
+      },
+      {
+        "signature": "int remove(const char *path) / int rename(old, new)",
+        "retour_erreur": "!= 0 (+ errno)"
+      }
+    ],
+    "fonctions_ocaml_io": [
+      {
+        "fonction": "open_in / open_in_bin : string -> in_channel",
+        "note": "Lève Sys_error si échec"
+      },
+      {
+        "fonction": "open_out / open_out_bin : string -> out_channel",
+        "note": "Crée ou tronque"
+      },
+      {
+        "fonction": "input_line : in_channel -> string",
+        "note": "Retire '\\n', lève End_of_file"
+      },
+      {
+        "fonction": "input : in_channel -> bytes -> int -> int -> int",
+        "note": "Retourne 0 à EOF"
+      },
+      {
+        "fonction": "output_string : out_channel -> string -> unit",
+        "note": "Écriture texte"
+      },
+      {
+        "fonction": "Printf.fprintf / Printf.eprintf",
+        "note": "Formatage typé statiquement"
+      },
+      {
+        "fonction": "Scanf.Scanning.open_in / Scanf.bscanf",
+        "note": "Lève End_of_file ou Scan_failure"
+      },
+      {
+        "fonction": "seek_in / pos_in / in_channel_length",
+        "note": "Accès aléatoire (binaire recommandé)"
+      },
+      {
+        "fonction": "close_in / close_out / close_in_noerr / close_out_noerr",
+        "note": "Coupler avec Fun.protect"
+      }
+    ],
+    "checklist_secu_et_memoire": [
+      "Toujours tester le retour de fopen() avant d'utiliser le FILE *.",
+      "Toujours stocker fgetc() dans un int, jamais dans un char.",
+      "Ne jamais écrire while (!feof(f)) ni appeler gets() ou fflush(stdin).",
+      "Borner les largeurs %s dans scanf/fscanf/sscanf (ex: %63s).",
+      "Intercaler fseek()/fflush() entre lecture et écriture en mode \"+\".",
+      "Mettre f = NULL après fclose(f) et vérifier fclose(f) == 0 sur un flux d'écriture.",
+      "Ne jamais sérialiser un pointeur ni oublier d'initialiser le padding (memset) avant fwrite().",
+      "En OCaml, garantir la fermeture avec Fun.protect et écrire les boucles de lecture en récursion terminale."
+    ]
+  },
+  "quiz_auto_evaluation": [
+    {
+      "id": "q01",
+      "question": "Quel est le bug dans l'extrait suivant lorsqu'il lit un fichier binaire contenant l'octet 0xFF ?",
+      "code_contexte": "char c;\nwhile ((c = fgetc(f)) != EOF) { count++; }",
+      "choix": [
+        "fgetc ne fonctionne pas sur les fichiers binaires.",
+        "EOF vaut 0 donc la boucle s'arrête au premier octet nul.",
+        "c doit être de type int : si char est signé, 0xFF == -1 == EOF (arrêt prématuré) ; si non signé, c != EOF est toujours vrai.",
+        "Il manque un appel à fflush(f) avant la boucle."
+      ],
+      "reponse_index": 2,
+      "explication": "fgetc() retourne un int dans {EOF} ∪ [0..255]. Le tronquer dans un char perd la distinction entre la donnée valide 0xFF et la sentinelle EOF (-1)."
+    },
+    {
+      "id": "q02",
+      "question": "Dans un fichier contenant \"10 20\\n\", qu'affiche `int x; while (!feof(f)) { fscanf(f, \"%d\", &x); printf(\"%d \", x); }` ?",
+      "code_contexte": "FILE *f = fopen(\"t.txt\", \"r\"); /* contient \"10 20\\n\" */",
+      "choix": [
+        "10 20 ",
+        "10 20 20 ",
+        "10 ",
+        "Rien du tout"
+      ],
+      "reponse_index": 1,
+      "explication": "Après avoir lu 20, EOF n'a pas encore été atteint à cause du '\\n'. La 3e itération entre dans la boucle, fscanf échoue sur EOF sans modifier x (qui vaut toujours 20) et affiche 20 une seconde fois !"
+    },
+    {
+      "id": "q03",
+      "question": "Que fait exactement `fopen(\"data.txt\", \"w+\")` si le fichier existe déjà et contient 10 Ko ?",
+      "code_contexte": "FILE *f = fopen(\"data.txt\", \"w+\");",
+      "choix": [
+        "Il échoue et retourne NULL.",
+        "Il conserve les 10 Ko et place le curseur à la fin.",
+        "Il conserve les 10 Ko et place le curseur au début.",
+        "Il efface immédiatement le contenu (taille 0) et autorise lecture et écriture."
+      ],
+      "reponse_index": 3,
+      "explication": "Les modes \"w\" et \"w+\" tronquent toujours le fichier existant à 0 octet. Pour lire/modifier sans écraser, utiliser \"r+\"."
+    },
+    {
+      "id": "q04",
+      "question": "Quelle valeur retourne `fread(buf, 4, 10, f)` si le fichier ne contient que 22 octets ?",
+      "code_contexte": "int32_t buf[10]; size_t r = fread(buf, 4, 10, f);",
+      "choix": [
+        "22",
+        "5 (nombre d'éléments complets de 4 octets lus)",
+        "10",
+        "EOF (-1)"
+      ],
+      "reponse_index": 1,
+      "explication": "fread() retourne le nombre d'éléments COMPLETS de taille size (ici 4 octets) transférés : 22 / 4 = 5 (2 octets partiels restent dans la fin de lecture)."
+    },
+    {
+      "id": "q05",
+      "question": "En C, quel spécificateur est correct pour lire un `double d` avec `fscanf` ?",
+      "code_contexte": "double d; fscanf(f, ???, &d);",
+      "choix": [
+        "\"%f\"",
+        "\"%d\"",
+        "\"%lf\"",
+        "\"%ld\""
+      ],
+      "reponse_index": 2,
+      "explication": "En scanf/fscanf, \"%f\" attend un float* et \"%lf\" attend un double*. (La promotion float→double n'existe que pour printf, pas scanf.)"
+    },
+    {
+      "id": "q06",
+      "question": "Quel flux ne doit PAS être tamponné (_IONBF) par défaut ?",
+      "code_contexte": "stdin / stdout / stderr",
+      "choix": [
+        "stdin",
+        "stdout",
+        "stderr",
+        "Tous les fichiers ouverts en \"r\""
+      ],
+      "reponse_index": 2,
+      "explication": "stderr est non tamponné (_IONBF) afin que les messages d'erreur apparaissent immédiatement même sans '\\n' ni crash propre."
+    },
+    {
+      "id": "q07",
+      "question": "En OCaml, comment écrit-on une lecture complète de fichier en récursion terminale ?",
+      "code_contexte": "input_line ic lève End_of_file à la fin.",
+      "choix": [
+        "try aux (input_line ic :: acc) with End_of_file -> List.rev acc",
+        "match input_line ic with | l -> aux (l :: acc) | exception End_of_file -> List.rev acc",
+        "while not (eof ic) do ... done",
+        "match input_line ic with | None -> acc | Some l -> aux (l :: acc)"
+      ],
+      "reponse_index": 1,
+      "explication": "Le motif '| exception End_of_file ->' isole l'appel récursif aux hors du gestionnaire try/with, ce qui permet au compilateur d'optimiser la récursion terminale."
+    },
+    {
+      "id": "q08",
+      "question": "Quelle commande shell redirige à la fois stdout ET stderr vers `tout.log` ?",
+      "code_contexte": "./prog ...",
+      "choix": [
+        "./prog 2>&1 > tout.log",
+        "./prog > tout.log 2>&1",
+        "./prog > tout.log | stderr",
+        "./prog 1>2 tout.log"
+      ],
+      "reponse_index": 1,
+      "explication": "Les redirections s'évaluent de gauche à droite : '> tout.log' fait d'abord pointer fd 1 vers tout.log, puis '2>&1' duplique fd 1 vers fd 2."
+    }
+  ]
+}

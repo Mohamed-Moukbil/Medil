@@ -1,0 +1,778 @@
+{
+  "metadata": {
+    "titre": "Discipline de programmation — Informatique MP2I",
+    "sous_titre": "Écrire du code lisible, spécifié, prouvé, sûr, modulaire et testable en C (C11) et en OCaml",
+    "niveau": "CPGE MP2I (1re année)",
+    "matiere": "Informatique",
+    "langages": [
+      "C (norme C11)",
+      "OCaml"
+    ],
+    "version": "1.0.0",
+    "date_generation": "2026-12-17",
+    "objectifs_pedagogiques": [
+      "Appliquer des conventions strictes de nommage, de formatage et de décomposition (SRP/DRY).",
+      "Spécifier toute fonction par ses préconditions, postconditions et invariants de représentation.",
+      "Prouver la correction partielle (invariants, récurrence) et la terminaison (variants, ordre bien fondé).",
+      "Exploiter le typage fort (OCaml) et la programmation défensive (C) pour empêcher les états invalides.",
+      "Maîtriser le cycle de vie mémoire en C (pile, tas, ownership, const, sanitizers) sans UB ni fuite.",
+      "Écrire du code OCaml idiomatique, immuable, récursif terminal et encapsulé dans des modules.",
+      "Tester (unitaires, cas limites, tests différentiels) et déboguer méthodiquement (gdb, ASan, Valgrind).",
+      "Éviter les pièges classiques évalués en TP, colles et concours (X-ENS, Mines-Ponts, Centrale, CCINP)."
+    ],
+    "format_rendu_recommande": {
+      "code_blocks": "Afficher avec coloration syntaxique selon le champ 'langage' (c, ocaml, bash, makefile). Utiliser 'mauvais_code' vs 'bon_code' pour les comparaisons côte à côte.",
+      "illustrations_svg": "Chaque champ 'svg' contient un SVG autonome valide (avec animations SMIL <animate> lorsque 'anime' vaut true) à injecter directement dans le DOM.",
+      "animations_frames": "Chaque liste 'frames' représente une trace pas-à-pas exploitable par un lecteur interactif (boutons Précédent / Suivant / Lecture)."
+    }
+  },
+  "table_des_matieres": [
+    {
+      "id": "chap_01",
+      "titre": "Lisibilité, conventions et décomposition",
+      "langages": [
+        "C",
+        "OCaml"
+      ],
+      "duree_estimee_min": 45
+    },
+    {
+      "id": "chap_02",
+      "titre": "Spécification et programmation par contrat",
+      "langages": [
+        "C",
+        "OCaml"
+      ],
+      "duree_estimee_min": 60
+    },
+    {
+      "id": "chap_03",
+      "titre": "Correction, invariants, variants et terminaison",
+      "langages": [
+        "C",
+        "OCaml"
+      ],
+      "duree_estimee_min": 90
+    },
+    {
+      "id": "chap_04",
+      "titre": "Typage fort et sûreté du code",
+      "langages": [
+        "C",
+        "OCaml"
+      ],
+      "duree_estimee_min": 60
+    },
+    {
+      "id": "chap_05",
+      "titre": "Discipline mémoire et pointeurs en C",
+      "langages": [
+        "C"
+      ],
+      "duree_estimee_min": 90
+    },
+    {
+      "id": "chap_06",
+      "titre": "Discipline fonctionnelle et récursivité terminale en OCaml",
+      "langages": [
+        "OCaml"
+      ],
+      "duree_estimee_min": 80
+    },
+    {
+      "id": "chap_07",
+      "titre": "Tests, débogage et outillage MP2I",
+      "langages": [
+        "C",
+        "OCaml",
+        "Bash",
+        "Makefile"
+      ],
+      "duree_estimee_min": 75
+    },
+    {
+      "id": "chap_08",
+      "titre": "Modularité et compilation séparée",
+      "langages": [
+        "C",
+        "OCaml"
+      ],
+      "duree_estimee_min": 60
+    },
+    {
+      "id": "chap_09",
+      "titre": "Anti-patterns et pièges éliminatoires de concours",
+      "langages": [
+        "C",
+        "OCaml"
+      ],
+      "duree_estimee_min": 60
+    }
+  ],
+  "chapitres": [
+    {
+      "id": "chap_01",
+      "numero": 1,
+      "titre": "Lisibilité, conventions et décomposition",
+      "resume": "Un programme est lu beaucoup plus souvent qu'il n'est écrit — y compris par un correcteur de concours. La discipline commence par le nommage, l'absence de nombres magiques, la découpe en fonctions courtes et des commentaires orientés intention.",
+      "points_cles": [
+        "Choisir des identifiants explicites (en snake_case en C et en OCaml) reflétant le rôle sémantique, pas le type.",
+        "Remplacer toute constante numérique non triviale par une constante nommée (#define / const / enum en C, let en OCaml).",
+        "Commenter le POURQUOI (invariant, contrainte métier, choix d'algo) et non le QUOI (paraphrase du code).",
+        "Principe SRP (Single Responsibility Principle) : une fonction = une tâche cohérente, idéalement < 30 lignes.",
+        "Principe DRY (Don't Repeat Yourself) : factoriser la logique dupliquée pour éviter les corrections partielles.",
+        "Éviter les variables globales mutables : elles cassent la localité du raisonnement et compliquent les tests."
+      ],
+      "illustrations": [
+        {
+          "id": "ill_srp",
+          "titre": "Décomposition modulaire : monolithe vs SRP",
+          "anime": false,
+          "type": "svg",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 270\" width=\"760\" height=\"270\">\n  <defs>\n    <marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#475569\"/>\n    </marker>\n  </defs>\n  <rect width=\"760\" height=\"270\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"380\" y=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Décomposition fonctionnelle : responsabilité unique (SRP)</text>\n  <!-- Bad monolith -->\n  <rect x=\"30\" y=\"55\" width=\"230\" height=\"185\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"145\" y=\"78\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#991b1b\">Fonction monolithe (à éviter)</text>\n  <rect x=\"50\" y=\"95\" width=\"190\" height=\"128\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#ef4444\"/>\n  <text x=\"145\" y=\"120\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#7f1d1d\">traiter_tout(t, n, x)</text>\n  <text x=\"65\" y=\"145\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#7f1d1d\">• Lit l'entrée clavier</text>\n  <text x=\"65\" y=\"164\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#7f1d1d\">• Trie et dédoublonne</text>\n  <text x=\"65\" y=\"183\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#7f1d1d\">• Calcule la médiane</text>\n  <text x=\"65\" y=\"202\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#7f1d1d\">• Affiche et modifie globals</text>\n  <!-- Arrow -->\n  <line x1=\"275\" y1=\"147\" x2=\"325\" y2=\"147\" stroke=\"#475569\" stroke-width=\"2.5\" marker-end=\"url(#arr)\"/>\n  <text x=\"300\" y=\"137\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#475569\">Refactor</text>\n  <!-- Good SRP -->\n  <rect x=\"338\" y=\"55\" width=\"392\" height=\"185\" rx=\"8\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"534\" y=\"78\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#166534\">Fonctions courtes, pures et testables</text>\n  <rect x=\"464\" y=\"92\" width=\"140\" height=\"36\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\"/>\n  <text x=\"534\" y=\"114\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" font-weight=\"bold\" fill=\"#14532d\">orchestrer()</text>\n  <line x1=\"490\" y1=\"128\" x2=\"405\" y2=\"164\" stroke=\"#475569\" stroke-width=\"1.5\" marker-end=\"url(#arr)\"/>\n  <line x1=\"534\" y1=\"128\" x2=\"534\" y2=\"164\" stroke=\"#475569\" stroke-width=\"1.5\" marker-end=\"url(#arr)\"/>\n  <line x1=\"578\" y1=\"128\" x2=\"663\" y2=\"164\" stroke=\"#475569\" stroke-width=\"1.5\" marker-end=\"url(#arr)\"/>\n  <rect x=\"352\" y=\"168\" width=\"106\" height=\"52\" rx=\"6\" fill=\"#ffffff\" stroke=\"#15803d\"/>\n  <text x=\"405\" y=\"190\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#0f172a\">lire_valeurs</text>\n  <text x=\"405\" y=\"207\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"9\" fill=\"#475569\">E/S isolées</text>\n  <rect x=\"478\" y=\"168\" width=\"112\" height=\"52\" rx=\"6\" fill=\"#ffffff\" stroke=\"#15803d\"/>\n  <text x=\"534\" y=\"190\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#0f172a\">trier_copie</text>\n  <text x=\"534\" y=\"207\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"9\" fill=\"#475569\">Calcul pur</text>\n  <rect x=\"610\" y=\"168\" width=\"106\" height=\"52\" rx=\"6\" fill=\"#ffffff\" stroke=\"#15803d\"/>\n  <text x=\"663\" y=\"190\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#0f172a\">calculer_med</text>\n  <text x=\"663\" y=\"207\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"9\" fill=\"#475569\">Pré/Post claires</text>\n</svg>",
+          "legende": "Séparer les entrées/sorties des calculs purs permet de tester unitairement chaque brique sans simuler de clavier ni de fichier."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "c1_nommage_avant_apres_c",
+          "titre": "Avant / Après : nommage, constantes nommées et décomposition en C",
+          "langage": "c",
+          "mauvais_code": "#include <stdio.h>\n\nint f(int *a, int n) {\n    int s = 0, c = 0;\n    for (int i = 0; i < n; i++) {\n        if (a[i] >= 0 && a[i] <= 20) { // note valide\n            s += a[i]; // ajoute a s\n            c++;       // incremente c\n        }\n    }\n    if (c == 0) return -1;\n    return s / c >= 10 ? 1 : 0;\n}",
+          "bon_code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n\nstatic const int NOTE_MIN = 0;\nstatic const int NOTE_MAX = 20;\nstatic const double SEUIL_ADMISSION = 10.0;\n\n/* Renvoie true si `note` appartient à [NOTE_MIN, NOTE_MAX]. */\nstatic bool est_note_valide(int note) {\n    return note >= NOTE_MIN && note <= NOTE_MAX;\n}\n\n/* Calcule la moyenne des notes valides dans `notes[0..taille-1]`.\n * Précondition : taille == 0 || notes != NULL.\n * Postcondition : renvoie true et écrit dans `*moyenne_out` s'il existe\n *   au moins une note valide ; renvoie false sinon (moyenne_out inchangé). */\nbool calculer_moyenne_valide(const int *notes, size_t taille, double *moyenne_out) {\n    assert(taille == 0 || notes != NULL);\n    assert(moyenne_out != NULL);\n\n    long somme = 0; /* long évite un débordement si taille est grand */\n    size_t nb_valides = 0;\n\n    for (size_t i = 0; i < taille; i++) {\n        if (est_note_valide(notes[i])) {\n            somme += notes[i];\n            nb_valides++;\n        }\n    }\n\n    if (nb_valides == 0) {\n        return false;\n    }\n    *moyenne_out = (double)somme / (double)nb_valides;\n    return true;\n}\n\nbool est_admis_sur_moyenne(double moyenne) {\n    return moyenne >= SEUIL_ADMISSION;\n}",
+          "explication": "Dans le bon code : 1) suppression des nombres magiques (0, 20, 10) ; 2) division flottante exacte au lieu d'une troncature entière silencieuse ; 3) séparation entre le calcul de la moyenne et la règle d'admission ; 4) utilisation de `const` et `size_t` ; 5) gestion propre du cas `nb_valides == 0` sans code magique `-1`."
+        },
+        {
+          "id": "c1_nommage_avant_apres_ocaml",
+          "titre": "Avant / Après : lisibilité, pipeline et style idiomatique en OCaml",
+          "langage": "ocaml",
+          "mauvais_code": "let g l =\n  let rec h l a =\n    if l = [] then a else\n    if List.hd l >= 0 && List.hd l <= 20 then h (List.tl l) (a @ [List.hd l])\n    else h (List.tl l) a\n  in\n  let r = h l [] in\n  if List.length r = 0 then -1.\n  else float_of_int (List.fold_left (+) 0 r) /. float_of_int (List.length r)",
+          "bon_code": "let note_min = 0\nlet note_max = 20\n\nlet est_note_valide note =\n  note >= note_min && note <= note_max\n\n(* Calcule la moyenne des notes valides en un seul passage : O(n) temps, O(1) pile.\n   Renvoie None si aucune note valide n'est présente. *)\nlet moyenne_valides notes =\n  let somme, nb_valides =\n    List.fold_left\n      (fun (s, c) note ->\n        if est_note_valide note then (s + note, c + 1) else (s, c))\n      (0, 0)\n      notes\n  in\n  if nb_valides = 0 then None\n  else Some (float_of_int somme /. float_of_int nb_valides)",
+          "explication": "La version naïve cumule quatre anti-patterns OCaml : `List.hd`/`List.tl` (partiels), `a @ [x]` en boucle (quadratique O(n²)), `List.length r = 0` (O(n) au lieu de O(1)), et le sentinelle `-1.` au lieu du type `float option`. La version refactorisée effectue un unique passage récursif terminal en O(n)."
+        },
+        {
+          "id": "c1_commentaires_utiles",
+          "titre": "Commenter le pourquoi et les invariants, pas le quoi",
+          "langage": "c",
+          "code": "/* MAUVAIS : i = i + 1;  // incrémente i de 1 */\n\n/* BON : explique la contrainte algorithmique non évidente */\n/* On décale de 2 car les multiples pairs > 2 ont déjà été exclus lors du crible. */\nfor (size_t d = 3; d <= limite; d += 2) {\n    /* On utilise d <= n / d plutôt que d * d <= n pour éviter tout débordement. */\n    if (n % d == 0) {\n        return false;\n    }\n}",
+          "explication": "Un bon commentaire transmet une information absente de la syntaxe : propriété mathématique, complexité attendue, protection contre un débordement ou hypothèse d'appel."
+        }
+      ]
+    },
+    {
+      "id": "chap_02",
+      "numero": 2,
+      "titre": "Spécification et programmation par contrat",
+      "resume": "Spécifier une fonction consiste à définir un contrat clair entre l'appelant et l'implémentation : ce que l'appelant doit garantir (précondition) et ce que la fonction s'engage à établir en retour (postcondition).",
+      "points_cles": [
+        "Précondition {P} : condition que l'appelant DOIT satisfaire avant l'appel (ex: tableau trié, b > 0, pointeur non NULL).",
+        "Postcondition {Q} : garantie fournie par la fonction si {P} était vraie à l'entrée (y compris effets de bord autorisés).",
+        "En C, `assert(cond)` sert à vérifier les bugs internes (invariants, préconditions internes) — ATTENTION : désactivé avec `-DNDEBUG`, donc jamais d'effet de bord ni de validation d'entrée utilisateur dans `assert` !",
+        "Ne jamais utiliser `assert(ptr != NULL)` après `malloc` pour gérer un manque de mémoire en production : utiliser un vrai `if (ptr == NULL)`.",
+        "En OCaml, distinguer erreur de contrat (`invalid_arg`) et absence normale de résultat (`'a option` ou `('a, 'e) result`).",
+        "Cas limites systématiques : taille n = 0, n = 1, tableau constant, valeur absente, minimum/maximum du type entier (INT_MIN, min_int)."
+      ],
+      "illustrations": [
+        {
+          "id": "ill_contract_anim",
+          "titre": "Flux d'un contrat (Triplet de Hoare)",
+          "anime": true,
+          "type": "svg",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 220\" width=\"760\" height=\"220\">\n  <defs>\n    <marker id=\"arr2\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#334155\"/>\n    </marker>\n  </defs>\n  <rect width=\"760\" height=\"220\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"380\" y=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Programmation par contrat (Triplet de Hoare animé)</text>\n  <!-- Boxes -->\n  <rect x=\"28\" y=\"80\" width=\"120\" height=\"64\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"88\" y=\"106\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">Appelant</text>\n  <text x=\"88\" y=\"124\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#1e40af\">f(x, n)</text>\n\n  <rect x=\"192\" y=\"72\" width=\"142\" height=\"80\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"263\" y=\"98\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#92400e\">Précondition {P}</text>\n  <text x=\"263\" y=\"117\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#78350f\">tab != NULL &amp;&amp; trié</text>\n  <text x=\"263\" y=\"135\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#92400e\">Obligation : appelant</text>\n\n  <rect x=\"378\" y=\"72\" width=\"150\" height=\"80\" rx=\"8\" fill=\"#e0e7ff\" stroke=\"#4f46e5\" stroke-width=\"2\"/>\n  <text x=\"453\" y=\"98\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#312e81\">Corps f</text>\n  <text x=\"453\" y=\"117\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#3730a3\">Invariant I + Variant V</text>\n  <text x=\"453\" y=\"135\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#312e81\">assert() en debug</text>\n\n  <rect x=\"572\" y=\"72\" width=\"158\" height=\"80\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"651\" y=\"98\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#14532d\">Postcondition {Q}</text>\n  <text x=\"651\" y=\"117\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#166534\">res = -1 ou tab[res]=x</text>\n  <text x=\"651\" y=\"135\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#14532d\">Obligation : fonction</text>\n\n  <!-- Arrows -->\n  <line x1=\"148\" y1=\"112\" x2=\"188\" y2=\"112\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#arr2)\"/>\n  <line x1=\"334\" y1=\"112\" x2=\"374\" y2=\"112\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#arr2)\"/>\n  <line x1=\"528\" y1=\"112\" x2=\"568\" y2=\"112\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#arr2)\"/>\n\n  <!-- Animated token traversing contract -->\n  <circle cx=\"88\" cy=\"180\" r=\"8\" fill=\"#2563eb\">\n    <animate attributeName=\"cx\" values=\"88;263;453;651;88\" dur=\"6s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"fill\" values=\"#2563eb;#d97706;#4f46e5;#16a34a;#2563eb\" dur=\"6s\" repeatCount=\"indefinite\"/>\n  </circle>\n  <line x1=\"88\" y1=\"180\" x2=\"651\" y2=\"180\" stroke=\"#94a3b8\" stroke-dasharray=\"5,5\" stroke-width=\"2\"/>\n  <text x=\"380\" y=\"203\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#475569\">Flux de validation : si {P} est respectée à l'entrée, alors la fonction garantit terminaison et {Q}</text>\n</svg>",
+          "legende": "Si la précondition {P} est violée, le comportement n'est pas garanti par le contrat (sauf vérification défensive explicite)."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "c2_div_eucl_c",
+          "titre": "Division euclidienne mathématique en C (gestion des négatifs et contrat complet)",
+          "langage": "c",
+          "code": "#include <assert.h>\n#include <limits.h>\n#include <stdbool.h>\n#include <stdio.h>\n\ntypedef struct {\n    int q;\n    int r;\n} DivEucl;\n\n/* Calcule la division euclidienne mathématique de `a` par `b`.\n * Précondition  : b > 0 (évite division par 0 et débordement INT_MIN / -1).\n * Postcondition : a == b * res.q + res.r  ET  0 <= res.r < b.\n * Complexité    : O(1).\n *\n * Remarque : en C (C99/C11), l'opérateur / tronque vers 0, donc (-7) % 3 == -1.\n * On ajuste pour garantir 0 <= r < b. */\nDivEucl div_eucl(int a, int b) {\n    assert(b > 0);\n\n    int q = a / b;\n    int r = a % b;\n    if (r < 0) {\n        r += b;\n        q -= 1;\n    }\n\n    /* Vérification de la postcondition en mode debug */\n    assert(r >= 0 && r < b);\n    /* Attention au débordement de b * q en debug si |a| proche de INT_MAX */\n    assert((long long)a == (long long)b * (long long)q + (long long)r);\n\n    DivEucl res = { .q = q, .r = r };\n    return res;\n}\n\nint main(void) {\n    DivEucl d1 = div_eucl(-7, 3);\n    assert(d1.q == -3 && d1.r == 2); /* -7 = 3 * (-3) + 2 */\n    DivEucl d2 = div_eucl(-6, 3);\n    assert(d2.q == -2 && d2.r == 0);\n    printf(\"-7 = 3 * %d + %d\\n\", d1.q, d1.r);\n    return 0;\n}",
+          "explication": "L'opérateur `%` du C ne satisfait pas `0 <= r < b` pour `a < 0`. De plus, la vérification de la postcondition cast en `long long` pour éviter un débordement entier signé (UB) lors de l'évaluation de `b * q + r`."
+        },
+        {
+          "id": "c2_assert_piege_c",
+          "titre": "Piège mortel : effet de bord dans assert() en C",
+          "langage": "c",
+          "mauvais_code": "/* CATASTROPHE : compilé avec -DNDEBUG, fgets n'est JAMAIS appelé ! */\nassert(fgets(ligne, sizeof ligne, stdin) != NULL);",
+          "bon_code": "/* SÛR : l'appel est toujours exécuté, puis le résultat est testé proprement. */\nchar *ok = fgets(ligne, (int)sizeof ligne, stdin);\nif (ok == NULL) {\n    /* Gestion explicite de fin de fichier ou d'erreur de lecture */\n    return false;\n}",
+          "explication": "La macro `assert(expr)` est définie comme `((void)0)` lorsque `NDEBUG` est défini (compilation release). Elle ne doit donc contenir aucune expression modifiant l'état du programme."
+        },
+        {
+          "id": "c2_contrats_ocaml",
+          "titre": "Contrats en OCaml : invalid_arg vs option vs result",
+          "langage": "ocaml",
+          "code": "type erreur_math =\n  | Division_par_zero\n  | Discriminant_negatif\n\n(* 1. Erreur de programmation (violation de contrat) -> invalid_arg *)\nlet div_eucl a b =\n  if b <= 0 then invalid_arg \"div_eucl: b doit être strictement positif\";\n  let q = a / b in\n  let r = a mod b in\n  if r < 0 then (q - 1, r + b) else (q, r)\n\n(* 2. Absence normale de valeur (ex: recherche) -> 'a option *)\nlet trouver_indice pred tab =\n  let n = Array.length tab in\n  let rec aux i =\n    if i >= n then None\n    else if pred tab.(i) then Some i\n    else aux (i + 1)\n  in\n  aux 0\n\n(* 3. Échec explicable (plusieurs causes possibles) -> ('a, erreur_math) result *)\nlet racines_reelles a b c =\n  if a = 0.0 then Error Division_par_zero\n  else\n    let delta = (b *. b) -. (4.0 *. a *. c) in\n    if delta < 0.0 then Error Discriminant_negatif\n    else\n      let sqrt_d = sqrt delta in\n      let x1 = (-.b -. sqrt_d) /. (2.0 *. a) in\n      let x2 = (-.b +. sqrt_d) /. (2.0 *. a) in\n      Ok (x1, x2)\n\n(* Vérification d'usage avec filtrage exhaustif *)\nlet () =\n  match racines_reelles 1.0 (-3.0) 2.0 with\n  | Ok (x1, x2) -> assert (x1 = 1.0 && x2 = 2.0)\n  | Error Division_par_zero -> assert false\n  | Error Discriminant_negatif -> assert false",
+          "explication": "En OCaml, on évite de lancer `Failure` générique pour des cas métier attendus. Le type `result` force l'appelant à traiter explicitement chaque cause d'échec dès la compilation."
+        }
+      ]
+    },
+    {
+      "id": "chap_03",
+      "numero": 3,
+      "titre": "Correction, invariants, variants et terminaison",
+      "resume": "Tester ne prouve jamais l'absence de bug (Dijkstra). En MP2I, on démontre la correction totale = correction partielle + terminaison, à l'aide d'invariants de boucle, de variants entiers et de récurrences structurelles.",
+      "points_cles": [
+        "Invariant de boucle I : (1) Initialisation (vrai avant la 1re itération), (2) Conservation / Hérédité (si I et condition de boucle sont vraies avant un tour, I reste vraie après), (3) Conclusion (I et négation de la condition impliquent la postcondition {Q}).",
+        "Variant de boucle V : expression à valeurs entières dans N telle que : (1) V >= 0 à l'entrée de chaque itération, (2) V décroît strictement à chaque itération. Comme N est bien fondé, la boucle termine.",
+        "Pour une fonction récursive en OCaml : terminaison par mesure entière décroissante >= 0 ou par induction structurelle (appel sur un sous-terme strict d'une liste ou d'un arbre).",
+        "Convention d'intervalle semi-ouvert [gauche, droite[ en C/OCaml : évite 90% des erreurs de +1/-1 (off-by-one) et représente naturellement l'intervalle vide quand gauche == droite."
+      ],
+      "illustrations": [
+        {
+          "id": "ill_bsearch_anim",
+          "titre": "Animation SVG : invariant et variant de la recherche dichotomique",
+          "anime": true,
+          "type": "svg",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 250\" width=\"760\" height=\"250\">\n  <rect width=\"760\" height=\"250\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"380\" y=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Animation : Recherche dichotomique de x = 23 (Invariant &amp; Variant)</text>\n  <text x=\"380\" y=\"45\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#334155\">Invariant : si x est dans tab, alors x ∈ tab[g .. d[  |  Variant V = d - g (décroît strictement)</text>\n  <!-- Highlight active interval [g, d[ -->\n  <rect x=\"60\" y=\"75\" width=\"640\" height=\"58\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2.5\">\n    <animate attributeName=\"x\" values=\"60;460;460;460;60\" keyTimes=\"0;0.28;0.56;0.82;1\" dur=\"8s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n    <animate attributeName=\"width\" values=\"640;240;80;80;640\" keyTimes=\"0;0.28;0.56;0.82;1\" dur=\"8s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </rect>\n  <!-- 8 cells: width 80 each from x=60 to x=700 -->\n  <g font-family=\"monospace\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\" text-anchor=\"middle\">\n    <rect x=\"60\" y=\"78\" width=\"80\" height=\"52\" fill=\"none\" stroke=\"#64748b\"/>\n    <text x=\"100\" y=\"109\">2</text><text x=\"100\" y=\"150\" font-size=\"11\" fill=\"#64748b\">0</text>\n    <rect x=\"140\" y=\"78\" width=\"80\" height=\"52\" fill=\"none\" stroke=\"#64748b\"/>\n    <text x=\"180\" y=\"109\">5</text><text x=\"180\" y=\"150\" font-size=\"11\" fill=\"#64748b\">1</text>\n    <rect x=\"220\" y=\"78\" width=\"80\" height=\"52\" fill=\"none\" stroke=\"#64748b\"/>\n    <text x=\"260\" y=\"109\">9</text><text x=\"260\" y=\"150\" font-size=\"11\" fill=\"#64748b\">2</text>\n    <rect x=\"300\" y=\"78\" width=\"80\" height=\"52\" fill=\"none\" stroke=\"#64748b\"/>\n    <text x=\"340\" y=\"109\">14</text><text x=\"340\" y=\"150\" font-size=\"11\" fill=\"#64748b\">3</text>\n    <rect x=\"380\" y=\"78\" width=\"80\" height=\"52\" fill=\"none\" stroke=\"#64748b\"/>\n    <text x=\"420\" y=\"109\">19</text><text x=\"420\" y=\"150\" font-size=\"11\" fill=\"#64748b\">4</text>\n    <rect x=\"460\" y=\"78\" width=\"80\" height=\"52\" fill=\"none\" stroke=\"#64748b\"/>\n    <text x=\"500\" y=\"109\">23</text><text x=\"500\" y=\"150\" font-size=\"11\" fill=\"#15803d\">5</text>\n    <rect x=\"540\" y=\"78\" width=\"80\" height=\"52\" fill=\"none\" stroke=\"#64748b\"/>\n    <text x=\"580\" y=\"109\">31</text><text x=\"580\" y=\"150\" font-size=\"11\" fill=\"#64748b\">6</text>\n    <rect x=\"620\" y=\"78\" width=\"80\" height=\"52\" fill=\"none\" stroke=\"#64748b\"/>\n    <text x=\"660\" y=\"109\">42</text><text x=\"660\" y=\"150\" font-size=\"11\" fill=\"#64748b\">7</text>\n  </g>\n  <!-- Moving m indicator -->\n  <rect x=\"380\" y=\"78\" width=\"80\" height=\"52\" fill=\"#f59e0b\" fill-opacity=\"0.35\" stroke=\"#d97706\" stroke-width=\"2\">\n    <animate attributeName=\"x\" values=\"380;540;460;460;380\" keyTimes=\"0;0.28;0.56;0.82;1\" dur=\"8s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </rect>\n  <!-- Status bar -->\n  <rect x=\"60\" y=\"170\" width=\"640\" height=\"58\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"380\" y=\"195\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">\n    <tspan opacity=\"1\">Étape 0 : g=0, d=8, m=4 (tab[4]=19 &lt; 23) → V = 8<animate attributeName=\"opacity\" values=\"1;0;0;0;1\" keyTimes=\"0;0.28;0.56;0.82;1\" dur=\"8s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <text x=\"380\" y=\"195\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">\n    <tspan opacity=\"0\">Étape 1 : g=5, d=8, m=6 (tab[6]=31 &gt; 23) → V = 3<animate attributeName=\"opacity\" values=\"0;1;0;0;0\" keyTimes=\"0;0.28;0.56;0.82;1\" dur=\"8s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <text x=\"380\" y=\"195\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"12\" font-weight=\"bold\" fill=\"#15803d\">\n    <tspan opacity=\"0\">Étape 2 : g=5, d=6, m=5 (tab[5]=23 == 23) → TROUVÉ !<animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.28;0.56;0.82;1\" dur=\"8s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <text x=\"380\" y=\"216\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#475569\">Note : m = g + (d - g) / 2 évite tout débordement entier sur size_t / int.</text>\n</svg>",
+          "legende": "L'intervalle semi-ouvert [g, d[ est réduit à chaque étape ; le variant V = d - g passe strictement de 8 → 3 → 1."
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_expo_rapide",
+          "titre": "Trace interactive : Exponentiation rapide itérative 3^13",
+          "algorithme": "exp_rapide(3, 13)",
+          "invariant": "acc * (base ^ exp) == 3 ^ 13 == 1594323",
+          "variant": "exp (entier >= 0, strictement décroissant : divisé par 2 à chaque tour)",
+          "frames": [
+            {
+              "step": 0,
+              "ligne": "init",
+              "acc": 1,
+              "base": 3,
+              "exp": 13,
+              "action": "Initialisation",
+              "invariant_check": "1 * 3^13 = 1594323 (OK)",
+              "variant": 13
+            },
+            {
+              "step": 1,
+              "ligne": "while (exp > 0)",
+              "acc": 3,
+              "base": 9,
+              "exp": 6,
+              "action": "exp=13 impair → acc *= base ; base *= base ; exp /= 2",
+              "invariant_check": "3 * 9^6 = 3 * 531441 = 1594323 (OK)",
+              "variant": 6
+            },
+            {
+              "step": 2,
+              "ligne": "while (exp > 0)",
+              "acc": 3,
+              "base": 81,
+              "exp": 3,
+              "action": "exp=6 pair → base *= base ; exp /= 2",
+              "invariant_check": "3 * 81^3 = 3 * 531441 = 1594323 (OK)",
+              "variant": 3
+            },
+            {
+              "step": 3,
+              "ligne": "while (exp > 0)",
+              "acc": 243,
+              "base": 6561,
+              "exp": 1,
+              "action": "exp=3 impair → acc *= base ; base *= base ; exp /= 2",
+              "invariant_check": "243 * 6561^1 = 1594323 (OK)",
+              "variant": 1
+            },
+            {
+              "step": 4,
+              "ligne": "return acc",
+              "acc": 1594323,
+              "base": 43046721,
+              "exp": 0,
+              "action": "exp=1 impair → acc *= base ; exp = 0 → fin",
+              "invariant_check": "1594323 * base^0 = 1594323 (Postcondition atteinte !)",
+              "variant": 0
+            }
+          ]
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "c3_dichotomie_c",
+          "titre": "Recherche dichotomique prouvée en C (intervalle semi-ouvert [g, d[ et anti-overflow)",
+          "langage": "c",
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n\n/* Recherche `cible` dans `tab[0..n-1]` trié par ordre croissant.\n * Précondition  : (n == 0 || tab != NULL) et pour tout 0 <= i < j < n, tab[i] <= tab[j].\n * Postcondition : si true, `*idx_out < n` et `tab[*idx_out] == cible`.\n *                 si false, `cible` n'apparaît pas dans `tab[0..n-1]`.\n * Complexité    : O(log n) en temps, O(1) en mémoire. */\nbool recherche_dichotomique(const int *tab, size_t n, int cible, size_t *idx_out) {\n    assert(n == 0 || tab != NULL);\n    assert(idx_out != NULL);\n\n    size_t g = 0;\n    size_t d = n; /* Intervalle de recherche semi-ouvert : [g, d[ */\n\n    /* Invariant I :\n     *   (1) 0 <= g <= d <= n\n     *   (2) Si `cible` est dans tab[0..n[, alors `cible` est dans tab[g..d[.\n     * Variant V : d - g >= 0. */\n    while (g < d) {\n        size_t m = g + (d - g) / 2; /* garanti g <= m < d, SANS overflow */\n        assert(g <= m && m < d);\n\n        if (tab[m] == cible) {\n            *idx_out = m;\n            return true;\n        } else if (tab[m] < cible) {\n            /* tab croissant => cible ne peut pas être dans [g, m] */\n            g = m + 1; /* V décroît : d - (m + 1) < d - g */\n        } else {\n            /* tab croissant => cible ne peut pas être dans [m, d[ */\n            d = m;     /* V décroît : m - g < d - g car m < d */\n        }\n    }\n\n    /* En sortie : g == d, donc [g, d[ est vide => par I, cible n'est pas dans tab. */\n    return false;\n}",
+          "explication": "Avec `[g, d[` et `size_t`, il n'y a jamais de underflow sur `d = m - 1` lorsque `m == 0` ! En effet, la branche `tab[m] > cible` écrit `d = m`, qui reste `>= 0` même si `m == 0`."
+        },
+        {
+          "id": "c3_expo_rapide_c_ocaml",
+          "titre": "Exponentiation rapide itérative (C) avec invariant et récursive (OCaml)",
+          "langage": "c",
+          "code": "#include <assert.h>\n#include <stdint.h>\n\n/* Calcule base^exp modulo mod (en supposant mod >= 1 et mod <= 3037000499\n * pour que (a * b) tienne dans uint64_t sans overflow).\n * Précondition : mod >= 1.\n * Invariant    : (acc * (base ^ exp)) % mod == (base_init ^ exp_init) % mod.\n * Variant      : exp (entier naturel strictement décroissant). */\nuint64_t pow_mod(uint64_t base, uint64_t exp, uint64_t mod) {\n    assert(mod >= 1);\n    uint64_t acc = 1 % mod;\n    base %= mod;\n\n    while (exp > 0) {\n        if ((exp & 1ULL) != 0) {\n            acc = (acc * base) % mod;\n        }\n        exp >>= 1;\n        if (exp > 0) {\n            /* On évite même un carré inutile au dernier tour */\n            base = (base * base) % mod;\n        }\n    }\n    return acc;\n}",
+          "explication": "Précision importante : si `mod` dépasse `sqrt(UINT64_MAX) ≈ 4.29e9`, `(acc * base)` déborde en `uint64_t` (arithmétique mod 2^64). Il faut soit documenter la précondition, soit utiliser `__uint128_t` (extension GCC 64 bits) ou une multiplication russe modulaire."
+        },
+        {
+          "id": "c3_tri_insertion_invariant_c",
+          "titre": "Tri par insertion en C avec vérification exécutable de l'invariant",
+          "langage": "c",
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n\nstatic bool est_trie(const int *tab, size_t n) {\n    for (size_t k = 1; k < n; k++) {\n        if (tab[k - 1] > tab[k]) return false;\n    }\n    return true;\n}\n\n/* Tri par insertion : O(n^2) pire cas, O(n) si déjà trié, stable, en place.\n * Invariant de la boucle externe :\n *   - tab[0..i-1] est trié par ordre croissant\n *   - tab[0..n-1] est une permutation du tableau initial.\n * Variant externe : n - i. */\nvoid tri_insertion(int *tab, size_t n) {\n    assert(n == 0 || tab != NULL);\n\n    for (size_t i = 1; i < n; i++) {\n        assert(est_trie(tab, i)); /* vérifie l'invariant en debug */\n        int cle = tab[i];\n        size_t j = i;\n\n        /* Invariant interne : tab[j+1..i] > cle et tab[0..j-1] trié */\n        while (j > 0 && tab[j - 1] > cle) {\n            tab[j] = tab[j - 1];\n            j--; /* Variant interne : j >= 0 strictement décroissant */\n        }\n        tab[j] = cle;\n        assert(est_trie(tab, i + 1));\n    }\n}",
+          "explication": "L'écriture `while (j > 0 && tab[j - 1] > cle)` exploite l'évaluation paresseuse (court-circuit) de `&&` : `tab[j - 1]` n'est jamais lu lorsque `j == 0`. Note : appeler `est_trie` dans `assert` passe la complexité debug en O(n²), à garder sur des tests de taille modérée."
+        },
+        {
+          "id": "c3_fusion_structurelle_ocaml",
+          "titre": "Preuve par récurrence structurelle : fusion de deux listes triées en OCaml",
+          "langage": "ocaml",
+          "code": "(* Spécification :\n   Précondition  : l1 et l2 sont triées par ordre croissant (<=).\n   Postcondition : le résultat est trié et contient exactement le multi-ensemble l1 ∪ l2.\n   Terminaison   : variant V(l1, l2) = List.length l1 + List.length l2 ∈ N.\n                   Chaque appel récursif consomme strictement la tête de l1 ou de l2.\n   Remarque      : version récursive terminale via accumulateur + rev. *)\nlet fusion_term l1 l2 =\n  let rec aux acc a b =\n    match a, b with\n    | [], rest | rest, [] -> List.rev_append acc rest\n    | x :: xs, y :: ys ->\n        if x <= y then aux (x :: acc) xs b\n        else aux (y :: acc) a ys\n  in\n  aux [] l1 l2\n\n(* Preuve de l'invariant de `aux` :\n   (List.rev acc) @ (fusion_ideal a b) = fusion_ideal l1 l2\n   - Init : List.rev [] @ fusion_ideal l1 l2 = fusion_ideal l1 l2.\n   - Hérédité (cas x <= y) :\n       List.rev (x :: acc) @ fusion_ideal xs b\n     = List.rev acc @ [x] @ fusion_ideal xs b\n     = List.rev acc @ fusion_ideal (x :: xs) b.\n   - Conclusion (a = []) :\n       List.rev_append acc b = List.rev acc @ b = List.rev acc @ fusion_ideal [] b. *)",
+          "explication": "`List.rev_append acc rest` concatène `List.rev acc` et `rest` en O(|acc|) sans débordement de pile et sans copier `rest` !"
+        }
+      ]
+    },
+    {
+      "id": "chap_04",
+      "numero": 4,
+      "titre": "Typage fort et sûreté du code",
+      "resume": "Le meilleur bug est celui qui ne compile pas. En OCaml, les types sommes et le filtrage exhaustif rendent les états invalides irreprésentables. En C, le compilateur est plus permissif : il faut compenser par des options strictes et une discipline sur les entiers.",
+      "points_cles": [
+        "Règle d'or de Yaron Minsky : 'Make illegal states unrepresentable'.",
+        "En OCaml, éviter le motif attrape-tout `_ ->` sur un type somme fermé : si un constructeur est ajouté plus tard, le compilateur signale tous les `match` à mettre à jour.",
+        "En C, les conversions implicites entre types signés (`int`) et non signés (`size_t`) causent des bugs subtils : toujours activer `-Wconversion -Wsign-conversion`.",
+        "En C, le débordement d'entier SIGNÉ est un Undefined Behavior (UB) : le compilateur a le droit de supprimer vos tests de vérification !",
+        "Utiliser `stdbool.h` (`bool`, `true`, `false`), `stdint.h` (`int64_t`, `uint32_t`) et `size_t` pour les tailles et indices."
+      ],
+      "illustrations": [
+        {
+          "id": "ill_sum_types",
+          "titre": "Codes magiques fragiles vs Types algébriques sûrs",
+          "anime": false,
+          "type": "svg",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 230\" width=\"760\" height=\"230\">\n  <rect width=\"760\" height=\"230\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"380\" y=\"28\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Rendre les états invalides irreprésentables</text>\n  <!-- Left: fragile C struct -->\n  <rect x=\"28\" y=\"50\" width=\"330\" height=\"156\" rx=\"8\" fill=\"#fff7ed\" stroke=\"#ea580c\" stroke-width=\"2\"/>\n  <text x=\"193\" y=\"74\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#9a3412\">Modélisation fragile (codes magiques)</text>\n  <rect x=\"52\" y=\"90\" width=\"282\" height=\"96\" rx=\"6\" fill=\"#ffedd5\" stroke=\"#fb923c\"/>\n  <text x=\"68\" y=\"114\" font-family=\"monospace\" font-size=\"11\" fill=\"#7c2d12\">int trouve;   // 0 ou 1 (et 42 ?)</text>\n  <text x=\"68\" y=\"135\" font-family=\"monospace\" font-size=\"11\" fill=\"#7c2d12\">int valeur;   // valide si trouve==1</text>\n  <text x=\"68\" y=\"156\" font-family=\"monospace\" font-size=\"11\" fill=\"#7c2d12\">char *erreur; // NULL si pas d'erreur</text>\n  <text x=\"193\" y=\"177\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" font-weight=\"bold\" fill=\"#c2410c\">⚠ Combinaisons absurdes possibles !</text>\n\n  <!-- Right: OCaml sum type -->\n  <rect x=\"402\" y=\"50\" width=\"330\" height=\"156\" rx=\"8\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"567\" y=\"74\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#166534\">Type somme OCaml (exhaustivité garantie)</text>\n  <rect x=\"424\" y=\"90\" width=\"286\" height=\"28\" rx=\"5\" fill=\"#dcfce7\" stroke=\"#22c55e\"/>\n  <text x=\"567\" y=\"108\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#14532d\">Ok of 'a        (* valeur garantie *)</text>\n  <rect x=\"424\" y=\"124\" width=\"286\" height=\"28\" rx=\"5\" fill=\"#dcfce7\" stroke=\"#22c55e\"/>\n  <text x=\"567\" y=\"142\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#14532d\">Error of err    (* motif garanti *)</text>\n  <rect x=\"424\" y=\"158\" width=\"286\" height=\"28\" rx=\"5\" fill=\"#ffffff\" stroke=\"#16a34a\"/>\n  <text x=\"567\" y=\"176\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" font-weight=\"bold\" fill=\"#15803d\">✓ Zéro NULL, zéro oubli au filtrage</text>\n</svg>",
+          "legende": "Un type somme interdit par construction les combinaisons incohérentes (ex: trouve == 0 ET valeur utilisée)."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "c4_signed_unsigned_c",
+          "titre": "Pièges classiques int / size_t / underflow en C",
+          "langage": "c",
+          "mauvais_code": "#include <stddef.h>\n#include <stdio.h>\n\nvoid afficher_inverse_bug(const int *t, size_t n) {\n    /* BUG 1 : i est size_t (non signé), donc i >= 0 est TOUJOURS vrai -> boucle infinie / segfault ! */\n    for (size_t i = n - 1; i >= 0; i--) {\n        printf(\"%d\\n\", t[i]);\n    }\n}\n\nvoid comparaison_piege(void) {\n    int a = -1;\n    unsigned int b = 1;\n    /* BUG 2 : a est converti en unsigned int (UINT_MAX = 4294967295) ! */\n    if (a < b) {\n        puts(\"-1 < 1\");\n    } else {\n        puts(\"-1 >= 1  <-- AFFICHÉ !\");\n    }\n}",
+          "bon_code": "#include <assert.h>\n#include <stddef.h>\n#include <stdio.h>\n\n/* Parcours inverse sûr sur size_t, fonctionne aussi pour n == 0 ! */\nvoid afficher_inverse_sur(const int *t, size_t n) {\n    assert(n == 0 || t != NULL);\n    for (size_t i = n; i > 0; i--) {\n        size_t idx = i - 1;\n        printf(\"%d\\n\", t[idx]);\n    }\n}\n\n/* Autre idiome classique (avec n > 0 possible) : */\nvoid afficher_inverse_idiome(const int *t, size_t n) {\n    assert(n == 0 || t != NULL);\n    for (size_t i = n; i-- > 0; ) {\n        printf(\"%d\\n\", t[i]);\n    }\n}",
+          "explication": "En C, `for (size_t i = n; i > 0; i--)` suivi de `idx = i - 1` fonctionne même lorsque `n == 0` sans jamais calculer `0 - 1`."
+        },
+        {
+          "id": "c4_tagged_union_c",
+          "titre": "Simuler un type somme sûr en C (union étiquetée)",
+          "langage": "c",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n\n/* Équivalent C d'un type somme OCaml :\n   type expr = Const of int | Add of expr * expr | Neg of expr */\ntypedef enum {\n    EXPR_CONST,\n    EXPR_ADD,\n    EXPR_NEG\n} ExprTag;\n\ntypedef struct Expr {\n    ExprTag tag;\n    union {\n        int val;\n        struct {\n            struct Expr *gauche;\n            struct Expr *droite;\n        } add;\n        struct Expr *op;\n    } data;\n} Expr;\n\n/* Grâce à -Wswitch (inclus dans -Wall), oublier un cas de ExprTag déclenche un warning ! */\nint evaluer(const Expr *e) {\n    switch (e->tag) {\n        case EXPR_CONST:\n            return e->data.val;\n        case EXPR_ADD:\n            return evaluer(e->data.add.gauche) + evaluer(e->data.add.droite);\n        case EXPR_NEG:\n            return -evaluer(e->data.op);\n    }\n    /* Défense contre une valeur corrompue de tag */\n    abort();\n}",
+          "explication": "Ne mettez PAS de `default:` dans un `switch` sur un `enum` fermé si vous voulez que `-Wswitch` vous avertisse dès qu'une nouvelle variante est ajoutée à `ExprTag`."
+        },
+        {
+          "id": "c4_adt_exhaustif_ocaml",
+          "titre": "Modélisation exacte en OCaml : arbre syntaxique et types fantômes/exhaustivité",
+          "langage": "ocaml",
+          "code": "type op_bin = Plus | Moins | Fois | Div\n\ntype expr =\n  | Const of int\n  | Bin of op_bin * expr * expr\n\ntype erreur_eval = Division_par_zero\n\n(* Sans catch-all `_ ->`, OCaml vérifie l'exhaustivité à la compilation. *)\nlet rec eval = function\n  | Const n -> Ok n\n  | Bin (op, g, d) ->\n      (match eval g, eval d with\n       | Error e, _ | _, Error e -> Error e\n       | Ok vg, Ok vd ->\n           match op with\n           | Plus  -> Ok (vg + vd)\n           | Moins -> Ok (vg - vd)\n           | Fois  -> Ok (vg * vd)\n           | Div   -> if vd = 0 then Error Division_par_zero else Ok (vg / vd))\n\n(* Remarquez les parenthèses autour du `match` imbriqué !\n   Les omettre ferait capturer les branches externes par le match interne. *)",
+          "explication": "L'arbre syntaxique OCaml n'a ni pointeur NULL, ni étiquette à désynchroniser, ni fuite mémoire. Le type de retour `(int, erreur_eval) result` propage proprement la division par zéro."
+        }
+      ]
+    },
+    {
+      "id": "chap_05",
+      "numero": 5,
+      "titre": "Discipline mémoire et pointeurs en C",
+      "resume": "En C, la mémoire dynamique est sous votre entière responsabilité. Chaque octet alloué sur le tas doit avoir un propriétaire unique (ownership), une vérification d'échec d'allocation, une initialisation avant lecture et exactement une libération.",
+      "points_cles": [
+        "Règle d'ownership : documenter pour chaque fonction qui renvoie ou reçoit un pointeur QUI doit appeler `free()`.",
+        "Un `malloc`/`calloc`/`realloc` peut retourner `NULL` : tester SYSTÉMATIQUEMENT la valeur de retour.",
+        "Ne JAMAIS écrire `ptr = realloc(ptr, nouvelle_taille)` : si `realloc` échoue et renvoie `NULL`, l'ancien `ptr` est perdu (fuite mémoire immédiate) ! Utiliser un pointeur temporaire `tmp`.",
+        "Toujours écrire `sizeof *p` plutôt que `sizeof(Type)` : évite une erreur si le type de `p` change.",
+        "Mettre `p = NULL` juste après `free(p)` dans les structures persistantes (évite les double-free et dangling pointers).",
+        "Ne jamais retourner l'adresse d'une variable locale (allouée sur la pile : détruite au `return`).",
+        "Utiliser systématiquement en TP/DM : `gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion -Wsign-conversion -fsanitize=address,undefined -g -O1`."
+      ],
+      "illustrations": [
+        {
+          "id": "ill_heap_stack_anim",
+          "titre": "Animation SVG : Cycle de vie Pile / Tas et libération sûre",
+          "anime": true,
+          "type": "svg",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 270\" width=\"760\" height=\"270\">\n  <defs>\n    <marker id=\"ptr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#2563eb\"/>\n    </marker>\n  </defs>\n  <rect width=\"760\" height=\"270\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"380\" y=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Animation : Cycle de vie Pile / Tas et Ownership en C</text>\n  <!-- Stack column -->\n  <rect x=\"55\" y=\"55\" width=\"220\" height=\"165\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"165\" y=\"78\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e3a8a\">PILE (Stack) — auto</text>\n  <rect x=\"75\" y=\"96\" width=\"180\" height=\"44\" rx=\"5\" fill=\"#ffffff\" stroke=\"#60a5fa\"/>\n  <text x=\"165\" y=\"116\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#0f172a\">int *p</text>\n  <text x=\"165\" y=\"132\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#2563eb\">\n    <tspan>addr: 0x5600A0<animate attributeName=\"opacity\" values=\"0;1;1;0;0\" keyTimes=\"0;0.2;0.55;0.75;1\" dur=\"7s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <text x=\"165\" y=\"132\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#15803d\">\n    <tspan>NULL (sûr)<animate attributeName=\"opacity\" values=\"1;0;0;1;1\" keyTimes=\"0;0.2;0.55;0.75;1\" dur=\"7s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <rect x=\"75\" y=\"152\" width=\"180\" height=\"44\" rx=\"5\" fill=\"#ffffff\" stroke=\"#60a5fa\"/>\n  <text x=\"165\" y=\"178\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#0f172a\">size_t n = 4;</text>\n\n  <!-- Heap column -->\n  <rect x=\"440\" y=\"55\" width=\"265\" height=\"165\" rx=\"8\" fill=\"#faf5ff\" stroke=\"#7c3aed\" stroke-width=\"2\"/>\n  <text x=\"572\" y=\"78\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#4c1d95\">TAS (Heap) — manuel</text>\n  <rect x=\"465\" y=\"96\" width=\"215\" height=\"54\" rx=\"6\" fill=\"#ddd6fe\" stroke=\"#7c3aed\" stroke-width=\"2\">\n    <animate attributeName=\"fill\" values=\"#e2e8f0;#c4b5fd;#bbf7d0;#fecaca;#e2e8f0\" keyTimes=\"0;0.2;0.42;0.65;1\" dur=\"7s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n    <animate attributeName=\"stroke\" values=\"#94a3b8;#7c3aed;#16a34a;#dc2626;#94a3b8\" keyTimes=\"0;0.2;0.42;0.65;1\" dur=\"7s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </rect>\n  <text x=\"572\" y=\"118\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" font-weight=\"bold\" fill=\"#1e293b\">0x5600A0 : [4 × sizeof(int)]</text>\n  <text x=\"572\" y=\"137\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#334155\">\n    <tspan>Libre (non alloué)<animate attributeName=\"opacity\" values=\"1;0;0;0;1\" keyTimes=\"0;0.2;0.42;0.65;1\" dur=\"7s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <text x=\"572\" y=\"137\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#4c1d95\">\n    <tspan>Alloué (malloc)<animate attributeName=\"opacity\" values=\"0;1;0;0;0\" keyTimes=\"0;0.2;0.42;0.65;1\" dur=\"7s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <text x=\"572\" y=\"137\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#14532d\">\n    <tspan>Initialisé &amp; utilisé<animate attributeName=\"opacity\" values=\"0;0;1;0;0\" keyTimes=\"0;0.2;0.42;0.65;1\" dur=\"7s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <text x=\"572\" y=\"137\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#991b1b\">\n    <tspan>Libéré (free → interdit !)<animate attributeName=\"opacity\" values=\"0;0;0;1;0\" keyTimes=\"0;0.2;0.42;0.65;1\" dur=\"7s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <text x=\"572\" y=\"185\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#5b21b6\">Un malloc = exactement un free</text>\n  <text x=\"572\" y=\"201\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#5b21b6\">Toujours p = NULL après free(p)</text>\n\n  <!-- Pointer arrow -->\n  <line x1=\"255\" y1=\"118\" x2=\"460\" y2=\"118\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#ptr)\">\n    <animate attributeName=\"opacity\" values=\"0;1;1;0;0\" keyTimes=\"0;0.2;0.55;0.75;1\" dur=\"7s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </line>\n  <rect x=\"190\" y=\"230\" width=\"380\" height=\"28\" rx=\"6\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"380\" y=\"249\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#0f172a\">ASan / Valgrind détectent fuites, use-after-free et débordements.</text>\n</svg>",
+          "legende": "Tout bloc alloué sur le tas passe par : non alloué → alloué (malloc) → initialisé/utilisé → libéré (free) avec remise à NULL du pointeur."
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_realloc_safe",
+          "titre": "Trace pas-à-pas : pourquoi utiliser un pointeur temporaire pour realloc",
+          "frames": [
+            {
+              "step": 0,
+              "data_ptr": "0x1000",
+              "tmp_ptr": "-",
+              "cap": 4,
+              "etat": "Tableau plein (4 ints à 0x1000). On demande cap = 8."
+            },
+            {
+              "step": 1,
+              "data_ptr": "0x1000",
+              "tmp_ptr": "0x2000 (ou NULL)",
+              "cap": 4,
+              "etat": "int *tmp = realloc(v->data, new_cap * sizeof *v->data); — v->data est TOUJOURS intact !"
+            },
+            {
+              "step": 2,
+              "data_ptr": "0x1000",
+              "tmp_ptr": "NULL (échec simulé)",
+              "cap": 4,
+              "etat": "Cas d'échec : if (tmp == NULL) return false; — aucune fuite mémoire, 0x1000 reste valide et libérable."
+            },
+            {
+              "step": 3,
+              "data_ptr": "0x2000",
+              "tmp_ptr": "0x2000",
+              "cap": 8,
+              "etat": "Cas de succès : v->data = tmp; v->cap = new_cap; — ancien bloc déjà libéré/étendu par realloc."
+            }
+          ]
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "c5_dyn_array_c",
+          "titre": "Tableau dynamique sûr en C (overflow check, realloc temporaire, ownership clair)",
+          "langage": "c",
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n#include <stdlib.h>\n\ntypedef struct {\n    int *data;\n    size_t len;\n    size_t cap;\n} IntVec;\n\n/* Initialise un vecteur vide (aucune allocation immédiate). */\nIntVec vec_init(void) {\n    IntVec v = { .data = NULL, .len = 0, .cap = 0 };\n    return v;\n}\n\n/* Libère la mémoire possédée par `v` et remet `v` dans un état vide sûr.\n * Idempotente : rappeler vec_free sur un vecteur déjà libéré ne fait rien. */\nvoid vec_free(IntVec *v) {\n    if (v == NULL) return;\n    free(v->data);\n    v->data = NULL;\n    v->len = 0;\n    v->cap = 0;\n}\n\n/* Ajoute `val` en fin de vecteur. Complexité amortie O(1).\n * Renvoie true en cas de succès, false si l'allocation échoue (v reste inchangé). */\nbool vec_push(IntVec *v, int val) {\n    assert(v != NULL);\n    if (v->len == v->cap) {\n        size_t new_cap = (v->cap == 0) ? 8 : v->cap * 2;\n        /* Protection contre le débordement de size_t */\n        if (new_cap <= v->cap || new_cap > SIZE_MAX / sizeof *v->data) {\n            return false;\n        }\n        /* Pointeur temporaire OBLIGATOIRE pour ne pas fuir v->data en cas d'échec */\n        int *tmp = realloc(v->data, new_cap * sizeof *v->data);\n        if (tmp == NULL) {\n            return false;\n        }\n        v->data = tmp;\n        v->cap = new_cap;\n    }\n    v->data[v->len++] = val;\n    return true;\n}\n\nint vec_get(const IntVec *v, size_t idx) {\n    assert(v != NULL && idx < v->len);\n    return v->data[idx];\n}",
+          "explication": "Remarques de discipline : `vec_free` est idempotente (remettre `data = NULL`, `len = 0`, `cap = 0` rend un second appel inoffensif), `vec_push` protège contre l'overflow de `new_cap * sizeof *v->data` et ne corrompt jamais `v` en cas d'échec mémoire."
+        },
+        {
+          "id": "c5_liste_chainee_c",
+          "titre": "Liste chaînée en C : insertion et libération sans use-after-free",
+          "langage": "c",
+          "code": "#include <stdbool.h>\n#include <stdlib.h>\n\ntypedef struct Node {\n    int valeur;\n    struct Node *suiv;\n} Node;\n\n/* Ajoute en tête en O(1). En cas d'échec malloc, `*tete` reste inchangé. */\nbool list_push_front(Node **tete, int val) {\n    if (tete == NULL) return false;\n    Node *nouveau = malloc(sizeof *nouveau);\n    if (nouveau == NULL) return false;\n\n    nouveau->valeur = val;\n    nouveau->suiv = *tete;\n    *tete = nouveau;\n    return true;\n}\n\n/* Libère TOUS les maillons et met `*tete` à NULL.\n * Attention : on sauvegarde `suiv` AVANT de libérer `cur` ! */\nvoid list_free(Node **tete) {\n    if (tete == NULL) return;\n    Node *cur = *tete;\n    while (cur != NULL) {\n        Node *suivant = cur->suiv;\n        free(cur);\n        cur = suivant;\n    }\n    *tete = NULL;\n}\n\n/* MAUVAIS (use-after-free) :\n   for (Node *p = tete; p != NULL; p = p->suiv) free(p);\n   -> lit p->suiv après free(p) : comportement indéfini (UB) ! */",
+          "explication": "La boucle `for (...; p = p->suiv) free(p)` est l'un des bugs mémoire les plus fréquents en TP MP2I. Toujours sauvegarder `suivant = cur->suiv` avant `free(cur)`."
+        },
+        {
+          "id": "c5_chaine_et_fgets_c",
+          "titre": "Chaînes C : bannir scanf(\"%s\") non borné et garantir le '\\0'",
+          "langage": "c",
+          "mauvais_code": "char nom[16];\n/* BUFFER OVERFLOW si l'utilisateur tape >= 16 caractères ! */\nscanf(\"%s\", nom);",
+          "bon_code": "#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n#include <string.h>\n\n/* Lecture sûre d'une ligne de taille bornée */\nbool lire_ligne(char *buf, size_t cap) {\n    if (buf == NULL || cap == 0 || cap > 2147483647) return false;\n    if (fgets(buf, (int)cap, stdin) == NULL) return false;\n\n    /* Retire proprement le '\\n' final s'il est présent */\n    size_t len = strlen(buf);\n    if (len > 0 && buf[len - 1] == '\\n') {\n        buf[len - 1] = '\\0';\n    }\n    return true;\n}",
+          "explication": "`fgets` garantit qu'au plus `cap - 1` caractères sont écrits et ajoute systématiquement le caractère nul terminal `'\\0'`."
+        }
+      ]
+    },
+    {
+      "id": "chap_06",
+      "numero": 6,
+      "titre": "Discipline fonctionnelle et récursivité terminale en OCaml",
+      "resume": "En OCaml, on privilégie les données immuables, le filtrage par motifs, les fonctions d'ordre supérieur et la récursivité terminale (tail-recursion) pour obtenir un code concis, sûr et résistant aux Stack_overflow.",
+      "points_cles": [
+        "Une fonction est récursive terminale si son appel récursif est la DERNIÈRE opération effectuée (aucun calcul en attente au retour de l'appel).",
+        "Le compilateur OCaml transforme la récursivité terminale en saut en boucle : espace pile O(1) au lieu de O(n).",
+        "Accumulateur + `List.rev` en fin de parcours construit une liste dans l'ordre en O(n) temps et O(1) pile.",
+        "Attention aux coûts cachés des listes : `List.length` = O(n), `l1 @ l2` = O(|l1|), `List.nth` = O(n), `x :: l` = O(1).",
+        "Égalité structurelle `=` vs physique `==` : sauf besoin explicite d'identité mémoire (graphes/cache), toujours utiliser `=` et `<>`.",
+        "Encapsuler toute structure de données avec invariant (ex: file de Okasaki, tas, ABR) derrière une signature `.mli` abstraite."
+      ],
+      "illustrations": [
+        {
+          "id": "ill_tail_rec_anim",
+          "titre": "Animation SVG : Pile d'appels naïve vs récursive terminale",
+          "anime": true,
+          "type": "svg",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 255\" width=\"760\" height=\"255\">\n  <rect width=\"760\" height=\"255\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"380\" y=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Animation : Récursivité naïve O(n) pile vs Récursivité terminale O(1) pile</text>\n  <!-- Left: Non tail-recursive -->\n  <rect x=\"35\" y=\"48\" width=\"325\" height=\"186\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"197\" y=\"70\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#991b1b\">Non terminale : empile O(n) frames</text>\n  <rect x=\"65\" y=\"188\" width=\"265\" height=\"28\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#ef4444\"/>\n  <text x=\"197\" y=\"206\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#7f1d1d\">4 * fact 3</text>\n  <rect x=\"65\" y=\"154\" width=\"265\" height=\"28\" rx=\"4\" fill=\"#fecaca\" stroke=\"#ef4444\">\n    <animate attributeName=\"opacity\" values=\"0;1;1;1;0\" keyTimes=\"0;0.2;0.5;0.8;1\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </rect>\n  <text x=\"197\" y=\"172\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#7f1d1d\">3 * fact 2<animate attributeName=\"opacity\" values=\"0;1;1;1;0\" keyTimes=\"0;0.2;0.5;0.8;1\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></text>\n  <rect x=\"65\" y=\"120\" width=\"265\" height=\"28\" rx=\"4\" fill=\"#fca5a5\" stroke=\"#dc2626\">\n    <animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.2;0.5;0.8;1\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </rect>\n  <text x=\"197\" y=\"138\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#7f1d1d\">2 * fact 1<animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.2;0.5;0.8;1\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></text>\n  <rect x=\"65\" y=\"86\" width=\"265\" height=\"28\" rx=\"4\" fill=\"#f87171\" stroke=\"#991b1b\">\n    <animate attributeName=\"opacity\" values=\"0;0;0;1;0\" keyTimes=\"0;0.2;0.5;0.8;1\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n  </rect>\n  <text x=\"197\" y=\"104\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#450a0a\">fact 0 = 1 → débordement si n grand<animate attributeName=\"opacity\" values=\"0;0;0;1;0\" keyTimes=\"0;0.2;0.5;0.8;1\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></text>\n\n  <!-- Right: Tail-recursive -->\n  <rect x=\"400\" y=\"48\" width=\"325\" height=\"186\" rx=\"8\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"562\" y=\"70\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#166534\">Terminale (aux n acc) : 1 frame réutilisée</text>\n  <rect x=\"430\" y=\"140\" width=\"265\" height=\"44\" rx=\"6\" fill=\"#bbf7d0\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <text x=\"562\" y=\"166\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"12\" font-weight=\"bold\" fill=\"#14532d\">\n    <tspan>aux n=4  acc=1<animate attributeName=\"opacity\" values=\"1;0;0;0;1\" keyTimes=\"0;0.2;0.5;0.8;1\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <text x=\"562\" y=\"166\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"12\" font-weight=\"bold\" fill=\"#14532d\">\n    <tspan>aux n=3  acc=4<animate attributeName=\"opacity\" values=\"0;1;0;0;0\" keyTimes=\"0;0.2;0.5;0.8;1\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <text x=\"562\" y=\"166\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"12\" font-weight=\"bold\" fill=\"#14532d\">\n    <tspan>aux n=2  acc=12<animate attributeName=\"opacity\" values=\"0;0;1;0;0\" keyTimes=\"0;0.2;0.5;0.8;1\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <text x=\"562\" y=\"166\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"12\" font-weight=\"bold\" fill=\"#14532d\">\n    <tspan>aux n=1  acc=24 → 24<animate attributeName=\"opacity\" values=\"0;0;0;1;0\" keyTimes=\"0;0.2;0.5;0.8;1\" dur=\"6s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/></tspan>\n  </text>\n  <text x=\"562\" y=\"210\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#166534\">Compilé en boucle machine (saut tail-call)</text>\n</svg>",
+          "legende": "Une fonction terminale réutilise constamment la même frame d'activation sur la pile d'appels."
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_tail_vs_naive",
+          "titre": "Comparaison pas-à-pas : rev [1; 2; 3] en O(n²) vs O(n) terminal",
+          "frames": [
+            {
+              "step": 0,
+              "appel": "rev_term [1;2;3] []",
+              "acc": "[]",
+              "pile": 1,
+              "note": "Appel initial"
+            },
+            {
+              "step": 1,
+              "appel": "rev_term [2;3] [1]",
+              "acc": "[1]",
+              "pile": 1,
+              "note": "Cons 1 :: [] en O(1), même frame"
+            },
+            {
+              "step": 2,
+              "appel": "rev_term [3] [2;1]",
+              "acc": "[2;1]",
+              "pile": 1,
+              "note": "Cons 2 :: [1] en O(1), même frame"
+            },
+            {
+              "step": 3,
+              "appel": "rev_term [] [3;2;1]",
+              "acc": "[3;2;1]",
+              "pile": 1,
+              "note": "Cas de base : renvoie directement acc"
+            }
+          ]
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "c6_tail_rec_ocaml",
+          "titre": "Rendre ses fonctions récursives terminales (somme, map, filter, append)",
+          "langage": "ocaml",
+          "mauvais_code": "(* NON terminales : risquent Stack_overflow sur une liste de 1 000 000 d'éléments *)\nlet rec somme_naive = function\n  | [] -> 0\n  | x :: xs -> x + somme_naive xs\n\nlet rec rev_quadratique = function\n  | [] -> []\n  | x :: xs -> rev_quadratique xs @ [x] (* O(n^2) en PLUS de non terminal ! *)",
+          "bon_code": "(* 1. Somme terminale : O(n) temps, O(1) pile *)\nlet somme lst =\n  let rec aux acc = function\n    | [] -> acc\n    | x :: xs -> aux (acc + x) xs\n  in\n  aux 0 lst\n\n(* 2. Retournement terminal : O(n) temps, O(1) pile *)\nlet rev lst =\n  let rec aux acc = function\n    | [] -> acc\n    | x :: xs -> aux (x :: acc) xs\n  in\n  aux [] lst\n\n(* 3. map terminal via accumulateur + rev (équivalent à List.rev_map puis List.rev)\n      Note : sous OCaml >= 5.0, List.map standard est déjà tail-rec modulo cons. *)\nlet map_term f lst =\n  let rec aux acc = function\n    | [] -> List.rev acc\n    | x :: xs -> aux (f x :: acc) xs\n  in\n  aux [] lst\n\n(* 4. filter terminal *)\nlet filter_term pred lst =\n  let rec aux acc = function\n    | [] -> List.rev acc\n    | x :: xs ->\n        if pred x then aux (x :: acc) xs\n        else aux acc xs\n  in\n  aux [] lst\n\n(* 5. Concaténation terminale : O(|l1|) temps, O(1) pile *)\nlet append_term l1 l2 =\n  List.rev_append (List.rev l1) l2\n\n(* 6. Ordre supérieur : souvent plus lisible et déjà terminal (fold_left) *)\nlet produit lst = List.fold_left ( * ) 1 lst\n(* Remarque : attention à l'espace dans `( * )` pour ne pas ouvrir un commentaire `(*` ! *)",
+          "explication": "Chaque fonction ci-dessus traite sans erreur une liste de plusieurs millions d'éléments. Notez également le classique piège syntaxique OCaml : écrire `( * )` avec des espaces pour la fonction multiplication."
+        },
+        {
+          "id": "c6_okasaki_queue_ocaml",
+          "titre": "File fonctionnelle immuable (Okasaki) avec invariant de module",
+          "langage": "ocaml",
+          "code": "module type QUEUE = sig\n  type 'a t\n  val empty : 'a t\n  val is_empty : 'a t -> bool\n  val push : 'a -> 'a t -> 'a t\n  val pop : 'a t -> ('a * 'a t) option\n  val to_list : 'a t -> 'a list\nend\n\nmodule QueueOkasaki : QUEUE = struct\n  (* Invariant de représentation :\n     (1) la file logique vaut `front @ List.rev back`\n     (2) si `front = []`, alors `back = []`. *)\n  type 'a t = {\n    front : 'a list;\n    back : 'a list;\n  }\n\n  let empty = { front = []; back = [] }\n\n  (* Grâce à l'invariant (2), tester `front = []` suffit en O(1). *)\n  let is_empty q =\n    match q.front with\n    | [] -> true\n    | _ :: _ -> false\n\n  (* Rétablit l'invariant (2). *)\n  let norm front back =\n    match front with\n    | [] -> { front = List.rev back; back = [] }\n    | _ :: _ -> { front; back }\n\n  (* O(1) pire cas *)\n  let push x q = norm q.front (x :: q.back)\n\n  (* O(1) amorti (chaque élément est retourné au plus une fois) *)\n  let pop q =\n    match q.front with\n    | [] -> None\n    | x :: xs -> Some (x, norm xs q.back)\n\n  let to_list q = q.front @ List.rev q.back\nend",
+          "explication": "En exposant `type 'a t` abstrait dans `QUEUE`, aucun utilisateur extérieur ne peut construire `{ front = []; back = [42] }` et violer l'invariant (2) !"
+        }
+      ]
+    },
+    {
+      "id": "chap_07",
+      "numero": 7,
+      "titre": "Tests, débogage et outillage MP2I",
+      "resume": "Une bonne discipline de programmation repose sur des boucles de retour rapides : compilation stricte zéro warning, tests unitaires + cas limites + tests différentiels contre un oracle naïf, et débogage méthodique avec ASan, Valgrind et GDB.",
+      "points_cles": [
+        "Catégories de tests : (1) nominaux, (2) limites (n=0, n=1, doublons, négatifs, bornes entières), (3) non-régression (chaque bug corrigé devient un test), (4) différentiels (comparer l'algo rapide O(n log n) à un oracle naïf O(n²) sur 1000 entrées aléatoires).",
+        "En C, toujours compiler avec `-Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion -Wsign-conversion` et les sanitizers `-fsanitize=address,undefined`.",
+        "En OCaml, activer tous les warnings pertinents (`-warn-error +a` ou `-w +A-4-42`) pour attraper match non exhaustif, variables inutilisées et motifs redondants.",
+        "Débogage scientifique : reproduire de façon déterministe → minimiser l'entrée → isoler la fonction → formuler une hypothèse → vérifier sous `gdb` / `utop` → corriger → ajouter le test de non-régression."
+      ],
+      "illustrations": [
+        {
+          "id": "ill_test_debug",
+          "titre": "Pyramide des tests et méthode de débogage",
+          "anime": false,
+          "type": "svg",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 235\" width=\"760\" height=\"235\">\n  <defs>\n    <marker id=\"dbg\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#334155\"/>\n    </marker>\n  </defs>\n  <rect width=\"760\" height=\"235\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"380\" y=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Pyramide des tests et boucle de débogage scientifique</text>\n  <!-- Pyramid -->\n  <polygon points=\"180,55 110,195 250,195\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <line x1=\"156\" y1=\"103\" x2=\"204\" y2=\"103\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <line x1=\"133\" y1=\"150\" x2=\"227\" y2=\"150\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"180\" y=\"92\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e3a8a\">Oracle / Fuzz</text>\n  <text x=\"180\" y=\"132\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e3a8a\">Cas limites</text>\n  <text x=\"180\" y=\"177\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#1e3a8a\">Tests unitaires</text>\n  <text x=\"180\" y=\"216\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#475569\">Pyramide de validation</text>\n  <!-- Debug loop -->\n  <rect x=\"330\" y=\"65\" width=\"120\" height=\"44\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"390\" y=\"91\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#92400e\">1. Reproduire</text>\n  <line x1=\"450\" y1=\"87\" x2=\"486\" y2=\"87\" stroke=\"#334155\" stroke-width=\"1.5\" marker-end=\"url(#dbg)\"/>\n  <rect x=\"490\" y=\"65\" width=\"120\" height=\"44\" rx=\"6\" fill=\"#e0e7ff\" stroke=\"#4f46e5\" stroke-width=\"1.5\"/>\n  <text x=\"550\" y=\"91\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#312e81\">2. Minimiser</text>\n  <line x1=\"610\" y1=\"87\" x2=\"646\" y2=\"87\" stroke=\"#334155\" stroke-width=\"1.5\" marker-end=\"url(#dbg)\"/>\n  <rect x=\"650\" y=\"65\" width=\"90\" height=\"44\" rx=\"6\" fill=\"#fce7f3\" stroke=\"#db2777\" stroke-width=\"1.5\"/>\n  <text x=\"695\" y=\"91\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#9d174d\">3. Isoler</text>\n  <line x1=\"695\" y1=\"109\" x2=\"695\" y2=\"145\" stroke=\"#334155\" stroke-width=\"1.5\" marker-end=\"url(#dbg)\"/>\n  <rect x=\"605\" y=\"148\" width=\"135\" height=\"44\" rx=\"6\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"1.5\"/>\n  <text x=\"672\" y=\"174\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#9a3412\">4. Hypothèse (gdb)</text>\n  <line x1=\"605\" y1=\"170\" x2=\"565\" y2=\"170\" stroke=\"#334155\" stroke-width=\"1.5\" marker-end=\"url(#dbg)\"/>\n  <rect x=\"445\" y=\"148\" width=\"116\" height=\"44\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"503\" y=\"174\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#166534\">5. Corriger</text>\n  <line x1=\"445\" y1=\"170\" x2=\"412\" y2=\"170\" stroke=\"#334155\" stroke-width=\"1.5\" marker-end=\"url(#dbg)\"/>\n  <rect x=\"295\" y=\"148\" width=\"114\" height=\"44\" rx=\"6\" fill=\"#bbf7d0\" stroke=\"#15803d\" stroke-width=\"1.5\"/>\n  <text x=\"352\" y=\"174\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#14532d\">6. Non-régression</text>\n  <text x=\"530\" y=\"216\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#475569\">Toujours transformer le bug trouvé en test permanent</text>\n</svg>",
+          "legende": "Le test différentiel (fuzzing léger contre un oracle naïf) démasque en une seconde des bugs qu'on mettrait une heure à repérer à la main."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "c7_differential_test_c",
+          "titre": "Harnais de tests unitaires + test différentiel (oracle) en C",
+          "langage": "c",
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n/* Déclarations des fonctions à tester */\nbool recherche_dichotomique(const int *tab, size_t n, int cible, size_t *idx_out);\n\n/* Oracle naïf trivial O(n) — facile à relire, presque impossible à rater */\nstatic bool oracle_recherche(const int *tab, size_t n, int cible) {\n    for (size_t i = 0; i < n; i++) {\n        if (tab[i] == cible) return true;\n    }\n    return false;\n}\n\nstatic int cmp_int(const void *pa, const void *pb) {\n    int a = *(const int *)pa;\n    int b = *(const int *)pb;\n    /* JAMAIS `return a - b;` (overflow UB !) */\n    return (a > b) - (a < b);\n}\n\nstatic void tester_cas_limites(void) {\n    size_t idx = 0;\n    /* n = 0 (pointeur NULL autorisé par le contrat !) */\n    assert(!recherche_dichotomique(NULL, 0, 42, &idx));\n    /* n = 1 */\n    int un[] = { 7 };\n    assert(recherche_dichotomique(un, 1, 7, &idx) && idx == 0);\n    assert(!recherche_dichotomique(un, 1, 6, &idx));\n    assert(!recherche_dichotomique(un, 1, 8, &idx));\n    /* Doublons et négatifs */\n    int dup[] = { -5, -5, 0, 3, 3, 3, 10 };\n    assert(recherche_dichotomique(dup, 7, 3, &idx) && dup[idx] == 3);\n    assert(!recherche_dichotomique(dup, 7, -6, &idx));\n    assert(!recherche_dichotomique(dup, 7, 11, &idx));\n}\n\nstatic void tester_differentiel(void) {\n    srand(42U); /* graine FIXE => tests 100% reproductibles ! */\n    for (int essai = 0; essai < 2000; essai++) {\n        size_t n = (size_t)(rand() % 40);\n        int tab[40];\n        for (size_t i = 0; i < n; i++) {\n            tab[i] = (rand() % 30) - 15;\n        }\n        qsort(tab, n, sizeof tab[0], cmp_int);\n\n        for (int cible = -17; cible <= 17; cible++) {\n            size_t idx = 0;\n            bool got = recherche_dichotomique(tab, n, cible, &idx);\n            bool expected = oracle_recherche(tab, n, cible);\n            assert(got == expected);\n            if (got) {\n                assert(idx < n && tab[idx] == cible);\n            }\n        }\n    }\n}\n\nint main(void) {\n    tester_cas_limites();\n    tester_differentiel();\n    puts(\"Tous les tests (limites + 2000 cas aléatoires) sont PASSÉS !\");\n    return EXIT_SUCCESS;\n}",
+          "explication": "Graine `srand(42U)` fixe pour la reproductibilité + comparateur `qsort` sûr `(a > b) - (a < b)` + vérification complète de la postcondition (`idx < n && tab[idx] == cible`)."
+        },
+        {
+          "id": "c7_makefile_mp2i",
+          "titre": "Makefile de référence MP2I (Debug + Sanitizers vs Release vs Valgrind)",
+          "langage": "makefile",
+          "code": "CC      := gcc\nSTD     := -std=c11\nWARN    := -Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion -Wsign-conversion\nDEBUG   := -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer\nRELEASE := -O2 -DNDEBUG\n\nTARGET  := prog\nSRCS    := main.c rat.c\nOBJS    := $(SRCS:.c=.o)\n\n.PHONY: all release test valgrind clean\n\n# Compilation par défaut : stricte avec ASan + UBSan\nall: CFLAGS := $(STD) $(WARN) $(DEBUG)\nall: LDFLAGS := -fsanitize=address,undefined\nall: $(TARGET)\n\n# Compilation optimisée (attention : désactive assert via -DNDEBUG !)\nrelease: CFLAGS := $(STD) $(WARN) $(RELEASE)\nrelease: LDFLAGS :=\nrelease: clean $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(OBJS) $(LDFLAGS) -o $@\n\n%.o: %.c\n\t$(CC) $(CFLAGS) -c $< -o $@\n\ntest: all\n\t./$(TARGET)\n\n# Valgrind ne doit PAS être lancé sur un binaire compilé avec ASan\nvalgrind: CFLAGS := $(STD) $(WARN) -g -O0\nvalgrind: LDFLAGS :=\nvalgrind: clean $(TARGET)\n\tvalgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 ./$(TARGET)\n\nclean:\n\trm -f $(OBJS) $(TARGET)",
+          "explication": "Rappel utile : ASan (`-fsanitize=address`) et Valgrind ne s'exécutent pas ensemble sur le même binaire ; ce Makefile prévoit donc deux cibles séparées."
+        },
+        {
+          "id": "c7_gdb_et_ocaml_check",
+          "titre": "Commandes essentielles : GDB (C) et compilation stricte OCaml",
+          "langage": "bash",
+          "code": "# --- Session GDB rapide sur un crash / segfault en C ---\ngcc -std=c11 -Wall -Wextra -g -O0 main.c -o prog\ngdb ./prog\n# (gdb) break recherche_dichotomique    # poser un point d'arrêt\n# (gdb) run                             # lancer le programme\n# (gdb) bt                              # afficher la pile d'appels (backtrace)\n# (gdb) next                            # exécuter la ligne (sans entrer)\n# (gdb) step                            # entrer dans la fonction appelée\n# (gdb) print g                         # inspecter une variable\n# (gdb) print tab[0]@8                  # afficher les 8 premiers éléments de tab\n# (gdb) watch g                         # arrêter dès que g change\n\n# --- Compilation stricte et tests en OCaml ---\nocamlopt -g -w +A-4-42-70 -warn-error +8 rat.mli rat.ml main.ml -o prog_ocaml\nOCAMLRUNPARAM=b ./prog_ocaml  # active la backtrace précise en cas d'exception !\n\n# --- Vérification rapide dans utop / ocaml ---\n# ocaml\n# #use \"mon_fichier.ml\";;\n# #trace ma_fonction_rec;;    # trace les appels et retours récursifs !",
+          "explication": "`OCAMLRUNPARAM=b` (combiné à `-g`) est indispensable en OCaml pour obtenir la ligne exacte d'une exception `Match_failure` ou `Invalid_argument`. En TP, `#trace` permet de visualiser immédiatement une récursion."
+        },
+        {
+          "id": "c7_differential_test_ocaml",
+          "titre": "Test différentiel aléatoire en OCaml (ex: tri rapide vs List.sort)",
+          "langage": "ocaml",
+          "code": "let test_tri tri_a_tester =\n  Random.init 2026;\n  (* Cas limites explicites *)\n  assert (tri_a_tester [] = []);\n  assert (tri_a_tester [42] = [42]);\n  assert (tri_a_tester [2; 2; 2] = [2; 2; 2]);\n  assert (tri_a_tester [5; 4; 3; 2; 1] = [1; 2; 3; 4; 5]);\n  (* 500 tests aléatoires comparés à l'oracle List.sort *)\n  for _ = 1 to 500 do\n    let n = Random.int 100 in\n    let lst = List.init n (fun _ -> Random.int 50 - 25) in\n    let attendu = List.sort Int.compare lst in\n    let obtenu = tri_a_tester lst in\n    if obtenu <> attendu then\n      failwith \"Divergence détectée entre tri_a_tester et List.sort\"\n  done;\n  print_endline \"Tests tri OCaml : OK\" ",
+          "explication": "En 15 lignes, on teste cas vides, singleton, doublons, ordre décroissant et 500 listes aléatoires reproductibles (`Random.init 2026`)."
+        }
+      ]
+    },
+    {
+      "id": "chap_08",
+      "numero": 8,
+      "titre": "Modularité et compilation séparée",
+      "resume": "Découper un projet en modules sépare le 'contrat public' (interface : `.h` en C, `.mli` en OCaml) du 'détail interne' (implémentation : `.c`, `.ml`). Cela protège les invariants de données et accélère la recompilation.",
+      "points_cles": [
+        "C : mettre dans `.h` uniquement les déclarations publiques (avec include guards `#ifndef ... #define ... #endif`), jamais de définitions de variables globales ni de corps de fonctions non `static inline`.",
+        "C : utiliser `static` sur toute fonction ou variable interne au `.c` pour éviter la pollution de l'espace de noms.",
+        "C : utiliser un pointeur vers une structure incomplète (type opaque) dans le `.h` pour empêcher l'utilisateur de casser un invariant.",
+        "OCaml : la signature `.mli` masque la représentation concrète des types abstraits et garantit qu'un module respecte son contrat à la compilation."
+      ],
+      "illustrations": [
+        {
+          "id": "ill_separate_comp",
+          "titre": "Pipeline de compilation séparée en C et en OCaml",
+          "anime": false,
+          "type": "svg",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 220\" width=\"760\" height=\"220\">\n  <defs>\n    <marker id=\"cmp\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#475569\"/>\n    </marker>\n  </defs>\n  <rect width=\"760\" height=\"220\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"380\" y=\"26\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Compilation séparée : C (.h / .c) et OCaml (.mli / .ml)</text>\n  <!-- C pipeline -->\n  <text x=\"45\" y=\"65\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">C (gcc)</text>\n  <rect x=\"120\" y=\"48\" width=\"110\" height=\"32\" rx=\"5\" fill=\"#dbeafe\" stroke=\"#2563eb\"/>\n  <text x=\"175\" y=\"68\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#1e3a8a\">rat.h (API)</text>\n  <rect x=\"120\" y=\"88\" width=\"110\" height=\"32\" rx=\"5\" fill=\"#eff6ff\" stroke=\"#3b82f6\"/>\n  <text x=\"175\" y=\"108\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#1e40af\">rat.c (impl)</text>\n  <line x1=\"230\" y1=\"64\" x2=\"295\" y2=\"80\" stroke=\"#475569\" stroke-width=\"1.5\" marker-end=\"url(#cmp)\"/>\n  <line x1=\"230\" y1=\"104\" x2=\"295\" y2=\"90\" stroke=\"#475569\" stroke-width=\"1.5\" marker-end=\"url(#cmp)\"/>\n  <rect x=\"300\" y=\"68\" width=\"95\" height=\"36\" rx=\"5\" fill=\"#e2e8f0\" stroke=\"#475569\"/>\n  <text x=\"347\" y=\"90\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#0f172a\">rat.o</text>\n  <rect x=\"440\" y=\"68\" width=\"95\" height=\"36\" rx=\"5\" fill=\"#e2e8f0\" stroke=\"#475569\"/>\n  <text x=\"487\" y=\"90\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#0f172a\">main.o</text>\n  <line x1=\"395\" y1=\"86\" x2=\"436\" y2=\"86\" stroke=\"#475569\" stroke-dasharray=\"3,3\" stroke-width=\"1.5\"/>\n  <line x1=\"535\" y1=\"86\" x2=\"585\" y2=\"86\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#cmp)\"/>\n  <rect x=\"590\" y=\"68\" width=\"130\" height=\"36\" rx=\"5\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"655\" y=\"90\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" font-weight=\"bold\" fill=\"#14532d\">./prog (ELF)</text>\n  <!-- OCaml pipeline -->\n  <text x=\"45\" y=\"158\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#9a3412\">OCaml</text>\n  <rect x=\"120\" y=\"136\" width=\"110\" height=\"32\" rx=\"5\" fill=\"#ffedd5\" stroke=\"#ea580c\"/>\n  <text x=\"175\" y=\"156\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#9a3412\">rat.mli (sig)</text>\n  <rect x=\"120\" y=\"176\" width=\"110\" height=\"32\" rx=\"5\" fill=\"#fff7ed\" stroke=\"#f97316\"/>\n  <text x=\"175\" y=\"196\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#9a3412\">rat.ml (struct)</text>\n  <line x1=\"230\" y1=\"152\" x2=\"295\" y2=\"152\" stroke=\"#475569\" stroke-width=\"1.5\" marker-end=\"url(#cmp)\"/>\n  <rect x=\"300\" y=\"136\" width=\"95\" height=\"32\" rx=\"5\" fill=\"#e2e8f0\" stroke=\"#475569\"/>\n  <text x=\"347\" y=\"156\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#0f172a\">rat.cmi</text>\n  <line x1=\"230\" y1=\"192\" x2=\"295\" y2=\"192\" stroke=\"#475569\" stroke-width=\"1.5\" marker-end=\"url(#cmp)\"/>\n  <rect x=\"300\" y=\"176\" width=\"95\" height=\"32\" rx=\"5\" fill=\"#e2e8f0\" stroke=\"#475569\"/>\n  <text x=\"347\" y=\"196\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#0f172a\">rat.cmx</text>\n  <line x1=\"347\" y1=\"168\" x2=\"347\" y2=\"173\" stroke=\"#475569\" stroke-width=\"1.5\" marker-end=\"url(#cmp)\"/>\n  <line x1=\"395\" y1=\"192\" x2=\"436\" y2=\"192\" stroke=\"#475569\" stroke-width=\"1.5\" marker-end=\"url(#cmp)\"/>\n  <rect x=\"440\" y=\"176\" width=\"95\" height=\"32\" rx=\"5\" fill=\"#e2e8f0\" stroke=\"#475569\"/>\n  <text x=\"487\" y=\"196\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" fill=\"#0f172a\">main.cmx</text>\n  <line x1=\"535\" y1=\"192\" x2=\"585\" y2=\"192\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#cmp)\"/>\n  <rect x=\"590\" y=\"176\" width=\"130\" height=\"32\" rx=\"5\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"655\" y=\"196\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" font-weight=\"bold\" fill=\"#14532d\">./prog.exe</text>\n</svg>",
+          "legende": "Si seul le corps d'une fonction (.c ou .ml) change sans modifier l'interface (.h ou .mli), seul ce module doit être recompilé."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "c8_rat_h_c",
+          "titre": "Module Rationnel en C : en-tête rat.h (interface + include guard)",
+          "langage": "c",
+          "code": "/* rat.h — Interface publique du module Rationnel (type opaque) */\n#ifndef RAT_H\n#define RAT_H\n\n#include <stdbool.h>\n#include <stdint.h>\n\n/* Type opaque : l'utilisateur ne peut pas modifier num/den directement,\n * ce qui garantit l'invariant : den > 0 et pgcd(|num|, den) == 1. */\ntypedef struct Rat Rat;\n\n/* Alloue et renvoie num/den sous forme irréductible (den > 0).\n * Renvoie NULL si den == 0 ou si malloc échoue.\n * Ownership : l'appelant doit libérer le pointeur via rat_free(). */\nRat *rat_create(int64_t num, int64_t den);\n\n/* Libère un rationnel (sans effet si r == NULL). */\nvoid rat_free(Rat *r);\n\n/* Accesseurs en lecture seule (r != NULL). */\nint64_t rat_num(const Rat *r);\nint64_t rat_den(const Rat *r);\n\n/* Renvoie a + b (nouvel objet alloué, ownership à l'appelant) ou NULL. */\nRat *rat_add(const Rat *a, const Rat *b);\n\n#endif /* RAT_H */",
+          "explication": "L'utilisateur manipule uniquement `Rat *` : impossible d'écrire `r->den = 0;` depuis `main.c` !"
+        },
+        {
+          "id": "c8_rat_impl_c",
+          "titre": "Module Rationnel en C : implémentation rat.c (fonctions internes static)",
+          "langage": "c",
+          "code": "/* rat.c — Implémentation cachée du module Rationnel */\n#include \"rat.h\"\n#include <assert.h>\n#include <stdlib.h>\n\nstruct Rat {\n    int64_t num; /* invariant : pgcd(|num|, den) == 1 */\n    int64_t den; /* invariant : den > 0 */\n};\n\n/* Fonction utilitaire privée (invisible hors de rat.c grâce à static) */\nstatic int64_t abs_i64(int64_t x) {\n    return (x < 0) ? -x : x;\n}\n\nstatic int64_t pgcd_i64(int64_t a, int64_t b) {\n    a = abs_i64(a);\n    b = abs_i64(b);\n    while (b != 0) {\n        int64_t r = a % b;\n        a = b;\n        b = r;\n    }\n    return a;\n}\n\nRat *rat_create(int64_t num, int64_t den) {\n    if (den == 0) return NULL;\n    if (den < 0) {\n        num = -num;\n        den = -den;\n    }\n    int64_t g = (num == 0) ? den : pgcd_i64(num, den);\n    Rat *r = malloc(sizeof *r);\n    if (r == NULL) return NULL;\n\n    r->num = num / g;\n    r->den = den / g;\n    assert(r->den > 0);\n    return r;\n}\n\nvoid rat_free(Rat *r) {\n    free(r);\n}\n\nint64_t rat_num(const Rat *r) {\n    assert(r != NULL);\n    return r->num;\n}\n\nint64_t rat_den(const Rat *r) {\n    assert(r != NULL);\n    return r->den;\n}\n\nRat *rat_add(const Rat *a, const Rat *b) {\n    assert(a != NULL && b != NULL);\n    int64_t g = pgcd_i64(a->den, b->den);\n    int64_t num = a->num * (b->den / g) + b->num * (a->den / g);\n    int64_t den = (a->den / g) * b->den;\n    return rat_create(num, den);\n}",
+          "explication": "Dans `rat_add`, diviser par `g = pgcd(a->den, b->den)` avant de multiplier réduit considérablement le risque de débordement d'entier. (Sur `INT64_MIN`, il faudrait en plus garder contre `-INT64_MIN`, ce qui est un excellent exercice de contrat !)"
+        },
+        {
+          "id": "c8_rat_mli_ml_ocaml",
+          "titre": "Équivalent OCaml : fichiers rat.mli et rat.ml (invariant garanti par type abstrait)",
+          "langage": "ocaml",
+          "code": "(* === Fichier rat.mli === *)\ntype t\n(** Type abstrait représentant un rationnel irréductible à dénominateur > 0. *)\n\nval create : int -> int -> (t, string) result\nval num : t -> int\nval den : t -> int\nval add : t -> t -> t\nval to_string : t -> string\n\n(* === Fichier rat.ml === *)\ntype t = { num : int; den : int }\n\nlet rec pgcd a b =\n  if b = 0 then abs a else pgcd b (a mod b)\n\nlet make_unchecked num den =\n  let n, d = if den < 0 then (-num, -den) else (num, den) in\n  let g = if n = 0 then d else pgcd n d in\n  { num = n / g; den = d / g }\n\nlet create num den =\n  if den = 0 then Error \"dénominateur nul\"\n  else Ok (make_unchecked num den)\n\nlet num r = r.num\nlet den r = r.den\n\nlet add a b =\n  let g = pgcd a.den b.den in\n  let n = a.num * (b.den / g) + b.num * (a.den / g) in\n  let d = (a.den / g) * b.den in\n  make_unchecked n d\n\nlet to_string r =\n  if r.den = 1 then string_of_int r.num\n  else Printf.sprintf \"%d/%d\" r.num r.den",
+          "explication": "Comme `type t` est abstrait dans `rat.mli`, aucune fonction externe ne peut violer l'invariant ni même dépendre de la représentation interne (on peut passer à des entiers arbitraires `Z.t` demain sans toucher au code client !)."
+        }
+      ]
+    },
+    {
+      "id": "chap_09",
+      "numero": 9,
+      "titre": "Anti-patterns et pièges éliminatoires de concours",
+      "resume": "Recueil des erreurs récurrentes qui coûtent cher en TP, en colle et à l'écrit (Mines-Ponts, Centrale, CCINP, X-ENS), classées avec diagnostic et correction immédiate.",
+      "pieges": [
+        {
+          "id": "p1_sizeof_param_c",
+          "langage": "c",
+          "titre": "sizeof(tab) sur un tableau passé en paramètre",
+          "mauvais_code": "int somme(int tab[]) {\n    /* BUG : tab a dégénéré en int* ! sizeof(tab) vaut 8 (octets), pas la taille du tableau ! */\n    int n = sizeof(tab) / sizeof(tab[0]);\n    int s = 0;\n    for (int i = 0; i < n; i++) s += tab[i];\n    return s;\n}",
+          "bon_code": "int somme(const int *tab, size_t n) {\n    assert(n == 0 || tab != NULL);\n    int s = 0;\n    for (size_t i = 0; i < n; i++) s += tab[i];\n    return s;\n}",
+          "diagnostic": "En C, un paramètre `int tab[]` est strictement identique à `int *tab`. La taille doit TOUJOURS être passée explicitement."
+        },
+        {
+          "id": "p2_dangling_local_c",
+          "langage": "c",
+          "titre": "Retourner l'adresse d'une variable locale",
+          "mauvais_code": "int *creer_tableau_bug(void) {\n    int local[10] = {0};\n    return local; /* UB : local est détruit au retour de la fonction ! */\n}",
+          "bon_code": "int *creer_tableau_sur(size_t n) {\n    if (n == 0) return NULL;\n    return calloc(n, sizeof(int)); /* alloué sur le tas, ownership à l'appelant */\n}",
+          "diagnostic": "La pile d'appel de `creer_tableau_bug` est immédiatement réutilisée par l'appel suivant. Retourner un pointeur vers une variable automatique est un UB."
+        },
+        {
+          "id": "p3_qsort_overflow_c",
+          "langage": "c",
+          "titre": "Comparateur qsort utilisant a - b",
+          "mauvais_code": "int cmp_bug(const void *pa, const void *pb) {\n    return *(const int *)pa - *(const int *)pb;\n    /* Si a = -2000000000 et b = 2000000000 => débordement signé (UB) ! */\n}",
+          "bon_code": "int cmp_sur(const void *pa, const void *pb) {\n    int a = *(const int *)pa;\n    int b = *(const int *)pb;\n    return (a > b) - (a < b); /* renvoie -1, 0 ou +1 sans jamais déborder */\n}",
+          "diagnostic": "L'idiome `(a > b) - (a < b)` est exact pour tous les entiers `int`, y compris `INT_MIN` et `INT_MAX`."
+        },
+        {
+          "id": "p4_semicolon_if_c",
+          "langage": "c",
+          "titre": "Point-virgule parasite après if / while / for ou `=` au lieu de `==`",
+          "mauvais_code": "if (x = 0); {\n    /* 1) affecte 0 à x au lieu de comparer\n       2) le ';' termine le if, donc le bloc s'exécute TOUJOURS ! */\n    action();\n}",
+          "bon_code": "if (x == 0) {\n    action();\n}",
+          "diagnostic": "`-Wall` signale immédiatement `if (x = 0)` (`-Wparentheses`) et `-Wextra` / `-Wempty-body` repère le `;` parasite."
+        },
+        {
+          "id": "p5_mid_overflow_c",
+          "langage": "c",
+          "titre": "Calcul naïf du milieu (g + d) / 2",
+          "mauvais_code": "int m = (g + d) / 2; /* overflow si g + d > INT_MAX ! */",
+          "bon_code": "size_t m = g + (d - g) / 2; /* exact dès que g <= d */",
+          "diagnostic": "Ce bug est célèbre (présent historiquement dans la bibliothèque standard Java jusqu'en 2006) ; utilisez systématiquement `g + (d - g) / 2`."
+        },
+        {
+          "id": "p6_if_seq_ocaml",
+          "langage": "ocaml",
+          "titre": "Priorité du point-virgule `;` dans un `if ... then` en OCaml",
+          "mauvais_code": "(* BUG : analysé comme (if cond then print_endline \"A\"); print_endline \"B\" ! *)\nif cond then\n  print_endline \"A\";\n  print_endline \"B\" ",
+          "bon_code": "if cond then begin\n  print_endline \"A\";\n  print_endline \"B\"\nend",
+          "diagnostic": "En OCaml, l'indentation n'a AUCUNE signification syntaxique. Grouper toute séquence dans un `if` ou une branche `match` avec `begin ... end` ou `( ... )`."
+        },
+        {
+          "id": "p7_nested_match_ocaml",
+          "langage": "ocaml",
+          "titre": "match imbriqué non parenthésé en OCaml",
+          "mauvais_code": "match x with\n| Some y ->\n    match y with\n    | 0 -> \"zero\"\n    | _ -> \"autre\"\n| None -> \"rien\"  (* ERREUR ou capturé par le match INTERNE sur y ! *)",
+          "bon_code": "match x with\n| Some y ->\n    (match y with\n     | 0 -> \"zero\"\n     | _ -> \"autre\")\n| None -> \"rien\" ",
+          "diagnostic": "Les barres `|` se rattachent toujours au `match` ouvert le plus proche. Toujours parenthéser tout `match` imbriqué (hors position finale)."
+        },
+        {
+          "id": "p8_mod_neg_ocaml",
+          "langage": "ocaml",
+          "titre": "Reste négatif de `mod` en OCaml (indexation circulaire)",
+          "mauvais_code": "(* BUG : si i = 0 et n = 5, (0 - 1) mod 5 vaut -1 -> Invalid_argument \"index out of bounds\" ! *)\nlet prev i n = (i - 1) mod n",
+          "bon_code": "let prev i n =\n  assert (n > 0);\n  ((i - 1) mod n + n) mod n",
+          "diagnostic": "En OCaml comme en C, `(-1) mod 5 = -1`. La formule `((x mod n) + n) mod n` garantit un représentant dans `[0, n-1]`."
+        },
+        {
+          "id": "p9_array_make_aliasing_ocaml",
+          "langage": "ocaml",
+          "titre": "Aliasing involontaire avec Array.make sur une structure mutable",
+          "mauvais_code": "(* CATASTROPHE : les 5 lignes partagent le MÊME tableau en mémoire ! *)\nlet m = Array.make 5 (Array.make 5 0) in\nm.(0).(0) <- 99;\n(* m.(1).(0), m.(2).(0), m.(3).(0), m.(4).(0) valent TOUS 99 ! *)",
+          "bon_code": "(* SÛR : Array.make_matrix ou Array.init crée 5 tableaux distincts *)\nlet m = Array.make_matrix 5 5 0\nlet m2 = Array.init 5 (fun _ -> Array.make 5 0)",
+          "diagnostic": "`Array.make n v` recopie la MÊME référence `v` `n` fois. Même piège avec `ref` ou `Hashtbl.create`."
+        }
+      ]
+    }
+  ],
+  "checklist_avant_rendu": {
+    "c": [
+      "Compile avec `gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion -Wsign-conversion` : zéro erreur, zéro warning.",
+      "Exécuté avec `-fsanitize=address,undefined` (ou Valgrind) : zéro fuite, zéro lecture/écriture hors bornes, zéro UB.",
+      "Chaque `malloc`/`calloc`/`realloc` est testé (`!= NULL`) et possède un `free` correspondant documenté.",
+      "`realloc` passe systématiquement par un pointeur temporaire `tmp`.",
+      "Aucune variable locale retournée par pointeur ; aucun `sizeof(param)` sur un tableau.",
+      "Aucun effet de bord dans `assert(...)` ; cas `n == 0` et `n == 1` testés."
+    ],
+    "ocaml": [
+      "Compile sans warning avec `ocamlopt -w +A-4-42-70` (en particulier aucun filtrage non exhaustif).",
+      "Aucun `List.hd`/`List.tl`/`Option.get` non justifié : préférer le filtrage `match ... with`.",
+      "Pas de `l @ [x]` en boucle ni de `List.length l = 0`.",
+      "Fonctions sur grandes listes écrites de manière récursive terminale (ou `List.fold_left` / `List.rev_append`).",
+      "`match` imbriqués parenthésés et séquences dans `if` entourées de `begin ... end`.",
+      "Pas de `Array.make n (Array.make m 0)` : utiliser `Array.make_matrix` ou `Array.init`."
+    ],
+    "preuve_papier_concours": [
+      "Préconditions et postconditions écrites explicitement avant le code.",
+      "Pour toute boucle : invariant (Init / Hérédité / Conclusion) + variant (entier >= 0, strictement décroissant).",
+      "Pour toute récursion : mesure de terminaison + récurrence justifiant la correction.",
+      "Complexité temporelle ET spatiale (pile d'appels incluse !) justifiée en précisant la taille d'entrée `n`."
+    ]
+  },
+  "exercices_corriges": [
+    {
+      "id": "exo_01",
+      "titre": "Corriger et durcir une fonction C de copie filtrée",
+      "enonce": "La fonction suivante est censée dupliquer les éléments strictement positifs d'un tableau. Listez au moins 5 violations de discipline de programmation puis proposez une version C11 exemplaire.",
+      "code_a_corriger": "int *positifs(int t[], int n, int *m) {\n    int *res = malloc(n * 4);\n    int k = 0;\n    for (int i = 0; i <= n; i++)\n        if (t[i] > 0)\n            res[k++] = t[i];\n    *m = k;\n    return res;\n}",
+      "indices": [
+        "Regarder la borne de boucle (`<=`), la taille de `int` en dur (`4`), le retour de `malloc`, `n == 0`, `const`, et le cas `k == 0`."
+      ],
+      "correction": {
+        "defauts_identifies": [
+          "Lecture hors bornes (`i <= n` au lieu de `i < n`).",
+          "Nombre magique `4` au lieu de `sizeof *res` (non portable).",
+          "Aucun test `res == NULL` après `malloc`.",
+          "Aucun contrôle sur `t == NULL` (quand `n > 0`) ou `m == NULL`.",
+          "`const` absent sur `t`, types `int` au lieu de `size_t` pour les tailles.",
+          "Si `n == 0` ou si `k == 0`, gaspillage ou `malloc(0)` ambigu selon implémentation."
+        ],
+        "langage": "c",
+        "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdlib.h>\n\n/* Duplique les éléments > 0 de `t[0..n-1]`.\n * Précondition  : (n == 0 || t != NULL) && m_out != NULL.\n * Postcondition : en cas de succès, renvoie true, écrit le nombre d'éléments\n *   dans `*m_out` et stocke un nouveau tableau alloué (ou NULL si *m_out == 0)\n *   dans `*res_out` (ownership à l'appelant, à libérer avec free()).\n *   Renvoie false en cas d'échec d'allocation. */\nbool filtrer_positifs(const int *t, size_t n, int **res_out, size_t *m_out) {\n    assert(n == 0 || t != NULL);\n    assert(res_out != NULL && m_out != NULL);\n\n    size_t nb_pos = 0;\n    for (size_t i = 0; i < n; i++) {\n        if (t[i] > 0) nb_pos++;\n    }\n\n    if (nb_pos == 0) {\n        *res_out = NULL;\n        *m_out = 0;\n        return true;\n    }\n\n    int *res = malloc(nb_pos * sizeof *res);\n    if (res == NULL) {\n        return false;\n    }\n\n    size_t k = 0;\n    for (size_t i = 0; i < n; i++) {\n        if (t[i] > 0) {\n            res[k++] = t[i];\n        }\n    }\n    assert(k == nb_pos);\n\n    *res_out = res;\n    *m_out = nb_pos;\n    return true;\n}"
+      }
+    },
+    {
+      "id": "exo_02",
+      "titre": "Invariant et variant : racine carrée entière (isqrt) en C et OCaml",
+      "enonce": "Implémenter `isqrt(n)` renvoyant ⌊√n⌋ sans flottants (précision exacte même pour de grands entiers) et sans débordement entier, puis donner l'invariant et le variant.",
+      "correction": {
+        "invariant": "g^2 <= n < d^2 et 0 <= g < d",
+        "variant": "d - g >= 1, strictement décroissant tant que d - g > 1",
+        "langage": "c",
+        "code": "#include <assert.h>\n#include <stdint.h>\n\n/* Calcule floor(sqrt(n)) exactement sans flottant ni overflow.\n * Invariant : g * g <= n < d * d  (vérifié sans overflow via `m <= n / m`).\n * Variant   : d - g (strictement décroissant tant que d - g > 1). */\nuint64_t isqrt_u64(uint64_t n) {\n    if (n < 2) return n;\n    uint64_t g = 1;\n    uint64_t d = n; /* car n >= 2 => n < n^2 */\n    while (d - g > 1) {\n        uint64_t m = g + (d - g) / 2; /* g < m < d et m >= 2 */\n        if (m <= n / m) {\n            g = m;\n        } else {\n            d = m;\n        }\n    }\n    assert(g <= n / g);\n    assert(g == UINT64_MAX || g + 1 > n / (g + 1));\n    return g;\n}",
+        "code_ocaml_bonus": "(* Version OCaml équivalente sans débordement via n / m *)\nlet isqrt n =\n  if n < 0 then invalid_arg \"isqrt: n négatif\";\n  if n < 2 then n\n  else\n    let rec aux g d =\n      if d - g <= 1 then g\n      else\n        let m = g + (d - g) / 2 in\n        if m <= n / m then aux m d\n        else aux g m\n    in\n    aux 1 n"
+      }
+    },
+    {
+      "id": "exo_03",
+      "titre": "Supprimer les doublons consécutifs d'une liste en OCaml (récursif terminal)",
+      "enonce": "Écrire `dedup_consec : 'a list -> 'a list` en O(n) temps et O(1) pile, sans utiliser `List.hd`/`List.tl`, puis vérifier sur `[1;1;2;2;2;3;1;1]`.",
+      "correction": {
+        "langage": "ocaml",
+        "code": "let dedup_consec lst =\n  let rec aux acc = function\n    | [] -> List.rev acc\n    | [x] -> List.rev (x :: acc)\n    | x :: (y :: _ as reste) ->\n        if x = y then aux acc reste\n        else aux (x :: acc) reste\n  in\n  aux [] lst\n\nlet () =\n  assert (dedup_consec [] = []);\n  assert (dedup_consec [42] = [42]);\n  assert (dedup_consec [1; 1; 2; 2; 2; 3; 1; 1] = [1; 2; 3; 1])"
+      }
+    }
+  ]
+}

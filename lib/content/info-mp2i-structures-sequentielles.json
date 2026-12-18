@@ -1,0 +1,1755 @@
+{
+  "metadata": {
+    "title": "Structures de données séquentielles",
+    "subtitle": "Cours complet Informatique CPGE MP2I — Implémentations C99 & OCaml",
+    "level": "CPGE MP2I (1ère année)",
+    "subject": "Informatique",
+    "languages": [
+      "C99",
+      "OCaml"
+    ],
+    "compiler_notes": {
+      "c": "gcc -std=c99 -Wall -Wextra -Werror -pedantic fichier.c -o prog",
+      "ocaml": "ocamlc -o prog fichier.ml  (ou utop / ocamlopt)"
+    },
+    "version": "1.0.0",
+    "encoding": "UTF-8",
+    "description": "Cours structuré en JSON couvrant les types abstraits de données, tableaux dynamiques, listes chaînées (simples, doubles, circulaires, sentinelles, persistantes OCaml), piles (LIFO), files (FIFO, tampon circulaire et file à deux listes d'Okasaki), deques, complexités amorties, illustrations ASCII + SVG, animations frame-par-frame et nombreux blocs de code complets.",
+    "schema_guide": {
+      "chapters[].code_blocks[]": "Blocs de code autonomes et commentés avec complexité, invariants et notes techniques.",
+      "chapters[].illustrations[]": "Représentation double : diagramme ASCII lisible partout + vecteur SVG valide.",
+      "chapters[].animations[]": "Séquences d'animation JSON exploitables par une interface web ou lues pas à pas (frames[]).",
+      "exercises_with_solutions[]": "Problèmes classiques de colle/concours corrigés en C et OCaml."
+    },
+    "prerequisites": [
+      "Pointeurs, allocation dynamique (malloc/realloc/free) et structures en C99",
+      "Types algébriques, filtrage par motif et récursivité en OCaml",
+      "Notations asymptotiques O, Ω, Θ et récurrences simples"
+    ],
+    "learning_objectives": [
+      "Distinguer interface (TDA) et implémentation concrète (encapsulation C / modules OCaml)",
+      "Implémenter sans fuite mémoire ni UB toutes les structures séquentielles en C99",
+      "Écrire des implémentations fonctionnelles persistantes et récursives terminales en OCaml",
+      "Justifier la complexité amortie O(1) (tableau dynamique, file à deux listes, file à deux piles)",
+      "Choisir la structure adaptée selon le profil d'accès et les contraintes mémoire/cache"
+    ]
+  },
+  "table_of_contents": [
+    {
+      "id": "ch01_fondamentaux",
+      "number": 1,
+      "title": "Fondamentaux, TDA & Modèles mémoire"
+    },
+    {
+      "id": "ch02_tableaux_dynamiques",
+      "number": 2,
+      "title": "Tableaux statiques & Tableaux dynamiques"
+    },
+    {
+      "id": "ch03_listes_chainees",
+      "number": 3,
+      "title": "Listes chaînées (C impératif & OCaml immuable)"
+    },
+    {
+      "id": "ch04_piles_lifo",
+      "number": 4,
+      "title": "Piles (LIFO) & Applications (Parenthésage, NPI, Shunting-Yard)"
+    },
+    {
+      "id": "ch05_files_fifo",
+      "number": 5,
+      "title": "Files (FIFO) : Tampon circulaire, Liste & File à deux listes"
+    },
+    {
+      "id": "ch06_deques",
+      "number": 6,
+      "title": "Deques & Fenêtre glissante monotone"
+    },
+    {
+      "id": "ch07_synthese_exercices",
+      "number": 7,
+      "title": "Comparatif, Pièges classiques & Exercices corrigés"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "ch01_fondamentaux",
+      "number": 1,
+      "title": "Fondamentaux, TDA & Modèles mémoire",
+      "summary": "Une structure de données séquentielle organise une collection ordonnée d'éléments où chaque élément (sauf les extrémités) possède un prédécesseur et un successeur. Le choix entre stockage contigu et stockage chaîné dicte toutes les complexités temporelles, spatiales et de localité de cache.",
+      "concepts": [
+        {
+          "title": "Type Abstrait de Données (TDA) vs Implémentation",
+          "explanation": "Un TDA spécifie QUOI faire (opérations, signatures, préconditions, postconditions, axiomes algébriques), indépendamment du COMMENT (tableau, liste chaînée, deux listes). En C, l'encapsulation repose sur des types opaques dans un fichier .h ; en OCaml, sur une signature de module (.mli).",
+          "key_properties": [
+            "Invariant de structure : propriété vraie après la création et préservée par chaque opération publique.",
+            "Éphémère (mutable) : chaque opération modifie l'état en place et détruit l'ancienne version.",
+            "Persistante (immuable) : les anciennes versions restent intactes et accessibles après modification (partage structurel en OCaml)."
+          ]
+        },
+        {
+          "title": "Complexité pire cas vs Complexité amortie",
+          "explanation": "Dans une suite de m opérations, une opération rare peut coûter O(n) (ex: réallocation d'un tableau dynamique ou renversement dans une file à deux listes), tout en maintenant un coût total O(m). On parle alors de coût amorti O(1) par opération. Méthode du potentiel : coût_amorti(i) = coût_réel(i) + Φ(D_i) - Φ(D_{i-1}), avec Φ(D_0) = 0 et Φ(D_i) >= 0.",
+          "formal_definitions": [
+            "Σ c_amorti(i) = Σ c_réel(i) + Φ(D_m) - Φ(D_0) >= Σ c_réel(i)",
+            "Tableau dynamique (×2) : Φ = 2·size - capacity",
+            "File à deux listes (usage linéaire) : Φ = |back|"
+          ]
+        },
+        {
+          "title": "Localité de cache et coût réel",
+          "explanation": "À complexité asymptotique égale, un tableau contigu est souvent 5x à 20x plus rapide qu'une liste chaînée sur machine réelle grâce aux lignes de cache CPU (64 octets) et à la prélecture matérielle (prefetching), tout en évitant le surcoût mémoire d'un pointeur (8 octets sur 64 bits) par élément."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_mem_layout",
+          "title": "Organisation mémoire : contiguë vs chaînée",
+          "type": "ascii_and_svg",
+          "description": "Comparaison de l'implantation d'une séquence [10, 20, 30] en tableau (adresses consécutives) et en liste chaînée (nœuds dispersés sur le tas reliés par pointeurs).",
+          "ascii": "TABLEAU (contigu) :\n  [ 10 | 20 | 30 | 40 ]\n  0x100 0x104 0x108 0x10C   -> adresse(i) = base + i * sizeof(T)  [O(1)]\n\nLISTE CHAINEE (dispersee sur le tas) :\n  [10|0x4A0] ---> [20|0x218] ---> [30|NULL]   -> suivi de pointeurs [O(n)]",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 220\" width=\"680\" height=\"220\" font-family=\"monospace\">\n  <rect width=\"680\" height=\"220\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"20\" y=\"28\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Mémoire contiguë (tableau) vs mémoire chaînée (liste)</text>\n  <text x=\"20\" y=\"60\" font-size=\"12\" fill=\"#334155\">Tableau (adresses consécutives, +4 octets/int) : accès O(1)</text>\n  <rect x=\"20\" y=\"70\" width=\"80\" height=\"40\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"100\" y=\"70\" width=\"80\" height=\"40\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"180\" y=\"70\" width=\"80\" height=\"40\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"260\" y=\"70\" width=\"80\" height=\"40\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"50\" y=\"95\" font-size=\"14\" fill=\"#1e3a8a\">10</text>\n  <text x=\"130\" y=\"95\" font-size=\"14\" fill=\"#1e3a8a\">20</text>\n  <text x=\"210\" y=\"95\" font-size=\"14\" fill=\"#1e3a8a\">30</text>\n  <text x=\"290\" y=\"95\" font-size=\"14\" fill=\"#1e3a8a\">40</text>\n  <text x=\"38\" y=\"126\" font-size=\"10\" fill=\"#64748b\">0x100</text>\n  <text x=\"118\" y=\"126\" font-size=\"10\" fill=\"#64748b\">0x104</text>\n  <text x=\"198\" y=\"126\" font-size=\"10\" fill=\"#64748b\">0x108</text>\n  <text x=\"278\" y=\"126\" font-size=\"10\" fill=\"#64748b\">0x10C</text>\n  <text x=\"20\" y=\"156\" font-size=\"12\" fill=\"#334155\">Liste chaînée (adresses arbitraires sur le tas) : accès séquentiel O(n)</text>\n  <rect x=\"20\" y=\"166\" width=\"90\" height=\"36\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <line x1=\"68\" y1=\"166\" x2=\"68\" y2=\"202\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"34\" y=\"189\" font-size=\"13\" fill=\"#14532d\">10</text>\n  <text x=\"74\" y=\"188\" font-size=\"10\" fill=\"#14532d\">0x4A0</text>\n  <line x1=\"110\" y1=\"184\" x2=\"180\" y2=\"184\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <polygon points=\"180,184 172,179 172,189\" fill=\"#15803d\"/>\n  <rect x=\"180\" y=\"166\" width=\"90\" height=\"36\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <line x1=\"228\" y1=\"166\" x2=\"228\" y2=\"202\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"194\" y=\"189\" font-size=\"13\" fill=\"#14532d\">20</text>\n  <text x=\"234\" y=\"188\" font-size=\"10\" fill=\"#14532d\">0x218</text>\n  <line x1=\"270\" y1=\"184\" x2=\"340\" y2=\"184\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <polygon points=\"340,184 332,179 332,189\" fill=\"#15803d\"/>\n  <rect x=\"340\" y=\"166\" width=\"90\" height=\"36\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <line x1=\"388\" y1=\"166\" x2=\"388\" y2=\"202\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"354\" y=\"189\" font-size=\"13\" fill=\"#14532d\">30</text>\n  <text x=\"396\" y=\"188\" font-size=\"10\" fill=\"#14532d\">NULL</text>\n</svg>"
+        }
+      ],
+      "animations": [],
+      "code_blocks": [
+        {
+          "id": "c_tda_opaque_header",
+          "title": "Encapsulation d'un TDA Pile par type opaque en C99 (.h)",
+          "language": "c",
+          "standard": "C99",
+          "purpose": "Montrer la séparation stricte entre l'interface publique et la représentation mémoire privée.",
+          "complexity": {
+            "time": "Dépend de l'implémentation",
+            "space": "O(1) d'overhead de handle"
+          },
+          "invariants": [
+            "Toute fonction vérifie ou documente ses préconditions (ex: p != NULL)."
+          ],
+          "code": "/* pile_opaque.h — Interface publique (TDA Pile d'entiers)\n * L'implémentation concrète (struct pile) est masquée dans pile_opaque.c.\n * L'utilisateur ne peut manipuler qu'un pointeur opaque (Pile *).\n */\n#ifndef PILE_OPAQUE_H\n#define PILE_OPAQUE_H\n\n#include <stdbool.h>\n#include <stddef.h>\n\ntypedef struct pile Pile; /* Type incomplet : encapsulation en C */\n\n/* Constructeur : crée une pile vide (retourne NULL si échec d'allocation). */\nPile *pile_creer(void);\n\n/* Destructeur : libère toute la mémoire associée à la pile. */\nvoid pile_detruire(Pile *p);\n\n/* Prédicat : renvoie true ssi p est vide. Précondition : p != NULL. */\nbool pile_est_vide(const Pile *p);\n\n/* Taille : renvoie le nombre d'éléments. Précondition : p != NULL. */\nsize_t pile_taille(const Pile *p);\n\n/* Empiler : ajoute x au sommet. Retourne true si succès, false si OOM. */\nbool pile_empiler(Pile *p, int x);\n\n/* Dépiler : retire et écrit le sommet dans *out.\n * Précondition : p != NULL && !pile_est_vide(p) && out != NULL. */\nbool pile_depiler(Pile *p, int *out);\n\n/* Consulter le sommet sans le retirer. */\nbool pile_sommet(const Pile *p, int *out);\n\n#endif /* PILE_OPAQUE_H */\n",
+          "key_notes": [
+            "typedef struct pile Pile; empêche l'utilisateur d'écrire sizeof(Pile) ou p->champ.",
+            "Les fonctions destructrices libèrent tout ce que le constructeur a alloué (principe RAII manuel / ownership clair)."
+          ]
+        },
+        {
+          "id": "ocaml_tda_module",
+          "title": "Signature de module abstraite PILE et implémentation persistante en OCaml",
+          "language": "ocaml",
+          "standard": "OCaml",
+          "purpose": "Masquer le type concret ('a list) derrière une signature PILE et illustrer la persistance.",
+          "complexity": {
+            "time": "empiler/sommet/depiler/est_vide : O(1), taille : O(n)",
+            "space": "O(1) par empilement (partage structurel)"
+          },
+          "invariants": [
+            "Impossible pour le client de confondre PileListe.t et 'a list grâce à la contrainte (: PILE)."
+          ],
+          "code": "(* Signature de module : spécification abstraite d'une pile persistante *)\nmodule type PILE = sig\n  type 'a t\n  (* Le type 'a t est abstrait : le code client ne connaît pas sa représentation *)\n\n  val vide : 'a t\n  val est_vide : 'a t -> bool\n  val empiler : 'a -> 'a t -> 'a t\n  val sommet : 'a t -> 'a option\n  val depiler : 'a t -> ('a * 'a t) option\n  val taille : 'a t -> int\nend\n\n(* Implémentation concrète masquée par la contrainte (: PILE) *)\nmodule PileListe : PILE = struct\n  type 'a t = 'a list\n\n  let vide = []\n  let est_vide = function [] -> true | _ -> false\n  let empiler x p = x :: p\n  let sommet = function [] -> None | x :: _ -> Some x\n  let depiler = function [] -> None | x :: xs -> Some (x, xs)\n  let taille = List.length\nend\n\n(* Exemple d'utilisation : persistance (p1 n'est pas modifiée par empiler/depiler) *)\nlet () =\n  let p1 = PileListe.(vide |> empiler 10 |> empiler 20) in\n  let p2 = PileListe.empiler 30 p1 in\n  assert (PileListe.sommet p1 = Some 20);\n  assert (PileListe.sommet p2 = Some 30);\n  assert (PileListe.taille p1 = 2);\n  assert (PileListe.taille p2 = 3)\n",
+          "key_notes": [
+            "L'utilisation de 'a option évite de lever une exception silencieuse sur une pile vide.",
+            "p1 reste intacte après la création de p2."
+          ]
+        }
+      ],
+      "pitfalls": [
+        "Confondre complexité en moyenne (hypothèse de distribution sur les entrées) et complexité amortie (garantie sur toute séquence d'opérations).",
+        "En C, oublier les gardes d'inclusion (#ifndef ... #define ... #endif) dans un fichier d'en-tête."
+      ],
+      "exam_tips": [
+        "Toujours énoncer explicitement l'invariant de représentation avant de prouver la correction d'une fonction."
+      ]
+    },
+    {
+      "id": "ch02_tableaux_dynamiques",
+      "number": 2,
+      "title": "Tableaux statiques & Tableaux dynamiques",
+      "summary": "Les tableaux offrent un accès indexé en O(1). En combinant un buffer contigu avec une stratégie de redimensionnement géométrique (×2 à la saturation, ÷2 lorsque size ≤ cap/4), on obtient un tableau dynamique (type std::vector / Python list) avec ajout et retrait en fin en O(1) amorti.",
+      "concepts": [
+        {
+          "title": "Pourquoi un redimensionnement géométrique et non additif ?",
+          "explanation": "Si on augmente la capacité d'une constante K à chaque saturation, insérer n éléments déclenche des copies de taille K + 2K + ... + n = Θ(n² / K), soit O(n) amorti par insertion ! En multipliant la capacité par 2, les copies coûtent 1 + 2 + 4 + ... + n < 2n = O(n) au total, soit O(1) amorti."
+        },
+        {
+          "title": "Preuve par la méthode du potentiel (doublement)",
+          "explanation": "Posons Φ(size, cap) = 2·size - cap (avec cap ≥ 1 et size ≥ cap/2 après la première réallocation, donc Φ ≥ 0). Sur un ajout simple (pas de réallocation) : c_réel = 1, ΔΦ = 2, d'où c_amorti = 3. Sur un ajout déclenchant un doublement (size = cap = k → new_cap = 2k, new_size = k + 1) : c_réel = k + 1, ΔΦ = (2(k+1) - 2k) - (2k - k) = 2 - k, d'où c_amorti = (k+1) + (2-k) = 3 = O(1)."
+        },
+        {
+          "title": "Hystérésis lors de la réduction",
+          "explanation": "Si l'on divise la capacité par 2 dès que size = cap/2, une alternance push/pop à la frontière provoque un redimensionnement à CHAQUE opération (thrashing, O(n) par coup). Réduire à cap/2 uniquement quand size ≤ cap/4 maintient la capacité proportionnelle à size tout en garantissant O(1) amorti."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_dynarray",
+          "title": "Structure et mémoire d'un tableau dynamique",
+          "type": "ascii_and_svg",
+          "description": "État d'un DynArray après 5 insertions depuis une capacité initiale de 2 (réallocations 2→4 puis 4→8).",
+          "ascii": "+------------------+        +----+----+----+----+----+----+----+----+\n| data     = 0x7F0 |------->| 10 | 20 | 30 | 40 | 50 |  _ |  _ |  _ |\n| size     = 5     |        +----+----+----+----+----+----+----+----+\n| capacity = 8     |         <---- utilise (5) ---->  <-- libre (3) -->\n+------------------+",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 190\" width=\"660\" height=\"190\" font-family=\"monospace\">\n  <rect width=\"660\" height=\"190\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"20\" y=\"28\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Tableau dynamique : doublement de capacité (2 -> 4 -> 8)</text>\n  <rect x=\"20\" y=\"55\" width=\"160\" height=\"90\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\" rx=\"6\"/>\n  <text x=\"32\" y=\"78\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">struct DynArray</text>\n  <text x=\"32\" y=\"98\" font-size=\"11\" fill=\"#1e293b\">data     = 0x7F00</text>\n  <text x=\"32\" y=\"116\" font-size=\"11\" fill=\"#1e293b\">size     = 5</text>\n  <text x=\"32\" y=\"134\" font-size=\"11\" fill=\"#1e293b\">capacity = 8</text>\n  <line x1=\"180\" y1=\"95\" x2=\"225\" y2=\"95\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <polygon points=\"225,95 217,90 217,100\" fill=\"#2563eb\"/>\n  <rect x=\"225\" y=\"75\" width=\"50\" height=\"40\" fill=\"#bfdbfe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"275\" y=\"75\" width=\"50\" height=\"40\" fill=\"#bfdbfe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"325\" y=\"75\" width=\"50\" height=\"40\" fill=\"#bfdbfe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"375\" y=\"75\" width=\"50\" height=\"40\" fill=\"#bfdbfe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"425\" y=\"75\" width=\"50\" height=\"40\" fill=\"#93c5fd\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <rect x=\"475\" y=\"75\" width=\"50\" height=\"40\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n  <rect x=\"525\" y=\"75\" width=\"50\" height=\"40\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n  <rect x=\"575\" y=\"75\" width=\"50\" height=\"40\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n  <text x=\"242\" y=\"100\" font-size=\"13\" fill=\"#1e3a8a\">10</text>\n  <text x=\"292\" y=\"100\" font-size=\"13\" fill=\"#1e3a8a\">20</text>\n  <text x=\"342\" y=\"100\" font-size=\"13\" fill=\"#1e3a8a\">30</text>\n  <text x=\"392\" y=\"100\" font-size=\"13\" fill=\"#1e3a8a\">40</text>\n  <text x=\"442\" y=\"100\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e3a8a\">50</text>\n  <text x=\"496\" y=\"100\" font-size=\"12\" fill=\"#94a3b8\">_</text>\n  <text x=\"546\" y=\"100\" font-size=\"12\" fill=\"#94a3b8\">_</text>\n  <text x=\"596\" y=\"100\" font-size=\"12\" fill=\"#94a3b8\">_</text>\n  <text x=\"260\" y=\"138\" font-size=\"11\" fill=\"#1d4ed8\">zone utilisée (size = 5)</text>\n  <text x=\"488\" y=\"138\" font-size=\"11\" fill=\"#64748b\">réserve libre (3 cases)</text>\n  <text x=\"225\" y=\"168\" font-size=\"11\" fill=\"#334155\">Potentiel Φ = 2·size - capacity = 2·5 - 8 = 2 (prêt à payer la prochaine réallocation)</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_dynarray_growth",
+          "title": "Doublement de capacité & évolution du potentiel Φ = 2·size - cap",
+          "description": "Ajout successif de 10, 20, 30, 40, 50 dans un tableau dynamique de capacité initiale 2.",
+          "recommended_frame_duration_ms": 1300,
+          "frames": [
+            {
+              "step": 0,
+              "operation": "da_create(2)",
+              "description": "Création d'un tableau vide de capacité 2.",
+              "state": {
+                "data": [
+                  "_",
+                  "_"
+                ],
+                "size": 0,
+                "capacity": 2,
+                "real_cost": 0,
+                "phi": 0
+              },
+              "highlights": [],
+              "ascii_frame": "[ _ , _ ]  size=0, cap=2, Φ=0"
+            },
+            {
+              "step": 1,
+              "operation": "da_push_back(10)",
+              "description": "Place disponible : écriture directe à l'indice 0.",
+              "state": {
+                "data": [
+                  10,
+                  "_"
+                ],
+                "size": 1,
+                "capacity": 2,
+                "real_cost": 1,
+                "phi": 0
+              },
+              "highlights": [
+                0
+              ],
+              "ascii_frame": "[ 10* , _ ]  size=1, cap=2, coût_réel=1"
+            },
+            {
+              "step": 2,
+              "operation": "da_push_back(20)",
+              "description": "Place disponible : écriture à l'indice 1. Le tableau est plein !",
+              "state": {
+                "data": [
+                  10,
+                  20
+                ],
+                "size": 2,
+                "capacity": 2,
+                "real_cost": 1,
+                "phi": 2
+              },
+              "highlights": [
+                1
+              ],
+              "ascii_frame": "[ 10 , 20* ]  size=2, cap=2 (PLEIN), Φ=2"
+            },
+            {
+              "step": 3,
+              "operation": "da_push_back(30) [RESIZE 2->4]",
+              "description": "Saturation : allocation d'un buffer cap=4, copie de [10,20], puis ajout de 30.",
+              "state": {
+                "data": [
+                  10,
+                  20,
+                  30,
+                  "_"
+                ],
+                "size": 3,
+                "capacity": 4,
+                "real_cost": 3,
+                "phi": 2
+              },
+              "highlights": [
+                0,
+                1,
+                2
+              ],
+              "ascii_frame": "[ 10 , 20 , 30* , _ ]  size=3, cap=4, coût_réel=3 (2 copies + 1 écriture), amorti=3"
+            },
+            {
+              "step": 4,
+              "operation": "da_push_back(40)",
+              "description": "Écriture directe à l'indice 3. Le tableau est de nouveau plein.",
+              "state": {
+                "data": [
+                  10,
+                  20,
+                  30,
+                  40
+                ],
+                "size": 4,
+                "capacity": 4,
+                "real_cost": 1,
+                "phi": 4
+              },
+              "highlights": [
+                3
+              ],
+              "ascii_frame": "[ 10 , 20 , 30 , 40* ]  size=4, cap=4 (PLEIN), Φ=4"
+            },
+            {
+              "step": 5,
+              "operation": "da_push_back(50) [RESIZE 4->8]",
+              "description": "Doublement 4→8 : copie de 4 éléments + écriture de 50. Le potentiel accumulé finance exactement les copies.",
+              "state": {
+                "data": [
+                  10,
+                  20,
+                  30,
+                  40,
+                  50,
+                  "_",
+                  "_",
+                  "_"
+                ],
+                "size": 5,
+                "capacity": 8,
+                "real_cost": 5,
+                "phi": 2
+              },
+              "highlights": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "ascii_frame": "[ 10 , 20 , 30 , 40 , 50* , _ , _ , _ ]  size=5, cap=8, coût_réel=5, Φ=2"
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "c_dynarray_full",
+          "title": "Implémentation complète d'un tableau dynamique en C99 (DynArray)",
+          "language": "c",
+          "standard": "C99",
+          "purpose": "Tableau redimensionnable sûr avec doublement, hystérésis de réduction, insertion/suppression arbitraire et vérification d'invariant.",
+          "complexity": {
+            "get/set": "O(1)",
+            "push_back/pop_back": "O(1) amorti, O(n) pire cas",
+            "insert_at/remove_at": "O(n) pire cas"
+          },
+          "invariants": [
+            "size <= capacity",
+            "(capacity == 0) <=> (data == NULL)"
+          ],
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct {\n    int   *data;     /* Buffer contigu sur le tas */\n    size_t size;     /* Nombre d'éléments effectivement présents */\n    size_t capacity; /* Capacité allouée (invariants : data != NULL si cap > 0, size <= cap) */\n} DynArray;\n\nstatic void da_check_invariant(const DynArray *a) {\n    assert(a != NULL);\n    assert(a->size <= a->capacity);\n    assert((a->capacity == 0) == (a->data == NULL));\n}\n\nDynArray *da_create(size_t initial_capacity) {\n    DynArray *a = malloc(sizeof(*a));\n    if (!a) return NULL;\n    a->size = 0;\n    a->capacity = initial_capacity;\n    if (initial_capacity > 0) {\n        a->data = malloc(initial_capacity * sizeof(*a->data));\n        if (!a->data) {\n            free(a);\n            return NULL;\n        }\n    } else {\n        a->data = NULL;\n    }\n    da_check_invariant(a);\n    return a;\n}\n\nvoid da_free(DynArray *a) {\n    if (!a) return;\n    free(a->data);\n    free(a);\n}\n\n/* Redimensionnement interne : préserve a->data intact en cas d'échec de realloc */\nstatic bool da_resize(DynArray *a, size_t new_cap) {\n    if (new_cap < a->size) return false;\n    if (new_cap == 0) {\n        free(a->data);\n        a->data = NULL;\n        a->capacity = 0;\n        return true;\n    }\n    int *tmp = realloc(a->data, new_cap * sizeof(*a->data));\n    if (!tmp) return false; /* L'ancien buffer reste valide ! */\n    a->data = tmp;\n    a->capacity = new_cap;\n    return true;\n}\n\n/* Ajout en fin : O(1) amorti (doublement géométrique de la capacité) */\nbool da_push_back(DynArray *a, int value) {\n    da_check_invariant(a);\n    if (a->size == a->capacity) {\n        size_t new_cap = (a->capacity == 0) ? 1 : a->capacity * 2;\n        if (new_cap < a->capacity) return false; /* Protection débordement size_t */\n        if (!da_resize(a, new_cap)) return false;\n    }\n    a->data[a->size++] = value;\n    return true;\n}\n\n/* Retrait en fin : O(1) amorti (réduction à cap/2 si size <= cap/4 : hystérésis) */\nbool da_pop_back(DynArray *a, int *out) {\n    da_check_invariant(a);\n    if (a->size == 0) return false;\n    if (out) *out = a->data[a->size - 1];\n    a->size--;\n    if (a->capacity >= 4 && a->size <= a->capacity / 4) {\n        (void)da_resize(a, a->capacity / 2);\n    }\n    return true;\n}\n\n/* Insertion à l'indice idx (0 <= idx <= size) : O(n) pire cas (décalage à droite) */\nbool da_insert_at(DynArray *a, size_t idx, int value) {\n    da_check_invariant(a);\n    if (idx > a->size) return false;\n    if (a->size == a->capacity) {\n        size_t new_cap = (a->capacity == 0) ? 1 : a->capacity * 2;\n        if (!da_resize(a, new_cap)) return false;\n    }\n    for (size_t i = a->size; i > idx; --i) {\n        a->data[i] = a->data[i - 1];\n    }\n    a->data[idx] = value;\n    a->size++;\n    return true;\n}\n\n/* Suppression à l'indice idx (0 <= idx < size) : O(n) pire cas (décalage à gauche) */\nbool da_remove_at(DynArray *a, size_t idx, int *out) {\n    da_check_invariant(a);\n    if (idx >= a->size) return false;\n    if (out) *out = a->data[idx];\n    for (size_t i = idx; i + 1 < a->size; ++i) {\n        a->data[i] = a->data[i + 1];\n    }\n    a->size--;\n    if (a->capacity >= 4 && a->size <= a->capacity / 4) {\n        (void)da_resize(a, a->capacity / 2);\n    }\n    return true;\n}\n\nint da_get(const DynArray *a, size_t idx) {\n    assert(a != NULL && idx < a->size);\n    return a->data[idx];\n}\n\nvoid da_set(DynArray *a, size_t idx, int value) {\n    assert(a != NULL && idx < a->size);\n    a->data[idx] = value;\n}\n\nvoid da_print(const DynArray *a) {\n    printf(\"[\");\n    for (size_t i = 0; i < a->size; ++i) {\n        printf(\"%s%d\", (i > 0) ? \", \" : \"\", a->data[i]);\n    }\n    printf(\"] (size=%zu, cap=%zu)\\n\", a->size, a->capacity);\n}\n\nint main(void) {\n    DynArray *a = da_create(2);\n    assert(a != NULL);\n    for (int v = 10; v <= 50; v += 10) {\n        assert(da_push_back(a, v));\n        da_print(a);\n    }\n    assert(da_insert_at(a, 2, 25));\n    da_print(a);\n    int removed = 0;\n    assert(da_remove_at(a, 1, &removed));\n    printf(\"Retire idx=1 -> %d\\n\", removed);\n    da_print(a);\n    while (da_pop_back(a, &removed)) {\n        da_print(a);\n    }\n    da_free(a);\n    return 0;\n}\n",
+          "key_notes": [
+            "NE JAMAIS écrire a->data = realloc(a->data, ...); : en cas d'échec (retour NULL), le pointeur initial serait perdu (fuite mémoire).",
+            "Dans da_remove_at, boucle jusqu'à i + 1 < a->size pour éviter tout underflow sur size_t."
+          ]
+        },
+        {
+          "id": "c_matrix_2d_layout",
+          "title": "Matrices 2D en C : buffer 1D contigu aplati vs tableau de pointeurs",
+          "language": "c",
+          "standard": "C99",
+          "purpose": "Comparer les deux représentations de tableaux 2D dynamiques et éviter les fuites mémoire sur allocation partielle.",
+          "complexity": {
+            "access": "O(1)",
+            "alloc_1d": "1 appel calloc",
+            "alloc_ptrs": "rows + 1 appels"
+          },
+          "invariants": [
+            "En 1D ligne-majeur, l'élément (i, j) est à data[i * cols + j]."
+          ],
+          "code": "#include <assert.h>\n#include <stddef.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n/* Approche 1 (RECOMMANDÉE en MP2I/calcul) : matrice contiguë aplatie en 1D.\n * Avantages : un seul malloc/free, excellente localité de cache. */\ntypedef struct {\n    size_t rows;\n    size_t cols;\n    double *data;\n} Matrix1D;\n\nMatrix1D mat_create(size_t rows, size_t cols) {\n    Matrix1D m = { rows, cols, calloc(rows * cols, sizeof(*m.data)) };\n    assert(m.data != NULL || rows * cols == 0);\n    return m;\n}\n\nstatic inline double mat_get(const Matrix1D *m, size_t i, size_t j) {\n    assert(i < m->rows && j < m->cols);\n    return m->data[i * m->cols + j]; /* Ordre ligne-majeur (row-major) */\n}\n\nstatic inline void mat_set(Matrix1D *m, size_t i, size_t j, double val) {\n    assert(i < m->rows && j < m->cols);\n    m->data[i * m->cols + j] = val;\n}\n\nvoid mat_free(Matrix1D *m) {\n    free(m->data);\n    m->data = NULL;\n    m->rows = m->cols = 0;\n}\n\n/* Approche 2 : tableau de pointeurs (permet m[i][j] et lignes irrégulières).\n * Inconvénient : rows + 1 allocations, possible fragmentation mémoire. */\ndouble **alloc_mat_ptrs(size_t rows, size_t cols) {\n    double **m = malloc(rows * sizeof(*m));\n    if (!m) return NULL;\n    for (size_t i = 0; i < rows; ++i) {\n        m[i] = calloc(cols, sizeof(*m[i]));\n        if (!m[i]) {\n            for (size_t k = 0; k < i; ++k) free(m[k]);\n            free(m);\n            return NULL;\n        }\n    }\n    return m;\n}\n\nvoid free_mat_ptrs(double **m, size_t rows) {\n    if (!m) return;\n    for (size_t i = 0; i < rows; ++i) free(m[i]);\n    free(m);\n}\n\nint main(void) {\n    Matrix1D m = mat_create(2, 3);\n    mat_set(&m, 1, 2, 42.5);\n    printf(\"m(1,2) = %.1f\\n\", mat_get(&m, 1, 2));\n    mat_free(&m);\n\n    double **p = alloc_mat_ptrs(2, 3);\n    assert(p != NULL);\n    p[1][2] = 7.25;\n    printf(\"p[1][2] = %.2f\\n\", p[1][2]);\n    free_mat_ptrs(p, 2);\n    return 0;\n}\n",
+          "key_notes": [
+            "Si le i-ème malloc échoue dans alloc_mat_ptrs, il faut libérer les i lignes déjà allouées avant de retourner NULL."
+          ]
+        },
+        {
+          "id": "ocaml_dynarray_full",
+          "title": "Tableau dynamique générique en OCaml ('a option array)",
+          "language": "ocaml",
+          "standard": "OCaml",
+          "purpose": "Implémenter un tableau redimensionnable polymorphique en évitant les fuites de références vers le garbage collector.",
+          "complexity": {
+            "get/set": "O(1)",
+            "push_back/pop_back": "O(1) amorti"
+          },
+          "invariants": [
+            "Pour tout i < size, data.(i) = Some v ; pour i >= size, data.(i) = None."
+          ],
+          "code": "(* Tableau dynamique générique en OCaml à l'aide de 'a option array *)\ntype 'a dynarray = {\n  mutable data : 'a option array;\n  mutable size : int;\n}\n\nlet create ?(initial_cap = 4) () =\n  if initial_cap < 0 then invalid_arg \"create: capacite negative\";\n  { data = Array.make initial_cap None; size = 0 }\n\nlet length a = a.size\nlet is_empty a = a.size = 0\n\nlet get a i =\n  if i < 0 || i >= a.size then invalid_arg \"get: indice hors bornes\";\n  match a.data.(i) with\n  | Some v -> v\n  | None -> failwith \"invariant viole\"\n\nlet set a i v =\n  if i < 0 || i >= a.size then invalid_arg \"set: indice hors bornes\";\n  a.data.(i) <- Some v\n\nlet resize a new_cap =\n  let nd = Array.make new_cap None in\n  Array.blit a.data 0 nd 0 a.size;\n  a.data <- nd\n\nlet push_back a v =\n  let cap = Array.length a.data in\n  if a.size = cap then\n    resize a (if cap = 0 then 1 else 2 * cap);\n  a.data.(a.size) <- Some v;\n  a.size <- a.size + 1\n\nlet pop_back a =\n  if a.size = 0 then None\n  else begin\n    let idx = a.size - 1 in\n    let v = a.data.(idx) in\n    a.data.(idx) <- None; (* Evite de retenir un pointeur vers une valeur morte (GC) *)\n    a.size <- idx;\n    let cap = Array.length a.data in\n    if cap >= 4 && a.size <= cap / 4 then\n      resize a (cap / 2);\n    v\n  end\n\nlet () =\n  let a = create ~initial_cap:2 () in\n  List.iter (push_back a) [10; 20; 30; 40; 50];\n  assert (length a = 5);\n  assert (Array.length a.data = 8);\n  assert (get a 3 = 40);\n  assert (pop_back a = Some 50)\n",
+          "key_notes": [
+            "Écrire a.data.(idx) <- None dans pop_back permet au GC de collecter l'objet retiré (évite le loitering)."
+          ]
+        },
+        {
+          "id": "ocaml_array_aliasing",
+          "title": "Piège d'aliasing Array.make et inversion en place en OCaml",
+          "language": "ocaml",
+          "standard": "OCaml",
+          "purpose": "Illustrer le piège classique de création de matrice 2D en OCaml et la bonne pratique Array.init / Array.make_matrix.",
+          "complexity": {
+            "reverse_in_place": "O(n) temps, O(1) mémoire"
+          },
+          "invariants": [
+            "En fin d'itération de reverse_in_place, i >= j."
+          ],
+          "code": "(* Piège classique #1 : aliasing avec Array.make sur une valeur mutable ! *)\nlet matrice_buguee = Array.make 3 (Array.make 3 0)\n(* Ici matrice_buguee.(0), .(1) et .(2) sont LE MEME sous-tableau en mémoire ! *)\nlet () =\n  matrice_buguee.(0).(1) <- 99;\n  assert (matrice_buguee.(1).(1) = 99) (* Effet de bord catastrophique ! *)\n\n(* Solution correcte : Array.init ou Array.make_matrix *)\nlet matrice_saine = Array.init 3 (fun _ -> Array.make 3 0)\nlet matrice_saine_bis = Array.make_matrix 3 3 0\n\nlet () =\n  matrice_saine.(0).(1) <- 42;\n  assert (matrice_saine.(1).(1) = 0);\n  assert (matrice_saine_bis.(1).(1) = 0)\n\n(* Manipulation en place classique en O(n) temps / O(1) espace *)\nlet swap t i j =\n  let tmp = t.(i) in\n  t.(i) <- t.(j);\n  t.(j) <- tmp\n\nlet reverse_in_place t =\n  let i = ref 0 and j = ref (Array.length t - 1) in\n  while !i < !j do\n    swap t !i !j;\n    incr i;\n    decr j\n  done\n",
+          "key_notes": [
+            "Array.make n x évalue x une seule fois et copie n fois la référence (danger si x est mutable : array, ref, record mutable)."
+          ]
+        }
+      ],
+      "pitfalls": [
+        "C : écraser directement le pointeur source avec le résultat de realloc().",
+        "C : confusion entre sizeof(tab) dans la fonction déclarante vs dans une fonction recevant int tab[] (dégénéré en int *).",
+        "OCaml : utiliser Array.make n (Array.make m 0) au lieu de Array.make_matrix n m 0."
+      ],
+      "exam_tips": [
+        "Pensez à vérifier la soustraction sur size_t (non signé) : préférer `i + 1 < n` à `i < n - 1` quand n peut valoir 0."
+      ]
+    },
+    {
+      "id": "ch03_listes_chainees",
+      "number": 3,
+      "title": "Listes chaînées (C impératif & OCaml immuable)",
+      "summary": "Les listes chaînées permettent l'insertion et la suppression en O(1) à position connue (en tête, ou n'importe où dans une liste doublement chaînée), au prix de la perte de l'accès aléatoire O(1). En OCaml, 'a list est une liste simplement chaînée immuable au cœur du langage.",
+      "concepts": [
+        {
+          "title": "Listes simplement vs doublement chaînées vs sentinelles",
+          "explanation": "Une SLL ne stocke qu'un pointeur next : insertion/suppression en tête en O(1), mais suppression d'un maillon donné nécessite son prédécesseur. Une DLL ajoute prev : suppression en O(1) d'un pointeur donné. Ajouter un maillon sentinelle bouclé (sent.next = tête, sent.prev = queue) supprime tous les branchements if (head == NULL) !"
+        },
+        {
+          "title": "Astuce du double pointeur (Node **) en C",
+          "explanation": "Parcourir avec Node **curr = head (au lieu de prev/curr) unifie la modification de la tête (*head) et d'un champ interne ((*prev)->next). L'insertion triée et la suppression deviennent courtes et sans cas particulier."
+        },
+        {
+          "title": "Récursivité terminale & partage structurel en OCaml",
+          "explanation": "Une fonction est récursive terminale (tail-recursive) si l'appel récursif est la toute dernière opération exécutée : le compilateur la transforme en boucle à pile O(1), évitant Stack_overflow sur les grandes listes. L'opérateur :: (cons) partage la queue en mémoire sans copie (O(1))."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_dll_sentinel",
+          "title": "Liste doublement chaînée circulaire avec sentinelle",
+          "type": "ascii_and_svg",
+          "description": "Structure symétrique sans aucun NULL interne : idéale pour des implémentations sans bogues en C.",
+          "ascii": "    +------------------ prev (pointilles) ------------------+\n    v                                                       |\n [SENT] <==> [ 5 ] <==> [ 10 ] <==> [ 20 ]                  |\n    ^                                  |                    |\n    +----------------- next -----------+--------------------+",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 175\" width=\"660\" height=\"175\" font-family=\"monospace\">\n  <rect width=\"660\" height=\"175\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"20\" y=\"26\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Liste doublement chaînée circulaire avec maillon sentinelle</text>\n  <rect x=\"40\" y=\"60\" width=\"110\" height=\"46\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\" rx=\"6\"/>\n  <text x=\"58\" y=\"88\" font-size=\"12\" font-weight=\"bold\" fill=\"#92400e\">SENTINELLE</text>\n  <rect x=\"210\" y=\"60\" width=\"90\" height=\"46\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\" rx=\"6\"/>\n  <text x=\"247\" y=\"88\" font-size=\"14\" fill=\"#14532d\">5</text>\n  <rect x=\"360\" y=\"60\" width=\"90\" height=\"46\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\" rx=\"6\"/>\n  <text x=\"394\" y=\"88\" font-size=\"14\" fill=\"#14532d\">10</text>\n  <rect x=\"510\" y=\"60\" width=\"90\" height=\"46\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\" rx=\"6\"/>\n  <text x=\"544\" y=\"88\" font-size=\"14\" fill=\"#14532d\">20</text>\n  <line x1=\"150\" y1=\"74\" x2=\"210\" y2=\"74\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <polygon points=\"210,74 202,69 202,79\" fill=\"#15803d\"/>\n  <line x1=\"210\" y1=\"92\" x2=\"150\" y2=\"92\" stroke=\"#b45309\" stroke-width=\"2\"/>\n  <polygon points=\"150,92 158,87 158,97\" fill=\"#b45309\"/>\n  <line x1=\"300\" y1=\"74\" x2=\"360\" y2=\"74\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <polygon points=\"360,74 352,69 352,79\" fill=\"#15803d\"/>\n  <line x1=\"360\" y1=\"92\" x2=\"300\" y2=\"92\" stroke=\"#b45309\" stroke-width=\"2\"/>\n  <polygon points=\"300,92 308,87 308,97\" fill=\"#b45309\"/>\n  <line x1=\"450\" y1=\"74\" x2=\"510\" y2=\"74\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <polygon points=\"510,74 502,69 502,79\" fill=\"#15803d\"/>\n  <line x1=\"510\" y1=\"92\" x2=\"450\" y2=\"92\" stroke=\"#b45309\" stroke-width=\"2\"/>\n  <polygon points=\"450,92 458,87 458,97\" fill=\"#b45309\"/>\n  <path d=\"M 555 106 L 555 140 L 95 140 L 95 106\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <polygon points=\"95,106 90,114 100,114\" fill=\"#15803d\"/>\n  <path d=\"M 555 60 L 555 42 L 95 42 L 95 60\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"1.8\" stroke-dasharray=\"5 3\"/>\n  <polygon points=\"555,60 550,52 560,52\" fill=\"#b45309\"/>\n  <text x=\"235\" y=\"158\" font-size=\"11\" fill=\"#334155\">Boucle fermée : next (vert) et prev (ambre) — aucun pointeur NULL interne</text>\n</svg>"
+        },
+        {
+          "id": "ill_ocaml_sharing",
+          "title": "Partage structurel en OCaml",
+          "type": "ascii_and_svg",
+          "description": "l1 = 10 :: base et l2 = 99 :: base partagent les mêmes maillons [20; 30; 40].",
+          "ascii": "l1 --> [10 | •] --+\n                  v\nbase ----------> [20 | •] --> [30 | •] --> [40 | []]\n                  ^\nl2 --> [99 | •] --+",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 185\" width=\"600\" height=\"185\" font-family=\"monospace\">\n  <rect width=\"600\" height=\"185\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"20\" y=\"26\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Partage structurel en OCaml (l1 = 10 :: base, l2 = 99 :: base)</text>\n  <text x=\"20\" y=\"64\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">l1 →</text>\n  <rect x=\"65\" y=\"45\" width=\"76\" height=\"32\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\" rx=\"4\"/>\n  <line x1=\"108\" y1=\"45\" x2=\"108\" y2=\"77\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"80\" y=\"66\" font-size=\"13\" fill=\"#1e3a8a\">10</text>\n  <circle cx=\"125\" cy=\"61\" r=\"4\" fill=\"#2563eb\"/>\n  <text x=\"20\" y=\"148\" font-size=\"12\" font-weight=\"bold\" fill=\"#b45309\">l2 →</text>\n  <rect x=\"65\" y=\"129\" width=\"76\" height=\"32\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\" rx=\"4\"/>\n  <line x1=\"108\" y1=\"129\" x2=\"108\" y2=\"161\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"80\" y=\"150\" font-size=\"13\" fill=\"#92400e\">99</text>\n  <circle cx=\"125\" cy=\"145\" r=\"4\" fill=\"#d97706\"/>\n  <text x=\"155\" y=\"108\" font-size=\"12\" font-weight=\"bold\" fill=\"#15803d\">base →</text>\n  <line x1=\"129\" y1=\"61\" x2=\"215\" y2=\"102\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <line x1=\"129\" y1=\"145\" x2=\"215\" y2=\"108\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <rect x=\"215\" y=\"88\" width=\"76\" height=\"34\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\" rx=\"4\"/>\n  <line x1=\"258\" y1=\"88\" x2=\"258\" y2=\"122\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"230\" y=\"110\" font-size=\"13\" fill=\"#14532d\">20</text>\n  <circle cx=\"275\" cy=\"105\" r=\"4\" fill=\"#16a34a\"/>\n  <line x1=\"279\" y1=\"105\" x2=\"325\" y2=\"105\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <polygon points=\"325,105 317,100 317,110\" fill=\"#15803d\"/>\n  <rect x=\"325\" y=\"88\" width=\"76\" height=\"34\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\" rx=\"4\"/>\n  <line x1=\"368\" y1=\"88\" x2=\"368\" y2=\"122\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"340\" y=\"110\" font-size=\"13\" fill=\"#14532d\">30</text>\n  <circle cx=\"385\" cy=\"105\" r=\"4\" fill=\"#16a34a\"/>\n  <line x1=\"389\" y1=\"105\" x2=\"435\" y2=\"105\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <polygon points=\"435,105 427,100 427,110\" fill=\"#15803d\"/>\n  <rect x=\"435\" y=\"88\" width=\"76\" height=\"34\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\" rx=\"4\"/>\n  <line x1=\"478\" y1=\"88\" x2=\"478\" y2=\"122\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"450\" y=\"110\" font-size=\"13\" fill=\"#14532d\">40</text>\n  <text x=\"488\" y=\"110\" font-size=\"12\" fill=\"#14532d\">[]</text>\n  <text x=\"215\" y=\"155\" font-size=\"11\" fill=\"#334155\">Zéro copie : les 3 maillons verts sont partagés (égalité physique ==).</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_sll_reverse",
+          "title": "Inversion en place d'une liste simplement chaînée (sll_reverse_iter)",
+          "description": "Suivi des trois pointeurs prev, curr et next lors de l'inversion de 10 -> 20 -> 30 -> NULL.",
+          "recommended_frame_duration_ms": 1400,
+          "frames": [
+            {
+              "step": 0,
+              "operation": "Init",
+              "description": "prev = NULL, curr = 10. La partie inversée est vide.",
+              "state": {
+                "reversed": [],
+                "remaining": [
+                  10,
+                  20,
+                  30
+                ],
+                "prev": null,
+                "curr": 10,
+                "next": null
+              },
+              "highlights": [
+                10
+              ],
+              "ascii_frame": "prev=NULL   curr=[10]->[20]->[30]->NULL"
+            },
+            {
+              "step": 1,
+              "operation": "Itération 1",
+              "description": "next = 20 ; 10->next = NULL ; prev = 10 ; curr = 20.",
+              "state": {
+                "reversed": [
+                  10
+                ],
+                "remaining": [
+                  20,
+                  30
+                ],
+                "prev": 10,
+                "curr": 20,
+                "next": 20
+              },
+              "highlights": [
+                10,
+                20
+              ],
+              "ascii_frame": "NULL<-[10]=prev   curr=[20]->[30]->NULL"
+            },
+            {
+              "step": 2,
+              "operation": "Itération 2",
+              "description": "next = 30 ; 20->next = 10 ; prev = 20 ; curr = 30.",
+              "state": {
+                "reversed": [
+                  20,
+                  10
+                ],
+                "remaining": [
+                  30
+                ],
+                "prev": 20,
+                "curr": 30,
+                "next": 30
+              },
+              "highlights": [
+                20,
+                30
+              ],
+              "ascii_frame": "NULL<-[10]<-[20]=prev   curr=[30]->NULL"
+            },
+            {
+              "step": 3,
+              "operation": "Itération 3",
+              "description": "next = NULL ; 30->next = 20 ; prev = 30 ; curr = NULL.",
+              "state": {
+                "reversed": [
+                  30,
+                  20,
+                  10
+                ],
+                "remaining": [],
+                "prev": 30,
+                "curr": null,
+                "next": null
+              },
+              "highlights": [
+                30
+              ],
+              "ascii_frame": "NULL<-[10]<-[20]<-[30]=prev   curr=NULL"
+            },
+            {
+              "step": 4,
+              "operation": "return prev",
+              "description": "Boucle terminée (curr == NULL). On retourne prev = 30 (nouvelle tête).",
+              "state": {
+                "reversed": [
+                  30,
+                  20,
+                  10
+                ],
+                "remaining": [],
+                "result_head": 30
+              },
+              "highlights": [
+                30,
+                20,
+                10
+              ],
+              "ascii_frame": "RESULTAT : [30]->[20]->[10]->NULL"
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "c_sll_full",
+          "title": "Liste simplement chaînée complète en C99 (avec Node ** et inversion en place)",
+          "language": "c",
+          "standard": "C99",
+          "purpose": "Maîtriser toutes les opérations SLL : push/pop, insertion triée, suppression, recherche, inversion itérative & récursive, libération sûre.",
+          "complexity": {
+            "push_front/pop_front": "O(1)",
+            "find/push_back/delete/reverse": "O(n)"
+          },
+          "invariants": [
+            "La liste est acyclique et se termine par NULL."
+          ],
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct node {\n    int value;\n    struct node *next;\n} Node;\n\n/* Crée un maillon isolé sur le tas */\nstatic Node *node_create(int val, Node *next) {\n    Node *n = malloc(sizeof(*n));\n    if (!n) return NULL;\n    n->value = val;\n    n->next = next;\n    return n;\n}\n\n/* Insertion en tête : O(1). Utilisation de double pointeur Node **head */\nbool sll_push_front(Node **head, int val) {\n    assert(head != NULL);\n    Node *n = node_create(val, *head);\n    if (!n) return false;\n    *head = n;\n    return true;\n}\n\n/* Suppression en tête : O(1) */\nbool sll_pop_front(Node **head, int *out) {\n    assert(head != NULL);\n    if (*head == NULL) return false;\n    Node *old = *head;\n    if (out) *out = old->value;\n    *head = old->next;\n    free(old);\n    return true;\n}\n\n/* Insertion en queue : O(n) sans pointeur tail */\nbool sll_push_back(Node **head, int val) {\n    assert(head != NULL);\n    Node **curr = head; /* Astuce de Linus : pointeur vers le lien à modifier */\n    while (*curr != NULL) {\n        curr = &((*curr)->next);\n    }\n    *curr = node_create(val, NULL);\n    return *curr != NULL;\n}\n\n/* Insertion dans une liste triée croissante : O(n), aucun cas particulier pour la tête ! */\nbool sll_insert_sorted(Node **head, int val) {\n    assert(head != NULL);\n    Node **curr = head;\n    while (*curr != NULL && (*curr)->value < val) {\n        curr = &((*curr)->next);\n    }\n    Node *n = node_create(val, *curr);\n    if (!n) return false;\n    *curr = n;\n    return true;\n}\n\n/* Suppression de la première occurrence de target : O(n) */\nbool sll_delete_first(Node **head, int target) {\n    assert(head != NULL);\n    Node **curr = head;\n    while (*curr != NULL && (*curr)->value != target) {\n        curr = &((*curr)->next);\n    }\n    if (*curr == NULL) return false;\n    Node *victim = *curr;\n    *curr = victim->next;\n    free(victim);\n    return true;\n}\n\n/* Recherche : O(n), renvoie le pointeur vers le maillon ou NULL */\nNode *sll_find(Node *head, int target) {\n    for (Node *p = head; p != NULL; p = p->next) {\n        if (p->value == target) return p;\n    }\n    return NULL;\n}\n\n/* Inversion EN PLACE itérative : O(n) temps, O(1) mémoire */\nNode *sll_reverse_iter(Node *head) {\n    Node *prev = NULL;\n    Node *curr = head;\n    while (curr != NULL) {\n        Node *next = curr->next; /* Sauvegarde obligatoire avant de casser le lien */\n        curr->next = prev;       /* Retournement de la flèche */\n        prev = curr;\n        curr = next;\n    }\n    return prev;\n}\n\n/* Inversion EN PLACE récursive : O(n) temps, O(n) pile d'appels */\nNode *sll_reverse_rec(Node *head) {\n    if (head == NULL || head->next == NULL) return head;\n    Node *new_head = sll_reverse_rec(head->next);\n    head->next->next = head;\n    head->next = NULL;\n    return new_head;\n}\n\nsize_t sll_length(const Node *head) {\n    size_t len = 0;\n    for (const Node *p = head; p != NULL; p = p->next) len++;\n    return len;\n}\n\nvoid sll_print(const Node *head) {\n    for (const Node *p = head; p != NULL; p = p->next) {\n        printf(\"%d -> \", p->value);\n    }\n    printf(\"NULL\\n\");\n}\n\n/* Libération totale SANS use-after-free : sauvegarder next avant free */\nvoid sll_free(Node **head) {\n    assert(head != NULL);\n    Node *curr = *head;\n    while (curr != NULL) {\n        Node *next = curr->next;\n        free(curr);\n        curr = next;\n    }\n    *head = NULL; /* Évite les dangling pointers chez l'appelant */\n}\n\nint main(void) {\n    Node *l = NULL;\n    sll_insert_sorted(&l, 30);\n    sll_insert_sorted(&l, 10);\n    sll_insert_sorted(&l, 20);\n    sll_push_back(&l, 40);\n    sll_print(l); /* 10 -> 20 -> 30 -> 40 -> NULL */\n\n    l = sll_reverse_iter(l);\n    sll_print(l); /* 40 -> 30 -> 20 -> 10 -> NULL */\n\n    assert(sll_delete_first(&l, 30));\n    sll_print(l); /* 40 -> 20 -> 10 -> NULL */\n\n    assert(sll_length(l) == 3);\n    assert(sll_find(l, 20) != NULL);\n    sll_free(&l);\n    assert(l == NULL);\n    return 0;\n}\n",
+          "key_notes": [
+            "Dans sll_free, toujours sauvegarder curr->next AVANT free(curr) pour éviter un use-after-free.",
+            "Dans sll_reverse_iter, toujours sauvegarder curr->next AVANT de réécrire curr->next = prev."
+          ]
+        },
+        {
+          "id": "c_dll_sentinel_full",
+          "title": "Liste doublement chaînée circulaire avec maillon sentinelle en C99",
+          "language": "c",
+          "standard": "C99",
+          "purpose": "Implémenter insertion/suppression O(1) à position quelconque sans aucun cas limite NULL.",
+          "complexity": {
+            "push_front/push_back/pop_front/pop_back/remove_node": "O(1)"
+          },
+          "invariants": [
+            "Pour tout nœud x (sentinelle comprise) : x->next->prev == x et x->prev->next == x."
+          ],
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n/* Liste doublement chaînée circulaire avec maillon sentinelle.\n * Invariant :\n *   - sent->next pointe vers le premier élément (ou sent si vide).\n *   - sent->prev pointe vers le dernier élément (ou sent si vide).\n *   - Pour tout maillon x : x->next->prev == x && x->prev->next == x.\n * Aucun pointeur NULL interne : fini les cas limites ! */\ntypedef struct dnode {\n    int value;\n    struct dnode *prev;\n    struct dnode *next;\n} DNode;\n\ntypedef struct {\n    DNode sentinel; /* Alloué directement dans la structure (pas d'indirection supplémentaire) */\n    size_t size;\n} DList;\n\nvoid dlist_init(DList *l) {\n    l->sentinel.value = 0;\n    l->sentinel.prev = &l->sentinel;\n    l->sentinel.next = &l->sentinel;\n    l->size = 0;\n}\n\nbool dlist_is_empty(const DList *l) {\n    return l->sentinel.next == &l->sentinel;\n}\n\n/* Primitive universelle : insère val juste après pos. O(1). */\nstatic DNode *dlist_insert_after(DList *l, DNode *pos, int val) {\n    DNode *n = malloc(sizeof(*n));\n    if (!n) return NULL;\n    n->value = val;\n    n->prev = pos;\n    n->next = pos->next;\n    pos->next->prev = n;\n    pos->next = n;\n    l->size++;\n    return n;\n}\n\n/* Primitive universelle : retire un maillon non-sentinelle donné. O(1). */\nint dlist_remove_node(DList *l, DNode *node) {\n    assert(node != NULL && node != &l->sentinel);\n    int val = node->value;\n    node->prev->next = node->next;\n    node->next->prev = node->prev;\n    free(node);\n    l->size--;\n    return val;\n}\n\nDNode *dlist_push_front(DList *l, int val) {\n    return dlist_insert_after(l, &l->sentinel, val);\n}\n\nDNode *dlist_push_back(DList *l, int val) {\n    return dlist_insert_after(l, l->sentinel.prev, val);\n}\n\nbool dlist_pop_front(DList *l, int *out) {\n    if (dlist_is_empty(l)) return false;\n    int v = dlist_remove_node(l, l->sentinel.next);\n    if (out) *out = v;\n    return true;\n}\n\nbool dlist_pop_back(DList *l, int *out) {\n    if (dlist_is_empty(l)) return false;\n    int v = dlist_remove_node(l, l->sentinel.prev);\n    if (out) *out = v;\n    return true;\n}\n\nvoid dlist_print(const DList *l) {\n    printf(\"SENT <-> \");\n    for (const DNode *p = l->sentinel.next; p != &l->sentinel; p = p->next) {\n        printf(\"%d <-> \", p->value);\n    }\n    printf(\"SENT (size=%zu)\\n\", l->size);\n}\n\nvoid dlist_clear(DList *l) {\n    DNode *curr = l->sentinel.next;\n    while (curr != &l->sentinel) {\n        DNode *next = curr->next;\n        free(curr);\n        curr = next;\n    }\n    l->sentinel.next = &l->sentinel;\n    l->sentinel.prev = &l->sentinel;\n    l->size = 0;\n}\n\nint main(void) {\n    DList l;\n    dlist_init(&l);\n    dlist_push_back(&l, 10);\n    DNode *n20 = dlist_push_back(&l, 20);\n    dlist_push_front(&l, 5);\n    dlist_push_back(&l, 30);\n    dlist_print(&l); /* SENT <-> 5 <-> 10 <-> 20 <-> 30 <-> SENT */\n\n    int r = dlist_remove_node(&l, n20); /* Suppression O(1) directe par pointeur ! */\n    printf(\"Supprime direct : %d\\n\", r);\n    dlist_print(&l);\n\n    int x = 0;\n    dlist_pop_front(&l, &x);\n    dlist_pop_back(&l, &x);\n    dlist_print(&l);\n    dlist_clear(&l);\n    return 0;\n}\n",
+          "key_notes": [
+            "La sentinelle étant stockée par valeur dans DList, dlist_clear ne doit JAMAIS appeler free(&l->sentinel)."
+          ]
+        },
+        {
+          "id": "ocaml_lists_tail_rec",
+          "title": "Opérations fondamentales sur 'a list en OCaml (récursives terminales)",
+          "language": "ocaml",
+          "standard": "OCaml",
+          "purpose": "Écrire des versions sans débordement de pile (O(1) stack) de length, rev, append, map, filter, fold_right et range.",
+          "complexity": {
+            "length_tr/rev_tr/map_tr/filter_tr": "O(n) temps, O(1) pile",
+            "append_tr l1 l2": "O(|l1|)"
+          },
+          "invariants": [
+            "rev_append acc xs conserve l'invariant (rev acc @ xs) constant."
+          ],
+          "code": "(* Listes immuables en OCaml : versions naïves vs versions récursives terminales (TR) *)\n\n(* 1. Longueur : non terminale (pile O(n)) vs terminale (pile O(1)) *)\nlet rec length_naive = function\n  | [] -> 0\n  | _ :: xs -> 1 + length_naive xs (* Addition APRES l'appel récursif *)\n\nlet length_tr l =\n  let rec aux acc = function\n    | [] -> acc\n    | _ :: xs -> aux (acc + 1) xs (* Appel en position terminale *)\n  in\n  aux 0 l\n\n(* 2. rev_append et rev : brique fondamentale en O(n) temps, O(1) pile *)\nlet rec rev_append l1 l2 =\n  match l1 with\n  | [] -> l2\n  | x :: xs -> rev_append xs (x :: l2)\n\nlet rev_tr l = rev_append l []\n\n(* 3. Concaténation (@) : O(|l1|), attention au piège de la concaténation à gauche ! *)\nlet append_tr l1 l2 = rev_append (rev_tr l1) l2\n\n(* 4. map et filter en récursif terminal (respectent l'ordre via rev_tr) *)\nlet map_tr f l =\n  let rec aux acc = function\n    | [] -> rev_tr acc\n    | x :: xs -> aux (f x :: acc) xs\n  in\n  aux [] l\n\nlet filter_tr pred l =\n  let rec aux acc = function\n    | [] -> rev_tr acc\n    | x :: xs -> aux (if pred x then x :: acc else acc) xs\n  in\n  aux [] l\n\n(* 5. fold_left (naturellement terminal) et fold_right_tr *)\nlet rec fold_left f acc = function\n  | [] -> acc\n  | x :: xs -> fold_left f (f acc x) xs\n\nlet fold_right_tr f l acc0 =\n  fold_left (fun acc x -> f x acc) acc0 (rev_tr l)\n\n(* 6. Génération d'intervalle [a; b] sans stack overflow *)\nlet range_tr a b =\n  let rec aux acc k =\n    if k < a then acc else aux (k :: acc) (k - 1)\n  in\n  aux [] b\n\n(* 7. take et drop *)\nlet take n l =\n  let rec aux acc k = function\n    | _ when k <= 0 -> rev_tr acc\n    | [] -> rev_tr acc\n    | x :: xs -> aux (x :: acc) (k - 1) xs\n  in\n  aux [] n l\n\nlet rec drop n l =\n  if n <= 0 then l\n  else match l with\n    | [] -> []\n    | _ :: xs -> drop (n - 1) xs\n\nlet () =\n  let xs = range_tr 1 100000 in\n  assert (length_tr xs = 100000); (* Ne provoque pas Stack_overflow ! *)\n  let evens_sq = xs |> take 6 |> filter_tr (fun x -> x mod 2 = 0) |> map_tr (fun x -> x * x) in\n  assert (evens_sq = [4; 16; 36])\n",
+          "key_notes": [
+            "L'opérateur standard (@) est linéaire en son opérande GAUCHE : (l1 @ [x]) dans une boucle donne O(n²) !"
+          ]
+        },
+        {
+          "id": "ocaml_sharing_demo",
+          "title": "Preuve par égalité physique (==) du partage structurel en OCaml",
+          "language": "ocaml",
+          "standard": "OCaml",
+          "purpose": "Vérifier que :: crée un unique maillon et réutilise exactement la même adresse mémoire pour la queue.",
+          "complexity": {
+            "cons": "O(1) temps et mémoire"
+          },
+          "invariants": [
+            "Les listes étant immuables, le partage est totalement sûr (aucun aliasing destructif)."
+          ],
+          "code": "(* Persistance et partage structurel en OCaml :\n * L'opération cons (::) s'exécute en O(1) et ne COPIE PAS la queue. *)\nlet () =\n  let base = [20; 30; 40] in\n  let l1 = 10 :: base in\n  let l2 = 99 :: base in\n  (* En mémoire, l1 et l2 partagent physiquement (==) les mêmes maillons de base ! *)\n  match l1, l2 with\n  | _ :: t1, _ :: t2 ->\n      assert (t1 == base); (* Égalité physique (même adresse mémoire) ! *)\n      assert (t2 == base);\n      assert (t1 == t2)\n  | _ -> assert false\n",
+          "key_notes": [
+            "En OCaml, = teste l'égalité structurelle (contenu), == teste l'égalité physique (adresse mémoire)."
+          ]
+        }
+      ],
+      "pitfalls": [
+        "C : écrire free(curr); curr = curr->next; (use-after-free, comportement indéfini !).",
+        "C : oublier de mettre à jour *head quand on insère/supprime en tête.",
+        "OCaml : concaténer à droite avec `acc @ [x]` dans une récursion (O(n²)).",
+        "OCaml : utiliser `List.nth l i` à l'intérieur d'une boucle `for i = 0 to n - 1` (O(n²))."
+      ],
+      "exam_tips": [
+        "Pour un problème de liste OCaml, réfléchissez systématiquement à l'accumulateur + List.rev en fin de parcours."
+      ]
+    },
+    {
+      "id": "ch04_piles_lifo",
+      "number": 4,
+      "title": "Piles (LIFO) & Applications",
+      "summary": "La pile (Stack) suit la discipline LIFO (Last In, First Out) : seul le sommet est accessible. C'est la structure naturelle de l'appel récursif, de la validation de structures imbriquées et de l'évaluation d'expressions postfixées.",
+      "concepts": [
+        {
+          "title": "Axiomes du TDA Pile",
+          "explanation": "est_vide(vide) = true ; est_vide(empiler(x, p)) = false ; sommet(empiler(x, p)) = x ; depiler(empiler(x, p)) = p."
+        },
+        {
+          "title": "Choix d'implémentation",
+          "explanation": "Par tableau dynamique : excellente localité de cache et O(1) amorti. Par liste chaînée : O(1) pire cas garanti mais un malloc/free par empilement/dépilement. En OCaml : la liste 'a list est déjà une pile persistante optimale en O(1) pire cas."
+        },
+        {
+          "title": "Applications majeures MP2I",
+          "explanation": "1) Parenthésage bien formé (Dyck). 2) Évaluation NPI (a b op -> b dépilé en premier, a en second !). 3) Conversion infixée→postfixée (Shunting-Yard). 4) Dérecursification (remplacer la pile d'appels système par une pile explicite sur le tas)."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_stack_lifo",
+          "title": "Fonctionnement LIFO d'une pile",
+          "type": "ascii_and_svg",
+          "description": "Empiler ajoute au sommet ; dépiler retire le dernier élément ajouté.",
+          "ascii": "    push(x)   pop() -> 30\n       |         ^\n       v         |\n     +-----------+\n     |    30     |  <-- sommet (top)\n     +-----------+\n     |    20     |\n     +-----------+\n     |    10     |\n     +-----------+\n     (fond / base)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 225\" width=\"460\" height=\"225\" font-family=\"monospace\">\n  <rect width=\"460\" height=\"225\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"20\" y=\"26\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Pile (LIFO — Last In, First Out)</text>\n  <line x1=\"150\" y1=\"55\" x2=\"150\" y2=\"200\" stroke=\"#334155\" stroke-width=\"3\"/>\n  <line x1=\"270\" y1=\"55\" x2=\"270\" y2=\"200\" stroke=\"#334155\" stroke-width=\"3\"/>\n  <line x1=\"150\" y1=\"200\" x2=\"270\" y2=\"200\" stroke=\"#334155\" stroke-width=\"3\"/>\n  <rect x=\"160\" y=\"160\" width=\"100\" height=\"32\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\" rx=\"4\"/>\n  <text x=\"200\" y=\"181\" font-size=\"13\" fill=\"#1e3a8a\">10</text>\n  <rect x=\"160\" y=\"122\" width=\"100\" height=\"32\" fill=\"#bfdbfe\" stroke=\"#2563eb\" stroke-width=\"2\" rx=\"4\"/>\n  <text x=\"200\" y=\"143\" font-size=\"13\" fill=\"#1e3a8a\">20</text>\n  <rect x=\"160\" y=\"84\" width=\"100\" height=\"32\" fill=\"#93c5fd\" stroke=\"#1d4ed8\" stroke-width=\"2\" rx=\"4\"/>\n  <text x=\"200\" y=\"105\" font-size=\"13\" font-weight=\"bold\" fill=\"#1e3a8a\">30</text>\n  <line x1=\"280\" y1=\"100\" x2=\"320\" y2=\"100\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <polygon points=\"280,100 288,95 288,105\" fill=\"#dc2626\"/>\n  <text x=\"326\" y=\"104\" font-size=\"12\" fill=\"#b91c1c\">sommet (top)</text>\n  <text x=\"35\" y=\"74\" font-size=\"11\" fill=\"#15803d\">push(x) ↓</text>\n  <text x=\"326\" y=\"74\" font-size=\"11\" fill=\"#dc2626\">↑ pop() -> 30</text>\n  <text x=\"155\" y=\"218\" font-size=\"11\" fill=\"#64748b\">fond (base de la pile)</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_rpn_eval",
+          "title": "Évaluation NPI de « 3 4 + 2 * 7 - »",
+          "description": "Exécution pas à pas sur une pile LIFO (résultat attendu : (3+4)*2 - 7 = 7).",
+          "recommended_frame_duration_ms": 1200,
+          "frames": [
+            {
+              "step": 0,
+              "operation": "Début",
+              "description": "Pile vide.",
+              "state": {
+                "stack": [],
+                "token": null
+              },
+              "highlights": [],
+              "ascii_frame": "pile: []  |  reste: 3 4 + 2 * 7 -"
+            },
+            {
+              "step": 1,
+              "operation": "lire 3",
+              "description": "Nombre : empiler 3.",
+              "state": {
+                "stack": [
+                  3
+                ],
+                "token": "3"
+              },
+              "highlights": [
+                0
+              ],
+              "ascii_frame": "pile: [3]  |  reste: 4 + 2 * 7 -"
+            },
+            {
+              "step": 2,
+              "operation": "lire 4",
+              "description": "Nombre : empiler 4.",
+              "state": {
+                "stack": [
+                  3,
+                  4
+                ],
+                "token": "4"
+              },
+              "highlights": [
+                1
+              ],
+              "ascii_frame": "pile: [3, 4]  |  reste: + 2 * 7 -"
+            },
+            {
+              "step": 3,
+              "operation": "lire +",
+              "description": "Dépiler b=4, a=3. Empiler 3+4=7.",
+              "state": {
+                "stack": [
+                  7
+                ],
+                "token": "+"
+              },
+              "highlights": [
+                0
+              ],
+              "ascii_frame": "pile: [7]  (3+4) |  reste: 2 * 7 -"
+            },
+            {
+              "step": 4,
+              "operation": "lire 2",
+              "description": "Nombre : empiler 2.",
+              "state": {
+                "stack": [
+                  7,
+                  2
+                ],
+                "token": "2"
+              },
+              "highlights": [
+                1
+              ],
+              "ascii_frame": "pile: [7, 2]  |  reste: * 7 -"
+            },
+            {
+              "step": 5,
+              "operation": "lire *",
+              "description": "Dépiler b=2, a=7. Empiler 7*2=14.",
+              "state": {
+                "stack": [
+                  14
+                ],
+                "token": "*"
+              },
+              "highlights": [
+                0
+              ],
+              "ascii_frame": "pile: [14]  (7*2) |  reste: 7 -"
+            },
+            {
+              "step": 6,
+              "operation": "lire 7",
+              "description": "Nombre : empiler 7.",
+              "state": {
+                "stack": [
+                  14,
+                  7
+                ],
+                "token": "7"
+              },
+              "highlights": [
+                1
+              ],
+              "ascii_frame": "pile: [14, 7]  |  reste: -"
+            },
+            {
+              "step": 7,
+              "operation": "lire -",
+              "description": "Dépiler b=7, a=14. Empiler a-b = 14-7 = 7 !",
+              "state": {
+                "stack": [
+                  7
+                ],
+                "token": "-"
+              },
+              "highlights": [
+                0
+              ],
+              "ascii_frame": "pile: [7]  (14-7) |  FIN -> résultat = 7"
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "c_stacks_both",
+          "title": "Deux implémentations de Pile en C99 (tableau dynamique & liste chaînée)",
+          "language": "c",
+          "standard": "C99",
+          "purpose": "Comparer les deux représentations classiques côte à côte.",
+          "complexity": {
+            "tableau": "push O(1) amorti, pop/peek O(1)",
+            "liste": "push/pop/peek O(1) pire cas"
+          },
+          "invariants": [
+            "Pour StackArr : 0 <= top <= capacity ; sommet en data[top-1]."
+          ],
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n/* ==== Version A : Pile sur tableau dynamique (excellente localité cache) ==== */\ntypedef struct {\n    int *data;\n    size_t top;      /* Indice de la prochaine case libre = nombre d'éléments */\n    size_t capacity;\n} StackArr;\n\nStackArr *sa_create(size_t init_cap) {\n    StackArr *s = malloc(sizeof(*s));\n    if (!s) return NULL;\n    s->capacity = (init_cap > 0) ? init_cap : 4;\n    s->data = malloc(s->capacity * sizeof(*s->data));\n    if (!s->data) { free(s); return NULL; }\n    s->top = 0;\n    return s;\n}\n\nbool sa_is_empty(const StackArr *s) { return s->top == 0; }\n\nbool sa_push(StackArr *s, int x) {\n    if (s->top == s->capacity) {\n        size_t new_cap = s->capacity * 2;\n        int *tmp = realloc(s->data, new_cap * sizeof(*s->data));\n        if (!tmp) return false;\n        s->data = tmp;\n        s->capacity = new_cap;\n    }\n    s->data[s->top++] = x;\n    return true;\n}\n\nbool sa_pop(StackArr *s, int *out) {\n    if (s->top == 0) return false;\n    int v = s->data[--s->top];\n    if (out) *out = v;\n    return true;\n}\n\nbool sa_peek(const StackArr *s, int *out) {\n    if (s->top == 0) return false;\n    if (out) *out = s->data[s->top - 1];\n    return true;\n}\n\nvoid sa_free(StackArr *s) {\n    if (!s) return;\n    free(s->data);\n    free(s);\n}\n\n/* ==== Version B : Pile sur liste chaînée (O(1) pire cas garanti) ==== */\ntypedef struct snode {\n    int val;\n    struct snode *next;\n} SNode;\n\ntypedef struct {\n    SNode *head;\n    size_t size;\n} StackList;\n\nvoid sl_init(StackList *s) { s->head = NULL; s->size = 0; }\nbool sl_is_empty(const StackList *s) { return s->head == NULL; }\n\nbool sl_push(StackList *s, int x) {\n    SNode *n = malloc(sizeof(*n));\n    if (!n) return false;\n    n->val = x;\n    n->next = s->head;\n    s->head = n;\n    s->size++;\n    return true;\n}\n\nbool sl_pop(StackList *s, int *out) {\n    if (!s->head) return false;\n    SNode *old = s->head;\n    if (out) *out = old->val;\n    s->head = old->next;\n    free(old);\n    s->size--;\n    return true;\n}\n\nvoid sl_clear(StackList *s) {\n    int dummy;\n    while (sl_pop(s, &dummy)) {}\n}\n\nint main(void) {\n    StackArr *sa = sa_create(2);\n    sa_push(sa, 1); sa_push(sa, 2); sa_push(sa, 3);\n    int v = 0;\n    assert(sa_peek(sa, &v) && v == 3);\n    while (sa_pop(sa, &v)) printf(\"sa_pop: %d\\n\", v);\n    sa_free(sa);\n\n    StackList sl;\n    sl_init(&sl);\n    sl_push(&sl, 10); sl_push(&sl, 20);\n    while (sl_pop(&sl, &v)) printf(\"sl_pop: %d\\n\", v);\n    sl_clear(&sl);\n    return 0;\n}\n",
+          "key_notes": [
+            "L'utilisation d'un pointeur de sortie int *out permet de distinguer un échec (pile vide -> false) d'une valeur légitime (ex: -1 ou 0)."
+          ]
+        },
+        {
+          "id": "c_paren_and_rpn",
+          "title": "Vérification de parenthésage et évaluateur NPI complet en C99",
+          "language": "c",
+          "standard": "C99",
+          "purpose": "Deux applications incontournables de colle et de TP en MP2I.",
+          "complexity": {
+            "time": "O(n)",
+            "space": "O(n) pire cas"
+          },
+          "invariants": [
+            "À la fin de l'évaluation NPI, la pile doit contenir EXACTEMENT 1 élément."
+          ],
+          "code": "#include <assert.h>\n#include <ctype.h>\n#include <stdbool.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n/* 1. Vérification de parenthésage équilibré (), [], {} en O(n) */\nstatic bool matches(char open, char close) {\n    return (open == '(' && close == ')') ||\n           (open == '[' && close == ']') ||\n           (open == '{' && close == '}');\n}\n\nbool is_balanced(const char *s) {\n    size_t n = strlen(s);\n    char *stack = malloc(n + 1);\n    if (!stack) return false;\n    size_t top = 0;\n    bool ok = true;\n\n    for (size_t i = 0; s[i] != '\\0'; ++i) {\n        char c = s[i];\n        if (c == '(' || c == '[' || c == '{') {\n            stack[top++] = c;\n        } else if (c == ')' || c == ']' || c == '}') {\n            if (top == 0 || !matches(stack[--top], c)) {\n                ok = false;\n                break;\n            }\n        }\n    }\n    if (top != 0) ok = false; /* Parenthèses ouvrantes non refermées */\n    free(stack);\n    return ok;\n}\n\n/* 2. Évaluateur d'expression en Notation Polonaise Inversée (NPI / RPN).\n * Gère les entiers signés (ex: \"-5\") et les opérateurs +, -, *, /. */\nbool eval_rpn(const char *expr, int *result) {\n    int stack[256];\n    size_t top = 0;\n    const char *p = expr;\n\n    while (*p != '\\0') {\n        while (isspace((unsigned char)*p)) p++;\n        if (*p == '\\0') break;\n\n        /* Cas nombre (y compris nombre négatif suivi d'un chiffre) */\n        if (isdigit((unsigned char)*p) ||\n            ((*p == '-' || *p == '+') && isdigit((unsigned char)p[1]))) {\n            if (top >= 256) return false;\n            char *end = NULL;\n            long val = strtol(p, &end, 10);\n            stack[top++] = (int)val;\n            p = end;\n        } else if ((*p == '+' || *p == '-' || *p == '*' || *p == '/') &&\n                   (p[1] == '\\0' || isspace((unsigned char)p[1]))) {\n            if (top < 2) return false; /* Sous-dépassement : opérandes manquantes */\n            int b = stack[--top];      /* Attention à l'ordre ! b est dépilé en premier */\n            int a = stack[--top];\n            int res = 0;\n            switch (*p) {\n                case '+': res = a + b; break;\n                case '-': res = a - b; break;\n                case '*': res = a * b; break;\n                case '/':\n                    if (b == 0) return false; /* Division par zéro */\n                    res = a / b;\n                    break;\n            }\n            stack[top++] = res;\n            p++;\n        } else {\n            return false; /* Jeton invalide */\n        }\n    }\n    if (top != 1) return false; /* Expression mal formée */\n    *result = stack[0];\n    return true;\n}\n\nint main(void) {\n    assert(is_balanced(\"({[a + b] * (c)})\") == true);\n    assert(is_balanced(\"([)]\") == false);\n    assert(is_balanced(\"(((\") == false);\n\n    int out = 0;\n    assert(eval_rpn(\"3 4 + 2 * 7 -\", &out) && out == 7);\n    assert(eval_rpn(\"10 -3 - 2 /\", &out) && out == 6);\n    assert(eval_rpn(\"5 0 /\", &out) == false);\n    assert(eval_rpn(\"3 +\", &out) == false);\n    assert(eval_rpn(\"3 4 + 2 * 7 -\", &out) && out == 7);\n    printf(\"Tests paren/NPI OK ! (3 4 + 2 * 7 - = %d)\\n\", out);\n    return 0;\n}\n",
+          "key_notes": [
+            "Attention à l'ordre des opérandes pour - et / : le premier dépilé est l'opérande DROIT (b), le second est GAUCHE (a).",
+            "Toujours caster char en (unsigned char) avant de le passer à isspace/isdigit (sinon UB si char négatif)."
+          ]
+        },
+        {
+          "id": "ocaml_rpn_shunting",
+          "title": "Parenthésage, Évaluateur NPI et Shunting-Yard en OCaml pur",
+          "language": "ocaml",
+          "standard": "OCaml",
+          "purpose": "Montrer l'élégance du filtrage par motif sur une pile représentée par une liste.",
+          "complexity": {
+            "time": "O(n)",
+            "space": "O(n)"
+          },
+          "invariants": [
+            "Les opérateurs dans la pile de Shunting-Yard sont de priorité croissante entre deux parenthèses ouvrantes."
+          ],
+          "code": "(* Évaluateur NPI et vérification de parenthésage en OCaml pur (pile = 'a list) *)\n\ntype token = Num of int | Add | Sub | Mul | Div\n\nlet eval_rpn tokens =\n  let rec step stack toks =\n    match toks, stack with\n    | [], [res] -> Ok res\n    | [], _ -> Error \"Expression mal formee (reste sur la pile)\"\n    | Num n :: rest, st -> step (n :: st) rest\n    | Add :: rest, b :: a :: st -> step ((a + b) :: st) rest\n    | Sub :: rest, b :: a :: st -> step ((a - b) :: st) rest\n    | Mul :: rest, b :: a :: st -> step ((a * b) :: st) rest\n    | Div :: rest, 0 :: _ :: _ -> Error \"Division par zero\"\n    | Div :: rest, b :: a :: st -> step ((a / b) :: st) rest\n    | _, _ -> Error \"Pas assez d'operandes\"\n  in\n  step [] tokens\n\nlet is_balanced s =\n  let n = String.length s in\n  let rec aux i stack =\n    if i = n then stack = []\n    else match s.[i], stack with\n      | ('(' | '[' | '{' as c), st -> aux (i + 1) (c :: st)\n      | ')', '(' :: st | ']', '[' :: st | '}', '{' :: st -> aux (i + 1) st\n      | (')' | ']' | '}'), _ -> false\n      | _, st -> aux (i + 1) st\n  in\n  aux 0 []\n\n(* Conversion infixee -> postfixee (Shunting-Yard simplifie pour +, -, *, /, paren) *)\nlet shunting_yard (expr : string) =\n  let prec = function '+' | '-' -> 1 | '*' | '/' -> 2 | _ -> 0 in\n  let rec flush_ops ops out c =\n    match ops with\n    | op :: rest when op <> '(' && prec op >= prec c -> flush_ops rest (op :: out) c\n    | _ -> (c :: ops, out)\n  in\n  let rec flush_paren ops out =\n    match ops with\n    | '(' :: rest -> Some (rest, out)\n    | op :: rest -> flush_paren rest (op :: out)\n    | [] -> None\n  in\n  let n = String.length expr in\n  let rec loop i ops out =\n    if i = n then\n      if List.mem '(' ops then Error \"Parenthese non fermee\"\n      else Ok (List.rev_append out ops)\n    else\n      match expr.[i] with\n      | ' ' -> loop (i + 1) ops out\n      | '0'..'9' as d -> loop (i + 1) ops (d :: out)\n      | '(' -> loop (i + 1) ('(' :: ops) out\n      | ')' -> (\n          match flush_paren ops out with\n          | Some (ops', out') -> loop (i + 1) ops' out'\n          | None -> Error \"Parenthese fermante inattendue\")\n      | ('+' | '-' | '*' | '/' as op) ->\n          let ops', out' = flush_ops ops out op in\n          loop (i + 1) ops' out'\n      | _ -> Error \"Caractere non reconnu\"\n  in\n  loop 0 [] []\n\nlet () =\n  assert (is_balanced \"{[()()]}\");\n  assert (not (is_balanced \"([)]\"));\n  assert (eval_rpn [Num 3; Num 4; Add; Num 2; Mul; Num 7; Sub] = Ok 7);\n  assert (shunting_yard \"(3+4)*2-7\" = Ok ['3'; '4'; '+'; '2'; '*'; '7'; '-'])\n",
+          "key_notes": [
+            "Les motifs imbriqués `Add :: rest, b :: a :: st` testent simultanément le jeton et la présence d'au moins 2 opérandes !"
+          ]
+        }
+      ],
+      "pitfalls": [
+        "Inverser a et b lors de l'évaluation de la soustraction ou de la division en NPI.",
+        "Oublier de vérifier que la pile est vide à la fin de l'algorithme de parenthésage (ex: « (() »).",
+        "Vérifier uniquement des compteurs pour plusieurs types de parenthèses : « ([)] » a de bons compteurs mais est invalide !"
+      ],
+      "exam_tips": [
+        "Utiliser une pile explicite en C si une récursion peut atteindre 10^6 appels (évite le stack overflow système ~8 Mo)."
+      ]
+    },
+    {
+      "id": "ch05_files_fifo",
+      "number": 5,
+      "title": "Files (FIFO) : Tampon circulaire, Liste & File à deux listes",
+      "summary": "La file (Queue) suit la discipline FIFO (First In, First Out). Indispensable pour le parcours en largeur (BFS) et la gestion de flux. On étudie trois réalisations emblématiques : le tampon circulaire en C, la liste chaînée à deux pointeurs en C et la file fonctionnelle à deux listes d'Okasaki en OCaml.",
+      "concepts": [
+        {
+          "title": "Tampon circulaire (Ring Buffer)",
+          "explanation": "Décaler les éléments à chaque défilement coûterait O(n). On laisse les éléments immobiles et on fait tourner deux indices modulo capacity : head (tête) et tail = (head + size) % capacity (prochaine case libre). Stocker size évite toute ambiguïté entre file vide (size=0) et file pleine (size=cap)."
+        },
+        {
+          "title": "Linéarisation obligatoire lors du redimensionnement",
+          "explanation": "Si un tampon circulaire sature alors que head > 0 (données enroulées en fin et début du tableau), appeler realloc() directement briserait l'ordre logique ! Il faut allouer un nouveau buffer, copier les size éléments dans l'ordre (head + k) % cap vers 0..size-1, et remettre head = 0."
+        },
+        {
+          "title": "File fonctionnelle à deux listes & piège de la persistance",
+          "explanation": "On représente la file par (front, back) tel que la séquence logique soit front @ List.rev back, avec l'invariant (front = [] => back = []). En usage LINÉAIRE (chaque version utilisée une fois), le potentiel Φ = |back| prouve O(1) amorti. Attention : en usage PERSISTANT, défiler m fois la même version q où front=[x] et |back|=n déclenche m renversements en O(n) soit Θ(mn) ! (Solution avancée hors programme strict : file paresseuse / Banker d'Okasaki)."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_ring_buffer",
+          "title": "Tampon circulaire avec rebouclage modulaire",
+          "type": "ascii_and_svg",
+          "description": "État d'une file de capacité 5 contenant [20, 30, 40, 50] enroulée autour de la fin du tableau.",
+          "ascii": "indices :   [0]  [1]  [2]  [3]  [4]\nvaleurs :  [ 40 | 50 |  _ | 20 | 30 ]\n                       ^    ^\n                     tail  head\n\nOrdre logique : [20, 30, 40, 50]  (rebouclage (4+1)%5 = 0)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 190\" width=\"640\" height=\"190\" font-family=\"monospace\">\n  <rect width=\"640\" height=\"190\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"20\" y=\"26\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Tampon circulaire (cap = 5, head = 3, size = 4, tail = (3+4)%5 = 2)</text>\n  <rect x=\"80\" y=\"72\" width=\"80\" height=\"50\" fill=\"#bfdbfe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"160\" y=\"72\" width=\"80\" height=\"50\" fill=\"#bfdbfe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"240\" y=\"72\" width=\"80\" height=\"50\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n  <rect x=\"320\" y=\"72\" width=\"80\" height=\"50\" fill=\"#93c5fd\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <rect x=\"400\" y=\"72\" width=\"80\" height=\"50\" fill=\"#bfdbfe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"110\" y=\"102\" font-size=\"14\" fill=\"#1e3a8a\">40</text>\n  <text x=\"190\" y=\"102\" font-size=\"14\" fill=\"#1e3a8a\">50</text>\n  <text x=\"275\" y=\"102\" font-size=\"13\" fill=\"#94a3b8\">_</text>\n  <text x=\"350\" y=\"102\" font-size=\"14\" font-weight=\"bold\" fill=\"#1e3a8a\">20</text>\n  <text x=\"430\" y=\"102\" font-size=\"14\" fill=\"#1e3a8a\">30</text>\n  <text x=\"112\" y=\"140\" font-size=\"11\" fill=\"#475569\">[0]</text>\n  <text x=\"192\" y=\"140\" font-size=\"11\" fill=\"#475569\">[1]</text>\n  <text x=\"272\" y=\"140\" font-size=\"11\" fill=\"#475569\">[2]</text>\n  <text x=\"352\" y=\"140\" font-size=\"11\" fill=\"#475569\">[3]</text>\n  <text x=\"432\" y=\"140\" font-size=\"11\" fill=\"#475569\">[4]</text>\n  <text x=\"342\" y=\"56\" font-size=\"11\" font-weight=\"bold\" fill=\"#15803d\">head ↓</text>\n  <text x=\"262\" y=\"56\" font-size=\"11\" font-weight=\"bold\" fill=\"#dc2626\">tail ↓</text>\n  <path d=\"M 480 97 C 535 97, 535 165, 80 165 C 40 165, 40 97, 80 97\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/>\n  <polygon points=\"80,97 72,92 72,102\" fill=\"#2563eb\"/>\n  <text x=\"215\" y=\"181\" font-size=\"11\" fill=\"#1e40af\">rebouclage modulaire : (4 + 1) % 5 = 0</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_ring_buffer",
+          "title": "Simulation d'un tampon circulaire (capacité 4)",
+          "description": "Enfilements, défilement et rebouclage (wrap-around) de tail à l'indice 0.",
+          "recommended_frame_duration_ms": 1300,
+          "frames": [
+            {
+              "step": 0,
+              "operation": "Init",
+              "description": "cap=4, head=0, size=0.",
+              "state": {
+                "data": [
+                  "_",
+                  "_",
+                  "_",
+                  "_"
+                ],
+                "head": 0,
+                "size": 0,
+                "tail": 0
+              },
+              "highlights": [],
+              "ascii_frame": "[ _ , _ , _ , _ ]  h=0 t=0 sz=0"
+            },
+            {
+              "step": 1,
+              "operation": "enq(10), enq(20), enq(30)",
+              "description": "Trois insertions consécutives.",
+              "state": {
+                "data": [
+                  10,
+                  20,
+                  30,
+                  "_"
+                ],
+                "head": 0,
+                "size": 3,
+                "tail": 3
+              },
+              "highlights": [
+                0,
+                1,
+                2
+              ],
+              "ascii_frame": "[ 10 , 20 , 30 , _ ]  h=0 t=3 sz=3"
+            },
+            {
+              "step": 2,
+              "operation": "deq() -> 10",
+              "description": "head avance à 1. La case 0 devient libre.",
+              "state": {
+                "data": [
+                  "_",
+                  20,
+                  30,
+                  "_"
+                ],
+                "head": 1,
+                "size": 2,
+                "tail": 3
+              },
+              "highlights": [
+                1
+              ],
+              "ascii_frame": "[ _ , 20 , 30 , _ ]  h=1 t=3 sz=2"
+            },
+            {
+              "step": 3,
+              "operation": "enq(40)",
+              "description": "40 est placé à l'indice 3 ; tail reboucle à (1+3)%4 = 0 !",
+              "state": {
+                "data": [
+                  "_",
+                  20,
+                  30,
+                  40
+                ],
+                "head": 1,
+                "size": 3,
+                "tail": 0
+              },
+              "highlights": [
+                3
+              ],
+              "ascii_frame": "[ _ , 20 , 30 , 40 ]  h=1 t=0 sz=3 (WRAP)"
+            },
+            {
+              "step": 4,
+              "operation": "enq(50)",
+              "description": "50 est écrit à l'indice 0 ! La file est pleine (size=4=cap).",
+              "state": {
+                "data": [
+                  50,
+                  20,
+                  30,
+                  40
+                ],
+                "head": 1,
+                "size": 4,
+                "tail": 1
+              },
+              "highlights": [
+                0
+              ],
+              "ascii_frame": "[ 50* , 20 , 30 , 40 ]  h=1 t=1 sz=4 (PLEINE : prochaine op => grow + linéarisation)"
+            }
+          ]
+        },
+        {
+          "id": "anim_two_list_queue",
+          "title": "File fonctionnelle OCaml à deux listes (Okasaki)",
+          "description": "Observation du transfert paresseux List.rev back -> front.",
+          "recommended_frame_duration_ms": 1300,
+          "frames": [
+            {
+              "step": 0,
+              "operation": "empty",
+              "description": "front=[], back=[].",
+              "state": {
+                "front": [],
+                "back": []
+              },
+              "highlights": [],
+              "ascii_frame": "F: []   B: []"
+            },
+            {
+              "step": 1,
+              "operation": "enqueue 1",
+              "description": "front vide : normalize met [1] dans front.",
+              "state": {
+                "front": [
+                  1
+                ],
+                "back": []
+              },
+              "highlights": [
+                "front"
+              ],
+              "ascii_frame": "F: [1]   B: []"
+            },
+            {
+              "step": 2,
+              "operation": "enqueue 2; enqueue 3",
+              "description": "Empilement O(1) en tête de back (ordre inversé !).",
+              "state": {
+                "front": [
+                  1
+                ],
+                "back": [
+                  3,
+                  2
+                ]
+              },
+              "highlights": [
+                "back"
+              ],
+              "ascii_frame": "F: [1]   B: [3; 2]   (logique : [1; 2; 3])"
+            },
+            {
+              "step": 3,
+              "operation": "dequeue -> 1",
+              "description": "Retrait de 1 -> front devient vide -> List.rev [3; 2] = [2; 3] devient front !",
+              "state": {
+                "front": [
+                  2,
+                  3
+                ],
+                "back": []
+              },
+              "highlights": [
+                "front"
+              ],
+              "ascii_frame": "F: [2; 3]   B: []   (renversement payé par Φ=|back|)"
+            },
+            {
+              "step": 4,
+              "operation": "enqueue 4",
+              "description": "4 est empilé en tête de back en O(1).",
+              "state": {
+                "front": [
+                  2,
+                  3
+                ],
+                "back": [
+                  4
+                ]
+              },
+              "highlights": [
+                "back"
+              ],
+              "ascii_frame": "F: [2; 3]   B: [4]   (logique : [2; 3; 4])"
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "c_ring_queue_full",
+          "title": "File FIFO par tampon circulaire extensible en C99",
+          "language": "c",
+          "standard": "C99",
+          "purpose": "Implémentation performante à excellente localité de cache avec linéarisation lors du redimensionnement.",
+          "complexity": {
+            "enqueue": "O(1) amorti",
+            "dequeue/front/is_empty": "O(1) pire cas"
+          },
+          "invariants": [
+            "0 <= head < capacity",
+            "0 <= size <= capacity",
+            "k-ème élément en (head + k) % capacity"
+          ],
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n/* File FIFO par tampon circulaire redimensionnable (Ring Buffer).\n * Invariants :\n *   - 0 <= head < capacity\n *   - 0 <= size <= capacity\n *   - Les éléments sont situés aux indices (head + k) % capacity pour 0 <= k < size.\n * Utiliser `size` évite l'ambiguïté plein vs vide (pas de case sacrifiée). */\ntypedef struct {\n    int *data;\n    size_t head;\n    size_t size;\n    size_t capacity;\n} RingQueue;\n\nRingQueue *rq_create(size_t init_cap) {\n    RingQueue *q = malloc(sizeof(*q));\n    if (!q) return NULL;\n    q->capacity = (init_cap > 0) ? init_cap : 4;\n    q->data = malloc(q->capacity * sizeof(*q->data));\n    if (!q->data) { free(q); return NULL; }\n    q->head = 0;\n    q->size = 0;\n    return q;\n}\n\nbool rq_is_empty(const RingQueue *q) { return q->size == 0; }\n\n/* ATTENTION : lors de l'agrandissement, il faut LINÉARISER l'anneau\n * (on NE peut PAS simplement utiliser realloc() car les données peuvent boucler !). */\nstatic bool rq_grow(RingQueue *q) {\n    size_t new_cap = q->capacity * 2;\n    int *nd = malloc(new_cap * sizeof(*nd));\n    if (!nd) return false;\n    for (size_t k = 0; k < q->size; ++k) {\n        nd[k] = q->data[(q->head + k) % q->capacity];\n    }\n    free(q->data);\n    q->data = nd;\n    q->head = 0;\n    q->capacity = new_cap;\n    return true;\n}\n\nbool rq_enqueue(RingQueue *q, int x) {\n    if (q->size == q->capacity && !rq_grow(q)) return false;\n    size_t tail = (q->head + q->size) % q->capacity;\n    q->data[tail] = x;\n    q->size++;\n    return true;\n}\n\nbool rq_dequeue(RingQueue *q, int *out) {\n    if (q->size == 0) return false;\n    if (out) *out = q->data[q->head];\n    q->head = (q->head + 1) % q->capacity;\n    q->size--;\n    return true;\n}\n\nbool rq_front(const RingQueue *q, int *out) {\n    if (q->size == 0) return false;\n    if (out) *out = q->data[q->head];\n    return true;\n}\n\nvoid rq_free(RingQueue *q) {\n    if (!q) return;\n    free(q->data);\n    free(q);\n}\n\nint main(void) {\n    RingQueue *q = rq_create(4);\n    rq_enqueue(q, 10);\n    rq_enqueue(q, 20);\n    rq_enqueue(q, 30);\n    int v = 0;\n    rq_dequeue(q, &v); printf(\"deq: %d\\n\", v); /* 10, head=1 */\n    rq_enqueue(q, 40);\n    rq_enqueue(q, 50); /* wrap-around : tail = (1+3)%4 = 0 ! */\n    rq_enqueue(q, 60); /* déclenche rq_grow + linéarisation */\n    while (rq_dequeue(q, &v)) printf(\"deq: %d\\n\", v); /* 20 30 40 50 60 */\n    rq_free(q);\n    return 0;\n}\n",
+          "key_notes": [
+            "Ne pas utiliser realloc() dans rq_grow : il faut recopier dans l'ordre logique en partant de head."
+          ]
+        },
+        {
+          "id": "c_list_queue_full",
+          "title": "File FIFO par liste chaînée (head + tail) en C99",
+          "language": "c",
+          "standard": "C99",
+          "purpose": "Garantir O(1) dans le pire cas sans aucun redimensionnement.",
+          "complexity": {
+            "enqueue/dequeue/is_empty": "O(1) pire cas"
+          },
+          "invariants": [
+            "(head == NULL) <=> (tail == NULL)",
+            "Si non vide, tail->next == NULL."
+          ],
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n/* File FIFO par liste simplement chaînée avec pointeurs head et tail.\n * Toutes les opérations sont O(1) dans le pire cas ! */\ntypedef struct qnode {\n    int val;\n    struct qnode *next;\n} QNode;\n\ntypedef struct {\n    QNode *head; /* Maillon à défiler */\n    QNode *tail; /* Dernier maillon enfilé */\n    size_t size;\n} ListQueue;\n\nvoid lq_init(ListQueue *q) {\n    q->head = NULL;\n    q->tail = NULL;\n    q->size = 0;\n}\n\nbool lq_is_empty(const ListQueue *q) { return q->head == NULL; }\n\nbool lq_enqueue(ListQueue *q, int x) {\n    QNode *n = malloc(sizeof(*n));\n    if (!n) return false;\n    n->val = x;\n    n->next = NULL;\n    if (q->tail == NULL) {\n        /* File vide : head et tail pointent vers le seul maillon */\n        q->head = n;\n        q->tail = n;\n    } else {\n        q->tail->next = n;\n        q->tail = n;\n    }\n    q->size++;\n    return true;\n}\n\nbool lq_dequeue(ListQueue *q, int *out) {\n    if (q->head == NULL) return false;\n    QNode *old = q->head;\n    if (out) *out = old->val;\n    q->head = old->next;\n    if (q->head == NULL) {\n        /* PIÈGE CLASSIQUE : ne pas oublier de remettre tail à NULL ! */\n        q->tail = NULL;\n    }\n    free(old);\n    q->size--;\n    return true;\n}\n\nvoid lq_clear(ListQueue *q) {\n    int dummy;\n    while (lq_dequeue(q, &dummy)) {}\n}\n\nint main(void) {\n    ListQueue q;\n    lq_init(&q);\n    lq_enqueue(&q, 1);\n    lq_enqueue(&q, 2);\n    int v = 0;\n    assert(lq_dequeue(&q, &v) && v == 1);\n    assert(lq_dequeue(&q, &v) && v == 2);\n    assert(q.head == NULL && q.tail == NULL); /* Invariant vérifié */\n    lq_enqueue(&q, 42);\n    assert(lq_dequeue(&q, &v) && v == 42);\n    lq_clear(&q);\n    return 0;\n}\n",
+          "key_notes": [
+            "Piège ultra-classique : lors du défilement du dernier élément, remettre q->tail = NULL !"
+          ]
+        },
+        {
+          "id": "ocaml_two_list_queue_full",
+          "title": "File fonctionnelle à deux listes (OCaml) + démo BFS impérative",
+          "language": "ocaml",
+          "standard": "OCaml",
+          "purpose": "Implémenter une file purement fonctionnelle et montrer l'utilisation standard de Queue dans un BFS.",
+          "complexity": {
+            "TwoListQueue (linéaire)": "O(1) amorti",
+            "bfs_demo": "O(|V| + |E|)"
+          },
+          "invariants": [
+            "Si front = [], alors back = []."
+          ],
+          "code": "(* File fonctionnelle persistante à deux listes (Okasaki / Banker amortie).\n * Représentation : { front; back } représente la file (front @ List.rev back).\n * Invariant faible : si front = [], alors back = [] (file vide).\n * Complexité :\n *   - en usage linéaire : O(1) amorti (potentiel Phi = |back|)\n *   - ATTENTION en usage persistant : défiler de façon répétée sur une même version\n *     avec front = [x] et |back| = n coûte n à chaque appel ! *)\nmodule TwoListQueue : sig\n  type 'a t\n  val empty : 'a t\n  val is_empty : 'a t -> bool\n  val enqueue : 'a -> 'a t -> 'a t\n  val peek : 'a t -> 'a option\n  val dequeue : 'a t -> ('a * 'a t) option\n  val to_list : 'a t -> 'a list\nend = struct\n  type 'a t = { front : 'a list; back : 'a list }\n\n  let empty = { front = []; back = [] }\n  let is_empty q = q.front = []\n\n  (* Maintien de l'invariant : renverse back dans front uniquement si front est vide *)\n  let normalize front back =\n    match front with\n    | [] -> { front = List.rev back; back = [] }\n    | _ -> { front; back }\n\n  let enqueue x q = normalize q.front (x :: q.back)\n\n  let peek q =\n    match q.front with\n    | [] -> None\n    | x :: _ -> Some x\n\n  let dequeue q =\n    match q.front with\n    | [] -> None\n    | x :: rest -> Some (x, normalize rest q.back)\n\n  let to_list q = q.front @ List.rev q.back\nend\n\nlet () =\n  let q =\n    TwoListQueue.(empty |> enqueue 1 |> enqueue 2 |> enqueue 3)\n  in\n  assert (TwoListQueue.to_list q = [1; 2; 3]);\n  match TwoListQueue.dequeue q with\n  | Some (1, q2) ->\n      let q3 = TwoListQueue.enqueue 4 q2 in\n      assert (TwoListQueue.to_list q3 = [2; 3; 4]);\n      assert (TwoListQueue.to_list q = [1; 2; 3]) (* Persistance ! *)\n  | _ -> assert false\n\n(* Pour une file impérative en OCaml, on peut utiliser le module standard Queue\n * ou un tampon circulaire sur 'a option array. *)\nlet bfs_demo adj start =\n  let n = Array.length adj in\n  let visited = Array.make n false in\n  let q = Queue.create () in\n  let order = ref [] in\n  visited.(start) <- true;\n  Queue.add start q;\n  while not (Queue.is_empty q) do\n    let u = Queue.take q in\n    order := u :: !order;\n    List.iter (fun v ->\n      if not visited.(v) then begin\n        visited.(v) <- true;\n        Queue.add v q\n      end\n    ) adj.(u)\n  done;\n  List.rev !order\n",
+          "key_notes": [
+            "Dans bfs_demo, marquer visited.(v) <- true À L'ENFILEMENT (pas au défilement) évite d'enfiler plusieurs fois le même sommet."
+          ]
+        }
+      ],
+      "pitfalls": [
+        "C (Ring Buffer) : utiliser realloc() sans linéariser l'anneau.",
+        "C (ListQueue) : oublier `q->tail = NULL` quand on défile le dernier nœud (dangling pointer !).",
+        "OCaml : croire que TwoListQueue reste O(1) amorti si l'on appelle dequeue de façon répétée sur la même ancienne version."
+      ],
+      "exam_tips": [
+        "Dans un exercice de preuve de complexité amortie sur file à deux listes, définir Φ = |back| et distinguer les cas front=[] / front≠[]."
+      ]
+    },
+    {
+      "id": "ch06_deques",
+      "number": 6,
+      "title": "Deques & Fenêtre glissante monotone",
+      "summary": "La file à double entrée (Deque) autorise l'ajout et le retrait en tête ET en queue en O(1). Elle généralise la pile et la file, et rend possible des algorithmes linéaires élégants comme le calcul du maximum d'une fenêtre glissante.",
+      "concepts": [
+        {
+          "title": "Modulo négatif en C99 !",
+          "explanation": "En C99, l'opérateur `%` renvoie le reste tronqué vers zéro : `-1 % 5` vaut `-1`, PAS `4` ! Pour reculer head sur un tableau circulaire non signé `size_t`, on écrit `(head + capacity - 1) % capacity`."
+        },
+        {
+          "title": "Deque fonctionnelle rééquilibrée (OCaml)",
+          "explanation": "Si l'on transfère toute la liste `back` vers `front` dès que `front` est vide (comme une file simple), alterner `pop_front` et `pop_back` coûterait O(n) à chaque coup ! Il faut couper la liste non vide en DEUX moitiés (`split_half`), ce qui restaure l'amortissement O(1) en usage linéaire (potentiel Φ = ||front| - |back||)."
+        },
+        {
+          "title": "Deque monotone pour la fenêtre glissante",
+          "explanation": "Pour trouver le maximum de chaque sous-tableau de taille k en O(n) au lieu de O(nk), on maintient une deque d'indices dont les valeurs associées sont strictement décroissantes. Tout élément antérieur ≤ arr[i] est définitivement inutile et éjecté en queue."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_deque",
+          "title": "Opérations aux deux extrémités d'une Deque",
+          "type": "ascii_and_svg",
+          "description": "Accès symétrique en front et back en O(1) amorti.",
+          "ascii": "  push_front ->  +-------+----+----+------+  <- push_back\n  <- pop_front   | front | x1 | x2 | back |  pop_back ->\n                 +-------+----+----+------+",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 155\" width=\"640\" height=\"155\" font-family=\"monospace\">\n  <rect width=\"640\" height=\"155\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"20\" y=\"26\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Deque (Double-Ended Queue) : O(1) amorti aux deux extrémités</text>\n  <text x=\"20\" y=\"72\" font-size=\"11\" fill=\"#15803d\">push_front →</text>\n  <text x=\"20\" y=\"96\" font-size=\"11\" fill=\"#dc2626\">← pop_front</text>\n  <rect x=\"130\" y=\"55\" width=\"80\" height=\"50\" fill=\"#bbf7d0\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <rect x=\"210\" y=\"55\" width=\"80\" height=\"50\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"290\" y=\"55\" width=\"80\" height=\"50\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"370\" y=\"55\" width=\"80\" height=\"50\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"155\" y=\"85\" font-size=\"13\" fill=\"#14532d\">front</text>\n  <text x=\"242\" y=\"85\" font-size=\"13\" fill=\"#1e3a8a\">x1</text>\n  <text x=\"322\" y=\"85\" font-size=\"13\" fill=\"#1e3a8a\">x2</text>\n  <text x=\"398\" y=\"85\" font-size=\"13\" fill=\"#991b1b\">back</text>\n  <text x=\"462\" y=\"72\" font-size=\"11\" fill=\"#15803d\">← push_back</text>\n  <text x=\"462\" y=\"96\" font-size=\"11\" fill=\"#dc2626\">pop_back →</text>\n  <text x=\"130\" y=\"132\" font-size=\"11\" fill=\"#475569\">Généralise à la fois la Pile (LIFO) et la File (FIFO).</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_sliding_max",
+          "title": "Maximum glissant (k=3) sur [1, 3, -1, -3, 5, 3, 6, 7]",
+          "description": "Évolution des indices stockés dans la deque monotone décroissante et des maxima produits.",
+          "recommended_frame_duration_ms": 1400,
+          "frames": [
+            {
+              "step": 0,
+              "operation": "i=0 (val=1)",
+              "description": "Push indice 0.",
+              "state": {
+                "deque_idx": [
+                  0
+                ],
+                "deque_vals": [
+                  1
+                ],
+                "out": []
+              },
+              "highlights": [
+                0
+              ],
+              "ascii_frame": "i=0 v=1 | dq=[(0:1)] | out=[]"
+            },
+            {
+              "step": 1,
+              "operation": "i=1 (val=3)",
+              "description": "1 <= 3 : pop_back(0). Push 1.",
+              "state": {
+                "deque_idx": [
+                  1
+                ],
+                "deque_vals": [
+                  3
+                ],
+                "out": []
+              },
+              "highlights": [
+                1
+              ],
+              "ascii_frame": "i=1 v=3 | dq=[(1:3)] | out=[]"
+            },
+            {
+              "step": 2,
+              "operation": "i=2 (val=-1)",
+              "description": "3 > -1 : push 2. Fenêtre [1,3,-1] complète -> max = 3.",
+              "state": {
+                "deque_idx": [
+                  1,
+                  2
+                ],
+                "deque_vals": [
+                  3,
+                  -1
+                ],
+                "out": [
+                  3
+                ]
+              },
+              "highlights": [
+                1
+              ],
+              "ascii_frame": "i=2 v=-1 | dq=[(1:3),(2:-1)] | out=[3]"
+            },
+            {
+              "step": 3,
+              "operation": "i=3 (val=-3)",
+              "description": "push 3. Fenêtre [3,-1,-3] -> max = 3.",
+              "state": {
+                "deque_idx": [
+                  1,
+                  2,
+                  3
+                ],
+                "deque_vals": [
+                  3,
+                  -1,
+                  -3
+                ],
+                "out": [
+                  3,
+                  3
+                ]
+              },
+              "highlights": [
+                1
+              ],
+              "ascii_frame": "i=3 v=-3 | dq=[(1:3),(2:-1),(3:-3)] | out=[3, 3]"
+            },
+            {
+              "step": 4,
+              "operation": "i=4 (val=5)",
+              "description": "Indice 1 hors fenêtre (1+3<=4) -> pop_front. Puis 5 écrase -3 et -1 -> pop_back x2. Push 4 -> max = 5.",
+              "state": {
+                "deque_idx": [
+                  4
+                ],
+                "deque_vals": [
+                  5
+                ],
+                "out": [
+                  3,
+                  3,
+                  5
+                ]
+              },
+              "highlights": [
+                4
+              ],
+              "ascii_frame": "i=4 v=5 | dq=[(4:5)] | out=[3, 3, 5]"
+            },
+            {
+              "step": 5,
+              "operation": "i=5 (val=3)",
+              "description": "Push 5 -> max = 5.",
+              "state": {
+                "deque_idx": [
+                  4,
+                  5
+                ],
+                "deque_vals": [
+                  5,
+                  3
+                ],
+                "out": [
+                  3,
+                  3,
+                  5,
+                  5
+                ]
+              },
+              "highlights": [
+                4
+              ],
+              "ascii_frame": "i=5 v=3 | dq=[(4:5),(5:3)] | out=[3, 3, 5, 5]"
+            },
+            {
+              "step": 6,
+              "operation": "i=6 (val=6)",
+              "description": "6 écrase 3 et 5 -> push 6 -> max = 6.",
+              "state": {
+                "deque_idx": [
+                  6
+                ],
+                "deque_vals": [
+                  6
+                ],
+                "out": [
+                  3,
+                  3,
+                  5,
+                  5,
+                  6
+                ]
+              },
+              "highlights": [
+                6
+              ],
+              "ascii_frame": "i=6 v=6 | dq=[(6:6)] | out=[3, 3, 5, 5, 6]"
+            },
+            {
+              "step": 7,
+              "operation": "i=7 (val=7)",
+              "description": "7 écrase 6 -> push 7 -> max = 7.",
+              "state": {
+                "deque_idx": [
+                  7
+                ],
+                "deque_vals": [
+                  7
+                ],
+                "out": [
+                  3,
+                  3,
+                  5,
+                  5,
+                  6,
+                  7
+                ]
+              },
+              "highlights": [
+                7
+              ],
+              "ascii_frame": "i=7 v=7 | dq=[(7:7)] | out=[3, 3, 5, 5, 6, 7]"
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "c_deque_and_sliding",
+          "title": "Deque circulaire extensible + Maximum glissant O(n) en C99",
+          "language": "c",
+          "standard": "C99",
+          "purpose": "Implémenter une deque générique sur tableau circulaire et résoudre le classique de fenêtre glissante en temps linéaire.",
+          "complexity": {
+            "deque_ops": "O(1) amorti",
+            "sliding_window_max": "O(n) temps, O(k) espace"
+          },
+          "invariants": [
+            "Dans sliding_window_max, la deque contient des indices strictement croissants et de valeurs strictement décroissantes."
+          ],
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n/* Deque (Double-Ended Queue) par tableau circulaire extensible.\n * Toutes les opérations aux extrémités sont O(1) amorti. */\ntypedef struct {\n    int *data;\n    size_t head;\n    size_t size;\n    size_t capacity;\n} Deque;\n\nDeque *dq_create(size_t init_cap) {\n    Deque *d = malloc(sizeof(*d));\n    if (!d) return NULL;\n    d->capacity = (init_cap > 0) ? init_cap : 4;\n    d->data = malloc(d->capacity * sizeof(*d->data));\n    if (!d->data) { free(d); return NULL; }\n    d->head = 0;\n    d->size = 0;\n    return d;\n}\n\nstatic bool dq_grow(Deque *d) {\n    size_t new_cap = d->capacity * 2;\n    int *nd = malloc(new_cap * sizeof(*nd));\n    if (!nd) return false;\n    for (size_t k = 0; k < d->size; ++k) {\n        nd[k] = d->data[(d->head + k) % d->capacity];\n    }\n    free(d->data);\n    d->data = nd;\n    d->head = 0;\n    d->capacity = new_cap;\n    return true;\n}\n\nbool dq_is_empty(const Deque *d) { return d->size == 0; }\n\nbool dq_push_front(Deque *d, int x) {\n    if (d->size == d->capacity && !dq_grow(d)) return false;\n    /* PIÈGE C : éviter (head - 1) % cap qui sous-dépasse pour size_t ou est négatif ! */\n    d->head = (d->head + d->capacity - 1) % d->capacity;\n    d->data[d->head] = x;\n    d->size++;\n    return true;\n}\n\nbool dq_push_back(Deque *d, int x) {\n    if (d->size == d->capacity && !dq_grow(d)) return false;\n    size_t tail = (d->head + d->size) % d->capacity;\n    d->data[tail] = x;\n    d->size++;\n    return true;\n}\n\nbool dq_pop_front(Deque *d, int *out) {\n    if (d->size == 0) return false;\n    if (out) *out = d->data[d->head];\n    d->head = (d->head + 1) % d->capacity;\n    d->size--;\n    return true;\n}\n\nbool dq_pop_back(Deque *d, int *out) {\n    if (d->size == 0) return false;\n    size_t last = (d->head + d->size - 1) % d->capacity;\n    if (out) *out = d->data[last];\n    d->size--;\n    return true;\n}\n\nint dq_front(const Deque *d) {\n    assert(d->size > 0);\n    return d->data[d->head];\n}\n\nint dq_back(const Deque *d) {\n    assert(d->size > 0);\n    return d->data[(d->head + d->size - 1) % d->capacity];\n}\n\nvoid dq_free(Deque *d) {\n    if (!d) return;\n    free(d->data);\n    free(d);\n}\n\n/* Application classique : maximum de chaque fenêtre glissante de taille k.\n * Complexité : O(n) total (chaque indice est inséré et retiré au plus 1 fois) !\n * La deque stocke des INDICES tels que arr[idx] est strictement décroissante. */\nvoid sliding_window_max(const int *arr, size_t n, size_t k, int *out) {\n    assert(k > 0 && k <= n);\n    Deque *d = dq_create(k);\n    for (size_t i = 0; i < n; ++i) {\n        /* 1. Retirer en tête les indices sortis de la fenêtre [i-k+1, i] */\n        if (!dq_is_empty(d) && (size_t)dq_front(d) + k <= i) {\n            dq_pop_front(d, NULL);\n        }\n        /* 2. Maintenir la monotonie décroissante : virer les plus faibles en queue */\n        while (!dq_is_empty(d) && arr[dq_back(d)] <= arr[i]) {\n            dq_pop_back(d, NULL);\n        }\n        /* 3. Ajouter l'indice courant en queue */\n        dq_push_back(d, (int)i);\n        /* 4. Dès que la première fenêtre est complète, son max est en tête */\n        if (i + 1 >= k) {\n            out[i + 1 - k] = arr[dq_front(d)];\n        }\n    }\n    dq_free(d);\n}\n\nint main(void) {\n    int arr[] = {1, 3, -1, -3, 5, 3, 6, 7};\n    size_t n = sizeof(arr) / sizeof(arr[0]);\n    size_t k = 3;\n    int out[6];\n    sliding_window_max(arr, n, k, out);\n    printf(\"Max glissants (k=3) : \");\n    for (size_t i = 0; i < n - k + 1; ++i) printf(\"%d \", out[i]);\n    printf(\"\\n\"); /* Attendu : 3 3 5 5 6 7 */\n    return 0;\n}\n",
+          "key_notes": [
+            "Chaque indice entre 1 fois dans la deque et en sort au plus 1 fois : le total des opérations while est borné par n."
+          ]
+        },
+        {
+          "id": "ocaml_deque_and_sliding",
+          "title": "Deque fonctionnelle rééquilibrée + Maximum glissant en OCaml",
+          "language": "ocaml",
+          "standard": "OCaml",
+          "purpose": "Rééquilibrage par découpe en deux moitiés (split_half) pour éviter la dégénérescence alternée pop_front / pop_back.",
+          "complexity": {
+            "deque_ops (linéaire)": "O(1) amorti",
+            "sliding_window_max": "O(n) amorti"
+          },
+          "invariants": [
+            "Lorsque la taille totale est >= 2, les listes front et back ne sont jamais vides après balance."
+          ],
+          "code": "(* Deque fonctionnelle à deux listes rééquilibrées + fenêtre glissante impérative *)\nmodule Deque : sig\n  type 'a t\n  val empty : 'a t\n  val push_front : 'a -> 'a t -> 'a t\n  val push_back : 'a -> 'a t -> 'a t\n  val pop_front : 'a t -> ('a * 'a t) option\n  val pop_back : 'a t -> ('a * 'a t) option\n  val front : 'a t -> 'a option\n  val back : 'a t -> 'a option\nend = struct\n  type 'a t = { front : 'a list; back : 'a list }\n\n  let empty = { front = []; back = [] }\n\n  (* Coupe une liste l en deux moitiés (première moitié, seconde moitié inversée) *)\n  let split_half l =\n    let k = List.length l / 2 in\n    let rec take_drop acc i = function\n      | xs when i = 0 -> (List.rev acc, List.rev xs)\n      | [] -> (List.rev acc, [])\n      | x :: xs -> take_drop (x :: acc) (i - 1) xs\n    in\n    take_drop [] k l\n\n  (* Rééquilibrage : quand une liste devient vide et l'autre contient >= 2 éléments *)\n  let balance f b =\n    match f, b with\n    | [], _ :: _ :: _ ->\n        let kept, moved = split_half b in\n        { front = moved; back = kept }\n    | _ :: _ :: _, [] ->\n        let kept, moved = split_half f in\n        { front = kept; back = moved }\n    | _ -> { front = f; back = b }\n\n  let push_front x d = balance (x :: d.front) d.back\n  let push_back x d = balance d.front (x :: d.back)\n\n  let front d =\n    match d.front, d.back with\n    | x :: _, _ -> Some x\n    | [], [x] -> Some x\n    | _ -> None\n\n  let back d =\n    match d.back, d.front with\n    | x :: _, _ -> Some x\n    | [], [x] -> Some x\n    | _ -> None\n\n  let pop_front d =\n    match d.front, d.back with\n    | x :: xs, b -> Some (x, balance xs b)\n    | [], [x] -> Some (x, empty)\n    | [], [] -> None\n    | [], b ->\n        let d' = balance [] b in\n        (match d'.front with x :: xs -> Some (x, balance xs d'.back) | [] -> None)\n\n  let pop_back d =\n    match d.back, d.front with\n    | x :: xs, f -> Some (x, balance f xs)\n    | [], [x] -> Some (x, empty)\n    | [], [] -> None\n    | [], f ->\n        let d' = balance f [] in\n        (match d'.back with x :: xs -> Some (x, balance d'.front xs) | [] -> None)\nend\n\n(* Maximum glissant en O(n) avec la deque fonctionnelle monotone *)\nlet sliding_window_max arr k =\n  let n = Array.length arr in\n  if k <= 0 || k > n then invalid_arg \"k invalide\";\n  let out = Array.make (n - k + 1) 0 in\n  let rec trim_front i d =\n    match Deque.front d with\n    | Some idx when idx + k <= i ->\n        (match Deque.pop_front d with Some (_, d') -> trim_front i d' | None -> d)\n    | _ -> d\n  in\n  let rec trim_back v d =\n    match Deque.back d with\n    | Some idx when arr.(idx) <= v ->\n        (match Deque.pop_back d with Some (_, d') -> trim_back v d' | None -> d)\n    | _ -> d\n  in\n  let rec loop i d =\n    if i = n then out\n    else begin\n      let d1 = d |> trim_front i |> trim_back arr.(i) |> Deque.push_back i in\n      if i + 1 >= k then\n        (match Deque.front d1 with\n         | Some idx -> out.(i + 1 - k) <- arr.(idx)\n         | None -> assert false);\n      loop (i + 1) d1\n    end\n  in\n  loop 0 Deque.empty\n\nlet () =\n  let res = sliding_window_max [|1; 3; -1; -3; 5; 3; 6; 7|] 3 in\n  assert (res = [|3; 3; 5; 5; 6; 7|])\n",
+          "key_notes": [
+            "L'utilisation d'une deque stockant des INDICES (et non des valeurs) permet de détecter instantanément la sortie de fenêtre (idx + k <= i)."
+          ]
+        }
+      ],
+      "pitfalls": [
+        "C : écrire `(head - 1) % cap` avec `size_t` (provoque un underflow vers SIZE_MAX !).",
+        "Fenêtre glissante : stocker les valeurs au lieu des indices rend impossible le test d'expiration en O(1)."
+      ],
+      "exam_tips": [
+        "En concours, la preuve de complexité O(n) d'une deque monotone tient en 1 phrase : argument d'amortissement global (chaque élément est empilé 1 fois et dépilé au plus 1 fois)."
+      ]
+    },
+    {
+      "id": "ch07_synthese_exercices",
+      "number": 7,
+      "title": "Comparatif, Pièges classiques & Exercices corrigés",
+      "summary": "Synthèse opérationnelle pour choisir la bonne structure séquentielle en épreuve écrite/TP, éviter les erreurs fatales en C99 et OCaml, et s'entraîner sur les grands classiques de colles et concours.",
+      "concepts": [
+        {
+          "title": "Guide rapide de décision",
+          "explanation": "Accès par indice fréquent -> Tableau / DynArray. Insertions/suppressions uniquement en tête (ou fonctionnel pur) -> Pile / 'a list. FIFO strict -> Ring Buffer (C) ou Queue (OCaml) / TwoListQueue (fonctionnel linéaire). Insertions/suppressions arbitraires par itérateur/pointeur -> Liste doublement chaînée à sentinelle."
+        }
+      ],
+      "illustrations": [],
+      "animations": [],
+      "code_blocks": [],
+      "pitfalls": [
+        "C : `sizeof(ptr)` renvoie la taille du pointeur (8 octets), pas du bloc pointé — préférer `malloc(n * sizeof(*ptr))`.",
+        "C : oublier `NULL` check après `malloc`/`realloc` ou libérer deux fois le même bloc (double free).",
+        "OCaml : oublier le cas de base ou écrire un motif non exhaustif (toujours compiler avec les warnings actifs)."
+      ],
+      "exam_tips": [
+        "En C, compilez systématiquement avec `-Wall -Wextra -Werror -fsanitize=address,undefined` en TP pour détecter immédiatement fuites, débordements et use-after-free."
+      ]
+    }
+  ],
+  "complexity_comparison": {
+    "columns": [
+      "Structure",
+      "Accès indice i",
+      "Ajout début",
+      "Ajout fin",
+      "Retrait début",
+      "Retrait fin",
+      "Suppression connue",
+      "Overhead / élém.",
+      "Localité cache"
+    ],
+    "rows": [
+      [
+        "Tableau statique (C/OCaml)",
+        "O(1)",
+        "O(n)",
+        "N/A (fixe)",
+        "O(n)",
+        "N/A",
+        "O(n)",
+        "0 octet",
+        "Excellente"
+      ],
+      [
+        "Tableau dynamique (C)",
+        "O(1)",
+        "O(n)",
+        "O(1)* amorti",
+        "O(n)",
+        "O(1)* amorti",
+        "O(n)",
+        "≤ 3× cap",
+        "Excellente"
+      ],
+      [
+        "Liste simplement chaînée (C)",
+        "O(n)",
+        "O(1)",
+        "O(n) / O(1)†",
+        "O(1)",
+        "O(n)",
+        "O(n)‡",
+        "1 pointeur (8 o)",
+        "Faible"
+      ],
+      [
+        "Liste doublement chaînée (C)",
+        "O(n)",
+        "O(1)",
+        "O(1)",
+        "O(1)",
+        "O(1)",
+        "O(1)",
+        "2 pointeurs (16 o)",
+        "Faible"
+      ],
+      [
+        "Liste immuable 'a list (OCaml)",
+        "O(n)",
+        "O(1)",
+        "O(n)",
+        "O(1)",
+        "O(n)",
+        "O(n)",
+        "1 bloc + ptr",
+        "Faible"
+      ],
+      [
+        "Pile tableau dynamique",
+        "N/A",
+        "N/A",
+        "O(1)* amorti",
+        "N/A",
+        "O(1)* amorti",
+        "N/A",
+        "≤ 3× cap",
+        "Excellente"
+      ],
+      [
+        "File tampon circulaire",
+        "O(1)§",
+        "N/A",
+        "O(1)* amorti",
+        "O(1)",
+        "N/A",
+        "N/A",
+        "≤ 2× cap",
+        "Excellente"
+      ],
+      [
+        "File liste (head+tail)",
+        "N/A",
+        "N/A",
+        "O(1)",
+        "O(1)",
+        "N/A",
+        "N/A",
+        "1 pointeur",
+        "Faible"
+      ],
+      [
+        "File 2 listes (OCaml)",
+        "N/A",
+        "N/A",
+        "O(1) (lin.)*",
+        "O(1) (lin.)*",
+        "N/A",
+        "N/A",
+        "1–2 listes",
+        "Faible"
+      ],
+      [
+        "Deque circulaire",
+        "O(1)§",
+        "O(1)* amorti",
+        "O(1)* amorti",
+        "O(1)",
+        "O(1)",
+        "N/A",
+        "≤ 2× cap",
+        "Excellente"
+      ]
+    ],
+    "footnotes": [
+      "* Complexité amortie (pire cas ponctuel O(n) lors d'un redimensionnement ou renversement).",
+      "† O(1) si un pointeur tail est maintenu.",
+      "‡ O(1) seulement si l'on possède le pointeur vers le prédécesseur.",
+      "§ Possible par (head + i) % cap si exposé dans l'interface."
+    ]
+  },
+  "exercises_with_solutions": [
+    {
+      "id": "ex01_floyd_cycle",
+      "title": "Détection et point d'entrée d'un cycle (Tortue & Lièvre de Floyd)",
+      "difficulty": "Classique MP2I / Colle",
+      "statement": "Étant donné la tête d'une liste simplement chaînée pouvant contenir un cycle, détecter si un cycle existe et retourner son nœud d'entrée en O(n) temps et O(1) mémoire supplémentaire (sans table de hachage ni marquage des nœuds).",
+      "hints": [
+        "Faire avancer slow de 1 pas et fast de 2 pas jusqu'à rencontre ou NULL.",
+        "Après rencontre, repartir de head à vitesse 1 en parallèle de slow à vitesse 1."
+      ],
+      "complexity": {
+        "time": "O(n)",
+        "space": "O(1)"
+      },
+      "code_blocks": [
+        {
+          "id": "ex01_c",
+          "title": "Solution C99 (Floyd)",
+          "language": "c",
+          "standard": "C99",
+          "code": "#include <assert.h>\n#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct node {\n    int val;\n    struct node *next;\n} Node;\n\n/* Algorithme du lièvre et de la tortue de Floyd.\n * Retourne le maillon d'entrée du cycle, ou NULL s'il n'y a pas de cycle.\n * Complexité : O(n) temps, O(1) mémoire auxiliaire. */\nNode *detect_cycle_entry(Node *head) {\n    Node *slow = head;\n    Node *fast = head;\n\n    /* Phase 1 : détecter la rencontre à l'intérieur du cycle */\n    while (fast != NULL && fast->next != NULL) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) {\n            /* Phase 2 : remettre un pointeur en tête ; avance à vitesse 1.\n             * Preuve : si mu = distance tête->entrée, c = longueur cycle,\n             * et rencontre à delta du début du cycle, alors mu ≡ -delta (mod c). */\n            Node *entry = head;\n            while (entry != slow) {\n                entry = entry->next;\n                slow = slow->next;\n            }\n            return entry;\n        }\n    }\n    return NULL;\n}\n\nint main(void) {\n    Node n4 = {4, NULL}, n3 = {3, &n4}, n2 = {2, &n3}, n1 = {1, &n2};\n    assert(detect_cycle_entry(&n1) == NULL);\n    n4.next = &n2; /* Cycle : 2 -> 3 -> 4 -> 2 */\n    Node *e = detect_cycle_entry(&n1);\n    assert(e == &n2);\n    printf(\"Entree du cycle trouvee : valeur %d\\n\", e->val);\n    return 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "ex02_merge_sort_list",
+      "title": "Tri fusion stable sur liste chaînée (C & OCaml)",
+      "difficulty": "Intermédiaire — Très tombable aux concours",
+      "statement": "Trier une liste chaînée en O(n log n) dans le pire cas, de manière stable, sans allouer de tableau auxiliaire.",
+      "hints": [
+        "En C : utiliser tortue/lièvre pour couper en deux, et une sentinelle locale sur la pile pour la fusion.",
+        "En OCaml : fonction split récursive terminale et merge récursif terminal avec List.rev_append."
+      ],
+      "complexity": {
+        "time": "O(n log n)",
+        "space": "O(log n) pile en C / O(n) en OCaml"
+      },
+      "code_blocks": [
+        {
+          "id": "ex02_c",
+          "title": "Solution C99 (zéro malloc)",
+          "language": "c",
+          "standard": "C99",
+          "code": "#include <assert.h>\n#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct node {\n    int val;\n    struct node *next;\n} Node;\n\n/* Découpe la liste en deux moitiés égales via tortue/lièvre (stable) */\nstatic Node *split_mid(Node *head) {\n    if (!head || !head->next) return NULL;\n    Node *slow = head;\n    Node *fast = head->next;\n    while (fast && fast->next) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    Node *second = slow->next;\n    slow->next = NULL; /* Coupe le lien */\n    return second;\n}\n\n/* Fusion triée itérative de deux listes avec maillon sentinelle pile */\nstatic Node *merge_sorted(Node *a, Node *b) {\n    Node dummy = {0, NULL};\n    Node *tail = &dummy;\n    while (a && b) {\n        if (a->val <= b->val) {\n            tail->next = a;\n            a = a->next;\n        } else {\n            tail->next = b;\n            b = b->next;\n        }\n        tail = tail->next;\n    }\n    tail->next = a ? a : b;\n    return dummy.next;\n}\n\n/* Tri fusion en O(n log n) pire cas, O(log n) pile récursive, ZERO malloc ! */\nNode *list_merge_sort(Node *head) {\n    if (!head || !head->next) return head;\n    Node *right = split_mid(head);\n    Node *left_sorted = list_merge_sort(head);\n    Node *right_sorted = list_merge_sort(right);\n    return merge_sorted(left_sorted, right_sorted);\n}\n\nint main(void) {\n    Node n5 = {2, NULL}, n4 = {9, &n5}, n3 = {1, &n4}, n2 = {5, &n3}, n1 = {3, &n2};\n    Node *s = list_merge_sort(&n1);\n    for (Node *p = s; p != NULL; p = p->next) printf(\"%d \", p->val);\n    printf(\"\\n\"); /* 1 2 3 5 9 */\n    return 0;\n}\n"
+        },
+        {
+          "id": "ex02_ocaml",
+          "title": "Solution OCaml",
+          "language": "ocaml",
+          "standard": "OCaml",
+          "code": "(* Tri fusion strictement STABLE sur 'a list en OCaml : O(n log n) temps *)\nlet split_half l =\n  let k = List.length l / 2 in\n  let rec aux acc i = function\n    | xs when i = 0 -> (List.rev acc, xs)\n    | [] -> (List.rev acc, [])\n    | x :: xs -> aux (x :: acc) (i - 1) xs\n  in\n  aux [] k l\n\nlet merge a b =\n  let rec aux acc xs ys =\n    match xs, ys with\n    | [], rest | rest, [] -> List.rev_append acc rest\n    | x :: xs', y :: ys' ->\n        if x <= y then aux (x :: acc) xs' ys\n        else aux (y :: acc) xs ys'\n  in\n  aux [] a b\n\nlet rec merge_sort = function\n  | ([] | [_]) as l -> l\n  | l ->\n      let a, b = split_half l in\n      merge (merge_sort a) (merge_sort b)\n\nlet () =\n  assert (merge_sort [5; 1; 4; 2; 8; 0; 2] = [0; 1; 2; 2; 4; 5; 8])\n"
+        }
+      ]
+    },
+    {
+      "id": "ex03_min_stack",
+      "title": "Pile avec minimum en O(1) (Min-Stack)",
+      "difficulty": "Facile / Colle",
+      "statement": "Concevoir une pile supportant empiler, depiler, sommet et get_min tous en O(1) pire cas.",
+      "hints": [
+        "Doubler chaque entrée d'une pile auxiliaire mémorisant le minimum courant jusqu'à ce niveau."
+      ],
+      "complexity": {
+        "time": "O(1) pire cas",
+        "space": "O(n)"
+      },
+      "code_blocks": [
+        {
+          "id": "ex03_c",
+          "title": "Solution C99 (MinStack)",
+          "language": "c",
+          "standard": "C99",
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n/* Min-Stack : push, pop, top et get_min tous en O(1) pire cas !\n * Idée : maintenir une pile auxiliaire des minima courants. */\n#define MAX_CAP 1024\n\ntypedef struct {\n    int vals[MAX_CAP];\n    int mins[MAX_CAP];\n    int top; /* nombre d'éléments */\n} MinStack;\n\nvoid ms_init(MinStack *s) { s->top = 0; }\n\nbool ms_push(MinStack *s, int x) {\n    if (s->top >= MAX_CAP) return false;\n    int cur_min = (s->top == 0 || x < s->mins[s->top - 1]) ? x : s->mins[s->top - 1];\n    s->vals[s->top] = x;\n    s->mins[s->top] = cur_min;\n    s->top++;\n    return true;\n}\n\nbool ms_pop(MinStack *s, int *out) {\n    if (s->top == 0) return false;\n    s->top--;\n    if (out) *out = s->vals[s->top];\n    return true;\n}\n\nint ms_get_min(const MinStack *s) {\n    assert(s->top > 0);\n    return s->mins[s->top - 1];\n}\n\nint main(void) {\n    MinStack s;\n    ms_init(&s);\n    ms_push(&s, 5); assert(ms_get_min(&s) == 5);\n    ms_push(&s, 2); assert(ms_get_min(&s) == 2);\n    ms_push(&s, 4); assert(ms_get_min(&s) == 2);\n    ms_push(&s, 1); assert(ms_get_min(&s) == 1);\n    ms_pop(&s, NULL); assert(ms_get_min(&s) == 2);\n    ms_pop(&s, NULL); assert(ms_get_min(&s) == 2);\n    ms_pop(&s, NULL); assert(ms_get_min(&s) == 5);\n    printf(\"MinStack OK !\\n\");\n    return 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "ex04_queue_two_stacks",
+      "title": "File FIFO implémentée à l'aide de deux piles",
+      "difficulty": "Classique",
+      "statement": "Simuler les opérations enqueue et dequeue d'une file FIFO à l'aide de deux piles LIFO uniquement, en O(1) amorti.",
+      "hints": [
+        "Empiler les arrivées dans `in`. Ne transvaser `in` vers `out` que lorsque `out` est vide."
+      ],
+      "complexity": {
+        "time": "O(1) amorti",
+        "space": "O(n)"
+      },
+      "code_blocks": [
+        {
+          "id": "ex04_c",
+          "title": "Solution C99 (Queue2S)",
+          "language": "c",
+          "standard": "C99",
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stdio.h>\n\n/* File FIFO simulée avec deux piles bornées : O(1) amorti ! */\n#define CAP 128\n\ntypedef struct { int data[CAP]; int top; } Stk;\nstatic void stk_push(Stk *s, int x) { assert(s->top < CAP); s->data[s->top++] = x; }\nstatic int stk_pop(Stk *s) { assert(s->top > 0); return s->data[--s->top]; }\n\ntypedef struct {\n    Stk in;   /* Reçoit les enfilements */\n    Stk out;  /* Sert les défilements (ordre FIFO) */\n} Queue2S;\n\nvoid q2s_init(Queue2S *q) { q->in.top = 0; q->out.top = 0; }\nbool q2s_empty(const Queue2S *q) { return q->in.top == 0 && q->out.top == 0; }\n\nvoid q2s_enqueue(Queue2S *q, int x) {\n    stk_push(&q->in, x);\n}\n\nbool q2s_dequeue(Queue2S *q, int *res) {\n    if (q2s_empty(q)) return false;\n    if (q->out.top == 0) {\n        /* Transfert paresseux : chaque élément est transféré AU PLUS 1 fois */\n        while (q->in.top > 0) {\n            stk_push(&q->out, stk_pop(&q->in));\n        }\n    }\n    *res = stk_pop(&q->out);\n    return true;\n}\n\nint main(void) {\n    Queue2S q;\n    q2s_init(&q);\n    q2s_enqueue(&q, 1); q2s_enqueue(&q, 2); q2s_enqueue(&q, 3);\n    int v = 0;\n    assert(q2s_dequeue(&q, &v) && v == 1);\n    q2s_enqueue(&q, 4);\n    assert(q2s_dequeue(&q, &v) && v == 2);\n    assert(q2s_dequeue(&q, &v) && v == 3);\n    assert(q2s_dequeue(&q, &v) && v == 4);\n    assert(!q2s_dequeue(&q, &v));\n    printf(\"File par deux piles OK !\\n\");\n    return 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "ex05_josephus",
+      "title": "Problème de Josèphe par liste simplement chaînée circulaire",
+      "difficulty": "Intermédiaire",
+      "statement": "n personnes numérotées 1..n forment un cercle. En partant de 1, on élimine chaque k-ième personne jusqu'à ce qu'il n'en reste qu'une. Simuler avec une liste circulaire en O(n·k), puis comparer avec la récurrence mathématique en O(n).",
+      "hints": [
+        "Conserver en permanence le pointeur `prev` juste avant `curr` pour supprimer en O(1)."
+      ],
+      "complexity": {
+        "list": "O(n·k) temps, O(n) espace",
+        "formula": "O(n) temps, O(1) espace"
+      },
+      "code_blocks": [
+        {
+          "id": "ex05_c",
+          "title": "Solution C99 (liste circulaire + formule)",
+          "language": "c",
+          "standard": "C99",
+          "code": "#include <assert.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n/* Problème de Josèphe avec liste simplement chaînée circulaire :\n * n personnes numérotées 1..n en cercle ; on élimine une personne tous les k pas. */\ntypedef struct jnode {\n    int id;\n    struct jnode *next;\n} JNode;\n\nint josephus_list(int n, int k) {\n    assert(n >= 1 && k >= 1);\n    JNode *head = malloc(sizeof(*head));\n    head->id = 1;\n    JNode *prev = head;\n    for (int i = 2; i <= n; ++i) {\n        JNode *node = malloc(sizeof(*node));\n        node->id = i;\n        prev->next = node;\n        prev = node;\n    }\n    prev->next = head; /* Fermeture du cercle : prev est juste avant head ! */\n\n    JNode *curr = head;\n    while (curr->next != curr) {\n        for (int step = 1; step < k; ++step) {\n            prev = curr;\n            curr = curr->next;\n        }\n        /* Suppression de curr en O(1) grâce à prev */\n        prev->next = curr->next;\n        JNode *victim = curr;\n        curr = curr->next;\n        free(victim);\n    }\n    int survivor = curr->id;\n    free(curr);\n    return survivor;\n}\n\n/* Vérification en O(n) par formule de récurrence : J(1,k)=0, J(i,k)=(J(i-1,k)+k)%i */\nint josephus_formula(int n, int k) {\n    int res = 0;\n    for (int i = 2; i <= n; ++i) res = (res + k) % i;\n    return res + 1;\n}\n\nint main(void) {\n    assert(josephus_list(7, 3) == 4);\n    assert(josephus_list(7, 3) == josephus_formula(7, 3));\n    assert(josephus_list(41, 2) == josephus_formula(41, 2));\n    printf(\"Josephe(41, 2) = %d\\n\", josephus_list(41, 2));\n    return 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "ex06_dfs_iteratif",
+      "title": "Dérecursification : parcours en profondeur (DFS) itératif avec pile explicite",
+      "difficulty": "Classique MP2I",
+      "statement": "Remplacer le DFS récursif par un DFS itératif utilisant une pile explicite afin de respecter exactement le même ordre de visite et d'éviter tout débordement de pile système.",
+      "hints": [
+        "Empiler les voisins dans l'ordre inverse et marquer visited[u] au dépilement (car u peut être empilé plusieurs fois)."
+      ],
+      "complexity": {
+        "time": "O(|V| + |E|)",
+        "space": "O(|V| + |E|)"
+      },
+      "code_blocks": [
+        {
+          "id": "ex06_c",
+          "title": "Solution C99 (DFS itératif)",
+          "language": "c",
+          "standard": "C99",
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stdio.h>\n\n/* Parcours en profondeur (DFS) itératif avec pile explicite :\n * Évite le stack overflow sur un graphe/arbre de grande profondeur (ex: chemin de 10^6 sommets). */\n#define N 6\n#define MAX_STACK 64\n\nvoid dfs_iterative(const int adj[N][N], const int deg[N], int start) {\n    bool visited[N] = {false};\n    int stack[MAX_STACK];\n    int top = 0;\n\n    stack[top++] = start;\n    printf(\"DFS iteratif depuis %d : \", start);\n    while (top > 0) {\n        int u = stack[--top];\n        if (visited[u]) continue;\n        visited[u] = true;\n        printf(\"%d \", u);\n        /* Empiler les voisins en ordre inverse pour visiter le premier voisin d'abord */\n        for (int k = deg[u] - 1; k >= 0; --k) {\n            int v = adj[u][k];\n            if (!visited[v]) {\n                assert(top < MAX_STACK);\n                stack[top++] = v;\n            }\n        }\n    }\n    printf(\"\\n\");\n}\n\nint main(void) {\n    const int adj[N][N] = {\n        {1, 2},    /* 0 -> 1, 2 */\n        {3, 4},    /* 1 -> 3, 4 */\n        {5},       /* 2 -> 5 */\n        {0}, {0}, {0}\n    };\n    const int deg[N] = {2, 2, 1, 0, 0, 0};\n    dfs_iterative(adj, deg, 0); /* 0 1 3 4 2 5 */\n    return 0;\n}\n"
+        }
+      ]
+    }
+  ],
+  "cheat_sheet": {
+    "c_memory_rules": [
+      "Toujours utiliser `malloc(n * sizeof(*ptr))` et vérifier le retour NULL.",
+      "Ne jamais écrire `ptr = realloc(ptr, ...)` sans variable temporaire.",
+      "Sauvegarder `curr->next` avant `free(curr)`.",
+      "Remettre le pointeur tête/queue à `NULL` après libération ou défilement du dernier élément.",
+      "Utiliser `(head + cap - 1) % cap` pour reculer dans un tampon circulaire non signé.",
+      "Caster en `(unsigned char)` pour les fonctions `<ctype.h>` (`isdigit`, `isspace`).",
+      "Tester avec `gcc -fsanitize=address,undefined -Wall -Wextra -Werror`."
+    ],
+    "ocaml_list_rules": [
+      "`x :: xs` est O(1) et partage `xs` en mémoire.",
+      "`l1 @ l2` est O(|l1|) : ne jamais l'utiliser à gauche dans une boucle récursive.",
+      "Utiliser un accumulateur + `List.rev` (ou `List.rev_append`) pour rendre vos fonctions terminales.",
+      "Ne jamais utiliser `Array.make n (Array.make m 0)` : préférer `Array.make_matrix` ou `Array.init`.",
+      "Ne jamais utiliser `List.nth` dans une boucle `for`.",
+      "Se souvenir que la file à deux listes n'est O(1) amorti qu'en usage linéaire (non persistant)."
+    ],
+    "choosing_the_right_structure": [
+      "Accès fréquent par indice i -> Tableau / Tableau dynamique.",
+      "Parcours DFS / parenthésage / NPI / dérecursification -> Pile.",
+      "Parcours BFS / file d'attente / tampon producteur-consommateur -> File (tampon circulaire ou liste head/tail).",
+      "Insertions et suppressions fréquentes à position connue au milieu -> Liste doublement chaînée avec sentinelle.",
+      "Extremum d'une fenêtre glissante -> Deque monotone.",
+      "Besoin de persistance / historique immuable -> 'a list / structures fonctionnelles OCaml."
+    ]
+  }
+}

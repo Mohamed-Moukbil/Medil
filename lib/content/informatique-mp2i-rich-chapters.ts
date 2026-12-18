@@ -1,0 +1,52 @@
+import type { MathsRichChapterContent } from "./maths-rich-types";
+
+/**
+ * Chargement à la demande du contenu riche d’un chapitre d’informatique
+ * MP2I (premier semestre).
+ *
+ * Même principe que `informatique-rich-chapters.ts` (tronc commun
+ * MPSI / PCSI) : l’adaptateur (et le JSON éditorial) ne sont importés que
+ * pour la page du chapitre concerné.
+ */
+
+const RICH_CHAPTER_LOADERS: Record<
+  string,
+  () => Promise<{ content: MathsRichChapterContent }>
+> = {
+  "algorithmes-programmes": async () => ({
+    content: (await import("./info-mp2i-algorithmes-programmes"))
+      .INFO_MP2I_ALGORITHMES_PROGRAMMES_CONTENT,
+  }),
+  "discipline-programmation": async () => ({
+    content: (await import("./info-mp2i-discipline-programmation"))
+      .INFO_MP2I_DISCIPLINE_PROGRAMMATION_CONTENT,
+  }),
+  "recursivite-induction": async () => ({
+    content: (await import("./info-mp2i-recursivite-induction"))
+      .INFO_MP2I_RECURSIVITE_INDUCTION_CONTENT,
+  }),
+  "types-abstraction": async () => ({
+    content: (await import("./info-mp2i-types-abstraction"))
+      .INFO_MP2I_TYPES_ABSTRACTION_CONTENT,
+  }),
+  "structures-sequentielles": async () => ({
+    content: (await import("./info-mp2i-structures-sequentielles"))
+      .INFO_MP2I_STRUCTURES_SEQUENTIELLES_CONTENT,
+  }),
+  "gestion-memoire": async () => ({
+    content: (await import("./info-mp2i-gestion-memoire"))
+      .INFO_MP2I_GESTION_MEMOIRE_CONTENT,
+  }),
+  "gestion-fichiers": async () => ({
+    content: (await import("./info-mp2i-fichiers-io")).INFO_MP2I_FICHIERS_IO_CONTENT,
+  }),
+};
+
+/** Contenu riche du chapitre, ou `null` pour les chapitres au format compact. */
+export async function loadInformatiqueMp2iRichChapter(
+  chapterId: string,
+): Promise<MathsRichChapterContent | null> {
+  const loader = RICH_CHAPTER_LOADERS[chapterId];
+  if (!loader) return null;
+  return (await loader()).content;
+}

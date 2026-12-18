@@ -1,0 +1,2118 @@
+{
+  "metadata": {
+    "title": "Récursivité et induction",
+    "subtitle": "Cours complet d'informatique CPGE MP2I — Preuves, pile d'appels, complexité, OCaml & C",
+    "niveau": "CPGE MP2I (1ère année) — Informatique",
+    "programme_officiel": [
+      "Ensembles définis inductivement et induction structurelle",
+      "Fonctions récursives, pile d'appels, récursivité croisée et imbriquée",
+      "Preuves de terminaison (variants bien fondés) et de correction (récurrence / invariants)",
+      "Récursivité terminale (TCO) et dérécursification par pile explicite",
+      "Complexité des algorithmes récursifs et relations de récurrence (Master Theorem)",
+      "Diviser pour régner, mémoïsation (top-down) et backtracking",
+      "Arbres binaires, ABR et analyse syntaxique par descente récursive LL(1)"
+    ],
+    "langages_principaux": [
+      "OCaml",
+      "C"
+    ],
+    "version": "1.0.0",
+    "langue": "fr",
+    "schema_notes": "Structure exploitable directement par un lecteur web ou une fiche d'étude : chaque section expose `theorie`, `definitions`, `theoremes`, `illustrations` (SVG inline valide XML + fallback ASCII), `animations` (séquences de `frames` JSON pas-à-pas), `code_blocks` (OCaml & C avec annotations ligne par ligne, complexité temps/pile/tas, sortie attendue et pièges concours) et `exercices_rapides`.",
+    "statistiques": {
+      "nb_sections": 7,
+      "nb_code_blocks_cours": 29,
+      "nb_code_blocks_ocaml": 21,
+      "nb_code_blocks_c": 13,
+      "nb_illustrations_svg": 7,
+      "nb_animations": 7,
+      "nb_frames_animation_total": 55,
+      "nb_exercices_synthese": 5
+    }
+  },
+  "table_des_matieres": [
+    {
+      "numero": 1,
+      "id": "sec-1-ensembles-inductifs",
+      "titre": "Ensembles définis inductivement et induction structurelle",
+      "nb_codes": 4
+    },
+    {
+      "numero": 2,
+      "id": "sec-2-anatomie-pile",
+      "titre": "Anatomie d'une fonction récursive et pile d'appels",
+      "nb_codes": 4
+    },
+    {
+      "numero": 3,
+      "id": "sec-3-terminaison-correction",
+      "titre": "Preuves de terminaison et de correction",
+      "nb_codes": 4
+    },
+    {
+      "numero": 4,
+      "id": "sec-4-recursivite-terminale",
+      "titre": "Récursivité terminale (TCO) et dérécursification",
+      "nb_codes": 4
+    },
+    {
+      "numero": 5,
+      "id": "sec-5-complexite-recurrences",
+      "titre": "Complexité des algorithmes récursifs et relations de récurrence",
+      "nb_codes": 3
+    },
+    {
+      "numero": 6,
+      "id": "sec-6-dpr-memo-backtracking",
+      "titre": "Diviser pour régner, mémoïsation et backtracking",
+      "nb_codes": 6
+    },
+    {
+      "numero": 7,
+      "id": "sec-7-arbres-grammaires",
+      "titre": "Structures récursives avancées : arbres, ABR et grammaires LL(1)",
+      "nb_codes": 4
+    }
+  ],
+  "notations_et_prerequis": {
+    "conventions_ocaml": "OCaml >= 4.14 / 5.x. On suppose la TCO garantie pour tout appel en position terminale et on évite l'opérateur `@` dans les boucles récursives pour préserver une complexité linéaire.",
+    "conventions_c": "Standard C11 (`gcc -std=c11 -Wall -Wextra -pedantic`). Les exemples de ce cours compilent sans avertissement. Chaque allocation `malloc` est appairée à un `free`.",
+    "conventions_arbres": "Par défaut : `hauteur(Vide) = -1`, `hauteur(Feuille) = 0`, `hauteur(Noeud(g, _, d)) = 1 + max(hauteur g, hauteur d)`.",
+    "notations_asymptotiques": "O (majoration), Ω (minoration), Θ (ordre exact), φ = (1+√5)/2 ≈ 1.618, log = log₂."
+  },
+  "sections": [
+    {
+      "id": "sec-1-ensembles-inductifs",
+      "numero": 1,
+      "titre": "Ensembles définis inductivement et induction structurelle",
+      "objectifs": [
+        "Formaliser un ensemble inductif (cas de base, constructeurs / règles d'inférence, minimalité).",
+        "Modéliser des types inductifs en OCaml (types algébriques récursifs) et en C (structures auto-référentielles).",
+        "Maîtriser la preuve par induction structurelle sur les entiers de Peano, listes, arbres binaires et expressions."
+      ],
+      "theorie": [
+        {
+          "sous_titre": "Définition inductive d'un ensemble",
+          "contenu": "Un ensemble E est défini inductivement (ou par induction) par un ensemble fini de cas de base (éléments directement dans E) et de règles constructives (constructeurs permettant de bâtir de nouveaux éléments de E à partir d'éléments déjà présents dans E). E est alors le plus petit ensemble contenant les cas de base et stable par les règles constructives (clause d'extrémalité)."
+        },
+        {
+          "sous_titre": "Exemples canoniques en MP2I",
+          "contenu": "1) Entiers naturels (Peano) : 0 ∈ ℕ, et si n ∈ ℕ alors Succ(n) ∈ ℕ. 2) Listes sur un alphabet/type A : [] ∈ List(A), et si x ∈ A et l ∈ List(A) alors (x :: l) ∈ List(A). 3) Arbres binaires stricts étiquetés par A et B : Feuille(a) ∈ T, et si g, d ∈ T et b ∈ B alors Noeud(g, b, d) ∈ T. 4) Expressions arithmétiques (AST) : Const(n), Add(e1, e2), Sub(e1, e2), Mul(e1, e2)."
+        },
+        {
+          "sous_titre": "Principe d'induction structurelle",
+          "contenu": "Pour montrer qu'une propriété P(e) est vraie pour tout élément e d'un ensemble inductif E, il suffit de démontrer : (1) Initialisation : P(b) est vraie pour chaque cas de base b. (2) Hérédité structurelle : pour chaque constructeur c d'arité k et tous e1, ..., ek ∈ E, si P(e1) ∧ ... ∧ P(ek) (hypothèses d'induction), alors P(c(e1, ..., ek)). La conclusion découle directement de la minimalité de E (l'ensemble {e ∈ E | P(e)} contient les cas de base et est stable par les constructeurs, donc contient E)."
+        },
+        {
+          "sous_titre": "Récurrence simple, forte et induction bien fondée",
+          "contenu": "La récurrence simple sur ℕ est un cas particulier d'induction structurelle sur Peano (0 et Succ). La récurrence forte (si ∀k < n, P(k) ⇒ P(n)) et l'induction sur un ensemble muni d'une relation bien fondée (pas de chaîne infinie strictement décroissante, ex. (ℕ², <lex)) généralisent ce principe et fondent les preuves de terminaison."
+        }
+      ],
+      "definitions": [
+        {
+          "terme": "Ensemble bien fondé",
+          "definition": "Un ensemble ordonné (E, ≺) est bien fondé s'il n'existe aucune suite infinie (x_n)_{n≥0} strictement décroissante (x_{n+1} ≺ x_n). De manière équivalente, toute partie non vide de E possède un élément minimal."
+        },
+        {
+          "terme": "Définition non ambiguë (type libre)",
+          "definition": "Tout élément e ∈ E admet une unique décomposition en constructeur et sous-éléments. C'est ce qui garantit que le filtrage par motif (pattern matching) en OCaml définit des fonctions sans conflit."
+        }
+      ],
+      "theoremes": [
+        {
+          "nom": "Relation feuilles / nœuds internes dans un arbre binaire strict",
+          "enonce": "Pour tout arbre binaire strict t (Feuille x | Noeud (g, y, d)), le nombre de feuilles f(t) et le nombre de nœuds internes n_i(t) vérifient f(t) = n_i(t) + 1.",
+          "preuve_esquisse": "Cas de base : t = Feuille x ⇒ f = 1, n_i = 0, donc 1 = 0 + 1. Hérédité : t = Noeud (g, y, d). Par HI, f(g) = n_i(g)+1 et f(d) = n_i(d)+1. Alors f(t) = f(g)+f(d) = n_i(g)+n_i(d)+2 = (n_i(g)+n_i(d)+1)+1 = n_i(t)+1."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill-1-list-tree",
+          "type": "svg_and_ascii",
+          "titre": "Représentation des types inductifs : liste et arbre binaire strict",
+          "caption": "Chaque constructeur associe une étiquette et des sous-structures strictement plus petites, garantissant la bonne fondation des fonctions récursives par filtrage.",
+          "ascii": "Liste: [1] -> [2] -> [3] -> Nil\n\nArbre strict:\n       (2)\n      /   \\\n    [1]   (4)\n         /   \\\n       [3]   [5]   (n_i = 2, f = 3 => f = n_i + 1)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 310\" font-family=\"ui-monospace, Menlo, Consolas, monospace\" font-size=\"13\">\n  <defs>\n    <marker id=\"arr1\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#334155\"/>\n    </marker>\n  </defs>\n  <rect width=\"820\" height=\"310\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">A. Liste inductive : Cons(1, Cons(2, Cons(3, Nil)))</text>\n  <!-- Nodes -->\n  <g transform=\"translate(24,52)\">\n    <rect x=\"0\" y=\"0\" width=\"90\" height=\"44\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n    <line x1=\"45\" y1=\"0\" x2=\"45\" y2=\"44\" stroke=\"#2563eb\"/>\n    <text x=\"22\" y=\"27\" text-anchor=\"middle\" fill=\"#1e3a8a\" font-weight=\"bold\">1</text>\n    <text x=\"67\" y=\"27\" text-anchor=\"middle\" fill=\"#1e40af\" font-size=\"11\">next</text>\n    <line x1=\"90\" y1=\"22\" x2=\"128\" y2=\"22\" stroke=\"#334155\" stroke-width=\"1.5\" marker-end=\"url(#arr1)\"/>\n\n    <rect x=\"130\" y=\"0\" width=\"90\" height=\"44\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n    <line x1=\"175\" y1=\"0\" x2=\"175\" y2=\"44\" stroke=\"#2563eb\"/>\n    <text x=\"152\" y=\"27\" text-anchor=\"middle\" fill=\"#1e3a8a\" font-weight=\"bold\">2</text>\n    <text x=\"197\" y=\"27\" text-anchor=\"middle\" fill=\"#1e40af\" font-size=\"11\">next</text>\n    <line x1=\"220\" y1=\"22\" x2=\"258\" y2=\"22\" stroke=\"#334155\" stroke-width=\"1.5\" marker-end=\"url(#arr1)\"/>\n\n    <rect x=\"260\" y=\"0\" width=\"90\" height=\"44\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n    <line x1=\"305\" y1=\"0\" x2=\"305\" y2=\"44\" stroke=\"#2563eb\"/>\n    <text x=\"282\" y=\"27\" text-anchor=\"middle\" fill=\"#1e3a8a\" font-weight=\"bold\">3</text>\n    <text x=\"327\" y=\"27\" text-anchor=\"middle\" fill=\"#1e40af\" font-size=\"11\">next</text>\n    <line x1=\"350\" y1=\"22\" x2=\"388\" y2=\"22\" stroke=\"#334155\" stroke-width=\"1.5\" marker-end=\"url(#arr1)\"/>\n\n    <rect x=\"390\" y=\"4\" width=\"60\" height=\"36\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n    <text x=\"420\" y=\"27\" text-anchor=\"middle\" fill=\"#334155\" font-weight=\"bold\">Nil</text>\n    <text x=\"470\" y=\"26\" fill=\"#475569\" font-size=\"12\">Cas de base (longueur = 0)</text>\n  </g>\n\n  <line x1=\"24\" y1=\"120\" x2=\"796\" y2=\"120\" stroke=\"#e2e8f0\"/>\n  <text x=\"24\" y=\"146\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">B. Arbre binaire inductif : Noeud(Feuille 1, 2, Noeud(Feuille 3, 4, Feuille 5))</text>\n  <!-- Edges -->\n  <line x1=\"250\" y1=\"184\" x2=\"150\" y2=\"232\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <line x1=\"250\" y1=\"184\" x2=\"350\" y2=\"232\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <line x1=\"350\" y1=\"232\" x2=\"290\" y2=\"280\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <line x1=\"350\" y1=\"232\" x2=\"410\" y2=\"280\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <!-- Internal nodes -->\n  <circle cx=\"250\" cy=\"184\" r=\"20\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"250\" y=\"189\" text-anchor=\"middle\" fill=\"#14532d\" font-weight=\"bold\">2</text>\n  <circle cx=\"350\" cy=\"232\" r=\"20\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"350\" y=\"237\" text-anchor=\"middle\" fill=\"#14532d\" font-weight=\"bold\">4</text>\n  <!-- Leaves -->\n  <rect x=\"130\" y=\"216\" width=\"40\" height=\"32\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"150\" y=\"237\" text-anchor=\"middle\" fill=\"#78350f\" font-weight=\"bold\">1</text>\n  <rect x=\"270\" y=\"264\" width=\"40\" height=\"32\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"290\" y=\"285\" text-anchor=\"middle\" fill=\"#78350f\" font-weight=\"bold\">3</text>\n  <rect x=\"390\" y=\"264\" width=\"40\" height=\"32\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <text x=\"410\" y=\"285\" text-anchor=\"middle\" fill=\"#78350f\" font-weight=\"bold\">5</text>\n\n  <!-- Properties box -->\n  <rect x=\"495\" y=\"168\" width=\"295\" height=\"120\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"512\" y=\"192\" font-weight=\"bold\" fill=\"#0f172a\">Invariants structurels (induction)</text>\n  <text x=\"512\" y=\"216\" fill=\"#15803d\">● Noeuds internes n_i = 2</text>\n  <text x=\"512\" y=\"238\" fill=\"#b45309\">■ Feuilles f = 3</text>\n  <text x=\"512\" y=\"260\" fill=\"#1e3a8a\">Propriété : f = n_i + 1 (3 = 2 + 1)</text>\n  <text x=\"512\" y=\"280\" fill=\"#475569\">Taille = 5 | Hauteur = 2 (arêtes)</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-1-ast-eval",
+          "titre": "Évaluation récursive de l'arbre syntaxique (2 + 3) * (7 - 4)",
+          "description": "Visualisation de la descente récursive vers les feuilles (Const) puis de la remontée des valeurs dans l'AST.",
+          "type": "step_by_step",
+          "code_ref": "code-1-ast-ocaml",
+          "frames": [
+            {
+              "step": 1,
+              "active_node": "Mul",
+              "action": "appel",
+              "call_stack": [
+                "eval(Mul)"
+              ],
+              "description": "On évalue la racine Mul(Add(2,3), Sub(7,4)). Il faut d'abord évaluer le sous-arbre gauche.",
+              "duration_ms": 900
+            },
+            {
+              "step": 2,
+              "active_node": "Add",
+              "action": "appel",
+              "call_stack": [
+                "eval(Mul)",
+                "eval(Add)"
+              ],
+              "description": "Appel récursif sur Add(Const 2, Const 3). Descente vers le fils gauche.",
+              "duration_ms": 900
+            },
+            {
+              "step": 3,
+              "active_node": "Const 2",
+              "action": "base",
+              "call_stack": [
+                "eval(Mul)",
+                "eval(Add)",
+                "eval(2)=2"
+              ],
+              "description": "Cas de base Const 2 atteint : renvoie 2.",
+              "duration_ms": 800
+            },
+            {
+              "step": 4,
+              "active_node": "Const 3",
+              "action": "base",
+              "call_stack": [
+                "eval(Mul)",
+                "eval(Add)",
+                "eval(3)=3"
+              ],
+              "description": "Cas de base Const 3 atteint : renvoie 3.",
+              "duration_ms": 800
+            },
+            {
+              "step": 5,
+              "active_node": "Add",
+              "action": "retour",
+              "call_stack": [
+                "eval(Mul)",
+                "Add => 5"
+              ],
+              "description": "Combinaison : 2 + 3 = 5. Le fils gauche de Mul vaut 5.",
+              "duration_ms": 900
+            },
+            {
+              "step": 6,
+              "active_node": "Sub",
+              "action": "appel",
+              "call_stack": [
+                "eval(Mul) [g=5]",
+                "eval(Sub)"
+              ],
+              "description": "Appel récursif sur le fils droit Sub(Const 7, Const 4).",
+              "duration_ms": 900
+            },
+            {
+              "step": 7,
+              "active_node": "Const 7",
+              "action": "base",
+              "call_stack": [
+                "eval(Mul) [g=5]",
+                "eval(Sub)",
+                "eval(7)=7"
+              ],
+              "description": "Cas de base Const 7 : renvoie 7.",
+              "duration_ms": 800
+            },
+            {
+              "step": 8,
+              "active_node": "Const 4",
+              "action": "base",
+              "call_stack": [
+                "eval(Mul) [g=5]",
+                "eval(Sub)",
+                "eval(4)=4"
+              ],
+              "description": "Cas de base Const 4 : renvoie 4.",
+              "duration_ms": 800
+            },
+            {
+              "step": 9,
+              "active_node": "Sub",
+              "action": "retour",
+              "call_stack": [
+                "eval(Mul) [g=5]",
+                "Sub => 3"
+              ],
+              "description": "Combinaison : 7 - 4 = 3. Le fils droit de Mul vaut 3.",
+              "duration_ms": 900
+            },
+            {
+              "step": 10,
+              "active_node": "Mul",
+              "action": "retour",
+              "call_stack": [
+                "Mul => 15"
+              ],
+              "description": "Résultat final : 5 * 3 = 15. Pile vide.",
+              "duration_ms": 1100
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "code-1-peano-ocaml",
+          "titre": "Entiers de Peano et opérations par induction (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Illustrer la définition inductive pure des entiers naturels et la définition structurelle de l'addition et de la multiplication.",
+          "code": "type nat =\n  | Zero\n  | Succ of nat\n\nlet rec of_int n =\n  assert (n >= 0);\n  if n = 0 then Zero else Succ (of_int (n - 1))\n\nlet rec to_int = function\n  | Zero -> 0\n  | Succ k -> 1 + to_int k\n\n(* Addition inductive sur le premier argument *)\nlet rec add a b =\n  match a with\n  | Zero -> b\n  | Succ k -> Succ (add k b)\n\n(* Multiplication inductive *)\nlet rec mul a b =\n  match a with\n  | Zero -> Zero\n  | Succ k -> add b (mul k b)\n\nlet () =\n  let x = of_int 3 and y = of_int 4 in\n  Printf.printf \"3 + 4 = %d, 3 * 4 = %d\\n\" (to_int (add x y)) (to_int (mul x y))",
+          "annotations_lignes": [
+            {
+              "ligne": "1-3",
+              "explication": "Type algébrique récursif traduisant exactement les axiomes de Peano."
+            },
+            {
+              "ligne": "15-17",
+              "explication": "Cas de base Zero -> b ; hérédité (k+1)+b = (k+b)+1."
+            },
+            {
+              "ligne": "20-23",
+              "explication": "Définition inductive (k+1)*b = b + k*b utilisant add."
+            }
+          ],
+          "complexite": {
+            "temps": "add : O(a) ; mul : O(a * b)",
+            "espace_pile": "add : O(a) ; mul : O(a + b)",
+            "espace_tas": "O(a + b) / O(a * b) nœuds alloués"
+          },
+          "sortie_attendue": "3 + 4 = 7, 3 * 4 = 12",
+          "pieges_et_remarques": [
+            "add et mul ne sont pas terminales ici : pour de grands entiers de Peano, il y a risque de Stack_overflow.",
+            "En pratique on démontre par induction sur a que add a b = a + b, puis l'associativité et la commutativité."
+          ]
+        },
+        {
+          "id": "code-1-mylist-ocaml",
+          "titre": "Listes inductives reconstruites à la main (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Comprendre les fonctions standard List.length, (@) et List.rev sur un type liste explicite.",
+          "code": "type 'a my_list =\n  | Nil\n  | Cons of 'a * 'a my_list\n\nlet rec length = function\n  | Nil -> 0\n  | Cons (_, q) -> 1 + length q\n\nlet rec append l1 l2 =\n  match l1 with\n  | Nil -> l2\n  | Cons (x, q) -> Cons (x, append q l2)\n\n(* Version naive en O(n^2) car append parcourt l'accumulateur *)\nlet rec rev_naif = function\n  | Nil -> Nil\n  | Cons (x, q) -> append (rev_naif q) (Cons (x, Nil))\n\n(* Version efficace en O(n) et terminale *)\nlet rev l =\n  let rec aux acc = function\n    | Nil -> acc\n    | Cons (x, q) -> aux (Cons (x, acc)) q\n  in\n  aux Nil l\n\nlet () =\n  let l = Cons (1, Cons (2, Cons (3, Nil))) in\n  Printf.printf \"len(rev l) = %d\\n\" (length (rev l))",
+          "annotations_lignes": [
+            {
+              "ligne": "1-3",
+              "explication": "Constructeurs Nil (base) et Cons (tête, queue)."
+            },
+            {
+              "ligne": "9-12",
+              "explication": "Partage structurel : l2 n'est pas recopiée, seule la colonne vertébrale de l1 est reconstruite."
+            },
+            {
+              "ligne": "15-17",
+              "explication": "Piège classique concours : rev_naif est quadratique !"
+            }
+          ],
+          "complexite": {
+            "temps": "length : O(|l|) ; append : O(|l1|) ; rev : O(|l|)",
+            "espace_pile": "rev : O(1) ; length/append : O(|l1|)",
+            "espace_tas": "append : O(|l1|)"
+          },
+          "sortie_attendue": "len(rev l) = 3",
+          "pieges_et_remarques": [
+            "append l1 l2 ne dépend que de la longueur de l1, jamais de l2.",
+            "L'opérateur natif @ en OCaml a exactement le même comportement et coût."
+          ]
+        },
+        {
+          "id": "code-1-ast-ocaml",
+          "titre": "Expressions arithmétiques (AST) : évaluation, taille et simplification (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Manipuler un type somme récursif riche typique des épreuves d'informatique MP2I.",
+          "code": "type expr =\n  | Const of int\n  | Add of expr * expr\n  | Sub of expr * expr\n  | Mul of expr * expr\n\nlet rec eval = function\n  | Const n -> n\n  | Add (e1, e2) -> eval e1 + eval e2\n  | Sub (e1, e2) -> eval e1 - eval e2\n  | Mul (e1, e2) -> eval e1 * eval e2\n\nlet rec nb_feuilles = function\n  | Const _ -> 1\n  | Add (e1, e2) | Sub (e1, e2) | Mul (e1, e2) ->\n      nb_feuilles e1 + nb_feuilles e2\n\nlet rec nb_noeuds_internes = function\n  | Const _ -> 0\n  | Add (e1, e2) | Sub (e1, e2) | Mul (e1, e2) ->\n      1 + nb_noeuds_internes e1 + nb_noeuds_internes e2\n\nlet rec hauteur = function\n  | Const _ -> 0\n  | Add (e1, e2) | Sub (e1, e2) | Mul (e1, e2) ->\n      1 + max (hauteur e1) (hauteur e2)\n\n(* Simplification constante locale (bottom-up) *)\nlet rec simplifie = function\n  | Const n -> Const n\n  | Add (e1, e2) ->\n      (match simplifie e1, simplifie e2 with\n       | Const 0, e | e, Const 0 -> e\n       | Const a, Const b -> Const (a + b)\n       | s1, s2 -> Add (s1, s2))\n  | Sub (e1, e2) ->\n      (match simplifie e1, simplifie e2 with\n       | e, Const 0 -> e\n       | Const a, Const b -> Const (a - b)\n       | s1, s2 -> Sub (s1, s2))\n  | Mul (e1, e2) ->\n      (match simplifie e1, simplifie e2 with\n       | Const 0, _ | _, Const 0 -> Const 0\n       | Const 1, e | e, Const 1 -> e\n       | Const a, Const b -> Const (a * b)\n       | s1, s2 -> Mul (s1, s2))\n\nlet () =\n  let e = Mul (Add (Const 2, Const 3), Sub (Const 7, Const 4)) in\n  assert (nb_feuilles e = nb_noeuds_internes e + 1);\n  Printf.printf \"eval = %d, h = %d, f = %d, ni = %d\\n\"\n    (eval e) (hauteur e) (nb_feuilles e) (nb_noeuds_internes e)",
+          "annotations_lignes": [
+            {
+              "ligne": "13-21",
+              "explication": "Vérification directe par code de la propriété inductive f = n_i + 1."
+            },
+            {
+              "ligne": "29-46",
+              "explication": "On simplifie d'abord récursivement les sous-arbres (ordre postfixe) avant d'appliquer les règles algébriques."
+            }
+          ],
+          "complexite": {
+            "temps": "O(taille(e)) pour toutes ces fonctions",
+            "espace_pile": "O(hauteur(e))",
+            "espace_tas": "simplifie : O(taille(e))"
+          },
+          "sortie_attendue": "eval = 15, h = 2, f = 4, ni = 3",
+          "pieges_et_remarques": [
+            "Ne jamais oublier l'ordre des motifs dans simplifie : Const 0 doit être testé avant le cas général s1, s2."
+          ]
+        },
+        {
+          "id": "code-1-ast-c",
+          "titre": "Structure auto-référentielle en C : arbre binaire strict et libération mémoire",
+          "langage": "c",
+          "objectif": "Traduire un type inductif en C via une struct et des pointeurs, évaluer récursivement et libérer sans fuite mémoire.",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef enum { CONST, ADD, SUB, MUL } Tag;\n\ntypedef struct Expr {\n    Tag tag;\n    int val;              /* utilisé si tag == CONST */\n    struct Expr *gauche;  /* NULL si CONST */\n    struct Expr *droit;   /* NULL si CONST */\n} Expr;\n\nExpr *make_const(int v) {\n    Expr *e = malloc(sizeof(Expr));\n    if (!e) exit(EXIT_FAILURE);\n    e->tag = CONST;\n    e->val = v;\n    e->gauche = NULL;\n    e->droit = NULL;\n    return e;\n}\n\nExpr *make_op(Tag t, Expr *g, Expr *d) {\n    Expr *e = malloc(sizeof(Expr));\n    if (!e) exit(EXIT_FAILURE);\n    e->tag = t;\n    e->val = 0;\n    e->gauche = g;\n    e->droit = d;\n    return e;\n}\n\nint eval(const Expr *e) {\n    if (e->tag == CONST) return e->val;\n    int g = eval(e->gauche);\n    int d = eval(e->droit);\n    switch (e->tag) {\n        case ADD: return g + d;\n        case SUB: return g - d;\n        case MUL: return g * d;\n        default: exit(EXIT_FAILURE);\n    }\n}\n\n/* Parcours postfixe OBLIGATOIRE pour liberer sans use-after-free */\nvoid free_expr(Expr *e) {\n    if (!e) return;\n    free_expr(e->gauche);\n    free_expr(e->droit);\n    free(e);\n}\n\nint main(void) {\n    Expr *e = make_op(MUL,\n        make_op(ADD, make_const(2), make_const(3)),\n        make_op(SUB, make_const(7), make_const(4)));\n    printf(\"eval = %d\\n\", eval(e));\n    free_expr(e);\n    return 0;\n}",
+          "annotations_lignes": [
+            {
+              "ligne": "4-11",
+              "explication": "Tagged union simplifiée (ou union + enum en C idiomatique) simulant un type somme OCaml."
+            },
+            {
+              "ligne": "45-51",
+              "explication": "Si on faisait free(e) avant free_expr(e->gauche), on lirait un pointeur libéré (comportement indéfini !)."
+            }
+          ],
+          "complexite": {
+            "temps": "eval et free_expr : O(n)",
+            "espace_pile": "O(hauteur)",
+            "espace_tas": "O(n)"
+          },
+          "sortie_attendue": "eval = 15",
+          "pieges_et_remarques": [
+            "Contrairement à OCaml (qui a un ramasse-miettes / GC), chaque malloc en C impose un free explicite en parcours postfixe."
+          ]
+        }
+      ],
+      "exercices_rapides": [
+        {
+          "enonce": "Démontrer par induction structurelle que pour tout arbre binaire (Vide | Noeud (g, x, d)), taille(t) <= 2^(hauteur(t)+1) - 1 (avec hauteur(Vide) = -1).",
+          "indication": "Cas de base Vide : 0 <= 2^0 - 1 = 0. Hérédité : taille = 1 + taille(g) + taille(d) <= 1 + 2(2^(hmax+1) - 1) = 2^(hmax+2) - 1."
+        },
+        {
+          "enonce": "Écrire en OCaml une fonction miroir : 'a tree -> 'a tree et montrer par induction que miroir (miroir t) = t.",
+          "indication": "Involution directe sur Vide et Noeud (g, x, d) en appliquant l'HI à g et d."
+        }
+      ]
+    },
+    {
+      "id": "sec-2-anatomie-pile",
+      "numero": 2,
+      "titre": "Anatomie d'une fonction récursive et pile d'appels",
+      "objectifs": [
+        "Identifier les formes de récursivité : linéaire, multiple, imbriquée, mutuelle (croisée).",
+        "Comprendre précisément le mécanisme de la pile d'appels (blocs d'activation / stack frames) en mémoire.",
+        "Diagnostiquer un débordement de pile (Stack_overflow / segmentation fault)."
+      ],
+      "theorie": [
+        {
+          "sous_titre": "Les deux piliers d'une fonction récursive",
+          "contenu": "Toute fonction récursive doit comporter : (1) Au moins un cas de base (ou cas d'arrêt) retournant un résultat sans effectuer d'appel récursif. (2) Un ou plusieurs cas récursifs ramenant le problème à des instances strictement plus petites au sens d'un ordre bien fondé."
+        },
+        {
+          "sous_titre": "La pile d'appels (Call Stack)",
+          "contenu": "À chaque appel de fonction (récursif ou non), le programme empile un bloc d'activation (stack frame) contenant : les valeurs des paramètres, les variables locales, l'état des registres sauvegardés et l'adresse de retour. En cas de récursivité trop profonde (ex. 10^6 appels non terminaux), la mémoire réservée à la pile (souvent quelques Mo sous Linux, ex. 8 Mo via ulimit -s) sature : Stack_overflow en OCaml ou SIGSEGV en C."
+        },
+        {
+          "sous_titre": "Typologie des récursivités",
+          "contenu": "1) Linéaire (simple) : au plus un appel récursif par exécution de branche (fact, recherche dichotomique). 2) Multiple (arborescente) : au moins deux appels récursifs (Fibonacci naïf, parcours d'arbre, tri fusion, Tours de Hanoï). 3) Imbriquée : un appel récursif apparaît en argument d'un autre appel récursif (Ackermann, fonction 91 de McCarthy). 4) Croisée (mutuelle) : f appelle g et g appelle f (mot-clé `and` en OCaml, prototypes anticipés en C)."
+        }
+      ],
+      "definitions": [
+        {
+          "terme": "Bloc d'activation (Stack Frame)",
+          "definition": "Zone contiguë de la pile mémoire allouée à l'entrée d'un appel de fonction et libérée exactement lors de son retour (discipline LIFO)."
+        },
+        {
+          "terme": "Profondeur de récursion",
+          "definition": "Nombre maximal de blocs d'activation simultanément empilés pendant l'exécution d'un appel. Elle pilote directement la complexité spatiale sur la pile."
+        }
+      ],
+      "theoremes": [
+        {
+          "nom": "Théorème de la profondeur sur la récursivité linéaire",
+          "enonce": "Si une fonction récursive linéaire non terminale décrémente son paramètre de 1 à chaque appel jusqu'à 0, la hauteur maximale de pile est n + 1, soit Θ(n).",
+          "preuve_esquisse": "Immédiat : l'appel sur n laisse en attente n, n-1, ..., 1 avant que le cas de base 0 ne commence le dépilement."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill-2-call-stack",
+          "type": "svg_and_ascii",
+          "titre": "Pile d'appels (Stack Frames) lors de fact(4)",
+          "caption": "À gauche, empilement progressif des contextes en attente de multiplication ; à droite, dépilement LIFO une fois fact(0) = 1 retourné.",
+          "ascii": "Descente (push):   [fact(4)] -> [fact(3)] -> [fact(2)] -> [fact(1)] -> [fact(0)=1]\nRemontee (pop):    24 <- 4*6   <- 3*2       <- 2*1       <- 1*1       <- 1",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 340\" font-family=\"ui-monospace, Menlo, Consolas, monospace\" font-size=\"13\">\n  <defs>\n    <marker id=\"arr2\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n    <marker id=\"arr3\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#16a34a\"/>\n    </marker>\n  </defs>\n  <rect width=\"820\" height=\"340\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Pile d'appels (Call Stack) — exécution de fact(4)</text>\n\n  <!-- Left: Phase Descente -->\n  <text x=\"190\" y=\"60\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d4ed8\">1. Descente (Empilement)</text>\n  <g transform=\"translate(60,76)\">\n    <rect x=\"0\" y=\"0\" width=\"260\" height=\"44\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n    <text x=\"14\" y=\"20\" fill=\"#1e3a8a\" font-weight=\"bold\">frame fact(0)</text>\n    <text x=\"14\" y=\"36\" fill=\"#1e40af\" font-size=\"11\">cas de base -&gt; retourne 1</text>\n\n    <rect x=\"0\" y=\"50\" width=\"260\" height=\"44\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/>\n    <text x=\"14\" y=\"70\" fill=\"#1e3a8a\" font-weight=\"bold\">frame fact(1)</text>\n    <text x=\"14\" y=\"86\" fill=\"#475569\" font-size=\"11\">attend 1 * fact(0) | @ret</text>\n\n    <rect x=\"0\" y=\"100\" width=\"260\" height=\"44\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/>\n    <text x=\"14\" y=\"120\" fill=\"#1e3a8a\" font-weight=\"bold\">frame fact(2)</text>\n    <text x=\"14\" y=\"136\" fill=\"#475569\" font-size=\"11\">attend 2 * fact(1) | @ret</text>\n\n    <rect x=\"0\" y=\"150\" width=\"260\" height=\"44\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/>\n    <text x=\"14\" y=\"170\" fill=\"#1e3a8a\" font-weight=\"bold\">frame fact(3)</text>\n    <text x=\"14\" y=\"186\" fill=\"#475569\" font-size=\"11\">attend 3 * fact(2) | @ret</text>\n\n    <rect x=\"0\" y=\"200\" width=\"260\" height=\"44\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/>\n    <text x=\"14\" y=\"220\" fill=\"#1e3a8a\" font-weight=\"bold\">frame fact(4)</text>\n    <text x=\"14\" y=\"236\" fill=\"#475569\" font-size=\"11\">attend 4 * fact(3) | @ret main</text>\n  </g>\n  <line x1=\"42\" y1=\"305\" x2=\"42\" y2=\"85\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#arr2)\"/>\n  <text x=\"30\" y=\"195\" transform=\"rotate(-90 30 195)\" text-anchor=\"middle\" fill=\"#1d4ed8\" font-size=\"11\">hauteur pile = n+1</text>\n\n  <!-- Right: Phase Remontée -->\n  <text x=\"600\" y=\"60\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#15803d\">2. Remontée (Dépilement &amp; calculs)</text>\n  <g transform=\"translate(450,76)\">\n    <rect x=\"0\" y=\"0\" width=\"300\" height=\"44\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n    <text x=\"14\" y=\"20\" fill=\"#14532d\" font-weight=\"bold\">fact(0) dépilé</text>\n    <text x=\"14\" y=\"36\" fill=\"#166534\" font-size=\"11\">retourne 1</text>\n\n    <rect x=\"0\" y=\"50\" width=\"300\" height=\"44\" rx=\"6\" fill=\"#f0fdf4\" stroke=\"#22c55e\" stroke-width=\"1.5\"/>\n    <text x=\"14\" y=\"70\" fill=\"#14532d\" font-weight=\"bold\">fact(1) : 1 * 1 = 1</text>\n    <text x=\"14\" y=\"86\" fill=\"#166534\" font-size=\"11\">dépilé, retourne 1</text>\n\n    <rect x=\"0\" y=\"100\" width=\"300\" height=\"44\" rx=\"6\" fill=\"#f0fdf4\" stroke=\"#22c55e\" stroke-width=\"1.5\"/>\n    <text x=\"14\" y=\"120\" fill=\"#14532d\" font-weight=\"bold\">fact(2) : 2 * 1 = 2</text>\n    <text x=\"14\" y=\"136\" fill=\"#166534\" font-size=\"11\">dépilé, retourne 2</text>\n\n    <rect x=\"0\" y=\"150\" width=\"300\" height=\"44\" rx=\"6\" fill=\"#f0fdf4\" stroke=\"#22c55e\" stroke-width=\"1.5\"/>\n    <text x=\"14\" y=\"170\" fill=\"#14532d\" font-weight=\"bold\">fact(3) : 3 * 2 = 6</text>\n    <text x=\"14\" y=\"186\" fill=\"#166534\" font-size=\"11\">dépilé, retourne 6</text>\n\n    <rect x=\"0\" y=\"200\" width=\"300\" height=\"44\" rx=\"6\" fill=\"#f0fdf4\" stroke=\"#22c55e\" stroke-width=\"1.5\"/>\n    <text x=\"14\" y=\"220\" fill=\"#14532d\" font-weight=\"bold\">fact(4) : 4 * 6 = 24</text>\n    <text x=\"14\" y=\"236\" fill=\"#166534\" font-size=\"11\">dépilé, retourne 24 à main</text>\n  </g>\n  <line x1=\"772\" y1=\"85\" x2=\"772\" y2=\"305\" stroke=\"#16a34a\" stroke-width=\"2\" marker-end=\"url(#arr3)\"/>\n  <text x=\"786\" y=\"195\" transform=\"rotate(90 786 195)\" text-anchor=\"middle\" fill=\"#15803d\" font-size=\"11\">retours LIFO</text>\n\n  <!-- Center arrows -->\n  <path d=\"M 332 98 L 438 98\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" marker-end=\"url(#arr3)\"/>\n  <text x=\"385\" y=\"90\" text-anchor=\"middle\" fill=\"#475569\" font-size=\"11\">retour base</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-2-fact4-stack",
+          "titre": "Animation pas-à-pas : pile d'appels de fact(4)",
+          "description": "Observez la croissance puis la décroissance du pointeur de pile (SP) et des adresses de frames.",
+          "type": "step_by_step",
+          "code_ref": "code-2-stack-c",
+          "frames": [
+            {
+              "step": 1,
+              "action": "push",
+              "n": 4,
+              "stack": [
+                "fact(4) @0x1000 [attente]"
+              ],
+              "return_val": null,
+              "description": "main appelle fact(4). 4 != 0, donc on doit calculer fact(3)."
+            },
+            {
+              "step": 2,
+              "action": "push",
+              "n": 3,
+              "stack": [
+                "fact(4) @0x1000",
+                "fact(3) @0x0FD0 [attente]"
+              ],
+              "return_val": null,
+              "description": "Empilement du frame fact(3) à une adresse plus basse (la pile croît vers le bas sur x86-64)."
+            },
+            {
+              "step": 3,
+              "action": "push",
+              "n": 2,
+              "stack": [
+                "fact(4) @0x1000",
+                "fact(3) @0x0FD0",
+                "fact(2) @0x0FA0 [attente]"
+              ],
+              "return_val": null,
+              "description": "Empilement du frame fact(2)."
+            },
+            {
+              "step": 4,
+              "action": "push",
+              "n": 1,
+              "stack": [
+                "fact(4) @0x1000",
+                "fact(3) @0x0FD0",
+                "fact(2) @0x0FA0",
+                "fact(1) @0x0F70 [attente]"
+              ],
+              "return_val": null,
+              "description": "Empilement du frame fact(1)."
+            },
+            {
+              "step": 5,
+              "action": "base",
+              "n": 0,
+              "stack": [
+                "fact(4) @0x1000",
+                "fact(3) @0x0FD0",
+                "fact(2) @0x0FA0",
+                "fact(1) @0x0F70",
+                "fact(0) @0x0F40 -> 1"
+              ],
+              "return_val": 1,
+              "description": "Cas de base atteint ! Hauteur maximale = 5 frames. fact(0) renvoie 1."
+            },
+            {
+              "step": 6,
+              "action": "pop",
+              "n": 1,
+              "stack": [
+                "fact(4) @0x1000",
+                "fact(3) @0x0FD0",
+                "fact(2) @0x0FA0",
+                "fact(1) : 1*1=1"
+              ],
+              "return_val": 1,
+              "description": "Retour dans fact(1) : calcule 1 * 1 = 1 et dépile."
+            },
+            {
+              "step": 7,
+              "action": "pop",
+              "n": 2,
+              "stack": [
+                "fact(4) @0x1000",
+                "fact(3) @0x0FD0",
+                "fact(2) : 2*1=2"
+              ],
+              "return_val": 2,
+              "description": "Retour dans fact(2) : calcule 2 * 1 = 2 et dépile."
+            },
+            {
+              "step": 8,
+              "action": "pop",
+              "n": 3,
+              "stack": [
+                "fact(4) @0x1000",
+                "fact(3) : 3*2=6"
+              ],
+              "return_val": 6,
+              "description": "Retour dans fact(3) : calcule 3 * 2 = 6 et dépile."
+            },
+            {
+              "step": 9,
+              "action": "pop",
+              "n": 4,
+              "stack": [
+                "fact(4) : 4*6=24"
+              ],
+              "return_val": 24,
+              "description": "Retour dans fact(4) : calcule 4 * 6 = 24 et rend la main à main()."
+            },
+            {
+              "step": 10,
+              "action": "done",
+              "n": null,
+              "stack": [],
+              "return_val": 24,
+              "description": "Exécution terminée, résultat = 24, pile restaurée à son état initial."
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "code-2-stack-c",
+          "titre": "Observer concrètement la pile d'appels en mémoire (C)",
+          "langage": "c",
+          "objectif": "Afficher l'adresse de la variable locale n et son écart entre appels successifs pour visualiser les stack frames.",
+          "code": "#include <stdio.h>\n#include <stdint.h>\n\nlong long fact_trace(int n, int depth) {\n    printf(\"%*s[PUSH] fact(%d)  &n = %p  (profondeur=%d)\\n\",\n           depth * 2, \"\", n, (void *)&n, depth);\n    if (n <= 1) {\n        printf(\"%*s[BASE] fact(%d) -> 1\\n\", depth * 2, \"\", n);\n        return 1;\n    }\n    long long res = (long long)n * fact_trace(n - 1, depth + 1);\n    printf(\"%*s[POP ] fact(%d) -> %lld\\n\", depth * 2, \"\", n, res);\n    return res;\n}\n\nint main(void) {\n    long long ans = fact_trace(4, 0);\n    printf(\"Resultat: fact(4) = %lld\\n\", ans);\n    return 0;\n}",
+          "annotations_lignes": [
+            {
+              "ligne": "5-6",
+              "explication": "L'adresse &n est différente à chaque appel : chaque invocation possède son propre bloc d'activation."
+            },
+            {
+              "ligne": "11",
+              "explication": "La multiplication est en attente : le compilateur ne peut pas libérer le frame courant avant le retour."
+            }
+          ],
+          "complexite": {
+            "temps": "O(n)",
+            "espace_pile": "O(n)",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "[PUSH] fact(4)  &n = 0x7ffc...b0c  (profondeur=0)\n  [PUSH] fact(3)  &n = 0x7ffc...acc  (profondeur=1)\n    [PUSH] fact(2)  &n = 0x7ffc...a8c  (profondeur=2)\n      [PUSH] fact(1)  &n = 0x7ffc...a4c  (profondeur=3)\n      [BASE] fact(1) -> 1\n    [POP ] fact(2) -> 2\n  [POP ] fact(3) -> 6\n[POP ] fact(4) -> 24\nResultat: fact(4) = 24",
+          "pieges_et_remarques": [
+            "Les adresses &n décroissent généralement d'un pas constant (ex. 32, 48 ou 64 octets selon l'alignement ABI x86-64).",
+            "Attention au débordement arithmétique : 21! dépasse déjà un int64_t (max ~9.2e18)."
+          ]
+        },
+        {
+          "id": "code-2-croisee-ocaml",
+          "titre": "Récursivité mutuelle / croisée avec le mot-clé 'and' (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Montrer la syntaxe obligatoire `let rec ... and ...` en OCaml pour deux fonctions interdépendantes.",
+          "code": "let rec est_pair n =\n  assert (n >= 0);\n  if n = 0 then true else est_impair (n - 1)\n\nand est_impair n =\n  assert (n >= 0);\n  if n = 0 then false else est_pair (n - 1)\n\n(* Exemple plus realiste : taille d'un arbre n-aire et de sa foret *)\ntype 'a arbre = Node of 'a * 'a arbre list\n\nlet rec taille_arbre (Node (_, fils)) =\n  1 + taille_foret fils\n\nand taille_foret = function\n  | [] -> 0\n  | t :: q -> taille_arbre t + taille_foret q\n\nlet () =\n  let a = Node (1, [Node (2, []); Node (3, [Node (4, [])])]) in\n  Printf.printf \"pair(6)=%b, impair(6)=%b, taille=%d\\n\"\n    (est_pair 6) (est_impair 6) (taille_arbre a)",
+          "annotations_lignes": [
+            {
+              "ligne": "1-7",
+              "explication": "Sans 'and', OCaml refuserait la référence à est_impair dans est_pair."
+            },
+            {
+              "ligne": "10-17",
+              "explication": "Patron de récursivité croisée très classique sur les arbres n-aires (arbre <-> forêt)."
+            }
+          ],
+          "complexite": {
+            "temps": "est_pair : O(n) ; taille_arbre : O(nombre de noeuds)",
+            "espace_pile": "est_pair : O(1) grâce à la TCO ; taille_arbre : O(hauteur + degré max)",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "pair(6)=true, impair(6)=false, taille=4",
+          "pieges_et_remarques": [
+            "Les appels mutuels est_pair/est_impair sont terminaux : OCaml optimise même les appels croisés terminaux en sauts directs (O(1) pile) !"
+          ]
+        },
+        {
+          "id": "code-2-croisee-c",
+          "titre": "Récursivité croisée avec déclarations anticipées (C)",
+          "langage": "c",
+          "objectif": "Gérer la dépendance mutuelle entre deux fonctions C grâce aux prototypes.",
+          "code": "#include <stdio.h>\n#include <stdbool.h>\n#include <assert.h>\n\n/* Declaration anticipee (prototype) obligatoire */\nbool est_impair(int n);\n\nbool est_pair(int n) {\n    assert(n >= 0);\n    if (n == 0) return true;\n    return est_impair(n - 1);\n}\n\nbool est_impair(int n) {\n    assert(n >= 0);\n    if (n == 0) return false;\n    return est_pair(n - 1);\n}\n\nint main(void) {\n    printf(\"est_pair(10) = %s, est_impair(10) = %s\\n\",\n           est_pair(10) ? \"true\" : \"false\",\n           est_impair(10) ? \"true\" : \"false\");\n    return 0;\n}",
+          "annotations_lignes": [
+            {
+              "ligne": "6",
+              "explication": "En C, tout identifiant doit être déclaré avant utilisation : d'où le prototype."
+            }
+          ],
+          "complexite": {
+            "temps": "O(n)",
+            "espace_pile": "O(n) sans optimisation garantie, O(1) possible avec -O2",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "est_pair(10) = true, est_impair(10) = false",
+          "pieges_et_remarques": [
+            "N'oubliez jamais le assert(n >= 0) : sur un entier négatif, les deux fonctions boucleraient jusqu'au stack overflow !"
+          ]
+        },
+        {
+          "id": "code-2-imbriquee-ocaml",
+          "titre": "Récursivité imbriquée : Ackermann et fonction 91 de McCarthy (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Découvrir deux exemples célèbres de récursivité imbriquée (un appel en paramètre d'un autre appel).",
+          "code": "(* Fonction d'Ackermann : croit plus vite que toute fonction primitive recursive *)\nlet rec ackermann m n =\n  assert (m >= 0 && n >= 0);\n  match m, n with\n  | 0, n -> n + 1\n  | m, 0 -> ackermann (m - 1) 1\n  | m, n -> ackermann (m - 1) (ackermann m (n - 1))\n\n(* Fonction 91 de McCarthy : vaut 91 pour tout n <= 100, n - 10 sinon *)\nlet rec mccarthy91 n =\n  if n > 100 then n - 10\n  else mccarthy91 (mccarthy91 (n + 11))\n\nlet () =\n  Printf.printf \"A(3, 4) = %d\\n\" (ackermann 3 4);\n  Printf.printf \"M(87) = %d, M(105) = %d\\n\" (mccarthy91 87) (mccarthy91 105)",
+          "annotations_lignes": [
+            {
+              "ligne": "7",
+              "explication": "Terminaison prouvée grâce à l'ordre lexicographique sur (m, n) ∈ ℕ²."
+            },
+            {
+              "ligne": "12",
+              "explication": "Terminaison de McCarthy : variant max(0, 101 - n) ne suffit pas directement pour l'appel externe, on prouve d'abord le lemme M(n)=91 pour n∈[90,100] par récurrence descendante."
+            }
+          ],
+          "complexite": {
+            "temps": "Ackermann : non bornée par une primitive récursive ; A(4,2) a 19 729 chiffres !",
+            "espace_pile": "Gigantesque dès m >= 4",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "A(3, 4) = 125\nM(87) = 91, M(105) = 95",
+          "pieges_et_remarques": [
+            "Ne jamais appeler ackermann 4 2 en machine (stack overflow instantané / temps cosmique)."
+          ]
+        }
+      ],
+      "exercices_rapides": [
+        {
+          "enonce": "Quelle est la valeur de mccarthy91 99 ? Dressez l'arbre complet des appels.",
+          "indication": "M(99) = M(M(110)) = M(100) = M(M(111)) = M(101) = 91."
+        }
+      ]
+    },
+    {
+      "id": "sec-3-terminaison-correction",
+      "numero": 3,
+      "titre": "Preuves de terminaison et de correction",
+      "objectifs": [
+        "Rédiger une spécification rigoureuse (précondition, postcondition).",
+        "Trouver et justifier un variant de récursivité dans ℕ ou (ℕ^k, <lex).",
+        "Prouver la correction partielle par récurrence simple/forte ou induction structurelle et conclure sur la correction totale."
+      ],
+      "theorie": [
+        {
+          "sous_titre": "Correction totale = Terminaison + Correction partielle",
+          "contenu": "On distingue deux propriétés : (1) Terminaison : pour toute entrée respectant la précondition, l'appel s'arrête en un nombre fini d'étapes. (2) Correction partielle : SI l'appel s'arrête, ALORS le résultat retourné vérifie la postcondition. Leur conjonction constitue la correction totale."
+        },
+        {
+          "sous_titre": "Méthode du variant de récursivité",
+          "contenu": "Pour montrer la terminaison, on associe aux paramètres une quantité v(x) appartenant à un ensemble bien fondé (le plus souvent ℕ, ou ℕ² muni de l'ordre lexicographique <lex) telle que : (a) Pour toute entrée valide, v(x) appartient bien à l'ensemble (ex. v(x) ≥ 0 et entier). (b) Pour chaque appel récursif f(x') déclenché depuis f(x), v(x') ≺ v(x) strictement. S'il existait une exécution infinie, on construirait une suite infinie strictement décroissante dans un ensemble bien fondé, contradiction."
+        },
+        {
+          "sous_titre": "Méthode pour la correction partielle",
+          "contenu": "Une fois la terminaison assurée (ou parallèlement), on prouve la propriété H(x) : 'f(x) satisfait la postcondition' par récurrence forte sur la valeur du variant v(x) (ou par induction structurelle sur le type d'entrée). Pour une fonction à accumulateur aux x acc, il faut d'abord renforcer la spécification en un invariant reliant (x, acc) au résultat final !"
+        }
+      ],
+      "definitions": [
+        {
+          "terme": "Invariant d'accumulateur",
+          "definition": "Relation liant l'état courant des paramètres et de l'accumulateur au résultat cherché, préservée à chaque appel récursif. Ex. pour exp_rapide_aux acc x n : acc · x^n = x_0^{n_0}."
+        },
+        {
+          "terme": "Variant de récursivité",
+          "definition": "Expression entière positive (ou tuple d'entiers naturels ordonné lexicographiquement) qui décroît strictement à chaque appel récursif."
+        }
+      ],
+      "theoremes": [
+        {
+          "nom": "Ordre lexicographique bien fondé sur ℕ^k",
+          "enonce": "Pour tout k ≥ 1, (ℕ^k, <lex) est un ensemble bien fondé.",
+          "preuve_esquisse": "Par récurrence sur k : k = 1 est la bonne fondation de (ℕ, <). Pour k+1, toute suite décroissante voit sa première composante décroître faiblement dans ℕ donc stationner à partir d'un rang N ; le suffixe de taille k décroît alors strictement à partir de N, contradiction par HI."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill-3-lex-variant",
+          "type": "svg_and_ascii",
+          "titre": "Décroissance d'un variant lexicographique dans ℕ²",
+          "caption": "Lorsqu'un paramètre diminue strictement (m → m-1), l'autre composante peut augmenter arbitrairement sans compromettre la terminaison.",
+          "ascii": "(m, n) --appel interne--> (m, n-1)   [m=m, n-1 < n]\n(m, n) --appel externe--> (m-1, K)   [m-1 < m, ∀K ∈ ℕ]",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 270\" font-family=\"ui-monospace, Menlo, Consolas, monospace\" font-size=\"13\">\n  <defs>\n    <marker id=\"arrLex\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n    <marker id=\"arrAxis\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#334155\"/>\n    </marker>\n  </defs>\n  <rect width=\"820\" height=\"270\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"24\" y=\"28\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Variant lexicographique dans (ℕ², &lt;lex) : décroissance garantie d'Ackermann</text>\n  <!-- Axes -->\n  <line x1=\"80\" y1=\"220\" x2=\"430\" y2=\"220\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#arrAxis)\"/>\n  <line x1=\"80\" y1=\"220\" x2=\"80\" y2=\"55\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#arrAxis)\"/>\n  <text x=\"440\" y=\"224\" fill=\"#0f172a\" font-weight=\"bold\">n</text>\n  <text x=\"72\" y=\"48\" fill=\"#0f172a\" font-weight=\"bold\">m</text>\n\n  <!-- Grid dots -->\n  <g fill=\"#cbd5e1\">\n    <circle cx=\"110\" cy=\"190\" r=\"4\"/><circle cx=\"170\" cy=\"190\" r=\"4\"/><circle cx=\"230\" cy=\"190\" r=\"4\"/><circle cx=\"290\" cy=\"190\" r=\"4\"/><circle cx=\"350\" cy=\"190\" r=\"4\"/>\n    <circle cx=\"110\" cy=\"140\" r=\"4\"/><circle cx=\"170\" cy=\"140\" r=\"4\"/><circle cx=\"230\" cy=\"140\" r=\"4\"/><circle cx=\"290\" cy=\"140\" r=\"4\"/><circle cx=\"350\" cy=\"140\" r=\"4\"/>\n    <circle cx=\"110\" cy=\"90\" r=\"4\"/><circle cx=\"170\" cy=\"90\" r=\"4\"/><circle cx=\"230\" cy=\"90\" r=\"4\"/><circle cx=\"290\" cy=\"90\" r=\"4\"/><circle cx=\"350\" cy=\"90\" r=\"4\"/>\n  </g>\n  <text x=\"110\" y=\"240\" text-anchor=\"middle\" fill=\"#475569\" font-size=\"11\">0</text>\n  <text x=\"170\" y=\"240\" text-anchor=\"middle\" fill=\"#475569\" font-size=\"11\">1</text>\n  <text x=\"230\" y=\"240\" text-anchor=\"middle\" fill=\"#475569\" font-size=\"11\">2</text>\n  <text x=\"290\" y=\"240\" text-anchor=\"middle\" fill=\"#475569\" font-size=\"11\">...</text>\n  <text x=\"350\" y=\"240\" text-anchor=\"middle\" fill=\"#475569\" font-size=\"11\">k</text>\n  <text x=\"64\" y=\"194\" text-anchor=\"end\" fill=\"#475569\" font-size=\"11\">0</text>\n  <text x=\"64\" y=\"144\" text-anchor=\"end\" fill=\"#475569\" font-size=\"11\">1</text>\n  <text x=\"64\" y=\"94\" text-anchor=\"end\" fill=\"#475569\" font-size=\"11\">2</text>\n\n  <!-- Active points & transitions -->\n  <circle cx=\"230\" cy=\"90\" r=\"7\" fill=\"#dc2626\"/>\n  <text x=\"242\" y=\"84\" fill=\"#991b1b\" font-weight=\"bold\" font-size=\"12\">(m, n)</text>\n  <!-- To (m, n-1) -->\n  <line x1=\"222\" y1=\"90\" x2=\"179\" y2=\"90\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#arrLex)\"/>\n  <circle cx=\"170\" cy=\"90\" r=\"6\" fill=\"#f97316\"/>\n  <text x=\"170\" y=\"75\" text-anchor=\"middle\" fill=\"#9a3412\" font-size=\"11\">(m, n-1)</text>\n  <!-- To (m-1, k) where k can be huge! -->\n  <line x1=\"234\" y1=\"96\" x2=\"344\" y2=\"137\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#arrLex)\"/>\n  <circle cx=\"350\" cy=\"140\" r=\"6\" fill=\"#2563eb\"/>\n  <text x=\"350\" y=\"160\" text-anchor=\"middle\" fill=\"#1e3a8a\" font-size=\"11\">(m-1, A(m,n-1))</text>\n  <!-- To (0, k) base line -->\n  <rect x=\"92\" y=\"176\" width=\"276\" height=\"28\" rx=\"6\" fill=\"#dcfce7\" fill-opacity=\"0.6\" stroke=\"#16a34a\" stroke-dasharray=\"4 3\"/>\n  <text x=\"230\" y=\"200\" text-anchor=\"middle\" fill=\"#14532d\" font-size=\"11\">ligne m=0 : cas de base (n+1)</text>\n\n  <!-- Explanation panel -->\n  <rect x=\"470\" y=\"54\" width=\"324\" height=\"190\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"488\" y=\"80\" font-weight=\"bold\" fill=\"#0f172a\">Définition de (m', n') &lt;lex (m, n)</text>\n  <text x=\"488\" y=\"106\" fill=\"#334155\" font-size=\"12\">Soit :  m' &lt; m   (peu importe n' !)</text>\n  <text x=\"488\" y=\"128\" fill=\"#334155\" font-size=\"12\">Soit :  m' = m  et  n' &lt; n</text>\n  <line x1=\"488\" y1=\"142\" x2=\"776\" y2=\"142\" stroke=\"#e2e8f0\"/>\n  <text x=\"488\" y=\"165\" fill=\"#9a3412\" font-size=\"12\">• Appel interne A(m, n-1) :</text>\n  <text x=\"500\" y=\"183\" fill=\"#475569\" font-size=\"11\">m égal, n diminue de 1 ⇒ strict &lt;lex</text>\n  <text x=\"488\" y=\"208\" fill=\"#1e3a8a\" font-size=\"12\">• Appel externe A(m-1, k) :</text>\n  <text x=\"500\" y=\"226\" fill=\"#475569\" font-size=\"11\">m diminue de 1 ⇒ strict &lt;lex ∀k ∈ ℕ</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-3-exprapide",
+          "titre": "Invariant et variant de exp_rapide(3, 13)",
+          "description": "Vérification à chaque appel que acc * x^n reste égal à 3^13 = 1 594 323 pendant que le variant n est divisé par 2.",
+          "type": "step_by_step",
+          "code_ref": "code-3-exprapide-ocaml",
+          "frames": [
+            {
+              "step": 1,
+              "acc": 1,
+              "x": 3,
+              "n": 13,
+              "invariant": "1 * 3^13 = 1594323",
+              "parite": "impair",
+              "description": "Entrée : n=13 (impair). On multiplie acc par x, on met x au carré, n <- (13-1)/2 = 6."
+            },
+            {
+              "step": 2,
+              "acc": 3,
+              "x": 9,
+              "n": 6,
+              "invariant": "3 * 9^6 = 3 * 531441 = 1594323",
+              "parite": "pair",
+              "description": "n=6 (pair). acc inchangé, x <- 9^2 = 81, n <- 6/2 = 3."
+            },
+            {
+              "step": 3,
+              "acc": 3,
+              "x": 81,
+              "n": 3,
+              "invariant": "3 * 81^3 = 3 * 531441 = 1594323",
+              "parite": "impair",
+              "description": "n=3 (impair). acc <- 3*81 = 243, x <- 81^2 = 6561, n <- 1."
+            },
+            {
+              "step": 4,
+              "acc": 243,
+              "x": 6561,
+              "n": 1,
+              "invariant": "243 * 6561^1 = 1594323",
+              "parite": "impair",
+              "description": "n=1 (impair). acc <- 243*6561 = 1594323, x <- 6561^2, n <- 0."
+            },
+            {
+              "step": 5,
+              "acc": 1594323,
+              "x": 43046721,
+              "n": 0,
+              "invariant": "1594323 * x^0 = 1594323",
+              "parite": "base",
+              "description": "Cas de base n=0 : renvoie acc = 1 594 323 en seulement 4 étapes (Θ(log n)) !"
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "code-3-euclide-ocaml",
+          "titre": "Algorithme d'Euclide et Euclide étendu (Bézout) en OCaml",
+          "langage": "ocaml",
+          "objectif": "Preuve complète de terminaison (variant b ∈ ℕ) et de correction (invariance du PGCD et identité de Bézout).",
+          "code": "(* Precondition : a >= 0 et b >= 0\n   Postcondition : renvoie pgcd(a, b)\n   Variant : b >= 0 (strictement decroissant car 0 <= a mod b < b) *)\nlet rec pgcd a b =\n  assert (a >= 0 && b >= 0);\n  if b = 0 then a\n  else pgcd b (a mod b)\n\n(* Euclide etendu : renvoie (d, u, v) tel que d = pgcd(a, b) et a*u + b*v = d *)\nlet rec euclide_etendu a b =\n  assert (a >= 0 && b >= 0);\n  if b = 0 then (a, 1, 0)\n  else\n    let q = a / b and r = a mod b in\n    let (d, u', v') = euclide_etendu b r in\n    (* b*u' + (a - q*b)*v' = d  <=>  a*v' + b*(u' - q*v') = d *)\n    (d, v', u' - q * v')\n\nlet () =\n  let (d, u, v) = euclide_etendu 252 105 in\n  assert (252 * u + 105 * v = d);\n  Printf.printf \"pgcd(252,105)=%d, u=%d, v=%d\\n\" d u v",
+          "annotations_lignes": [
+            {
+              "ligne": "6-7",
+              "explication": "Si b > 0, le reste euclidien vérifie 0 <= a mod b < b, donc le variant b décroît strictement dans ℕ."
+            },
+            {
+              "ligne": "15-17",
+              "explication": "Preuve par récurrence forte sur b : la combinaison linéaire est immédiatement conservée."
+            }
+          ],
+          "complexite": {
+            "temps": "O(log(min(a, b))) (théorème de Lamé)",
+            "espace_pile": "pgcd : O(1) (terminal) ; euclide_etendu : O(log(min(a, b)))",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "pgcd(252,105)=21, u=-2, v=5",
+          "pieges_et_remarques": [
+            "Attention en OCaml / C : l'opérateur mod / % sur des entiers négatifs conserve le signe du dividende ! Vérifiez a >= 0 et b >= 0."
+          ]
+        },
+        {
+          "id": "code-3-exprapide-ocaml",
+          "titre": "Exponentiation rapide terminale avec invariant explicite (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Montrer comment formuler et prouver un invariant d'accumulateur sur un algorithme logarithmique.",
+          "code": "(* Invariant : acc * (x ^ n) = x0 ^ n0 et n >= 0\n   Variant : n (strictement decroissant car n / 2 < n pour tout n >= 1) *)\nlet exp_rapide x0 n0 =\n  assert (n0 >= 0);\n  let rec aux acc x n =\n    if n = 0 then acc\n    else if n mod 2 = 0 then\n      aux acc (x * x) (n / 2)\n    else\n      aux (acc * x) (x * x) (n / 2)\n  in\n  aux 1 x0 n0\n\nlet () =\n  Printf.printf \"3^13 = %d\\n\" (exp_rapide 3 13);\n  Printf.printf \"2^20 = %d\\n\" (exp_rapide 2 20)",
+          "annotations_lignes": [
+            {
+              "ligne": "8",
+              "explication": "Si n = 2k : acc * (x²)^k = acc * x^(2k). Invariant préservé."
+            },
+            {
+              "ligne": "10",
+              "explication": "Si n = 2k+1 : (acc * x) * (x²)^k = acc * x^(2k+1). Invariant préservé."
+            }
+          ],
+          "complexite": {
+            "temps": "O(log n) multiplications",
+            "espace_pile": "O(1) (terminale)",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "3^13 = 1594323\n2^20 = 1048576",
+          "pieges_et_remarques": [
+            "Sur entiers natifs OCaml 63 bits, un overflow silencieux se produit vite (ex. 3^40). Utiliser une version modulaire ou Zarith si besoin."
+          ]
+        },
+        {
+          "id": "code-3-expmod-c",
+          "titre": "Exponentiation rapide modulaire avec assertions de spécification (C)",
+          "langage": "c",
+          "objectif": "Éviter les overflows 64 bits lors du calcul de (a^n) mod m (classique en cryptographie RSA et concours).",
+          "code": "#include <stdio.h>\n#include <stdint.h>\n#include <assert.h>\n\n/* Hypothese : mod > 0 et (mod - 1) <= UINT32_MAX (evite l'overflow de base*base) */\nuint64_t exp_mod_rec(uint64_t base, uint64_t exp, uint64_t mod) {\n    assert(mod > 0);\n    if (exp == 0) return 1 % mod;\n    uint64_t b = base % mod;\n    uint64_t half = exp_mod_rec(b, exp / 2, mod);\n    uint64_t sq = (half * half) % mod;\n    if (exp % 2 == 0) return sq;\n    return (sq * b) % mod;\n}\n\n/* Preuve : variant = exp (entier >= 0). Pour exp >= 1, exp/2 < exp. */\nint main(void) {\n    uint64_t res = exp_mod_rec(3, 13, 1000000007ULL);\n    uint64_t fermat = exp_mod_rec(7, 1000000006ULL, 1000000007ULL);\n    printf(\"3^13 mod (1e9+7) = %llu\\n\", (unsigned long long)res);\n    printf(\"Petit theoreme de Fermat : 7^(p-1) mod p = %llu\\n\", (unsigned long long)fermat);\n    return 0;\n}",
+          "annotations_lignes": [
+            {
+              "ligne": "8",
+              "explication": "Attention au cas limite mod == 1 : 1 % 1 vaut 0, pas 1 !"
+            },
+            {
+              "ligne": "11",
+              "explication": "half < mod <= 2^32 assure que half * half tient dans uint64_t sans overflow."
+            }
+          ],
+          "complexite": {
+            "temps": "O(log(exp))",
+            "espace_pile": "O(log(exp))",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "3^13 mod (1e9+7) = 1594323\nPetit theoreme de Fermat : 7^(p-1) mod p = 1",
+          "pieges_et_remarques": [
+            "Ne jamais écrire exp_mod_rec(b, exp/2, mod) * exp_mod_rec(b, exp/2, mod) : deux appels récursifs dégradent la complexité de O(log n) à O(n) !"
+          ]
+        },
+        {
+          "id": "code-3-fusion-ocaml",
+          "titre": "Preuve par variant somme des longueurs : fusion de deux listes triées (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Illustrer une fonction récursive sur deux arguments structurels.",
+          "code": "(* Variant : length l1 + length l2 ∈ ℕ\n   A chaque appel recursif, une tete est consommee => variant diminue de 1.\n   Invariant/Postcondition : si l1 et l2 sont triees, (fusion l1 l2) est triee\n   et contient le meme multi-ensemble d'elements que l1 @ l2. *)\nlet rec fusion l1 l2 =\n  match l1, l2 with\n  | [], l | l, [] -> l\n  | x1 :: q1, x2 :: q2 ->\n      if x1 <= x2 then x1 :: fusion q1 l2\n      else x2 :: fusion l1 q2\n\nlet () =\n  let r = fusion [1; 4; 7; 10] [2; 4; 8] in\n  List.iter (fun x -> Printf.printf \"%d \" x) r;\n  print_newline ()",
+          "annotations_lignes": [
+            {
+              "ligne": "7",
+              "explication": "Deux cas de base fusionnés par motif 'ou' : si l'une est vide, l'autre est déjà triée."
+            },
+            {
+              "ligne": "9-10",
+              "explication": "x1 <= x2 garantit la stabilité du tri fusion."
+            }
+          ],
+          "complexite": {
+            "temps": "O(|l1| + |l2|)",
+            "espace_pile": "O(|l1| + |l2|) (non terminale)",
+            "espace_tas": "O(|l1| + |l2|)"
+          },
+          "sortie_attendue": "1 2 4 4 7 8 10 ",
+          "pieges_et_remarques": [
+            "On aurait aussi pu utiliser l'ordre lexicographique (|l1|, |l2|), mais la somme |l1| + |l2| suffit ici et est plus simple."
+          ]
+        }
+      ],
+      "exercices_rapides": [
+        {
+          "enonce": "Prouver que la fonction `exp_rapide` termine sur tout n >= 0 même si l'on oubliait la garde `assert(n0 >= 0)` ? Que se passe-t-il pour n0 = -1 en OCaml ?",
+          "indication": "En OCaml, (-1) / 2 = 0 (arrondi vers zéro) ! Étonnamment, aux 1 (-1) termine en renvoyant 1*x^(-1)? Non, il calcule n mod 2 = -1 != 0 donc multiplie par x et renvoie x (résultat FAUX mais termine) ! En revanche un test n = 1 bouclerait."
+        }
+      ]
+    },
+    {
+      "id": "sec-4-recursivite-terminale",
+      "numero": 4,
+      "titre": "Récursivité terminale (TCO) et dérécursification",
+      "objectifs": [
+        "Distinguer un appel terminal d'un appel non terminal.",
+        "Transformer une fonction récursive linéaire en version terminale grâce à un accumulateur.",
+        "Dérécursifier un algorithme récursif quelconque (ex. DFS d'arbre) avec une pile explicite."
+      ],
+      "theorie": [
+        {
+          "sous_titre": "Définition d'un appel terminal",
+          "contenu": "Un appel récursif est dit terminal (tail call) si sa valeur de retour est immédiatement retournée par la fonction appelante, sans aucune opération ni calcul en attente après son retour. Attention : `1 + f(n-1)`, `x :: f(q)`, `try f(x) with ...` (le gestionnaire d'exception reste sur la pile !) ou `if f(x) then ...` ne sont PAS terminaux."
+        },
+        {
+          "sous_titre": "Tail Call Optimization (TCO) en OCaml vs C",
+          "contenu": "Lorsqu'un appel est terminal, le bloc d'activation courant n'est plus utile après l'appel. Le compilateur peut l'écraser et effectuer un simple saut (`jmp` en assembleur) : l'espace de pile devient O(1). Le compilateur OCaml GARANTIT la TCO. En revanche, la norme C ISO ne garantit PAS la TCO (gcc/clang l'appliquent souvent dès `-O2`, mais pas en `-O0`)."
+        },
+        {
+          "sous_titre": "Patron de l'accumulateur et piège de l'ordre",
+          "contenu": "Pour rendre `map` ou `filter` terminaux sur une liste, on accumule les éléments traités en tête (`y :: acc`, coût O(1)) ce qui inverse l'ordre, puis on appelle `List.rev acc` (qui est terminal en O(n)) en fin de parcours. Pour `fold_left` (terminal) vs `fold_right` (non terminal), privilégiez `fold_left` sur les longues listes !"
+        },
+        {
+          "sous_titre": "Dérécursification générale par pile explicite",
+          "contenu": "Une fonction récursive non terminale multiple (comme un parcours d'arbre) ne se transforme pas en simple boucle avec un accumulateur scalaire : on remplace la pile système d'appels par une pile explicite allouée sur le tas (`Stack` en OCaml ou tableau dynamique en C), ce qui élimine tout risque de Stack_overflow système."
+        }
+      ],
+      "definitions": [
+        {
+          "terme": "CPS (Continuation Passing Style)",
+          "definition": "Technique consistant à passer en paramètre supplémentaire une fonction `k` (continuation) représentant 'le calcul restant à effectuer sur le résultat'. Chaque appel devient alors terminal, mais la pile système est remplacée par une chaîne de fermetures allouées sur le tas."
+        }
+      ],
+      "theoremes": [
+        {
+          "nom": "Équivalence pile / récursion",
+          "enonce": "Tout algorithme récursif peut être transformé en algorithme itératif équivalent utilisant au plus une pile explicite sur le tas (théorème de dérécursification).",
+          "preuve_esquisse": "On simule explicitement les blocs d'activation (paramètres locaux et point de reprise) dans une structure de pile LIFO."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill-4-tail-vs-nontail",
+          "type": "svg_and_ascii",
+          "titre": "Comparaison de l'empreinte mémoire : non terminale vs terminale (TCO)",
+          "caption": "Avec un accumulateur en position terminale, OCaml réutilise un unique bloc d'activation en O(1) espace pile.",
+          "ascii": "Non terminale: [f(4)] -> [f(3)] -> [f(2)] -> [f(1)] -> [f(0)]   (O(n) pile)\nTerminale TCO: [aux(4,1) => aux(3,4) => aux(2,12) => aux(1,24)]  (O(1) pile)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 290\" font-family=\"ui-monospace, Menlo, Consolas, monospace\" font-size=\"13\">\n  <rect width=\"820\" height=\"290\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"24\" y=\"28\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Récursivité non terminale O(n) vs terminale avec TCO O(1)</text>\n\n  <!-- Left: Non-terminal -->\n  <rect x=\"28\" y=\"48\" width=\"368\" height=\"218\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#ef4444\" stroke-width=\"1.5\"/>\n  <text x=\"212\" y=\"72\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#991b1b\">Non terminale : n * fact(n - 1)</text>\n  <text x=\"212\" y=\"90\" text-anchor=\"middle\" fill=\"#7f1d1d\" font-size=\"11\">La multiplication reste en attente sur la pile !</text>\n  <g transform=\"translate(80,104)\">\n    <rect x=\"0\" y=\"0\" width=\"264\" height=\"28\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n    <text x=\"132\" y=\"19\" text-anchor=\"middle\" fill=\"#991b1b\" font-size=\"12\">fact(0) -&gt; 1</text>\n    <rect x=\"0\" y=\"32\" width=\"264\" height=\"28\" rx=\"4\" fill=\"#fecaca\" stroke=\"#dc2626\"/>\n    <text x=\"132\" y=\"51\" text-anchor=\"middle\" fill=\"#991b1b\" font-size=\"12\">fact(1) [attend 1 * _]</text>\n    <rect x=\"0\" y=\"64\" width=\"264\" height=\"28\" rx=\"4\" fill=\"#fecaca\" stroke=\"#dc2626\"/>\n    <text x=\"132\" y=\"83\" text-anchor=\"middle\" fill=\"#991b1b\" font-size=\"12\">fact(2) [attend 2 * _]</text>\n    <rect x=\"0\" y=\"96\" width=\"264\" height=\"28\" rx=\"4\" fill=\"#fecaca\" stroke=\"#dc2626\"/>\n    <text x=\"132\" y=\"115\" text-anchor=\"middle\" fill=\"#991b1b\" font-size=\"12\">fact(3) [attend 3 * _]</text>\n    <rect x=\"0\" y=\"128\" width=\"264\" height=\"28\" rx=\"4\" fill=\"#fecaca\" stroke=\"#dc2626\"/>\n    <text x=\"132\" y=\"147\" text-anchor=\"middle\" fill=\"#991b1b\" font-size=\"12\">fact(4) [attend 4 * _]</text>\n  </g>\n\n  <!-- Right: Tail recursive -->\n  <rect x=\"424\" y=\"48\" width=\"368\" height=\"218\" rx=\"8\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"608\" y=\"72\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#166534\">Terminale (TCO) : aux (n - 1) (n * acc)</text>\n  <text x=\"608\" y=\"90\" text-anchor=\"middle\" fill=\"#14532d\" font-size=\"11\">1 seul frame réutilisé (saut / jmp machine) !</text>\n  <g transform=\"translate(476,120)\">\n    <rect x=\"0\" y=\"0\" width=\"264\" height=\"58\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n    <text x=\"132\" y=\"24\" text-anchor=\"middle\" fill=\"#14532d\" font-weight=\"bold\">FRAME UNIQUE RÉÉCRIT</text>\n    <text x=\"132\" y=\"44\" text-anchor=\"middle\" fill=\"#166534\" font-size=\"11\">(4,1) → (3,4) → (2,12) → (1,24) → (0,24)</text>\n    <text x=\"132\" y=\"88\" text-anchor=\"middle\" fill=\"#15803d\" font-size=\"12\">Espace pile = Θ(1) constant</text>\n    <text x=\"132\" y=\"108\" text-anchor=\"middle\" fill=\"#475569\" font-size=\"11\">Garanti en OCaml ; -O2 requis (non garanti)</text>\n    <text x=\"132\" y=\"124\" text-anchor=\"middle\" fill=\"#475569\" font-size=\"11\">par la norme C ISO.</text>\n  </g>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-4-compare-tco",
+          "titre": "Comparaison synchronisée : fact_non_term(4) vs fact_term(4, 1)",
+          "description": "Comparez le nombre de frames simultanément actifs à chaque étape.",
+          "type": "step_by_step",
+          "code_ref": "code-4-tail-ocaml",
+          "frames": [
+            {
+              "step": 1,
+              "non_term_stack": 1,
+              "non_term_expr": "fact(4)",
+              "term_stack": 1,
+              "term_expr": "aux 4 1",
+              "description": "Début : 1 frame dans chaque version."
+            },
+            {
+              "step": 2,
+              "non_term_stack": 2,
+              "non_term_expr": "4 * fact(3)",
+              "term_stack": 1,
+              "term_expr": "aux 3 4",
+              "description": "Non-terminal empile fact(3) ; terminal écrase le frame avec n=3, acc=4."
+            },
+            {
+              "step": 3,
+              "non_term_stack": 3,
+              "non_term_expr": "4 * (3 * fact(2))",
+              "term_stack": 1,
+              "term_expr": "aux 2 12",
+              "description": "3 frames contre 1 frame."
+            },
+            {
+              "step": 4,
+              "non_term_stack": 4,
+              "non_term_expr": "4 * (3 * (2 * fact(1)))",
+              "term_stack": 1,
+              "term_expr": "aux 1 24",
+              "description": "4 frames contre 1 frame."
+            },
+            {
+              "step": 5,
+              "non_term_stack": 5,
+              "non_term_expr": "4 * (3 * (2 * (1 * fact(0))))",
+              "term_stack": 1,
+              "term_expr": "aux 0 24 -> 24",
+              "description": "Le terminal a déjà fini avec 1 seul frame ! Le non-terminal doit encore dépiler 5 frames."
+            },
+            {
+              "step": 6,
+              "non_term_stack": 1,
+              "non_term_expr": "4 * 6 = 24",
+              "term_stack": 0,
+              "term_expr": "24",
+              "description": "Remontée achevée pour la version non terminale."
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "code-4-tail-ocaml",
+          "titre": "Patron accumulateur en OCaml : fact, rev, map, fib et fold_left",
+          "langage": "ocaml",
+          "objectif": "Réécrire les primitives classiques de manière strictement terminale pour éviter tout Stack_overflow.",
+          "code": "let fact_term n =\n  assert (n >= 0);\n  let rec aux acc k =\n    if k <= 1 then acc\n    else aux (acc * k) (k - 1)\n  in\n  aux 1 n\n\n(* Inversion terminale en O(n) *)\nlet rev_term l =\n  let rec aux acc = function\n    | [] -> acc\n    | x :: q -> aux (x :: acc) q\n  in\n  aux [] l\n\n(* map terminal : accumule a l'envers puis renverse *)\nlet map_term f l =\n  let rec aux acc = function\n    | [] -> rev_term acc\n    | x :: q -> aux (f x :: acc) q\n  in\n  aux [] l\n\n(* Fibonacci terminal en O(n) temps et O(1) pile *)\nlet fib_term n =\n  assert (n >= 0);\n  let rec aux a b k =\n    if k = 0 then a\n    else aux b (a + b) (k - 1)\n  in\n  aux 0 1 n\n\n(* fold_left est terminal, fold_right ne l'est PAS *)\nlet sum_list l = List.fold_left ( + ) 0 l\n\nlet () =\n  let l = map_term (fun x -> x * x) [1; 2; 3; 4; 5] in\n  Printf.printf \"5!=%d, fib(10)=%d, sum_sq=%d\\n\"\n    (fact_term 5) (fib_term 10) (sum_list l)",
+          "annotations_lignes": [
+            {
+              "ligne": "18-23",
+              "explication": "Deux passes O(n) (aux puis rev_term), donc O(n) global et O(1) pile : sûr pour des listes de 10 millions d'éléments !"
+            },
+            {
+              "ligne": "26-32",
+              "explication": "Invariant : (a, b) = (F_{n-k}, F_{n-k+1})."
+            }
+          ],
+          "complexite": {
+            "temps": "O(n) pour toutes ces fonctions",
+            "espace_pile": "O(1) garanti par OCaml",
+            "espace_tas": "map_term/rev_term : O(n) ; autres : O(1)"
+          },
+          "sortie_attendue": "5!=120, fib(10)=55, sum_sq=55",
+          "pieges_et_remarques": [
+            "Attention : List.map standard OCaml (depuis 4.14 / 5.x) utilise un pattern Tail-Recursion Modulo Cons (TRMC), mais en concours écrire sa propre version accumulateur reste la référence."
+          ]
+        },
+        {
+          "id": "code-4-cps-ocaml",
+          "titre": "Style par continuations (CPS) : map et taille d'arbre sans pile système (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Aller plus loin (MP2I/MPI) : rendre un parcours d'arbre binaire terminal grâce à une continuation.",
+          "code": "type 'a tree = Empty | Node of 'a tree * 'a * 'a tree\n\n(* Version CPS : meme sur un arbre peigne de profondeur 500 000, pas de Stack_overflow ! *)\nlet taille_cps t =\n  let rec aux t k =\n    match t with\n    | Empty -> k 0\n    | Node (g, _, d) ->\n        aux g (fun tg ->\n          aux d (fun td ->\n            k (1 + tg + td)))\n  in\n  aux t (fun x -> x)\n\n(* map CPS sans rev *)\nlet map_cps f l =\n  let rec aux l k =\n    match l with\n    | [] -> k []\n    | x :: q -> aux q (fun res -> k (f x :: res))\n  in\n  aux l (fun x -> x)\n\nlet () =\n  let t = Node (Node (Empty, 1, Empty), 2, Node (Empty, 3, Empty)) in\n  let l = map_cps (fun x -> x + 10) [1; 2; 3] in\n  Printf.printf \"taille=%d, premier=%d\\n\" (taille_cps t) (List.hd l)",
+          "annotations_lignes": [
+            {
+              "ligne": "9-11",
+              "explication": "L'appel à aux g est en position terminale ! Le tas stocke la fermeture représentant le travail restant."
+            },
+            {
+              "ligne": "13",
+              "explication": "La continuation initiale est la fonction identité."
+            }
+          ],
+          "complexite": {
+            "temps": "O(n)",
+            "espace_pile": "O(1)",
+            "espace_tas": "O(n) (allocation des fermetures)"
+          },
+          "sortie_attendue": "taille=3, premier=11",
+          "pieges_et_remarques": [
+            "Attention à l'ordre d'évaluation de f x dans map_cps si f a des effets de bord : calculer `let y = f x in aux q ...` pour évaluer de gauche à droite."
+          ]
+        },
+        {
+          "id": "code-4-derec-c",
+          "titre": "Dérécursification d'un parcours préfixe d'arbre binaire en C (pile explicite)",
+          "langage": "c",
+          "objectif": "Remplacer la récursivité multiple d'un DFS par une pile explicite sur le tas pour garantir la sûreté mémoire sur un arbre peigne.",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct Node {\n    int val;\n    struct Node *left;\n    struct Node *right;\n} Node;\n\nNode *node(int v, Node *l, Node *r) {\n    Node *p = malloc(sizeof(Node));\n    if (!p) exit(EXIT_FAILURE);\n    p->val = v;\n    p->left = l;\n    p->right = r;\n    return p;\n}\n\nvoid preorder_iter(const Node *root, int cap) {\n    if (!root) return;\n    const Node **stack = malloc((size_t)cap * sizeof(const Node *));\n    if (!stack) exit(EXIT_FAILURE);\n    int top = 0;\n    stack[top++] = root;\n\n    while (top > 0) {\n        const Node *cur = stack[--top];\n        printf(\"%d \", cur->val);\n        /* Empiler d'abord DROIT pour depiler GAUCHE en premier (LIFO) */\n        if (cur->right) stack[top++] = cur->right;\n        if (cur->left)  stack[top++] = cur->left;\n    }\n    printf(\"\\n\");\n    free(stack);\n}\n\nvoid free_tree(Node *r) {\n    if (!r) return;\n    free_tree(r->left);\n    free_tree(r->right);\n    free(r);\n}\n\nint main(void) {\n    Node *t = node(1, node(2, node(4, NULL, NULL), node(5, NULL, NULL)),\n                      node(3, NULL, node(6, NULL, NULL)));\n    preorder_iter(t, 16);\n    free_tree(t);\n    return 0;\n}",
+          "annotations_lignes": [
+            {
+              "ligne": "29-31",
+              "explication": "L'inversion right avant left est cruciale à cause du comportement LIFO de la pile."
+            },
+            {
+              "ligne": "21",
+              "explication": "En production, réallouer dynamiquement (doubler cap) si top == cap."
+            }
+          ],
+          "complexite": {
+            "temps": "O(n)",
+            "espace_pile": "O(1) sur la pile système !",
+            "espace_tas": "O(hauteur) (en fait au plus n)"
+          },
+          "sortie_attendue": "1 2 4 5 3 6 ",
+          "pieges_et_remarques": [
+            "Notez que pour être 100% immune au stack overflow, même free_tree devrait être dérécursifiée sur un arbre peigne géant."
+          ]
+        },
+        {
+          "id": "code-4-tail-c",
+          "titre": "Récursivité terminale vs boucle itérative en C",
+          "langage": "c",
+          "objectif": "Comparer une somme de tableau récursive terminale et sa traduction itérative stricte (toujours préférable en C).",
+          "code": "#include <stdio.h>\n\nlong long sum_tail(const int *tab, int n, long long acc) {\n    if (n == 0) return acc;\n    return sum_tail(tab + 1, n - 1, acc + tab[0]);\n}\n\nlong long sum_iter(const int *tab, int n) {\n    long long acc = 0;\n    for (int i = 0; i < n; ++i) acc += tab[i];\n    return acc;\n}\n\nint main(void) {\n    int t[] = {10, 20, 30, 40, 50};\n    printf(\"tail=%lld, iter=%lld\\n\", sum_tail(t, 5, 0), sum_iter(t, 5));\n    return 0;\n}",
+          "annotations_lignes": [
+            {
+              "ligne": "5",
+              "explication": "Compile en simple boucle jmp sous gcc -O2, mais consomme O(n) frames sous gcc -O0."
+            }
+          ],
+          "complexite": {
+            "temps": "O(n)",
+            "espace_pile": "sum_iter : O(1) toujours ; sum_tail : dépend des options du compilateur",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "tail=150, iter=150",
+          "pieges_et_remarques": [
+            "En C idiomatique de concours, préférez une boucle for/while dès que la récursivité est purement linéaire."
+          ]
+        }
+      ],
+      "exercices_rapides": [
+        {
+          "enonce": "La fonction `let rec f n = if n = 0 then 0 else try f (n-1) with _ -> 0` est-elle terminale en OCaml ?",
+          "indication": "Non ! Un bloc `try ... with` doit conserver le gestionnaire d'exception sur la pile pendant l'exécution de `f (n-1)`."
+        }
+      ]
+    },
+    {
+      "id": "sec-5-complexite-recurrences",
+      "numero": 5,
+      "titre": "Complexité des algorithmes récursifs et relations de récurrence",
+      "objectifs": [
+        "Traduire un algorithme récursif en équation de récurrence T(n).",
+        "Résoudre T(n) par dépliement, arbre d'appels, substitution et Théorème Général (Master Theorem).",
+        "Repérer les coûts cachés (concaténation @ en OCaml, recalculs exponentiels)."
+      ],
+      "theorie": [
+        {
+          "sous_titre": "Établir et résoudre une relation de récurrence",
+          "contenu": "Pour une fonction f sur une entrée de taille n, T(n) somme : le coût local hors appels récursifs + les coûts des sous-appels. Trois méthodes dominent en MP2I : (1) Dépliement / télescopage (utile pour T(n) = T(n-1) + g(n) ou T(n) = T(n/2) + g(n)). (2) Arbre d'appels (sommer le coût de chaque niveau puis multiplier/sommer sur la profondeur). (3) Substitution (conjecturer une borne c·h(n) et la prouver par récurrence forte — attention à conserver exactement la constante c !)."
+        },
+        {
+          "sous_titre": "Théorème Général (Master Theorem simplifié)",
+          "contenu": "Pour T(n) = a·T(n/b) + Θ(n^d) avec a ≥ 1, b > 1, d ≥ 0 : (1) Si a < b^d (le travail à la racine domine) : T(n) = Θ(n^d). (2) Si a = b^d (travail équilibré à chaque niveau) : T(n) = Θ(n^d · log n). (3) Si a > b^d (les feuilles dominent) : T(n) = Θ(n^(log_b a)). Exemples : dicho (a=1,b=2,d=0) ⇒ Θ(log n) ; tri fusion (a=2,b=2,d=1) ⇒ Θ(n log n) ; Karatsuba (a=3,b=2,d=1) ⇒ Θ(n^(log_2 3))."
+        },
+        {
+          "sous_titre": "Piège des coûts cachés et des suites récurrentes linéaires",
+          "contenu": "En OCaml, `l1 @ l2` coûte Θ(|l1|), jamais O(1) ! Ainsi `rev_naif` donne T(n) = T(n-1) + Θ(n) = Θ(n²). Pour Fibonacci naïf, T(n) = T(n-1) + T(n-2) + Θ(1) se résout par polynôme caractéristique r² - r - 1 = 0 : T(n) = Θ(φ^n)."
+        }
+      ],
+      "definitions": [
+        {
+          "terme": "Nombre d'or φ",
+          "definition": "φ = (1 + √5)/2 ≈ 1.61803, racine positive de r² = r + 1. Gère la croissance asymptotique de Fibonacci et du pire cas d'Euclide (couples consécutifs de Fibonacci)."
+        }
+      ],
+      "theoremes": [
+        {
+          "nom": "Complexité exacte de Fibonacci naïf",
+          "enonce": "Le nombre d'appels récursifs C(n) de fib_naif(n) vaut exactement C(n) = 2·F_{n+1} - 1, où F_0 = 0, F_1 = 1.",
+          "preuve_esquisse": "Par récurrence forte : C(0)=1=2·1-1, C(1)=1=2·1-1. Pour n≥2, C(n) = 1 + C(n-1) + C(n-2) = 1 + (2F_n - 1) + (2F_{n-1} - 1) = 2F_{n+1} - 1."
+        },
+        {
+          "nom": "Tours de Hanoï",
+          "enonce": "Le nombre minimal de déplacements pour n disques vérifie H_n = 2^n - 1.",
+          "preuve_esquisse": "H_0 = 0, H_n = 2 H_{n-1} + 1 (déplacer n-1 disques, bouger le grand, redéplacer n-1 disques) ⇒ H_n + 1 = 2(H_{n-1}+1) ⇒ H_n = 2^n - 1."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill-5-fib-tree",
+          "type": "svg_and_ascii",
+          "titre": "Arbre d'appels de fib(5) : sous-problèmes qui se chevauchent",
+          "caption": "Les nœuds de même couleur représentent des appels strictement identiques recalculés inutilement.",
+          "ascii": "             fib(5)\n          /          \\\n       fib(4)      fib(3)*\n      /      \\     /    \\\n   fib(3)*  fib(2) fib(2) fib(1)\n   ...      (total = 15 appels !)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 340\" font-family=\"ui-monospace, Menlo, Consolas, monospace\" font-size=\"11.5\">\n  <rect width=\"820\" height=\"340\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"24\" y=\"28\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Explosion exponentielle : arbre d'appels de fib(5) — 15 appels !</text>\n  <!-- Edges level 0 -> 1 -->\n  <line x1=\"410\" y1=\"68\" x2=\"235\" y2=\"118\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n  <line x1=\"410\" y1=\"68\" x2=\"585\" y2=\"118\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n  <!-- Level 1 -> 2 -->\n  <line x1=\"235\" y1=\"118\" x2=\"140\" y2=\"178\" stroke=\"#64748b\" stroke-width=\"1.4\"/>\n  <line x1=\"235\" y1=\"118\" x2=\"335\" y2=\"178\" stroke=\"#64748b\" stroke-width=\"1.4\"/>\n  <line x1=\"585\" y1=\"118\" x2=\"500\" y2=\"178\" stroke=\"#64748b\" stroke-width=\"1.4\"/>\n  <line x1=\"585\" y1=\"118\" x2=\"670\" y2=\"178\" stroke=\"#64748b\" stroke-width=\"1.4\"/>\n  <!-- Level 2 -> 3 -->\n  <line x1=\"140\" y1=\"178\" x2=\"88\" y2=\"238\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <line x1=\"140\" y1=\"178\" x2=\"195\" y2=\"238\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <line x1=\"335\" y1=\"178\" x2=\"295\" y2=\"238\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <line x1=\"335\" y1=\"178\" x2=\"375\" y2=\"238\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <line x1=\"500\" y1=\"178\" x2=\"460\" y2=\"238\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <line x1=\"500\" y1=\"178\" x2=\"540\" y2=\"238\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <!-- Level 3 -> 4 -->\n  <line x1=\"88\" y1=\"238\" x2=\"58\" y2=\"292\" stroke=\"#64748b\" stroke-width=\"1.1\"/>\n  <line x1=\"88\" y1=\"238\" x2=\"118\" y2=\"292\" stroke=\"#64748b\" stroke-width=\"1.1\"/>\n\n  <!-- Nodes -->\n  <!-- F(5) -->\n  <rect x=\"378\" y=\"50\" width=\"64\" height=\"32\" rx=\"16\" fill=\"#e2e8f0\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <text x=\"410\" y=\"70\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">fib(5)</text>\n  <!-- F(4), F(3) -->\n  <rect x=\"203\" y=\"102\" width=\"64\" height=\"30\" rx=\"15\" fill=\"#e2e8f0\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <text x=\"235\" y=\"121\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">fib(4)</text>\n  <rect x=\"553\" y=\"102\" width=\"64\" height=\"30\" rx=\"15\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <text x=\"585\" y=\"121\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1e3a8a\">fib(3)</text>\n  <!-- Level 2 -->\n  <rect x=\"108\" y=\"162\" width=\"64\" height=\"30\" rx=\"15\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <text x=\"140\" y=\"181\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1e3a8a\">fib(3)</text>\n  <rect x=\"303\" y=\"162\" width=\"64\" height=\"30\" rx=\"15\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"1.8\"/>\n  <text x=\"335\" y=\"181\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#9a3412\">fib(2)</text>\n  <rect x=\"468\" y=\"162\" width=\"64\" height=\"30\" rx=\"15\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"1.8\"/>\n  <text x=\"500\" y=\"181\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#9a3412\">fib(2)</text>\n  <rect x=\"640\" y=\"162\" width=\"60\" height=\"30\" rx=\"15\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"670\" y=\"181\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#14532d\">fib(1)</text>\n  <!-- Level 3 -->\n  <rect x=\"56\" y=\"222\" width=\"64\" height=\"30\" rx=\"15\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"1.8\"/>\n  <text x=\"88\" y=\"241\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#9a3412\">fib(2)</text>\n  <rect x=\"166\" y=\"222\" width=\"58\" height=\"28\" rx=\"14\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"195\" y=\"240\" text-anchor=\"middle\" fill=\"#14532d\">fib(1)</text>\n  <rect x=\"266\" y=\"222\" width=\"58\" height=\"28\" rx=\"14\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"295\" y=\"240\" text-anchor=\"middle\" fill=\"#14532d\">fib(1)</text>\n  <rect x=\"346\" y=\"222\" width=\"58\" height=\"28\" rx=\"14\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.4\"/>\n  <text x=\"375\" y=\"240\" text-anchor=\"middle\" fill=\"#334155\">fib(0)</text>\n  <rect x=\"431\" y=\"222\" width=\"58\" height=\"28\" rx=\"14\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"460\" y=\"240\" text-anchor=\"middle\" fill=\"#14532d\">fib(1)</text>\n  <rect x=\"511\" y=\"222\" width=\"58\" height=\"28\" rx=\"14\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.4\"/>\n  <text x=\"540\" y=\"240\" text-anchor=\"middle\" fill=\"#334155\">fib(0)</text>\n  <!-- Level 4 -->\n  <rect x=\"29\" y=\"278\" width=\"58\" height=\"26\" rx=\"13\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"58\" y=\"295\" text-anchor=\"middle\" fill=\"#14532d\">fib(1)</text>\n  <rect x=\"91\" y=\"278\" width=\"58\" height=\"26\" rx=\"13\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.4\"/>\n  <text x=\"120\" y=\"295\" text-anchor=\"middle\" fill=\"#334155\">fib(0)</text>\n\n  <!-- Legend -->\n  <rect x=\"595\" y=\"222\" width=\"204\" height=\"96\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"610\" y=\"242\" font-weight=\"bold\" fill=\"#0f172a\">Recalculs inutiles :</text>\n  <text x=\"610\" y=\"262\" fill=\"#1e3a8a\">● fib(3) calculé 2 fois</text>\n  <text x=\"610\" y=\"280\" fill=\"#9a3412\">● fib(2) calculé 3 fois</text>\n  <text x=\"610\" y=\"298\" fill=\"#14532d\">● fib(1) : 5x | fib(0) : 3x</text>\n  <text x=\"24\" y=\"328\" fill=\"#475569\" font-size=\"11\">Total exact d'appels : C(n) = 2·F(n+1) - 1 = Θ(φ^n) avec φ = (1+√5)/2 ≈ 1.618 (ici 2×8 - 1 = 15).</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-5-hanoi",
+          "titre": "Tours de Hanoï pour n = 3 (7 mouvements exacts = 2³ - 1)",
+          "description": "État complet des trois piquets A (source), B (auxiliaire) et C (destination) à chaque déplacement.",
+          "type": "step_by_step",
+          "code_ref": "code-5-hanoi-ocaml",
+          "frames": [
+            {
+              "step": 0,
+              "move": "Initial",
+              "A": [
+                3,
+                2,
+                1
+              ],
+              "B": [],
+              "C": [],
+              "description": "Configuration initiale : 3 disques empilés sur A (3 en bas, 1 au sommet)."
+            },
+            {
+              "step": 1,
+              "move": "A -> C (disque 1)",
+              "A": [
+                3,
+                2
+              ],
+              "B": [],
+              "C": [
+                1
+              ],
+              "description": "Déplacement du plus petit disque de A vers C."
+            },
+            {
+              "step": 2,
+              "move": "A -> B (disque 2)",
+              "A": [
+                3
+              ],
+              "B": [
+                2
+              ],
+              "C": [
+                1
+              ],
+              "description": "Déplacement du disque moyen de A vers B."
+            },
+            {
+              "step": 3,
+              "move": "C -> B (disque 1)",
+              "A": [
+                3
+              ],
+              "B": [
+                2,
+                1
+              ],
+              "C": [],
+              "description": "Les 2 petits disques sont maintenant sur l'auxiliaire B (fin du 1er sous-appel hanoi 2 A C B)."
+            },
+            {
+              "step": 4,
+              "move": "A -> C (disque 3)",
+              "A": [],
+              "B": [
+                2,
+                1
+              ],
+              "C": [
+                3
+              ],
+              "description": "Déplacement du grand disque 3 de A vers C."
+            },
+            {
+              "step": 5,
+              "move": "B -> A (disque 1)",
+              "A": [
+                1
+              ],
+              "B": [
+                2
+              ],
+              "C": [
+                3
+              ],
+              "description": "Début du 2e sous-appel hanoi 2 B A C."
+            },
+            {
+              "step": 6,
+              "move": "B -> C (disque 2)",
+              "A": [
+                1
+              ],
+              "B": [],
+              "C": [
+                3,
+                2
+              ],
+              "description": "Déplacement du disque 2 de B vers C."
+            },
+            {
+              "step": 7,
+              "move": "A -> C (disque 1)",
+              "A": [],
+              "B": [],
+              "C": [
+                3,
+                2,
+                1
+              ],
+              "description": "Terminé ! 7 mouvements = 2^3 - 1."
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "code-5-fib-matrice-ocaml",
+          "titre": "Fibonacci en O(log n) par exponentiation matricielle 2x2 (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Passer de Θ(φ^n) (naïf) à Θ(log n) grâce à l'identité [[1,1],[1,0]]^n = [[F_{n+1}, F_n],[F_n, F_{n-1}]].",
+          "code": "type mat2 = int * int * int * int  (* (a, b, c, d) = [[a,b]; [c,d]] *)\n\nlet mul_mat (a1, b1, c1, d1) (a2, b2, c2, d2) =\n  ( a1*a2 + b1*c2,  a1*b2 + b1*d2,\n    c1*a2 + d1*c2,  c1*b2 + d1*d2 )\n\nlet rec pow_mat m n =\n  assert (n >= 0);\n  if n = 0 then (1, 0, 0, 1)\n  else\n    let half = pow_mat m (n / 2) in\n    let sq = mul_mat half half in\n    if n mod 2 = 0 then sq else mul_mat sq m\n\nlet fib_log n =\n  let (_, fn, _, _) = pow_mat (1, 1, 1, 0) n in\n  fn\n\nlet () =\n  for i = 0 to 10 do\n    Printf.printf \"F(%d)=%d \" i (fib_log i)\n  done;\n  print_newline ()",
+          "annotations_lignes": [
+            {
+              "ligne": "11-13",
+              "explication": "T(n) = T(n/2) + Θ(1) ⇒ Θ(log n) multiplications de matrices 2x2."
+            },
+            {
+              "ligne": "16",
+              "explication": "On extrait directement le coefficient en haut à droite F_n."
+            }
+          ],
+          "complexite": {
+            "temps": "O(log n) opérations arithmétiques",
+            "espace_pile": "O(log n)",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "F(0)=0 F(1)=1 F(2)=1 F(3)=2 F(4)=3 F(5)=5 F(6)=8 F(7)=13 F(8)=21 F(9)=34 F(10)=55 ",
+          "pieges_et_remarques": [
+            "Attention aux overflows dès F(93) en int64 (et F(91) en int 63 bits OCaml). Pour des grands n, calculer modulo M."
+          ]
+        },
+        {
+          "id": "code-5-hanoi-ocaml",
+          "titre": "Tours de Hanoï (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Résoudre un problème exponentiel élégamment en 4 lignes de récursivité double.",
+          "code": "let rec hanoi n src aux dst =\n  assert (n >= 0);\n  if n > 0 then begin\n    hanoi (n - 1) src dst aux;\n    Printf.printf \"%s -> %s\\n\" src dst;\n    hanoi (n - 1) aux src dst\n  end\n\nlet () =\n  hanoi 3 \"A\" \"B\" \"C\"",
+          "annotations_lignes": [
+            {
+              "ligne": "4-6",
+              "explication": "Les rôles de aux et dst sont permutés symétriquement dans les deux appels récursifs."
+            }
+          ],
+          "complexite": {
+            "temps": "Θ(2^n) (exactement 2^n - 1 affichages)",
+            "espace_pile": "Θ(n) (profondeur de récursion linéaire !)",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "A -> C\nA -> B\nC -> B\nA -> C\nB -> A\nB -> C\nA -> C",
+          "pieges_et_remarques": [
+            "Distinction fondamentale temps vs pile : Hanoï prend Θ(2^n) en temps mais seulement Θ(n) en mémoire de pile !"
+          ]
+        },
+        {
+          "id": "code-5-calls-c",
+          "titre": "Mesurer empiriquement le nombre d'appels : fib_naif vs dichotomie (C)",
+          "langage": "c",
+          "objectif": "Vérifier expérimentalement C(n) = 2*F(n+1) - 1 pour Fibonacci et O(log n) pour la recherche dichotomique.",
+          "code": "#include <stdio.h>\n\nlong long fib_calls = 0;\nlong long fib_naive(int n) {\n    fib_calls++;\n    if (n <= 1) return n;\n    return fib_naive(n - 1) + fib_naive(n - 2);\n}\n\nint bsearch_calls = 0;\nint bsearch_rec(const int *a, int lo, int hi, int target) {\n    bsearch_calls++;\n    if (lo > hi) return -1;\n    int mid = lo + (hi - lo) / 2; /* evite l'overflow de (lo + hi) */\n    if (a[mid] == target) return mid;\n    if (target < a[mid]) return bsearch_rec(a, lo, mid - 1, target);\n    return bsearch_rec(a, mid + 1, hi, target);\n}\n\nint main(void) {\n    long long f5 = fib_naive(5);\n    printf(\"fib(5) = %lld en %lld appels (2*F(6)-1 = 15)\\n\", f5, fib_calls);\n\n    fib_calls = 0;\n    long long f20 = fib_naive(20);\n    printf(\"fib(20) = %lld en %lld appels\\n\", f20, fib_calls);\n\n    int sorted[16];\n    for (int i = 0; i < 16; ++i) sorted[i] = i * 3;\n    int idx = bsearch_rec(sorted, 0, 15, 33);\n    printf(\"dicho(33) -> idx=%d en %d appels\\n\", idx, bsearch_calls);\n    return 0;\n}",
+          "annotations_lignes": [
+            {
+              "ligne": "14",
+              "explication": "lo + (hi - lo) / 2 évite tout dépassement d'entier signé si lo et hi sont grands."
+            }
+          ],
+          "complexite": {
+            "temps": "fib_naive : Θ(φ^n) ; bsearch_rec : Θ(log n)",
+            "espace_pile": "fib_naive : Θ(n) ; bsearch_rec : Θ(log n)",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "fib(5) = 5 en 15 appels (2*F(6)-1 = 15)\nfib(20) = 6765 en 21891 appels\ndicho(33) -> idx=11 en 2 appels",
+          "pieges_et_remarques": [
+            "Attention aux bornes de dichotomie : si mid est exclu (mid-1 / mid+1), le variant hi - lo + 1 décroît strictement même si hi - lo == 1."
+          ]
+        }
+      ],
+      "exercices_rapides": [
+        {
+          "enonce": "Résoudre T(n) = 3 T(n/2) + n avec T(1) = 1 (Karatsuba).",
+          "indication": "Master Theorem : a=3, b=2, d=1. Comme 3 > 2^1, T(n) = Θ(n^(log_2 3)) ≈ Θ(n^1.585)."
+        }
+      ]
+    },
+    {
+      "id": "sec-6-dpr-memo-backtracking",
+      "numero": 6,
+      "titre": "Diviser pour régner, mémoïsation et backtracking",
+      "objectifs": [
+        "Appliquer le paradigme Diviser-Régner-Combiner (tri fusion, tri rapide).",
+        "Éliminer les recalculs exponentiels par mémoïsation (top-down).",
+        "Implémenter une recherche avec retour sur trace (backtracking) élaguée (N-dames)."
+      ],
+      "theorie": [
+        {
+          "sous_titre": "Diviser pour régner (Divide & Conquer)",
+          "contenu": "Trois étapes : (1) Diviser le problème de taille n en sous-problèmes indépendants strictement plus petits. (2) Régner : résoudre récursivement les sous-problèmes (ou directement pour les cas de base). (3) Combiner les solutions. Remarque essentielle : les sous-problèmes sont DISJOINTS (contrairement à la programmation dynamique où ils se chevauchent)."
+        },
+        {
+          "sous_titre": "Mémoïsation (Top-Down) vs Programmation dynamique (Bottom-Up)",
+          "contenu": "Quand des sous-problèmes se chevauchent (Fibonacci, coefficients binomiaux, sac à dos, Levenshtein), la mémoïsation consiste à garder la définition récursive naturelle tout en cachant les résultats calculés dans une table de hachage (`Hashtbl` en OCaml) ou un tableau (en C). Complexité temporelle = (nombre d'états distincts) × (coût local par état)."
+        },
+        {
+          "sous_titre": "Retour sur trace (Backtracking)",
+          "contenu": "Exploration récursive en profondeur de l'arbre des solutions potentielles : on choisit une option, on vérifie les contraintes (élagage précoce si violation), on appelle récursivement, puis au retour on ANNULE le choix (d'où le terme backtrack) pour tester l'option suivante. En OCaml immuable, l'annulation est automatique à la remontée !"
+        }
+      ],
+      "definitions": [
+        {
+          "terme": "Tri stable",
+          "definition": "Un algorithme de tri est stable s'il préserve l'ordre relatif des éléments ayant des clés égales. Le tri fusion (avec <=) est stable ; le tri rapide usuel ne l'est pas."
+        }
+      ],
+      "theoremes": [
+        {
+          "nom": "Optimalité asymptotique du tri fusion",
+          "enonce": "Le tri fusion trie tout tableau ou liste de taille n en Θ(n log n) dans le pire cas, en moyenne et dans le meilleur cas.",
+          "preuve_esquisse": "La découpe partage en ⌈n/2⌉ et ⌊n/2⌋, et la fusion est en Θ(n). Donc T(n) = T(⌈n/2⌉) + T(⌊n/2⌋) + Θ(n) = Θ(n log n)."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill-6-mergesort",
+          "type": "svg_and_ascii",
+          "titre": "Diviser / Régner / Combiner : Tri fusion sur 7 éléments",
+          "caption": "Profondeur logarithmique et travail total linéaire à chaque niveau ⇒ Θ(n log n) dans tous les cas.",
+          "ascii": "[38,27,43,3,9,82,10]\n   /              \\\n[38,27,43,3]   [9,82,10]   (diviser)\n  -> [3,27,38,43]  [9,10,82] (regner)\n   \\              /\n[3,9,10,27,38,43,82]       (combiner en O(n))",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 330\" font-family=\"ui-monospace, Menlo, Consolas, monospace\" font-size=\"12\">\n  <rect width=\"820\" height=\"330\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"24\" y=\"26\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Diviser pour régner : Tri fusion de [38, 27, 43, 3, 9, 82, 10]</text>\n  <!-- Split phase -->\n  <text x=\"24\" y=\"54\" fill=\"#1d4ed8\" font-weight=\"bold\">DIVISER (log₂ n niveaux)</text>\n  <rect x=\"275\" y=\"42\" width=\"270\" height=\"28\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"410\" y=\"61\" text-anchor=\"middle\" fill=\"#1e3a8a\">[38, 27, 43, 3, 9, 82, 10]</text>\n\n  <line x1=\"340\" y1=\"70\" x2=\"220\" y2=\"96\" stroke=\"#2563eb\" stroke-width=\"1.4\"/>\n  <line x1=\"480\" y1=\"70\" x2=\"590\" y2=\"96\" stroke=\"#2563eb\" stroke-width=\"1.4\"/>\n\n  <rect x=\"125\" y=\"96\" width=\"190\" height=\"28\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#3b82f6\"/>\n  <text x=\"220\" y=\"115\" text-anchor=\"middle\" fill=\"#1e3a8a\">[38, 27, 43, 3]</text>\n  <rect x=\"505\" y=\"96\" width=\"170\" height=\"28\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#3b82f6\"/>\n  <text x=\"590\" y=\"115\" text-anchor=\"middle\" fill=\"#1e3a8a\">[9, 82, 10]</text>\n\n  <line x1=\"170\" y1=\"124\" x2=\"115\" y2=\"148\" stroke=\"#3b82f6\" stroke-width=\"1.2\"/>\n  <line x1=\"270\" y1=\"124\" x2=\"325\" y2=\"148\" stroke=\"#3b82f6\" stroke-width=\"1.2\"/>\n  <line x1=\"540\" y1=\"124\" x2=\"495\" y2=\"148\" stroke=\"#3b82f6\" stroke-width=\"1.2\"/>\n  <line x1=\"630\" y1=\"124\" x2=\"670\" y2=\"148\" stroke=\"#3b82f6\" stroke-width=\"1.2\"/>\n\n  <rect x=\"65\" y=\"148\" width=\"100\" height=\"26\" rx=\"5\" fill=\"#f1f5f9\" stroke=\"#64748b\"/>\n  <text x=\"115\" y=\"165\" text-anchor=\"middle\" fill=\"#0f172a\">[38, 27]</text>\n  <rect x=\"275\" y=\"148\" width=\"100\" height=\"26\" rx=\"5\" fill=\"#f1f5f9\" stroke=\"#64748b\"/>\n  <text x=\"325\" y=\"165\" text-anchor=\"middle\" fill=\"#0f172a\">[43, 3]</text>\n  <rect x=\"445\" y=\"148\" width=\"100\" height=\"26\" rx=\"5\" fill=\"#f1f5f9\" stroke=\"#64748b\"/>\n  <text x=\"495\" y=\"165\" text-anchor=\"middle\" fill=\"#0f172a\">[9, 82]</text>\n  <rect x=\"635\" y=\"148\" width=\"70\" height=\"26\" rx=\"5\" fill=\"#fef3c7\" stroke=\"#d97706\"/>\n  <text x=\"670\" y=\"165\" text-anchor=\"middle\" fill=\"#78350f\">[10]</text>\n\n  <!-- Combine phase -->\n  <text x=\"24\" y=\"212\" fill=\"#15803d\" font-weight=\"bold\">COMBINER : fusion Θ(n) / niveau</text>\n  <line x1=\"115\" y1=\"174\" x2=\"115\" y2=\"200\" stroke=\"#16a34a\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n  <line x1=\"325\" y1=\"174\" x2=\"325\" y2=\"200\" stroke=\"#16a34a\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n  <line x1=\"495\" y1=\"174\" x2=\"495\" y2=\"200\" stroke=\"#16a34a\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n  <line x1=\"670\" y1=\"174\" x2=\"670\" y2=\"200\" stroke=\"#16a34a\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n\n  <rect x=\"65\" y=\"200\" width=\"100\" height=\"26\" rx=\"5\" fill=\"#dcfce7\" stroke=\"#16a34a\"/>\n  <text x=\"115\" y=\"217\" text-anchor=\"middle\" fill=\"#14532d\">[27, 38]</text>\n  <rect x=\"275\" y=\"200\" width=\"100\" height=\"26\" rx=\"5\" fill=\"#dcfce7\" stroke=\"#16a34a\"/>\n  <text x=\"325\" y=\"217\" text-anchor=\"middle\" fill=\"#14532d\">[3, 43]</text>\n  <rect x=\"445\" y=\"200\" width=\"100\" height=\"26\" rx=\"5\" fill=\"#dcfce7\" stroke=\"#16a34a\"/>\n  <text x=\"495\" y=\"217\" text-anchor=\"middle\" fill=\"#14532d\">[9, 82]</text>\n  <rect x=\"635\" y=\"200\" width=\"70\" height=\"26\" rx=\"5\" fill=\"#dcfce7\" stroke=\"#16a34a\"/>\n  <text x=\"670\" y=\"217\" text-anchor=\"middle\" fill=\"#14532d\">[10]</text>\n\n  <line x1=\"115\" y1=\"226\" x2=\"190\" y2=\"246\" stroke=\"#16a34a\" stroke-width=\"1.4\"/>\n  <line x1=\"325\" y1=\"226\" x2=\"250\" y2=\"246\" stroke=\"#16a34a\" stroke-width=\"1.4\"/>\n  <line x1=\"495\" y1=\"226\" x2=\"560\" y2=\"246\" stroke=\"#16a34a\" stroke-width=\"1.4\"/>\n  <line x1=\"670\" y1=\"226\" x2=\"620\" y2=\"246\" stroke=\"#16a34a\" stroke-width=\"1.4\"/>\n\n  <rect x=\"125\" y=\"246\" width=\"190\" height=\"28\" rx=\"6\" fill=\"#bbf7d0\" stroke=\"#16a34a\"/>\n  <text x=\"220\" y=\"265\" text-anchor=\"middle\" fill=\"#14532d\">[3, 27, 38, 43]</text>\n  <rect x=\"505\" y=\"246\" width=\"170\" height=\"28\" rx=\"6\" fill=\"#bbf7d0\" stroke=\"#16a34a\"/>\n  <text x=\"590\" y=\"265\" text-anchor=\"middle\" fill=\"#14532d\">[9, 10, 82]</text>\n\n  <line x1=\"220\" y1=\"274\" x2=\"360\" y2=\"292\" stroke=\"#15803d\" stroke-width=\"1.6\"/>\n  <line x1=\"590\" y1=\"274\" x2=\"460\" y2=\"292\" stroke=\"#15803d\" stroke-width=\"1.6\"/>\n\n  <rect x=\"275\" y=\"290\" width=\"270\" height=\"30\" rx=\"6\" fill=\"#16a34a\"/>\n  <text x=\"410\" y=\"310\" text-anchor=\"middle\" fill=\"#ffffff\" font-weight=\"bold\">[3, 9, 10, 27, 38, 43, 82]</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-6-mergesort-steps",
+          "titre": "Animation pas-à-pas : Tri fusion de [38, 27, 43, 3, 9, 82, 10]",
+          "description": "Phases successives de découpage puis de fusion triée.",
+          "type": "step_by_step",
+          "code_ref": "code-6-mergesort-c",
+          "frames": [
+            {
+              "step": 1,
+              "phase": "diviser",
+              "state": "[[38, 27, 43, 3, 9, 82, 10]]",
+              "description": "Tableau initial de longueur 7."
+            },
+            {
+              "step": 2,
+              "phase": "diviser",
+              "state": "[[38, 27, 43, 3], [9, 82, 10]]",
+              "description": "Découpe au milieu (mid = 3)."
+            },
+            {
+              "step": 3,
+              "phase": "diviser",
+              "state": "[[38, 27], [43, 3], [9, 82], [10]]",
+              "description": "Découpe récursive des deux moitiés."
+            },
+            {
+              "step": 4,
+              "phase": "base",
+              "state": "[[38], [27], [43], [3], [9], [82], [10]]",
+              "description": "Cas de base : chaque sous-tableau de taille 1 est trivialement trié."
+            },
+            {
+              "step": 5,
+              "phase": "fusion",
+              "state": "[[27, 38], [3, 43], [9, 82], [10]]",
+              "description": "Fusions par paires de singletons."
+            },
+            {
+              "step": 6,
+              "phase": "fusion",
+              "state": "[[3, 27, 38, 43], [9, 10, 82]]",
+              "description": "Fusion des sous-tableaux de longueur 2 et 1."
+            },
+            {
+              "step": 7,
+              "phase": "fusion",
+              "state": "[[3, 9, 10, 27, 38, 43, 82]]",
+              "description": "Fusion finale en O(n) : tableau entièrement trié !"
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "code-6-mergesort-ocaml",
+          "titre": "Tri fusion complet sur listes chaînées (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Implémentation fonctionnelle canonique en MP2I (scinde, fusion, tri_fusion).",
+          "code": "(* scinde separe une liste en deux moities de tailles egales (a 1 pres) *)\nlet rec scinde = function\n  | [] -> ([], [])\n  | [x] -> ([x], [])\n  | x :: y :: q ->\n      let (l1, l2) = scinde q in\n      (x :: l1, y :: l2)\n\nlet rec fusion l1 l2 =\n  match l1, l2 with\n  | [], l | l, [] -> l\n  | x1 :: q1, x2 :: q2 ->\n      if x1 <= x2 then x1 :: fusion q1 l2\n      else x2 :: fusion l1 q2\n\nlet rec tri_fusion = function\n  | ([] | [_]) as l -> l\n  | l ->\n      let (l1, l2) = scinde l in\n      fusion (tri_fusion l1) (tri_fusion l2)\n\nlet () =\n  let res = tri_fusion [38; 27; 43; 3; 9; 82; 10] in\n  List.iter (fun x -> Printf.printf \"%d \" x) res;\n  print_newline ()",
+          "annotations_lignes": [
+            {
+              "ligne": "2-7",
+              "explication": "Un seul parcours O(n) : on distribue les éléments un sur deux (pas besoin de List.length !)."
+            },
+            {
+              "ligne": "17",
+              "explication": "Attention : sans le cas de base [_], tri_fusion bouclerait à l'infini sur un singleton."
+            }
+          ],
+          "complexite": {
+            "temps": "Θ(n log n) pire/moyen/meilleur cas",
+            "espace_pile": "O(n) (à cause de scinde et fusion non terminales)",
+            "espace_tas": "O(n log n) total alloué (O(n) vivant)"
+          },
+          "sortie_attendue": "3 9 10 27 38 43 82 ",
+          "pieges_et_remarques": [
+            "Attention : scinde ne préserve pas l'ordre relatif de deux éléments égaux si elle alterne x et y ! Pour rendre le tri fusion sur liste strictement stable, on découpe en préfixe/suffixe contigus de longueur n/2."
+          ]
+        },
+        {
+          "id": "code-6-mergesort-c",
+          "titre": "Tri fusion stable sur tableaux en C (buffer temporaire unique)",
+          "langage": "c",
+          "objectif": "Éviter des malloc/free répétés à chaque fusion en allouant un unique tampon auxiliaire.",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n\nstatic void merge(int *a, int *tmp, int lo, int mid, int hi) {\n    int i = lo, j = mid + 1, k = lo;\n    while (i <= mid && j <= hi) {\n        if (a[i] <= a[j]) tmp[k++] = a[i++];\n        else              tmp[k++] = a[j++];\n    }\n    while (i <= mid) tmp[k++] = a[i++];\n    while (j <= hi)  tmp[k++] = a[j++];\n    for (int p = lo; p <= hi; ++p) a[p] = tmp[p];\n}\n\nstatic void merge_sort_rec(int *a, int *tmp, int lo, int hi) {\n    if (lo >= hi) return;\n    int mid = lo + (hi - lo) / 2;\n    merge_sort_rec(a, tmp, lo, mid);\n    merge_sort_rec(a, tmp, mid + 1, hi);\n    merge(a, tmp, lo, mid, hi);\n}\n\nvoid merge_sort(int *a, int n) {\n    if (n <= 1) return;\n    int *tmp = malloc((size_t)n * sizeof(int));\n    if (!tmp) exit(EXIT_FAILURE);\n    merge_sort_rec(a, tmp, 0, n - 1);\n    free(tmp);\n}\n\nint main(void) {\n    int a[] = {38, 27, 43, 3, 9, 82, 10};\n    int n = 7;\n    merge_sort(a, n);\n    for (int i = 0; i < n; ++i) printf(\"%d \", a[i]);\n    printf(\"\\n\");\n    return 0;\n}",
+          "annotations_lignes": [
+            {
+              "ligne": "7",
+              "explication": "L'inégalité large <= garantit la stabilité : un élément de la moitié gauche passe toujours avant un égal de droite."
+            },
+            {
+              "ligne": "25-28",
+              "explication": "Un seul malloc/free pour tout le tri : coût constant et zéro fuite mémoire."
+            }
+          ],
+          "complexite": {
+            "temps": "Θ(n log n) dans tous les cas",
+            "espace_pile": "Θ(log n)",
+            "espace_tas": "Θ(n)"
+          },
+          "sortie_attendue": "3 9 10 27 38 43 82 ",
+          "pieges_et_remarques": [
+            "Contrairement à Quicksort, merge_sort n'est pas en place (Θ(n) auxiliaire) mais n'a jamais de pire cas quadratique !"
+          ]
+        },
+        {
+          "id": "code-6-quicksort-ocaml",
+          "titre": "Tri rapide fonctionnel (Quicksort) en OCaml",
+          "langage": "ocaml",
+          "objectif": "Montrer la clarté de List.partition et discuter le choix du pivot.",
+          "code": "let rec quicksort = function\n  | [] -> []\n  | pivot :: q ->\n      let (petits, grands) = List.partition (fun x -> x < pivot) q in\n      quicksort petits @ (pivot :: quicksort grands)\n\nlet () =\n  let res = quicksort [38; 27; 43; 3; 9; 82; 10] in\n  List.iter (fun x -> Printf.printf \"%d \" x) res;\n  print_newline ()",
+          "annotations_lignes": [
+            {
+              "ligne": "4",
+              "explication": "List.partition découpe en O(n) en deux listes : éléments < pivot et >= pivot."
+            }
+          ],
+          "complexite": {
+            "temps": "Moyenne : Θ(n log n) ; Pire cas (déjà triée !) : Θ(n²)",
+            "espace_pile": "O(log n) en moyenne, O(n) pire cas",
+            "espace_tas": "O(n log n) moyen"
+          },
+          "sortie_attendue": "3 9 10 27 38 43 82 ",
+          "pieges_et_remarques": [
+            "Dans cette version concise, prendre systématiquement la tête comme pivot rend une liste déjà triée quadratique !"
+          ]
+        },
+        {
+          "id": "code-6-memo-ocaml",
+          "titre": "Mémoïsation top-down avec Hashtbl : Fibonacci et coefficients binomiaux (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Transformer un algorithme exponentiel en polynomial sans changer sa formulation récursive.",
+          "code": "let fib_memo n =\n  assert (n >= 0);\n  let table = Hashtbl.create (n + 1) in\n  let rec aux k =\n    match Hashtbl.find_opt table k with\n    | Some v -> v\n    | None ->\n        let v =\n          if k <= 1 then k\n          else aux (k - 1) + aux (k - 2)\n        in\n        Hashtbl.add table k v;\n        v\n  in\n  aux n\n\nlet binom_memo n k =\n  let cache = Hashtbl.create 64 in\n  let rec aux i j =\n    if j < 0 || j > i then 0\n    else if j = 0 || j = i then 1\n    else\n      match Hashtbl.find_opt cache (i, j) with\n      | Some v -> v\n      | None ->\n          let v = aux (i - 1) (j - 1) + aux (i - 1) j in\n          Hashtbl.add cache (i, j) v;\n          v\n  in\n  aux n k\n\nlet () =\n  Printf.printf \"fib(40)=%d, C(20,10)=%d\\n\" (fib_memo 40) (binom_memo 20 10)",
+          "annotations_lignes": [
+            {
+              "ligne": "5-12",
+              "explication": "Chaque valeur k ∈ [0, n] est calculée exactement une fois : O(n) au lieu de O(φ^n) !"
+            },
+            {
+              "ligne": "23",
+              "explication": "La clé du cache est le couple (i, j) identifiant le sous-problème."
+            }
+          ],
+          "complexite": {
+            "temps": "fib_memo : O(n) amorti ; binom_memo : O(n·k) amorti",
+            "espace_pile": "O(n)",
+            "espace_tas": "fib : O(n) ; binom : O(n·k)"
+          },
+          "sortie_attendue": "fib(40)=102334155, C(20,10)=184756",
+          "pieges_et_remarques": [
+            "On peut utiliser Hashtbl.find_opt (OCaml >= 4.05) ou `try Hashtbl.find ... with Not_found -> ...`."
+          ]
+        },
+        {
+          "id": "code-6-nqueens-c",
+          "titre": "Backtracking élagué : problème des N-dames en C",
+          "langage": "c",
+          "objectif": "Illustrer le schéma 'choisir → appeler → annuler' avec test de validité en O(1).",
+          "code": "#include <stdio.h>\n#include <stdbool.h>\n\n#define MAXN 16\n\nstatic int count_solutions = 0;\nstatic bool col[MAXN];\nstatic bool diag1[2 * MAXN]; /* r - c + n */\nstatic bool diag2[2 * MAXN]; /* r + c */\n\nvoid solve(int r, int n) {\n    if (r == n) {\n        count_solutions++;\n        return;\n    }\n    for (int c = 0; c < n; ++c) {\n        int d1 = r - c + n;\n        int d2 = r + c;\n        if (!col[c] && !diag1[d1] && !diag2[d2]) {\n            /* 1. Choisir */\n            col[c] = diag1[d1] = diag2[d2] = true;\n            /* 2. Explorer recursivement */\n            solve(r + 1, n);\n            /* 3. Backtrack : annuler le choix ! */\n            col[c] = diag1[d1] = diag2[d2] = false;\n        }\n    }\n}\n\nint main(void) {\n    solve(0, 8);\n    printf(\"Nombre de solutions pour 8-dames : %d\\n\", count_solutions);\n    count_solutions = 0;\n    solve(0, 4);\n    printf(\"Nombre de solutions pour 4-dames : %d\\n\", count_solutions);\n    return 0;\n}",
+          "annotations_lignes": [
+            {
+              "ligne": "17-18",
+              "explication": "Deux cases (r, c) et (r', c') partagent une diagonale si et seulement si r-c == r'-c' ou r+c == r'+c'."
+            },
+            {
+              "ligne": "25",
+              "explication": "Sans cette ligne d'annulation, l'état global resterait corrompu pour les branches suivantes !"
+            }
+          ],
+          "complexite": {
+            "temps": "O(n!) dans le pire cas (très fortement élagué en pratique)",
+            "espace_pile": "Θ(n)",
+            "espace_tas": "O(1) (tableaux statiques)"
+          },
+          "sortie_attendue": "Nombre de solutions pour 8-dames : 92\nNombre de solutions pour 4-dames : 2",
+          "pieges_et_remarques": [
+            "Les tableaux globaux bool sont automatiquement initialisés à false en C, mais pensez à les remettre à zéro entre deux appels si nécessaire (ici backtrack assure qu'ils reviennent tous à false)."
+          ]
+        },
+        {
+          "id": "code-6-nqueens-ocaml",
+          "titre": "Backtracking fonctionnel (sans mutation ni annulation explicite) : N-dames (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Comparer la propreté immuable d'OCaml face au backtracking impératif en C.",
+          "code": "let est_valide reines c =\n  let rec check d = function\n    | [] -> true\n    | rc :: q -> rc <> c && abs (rc - c) <> d && check (d + 1) q\n  in\n  check 1 reines\n\nlet n_dames n =\n  let rec aux r reines =\n    if r = n then 1\n    else\n      let rec boucle_col c acc =\n        if c = n then acc\n        else\n          let add = if est_valide reines c then aux (r + 1) (c :: reines) else 0 in\n          boucle_col (c + 1) (acc + add)\n      in\n      boucle_col 0 0\n  in\n  aux 0 []\n\nlet () =\n  Printf.printf \"4-dames: %d, 8-dames: %d\\n\" (n_dames 4) (n_dames 8)",
+          "annotations_lignes": [
+            {
+              "ligne": "1-6",
+              "explication": "reines contient les colonnes des lignes r-1, r-2, ..., 0 ; d est donc la distance verticale."
+            },
+            {
+              "ligne": "15",
+              "explication": "Aucune désallocation ni annulation nécessaire : c :: reines ne modifie pas la liste reines partagée."
+            }
+          ],
+          "complexite": {
+            "temps": "O(n! · n)",
+            "espace_pile": "O(n)",
+            "espace_tas": "O(n) vivant"
+          },
+          "sortie_attendue": "4-dames: 2, 8-dames: 92",
+          "pieges_et_remarques": [
+            "Avantage majeur de l'immuabilité en concours : impossible d'oublier l'étape d'annulation !"
+          ]
+        }
+      ],
+      "exercices_rapides": [
+        {
+          "enonce": "Pourquoi ne peut-on pas mémoïser directement le tri fusion avec un gain asymptotique ?",
+          "indication": "Parce que les sous-tableaux générés sont tous disjoints (aucun chevauchement de sous-problèmes)."
+        }
+      ]
+    },
+    {
+      "id": "sec-7-arbres-grammaires",
+      "numero": 7,
+      "titre": "Structures récursives avancées : arbres, ABR et grammaires LL(1)",
+      "objectifs": [
+        "Écrire les parcours préfixe, infixe et postfixe en O(n) sans concaténation quadratique.",
+        "Vérifier correctement la propriété d'ABR par propagation de bornes (évitant le piège local).",
+        "Implémenter un analyseur syntaxique par descente récursive pour une grammaire hors-contexte LL(1)."
+      ],
+      "theorie": [
+        {
+          "sous_titre": "Conventions de hauteur et parcours d'arbres binaires",
+          "contenu": "Attention aux conventions en MP2I (toujours la préciser en début de copie !) : Convention A (souvent dominante) : h(Vide) = -1, h(Feuille) = 0, h(Noeud(g, x, d)) = 1 + max(h(g), h(d)). Convention B : h(Vide) = 0, h(Feuille) = 1. Les trois parcours DFS récursifs sont : Préfixe (R-G-D), Infixe (G-R-D), Postfixe (G-D-R). Un parcours naïf avec `prefixe g @ [x] @ prefixe d` est en O(n²) sur un arbre peigne ! En passant un accumulateur `acc`, on passe à Θ(n) garanti."
+        },
+        {
+          "sous_titre": "Propriété globale d'ABR (Arbre Binaire de Recherche)",
+          "contenu": "Tester uniquement `val(gauche) < val(racine) < val(droit)` localement est FAUX (voir illustration : 12 > 5 mais 12 est dans le sous-arbre gauche de 10 !). Deux méthodes correctes en Θ(n) : (1) Propager récursivement l'intervalle autorisé `(min_opt, max_opt)`. (2) Effectuer un parcours infixe et vérifier qu'il produit une suite strictement croissante."
+        },
+        {
+          "sous_titre": "Analyse syntaxique par descente récursive (grammaires LL(1))",
+          "contenu": "Une grammaire arithmétique non ambiguë respectant les priorités opératoires s'écrit : E -> T ( ('+' | '-') T )* ; T -> F ( ('*' | '/') F )* ; F -> ENTIER | '(' E ')'. Chaque non-terminal devient directement une fonction récursive (mutuellement récursives entre E, T et F) consommant les jetons de gauche à droite en O(n)."
+        }
+      ],
+      "definitions": [
+        {
+          "terme": "Grammaire LL(1)",
+          "definition": "Grammaire hors-contexte lisible de gauche à droite (Left-to-right), construisant une dérivation gauche (Leftmost) en regardant au plus 1 symbole d'avance (lookahead)."
+        }
+      ],
+      "theoremes": [
+        {
+          "nom": "Caractérisation infixe d'un ABR",
+          "enonce": "Un arbre binaire étiqueté par un ensemble totalement ordonné est un ABR strict si et seulement si son parcours infixe est strictement croissant.",
+          "preuve_esquisse": "Par induction structurelle sur l'arbre : l'infixe concatène infixe(g), [r], infixe(d). La stricte croissance équivaut à infixe(g) strictement croissant, infixe(d) strictement croissant, max(g) < r < min(d)."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill-7-bst-trap",
+          "type": "svg_and_ascii",
+          "titre": "Vrai ABR vs piège classique du faux ABR",
+          "caption": "Pour vérifier est_abr en O(n), il faut propager les bornes globales ]min, max[ à chaque appel récursif.",
+          "ascii": "Vrai ABR:     10            Faux ABR:     10\n             /  \\                        /  \\\n            5    15                     5    15\n           / \\                         / \\\n          2   7                       2  [12]  <- 12 > 5 OK, mais 12 > 10 FAUX !",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 290\" font-family=\"ui-monospace, Menlo, Consolas, monospace\" font-size=\"13\">\n  <rect width=\"820\" height=\"290\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"24\" y=\"28\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">ABR : validité globale par bornes vs piège classique du test local</text>\n\n  <!-- Left: Valid BST -->\n  <rect x=\"28\" y=\"46\" width=\"368\" height=\"222\" rx=\"8\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"212\" y=\"70\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#166534\">✓ Vrai ABR (infixe croissant)</text>\n  <line x1=\"212\" y1=\"108\" x2=\"132\" y2=\"162\" stroke=\"#15803d\" stroke-width=\"1.6\"/>\n  <line x1=\"212\" y1=\"108\" x2=\"292\" y2=\"162\" stroke=\"#15803d\" stroke-width=\"1.6\"/>\n  <line x1=\"132\" y1=\"162\" x2=\"90\" y2=\"216\" stroke=\"#15803d\" stroke-width=\"1.6\"/>\n  <line x1=\"132\" y1=\"162\" x2=\"174\" y2=\"216\" stroke=\"#15803d\" stroke-width=\"1.6\"/>\n\n  <circle cx=\"212\" cy=\"108\" r=\"20\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"212\" y=\"113\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#14532d\">10</text>\n  <circle cx=\"132\" cy=\"162\" r=\"20\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"132\" y=\"167\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#14532d\">5</text>\n  <circle cx=\"292\" cy=\"162\" r=\"20\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"292\" y=\"167\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#14532d\">15</text>\n  <circle cx=\"90\" cy=\"216\" r=\"18\" fill=\"#bbf7d0\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n  <text x=\"90\" y=\"221\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#14532d\">2</text>\n  <circle cx=\"174\" cy=\"216\" r=\"18\" fill=\"#bbf7d0\" stroke=\"#16a34a\" stroke-width=\"1.8\"/>\n  <text x=\"174\" y=\"221\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#14532d\">7</text>\n\n  <text x=\"212\" y=\"256\" text-anchor=\"middle\" fill=\"#15803d\" font-size=\"11\">7 ∈ ]5, 10[  |  Infixe : 2 &lt; 5 &lt; 7 &lt; 10 &lt; 15</text>\n\n  <!-- Right: Fake BST trap -->\n  <rect x=\"424\" y=\"46\" width=\"368\" height=\"222\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#ef4444\" stroke-width=\"1.5\"/>\n  <text x=\"608\" y=\"70\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#991b1b\">✗ FAUX ABR (piège classique !)</text>\n  <line x1=\"608\" y1=\"108\" x2=\"528\" y2=\"162\" stroke=\"#b91c1c\" stroke-width=\"1.6\"/>\n  <line x1=\"608\" y1=\"108\" x2=\"688\" y2=\"162\" stroke=\"#b91c1c\" stroke-width=\"1.6\"/>\n  <line x1=\"528\" y1=\"162\" x2=\"486\" y2=\"216\" stroke=\"#b91c1c\" stroke-width=\"1.6\"/>\n  <line x1=\"528\" y1=\"162\" x2=\"570\" y2=\"216\" stroke=\"#dc2626\" stroke-width=\"2.4\" stroke-dasharray=\"5 3\"/>\n\n  <circle cx=\"608\" cy=\"108\" r=\"20\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"608\" y=\"113\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#7f1d1d\">10</text>\n  <circle cx=\"528\" cy=\"162\" r=\"20\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"528\" y=\"167\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#7f1d1d\">5</text>\n  <circle cx=\"688\" cy=\"162\" r=\"20\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"688\" y=\"167\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#7f1d1d\">15</text>\n  <circle cx=\"486\" cy=\"216\" r=\"18\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n  <text x=\"486\" y=\"221\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#7f1d1d\">2</text>\n  <circle cx=\"570\" cy=\"216\" r=\"19\" fill=\"#dc2626\" stroke=\"#7f1d1d\" stroke-width=\"2.2\"/>\n  <text x=\"570\" y=\"221\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#ffffff\">12</text>\n\n  <text x=\"608\" y=\"256\" text-anchor=\"middle\" fill=\"#991b1b\" font-size=\"11\">12 &gt; 5 (local OK) MAIS 12 &gt; 10 (violation !)</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim-7-dfs-orders",
+          "titre": "Parcours préfixe, infixe et postfixe sur l'ABR [10, 5, 15, 2, 7]",
+          "description": "Un seul parcours DFS génère les trois ordres selon le moment où la racine est visitée.",
+          "type": "step_by_step",
+          "code_ref": "code-7-abr-ocaml",
+          "frames": [
+            {
+              "step": 1,
+              "node": 10,
+              "event": "entrée",
+              "prefixe": [
+                10
+              ],
+              "infixe": [],
+              "postfixe": [],
+              "description": "Première visite de 10 → ajouté au préfixe."
+            },
+            {
+              "step": 2,
+              "node": 5,
+              "event": "entrée",
+              "prefixe": [
+                10,
+                5
+              ],
+              "infixe": [],
+              "postfixe": [],
+              "description": "Descente gauche sur 5 → préfixe."
+            },
+            {
+              "step": 3,
+              "node": 2,
+              "event": "feuille",
+              "prefixe": [
+                10,
+                5,
+                2
+              ],
+              "infixe": [
+                2
+              ],
+              "postfixe": [
+                2
+              ],
+              "description": "Feuille 2 : entrée, milieu et sortie consécutives."
+            },
+            {
+              "step": 4,
+              "node": 5,
+              "event": "milieu",
+              "prefixe": [
+                10,
+                5,
+                2
+              ],
+              "infixe": [
+                2,
+                5
+              ],
+              "postfixe": [
+                2
+              ],
+              "description": "Retour du fils gauche de 5 → ajouté à l'infixe."
+            },
+            {
+              "step": 5,
+              "node": 7,
+              "event": "feuille",
+              "prefixe": [
+                10,
+                5,
+                2,
+                7
+              ],
+              "infixe": [
+                2,
+                5,
+                7
+              ],
+              "postfixe": [
+                2,
+                7
+              ],
+              "description": "Feuille 7 visitée."
+            },
+            {
+              "step": 6,
+              "node": 5,
+              "event": "sortie",
+              "prefixe": [
+                10,
+                5,
+                2,
+                7
+              ],
+              "infixe": [
+                2,
+                5,
+                7
+              ],
+              "postfixe": [
+                2,
+                7,
+                5
+              ],
+              "description": "Retour du fils droit de 5 → ajouté au postfixe."
+            },
+            {
+              "step": 7,
+              "node": 10,
+              "event": "milieu",
+              "prefixe": [
+                10,
+                5,
+                2,
+                7
+              ],
+              "infixe": [
+                2,
+                5,
+                7,
+                10
+              ],
+              "postfixe": [
+                2,
+                7,
+                5
+              ],
+              "description": "Retour du fils gauche de 10 → infixe."
+            },
+            {
+              "step": 8,
+              "node": 15,
+              "event": "feuille",
+              "prefixe": [
+                10,
+                5,
+                2,
+                7,
+                15
+              ],
+              "infixe": [
+                2,
+                5,
+                7,
+                10,
+                15
+              ],
+              "postfixe": [
+                2,
+                7,
+                5,
+                15
+              ],
+              "description": "Feuille 15 visitée."
+            },
+            {
+              "step": 9,
+              "node": 10,
+              "event": "sortie",
+              "prefixe": [
+                10,
+                5,
+                2,
+                7,
+                15
+              ],
+              "infixe": [
+                2,
+                5,
+                7,
+                10,
+                15
+              ],
+              "postfixe": [
+                2,
+                7,
+                5,
+                15,
+                10
+              ],
+              "description": "Sortie finale de 10 → Infixe = [2, 5, 7, 10, 15] trié !"
+            }
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "code-7-abr-ocaml",
+          "titre": "ABR complet : insertion, validation par bornes et parcours O(n) sans @ (OCaml)",
+          "langage": "ocaml",
+          "objectif": "Éviter les deux plus grands pièges concours sur les arbres : parcours en O(n²) avec @ et faux test local d'ABR.",
+          "code": "type 'a tree = Empty | Node of 'a tree * 'a * 'a tree\n\nlet rec insert x = function\n  | Empty -> Node (Empty, x, Empty)\n  | Node (g, v, d) as t ->\n      if x < v then Node (insert x g, v, d)\n      else if x > v then Node (g, v, insert x d)\n      else t\n\n(* VERSION CORRECTE en O(n) : propagation d'un intervalle ouvert ]lo, hi[ *)\nlet est_abr t =\n  let rec aux lo hi = function\n    | Empty -> true\n    | Node (g, v, d) ->\n        let ok_lo = match lo with None -> true | Some m -> m < v in\n        let ok_hi = match hi with None -> true | Some m -> v < m in\n        ok_lo && ok_hi && aux lo (Some v) g && aux (Some v) hi d\n  in\n  aux None None t\n\n(* Parcours infixe en O(n) exact avec accumulateur (AUCUN @ !) *)\nlet infixe t =\n  let rec aux acc = function\n    | Empty -> acc\n    | Node (g, v, d) -> aux (v :: aux acc d) g\n  in\n  aux [] t\n\nlet prefixe t =\n  let rec aux acc = function\n    | Empty -> acc\n    | Node (g, v, d) -> v :: aux (aux acc d) g\n  in\n  aux [] t\n\nlet postfixe t =\n  let rec aux acc = function\n    | Empty -> acc\n    | Node (g, v, d) -> aux (aux (v :: acc) d) g\n  in\n  aux [] t\n\nlet () =\n  let ok_t = List.fold_left (fun acc x -> insert x acc) Empty [10; 5; 15; 2; 7] in\n  let bad_t = Node (Node (Node (Empty, 2, Empty), 5, Node (Empty, 12, Empty)),\n                    10, Node (Empty, 15, Empty)) in\n  Printf.printf \"est_abr(ok)=%b, est_abr(bad)=%b\\n\" (est_abr ok_t) (est_abr bad_t);\n  List.iter (fun x -> Printf.printf \"%d \" x) (infixe ok_t);\n  print_newline ()",
+          "annotations_lignes": [
+            {
+              "ligne": "11-19",
+              "explication": "L'utilisation de 'a option (None / Some) évite toute valeur sentinelle magique comme min_int / max_int."
+            },
+            {
+              "ligne": "25",
+              "explication": "Astuce de concours : traiter le fils droit d'abord accumule la liste à l'endroit en O(n) sans List.rev ni @ !"
+            }
+          ],
+          "complexite": {
+            "temps": "est_abr, infixe, prefixe, postfixe : Θ(n) ; insert : O(h)",
+            "espace_pile": "O(hauteur)",
+            "espace_tas": "O(n) pour infixe/prefixe/postfixe"
+          },
+          "sortie_attendue": "est_abr(ok)=true, est_abr(bad)=false\n2 5 7 10 15 ",
+          "pieges_et_remarques": [
+            "Notez que dans `prefixe`, `v :: ...` est juste un cons en O(1), alors que `aux acc d` est passé à `g` en ordre inverse pour préserver R-G-D."
+          ]
+        },
+        {
+          "id": "code-7-abr-c",
+          "titre": "Validation ABR robuste sans INT_MIN/INT_MAX en C",
+          "langage": "c",
+          "objectif": "Gérer proprement les arbres contenant potentiellement INT_MIN ou INT_MAX grâce à des drapeaux booléens.",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct Node {\n    int val;\n    struct Node *left, *right;\n} Node;\n\nNode *mk(int v, Node *l, Node *r) {\n    Node *p = malloc(sizeof(Node));\n    if (!p) exit(EXIT_FAILURE);\n    p->val = v; p->left = l; p->right = r;\n    return p;\n}\n\nstatic bool is_bst_bounds(const Node *t,\n                          bool has_min, int min_v,\n                          bool has_max, int max_v) {\n    if (!t) return true;\n    if (has_min && t->val <= min_v) return false;\n    if (has_max && t->val >= max_v) return false;\n    return is_bst_bounds(t->left,  has_min, min_v, true, t->val)\n        && is_bst_bounds(t->right, true, t->val, has_max, max_v);\n}\n\nbool is_bst(const Node *t) {\n    return is_bst_bounds(t, false, 0, false, 0);\n}\n\nvoid free_tree(Node *t) {\n    if (!t) return;\n    free_tree(t->left);\n    free_tree(t->right);\n    free(t);\n}\n\nint main(void) {\n    Node *ok = mk(10, mk(5, mk(2, NULL, NULL), mk(7, NULL, NULL)),\n                      mk(15, NULL, NULL));\n    Node *bad = mk(10, mk(5, mk(2, NULL, NULL), mk(12, NULL, NULL)),\n                       mk(15, NULL, NULL));\n    printf(\"is_bst(ok)=%s, is_bst(bad)=%s\\n\",\n           is_bst(ok) ? \"true\" : \"false\",\n           is_bst(bad) ? \"true\" : \"false\");\n    free_tree(ok);\n    free_tree(bad);\n    return 0;\n}",
+          "annotations_lignes": [
+            {
+              "ligne": "17-25",
+              "explication": "has_min / has_max évitent le bug classique quand un nœud porte exactement la valeur INT_MIN ou INT_MAX."
+            }
+          ],
+          "complexite": {
+            "temps": "Θ(n)",
+            "espace_pile": "O(hauteur)",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "is_bst(ok)=true, is_bst(bad)=false",
+          "pieges_et_remarques": [
+            "Pour un ABR autorisant les doublons à gauche, remplacez <= et >= par < et > selon votre convention."
+          ]
+        },
+        {
+          "id": "code-7-parser-c",
+          "titre": "Mini-parseur LL(1) par descente récursive : évaluateur d'expressions (C)",
+          "langage": "c",
+          "objectif": "Illustrer la récursivité mutuelle appliquée à la compilation (grammaire E/T/F avec priorités et parenthèses).",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <ctype.h>\n\ntypedef struct {\n    const char *s;\n} Parser;\n\nstatic void skip_ws(Parser *p) {\n    while (*p->s == ' ' || *p->s == '\\t') p->s++;\n}\n\nstatic long long parse_expr(Parser *p);\n\n/* F -> nombre | '(' E ')' */\nstatic long long parse_factor(Parser *p) {\n    skip_ws(p);\n    if (*p->s == '(') {\n        p->s++;\n        long long val = parse_expr(p);\n        skip_ws(p);\n        if (*p->s != ')') {\n            fprintf(stderr, \"Erreur: ')' attendue\\n\");\n            exit(EXIT_FAILURE);\n        }\n        p->s++;\n        return val;\n    }\n    if (isdigit((unsigned char)*p->s)) {\n        long long val = 0;\n        while (isdigit((unsigned char)*p->s)) {\n            val = val * 10 + (*p->s - '0');\n            p->s++;\n        }\n        return val;\n    }\n    fprintf(stderr, \"Erreur syntaxique pres de '%s'\\n\", p->s);\n    exit(EXIT_FAILURE);\n}\n\n/* T -> F ( ('*' | '/') F )* */\nstatic long long parse_term(Parser *p) {\n    long long val = parse_factor(p);\n    while (1) {\n        skip_ws(p);\n        if (*p->s == '*') { p->s++; val *= parse_factor(p); }\n        else if (*p->s == '/') {\n            p->s++;\n            long long rhs = parse_factor(p);\n            if (rhs == 0) exit(EXIT_FAILURE);\n            val /= rhs;\n        }\n        else break;\n    }\n    return val;\n}\n\n/* E -> T ( ('+' | '-') T )* */\nstatic long long parse_expr(Parser *p) {\n    long long val = parse_term(p);\n    while (1) {\n        skip_ws(p);\n        if (*p->s == '+') { p->s++; val += parse_term(p); }\n        else if (*p->s == '-') { p->s++; val -= parse_term(p); }\n        else break;\n    }\n    return val;\n}\n\nint main(void) {\n    Parser p = { \"(2 + 3) * (10 - 4) + 12 / 3\" };\n    long long r = parse_expr(&p);\n    printf(\"Resultat = %lld\\n\", r);\n    return 0;\n}",
+          "annotations_lignes": [
+            {
+              "ligne": "13",
+              "explication": "Prototype anticipé : parse_factor appelle parse_expr, qui appelle parse_term, qui appelle parse_factor."
+            },
+            {
+              "ligne": "42-67",
+              "explication": "L'utilisation de boucles while rend '+' et '-' associatifs à gauche (ex. 10-4-1 = (10-4)-1 = 5) et élimine la récursivité gauche."
+            }
+          ],
+          "complexite": {
+            "temps": "Θ(|s|) (chaque caractère lu une fois)",
+            "espace_pile": "O(profondeur de parenthèses)",
+            "espace_tas": "O(1)"
+          },
+          "sortie_attendue": "Resultat = 34",
+          "pieges_et_remarques": [
+            "On caste *p->s en (unsigned char) avant isdigit() : obligatoire en C standard pour éviter un comportement indéfini sur des octets >= 128."
+          ]
+        },
+        {
+          "id": "code-7-parser-ocaml",
+          "titre": "Mini-parseur LL(1) par descente récursive en OCaml (construit un AST)",
+          "langage": "ocaml",
+          "objectif": "Construire un arbre de syntaxe abstraite (AST) à partir d'une chaîne arithmétique via récursivité mutuelle E/T/F.",
+          "code": "type token = Int of int | Plus | Minus | Mul | LParen | RParen\ntype expr = Const of int | Add of expr * expr | Sub of expr * expr | MulE of expr * expr\n\nlet tokenize s =\n  let n = String.length s in\n  let rec aux i acc =\n    if i >= n then List.rev acc\n    else match s.[i] with\n      | ' ' | '\\t' -> aux (i + 1) acc\n      | '+' -> aux (i + 1) (Plus :: acc)\n      | '-' -> aux (i + 1) (Minus :: acc)\n      | '*' -> aux (i + 1) (Mul :: acc)\n      | '(' -> aux (i + 1) (LParen :: acc)\n      | ')' -> aux (i + 1) (RParen :: acc)\n      | '0'..'9' ->\n          let j = ref i in\n          while !j < n && s.[!j] >= '0' && s.[!j] <= '9' do incr j done;\n          let v = int_of_string (String.sub s i (!j - i)) in\n          aux !j (Int v :: acc)\n      | c -> failwith (Printf.sprintf \"Caractere invalide: %c\" c)\n  in\n  aux 0 []\n\n(* Grammaire : E -> T (('+'|'-') T)* ; T -> F ('*' F)* ; F -> Int | '(' E ')' *)\nlet rec parse_expr toks =\n  let (e, rest) = parse_term toks in\n  parse_expr_tail e rest\nand parse_expr_tail left = function\n  | Plus :: r -> let (t, r') = parse_term r in parse_expr_tail (Add (left, t)) r'\n  | Minus :: r -> let (t, r') = parse_term r in parse_expr_tail (Sub (left, t)) r'\n  | r -> (left, r)\nand parse_term toks =\n  let (f, rest) = parse_factor toks in\n  parse_term_tail f rest\nand parse_term_tail left = function\n  | Mul :: r -> let (f, r') = parse_factor r in parse_term_tail (MulE (left, f)) r'\n  | r -> (left, r)\nand parse_factor = function\n  | Int v :: r -> (Const v, r)\n  | LParen :: r ->\n      (match parse_expr r with\n       | (e, RParen :: r') -> (e, r')\n       | _ -> failwith \"Parenthese fermante attendue\")\n  | _ -> failwith \"Facteur attendu\"\n\nlet rec eval = function\n  | Const v -> v\n  | Add (a, b) -> eval a + eval b\n  | Sub (a, b) -> eval a - eval b\n  | MulE (a, b) -> eval a * eval b\n\nlet () =\n  match parse_expr (tokenize \"(2 + 3) * (10 - 4) + 5\") with\n  | (ast, []) -> Printf.printf \"AST eval = %d\\n\" (eval ast)\n  | _ -> failwith \"Tokens restants\"",
+          "annotations_lignes": [
+            {
+              "ligne": "25-44",
+              "explication": "Style purement fonctionnel : chaque fonction renvoie (sous_arbre, tokens_restants) sans référence mutable !"
+            },
+            {
+              "ligne": "28-31",
+              "explication": "parse_expr_tail implémente l'associativité à gauche sans récursivité gauche."
+            }
+          ],
+          "complexite": {
+            "temps": "Θ(|s|)",
+            "espace_pile": "O(profondeur de parenthèses) (tail functions en O(1))",
+            "espace_tas": "O(|s|) pour les jetons et l'AST"
+          },
+          "sortie_attendue": "AST eval = 35",
+          "pieges_et_remarques": [
+            "Toujours vérifier que la liste des tokens restants est vide ([]) après parse_expr pour rejeter une entrée mal formée comme `2 + 3 )`."
+          ]
+        }
+      ],
+      "exercices_rapides": [
+        {
+          "enonce": "Étendre parse_factor en C ou OCaml pour supporter le moins unaire (ex. -(3 + 4)).",
+          "indication": "Ajouter : si *p->s == '-', avancer et retourner -parse_factor(p)."
+        }
+      ]
+    }
+  ],
+  "fiches_synthese": {
+    "methodologie_preuve_recursif": [
+      {
+        "etape": 1,
+        "titre": "Spécification",
+        "detail": "Énoncer clairement la précondition (domaine valide des arguments) et la postcondition (propriété vérifiée par le retour)."
+      },
+      {
+        "etape": 2,
+        "titre": "Terminaison",
+        "detail": "Exhiber un variant dans un ensemble bien fondé (ℕ, ℕ² avec <lex, ou taille structurelle d'une liste/arbre) et montrer sa décroissance stricte sur chaque appel récursif."
+      },
+      {
+        "etape": 3,
+        "titre": "Correction partielle",
+        "detail": "Prouver par récurrence simple/forte sur le variant (ou induction structurelle) : cas de base puis hérédité en appliquant l'HI aux sous-appels. Pour un accumulateur, prouver d'abord un invariant généralisé."
+      },
+      {
+        "etape": 4,
+        "titre": "Complexité temporelle",
+        "detail": "Poser l'équation de récurrence T(n) en comptant le coût caché des primitives (@, List.length, copies), puis résoudre via dépliement, substitution ou Master Theorem."
+      },
+      {
+        "etape": 5,
+        "titre": "Complexité spatiale (pile + tas)",
+        "detail": "Distinguer la profondeur de pile (O(1) si TCO garantie en OCaml, sinon hauteur maximale de l'arbre d'appels) et la mémoire allouée sur le tas."
+      }
+    ],
+    "comparatif_recursif_vs_iteratif": [
+      {
+        "critere": "Espace de pile",
+        "non_terminal": "O(profondeur)",
+        "terminal_ocaml": "O(1) garanti (TCO)",
+        "iteratif_c": "O(1) toujours"
+      },
+      {
+        "critere": "Risque Stack Overflow",
+        "non_terminal": "Élevé si profondeur > ~10^5",
+        "terminal_ocaml": "Nul",
+        "iteratif_c": "Nul"
+      },
+      {
+        "critere": "Adéquation aux arbres/AST",
+        "non_terminal": "Très naturelle",
+        "terminal_ocaml": "Exige CPS ou pile explicite",
+        "iteratif_c": "Exige pile explicite"
+      },
+      {
+        "critere": "Preuve formelle",
+        "non_terminal": "Induction directe",
+        "terminal_ocaml": "Invariant d'accumulateur",
+        "iteratif_c": "Invariant de boucle"
+      }
+    ],
+    "complexites_classiques": [
+      {
+        "recurrence": "T(n) = T(n-1) + Θ(1)",
+        "solution": "Θ(n)",
+        "exemple": "fact, length, rev_term"
+      },
+      {
+        "recurrence": "T(n) = T(n-1) + Θ(n)",
+        "solution": "Θ(n²)",
+        "exemple": "rev_naif avec @, tri insertion"
+      },
+      {
+        "recurrence": "T(n) = T(n/2) + Θ(1)",
+        "solution": "Θ(log n)",
+        "exemple": "dicho, exponentiation rapide, Euclide (pire cas)"
+      },
+      {
+        "recurrence": "T(n) = 2T(n/2) + Θ(1)",
+        "solution": "Θ(n)",
+        "exemple": "parcours d'arbre binaire équilibré"
+      },
+      {
+        "recurrence": "T(n) = 2T(n/2) + Θ(n)",
+        "solution": "Θ(n log n)",
+        "exemple": "tri fusion, tri rapide (moyenne)"
+      },
+      {
+        "recurrence": "T(n) = 3T(n/2) + Θ(n)",
+        "solution": "Θ(n^(log₂ 3))",
+        "exemple": "multiplication de Karatsuba"
+      },
+      {
+        "recurrence": "T(n) = 2T(n-1) + Θ(1)",
+        "solution": "Θ(2^n)",
+        "exemple": "Tours de Hanoï, parties d'un ensemble"
+      },
+      {
+        "recurrence": "T(n) = T(n-1) + T(n-2) + Θ(1)",
+        "solution": "Θ(φ^n)",
+        "exemple": "Fibonacci naïf"
+      }
+    ],
+    "erreurs_classiques_concours": [
+      "Oublier un cas de base (ex. [_] dans tri_fusion sur les listes, ou mod == 1 dans exp_mod).",
+      "Utiliser @ en tête récursivement (ex. rev_naif ou parcours d'arbre) → complexité quadratique cachée.",
+      "Vérifier est_abr uniquement sur les fils immédiats au lieu de propager (min, max).",
+      "Appeler deux fois le même sous-problème dans exp_rapide(x, n/2) * exp_rapide(x, n/2) → O(n) au lieu de O(log n) !",
+      "Croire qu'un `if ... then ... else ...` en C garantit la TCO comme OCaml.",
+      "Oublier le free en parcours postfixe en C (use-after-free si free(node) avant free(node->left)).",
+      "Oublier de rétablir l'état global après l'appel récursif dans un backtracking en C.",
+      "Confondre complexité temporelle (nombre total d'appels) et complexité spatiale sur la pile (profondeur maximale)."
+    ]
+  },
+  "exercices_synthese_mp2i": [
+    {
+      "id": "exo-1-parties",
+      "titre": "Ensemble des parties d'une liste (X-ENS / Centrale classique)",
+      "niveau": "Classique MP2I",
+      "enonce": "Écrire une fonction parties : 'a list -> 'a list list qui renvoie toutes les sous-listes d'une liste sans doublon. Donner et prouver la complexité temporelle exacte.",
+      "solution_code_lang": "ocaml",
+      "solution_code": "let rec parties = function\n  | [] -> [[]]\n  | x :: q ->\n      let pq = parties q in\n      let avec_x = List.rev_map (fun s -> x :: s) pq in\n      List.rev_append avec_x pq\n\nlet () =\n  let res = parties [1; 2; 3] in\n  Printf.printf \"Cardinal P([1;2;3]) = %d\\n\" (List.length res)",
+      "preuve": "Pour |l| = n, |parties l| = 2^n. On évite tout appel à @ en utilisant List.rev_map et List.rev_append (tous deux terminaux en O(|pq|)). Récurrence : T(n) = T(n-1) + Θ(2^(n-1)) = Θ(2^n), qui est optimal puisque la sortie elle-même a 2^n éléments (et Θ(n · 2^n) en comptant la taille totale affichée si copiée, ici partage structurel des queues !).",
+      "sortie_attendue": "Cardinal P([1;2;3]) = 8"
+    },
+    {
+      "id": "exo-2-deriv",
+      "titre": "Dérivation symbolique formelle et simplification d'AST (OCaml)",
+      "niveau": "MP2I / Mines-Ponts",
+      "enonce": "Représenter une expression symbolique d'une variable x (constante, variable, +, *, puissance entière) et écrire deriv : expr -> expr calculant sa dérivée formelle.",
+      "solution_code_lang": "ocaml",
+      "solution_code": "type expr =\n  | Const of float\n  | Var\n  | Add of expr * expr\n  | Mul of expr * expr\n  | Pow of expr * int\n\nlet rec deriv = function\n  | Const _ -> Const 0.0\n  | Var -> Const 1.0\n  | Add (u, v) -> Add (deriv u, deriv v)\n  | Mul (u, v) -> Add (Mul (deriv u, v), Mul (u, deriv v))\n  | Pow (u, n) ->\n      if n = 0 then Const 0.0\n      else Mul (Const (float_of_int n), Mul (Pow (u, n - 1), deriv u))\n\nlet rec eval x = function\n  | Const c -> c\n  | Var -> x\n  | Add (u, v) -> eval x u +. eval x v\n  | Mul (u, v) -> eval x u *. eval x v\n  | Pow (u, n) -> (eval x u) ** (float_of_int n)\n\nlet () =\n  (* f(x) = x^3 + 2x => f'(x) = 3x^2 + 2 ; f'(2) = 14 *)\n  let f = Add (Pow (Var, 3), Mul (Const 2.0, Var)) in\n  Printf.printf \"f'(2) = %.1f\\n\" (eval 2.0 (deriv f))",
+      "preuve": "Preuve par induction structurelle sur expr : pour toute fonction dérivable associée ⟦e⟧, ⟦deriv e⟧(x) = ⟦e⟧'(x) (linéarité, Leibniz, règle de la chaîne). Attention : la taille de deriv(e) peut croître exponentiellement sur des produits imbriqués sans simplification ou DAG.",
+      "sortie_attendue": "f'(2) = 14.0"
+    },
+    {
+      "id": "exo-3-levenshtein",
+      "titre": "Distance d'édition de Levenshtein mémoïsée (C)",
+      "niveau": "Intermédiaire / Concours",
+      "enonce": "Calculer la distance d'édition (insertion, suppression, substitution) entre deux chaînes en C par récursivité mémoïsée (top-down).",
+      "solution_code_lang": "c",
+      "solution_code": "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\n\nstatic int min3(int a, int b, int c) {\n    int m = a < b ? a : b;\n    return m < c ? m : c;\n}\n\nstatic int lev_rec(const char *s, const char *t, int i, int j,\n                   int cols, int *memo) {\n    if (i == 0) return j;\n    if (j == 0) return i;\n    int idx = i * cols + j;\n    if (memo[idx] != -1) return memo[idx];\n    int res;\n    if (s[i - 1] == t[j - 1]) {\n        res = lev_rec(s, t, i - 1, j - 1, cols, memo);\n    } else {\n        res = 1 + min3(\n            lev_rec(s, t, i - 1, j, cols, memo),     /* suppression */\n            lev_rec(s, t, i, j - 1, cols, memo),     /* insertion */\n            lev_rec(s, t, i - 1, j - 1, cols, memo)  /* substitution */\n        );\n    }\n    memo[idx] = res;\n    return res;\n}\n\nint levenshtein(const char *s, const char *t) {\n    int n = (int)strlen(s), m = (int)strlen(t);\n    int cols = m + 1;\n    int *memo = malloc((size_t)(n + 1) * (size_t)cols * sizeof(int));\n    if (!memo) exit(EXIT_FAILURE);\n    for (int k = 0; k < (n + 1) * cols; ++k) memo[k] = -1;\n    int ans = lev_rec(s, t, n, m, cols, memo);\n    free(memo);\n    return ans;\n}\n\nint main(void) {\n    printf(\"d('chien', 'niche') = %d\\n\", levenshtein(\"chien\", \"niche\"));\n    printf(\"d('kitten', 'sitting') = %d\\n\", levenshtein(\"kitten\", \"sitting\"));\n    return 0;\n}",
+      "preuve": "Variant : (i + j) ∈ ℕ. Sans mémoïsation : Θ(3^(min(n,m))). Avec le cache memo[i][j] : (n+1)(m+1) états distincts évalués en O(1) chacun ⇒ temps et mémoire Θ(n·m).",
+      "sortie_attendue": "d('chien', 'niche') = 4\nd('kitten', 'sitting') = 3"
+    },
+    {
+      "id": "exo-4-quickselect",
+      "titre": "Sélection du k-ième plus petit élément (Quickselect, C)",
+      "niveau": "Approfondissement / X-ENS",
+      "enonce": "Trouver le k-ième élément (indexé à 0) d'un tableau non trié en temps moyen linéaire O(n) par récursion sur un seul côté de la partition.",
+      "solution_code_lang": "c",
+      "solution_code": "#include <stdio.h>\n\nstatic void swap(int *a, int *b) { int tmp = *a; *a = *b; *b = tmp; }\n\nstatic int partition(int *a, int lo, int hi) {\n    int pivot = a[hi];\n    int i = lo;\n    for (int j = lo; j < hi; ++j) {\n        if (a[j] <= pivot) {\n            swap(&a[i], &a[j]);\n            i++;\n        }\n    }\n    swap(&a[i], &a[hi]);\n    return i;\n}\n\nint quickselect(int *a, int lo, int hi, int k) {\n    if (lo == hi) return a[lo];\n    int p = partition(a, lo, hi);\n    if (k == p) return a[p];\n    if (k < p)  return quickselect(a, lo, p - 1, k);\n    return quickselect(a, p + 1, hi, k);\n}\n\nint main(void) {\n    int a[] = {38, 27, 43, 3, 9, 82, 10};\n    int med = quickselect(a, 0, 6, 3);\n    printf(\"Mediane (k=3) = %d\\n\", med);\n    return 0;\n}",
+      "preuve": "Un seul appel récursif ! Récurrence en moyenne (pivot équilibré) : T(n) = T(n/2) + Θ(n) ⇒ Master Theorem (a=1 < b^d=2) : T(n) = Θ(n) ! Pire cas Θ(n²) sans randomisation ou médiane des médianes.",
+      "sortie_attendue": "Mediane (k=3) = 27"
+    },
+    {
+      "id": "exo-5-reconstruct",
+      "titre": "Reconstruction d'un arbre binaire à partir des parcours préfixe et infixe (OCaml)",
+      "niveau": "Classique Concours MPI",
+      "enonce": "Étant donnés les parcours préfixe et infixe d'un arbre binaire à étiquettes distinctes, reconstruire l'arbre unique.",
+      "solution_code_lang": "ocaml",
+      "solution_code": "type 'a tree = Empty | Node of 'a tree * 'a * 'a tree\n\n(* Coupe une liste autour du premier element egal a r *)\nlet split_at r l =\n  let rec aux acc = function\n    | [] -> failwith \"Element absent\"\n    | x :: q -> if x = r then (List.rev acc, q) else aux (x :: acc) q\n  in\n  aux [] l\n\nlet take_drop k l =\n  let rec aux acc i rest =\n    if i = 0 then (List.rev acc, rest)\n    else match rest with\n      | [] -> failwith \"Liste trop courte\"\n      | x :: q -> aux (x :: acc) (i - 1) q\n  in\n  aux [] k l\n\nlet rec reconstruct pre inf =\n  match pre with\n  | [] -> Empty\n  | r :: pre_rest ->\n      let (inf_g, inf_d) = split_at r inf in\n      let (pre_g, pre_d) = take_drop (List.length inf_g) pre_rest in\n      Node (reconstruct pre_g inf_g, r, reconstruct pre_d inf_d)\n\nlet () =\n  let pre = [10; 5; 2; 7; 15] in\n  let inf = [2; 5; 7; 10; 15] in\n  match reconstruct pre inf with\n  | Node (_, r, Node (_, rd, _)) ->\n      Printf.printf \"racine=%d, fils_droit=%d\\n\" r rd\n  | _ -> assert false",
+      "preuve": "La tête du préfixe est toujours la racine r. Comme les étiquettes sont distinctes, r découpe de façon unique inf en inf_g (taille k) et inf_d. On prend alors les k éléments suivants de pre_rest pour pre_g, le reste pour pre_d. Variant : List.length pre ∈ ℕ. Complexité O(n²) ici (optimisable en O(n) via tableaux d'indices et Hashtbl).",
+      "sortie_attendue": "racine=10, fils_droit=15"
+    }
+  ]
+}

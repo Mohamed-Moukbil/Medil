@@ -12,6 +12,8 @@ import {
   getInformatiqueMp2iChapterNeighbours,
   informatiqueMp2iChapterPath,
 } from "@/lib/content/informatique-mp2i";
+import { MathsRichCourse } from "@/components/content/maths-rich-course";
+import { loadInformatiqueMp2iRichChapter } from "@/lib/content/informatique-mp2i-rich-chapters";
 import { renderRichText } from "@/lib/content/rich-text";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
 
@@ -45,6 +47,10 @@ export default async function InformatiqueMp2iChapterPage({ params }: ChapterPag
   if (!chapter) notFound();
 
   const { previous, next } = getInformatiqueMp2iChapterNeighbours(chapter.id);
+  const richContent =
+    chapter.richContent ?? (await loadInformatiqueMp2iRichChapter(chapter.id));
+  const sectionCount =
+    richContent?.sections.length ?? chapter.richSectionCount ?? chapter.sections.length;
   const programmeUrl = INFORMATIQUE_MP2I_COURSE.sources[0]?.url;
 
   return (
@@ -89,8 +95,8 @@ export default async function InformatiqueMp2iChapterPage({ params }: ChapterPag
             </p>
             <div className="maths-course-facts">
               <span>
-                <strong>{chapter.sections.length}</strong>
-                <small>section{chapter.sections.length === 1 ? "" : "s"}</small>
+                <strong>{sectionCount}</strong>
+                <small>section{sectionCount === 1 ? "" : "s"}</small>
               </span>
               <span>
                 <strong>{chapter.number}</strong>
@@ -132,7 +138,10 @@ export default async function InformatiqueMp2iChapterPage({ params }: ChapterPag
             </ul>
           </div>
 
-          {chapter.sections.map((section) => (
+          {richContent ? (
+            <MathsRichCourse content={richContent} />
+          ) : (
+            chapter.sections.map((section) => (
             <section
               className="maths-section-block"
               id={`${chapter.id}-${section.id}`}
@@ -163,7 +172,8 @@ export default async function InformatiqueMp2iChapterPage({ params }: ChapterPag
                 </div>
               </div>
             </section>
-          ))}
+            ))
+          )}
 
           <nav className="maths-course-pager" aria-label="Navigation entre les chapitres">
             {previous ? (

@@ -1,0 +1,1357 @@
+{
+  "metadata": {
+    "title": "Types et abstraction",
+    "subtitle": "Cours complet d'Informatique — CPGE MP2I (OCaml & C11)",
+    "level": "CPGE MP2I (1ère année)",
+    "subject": "Informatique — Programme officiel MP2I",
+    "languages": [
+      "OCaml",
+      "C11"
+    ],
+    "version": "1.0.0",
+    "language": "fr",
+    "estimated_study_time_minutes": 300,
+    "prerequisites": [
+      "Syntaxe de base d'OCaml (let, fonctions récursives, filtrage simple) et du C (fonctions, boucles, tableaux, pointeurs de base)",
+      "Représentation binaire des entiers et notions élémentaires de complexité asymptotique (O, amorti)",
+      "Raisonnement par récurrence et induction structurelle"
+    ],
+    "learning_objectives": [
+      "Expliquer le rôle d'un système de types statique fort et distinguer inférence (OCaml) et annotations explicites (C)",
+      "Maîtriser les conversions, débordements et limites de représentation mémoire (complément à deux, IEEE 754, alignement de struct)",
+      "Concevoir et manipuler des types produits, sommes, polymorphes ('a option, result) et récursifs (listes, arbres, AST)",
+      "Spécifier un Type Abstrait de Données (TAD) par sa signature, ses préconditions/postconditions et ses invariants de représentation",
+      "Séparer interface et implémentation via la compilation séparée (.h/.c avec pointeur opaque en C ; .mli/.ml et foncteurs en OCaml)",
+      "Comparer polymorphisme paramétrique (OCaml) et généricité par void * / callbacks (C)",
+      "Éviter les bugs classiques de mémoire, de partage (aliasing), de mutabilité et de sûreté de typage"
+    ],
+    "format_conventions": {
+      "code_blocks": "Chaque bloc contient : id, language ('c', 'ocaml', 'makefile', 'bash'), title, filename, difficulty, tags, code, expected_output_or_signature, explanation, complexity.",
+      "illustrations": "Chaque illustration inclut un rendu SVG autonome (champ 'svg') ET une alternative ASCII lisible en terminal (champ 'ascii').",
+      "animations": "Chaque animation combine un SVG animé autonome (CSS @keyframes / SMIL dans 'svg') et une séquence 'frames' étape par étape pour une lecture interactive ou manuelle."
+    }
+  },
+  "table_of_contents": [
+    {
+      "module_id": "m1_fondements_typage",
+      "number": 1,
+      "title": "Fondements du typage et représentation mémoire",
+      "duration_minutes": 45
+    },
+    {
+      "module_id": "m2_types_composes_algebriques",
+      "number": 2,
+      "title": "Types composés, algébriques et récursifs",
+      "duration_minutes": 55
+    },
+    {
+      "module_id": "m3_tad_specification",
+      "number": 3,
+      "title": "Types Abstraits de Données (TAD) et invariants",
+      "duration_minutes": 55
+    },
+    {
+      "module_id": "m4_modularite_compilation",
+      "number": 4,
+      "title": "Modularité, encapsulation et compilation séparée",
+      "duration_minutes": 55
+    },
+    {
+      "module_id": "m5_polymorphisme_ordre_superieur",
+      "number": 5,
+      "title": "Polymorphisme, généricité et fonctions d'ordre supérieur",
+      "duration_minutes": 45
+    },
+    {
+      "module_id": "m6_memoire_mutabilite_pieges",
+      "number": 6,
+      "title": "Mémoire, mutabilité contrôlée et pièges classiques",
+      "duration_minutes": 45
+    }
+  ],
+  "modules": [
+    {
+      "id": "m1_fondements_typage",
+      "number": 1,
+      "title": "Fondements du typage et représentation mémoire",
+      "summary": "Comprendre le rôle d'un système de types, distinguer le typage statique fort d'OCaml du typage plus permissif du C, et maîtriser la représentation machine (entiers signés/non signés, IEEE 754, alignement).",
+      "duration_minutes": 45,
+      "concepts": [
+        {
+          "id": "c1_systeme_types",
+          "title": "Qu'est-ce qu'un type et pourquoi typer ?",
+          "theory_markdown": "Un **type** associe un ensemble de valeurs admissibles (avec une représentation mémoire donnée) à un ensemble d'opérations licites et à leur sémantique. Un système de types est une discipline syntaxique vérifiée par le compilateur (**typage statique**) ou à l'exécution (**typage dynamique**) garantissant qu'aucune opération n'est appliquée à des données incompatibles.\n\nTrois fonctions majeures en MP2I :\n1. **Sûreté (Safety)** : « Un programme bien typé ne peut pas mal tourner » (Robin Milner, *progress* & *preservation*). Les erreurs de type sont détectées avant l'exécution.\n2. **Abstraction & Documentation** : Une signature `float -> float -> float` ou `bool pile_empiler(pile_t *p, int x);` forme un contrat lisible et vérifié mécaniquement.\n3. **Efficacité** : Le compilateur connaît exactement la taille mémoire (`sizeof`) et l'alignement des données, sans étiquetage dynamique coûteux en C.",
+          "formal_definitions": [
+            "Typage statique : vérification des types à la compilation (C, OCaml, Rust).",
+            "Typage fort : interdiction des conversions implicites dangereuses et des accès hors représentation (OCaml). En C, le typage est statique mais relativement faible (conversions implicites `int <-> double`, transtypage de `void *`, dépassements mémoire possibles).",
+            "Inférence de types (Hindley-Milner) : en OCaml, le compilateur déduit automatiquement le type le plus général (type principal) sans annotation obligatoire."
+          ],
+          "key_rules": [
+            "En OCaml, aucun opérateur arithmétique n'est surchargé : `+`, `-`, `*`, `/` pour `int` ; `+.`, `-.`, `*.`, `/.` pour `float`.",
+            "En C, toujours privilégier `<stdint.h>` (`int32_t`, `uint64_t`, `size_t`) lorsque la taille exacte compte.",
+            "En C, le dépassement entier non signé est défini modulo $2^n$ ; le dépassement entier signé est un **comportement indéfini (Undefined Behavior, UB)**."
+          ],
+          "pitfalls": [
+            "En C, `int a = -1; unsigned int b = 1; if (a < b)` est FAUX (`a` est promu en `unsigned int`, devenant $2^{32}-1$).",
+            "En C, `0.1 + 0.2 == 0.3` vaut `false` en IEEE 754 `double` : comparer avec une tolérance relative/absolue `fabs(x - y) <= eps`.",
+            "En OCaml, `int` est codé sur 63 bits (sur architecture 64 bits : 1 bit réservé au ramasse-miettes GC), pas 64 bits !",
+            "En OCaml, `=` teste l'égalité structurelle, tandis que `==` teste l'égalité physique (même adresse). Ne jamais utiliser `==` par erreur."
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m1_c_types_limites",
+          "language": "c",
+          "title": "Types de largeur fixe, promotions entières et flottants IEEE 754",
+          "filename": "types_base.c",
+          "difficulty": "Fondamental",
+          "tags": [
+            "stdint",
+            "overflow",
+            "ieee754",
+            "sizeof",
+            "promotion"
+          ],
+          "code": "#include <stdio.h>\n#include <stdint.h>\n#include <inttypes.h>\n#include <stdbool.h>\n#include <math.h>\n\n/* Comparaison sûre de deux flottants double précision */\nbool presque_egal(double a, double b, double eps_abs, double eps_rel) {\n    double diff = fabs(a - b);\n    if (diff <= eps_abs) return true;\n    double max_ab = fmax(fabs(a), fabs(b));\n    return diff <= eps_rel * max_ab;\n}\n\nint main(void) {\n    /* 1. Tailles exactes et affichage portable */\n    printf(\"sizeof(int32_t) = %zu o, sizeof(size_t) = %zu o\\n\",\n           sizeof(int32_t), sizeof(size_t));\n    int64_t grand = INT64_MAX;\n    printf(\"INT64_MAX = %\" PRId64 \"\\n\", grand);\n\n    /* 2. Débordement non signé : défini modulo 2^8 = 256 */\n    uint8_t u = 255;\n    u = (uint8_t)(u + 1);\n    printf(\"uint8_t: 255 + 1 = %\" PRIu8 \" (wrap modulo 256)\\n\", u);\n\n    /* 3. Piège de la promotion entière (signed vers unsigned) */\n    int a = -1;\n    unsigned int b = 1U;\n    printf(\"-1 < 1U vaut %s en C (a promu en unsigned !)\\n\",\n           (a < b) ? \"true\" : \"false\");\n    /* Comparaison correcte : tester le signe d'abord */\n    bool vrai_inf = (a < 0) || ((unsigned int)a < b);\n    printf(\"Comparaison correcte (-1 < 1) : %s\\n\", vrai_inf ? \"true\" : \"false\");\n\n    /* 4. Division entière vs flottante */\n    int p = 7, q = 2;\n    printf(\"7 / 2 = %d | (double)7 / 2 = %.2f\\n\", p / q, (double)p / q);\n\n    /* 5. Imprécision binaire IEEE 754 */\n    double s = 0.1 + 0.2;\n    printf(\"0.1 + 0.2 == 0.3 ? %s (diff = %.3e)\\n\",\n           (s == 0.3) ? \"true\" : \"false\", fabs(s - 0.3));\n    printf(\"presque_egal(0.1+0.2, 0.3) ? %s\\n\",\n           presque_egal(s, 0.3, 1e-12, 1e-9) ? \"true\" : \"false\");\n\n    return 0;\n}",
+          "expected_output_or_signature": "sizeof(int32_t) = 4 o, sizeof(size_t) = 8 o\nINT64_MAX = 9223372036854775807\nuint8_t: 255 + 1 = 0 (wrap modulo 256)\n-1 < 1U vaut false en C (a promu en unsigned !)\nComparaison correcte (-1 < 1) : true\n7 / 2 = 3 | (double)7 / 2 = 3.50\n0.1 + 0.2 == 0.3 ? false (diff = 5.551e-17)\npresque_egal(0.1+0.2, 0.3) ? true",
+          "explanation": "Compilez avec : gcc -std=c11 -Wall -Wextra -Wconversion -Wsign-compare types_base.c -lm. L'option -Wsign-compare détecte immédiatement le piège (a < b).",
+          "complexity": "O(1)"
+        },
+        {
+          "id": "m1_c_padding",
+          "language": "c",
+          "title": "Alignement mémoire et padding dans les structures C",
+          "filename": "alignement.c",
+          "difficulty": "Intermédiaire",
+          "tags": [
+            "struct",
+            "sizeof",
+            "offsetof",
+            "alignof"
+          ],
+          "code": "#include <stdio.h>\n#include <stddef.h>\n#include <stdalign.h>\n\ntypedef struct {\n    char a;   /* offset 0, puis 3 octets de padding */\n    int b;    /* offset 4 (aligné sur 4) */\n    char c;   /* offset 8, puis 3 octets de padding final */\n} mauvais_t;\n\ntypedef struct {\n    int b;    /* offset 0 (4 octets) */\n    char a;   /* offset 4 (1 octet) */\n    char c;   /* offset 5 (1 octet), puis 2 octets de padding */\n} bon_t;\n\nint main(void) {\n    printf(\"mauvais_t: sizeof=%zu, alignof=%zu (offsets: a=%zu, b=%zu, c=%zu)\\n\",\n           sizeof(mauvais_t), alignof(mauvais_t),\n           offsetof(mauvais_t, a), offsetof(mauvais_t, b), offsetof(mauvais_t, c));\n\n    printf(\"bon_t:     sizeof=%zu, alignof=%zu (offsets: b=%zu, a=%zu, c=%zu)\\n\",\n           sizeof(bon_t), alignof(bon_t),\n           offsetof(bon_t, b), offsetof(bon_t, a), offsetof(bon_t, c));\n    return 0;\n}",
+          "expected_output_or_signature": "mauvais_t: sizeof=12, alignof=4 (offsets: a=0, b=4, c=8)\nbon_t:     sizeof=8, alignof=4 (offsets: b=0, a=4, c=5)",
+          "explanation": "Les champs doivent généralement être alignés sur un multiple de leur taille. Trier les champs par taille décroissante réduit la taille des structures (crucial sur de grands tableaux de millions d'éléments).",
+          "complexity": "O(1)"
+        },
+        {
+          "id": "m1_ocaml_base_inference",
+          "language": "ocaml",
+          "title": "Typage statique fort, opérateurs distincts et inférence Hindley-Milner",
+          "filename": "types_inference.ml",
+          "difficulty": "Fondamental",
+          "tags": [
+            "ocaml",
+            "inference",
+            "operators",
+            "unit",
+            "equality"
+          ],
+          "code": "(* Aucune annotation obligatoire : OCaml infère le type le plus général *)\n\nlet carre x = x * x\n(* val carre : int -> int *)\n\nlet carre_f x = x *. x\n(* val carre_f : float -> float *)\n\nlet moyenne a b = (a +. b) /. 2.0\n(* val moyenne : float -> float -> float *)\n\n(* Conversion explicite obligatoire entre int et float *)\nlet hypothenuse_entiers (a : int) (b : int) : float =\n  let af = float_of_int a in\n  let bf = float_of_int b in\n  sqrt (af *. af +. bf *. bf)\n\n(* Fonctions polymorphes inférées automatiquement *)\nlet identite x = x\n(* val identite : 'a -> 'a *)\n\nlet compose f g x = f (g x)\n(* val compose : ('a -> 'b) -> ('c -> 'a) -> 'c -> 'b *)\n\n(* Le type unit représente l'absence de valeur utile (effets de bord) *)\nlet afficher_resultat (nom : string) (v : float) : unit =\n  Printf.printf \"%s = %.4f\\n\" nom v\n\n(* Différence fondamentale entre = (structurelle) et == (physique) *)\nlet demo_egalite () =\n  let s1 = \"mp2i\" ^ \"_info\" in\n  let s2 = \"mp2i_info\" in\n  let eq_struct = (s1 = s2) in   (* true : même contenu *)\n  let eq_phys   = (s1 == s2) in  (* false (souvent) : deux blocs distincts *)\n  Printf.printf \"structurelle: %b | physique: %b\\n\" eq_struct eq_phys;\n  Printf.printf \"int max = %d (63 bits signes sur machine 64 bits)\\n\" max_int",
+          "expected_output_or_signature": "val carre : int -> int\nval carre_f : float -> float\nval moyenne : float -> float -> float\nval hypothenuse_entiers : int -> int -> float\nval identite : 'a -> 'a\nval compose : ('a -> 'b) -> ('c -> 'a) -> 'c -> 'b\nval afficher_resultat : string -> float -> unit\nval demo_egalite : unit -> unit",
+          "explanation": "L'inférence détecte l'usage de * donc fixe x : int. Pour compose, aucune opération concrète n'est faite sur les valeurs, donc OCaml infère les variables de types 'a, 'b, 'c. Attention : dans les branches d'un if/then/else, les deux branches doivent avoir EXACTEMENT le même type.",
+          "complexity": "Inférence quasi-linéaire en pratique (complète EXPTIME dans le pire cas pathologique)"
+        },
+        {
+          "id": "m1_ocaml_unit_et_annotations",
+          "language": "ocaml",
+          "title": "Distinguer l'entier positif et l'arrondi : erreur de typage typique corrigée",
+          "filename": "types_conversions.ml",
+          "difficulty": "Fondamental",
+          "tags": [
+            "ocaml",
+            "conversion",
+            "erreur_type",
+            "float",
+            "int"
+          ],
+          "code": "(* ERREUR CLASSIQUE (ne compile pas) :\n   let inverse n = if n = 0 then 0.0 else 1 / n\n   Erreur : 1 / n a le type int, alors que la branche then a le type float ! *)\n\n(* Version 1 : conversion explicite *)\nlet inverse_float (n : int) : float =\n  if n = 0 then 0.0\n  else 1.0 /. float_of_int n\n\n(* Version 2 (idiomatique MP2I) : type option pour expliciter l'erreur *)\nlet inverse_sur (n : int) : float option =\n  if n = 0 then None\n  else Some (1.0 /. float_of_int n)\n\nlet () =\n  match inverse_sur 4 with\n  | None -> print_endline \"Division par zero\"\n  | Some r -> Printf.printf \"1/4 = %.2f\\n\" r",
+          "expected_output_or_signature": "1/4 = 0.25",
+          "explanation": "En OCaml, `float option` force l'appelant à gérer le cas `n = 0` dès la compilation grâce au filtrage exhaustif : impossible d'oublier une erreur ou d'obtenir une valeur sentinelle silencieuse (comme `0.0` ou `-1`).",
+          "complexity": "O(1)"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m1_mem",
+          "type": "svg_and_ascii",
+          "title": "Complément à deux (int8_t) et padding de struct en C",
+          "description": "Montre comment la même suite de 8 bits (11010110) représente -42 en int8_t et 214 en uint8_t, et comment l'ordre des champs modifie la taille d'une structure C.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 290\" width=\"760\" height=\"290\" font-family=\"ui-monospace, Menlo, Consolas, monospace\">\n  <rect width=\"760\" height=\"290\" fill=\"#f8fafc\" rx=\"12\"/>\n  <text x=\"24\" y=\"34\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Représentation mémoire : Complément à deux (int8_t) &amp; Alignement de struct (C)</text>\n  <!-- int8_t -42 -->\n  <text x=\"24\" y=\"68\" font-size=\"13\" font-weight=\"600\" fill=\"#334155\">1. Entier signé -42 sur 8 bits (complément à deux : -128 + 64 + 16 + 4 + 2 = -42)</text>\n  <g transform=\"translate(24,80)\">\n    <rect x=\"0\" y=\"0\" width=\"60\" height=\"44\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"30\" y=\"27\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#991b1b\">1</text>\n    <text x=\"30\" y=\"60\" text-anchor=\"middle\" font-size=\"11\" fill=\"#991b1b\">-128</text>\n    <rect x=\"64\" y=\"0\" width=\"60\" height=\"44\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"94\" y=\"27\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#075985\">1</text>\n    <text x=\"94\" y=\"60\" text-anchor=\"middle\" font-size=\"11\" fill=\"#075985\">+64</text>\n    <rect x=\"128\" y=\"0\" width=\"60\" height=\"44\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"158\" y=\"27\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#475569\">0</text>\n    <text x=\"158\" y=\"60\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">+32</text>\n    <rect x=\"192\" y=\"0\" width=\"60\" height=\"44\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"222\" y=\"27\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#075985\">1</text>\n    <text x=\"222\" y=\"60\" text-anchor=\"middle\" font-size=\"11\" fill=\"#075985\">+16</text>\n    <rect x=\"256\" y=\"0\" width=\"60\" height=\"44\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"286\" y=\"27\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#475569\">0</text>\n    <text x=\"286\" y=\"60\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">+8</text>\n    <rect x=\"320\" y=\"0\" width=\"60\" height=\"44\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"350\" y=\"27\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#075985\">1</text>\n    <text x=\"350\" y=\"60\" text-anchor=\"middle\" font-size=\"11\" fill=\"#075985\">+4</text>\n    <rect x=\"384\" y=\"0\" width=\"60\" height=\"44\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"414\" y=\"27\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#075985\">1</text>\n    <text x=\"414\" y=\"60\" text-anchor=\"middle\" font-size=\"11\" fill=\"#075985\">+2</text>\n    <rect x=\"448\" y=\"0\" width=\"60\" height=\"44\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"478\" y=\"27\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#475569\">0</text>\n    <text x=\"478\" y=\"60\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">+1</text>\n    <text x=\"530\" y=\"27\" font-size=\"13\" fill=\"#334155\">→ uint8_t : 214</text>\n    <text x=\"530\" y=\"47\" font-size=\"13\" fill=\"#991b1b\">→ int8_t  : -42</text>\n  </g>\n  <!-- struct padding -->\n  <text x=\"24\" y=\"176\" font-size=\"13\" font-weight=\"600\" fill=\"#334155\">2. Alignement en mémoire : struct Mauvais { char a; int b; char c; } → 12 octets (vs struct Bon → 8 octets)</text>\n  <g transform=\"translate(24,190)\">\n    <text x=\"0\" y=\"18\" font-size=\"11\" fill=\"#64748b\">Mauvais :</text>\n    <rect x=\"75\" y=\"0\" width=\"44\" height=\"30\" fill=\"#bbf7d0\" stroke=\"#16a34a\" rx=\"3\"/><text x=\"97\" y=\"20\" text-anchor=\"middle\" font-size=\"12\" fill=\"#14532d\">a</text>\n    <rect x=\"121\" y=\"0\" width=\"136\" height=\"30\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-dasharray=\"4 2\" rx=\"3\"/><text x=\"189\" y=\"20\" text-anchor=\"middle\" font-size=\"11\" fill=\"#991b1b\">padding (3 o)</text>\n    <rect x=\"259\" y=\"0\" width=\"180\" height=\"30\" fill=\"#bfdbfe\" stroke=\"#2563eb\" rx=\"3\"/><text x=\"349\" y=\"20\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1e3a8a\">b : int (4 o)</text>\n    <rect x=\"441\" y=\"0\" width=\"44\" height=\"30\" fill=\"#bbf7d0\" stroke=\"#16a34a\" rx=\"3\"/><text x=\"463\" y=\"20\" text-anchor=\"middle\" font-size=\"12\" fill=\"#14532d\">c</text>\n    <rect x=\"487\" y=\"0\" width=\"136\" height=\"30\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-dasharray=\"4 2\" rx=\"3\"/><text x=\"555\" y=\"20\" text-anchor=\"middle\" font-size=\"11\" fill=\"#991b1b\">padding (3 o)</text>\n    <text x=\"640\" y=\"20\" font-size=\"12\" font-weight=\"700\" fill=\"#991b1b\">12 o</text>\n  </g>\n  <g transform=\"translate(24,234)\">\n    <text x=\"0\" y=\"18\" font-size=\"11\" fill=\"#64748b\">Bon :</text>\n    <rect x=\"75\" y=\"0\" width=\"180\" height=\"30\" fill=\"#bfdbfe\" stroke=\"#2563eb\" rx=\"3\"/><text x=\"165\" y=\"20\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1e3a8a\">b : int (4 o)</text>\n    <rect x=\"257\" y=\"0\" width=\"44\" height=\"30\" fill=\"#bbf7d0\" stroke=\"#16a34a\" rx=\"3\"/><text x=\"279\" y=\"20\" text-anchor=\"middle\" font-size=\"12\" fill=\"#14532d\">a</text>\n    <rect x=\"303\" y=\"0\" width=\"44\" height=\"30\" fill=\"#bbf7d0\" stroke=\"#16a34a\" rx=\"3\"/><text x=\"325\" y=\"20\" text-anchor=\"middle\" font-size=\"12\" fill=\"#14532d\">c</text>\n    <rect x=\"349\" y=\"0\" width=\"90\" height=\"30\" fill=\"#fde68a\" stroke=\"#d97706\" stroke-dasharray=\"4 2\" rx=\"3\"/><text x=\"394\" y=\"20\" text-anchor=\"middle\" font-size=\"11\" fill=\"#92400e\">pad (2 o)</text>\n    <text x=\"456\" y=\"20\" font-size=\"12\" font-weight=\"700\" fill=\"#15803d\">8 o (-33%)</text>\n  </g>\n</svg>",
+          "ascii": "int8_t (-42) vs uint8_t (214) :\n  Bit :   [ 1 ] [ 1 ] [ 0 ] [ 1 ] [ 0 ] [ 1 ] [ 1 ] [ 0 ]\n  Poids : -128   +64   +32   +16    +8    +4    +2    +1   (int8_t)\n\nAlignement C :\n  struct Mauvais { char a; int b; char c; } -> [a][pad][pad][pad][  b (4o)  ][c][pad][pad][pad] = 12 octets\n  struct Bon     { int b; char a; char c; } -> [  b (4o)  ][a][c][pad][pad]                     =  8 octets"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m1_overflow",
+          "title": "Dépassement arithmétique modulaire sur uint8_t",
+          "type": "svg_animated_and_frames",
+          "duration_seconds": 6,
+          "description": "Visualisation circulaire de l'arithmétique modulo 256 lorsqu'un uint8_t passe de 255 à 0.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 220\" width=\"700\" height=\"220\" font-family=\"ui-monospace, Menlo, Consolas, monospace\">\n  <style>\n    @keyframes needleSpin {\n      0%, 15% { transform: rotate(315deg); }\n      35% { transform: rotate(335deg); }\n      55% { transform: rotate(355deg); }\n      75%, 100% { transform: rotate(378deg); }\n    }\n    @keyframes fade0 { 0%,24%{opacity:1} 25%,100%{opacity:0} }\n    @keyframes fade1 { 0%,24%{opacity:0} 25%,49%{opacity:1} 50%,100%{opacity:0} }\n    @keyframes fade2 { 0%,49%{opacity:0} 50%,74%{opacity:1} 75%,100%{opacity:0} }\n    @keyframes fade3 { 0%,74%{opacity:0} 75%,100%{opacity:1} }\n    .needle { transform-origin: 140px 115px; animation: needleSpin 6s ease-in-out infinite; }\n    .s0 { animation: fade0 6s infinite; }\n    .s1 { animation: fade1 6s infinite; }\n    .s2 { animation: fade2 6s infinite; }\n    .s3 { animation: fade3 6s infinite; }\n  </style>\n  <rect width=\"700\" height=\"220\" fill=\"#0f172a\" rx=\"12\"/>\n  <text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"700\" fill=\"#f8fafc\">Arithmétique modulaire : uint8_t (modulo 256) lors de l'incrémentation</text>\n  <circle cx=\"140\" cy=\"115\" r=\"70\" fill=\"none\" stroke=\"#334155\" stroke-width=\"10\"/>\n  <circle cx=\"140\" cy=\"115\" r=\"70\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\" stroke-dasharray=\"10 6\"/>\n  <text x=\"140\" y=\"38\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\">0 (0x00)</text>\n  <text x=\"226\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#94a3b8\">64</text>\n  <text x=\"140\" y=\"205\" text-anchor=\"middle\" font-size=\"11\" fill=\"#94a3b8\">128</text>\n  <text x=\"50\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#94a3b8\">192</text>\n  <text x=\"80\" y=\"60\" text-anchor=\"middle\" font-size=\"11\" fill=\"#f59e0b\">253</text>\n  <g class=\"needle\">\n    <line x1=\"140\" y1=\"115\" x2=\"140\" y2=\"52\" stroke=\"#f43f5e\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n  </g>\n  <circle cx=\"140\" cy=\"115\" r=\"6\" fill=\"#f8fafc\"/>\n  <rect x=\"290\" y=\"55\" width=\"380\" height=\"125\" fill=\"#1e293b\" stroke=\"#475569\" rx=\"8\"/>\n  <text x=\"312\" y=\"88\" font-size=\"14\" fill=\"#94a3b8\">uint8_t x;</text>\n  <g class=\"s0\">\n    <text x=\"312\" y=\"120\" font-size=\"18\" font-weight=\"700\" fill=\"#fde047\">x = 253  (0b11111101)</text>\n    <text x=\"312\" y=\"152\" font-size=\"13\" fill=\"#cbd5e1\">État initial avant dépassement</text>\n  </g>\n  <g class=\"s1\">\n    <text x=\"312\" y=\"120\" font-size=\"18\" font-weight=\"700\" fill=\"#fb923c\">x = 254  (0b11111110)</text>\n    <text x=\"312\" y=\"152\" font-size=\"13\" fill=\"#cbd5e1\">x = (uint8_t)(x + 1)</text>\n  </g>\n  <g class=\"s2\">\n    <text x=\"312\" y=\"120\" font-size=\"18\" font-weight=\"700\" fill=\"#f43f5e\">x = 255  (0b11111111) MAX</text>\n    <text x=\"312\" y=\"152\" font-size=\"13\" fill=\"#fca5a5\">Prochain +1 : retenue sur bit 8 tronquée !</text>\n  </g>\n  <g class=\"s3\">\n    <text x=\"312\" y=\"120\" font-size=\"18\" font-weight=\"700\" fill=\"#38bdf8\">x = 0    (0b00000000) WRAP !</text>\n    <text x=\"312\" y=\"152\" font-size=\"13\" fill=\"#7dd3fc\">Défini en C pour unsigned (mod 2^8). UB pour signed !</text>\n  </g>\n</svg>",
+          "frames": [
+            {
+              "step": 1,
+              "code": "uint8_t x = 253;",
+              "binary": "11111101",
+              "decimal": 253,
+              "note": "Valeur initiale."
+            },
+            {
+              "step": 2,
+              "code": "x = (uint8_t)(x + 1);",
+              "binary": "11111110",
+              "decimal": 254,
+              "note": "Incrémentation normale."
+            },
+            {
+              "step": 3,
+              "code": "x = (uint8_t)(x + 1);",
+              "binary": "11111111",
+              "decimal": 255,
+              "note": "Valeur maximale UINT8_MAX atteinte."
+            },
+            {
+              "step": 4,
+              "code": "x = (uint8_t)(x + 1);",
+              "binary": "00000000",
+              "decimal": 0,
+              "note": "Retenue perdue : retour exact à 0 (défini en C pour unsigned ; UB pour int8_t)."
+            }
+          ]
+        }
+      ],
+      "comparison_table": {
+        "title": "OCaml vs C : profil des systèmes de types",
+        "headers": [
+          "Critère",
+          "OCaml",
+          "C (C11)"
+        ],
+        "rows": [
+          [
+            "Vérification",
+            "Statique (compilation)",
+            "Statique (compilation)"
+          ],
+          [
+            "Force du typage",
+            "Fort (pas de cast implicite)",
+            "Faible (promotions, void *, casts)"
+          ],
+          [
+            "Inférence",
+            "Complète (Hindley-Milner)",
+            "Aucune (annotations obligatoires)"
+          ],
+          [
+            "Entier de base",
+            "int (63 bits sur CPU 64 bits)",
+            "int (souvent 32 bits), stdint.h"
+          ],
+          [
+            "Gestion mémoire",
+            "Automatique (Garbage Collector)",
+            "Manuelle (malloc / free)"
+          ],
+          [
+            "Surcharge opérateurs",
+            "Non (+ vs +.)",
+            "Oui (+ fonctionne sur int, float, ptr)"
+          ]
+        ]
+      },
+      "mini_exercises": [
+        {
+          "question": "Quel est le type inféré en OCaml de : let f g x = g (g x) ?",
+          "answer": "('a -> 'a) -> 'a -> 'a. Comme la sortie de g est repassée en entrée de g, le domaine et le codomaine de g doivent être unifiés à la même variable de type 'a."
+        },
+        {
+          "question": "Pourquoi la boucle `for (size_t i = n - 1; i >= 0; i--)` est-elle une boucle infinie en C ?",
+          "answer": "size_t est non signé : l'expression `i >= 0` est toujours vraie ! Après `i = 0`, `i--` produit `SIZE_MAX`. Utiliser `for (size_t i = n; i-- > 0; )`."
+        }
+      ]
+    },
+    {
+      "id": "m2_types_composes_algebriques",
+      "number": 2,
+      "title": "Types composés, algébriques et récursifs",
+      "summary": "Construire de nouveaux types à partir de types existants : produits (tuples, struct, records), sommes (constructeurs OCaml, unions étiquetées C), types options/result et types récursifs avec induction structurelle.",
+      "duration_minutes": 55,
+      "concepts": [
+        {
+          "id": "c2_algebriques",
+          "title": "Algèbre des types : Produit (×) et Somme (+)",
+          "theory_markdown": "La dénomination « types algébriques » provient du dénombrement (cardinal) de leurs valeurs possibles :\n- **Type produit** $A \\times B$ : tuple `(a, b)`, enregistrement `{ x : A; y : B }`, ou `struct` en C. Cardinal : $|A \\times B| = |A| \\cdot |B|$.\n- **Type somme** $A + B$ : union disjointe (somme étiquetée). En OCaml, `type t = CasA of A | CasB of B`. Cardinal : $|A + B| = |A| + |B|$.\n- **Type neutre / vide** : `unit` ($|\\text{unit}| = 1$), et type vide non habité ($|0| = 0$).\n- **Type récursif** : un type dont au moins un constructeur se réfère à lui-même (ex: `'a list` $= 1 + 'a \\times 'a \\text{ list}$). Les fonctions qui consomment un type récursif se prouvent par **induction structurelle**.",
+          "formal_definitions": [
+            "Type `'a option = None | Some of 'a` : cardinal $|A| + 1$. Modélise une valeur potentiellement absente sans pointeur NULL.",
+            "Type `('a, 'e) result = Ok of 'a | Error of 'e` : modélise un calcul pouvant échouer avec un message ou code d'erreur typé.",
+            "Principe d'induction structurelle sur un type récursif T : si P est vraie pour tous les constructeurs non récursifs (cas de base) et si, pour chaque constructeur récursif, P sur les sous-valeurs entraîne P sur la valeur construite, alors P est vraie pour toute valeur finie de T."
+          ],
+          "key_rules": [
+            "Activez `-w +8` (ou défaut OCaml) : un `match` non exhaustif génère un avertissement précieux à corriger immédiatement.",
+            "En C, une `union` seule n'est PAS une union disjointe sûre : il faut TOUJOURS l'encapsuler dans une `struct` contenant un champ `enum tag` discriminant.",
+            "Préférez les constructeurs exhaustifs plutôt qu'un attrape-tout `_ ->` lorsque vous voulez que le compilateur signale les oublis après ajout d'un nouveau constructeur."
+          ],
+          "pitfalls": [
+            "En OCaml, `type t = A of int * int` (constructeur à 2 arguments) diffère légèrement en représentation de `A of (int * int)` (1 argument paire), même si la syntaxe de motif est proche.",
+            "En C, oublier de libérer récursivement les sous-arbres d'une `struct expr` provoque une fuite mémoire ; libérer deux fois le même nœud partagé provoque un double-free."
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m2_ocaml_records_sommes",
+          "language": "ocaml",
+          "title": "Enregistrements, types sommes, option et result en OCaml",
+          "filename": "types_algebriques.ml",
+          "difficulty": "Fondamental",
+          "tags": [
+            "record",
+            "sum_type",
+            "option",
+            "result",
+            "pattern_matching"
+          ],
+          "code": "(* 1. Type produit nommé : enregistrement (immuable par défaut) *)\ntype point = { x : float; y : float }\n\nlet translater (p : point) (dx : float) (dy : float) : point =\n  { x = p.x +. dx; y = p.y +. dy }\n\n(* Mise à jour fonctionnelle : crée un nouveau record en copiant les autres champs *)\nlet deplacer_x (p : point) (nouv_x : float) : point =\n  { p with x = nouv_x }\n\n(* 2. Type somme (union discriminée sûre) *)\ntype forme =\n  | Point of point\n  | Cercle of { centre : point; rayon : float }\n  | Rectangle of { coin : point; largeur : float; hauteur : float }\n\nlet pi = Float.pi\n\n(* Filtrage exhaustif avec vérification statique du compilateur *)\nlet aire (f : forme) : float =\n  match f with\n  | Point _ -> 0.0\n  | Cercle { rayon; _ } -> pi *. rayon *. rayon\n  | Rectangle { largeur; hauteur; _ } -> largeur *. hauteur\n\n(* 3. Gestion typée des erreurs avec ('a, 'e) result *)\ntype err_math = DivisionParZero | RacineNegative\n\nlet diviser (a : float) (b : float) : (float, err_math) result =\n  if b = 0.0 then Error DivisionParZero else Ok (a /. b)\n\nlet racine (x : float) : (float, err_math) result =\n  if x < 0.0 then Error RacineNegative else Ok (sqrt x)\n\n(* Composition monadique propre avec Result.bind (ou let* ) *)\nlet ( let* ) = Result.bind\n\nlet calculer_ratio_sqrt (a : float) (b : float) : (float, err_math) result =\n  let* q = diviser a b in\n  let* r = racine q in\n  Ok r\n\n(* 4. Recherche sûre retournant 'a option (pas de sentinelle -1 !) *)\nlet rec indice_de (x : 'a) (lst : 'a list) : int option =\n  match lst with\n  | [] -> None\n  | t :: _ when t = x -> Some 0\n  | _ :: q -> Option.map (fun i -> i + 1) (indice_de x q)\n\nlet () =\n  let c = Cercle { centre = { x = 0.; y = 0. }; rayon = 2.0 } in\n  Printf.printf \"Aire du cercle = %.4f\\n\" (aire c);\n  begin match calculer_ratio_sqrt 9.0 4.0 with\n  | Ok v -> Printf.printf \"sqrt(9/4) = %.2f\\n\" v\n  | Error DivisionParZero -> print_endline \"Erreur: division par zero\"\n  | Error RacineNegative -> print_endline \"Erreur: racine negative\"\n  end;\n  match indice_de 42 [10; 42; 7] with\n  | Some i -> Printf.printf \"42 trouve a l'indice %d\\n\" i\n  | None -> print_endline \"Absent\" ",
+          "expected_output_or_signature": "Aire du cercle = 12.5664\nsqrt(9/4) = 1.50\n42 trouve a l'indice 1",
+          "explanation": "L'opérateur de liaison `let*` (OCaml >= 4.08) permet d'enchaîner des opérations susceptibles d'échouer sans pyramide de `match` imbriqués. Toute erreur court-circuite immédiatement la suite.",
+          "complexity": "indice_de : O(n) temps et O(n) pile (version non terminale ; on peut passer un accumulateur pour O(1) pile)."
+        },
+        {
+          "id": "m2_ocaml_ast",
+          "language": "ocaml",
+          "title": "Arbre de syntaxe abstraite (AST) : évaluation, dérivation symbolique et simplification",
+          "filename": "ast_expr.ml",
+          "difficulty": "Concours MP2I",
+          "tags": [
+            "ast",
+            "type_recursif",
+            "induction",
+            "filtrage",
+            "symbolique"
+          ],
+          "code": "(* Type récursif d'expressions arithmétiques *)\ntype op = Add | Sub | Mul | Div\n\ntype expr =\n  | Const of int\n  | Var of string\n  | Bin of op * expr * expr\n\n(* Exception dédiée pour l'évaluation si variable absente ou div par 0 *)\nexception Eval_error of string\n\nlet eval_op o v1 v2 =\n  match o with\n  | Add -> v1 + v2\n  | Sub -> v1 - v2\n  | Mul -> v1 * v2\n  | Div -> if v2 = 0 then raise (Eval_error \"Division par zero\") else v1 / v2\n\n(* Évaluation dans un environnement associatif (string * int) list *)\nlet rec eval (env : (string * int) list) (e : expr) : int =\n  match e with\n  | Const n -> n\n  | Var x -> (\n      match List.assoc_opt x env with\n      | Some v -> v\n      | None -> raise (Eval_error (\"Variable inconnue : \" ^ x)))\n  | Bin (o, g, d) -> eval_op o (eval env g) (eval env d)\n\n(* Simplification algébrique locale par filtrage imbriqué (bottom-up) *)\nlet rec simplifier (e : expr) : expr =\n  match e with\n  | Const _ | Var _ -> e\n  | Bin (o, g, d) -> (\n      match (o, simplifier g, simplifier d) with\n      | Add, Const 0, x | Add, x, Const 0 -> x\n      | Sub, x, Const 0 -> x\n      | Mul, Const 0, _ | Mul, _, Const 0 -> Const 0\n      | Mul, Const 1, x | Mul, x, Const 1 -> x\n      | Div, x, Const 1 -> x\n      (* Constant folding : pré-évaluation statique *)\n      | (Add | Sub | Mul as op'), Const a, Const b -> Const (eval_op op' a b)\n      | o', g', d' -> Bin (o', g', d'))\n\n(* Dérivation formelle par rapport à la variable v *)\nlet rec derive (v : string) (e : expr) : expr =\n  match e with\n  | Const _ -> Const 0\n  | Var x -> if x = v then Const 1 else Const 0\n  | Bin (Add, g, d) -> Bin (Add, derive v g, derive v d)\n  | Bin (Sub, g, d) -> Bin (Sub, derive v g, derive v d)\n  | Bin (Mul, g, d) ->\n      Bin (Add, Bin (Mul, derive v g, d), Bin (Mul, g, derive v d))\n  | Bin (Div, g, d) ->\n      Bin (Div,\n           Bin (Sub, Bin (Mul, derive v g, d), Bin (Mul, g, derive v d)),\n           Bin (Mul, d, d))\n\n(* Affichage infixe lisible *)\nlet rec to_string = function\n  | Const n -> string_of_int n\n  | Var x -> x\n  | Bin (o, g, d) ->\n      let sym = match o with Add -> \"+\" | Sub -> \"-\" | Mul -> \"*\" | Div -> \"/\" in\n      Printf.sprintf \"(%s %s %s)\" (to_string g) sym (to_string d)\n\n(* Preuve par induction structurelle : taille = 2 * nb_ops + 1 *)\nlet rec taille = function\n  | Const _ | Var _ -> 1\n  | Bin (_, g, d) -> 1 + taille g + taille d\n\nlet () =\n  (* f(x) = x * x + 3 * x *)\n  let x = Var \"x\" in\n  let f = Bin (Add, Bin (Mul, x, x), Bin (Mul, Const 3, x)) in\n  let df = simplifier (derive \"x\" f) in\n  Printf.printf \"f(x)  = %s (taille=%d)\\n\" (to_string f) (taille f);\n  Printf.printf \"f'(x) = %s\\n\" (to_string df);\n  Printf.printf \"f(4)  = %d | f'(4) = %d\\n\"\n    (eval [(\"x\", 4)] f) (eval [(\"x\", 4)] df)",
+          "expected_output_or_signature": "f(x)  = ((x * x) + (3 * x)) (taille=7)\nf'(x) = ((x + x) + 3)\nf(4)  = 28 | f'(4) = 11",
+          "explanation": "C'est l'archétype du sujet MP2I : un type récursif modélise la syntaxe, le filtrage imbriqué permet le constant folding et les règles algébriques, et chaque fonction est naturellement récursive sur la structure (terminaison immédiate car la taille des sous-arbres décroît strictement).",
+          "complexity": "eval, derive, simplifier, taille : O(|e|) temps linéaire en le nombre de nœuds (attention : taille de l'arbre dérivé peut exploser exponentiellement pour Mul/Div imbriqués si non partagé en DAG !)."
+        },
+        {
+          "id": "m2_c_tagged_union_ast",
+          "language": "c",
+          "title": "Équivalent C d'un type somme récursif : union étiquetée + Option + libération propre",
+          "filename": "ast_c.c",
+          "difficulty": "Concours MP2I",
+          "tags": [
+            "union",
+            "enum",
+            "tagged_union",
+            "malloc",
+            "free",
+            "assert"
+          ],
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <assert.h>\n\n/* 1. Simuler int option en C sans valeur sentinelle */\ntypedef struct {\n    bool has_value;\n    int value;\n} int_option_t;\n\nstatic inline int_option_t opt_none(void) {\n    return (int_option_t){ .has_value = false, .value = 0 };\n}\nstatic inline int_option_t opt_some(int v) {\n    return (int_option_t){ .has_value = true, .value = v };\n}\n\n/* 2. Type somme étiqueté pour AST arithmétique */\ntypedef enum { EXPR_CONST, EXPR_BINOP } expr_kind_t;\ntypedef enum { OP_ADD, OP_SUB, OP_MUL, OP_DIV } op_t;\n\ntypedef struct expr expr_t;\nstruct expr {\n    expr_kind_t kind;\n    union {\n        int constant;\n        struct {\n            op_t op;\n            expr_t *left;\n            expr_t *right;\n        } binop;\n    } data;\n};\n\nstatic expr_t *make_const(int v) {\n    expr_t *e = malloc(sizeof(*e));\n    if (e == NULL) { perror(\"malloc\"); exit(EXIT_FAILURE); }\n    e->kind = EXPR_CONST;\n    e->data.constant = v;\n    return e;\n}\n\nstatic expr_t *make_binop(op_t op, expr_t *left, expr_t *right) {\n    assert(left != NULL && right != NULL);\n    expr_t *e = malloc(sizeof(*e));\n    if (e == NULL) { perror(\"malloc\"); exit(EXIT_FAILURE); }\n    e->kind = EXPR_BINOP;\n    e->data.binop.op = op;\n    e->data.binop.left = left;\n    e->data.binop.right = right;\n    return e;\n}\n\n/* Évaluation sûre retournant int_option_t (gère division par 0) */\nint_option_t expr_eval(const expr_t *e) {\n    assert(e != NULL);\n    switch (e->kind) {\n        case EXPR_CONST:\n            return opt_some(e->data.constant);\n        case EXPR_BINOP: {\n            int_option_t lv = expr_eval(e->data.binop.left);\n            if (!lv.has_value) return opt_none();\n            int_option_t rv = expr_eval(e->data.binop.right);\n            if (!rv.has_value) return opt_none();\n            switch (e->data.binop.op) {\n                case OP_ADD: return opt_some(lv.value + rv.value);\n                case OP_SUB: return opt_some(lv.value - rv.value);\n                case OP_MUL: return opt_some(lv.value * rv.value);\n                case OP_DIV:\n                    return (rv.value == 0) ? opt_none() : opt_some(lv.value / rv.value);\n            }\n        }\n    }\n    assert(false && \"Tag invalide\");\n    return opt_none();\n}\n\n/* Libération post-ordre obligatoire en C (aucun GC) */\nvoid expr_free(expr_t *e) {\n    if (e == NULL) return;\n    if (e->kind == EXPR_BINOP) {\n        expr_free(e->data.binop.left);\n        expr_free(e->data.binop.right);\n    }\n    free(e);\n}\n\nint main(void) {\n    /* (2 + 3) * (7 - 4) = 15 */\n    expr_t *e = make_binop(\n        OP_MUL,\n        make_binop(OP_ADD, make_const(2), make_const(3)),\n        make_binop(OP_SUB, make_const(7), make_const(4))\n    );\n    int_option_t res = expr_eval(e);\n    if (res.has_value) {\n        printf(\"Resultat = %d\\n\", res.value);\n    } else {\n        printf(\"Erreur d'evaluation (division par zero)\\n\");\n    }\n    expr_free(e); /* Libère les 7 nœuds */\n    return 0;\n}",
+          "expected_output_or_signature": "Resultat = 15",
+          "explanation": "Comparez la concision d'OCaml et la verbosité (plus gestion explicite de mémoire et de tags) en C ! Notez l'usage de `sizeof(*e)` (robuste si le type de `e` change) et de `const expr_t *` pour garantir que `expr_eval` ne modifie pas l'arbre.",
+          "complexity": "expr_eval : O(n), expr_free : O(n), espace auxiliaire : O(hauteur)."
+        },
+        {
+          "id": "m2_ocaml_listes_recursivite_term",
+          "language": "ocaml",
+          "title": "Listes récursives : version naïve vs récursivité terminale (O(1) pile)",
+          "filename": "listes_tail_rec.ml",
+          "difficulty": "Intermédiaire",
+          "tags": [
+            "tail_recursion",
+            "accumulateur",
+            "list",
+            "stack_overflow"
+          ],
+          "code": "(* Version NON terminale : déborde la pile pour n > ~300 000 selon ulimit *)\nlet rec map_naif f = function\n  | [] -> []\n  | t :: q -> f t :: map_naif f q (* appel pas en position terminale à cause de :: *)\n\n(* Version TERMINALE : constante en espace pile grâce à un accumulateur *)\nlet rev_map_term f lst =\n  let rec aux acc = function\n    | [] -> acc\n    | t :: q -> aux (f t :: acc) q\n  in\n  aux [] lst\n\nlet map_term f lst = List.rev (rev_map_term f lst)\n\n(* Aplatissement récursif terminal d'un arbre binaire en parcours infixe *)\ntype 'a arbre = Vide | Noeud of 'a arbre * 'a * 'a arbre\n\nlet infixe_term (a : 'a arbre) : 'a list =\n  let rec aux t acc =\n    match t with\n    | Vide -> acc\n    | Noeud (g, x, d) ->\n        (* Astuce : accumuler d'abord le sous-arbre droit dans acc ! *)\n        aux g (x :: aux d acc)\n  in\n  aux a []\n\nlet () =\n  let grand = List.init 1_000_000 (fun i -> i) in\n  let carres = map_term (fun x -> x * x) grand in\n  Printf.printf \"len=%d, 10e=%d\\n\" (List.length carres) (List.nth carres 10)",
+          "expected_output_or_signature": "len=1000000, 10e=100",
+          "explanation": "L'optimisation de récursion terminale (TCO) transforme `aux` en boucle en langage machine : zéro risque de `Stack_overflow`. Attention dans `infixe_term` : l'appel `aux d acc` n'est pas terminal (seul `aux g` l'est), donc la pile croît comme la hauteur de l'arbre.",
+          "complexity": "map_term : O(n) temps, O(1) pile (heap O(n)). infixe_term : O(n) temps sans jamais utiliser de concaténation `@` quadratique !"
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m2_ast",
+          "type": "svg_and_ascii",
+          "title": "AST algébrique OCaml et représentation mémoire d'une union étiquetée C",
+          "description": "Correspondance directe entre l'arbre des constructeurs OCaml et la struct { enum tag; union data; } en C.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 280\" width=\"760\" height=\"280\" font-family=\"ui-monospace, Menlo, Consolas, monospace\">\n  <rect width=\"760\" height=\"280\" fill=\"#f8fafc\" rx=\"12\"/>\n  <text x=\"24\" y=\"32\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Type algébrique récursif : AST de (2 + 3) * (7 - 4) et union étiquetée en C</text>\n  <!-- Arbre AST -->\n  <line x1=\"200\" y1=\"82\" x2=\"115\" y2=\"145\" stroke=\"#64748b\" stroke-width=\"2.5\"/>\n  <line x1=\"200\" y1=\"82\" x2=\"285\" y2=\"145\" stroke=\"#64748b\" stroke-width=\"2.5\"/>\n  <line x1=\"115\" y1=\"145\" x2=\"65\" y2=\"215\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"115\" y1=\"145\" x2=\"165\" y2=\"215\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"285\" y1=\"145\" x2=\"235\" y2=\"215\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"285\" y1=\"145\" x2=\"335\" y2=\"215\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <rect x=\"155\" y=\"60\" width=\"90\" height=\"36\" rx=\"18\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <text x=\"200\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#1e3a8a\">Mul</text>\n  <rect x=\"75\" y=\"128\" width=\"80\" height=\"34\" rx=\"17\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"2\"/>\n  <text x=\"115\" y=\"150\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#075985\">Add</text>\n  <rect x=\"245\" y=\"128\" width=\"80\" height=\"34\" rx=\"17\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"2\"/>\n  <text x=\"285\" y=\"150\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#075985\">Sub</text>\n  <circle cx=\"65\" cy=\"222\" r=\"22\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"65\" y=\"227\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#14532d\">2</text>\n  <circle cx=\"165\" cy=\"222\" r=\"22\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"165\" y=\"227\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#14532d\">3</text>\n  <circle cx=\"235\" cy=\"222\" r=\"22\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"235\" y=\"227\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#14532d\">7</text>\n  <circle cx=\"335\" cy=\"222\" r=\"22\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"335\" y=\"227\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#14532d\">4</text>\n  <text x=\"200\" y=\"264\" text-anchor=\"middle\" font-size=\"12\" fill=\"#475569\">Mul (Add (Const 2, Const 3), Sub (Const 7, Const 4))</text>\n  <!-- Mémoire C union étiquetée -->\n  <g transform=\"translate(410,60)\">\n    <text x=\"0\" y=\"12\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">Union étiquetée en C (struct expr)</text>\n    <rect x=\"0\" y=\"26\" width=\"320\" height=\"44\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\" rx=\"4\"/>\n    <text x=\"16\" y=\"53\" font-size=\"13\" font-weight=\"700\" fill=\"#92400e\">tag : enum expr_kind (CONST | BINOP)</text>\n    <rect x=\"0\" y=\"74\" width=\"320\" height=\"90\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\" rx=\"4\"/>\n    <text x=\"16\" y=\"96\" font-size=\"12\" font-weight=\"700\" fill=\"#334155\">union data (mémoire partagée = max)</text>\n    <rect x=\"14\" y=\"106\" width=\"136\" height=\"44\" fill=\"#dcfce7\" stroke=\"#16a34a\" rx=\"4\"/>\n    <text x=\"82\" y=\"126\" text-anchor=\"middle\" font-size=\"11\" fill=\"#14532d\">si CONST :</text>\n    <text x=\"82\" y=\"142\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#14532d\">int val;</text>\n    <rect x=\"162\" y=\"106\" width=\"144\" height=\"44\" fill=\"#dbeafe\" stroke=\"#2563eb\" rx=\"4\"/>\n    <text x=\"234\" y=\"126\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e3a8a\">si BINOP :</text>\n    <text x=\"234\" y=\"142\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">op, *gauche, *droite</text>\n    <text x=\"0\" y=\"192\" font-size=\"11\" fill=\"#dc2626\">Danger C : rien n'empêche de lire</text>\n    <text x=\"0\" y=\"207\" font-size=\"11\" fill=\"#dc2626\">data.binop quand tag == CONST !</text>\n  </g>\n</svg>",
+          "ascii": "AST de (2 + 3) * (7 - 4) :\n          Mul\n         /   \\\n       Add   Sub\n      /  \\   /  \\\n     2   3  7   4\n\nEn C :\n  +-------------------------------+\n  | tag : EXPR_CONST | EXPR_BINOP |\n  +---------------+---------------+\n  | int constant  | op, *l, *r    |  (union : même emplacement mémoire)\n  +---------------+---------------+"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m2_ast_eval",
+          "title": "Évaluation récursive de (2 + 3) * (7 - 4)",
+          "type": "svg_animated_and_frames",
+          "duration_seconds": 8,
+          "description": "Déroulement visuel du filtrage et de la remontée des valeurs dans l'AST.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 240\" width=\"720\" height=\"240\" font-family=\"ui-monospace, Menlo, Consolas, monospace\">\n  <style>\n    @keyframes stepA { 0%,24%{opacity:1} 25%,100%{opacity:0.25} }\n    @keyframes stepB { 0%,24%{opacity:0.25} 25%,49%{opacity:1} 50%,100%{opacity:0.25} }\n    @keyframes stepC { 0%,49%{opacity:0.25} 50%,74%{opacity:1} 75%,100%{opacity:0.25} }\n    @keyframes stepD { 0%,74%{opacity:0.25} 75%,100%{opacity:1} }\n    @keyframes msgA { 0%,24%{opacity:1} 25%,100%{opacity:0} }\n    @keyframes msgB { 0%,24%{opacity:0} 25%,49%{opacity:1} 50%,100%{opacity:0} }\n    @keyframes msgC { 0%,49%{opacity:0} 50%,74%{opacity:1} 75%,100%{opacity:0} }\n    @keyframes msgD { 0%,74%{opacity:0} 75%,100%{opacity:1} }\n    .boxA{animation:stepA 8s infinite} .boxB{animation:stepB 8s infinite}\n    .boxC{animation:stepC 8s infinite} .boxD{animation:stepD 8s infinite}\n    .tA{animation:msgA 8s infinite} .tB{animation:msgB 8s infinite}\n    .tC{animation:msgC 8s infinite} .tD{animation:msgD 8s infinite}\n  </style>\n  <rect width=\"720\" height=\"240\" fill=\"#0f172a\" rx=\"12\"/>\n  <text x=\"24\" y=\"32\" font-size=\"15\" font-weight=\"700\" fill=\"#f8fafc\">Réduction récursive (eval) de (2 + 3) * (7 - 4) par filtrage</text>\n  <g class=\"boxA\" transform=\"translate(24,58)\">\n    <rect width=\"150\" height=\"86\" rx=\"8\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"75\" y=\"28\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\">Étape 1</text>\n    <text x=\"75\" y=\"52\" text-anchor=\"middle\" font-size=\"13\" fill=\"#f8fafc\">(2+3) * (7-4)</text>\n    <text x=\"75\" y=\"72\" text-anchor=\"middle\" font-size=\"11\" fill=\"#94a3b8\">match Mul</text>\n  </g>\n  <text x=\"186\" y=\"106\" font-size=\"18\" fill=\"#64748b\">→</text>\n  <g class=\"boxB\" transform=\"translate(200,58)\">\n    <rect width=\"150\" height=\"86\" rx=\"8\" fill=\"#1e293b\" stroke=\"#a78bfa\" stroke-width=\"2\"/>\n    <text x=\"75\" y=\"28\" text-anchor=\"middle\" font-size=\"12\" fill=\"#a78bfa\">Étape 2</text>\n    <text x=\"75\" y=\"52\" text-anchor=\"middle\" font-size=\"13\" fill=\"#f8fafc\">5 * (7-4)</text>\n    <text x=\"75\" y=\"72\" text-anchor=\"middle\" font-size=\"11\" fill=\"#94a3b8\">eval Add = 2+3</text>\n  </g>\n  <text x=\"362\" y=\"106\" font-size=\"18\" fill=\"#64748b\">→</text>\n  <g class=\"boxC\" transform=\"translate(376,58)\">\n    <rect width=\"150\" height=\"86\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"2\"/>\n    <text x=\"75\" y=\"28\" text-anchor=\"middle\" font-size=\"12\" fill=\"#fbbf24\">Étape 3</text>\n    <text x=\"75\" y=\"52\" text-anchor=\"middle\" font-size=\"13\" fill=\"#f8fafc\">5 * 3</text>\n    <text x=\"75\" y=\"72\" text-anchor=\"middle\" font-size=\"11\" fill=\"#94a3b8\">eval Sub = 7-4</text>\n  </g>\n  <text x=\"538\" y=\"106\" font-size=\"18\" fill=\"#64748b\">→</text>\n  <g class=\"boxD\" transform=\"translate(552,58)\">\n    <rect width=\"144\" height=\"86\" rx=\"8\" fill=\"#14532d\" stroke=\"#4ade80\" stroke-width=\"2\"/>\n    <text x=\"72\" y=\"28\" text-anchor=\"middle\" font-size=\"12\" fill=\"#4ade80\">Résultat</text>\n    <text x=\"72\" y=\"58\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\" fill=\"#f0fdf4\">15</text>\n    <text x=\"72\" y=\"76\" text-anchor=\"middle\" font-size=\"11\" fill=\"#bbf7d0\">5 * 3</text>\n  </g>\n  <rect x=\"24\" y=\"168\" width=\"672\" height=\"50\" rx=\"8\" fill=\"#1e293b\" stroke=\"#334155\"/>\n  <text class=\"tA\" x=\"42\" y=\"198\" font-size=\"13\" fill=\"#7dd3fc\">Motif matché : Mul (g, d) → évalue récursivement g puis d avant de multiplier.</text>\n  <text class=\"tB\" x=\"42\" y=\"198\" font-size=\"13\" fill=\"#ddd6fe\">Motif matché : Add (Const 2, Const 3) → cas de base Const retournent 2 et 3 → somme 5.</text>\n  <text class=\"tC\" x=\"42\" y=\"198\" font-size=\"13\" fill=\"#fde68a\">Motif matché : Sub (Const 7, Const 4) → cas de base Const retournent 7 et 4 → diff 3.</text>\n  <text class=\"tD\" x=\"42\" y=\"198\" font-size=\"13\" fill=\"#86efac\">Remontée finale : eval (Mul ...) = 5 * 3 = 15. Terminaison prouvée par induction sur la taille.</text>\n</svg>",
+          "frames": [
+            {
+              "step": 1,
+              "expr": "Mul(Add(2,3), Sub(7,4))",
+              "action": "Match Bin(Mul, g, d) : descendre à gauche."
+            },
+            {
+              "step": 2,
+              "expr": "5 * Sub(7,4)",
+              "action": "eval(Add(Const 2, Const 3)) = 2 + 3 = 5."
+            },
+            {
+              "step": 3,
+              "expr": "5 * 3",
+              "action": "eval(Sub(Const 7, Const 4)) = 7 - 4 = 3."
+            },
+            {
+              "step": 4,
+              "expr": "15",
+              "action": "Retour final 5 * 3 = 15."
+            }
+          ]
+        }
+      ],
+      "comparison_table": {
+        "title": "Types composés : OCaml vs C",
+        "headers": [
+          "Concept",
+          "OCaml",
+          "C11"
+        ],
+        "rows": [
+          [
+            "Produit anonyme",
+            "int * string (tuple)",
+            "Absent (déclarer une struct)"
+          ],
+          [
+            "Produit nommé",
+            "type p = { x : int; y : int }",
+            "typedef struct { int x; int y; } p_t;"
+          ],
+          [
+            "Somme / Union sûre",
+            "type s = A of int | B of float",
+            "struct { enum tag; union { ... }; } (manuel)"
+          ],
+          [
+            "Absence de valeur",
+            "'a option (None / Some x)",
+            "NULL (pointeurs) ou struct { bool ok; T v; }"
+          ],
+          [
+            "Filtrage exhaustif",
+            "match ... with (vérifié)",
+            "switch sur enum (sans contrôle des champs d'union)"
+          ]
+        ]
+      },
+      "mini_exercises": [
+        {
+          "question": "Quel est le cardinal d'un type défini par `type t = A of bool | B of (bool * bool)` ?",
+          "answer": "2 + (2 * 2) = 6 valeurs distinctes."
+        },
+        {
+          "question": "Pourquoi ne faut-il jamais utiliser `l1 @ [x]` dans une boucle récursive pour construire une liste en OCaml ?",
+          "answer": "L'opérateur `@` copie entièrement `l1` à chaque étape (O(|l1|)), rendant l'algorithme globalement quadratique O(n²). On consigne `x :: acc` en O(1) puis on fait `List.rev acc` à la fin."
+        }
+      ]
+    },
+    {
+      "id": "m3_tad_specification",
+      "number": 3,
+      "title": "Types Abstraits de Données (TAD) et invariants",
+      "summary": "Séparer le « quoi » (spécification, axiomes, pré/postconditions) du « comment » (représentation concrète et invariants). Maîtriser les deux grands classiques MP2I : rationnels normalisés et file FIFO (deux piles en OCaml, tableau circulaire en C).",
+      "duration_minutes": 55,
+      "concepts": [
+        {
+          "id": "c3_spec_invariants",
+          "title": "Spécification, contrats et invariants de représentation",
+          "theory_markdown": "Un **Type Abstrait de Données (TAD)** est défini uniquement par :\n1. Un **ensemble de noms de types** abstraits (ex : `'a file`).\n2. Une **signature** d'opérations classées en *constructeurs* (`vide`, `enfiler`), *observateurs* (`est_vide`, `tete`, `longueur`) et *destructeurs/transformateurs* (`defiler`).\n3. Une **sémantique** exprimée sous forme de **préconditions** (ex : `defiler` exige `not (est_vide f)`), de **postconditions** et d'**axiomes algébriques** (ex : `defiler (enfiler vide x) = (x, vide)`).\n\nUn **invariant de représentation** est une propriété $I(r)$ portant sur la représentation concrète interne qui doit :\n- Être vraie pour toute valeur créée par un constructeur de base (`vide`, `creer`).\n- Être préservée par toutes les opérations exportées.\n- Être **inobservable** de l'extérieur mais utilisée pour prouver la correction et la complexité !",
+          "formal_definitions": [
+            "Invariant d'une file à deux piles `(avant, arriere)` : `avant = [] ==> arriere = []`. Conséquence immédiate : `est_vide` se teste en O(1) par `avant = []`, et `tete` lit simplement le sommet de `avant` en O(1).",
+            "Invariant d'un rationnel `(num, den)` : `den > 0 && pgcd(|num|, den) = 1`. Conséquence immédiate : l'égalité structurelle OCaml `=` coïncide avec l'égalité mathématique des rationnels !",
+            "Analyse amortie (méthode du potentiel) pour la file à deux piles : Φ(avant, arriere) = |arriere|. Chaque `enfiler` augmente Φ de +1 (coût amorti 2). Chaque retournement de taille k consomme Φ de k pour payer le coût réel k (coût amorti 1)."
+          ],
+          "key_rules": [
+            "Si la représentation n'est pas masquée par une signature (`.mli`) ou un pointeur opaque (`.h`), un utilisateur peut casser l'invariant (ex: créer un rationnel `2/4` ou `1/0`).",
+            "En C, toujours écrire une fonction `static bool invariant_valide(const struct_t *s)` appelée par `assert(...)` en debug."
+          ],
+          "pitfalls": [
+            "Pour la file à deux piles persistante : si un client conserve une ancienne version `f0` juste avant le retournement et appelle `defiler f0` N fois en boucle, le coût devient O(n) à chaque appel ! La borne O(1) amortie vaut pour une utilisation linéaire (éphémère) ; il faut des flux paresseux (*lazy lists*) pour O(1) amorti persistant.",
+            "Dans un buffer circulaire C, ne pas confondre `head == tail` entre file vide et file pleine : stocker explicitement `size_t len` supprime toute ambiguïté et rend `est_vide` / `est_pleine` triviaux."
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m3_ocaml_rationnel",
+          "language": "ocaml",
+          "title": "TAD Rationnel avec invariant de forme irréductible (smart constructor)",
+          "filename": "rationnel.ml",
+          "difficulty": "Fondamental",
+          "tags": [
+            "tad",
+            "invariant",
+            "pgcd",
+            "smart_constructor",
+            "module"
+          ],
+          "code": "module type RATIONNEL = sig\n  type t\n  exception Denominateur_nul\n  val make : int -> int -> t           (* lève Denominateur_nul si d = 0 *)\n  val of_int : int -> t\n  val numerateur : t -> int\n  val denominateur : t -> int\n  val add : t -> t -> t\n  val mul : t -> t -> t\n  val equal : t -> t -> bool\n  val to_string : t -> string\nend\n\nmodule Rationnel : RATIONNEL = struct\n  (* Invariant : den > 0 et pgcd(|num|, den) = 1 *)\n  type t = { num : int; den : int }\n\n  exception Denominateur_nul\n\n  let rec pgcd a b =\n    let a, b = abs a, abs b in\n    if b = 0 then a else pgcd b (a mod b)\n\n  (* Constructeur intelligent maintenant l'invariant par construction *)\n  let make n d =\n    if d = 0 then raise Denominateur_nul\n    else if n = 0 then { num = 0; den = 1 }\n    else\n      let g = pgcd n d in\n      let signe = if d < 0 then -1 else 1 in\n      { num = signe * (n / g); den = signe * (d / g) }\n\n  let of_int n = { num = n; den = 1 }\n  let numerateur r = r.num\n  let denominateur r = r.den\n\n  let add a b = make (a.num * b.den + b.num * a.den) (a.den * b.den)\n  let mul a b = make (a.num * b.num) (a.den * b.den)\n\n  (* Grâce à la forme canonique (invariant), = est exact ! *)\n  let equal a b = (a.num = b.num) && (a.den = b.den)\n\n  let to_string r =\n    if r.den = 1 then string_of_int r.num\n    else Printf.sprintf \"%d/%d\" r.num r.den\nend\n\nlet () =\n  let a = Rationnel.make 2 (-4) in     (* -1/2 *)\n  let b = Rationnel.make 3 6 in        (*  1/2 *)\n  let s = Rationnel.add a b in         (*  0   *)\n  Printf.printf \"%s + %s = %s (egal a 0 ? %b)\\n\"\n    (Rationnel.to_string a) (Rationnel.to_string b)\n    (Rationnel.to_string s) (Rationnel.equal s (Rationnel.of_int 0))",
+          "expected_output_or_signature": "-1/2 + 1/2 = 0 (egal a 0 ? true)",
+          "explanation": "Grâce à `module Rationnel : RATIONNEL`, le type `t` est abstrait à l'extérieur : aucun code client ne peut écrire `{ num = 2; den = 4 }` ni `{ num = 1; den = 0 }`. L'invariant devient une certitude mathématique.",
+          "complexity": "make / add / mul : O(log(min(|n|, |d|))) (algorithme d'Euclide)."
+        },
+        {
+          "id": "m3_ocaml_file_deux_piles",
+          "language": "ocaml",
+          "title": "File fonctionnelle à deux piles (Okasaki) en O(1) amorti",
+          "filename": "file_okasaki.ml",
+          "difficulty": "Concours MP2I",
+          "tags": [
+            "file",
+            "fifo",
+            "amorti",
+            "invariant",
+            "tad",
+            "ocaml"
+          ],
+          "code": "module type FILE = sig\n  type 'a t\n  val vide : 'a t\n  val est_vide : 'a t -> bool\n  val enfiler : 'a -> 'a t -> 'a t\n  val defiler : 'a t -> ('a * 'a t) option\n  val tete : 'a t -> 'a option\n  val to_list : 'a t -> 'a list\nend\n\nmodule FileDeuxPiles : FILE = struct\n  (* Représentation : file logique = avant @ List.rev arriere\n     Invariant : avant = [] ==> arriere = [] *)\n  type 'a t = { avant : 'a list; arriere : 'a list }\n\n  let vide = { avant = []; arriere = [] }\n\n  (* Grâce à l'invariant, est_vide est en O(1) sans tester arriere *)\n  let est_vide f =\n    match f.avant with\n    | [] -> true\n    | _ :: _ -> false\n\n  (* Normalisation rétablissant l'invariant si avant est vide *)\n  let normaliser av ar =\n    match av with\n    | [] -> { avant = List.rev ar; arriere = [] }\n    | _ :: _ -> { avant = av; arriere = ar }\n\n  let enfiler x f =\n    normaliser f.avant (x :: f.arriere)\n\n  let tete f =\n    match f.avant with\n    | [] -> None\n    | x :: _ -> Some x\n\n  let defiler f =\n    match f.avant with\n    | [] -> None\n    | x :: q -> Some (x, normaliser q f.arriere)\n\n  let to_list f = f.avant @ List.rev f.arriere\nend\n\nlet () =\n  let f0 = FileDeuxPiles.vide in\n  let f1 = FileDeuxPiles.enfiler 1 (FileDeuxPiles.enfiler 2 (FileDeuxPiles.enfiler 3 f0)) in\n  (* Ordre FIFO : 3 entré en premier -> sortira en premier ! *)\n  let rec vider f acc =\n    match FileDeuxPiles.defiler f with\n    | None -> List.rev acc\n    | Some (x, f') -> vider f' (x :: acc)\n  in\n  let out = vider f1 [] in\n  List.iter (fun x -> Printf.printf \"%d \" x) out;\n  print_newline ()",
+          "expected_output_or_signature": "3 2 1",
+          "explanation": "Sujet favori des oraux de MP2I ! Chaque élément subit exactement 1 ajout dans `arriere`, au plus 1 déplacement par `List.rev`, et 1 retrait de `avant`. Coût total d'une séquence de m opérations partant de `vide` : O(m).",
+          "complexity": "est_vide / tete / enfiler : O(1) pire cas. defiler : O(1) amorti (O(n) pire cas lors du retournement)."
+        },
+        {
+          "id": "m3_c_file_circulaire",
+          "language": "c",
+          "title": "File circulaire bornée en C avec vérification explicite des invariants",
+          "filename": "file_circulaire.c",
+          "difficulty": "Intermédiaire",
+          "tags": [
+            "file",
+            "buffer_circulaire",
+            "c11",
+            "assert",
+            "invariant"
+          ],
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <assert.h>\n\ntypedef struct {\n    int *data;\n    size_t cap;   /* capacité totale (> 0) */\n    size_t head;  /* indice du prochain élément à défiler : 0 <= head < cap */\n    size_t len;   /* nombre courant d'éléments : 0 <= len <= cap */\n} file_circ_t;\n\nstatic bool file_invariant(const file_circ_t *f) {\n    return f != NULL && f->data != NULL && f->cap > 0\n           && f->head < f->cap && f->len <= f->cap;\n}\n\nfile_circ_t *file_creer(size_t capacite) {\n    assert(capacite > 0);\n    file_circ_t *f = malloc(sizeof(*f));\n    if (f == NULL) return NULL;\n    f->data = malloc(capacite * sizeof(*f->data));\n    if (f->data == NULL) { free(f); return NULL; }\n    f->cap = capacite;\n    f->head = 0;\n    f->len = 0;\n    assert(file_invariant(f));\n    return f;\n}\n\nvoid file_detruire(file_circ_t *f) {\n    if (f == NULL) return;\n    free(f->data);\n    free(f);\n}\n\nbool file_est_vide(const file_circ_t *f) {\n    assert(file_invariant(f));\n    return f->len == 0;\n}\n\nbool file_est_pleine(const file_circ_t *f) {\n    assert(file_invariant(f));\n    return f->len == f->cap;\n}\n\nbool file_enfiler(file_circ_t *f, int x) {\n    assert(file_invariant(f));\n    if (f->len == f->cap) return false;\n    size_t tail = (f->head + f->len) % f->cap;\n    f->data[tail] = x;\n    f->len++;\n    assert(file_invariant(f));\n    return true;\n}\n\nbool file_defiler(file_circ_t *f, int *out) {\n    assert(file_invariant(f) && out != NULL);\n    if (f->len == 0) return false;\n    *out = f->data[f->head];\n    f->head = (f->head + 1) % f->cap;\n    f->len--;\n    assert(file_invariant(f));\n    return true;\n}\n\nint main(void) {\n    file_circ_t *f = file_creer(3);\n    assert(file_enfiler(f, 10));\n    assert(file_enfiler(f, 20));\n    assert(file_enfiler(f, 30));\n    assert(!file_enfiler(f, 40)); /* pleine ! */\n\n    int v = 0;\n    assert(file_defiler(f, &v)); printf(\"defile: %d\\n\", v);\n    assert(file_enfiler(f, 40)); /* wrap circulaire à l'indice 0 ! */\n    while (file_defiler(f, &v)) {\n        printf(\"defile: %d\\n\", v);\n    }\n    file_detruire(f);\n    return 0;\n}",
+          "expected_output_or_signature": "defile: 10\ndefile: 20\ndefile: 30\ndefile: 40",
+          "explanation": "L'utilisation de `head` et `len` (au lieu de `head` et `tail`) élimine l'ambiguïté file vide / file pleine. Toutes les opérations sont strictement en O(1) pire cas sans réallocation. Pour une file non bornée, on doublerait `cap` en recopiant linéairement à partir de `head`.",
+          "complexity": "Toutes opérations en O(1) pire cas (création O(cap))."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m3_tad",
+          "type": "svg_and_ascii",
+          "title": "Mur d'abstraction entre interface et implémentations d'une file",
+          "description": "Illustre comment un code client interagit exclusivement avec l'interface publique, rendant deux implémentations radicalement différentes interchangeables.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 250\" width=\"760\" height=\"250\" font-family=\"ui-monospace, Menlo, Consolas, monospace\">\n  <rect width=\"760\" height=\"250\" fill=\"#f8fafc\" rx=\"12\"/>\n  <text x=\"24\" y=\"32\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Principe d'abstraction : Mur d'encapsulation d'un Type Abstrait de Données (File)</text>\n  <!-- Client -->\n  <rect x=\"24\" y=\"64\" width=\"190\" height=\"145\" rx=\"10\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"2\"/>\n  <text x=\"119\" y=\"92\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#075985\">Code Client (main)</text>\n  <text x=\"38\" y=\"120\" font-size=\"11\" fill=\"#0c4a6e\">vide</text>\n  <text x=\"38\" y=\"140\" font-size=\"11\" fill=\"#0c4a6e\">enfiler(f, x)</text>\n  <text x=\"38\" y=\"160\" font-size=\"11\" fill=\"#0c4a6e\">defiler(f)</text>\n  <text x=\"38\" y=\"180\" font-size=\"11\" fill=\"#0c4a6e\">est_vide(f)</text>\n  <text x=\"119\" y=\"200\" text-anchor=\"middle\" font-size=\"10\" fill=\"#dc2626\">Accès direct interdit !</text>\n  <!-- Mur / Interface -->\n  <rect x=\"255\" y=\"54\" width=\"150\" height=\"165\" rx=\"10\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"3\"/>\n  <text x=\"330\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#92400e\">INTERFACE</text>\n  <text x=\"330\" y=\"99\" text-anchor=\"middle\" font-size=\"11\" fill=\"#b45309\">(.mli / .h)</text>\n  <line x1=\"270\" y1=\"112\" x2=\"390\" y2=\"112\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"330\" y=\"133\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#78350f\">Signatures</text>\n  <text x=\"330\" y=\"151\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#78350f\">Préconditions</text>\n  <text x=\"330\" y=\"169\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#78350f\">Postconditions</text>\n  <text x=\"330\" y=\"187\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#78350f\">Complexité</text>\n  <text x=\"330\" y=\"206\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#92400e\">type 'a t (opaque)</text>\n  <!-- Implémentations interchangeables -->\n  <rect x=\"446\" y=\"54\" width=\"290\" height=\"72\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"591\" y=\"76\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#14532d\">Impl. A : Deux piles (OCaml)</text>\n  <text x=\"591\" y=\"96\" text-anchor=\"middle\" font-size=\"11\" fill=\"#166534\">{ avant: 'a list; arriere: 'a list }</text>\n  <text x=\"591\" y=\"114\" text-anchor=\"middle\" font-size=\"10\" fill=\"#15803d\">Persistante · O(1) amorti</text>\n  <rect x=\"446\" y=\"140\" width=\"290\" height=\"79\" rx=\"8\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"2\"/>\n  <text x=\"591\" y=\"162\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#4c1d95\">Impl. B : Tableau circulaire (C)</text>\n  <text x=\"591\" y=\"182\" text-anchor=\"middle\" font-size=\"11\" fill=\"#5b21b6\">data[], head, len, cap</text>\n  <text x=\"591\" y=\"201\" text-anchor=\"middle\" font-size=\"10\" fill=\"#6d28d9\">Impérative · O(1) pire cas (bornée)</text>\n  <!-- Flèches -->\n  <line x1=\"214\" y1=\"136\" x2=\"253\" y2=\"136\" stroke=\"#0284c7\" stroke-width=\"2.5\"/>\n  <polygon points=\"255,136 247,131 247,141\" fill=\"#0284c7\"/>\n  <line x1=\"405\" y1=\"110\" x2=\"444\" y2=\"90\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <polygon points=\"446,89 436,88 441,96\" fill=\"#16a34a\"/>\n  <line x1=\"405\" y1=\"160\" x2=\"444\" y2=\"176\" stroke=\"#7c3aed\" stroke-width=\"2\"/>\n  <polygon points=\"446,177 439,169 436,178\" fill=\"#7c3aed\"/>\n  <text x=\"380\" y=\"236\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#475569\">Changer l'implémentation A → B ne nécessite AUCUNE modification du code client.</text>\n</svg>",
+          "ascii": "[ Client ] ---> | INTERFACE (.mli / .h) | ---> Impl. A : { avant; arriere } (OCaml)\n                | vide, enfiler, defiler| ---> Impl. B : tableau circulaire (C)\n                | type 'a t (opaque)    |"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m3_okasaki",
+          "title": "Rééquilibrage paresseux d'une file à deux piles",
+          "type": "svg_animated_and_frames",
+          "duration_seconds": 10,
+          "description": "Montre comment `arriere` est retournée dans `avant` uniquement lorsque `avant` se vide.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 740 240\" width=\"740\" height=\"240\" font-family=\"ui-monospace, Menlo, Consolas, monospace\">\n  <style>\n    @keyframes q0 { 0%,24%{opacity:1} 25%,100%{opacity:0} }\n    @keyframes q1 { 0%,24%{opacity:0} 25%,49%{opacity:1} 50%,100%{opacity:0} }\n    @keyframes q2 { 0%,49%{opacity:0} 50%,74%{opacity:1} 75%,100%{opacity:0} }\n    @keyframes q3 { 0%,74%{opacity:0} 75%,100%{opacity:1} }\n    .qf0{animation:q0 10s infinite} .qf1{animation:q1 10s infinite}\n    .qf2{animation:q2 10s infinite} .qf3{animation:q3 10s infinite}\n  </style>\n  <rect width=\"740\" height=\"240\" fill=\"#0f172a\" rx=\"12\"/>\n  <text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"700\" fill=\"#f8fafc\">File fonctionnelle à deux piles (Okasaki) : invariant avant=[] ⇒ arriere=[]</text>\n  <!-- Cadres fixes -->\n  <rect x=\"40\" y=\"60\" width=\"290\" height=\"100\" rx=\"8\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <text x=\"185\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" fill=\"#38bdf8\">avant (tête prête à défiler)</text>\n  <rect x=\"410\" y=\"60\" width=\"290\" height=\"100\" rx=\"8\" fill=\"#1e293b\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n  <text x=\"555\" y=\"82\" text-anchor=\"middle\" font-size=\"12\" fill=\"#f59e0b\">arriere (inversée : dernier en tête)</text>\n  <rect x=\"40\" y=\"176\" width=\"660\" height=\"44\" rx=\"8\" fill=\"#1e293b\" stroke=\"#475569\"/>\n  <!-- Frame 0 -->\n  <g class=\"qf0\">\n    <text x=\"185\" y=\"128\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#f8fafc\">[ 1 ]</text>\n    <text x=\"555\" y=\"128\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#fde68a\">[ 3 ; 2 ]</text>\n    <text x=\"60\" y=\"203\" font-size=\"13\" fill=\"#e2e8f0\">État initial : file logique = [1 ; 2 ; 3]. Enfiler 4 → cons 4 sur arriere (O(1)).</text>\n  </g>\n  <!-- Frame 1 -->\n  <g class=\"qf1\">\n    <text x=\"185\" y=\"128\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#f8fafc\">[ 1 ]</text>\n    <text x=\"555\" y=\"128\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#fbbf24\">[ 4 ; 3 ; 2 ]</text>\n    <text x=\"60\" y=\"203\" font-size=\"13\" fill=\"#fde68a\">Après enfiler 4 : file = [1 ; 2 ; 3 ; 4]. Prochaine opération : defiler → retire 1 !</text>\n  </g>\n  <!-- Frame 2 -->\n  <g class=\"qf2\">\n    <text x=\"185\" y=\"128\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#f43f5e\">[ ] (VIDE!)</text>\n    <text x=\"555\" y=\"128\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#f43f5e\">[ 4 ; 3 ; 2 ] → rev</text>\n    <text x=\"60\" y=\"203\" font-size=\"13\" fill=\"#fca5a5\">1 retiré ! avant devient [] → rééquilibrage norm : avant := List.rev arriere !</text>\n  </g>\n  <!-- Frame 3 -->\n  <g class=\"qf3\">\n    <text x=\"185\" y=\"128\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#4ade80\">[ 2 ; 3 ; 4 ]</text>\n    <text x=\"555\" y=\"128\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#94a3b8\">[ ]</text>\n    <text x=\"60\" y=\"203\" font-size=\"13\" fill=\"#86efac\">Invariant rétabli ! Coût du rev amorti sur chaque élément : O(1) amorti (usage linéaire).</text>\n  </g>\n</svg>",
+          "frames": [
+            {
+              "step": 1,
+              "avant": "[1]",
+              "arriere": "[3; 2]",
+              "note": "File logique = [1; 2; 3]."
+            },
+            {
+              "step": 2,
+              "avant": "[1]",
+              "arriere": "[4; 3; 2]",
+              "note": "enfiler 4 : simple cons en tête de arriere (O(1))."
+            },
+            {
+              "step": 3,
+              "avant": "[]",
+              "arriere": "[4; 3; 2]",
+              "note": "defiler retire 1 ; avant est vide → viole l'invariant → déclenche List.rev arriere !"
+            },
+            {
+              "step": 4,
+              "avant": "[2; 3; 4]",
+              "arriere": "[]",
+              "note": "Invariant rétabli. Prochains 3 défilements seront en O(1) !"
+            }
+          ]
+        }
+      ],
+      "comparison_table": {
+        "title": "Trois implémentations d'une File (FIFO)",
+        "headers": [
+          "Implémentation",
+          "enfiler",
+          "defiler",
+          "Mémoire / Remarque"
+        ],
+        "rows": [
+          [
+            "Tableau naïf (avec décalage)",
+            "O(1)",
+            "O(n)",
+            "À éviter !"
+          ],
+          [
+            "Buffer circulaire borné (C)",
+            "O(1) pire cas",
+            "O(1) pire cas",
+            "Capacité fixe (ou ×2 amorti)"
+          ],
+          [
+            "Liste chaînée (tête + queue)",
+            "O(1) pire cas",
+            "O(1) pire cas",
+            "Surcoût pointeur par élément"
+          ],
+          [
+            "Deux piles (OCaml)",
+            "O(1) pire cas",
+            "O(1) amorti",
+            "Purement fonctionnelle (attention si persistance)"
+          ]
+        ]
+      },
+      "mini_exercises": [
+        {
+          "question": "Dans `file_circ_t` avec `cap = 5`, `head = 3` et `len = 4`, quels indices physiques du tableau contiennent les éléments dans l'ordre FIFO ?",
+          "answer": "Indices `(3+0)%5=3`, `(3+1)%5=4`, `(3+2)%5=0`, `(3+3)%5=1`."
+        },
+        {
+          "question": "Donner un invariant valide pour un type `intervalle = { min : float; max : float }` représentant un segment réel non vide.",
+          "answer": "`min <= max` (et éventuellement non-NaN : `min = min && max = max`)."
+        }
+      ]
+    },
+    {
+      "id": "m4_modularite_compilation",
+      "number": 4,
+      "title": "Modularité, encapsulation et compilation séparée",
+      "summary": "Implémenter concrètement l'abstraction en C (pointeurs opaques .h/.c, static, Makefile) et en OCaml (interfaces .mli/.ml, types abstraits et foncteurs paramétrés avec contraintes de partage).",
+      "duration_minutes": 55,
+      "concepts": [
+        {
+          "id": "c4_opacite_foncteurs",
+          "title": "Pointeur opaque en C vs Signature & Foncteur en OCaml",
+          "theory_markdown": "- **En C** : La technique standard du TAD opaque consiste à placer une **déclaration anticipée** (*forward declaration / incomplete type*) dans le `.h` :\n  `typedef struct pile_s pile_t;`\n  et la définition complète `struct pile_s { ... };` **uniquement** dans le `.c`. Comme le compilateur ne connaît pas `sizeof(pile_t)` depuis `main.c`, le client est physiquement empêché de déclarer une variable locale `pile_t p;` ou d'accéder à `p->sommet` : il ne peut manipuler que des **pointeurs opaques** `pile_t *` via l'API.\n- **En OCaml** : Le fichier `pile.mli` (ou bloc `sig ... end`) déclare `type 'a t` sans donner son équation de type : le type est abstrait. Les **foncteurs** généralisent les modules en acceptant un module en argument et en retournant un nouveau module.\n- **Contrainte de partage (`with type ...`)** : Lorsqu'un foncteur `Make (Ord : ORDERED) : SET` scelle sa sortie derrière une signature `SET`, il faut écrire `SET with type elt = Ord.t` sinon le type `elt` devient totalement abstrait et inutilisable de l'extérieur !",
+          "formal_definitions": [
+            "Garde d'inclusion C : `#ifndef PILE_H / #define PILE_H / ... / #endif` empêche la double définition si un `.h` est inclus transitivement plusieurs fois.",
+            "Mot-clé `static` au niveau fichier en C : restreint la portée d'une fonction ou variable globale à l'unité de traduction (`.c`) courante — l'équivalent des helpers privés absents du `.mli`.",
+            "Signature d'un foncteur OCaml : `module Make (X : S1) : S2 with type elt = X.t`."
+          ],
+          "key_rules": [
+            "Ne JAMAIS faire `#include \"pile.c\"` ! On inclut uniquement les `.h` et on passe les `.c`/`.o` à l'éditeur de liens.",
+            "Toujours documenter dans le `.h` la propriété mémoire (*ownership*) : qui appelle `free` ? Que deviennent les pointeurs passés en entrée ?"
+          ],
+          "pitfalls": [
+            "En OCaml, oublier `with type elt = Ord.t` sur la signature retournée par un foncteur provoque une erreur `This expression has type int but an expression was expected of type S.elt`.",
+            "En C, oublier `#include <stddef.h>` ou `<stdbool.h>` dans un `.h` qui utilise `size_t` ou `bool` rend le header non autonome."
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m4_c_pile_h",
+          "language": "c",
+          "title": "Interface opaque d'une Pile dynamique : pile.h",
+          "filename": "pile.h",
+          "difficulty": "Fondamental",
+          "tags": [
+            "header",
+            "opaque_pointer",
+            "tad",
+            "include_guard"
+          ],
+          "code": "#ifndef PILE_H\n#define PILE_H\n\n#include <stdbool.h>\n#include <stddef.h>\n\n/* Type opaque (incomplet) : seul pile.c connaît le contenu de struct pile_s */\ntypedef struct pile_s pile_t;\n\n/* Alloue une pile vide. Retourne NULL en cas d'échec d'allocation.\n   Propriété : l'appelant DOIT appeler pile_detruire(p). */\npile_t *pile_creer(void);\n\n/* Libère toute la mémoire associée à p (sans effet si p == NULL). */\nvoid pile_detruire(pile_t *p);\n\n/* Observateurs (const garantit la non-modification) */\nbool pile_est_vide(const pile_t *p);\nsize_t pile_taille(const pile_t *p);\n\n/* Empile val. Retourne false en cas d'échec de réallocation. O(1) amorti. */\nbool pile_empiler(pile_t *p, int val);\n\n/* Dépile le sommet dans *out. Retourne false si la pile est vide. O(1). */\nbool pile_depiler(pile_t *p, int *out);\n\n/* Lit le sommet sans dépiler dans *out. Retourne false si la pile est vide. */\nbool pile_sommet(const pile_t *p, int *out);\n\n#endif /* PILE_H */",
+          "expected_output_or_signature": "Header autonome et compilable seul (gcc -fsyntax-only -Wall -Wextra pile.h)",
+          "explanation": "Le client ne peut pas écrire `p->data[0]` ni `sizeof(pile_t)`. On peut remplacer l'implémentation tableau dynamique par une liste chaînée dans `pile.c` sans changer une seule ligne de `pile.h` ni de `main.c` !",
+          "complexity": "Interface pure (déclarations uniquement)."
+        },
+        {
+          "id": "m4_c_pile_c",
+          "language": "c",
+          "title": "Implémentation privée de la Pile dynamique (doublement géométrique) : pile.c",
+          "filename": "pile.c",
+          "difficulty": "Intermédiaire",
+          "tags": [
+            "realloc",
+            "static",
+            "amorti",
+            "opaque_pointer",
+            "c11"
+          ],
+          "code": "#include \"pile.h\"\n#include <stdlib.h>\n#include <stdint.h>\n#include <assert.h>\n\n#define CAPACITE_INITIALE 8\n\n/* Définition complète visible uniquement dans pile.c */\nstruct pile_s {\n    int *data;\n    size_t len;\n    size_t cap;\n};\n\n/* Fonction interne privée (static = invisible hors de pile.c) */\nstatic bool pile_redimensionner(pile_t *p, size_t nouv_cap) {\n    assert(p != NULL && nouv_cap >= p->len);\n    int *nouv_data = realloc(p->data, nouv_cap * sizeof(*nouv_data));\n    if (nouv_data == NULL) {\n        return false; /* p->data reste intact et valide en cas d'échec ! */\n    }\n    p->data = nouv_data;\n    p->cap = nouv_cap;\n    return true;\n}\n\npile_t *pile_creer(void) {\n    pile_t *p = malloc(sizeof(*p));\n    if (p == NULL) return NULL;\n    p->data = malloc(CAPACITE_INITIALE * sizeof(*p->data));\n    if (p->data == NULL) { free(p); return NULL; }\n    p->len = 0;\n    p->cap = CAPACITE_INITIALE;\n    return p;\n}\n\nvoid pile_detruire(pile_t *p) {\n    if (p == NULL) return;\n    free(p->data);\n    free(p);\n}\n\nbool pile_est_vide(const pile_t *p) {\n    assert(p != NULL);\n    return p->len == 0;\n}\n\nsize_t pile_taille(const pile_t *p) {\n    assert(p != NULL);\n    return p->len;\n}\n\nbool pile_empiler(pile_t *p, int val) {\n    assert(p != NULL);\n    if (p->len == p->cap) {\n        if (p->cap > SIZE_MAX / 2) return false; /* protège contre overflow ! */\n        if (!pile_redimensionner(p, p->cap * 2)) return false;\n    }\n    p->data[p->len++] = val;\n    return true;\n}\n\nbool pile_depiler(pile_t *p, int *out) {\n    assert(p != NULL && out != NULL);\n    if (p->len == 0) return false;\n    *out = p->data[--p->len];\n    return true;\n}\n\nbool pile_sommet(const pile_t *p, int *out) {\n    assert(p != NULL && out != NULL);\n    if (p->len == 0) return false;\n    *out = p->data[p->len - 1];\n    return true;\n}",
+          "expected_output_or_signature": "Se compile en pile.o via : gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -c pile.c",
+          "explanation": "Notez la précaution classique de sûreté sur `realloc` : on stocke le retour dans `nouv_data` avant d'écraser `p->data`, afin de ne pas perdre le pointeur original (fuite mémoire) si `realloc` échoue !",
+          "complexity": "pile_empiler : O(1) amorti (capacité doublée → coût total de n empilements ≤ 3n). pile_depiler : O(1) pire cas."
+        },
+        {
+          "id": "m4_c_main_makefile",
+          "language": "c",
+          "title": "Client vérifiant le parenthésage grâce au TAD opaque : main.c",
+          "filename": "main.c",
+          "difficulty": "Fondamental",
+          "tags": [
+            "client",
+            "parenthesage",
+            "pile"
+          ],
+          "code": "#include \"pile.h\"\n#include <stdio.h>\n#include <stdbool.h>\n\nstatic bool correspond(char ouvrant, char fermant) {\n    return (ouvrant == '(' && fermant == ')')\n        || (ouvrant == '[' && fermant == ']')\n        || (ouvrant == '{' && fermant == '}');\n}\n\nbool bien_parenthese(const char *s) {\n    pile_t *p = pile_creer();\n    if (p == NULL) return false;\n\n    bool ok = true;\n    for (size_t i = 0; s[i] != '\\0' && ok; i++) {\n        char c = s[i];\n        if (c == '(' || c == '[' || c == '{') {\n            ok = pile_empiler(p, (int)c);\n        } else if (c == ')' || c == ']' || c == '}') {\n            int top = 0;\n            if (!pile_depiler(p, &top) || !correspond((char)top, c)) {\n                ok = false;\n            }\n        }\n    }\n    bool valide = ok && pile_est_vide(p);\n    /* Décommenter la ligne suivante provoque une ERREUR de compilation :\n       printf(\"%zu\\n\", p->len);  // incomplete type 'pile_t' ! */\n    pile_detruire(p);\n    return valide;\n}\n\nint main(void) {\n    const char *tests[] = { \"({[]})\", \"([)]\", \"((()\", \"{a+(b*c)}\" };\n    for (size_t i = 0; i < 4; i++) {\n        printf(\"%-10s -> %s\\n\", tests[i], bien_parenthese(tests[i]) ? \"OK\" : \"KO\");\n    }\n    return 0;\n}",
+          "expected_output_or_signature": "({[]})     -> OK\n([)]       -> KO\n((()       -> KO\n{a+(b*c)}  -> OK",
+          "explanation": "L'accès direct `p->len` est refusé par le compilateur. La mémoire est systématiquement libérée avant de retourner `valide` (zéro fuite mémoire même en cas d'échec précoce).",
+          "complexity": "O(|s|) temps et O(|s|) espace pire cas."
+        },
+        {
+          "id": "m4_makefile",
+          "language": "makefile",
+          "title": "Makefile MP2I avec drapeaux stricts et AddressSanitizer",
+          "filename": "Makefile",
+          "difficulty": "Fondamental",
+          "tags": [
+            "makefile",
+            "gcc",
+            "asan",
+            "ubsan"
+          ],
+          "code": "CC      := gcc\nCFLAGS  := -std=c11 -Wall -Wextra -Werror -Wpedantic -Wshadow -g\nSAN     := -fsanitize=address,undefined\nLDFLAGS := $(SAN)\n\nOBJS    := main.o pile.o\nTARGET  := parenthesage\n\nall: $(TARGET)\n\n$(TARGET): $(OBJS)\n\t$(CC) $(OBJS) -o $@ $(LDFLAGS)\n\nmain.o: main.c pile.h\n\t$(CC) $(CFLAGS) $(SAN) -c main.c\n\npile.o: pile.c pile.h\n\t$(CC) $(CFLAGS) $(SAN) -c pile.c\n\nclean:\n\trm -f $(OBJS) $(TARGET)\n\n.PHONY: all clean",
+          "expected_output_or_signature": "Exécution : make && ./parenthesage",
+          "explanation": "Les sanitizers `-fsanitize=address,undefined` détectent instantanément fuites mémoire, use-after-free, débordements de tableau et comportements indéfinis à l'exécution ! (Indispensable en TP et pour déboguer ses propres TAD.)",
+          "complexity": "Compilation incrémentale selon les timestamps."
+        },
+        {
+          "id": "m4_ocaml_foncteur",
+          "language": "ocaml",
+          "title": "Signatures, encapsulation et foncteur paramétré avec sharing constraint (OCaml)",
+          "filename": "ensemble_foncteur.ml",
+          "difficulty": "Concours MP2I",
+          "tags": [
+            "module",
+            "signature",
+            "foncteur",
+            "sharing_constraint",
+            "set"
+          ],
+          "code": "(* 1. Signature du paramètre : un type muni d'un ordre total *)\nmodule type ORDERED = sig\n  type t\n  val compare : t -> t -> int (* <0 si a<b, 0 si a=b, >0 si a>b *)\nend\n\n(* 2. Signature du TAD Ensemble *)\nmodule type SET = sig\n  type elt\n  type t\n  val empty : t\n  val is_empty : t -> bool\n  val mem : elt -> t -> bool\n  val add : elt -> t -> t\n  val union : t -> t -> t\n  val elements : t -> elt list (* triés strictement croissants *)\nend\n\n(* 3. Foncteur : implémentation par liste STRICTEMENT croissante\n   Invariant : la liste est triée par Ord.compare sans doublons.\n   CRUCIAL : 'with type elt = Ord.t' expose l'égalité entre elt et Ord.t ! *)\nmodule MakeSortedListSet (Ord : ORDERED) : SET with type elt = Ord.t = struct\n  type elt = Ord.t\n  type t = elt list\n\n  let empty = []\n  let is_empty s = (s = [])\n\n  let rec mem x = function\n    | [] -> false\n    | y :: q ->\n        let c = Ord.compare x y in\n        if c = 0 then true\n        else if c < 0 then false (* arrêt précoce car liste triée ! *)\n        else mem x q\n\n  let rec add x = function\n    | [] -> [x]\n    | y :: q as l ->\n        let c = Ord.compare x y in\n        if c = 0 then l         (* préserve l'unicité + partage mémoire *)\n        else if c < 0 then x :: l\n        else y :: add x q\n\n  let rec union s1 s2 =\n    match s1, s2 with\n    | [], s | s, [] -> s\n    | x :: q1, y :: q2 ->\n        let c = Ord.compare x y in\n        if c = 0 then x :: union q1 q2\n        else if c < 0 then x :: union q1 s2\n        else y :: union s1 q2\n\n  let elements s = s\nend\n\n(* 4. Instanciations pour int (ordre croissant) et string (insensible à la casse) *)\nmodule IntSet = MakeSortedListSet (struct\n  type t = int\n  let compare = Int.compare\nend)\n\nmodule CaseInsensitiveStringSet = MakeSortedListSet (struct\n  type t = string\n  let compare a b =\n    String.compare (String.lowercase_ascii a) (String.lowercase_ascii b)\nend)\n\nlet () =\n  let s1 = IntSet.(empty |> add 5 |> add 2 |> add 5 |> add 8) in\n  let s2 = IntSet.(empty |> add 1 |> add 5) in\n  let u = IntSet.union s1 s2 in\n  Printf.printf \"IntSet union : \";\n  List.iter (fun x -> Printf.printf \"%d \" x) (IntSet.elements u);\n  print_newline ();\n\n  let mots = CaseInsensitiveStringSet.(empty |> add \"OCaml\" |> add \"ocaml\" |> add \"C11\") in\n  Printf.printf \"Mots uniques : %s\\n\"\n    (String.concat \", \" (CaseInsensitiveStringSet.elements mots))",
+          "expected_output_or_signature": "IntSet union : 1 2 5 8 \nMots uniques : C11, OCaml",
+          "explanation": "L'architecture à foncteur est exactement celle de la bibliothèque standard OCaml (`Set.Make`, `Map.Make`). Changer la représentation interne (ex: remplacer la liste triée par un ABR ou un arbre rouge-noir) ne change rien à `SET` ni aux appelants.",
+          "complexity": "mem / add / union : O(n) / O(n+m) avec liste triée (descend à O(log n) avec un ABR équilibré — voir Problème 1 !)."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m4_compil",
+          "type": "svg_and_ascii",
+          "title": "Pipelines de compilation séparée : C vs OCaml",
+          "description": "Compare la transformation des fichiers source/interface en fichiers objets puis exécutable.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 270\" width=\"760\" height=\"270\" font-family=\"ui-monospace, Menlo, Consolas, monospace\">\n  <rect width=\"760\" height=\"270\" fill=\"#f8fafc\" rx=\"12\"/>\n  <text x=\"24\" y=\"32\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Compilation séparée : C (.h/.c → .o → exe) et OCaml (.mli/.ml → .cmi/.cmx → exe)</text>\n  <!-- Pipeline C -->\n  <text x=\"24\" y=\"64\" font-size=\"13\" font-weight=\"700\" fill=\"#1e3a8a\">Chaîne C (gcc)</text>\n  <rect x=\"24\" y=\"76\" width=\"110\" height=\"40\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"79\" y=\"101\" text-anchor=\"middle\" font-size=\"12\" fill=\"#92400e\">pile.h</text>\n  <rect x=\"24\" y=\"128\" width=\"110\" height=\"40\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"79\" y=\"153\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1e3a8a\">pile.c</text>\n  <rect x=\"24\" y=\"180\" width=\"110\" height=\"40\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"79\" y=\"205\" text-anchor=\"middle\" font-size=\"12\" fill=\"#1e3a8a\">main.c</text>\n  <line x1=\"134\" y1=\"96\" x2=\"178\" y2=\"140\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n  <line x1=\"134\" y1=\"96\" x2=\"178\" y2=\"195\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n  <line x1=\"134\" y1=\"148\" x2=\"178\" y2=\"148\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <line x1=\"134\" y1=\"200\" x2=\"178\" y2=\"200\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"180\" y=\"128\" width=\"84\" height=\"40\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"/>\n  <text x=\"222\" y=\"153\" text-anchor=\"middle\" font-size=\"12\" fill=\"#0f172a\">pile.o</text>\n  <rect x=\"180\" y=\"180\" width=\"84\" height=\"40\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"/>\n  <text x=\"222\" y=\"205\" text-anchor=\"middle\" font-size=\"12\" fill=\"#0f172a\">main.o</text>\n  <line x1=\"264\" y1=\"148\" x2=\"296\" y2=\"170\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <line x1=\"264\" y1=\"200\" x2=\"296\" y2=\"180\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <rect x=\"298\" y=\"152\" width=\"66\" height=\"46\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"331\" y=\"179\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#14532d\">prog</text>\n  <text x=\"222\" y=\"114\" text-anchor=\"middle\" font-size=\"10\" fill=\"#64748b\">gcc -c</text>\n  <text x=\"331\" y=\"142\" text-anchor=\"middle\" font-size=\"10\" fill=\"#15803d\">linker</text>\n  <!-- Séparateur -->\n  <line x1=\"386\" y1=\"54\" x2=\"386\" y2=\"236\" stroke=\"#cbd5e1\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/>\n  <!-- Pipeline OCaml -->\n  <text x=\"410\" y=\"64\" font-size=\"13\" font-weight=\"700\" fill=\"#6d28d9\">Chaîne OCaml (ocamlopt)</text>\n  <rect x=\"410\" y=\"76\" width=\"110\" height=\"40\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"465\" y=\"101\" text-anchor=\"middle\" font-size=\"12\" fill=\"#92400e\">pile.mli</text>\n  <rect x=\"410\" y=\"128\" width=\"110\" height=\"40\" rx=\"6\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"1.5\"/>\n  <text x=\"465\" y=\"153\" text-anchor=\"middle\" font-size=\"12\" fill=\"#4c1d95\">pile.ml</text>\n  <rect x=\"410\" y=\"180\" width=\"110\" height=\"40\" rx=\"6\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"1.5\"/>\n  <text x=\"465\" y=\"205\" text-anchor=\"middle\" font-size=\"12\" fill=\"#4c1d95\">main.ml</text>\n  <line x1=\"520\" y1=\"96\" x2=\"554\" y2=\"96\" stroke=\"#d97706\" stroke-width=\"2\"/>\n  <rect x=\"556\" y=\"76\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#fde68a\" stroke=\"#b45309\"/>\n  <text x=\"601\" y=\"101\" text-anchor=\"middle\" font-size=\"12\" fill=\"#78350f\">pile.cmi</text>\n  <line x1=\"601\" y1=\"116\" x2=\"601\" y2=\"128\" stroke=\"#b45309\" stroke-width=\"1.5\"/>\n  <line x1=\"520\" y1=\"148\" x2=\"554\" y2=\"148\" stroke=\"#7c3aed\" stroke-width=\"2\"/>\n  <line x1=\"520\" y1=\"200\" x2=\"554\" y2=\"200\" stroke=\"#7c3aed\" stroke-width=\"2\"/>\n  <rect x=\"556\" y=\"128\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"/>\n  <text x=\"601\" y=\"153\" text-anchor=\"middle\" font-size=\"12\" fill=\"#0f172a\">pile.cmx</text>\n  <rect x=\"556\" y=\"180\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"/>\n  <text x=\"601\" y=\"205\" text-anchor=\"middle\" font-size=\"12\" fill=\"#0f172a\">main.cmx</text>\n  <line x1=\"646\" y1=\"148\" x2=\"672\" y2=\"170\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <line x1=\"646\" y1=\"200\" x2=\"672\" y2=\"180\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <rect x=\"674\" y=\"152\" width=\"66\" height=\"46\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <text x=\"707\" y=\"179\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#14532d\">prog</text>\n  <text x=\"380\" y=\"252\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">En OCaml, pile.cmi (interface compilée) doit exister avant de compiler pile.ml ET main.ml !</text>\n</svg>",
+          "ascii": "C :     pile.h + pile.c --(gcc -c)--> pile.o  \\\n        pile.h + main.c --(gcc -c)--> main.o   --(linker)--> prog\n\nOCaml : pile.mli --(ocamlopt)--> pile.cmi (contrat compilé)\n        pile.cmi + pile.ml --> pile.cmx  \\\n        pile.cmi + main.ml --> main.cmx   --(link)--> prog"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m4_make",
+          "title": "Recompilation incrémentale lorsque seul pile.c change",
+          "type": "svg_animated_and_frames",
+          "duration_seconds": 7.5,
+          "description": "Illustre pourquoi make évite de recompiler main.o lorsque l'interface pile.h reste stable.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 740 220\" width=\"740\" height=\"220\" font-family=\"ui-monospace, Menlo, Consolas, monospace\">\n  <style>\n    @keyframes recomp { 0%,32%{opacity:1} 33%,100%{opacity:0.25} }\n    @keyframes skip   { 0%,32%{opacity:0.25} 33%,65%{opacity:1} 66%,100%{opacity:0.25} }\n    @keyframes link   { 0%,65%{opacity:0.25} 66%,100%{opacity:1} }\n    .p1{animation:recomp 7.5s infinite} .p2{animation:skip 7.5s infinite} .p3{animation:link 7.5s infinite}\n  </style>\n  <rect width=\"740\" height=\"220\" fill=\"#0f172a\" rx=\"12\"/>\n  <text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"700\" fill=\"#f8fafc\">Gain de la compilation séparée : seule pile.c est modifiée (pile.h inchangé)</text>\n  <g class=\"p1\" transform=\"translate(24,60)\">\n    <rect width=\"215\" height=\"90\" rx=\"8\" fill=\"#451a03\" stroke=\"#f59e0b\" stroke-width=\"2.5\"/>\n    <text x=\"107\" y=\"28\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#fbbf24\">1. pile.c modifié</text>\n    <text x=\"107\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" fill=\"#fef3c7\">gcc -c pile.c -o pile.o</text>\n    <text x=\"107\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" fill=\"#fde68a\">Recompilé !</text>\n  </g>\n  <g class=\"p2\" transform=\"translate(262,60)\">\n    <rect width=\"215\" height=\"90\" rx=\"8\" fill=\"#1e293b\" stroke=\"#64748b\" stroke-width=\"2\"/>\n    <text x=\"107\" y=\"28\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#cbd5e1\">2. main.c inchangé</text>\n    <text x=\"107\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" fill=\"#94a3b8\">main.o réutilisé</text>\n    <text x=\"107\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" fill=\"#4ade80\">NON recompilé ✓</text>\n  </g>\n  <g class=\"p3\" transform=\"translate(500,60)\">\n    <rect width=\"215\" height=\"90\" rx=\"8\" fill=\"#14532d\" stroke=\"#4ade80\" stroke-width=\"2.5\"/>\n    <text x=\"107\" y=\"28\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#86efac\">3. Édition de liens</text>\n    <text x=\"107\" y=\"52\" text-anchor=\"middle\" font-size=\"12\" fill=\"#dcfce7\">gcc main.o pile.o -o prog</text>\n    <text x=\"107\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" fill=\"#bbf7d0\">Binaire mis à jour !</text>\n  </g>\n  <rect x=\"24\" y=\"168\" width=\"691\" height=\"36\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n  <text x=\"370\" y=\"191\" text-anchor=\"middle\" font-size=\"12\" fill=\"#e2e8f0\">Si pile.h est modifié, make recompile TOUS les .c qui l'incluent (pile.o ET main.o).</text>\n</svg>",
+          "frames": [
+            {
+              "step": 1,
+              "action": "Modification dans pile.c (ex: optimisation de redimensionnement)."
+            },
+            {
+              "step": 2,
+              "action": "make relance gcc -c pile.c → produit pile.o."
+            },
+            {
+              "step": 3,
+              "action": "main.c et pile.h inchangés → main.o conservé tel quel !"
+            },
+            {
+              "step": 4,
+              "action": "Édition de liens gcc main.o pile.o -o prog → binaire à jour."
+            }
+          ]
+        }
+      ],
+      "comparison_table": {
+        "title": "Mécanismes de modularité : C vs OCaml",
+        "headers": [
+          "Mécanisme",
+          "C11",
+          "OCaml"
+        ],
+        "rows": [
+          [
+            "Interface",
+            "Fichier .h avec gardes #ifndef",
+            "Fichier .mli ou module type ... = sig"
+          ],
+          [
+            "Implémentation",
+            "Fichier .c",
+            "Fichier .ml ou module ... = struct"
+          ],
+          [
+            "Type abstrait",
+            "Pointeur opaque typedef struct s s_t;",
+            "type t sans définition dans sig"
+          ],
+          [
+            "Membre privé",
+            "static devant fonction/globale",
+            "Omission de la signature .mli"
+          ],
+          [
+            "Paramétrage par module",
+            "Absent (macros / void *)",
+            "Foncteurs module Make (X : S) = ..."
+          ]
+        ]
+      },
+      "mini_exercises": [
+        {
+          "question": "En C, pourquoi `pile_t p;` dans `main.c` ne compile-t-il pas quand `pile.h` déclare `typedef struct pile_s pile_t;` ?",
+          "answer": "Le compilateur doit connaître `sizeof(struct pile_s)` pour réserver l'espace sur la pile d'exécution. Comme la structure est incomplète, seul un pointeur `pile_t *p;` (dont la taille est fixe, 8 octets sur 64 bits) est autorisé."
+        },
+        {
+          "question": "Quelle différence entre `module M : S = struct ... end` et `module M = struct ... end` en OCaml ?",
+          "answer": "L'annotation `: S` applique un scellement opaque : tout ce qui n'est pas listé dans `S` devient invisible et tout type déclaré abstrait dans `S` perd sa définition concrète à l'extérieur."
+        }
+      ]
+    },
+    {
+      "id": "m5_polymorphisme_ordre_superieur",
+      "number": 5,
+      "title": "Polymorphisme, généricité et fonctions d'ordre supérieur",
+      "summary": "Écrire du code générique sûr en OCaml grâce au polymorphisme paramétrique, à l'application partielle et aux plis (fold_left / fold_right), et simuler la généricité en C avec void *, taille d'élément et pointeurs de fonctions (callbacks + contexte).",
+      "duration_minutes": 45,
+      "concepts": [
+        {
+          "id": "c5_poly",
+          "title": "Polymorphisme paramétrique vs généricité effacée en C",
+          "theory_markdown": "Le **polymorphisme paramétrique** permet à une seule fonction ou structure de données (ex: `List.length : 'a list -> int`) de fonctionner sur tout type `'a` sans dupliquer de code et **sans perte de sécurité de typage**.\n\n- **En OCaml**, les fonctions sont **de première classe** (stockables, retournables, passables en argument) et **curryfiées** (`'a -> 'b -> 'c` signifie `'a -> ('b -> 'c)`). Les fermetures (*closures*) capturent automatiquement l'environnement lexical.\n- **Piège célèbre — la *value restriction*** : si vous écrivez `let r = ref None`, OCaml ne peut pas lui donner le type polymorphe `'a option ref` (sinon on pourrait y stocker un `int` puis le relire comme un `string` !). Il affiche un type faible `'_weak1 option ref` qui se fige dès la première utilisation.\n- **En C**, il n'y a pas de polymorphisme paramétrique natif (ni de templates comme en C++). On recourt à `void *`, la taille `size_t elem_size`, et des pointeurs de fonctions (`callbacks`). Comme C n'a pas de closures, on passe souvent un pointeur supplémentaire `void *ctx` !",
+          "formal_definitions": [
+            "Type de `List.fold_left` : `('acc -> 'a -> 'acc) -> 'acc -> 'a list -> 'acc` (récursif terminal).",
+            "Type de `List.fold_right` : `('a -> 'acc -> 'acc) -> 'a list -> 'acc -> 'acc` (non terminal).",
+            "Signature de `qsort` en C (`<stdlib.h>`) : `void qsort(void *base, size_t nmemb, size_t size, int (*compar)(const void *, const void *));`."
+          ],
+          "key_rules": [
+            "En C, le comparateur `qsort` ne doit JAMAIS retourner `*(const int *)a - *(const int *)b` (risque de débordement entier UB si `INT_MAX - (-1)` !). Écrire `(x > y) - (x < y)`.",
+            "En OCaml, utilisez `fold_left` pour les grandes listes (récursif terminal), sauf si la préservation de l'ordre par construction directe est cruciale sur une liste courte."
+          ],
+          "pitfalls": [
+            "En OCaml, `let f = List.map (fun x -> x)` produit un type `'_weak1 list -> '_weak1 list` (application partielle non valeur). Fix : η-expansion `let f lst = List.map (fun x -> x) lst`.",
+            "En C, l'arithmétique de pointeurs `base + i * size` sur `void *` est interdite en C11 strict (`-Wpedantic`) : il faut caster en `char *` ou `const unsigned char *`."
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m5_ocaml_folds_closures",
+          "language": "ocaml",
+          "title": "Plis (fold_left / fold_right), ré-implémentation de map/filter/partition et value restriction",
+          "filename": "ordre_superieur.ml",
+          "difficulty": "Intermédiaire",
+          "tags": [
+            "fold_left",
+            "fold_right",
+            "closure",
+            "curryfication",
+            "value_restriction"
+          ],
+          "code": "(* Re-construire des primitives classiques uniquement avec fold_left *)\nlet my_length lst = List.fold_left (fun acc _ -> acc + 1) 0 lst\nlet my_rev lst    = List.fold_left (fun acc x -> x :: acc) [] lst\n\nlet my_map f lst =\n  List.fold_left (fun acc x -> f x :: acc) [] lst |> List.rev\n\nlet my_filter pred lst =\n  List.fold_left (fun acc x -> if pred x then x :: acc else acc) [] lst |> List.rev\n\nlet my_partition pred lst =\n  let ok, ko =\n    List.fold_left\n      (fun (yes, no) x -> if pred x then (x :: yes, no) else (yes, x :: no))\n      ([], []) lst\n  in\n  (List.rev ok, List.rev ko)\n\n(* Fermeture (closure) : capture le paramètre seuil *)\nlet superieur_a (seuil : int) : int -> bool =\n  fun x -> x > seuil\n\n(* Composition variadique d'une liste de fonctions de même type 'a -> 'a *)\nlet composer_liste (fs : ('a -> 'a) list) : 'a -> 'a =\n  List.fold_right (fun f acc x -> f (acc x)) fs Fun.id\n\n(* Value restriction :\n   let boite = ref None          (* type '_weak1 option ref, pas 'a option ref ! *)\n   let v = boite := Some 42      (* fige définitivement boite : int option ref *)\n   Solution si on veut un générateur polymorphe frais à chaque appel : *)\nlet nouvelle_boite () = ref None\n(* val nouvelle_boite : unit -> 'a option ref *)\n\nlet () =\n  let nums = [1; 5; 2; 8; 3; 7] in\n  let grands, petits = my_partition (superieur_a 4) nums in\n  let f = composer_liste [(fun x -> x + 1); (fun x -> x * 2)] in\n  Printf.printf \"f(5) = (5*2)+1 = %d\\n\" (f 5);\n  Printf.printf \"grands: [%s] | petits: [%s]\\n\"\n    (String.concat \"; \" (List.map string_of_int grands))\n    (String.concat \"; \" (List.map string_of_int petits))",
+          "expected_output_or_signature": "f(5) = (5*2)+1 = 11\ngrands: [5; 8; 7] | petits: [1; 2; 3]",
+          "explanation": "L'opérateur pipe `|>` (défini par `let ( |> ) x f = f x`) rend les chaînes de transformations lisibles de gauche à droite. `nouvelle_boite` contourne la value restriction en créant une nouvelle référence distincte à chaque appel.",
+          "complexity": "my_length / my_rev / my_map / my_filter / my_partition : O(n) temps, O(1) pile."
+        },
+        {
+          "id": "m5_c_generique_voidptr",
+          "language": "c",
+          "title": "Généricité en C : tableau_trouver avec void * + callback + contexte, et qsort sûr",
+          "filename": "generique.c",
+          "difficulty": "Concours MP2I",
+          "tags": [
+            "void_ptr",
+            "callback",
+            "qsort",
+            "generique",
+            "contexte"
+          ],
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n#include <limits.h>\n\ntypedef struct {\n    const char *nom;\n    int note;\n} etudiant_t;\n\n/* Comparateur sûr pour qsort : PAS de soustraction (risque d'overflow UB !) */\nint cmp_etudiant_note_desc(const void *pa, const void *pb) {\n    const etudiant_t *a = (const etudiant_t *)pa;\n    const etudiant_t *b = (const etudiant_t *)pb;\n    if (a->note != b->note) {\n        return (b->note > a->note) - (b->note < a->note);\n    }\n    return strcmp(a->nom, b->nom);\n}\n\n/* Recherche linéaire générique sur n'importe quel tableau contigu.\n   ctx simule la capture d'environnement d'une fermeture OCaml ! */\nconst void *tableau_trouver(\n    const void *base,\n    size_t nmemb,\n    size_t elem_size,\n    bool (*pred)(const void *elem, const void *ctx),\n    const void *ctx\n) {\n    const unsigned char *bytes = (const unsigned char *)base;\n    for (size_t i = 0; i < nmemb; i++) {\n        const void *courant = bytes + i * elem_size;\n        if (pred(courant, ctx)) {\n            return courant;\n        }\n    }\n    return NULL;\n}\n\nstatic bool note_au_moins(const void *elem, const void *ctx) {\n    const etudiant_t *e = (const etudiant_t *)elem;\n    int seuil = *(const int *)ctx;\n    return e->note >= seuil;\n}\n\nint main(void) {\n    etudiant_t promo[] = {\n        { \"Alice\", 17 }, { \"Bob\", 12 }, { \"Chloe\", 19 }, { \"David\", 17 }\n    };\n    size_t n = sizeof(promo) / sizeof(promo[0]);\n\n    qsort(promo, n, sizeof(promo[0]), cmp_etudiant_note_desc);\n    printf(\"Classement :\\n\");\n    for (size_t i = 0; i < n; i++) {\n        printf(\"  %zu. %-6s %d/20\\n\", i + 1, promo[i].nom, promo[i].note);\n    }\n\n    int seuil = 17;\n    const etudiant_t *trouve = (const etudiant_t *)tableau_trouver(\n        promo, n, sizeof(promo[0]), note_au_moins, &seuil\n    );\n    if (trouve != NULL) {\n        printf(\"Premier >= %d : %s (%d)\\n\", seuil, trouve->nom, trouve->note);\n    }\n\n    /* Preuve que la soustraction naïve casse sur INT_MAX - (-1) : */\n    int x = INT_MIN, y = 1;\n    int cmp_sur = (x > y) - (x < y); /* retourne -1 proprement sans UB */\n    printf(\"cmp_sur(INT_MIN, 1) = %d\\n\", cmp_sur);\n    return 0;\n}",
+          "expected_output_or_signature": "Classement :\n  1. Chloe  19/20\n  2. Alice  17/20\n  3. David  17/20\n  4. Bob    12/20\nPremier >= 17 : Chloe (19)\ncmp_sur(INT_MIN, 1) = -1",
+          "explanation": "L'idiome `(const unsigned char *)base + i * elem_size` respecte strictement la norme C11. Le pointeur de contexte `const void *ctx` est indispensable pour émuler les fermetures fonctionnelles (ex: `qsort_r` / comparateurs paramétrés).",
+          "complexity": "qsort : O(n log n) en moyenne (souvent introsort ou mergesort selon libc). tableau_trouver : O(n)."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m5_poly",
+          "type": "svg_and_ascii",
+          "title": "Représentation mémoire du polymorphisme : OCaml vs C",
+          "description": "Met en évidence le compromis sûreté/ergonomie (OCaml) vs compacité cache (C).",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 250\" width=\"760\" height=\"250\" font-family=\"ui-monospace, Menlo, Consolas, monospace\">\n  <rect width=\"760\" height=\"250\" fill=\"#f8fafc\" rx=\"12\"/>\n  <text x=\"24\" y=\"32\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Polymorphisme en mémoire : OCaml ('a array uniforme) vs C (void * contigu)</text>\n  <!-- OCaml -->\n  <text x=\"24\" y=\"64\" font-size=\"13\" font-weight=\"700\" fill=\"#6d28d9\">OCaml : valeurs uniformes 1 mot (64 bits)</text>\n  <g transform=\"translate(24,78)\">\n    <rect x=\"0\" y=\"0\" width=\"90\" height=\"38\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"45\" y=\"24\" text-anchor=\"middle\" font-size=\"12\" fill=\"#4c1d95\">ptr → x₀</text>\n    <rect x=\"94\" y=\"0\" width=\"90\" height=\"38\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"139\" y=\"24\" text-anchor=\"middle\" font-size=\"12\" fill=\"#4c1d95\">ptr → x₁</text>\n    <rect x=\"188\" y=\"0\" width=\"90\" height=\"38\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"233\" y=\"24\" text-anchor=\"middle\" font-size=\"12\" fill=\"#4c1d95\">ptr → x₂</text>\n    <line x1=\"45\" y1=\"38\" x2=\"45\" y2=\"70\" stroke=\"#7c3aed\" stroke-width=\"1.5\"/>\n    <line x1=\"139\" y1=\"38\" x2=\"139\" y2=\"70\" stroke=\"#7c3aed\" stroke-width=\"1.5\"/>\n    <line x1=\"233\" y1=\"38\" x2=\"233\" y2=\"70\" stroke=\"#7c3aed\" stroke-width=\"1.5\"/>\n    <rect x=\"6\" y=\"72\" width=\"78\" height=\"44\" fill=\"#ddd6fe\" stroke=\"#6d28d9\" rx=\"4\"/>\n    <text x=\"45\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" fill=\"#4c1d95\">tag GC</text>\n    <text x=\"45\" y=\"107\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#4c1d95\">\"abc\"</text>\n    <rect x=\"100\" y=\"72\" width=\"78\" height=\"44\" fill=\"#ddd6fe\" stroke=\"#6d28d9\" rx=\"4\"/>\n    <text x=\"139\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" fill=\"#4c1d95\">tag GC</text>\n    <text x=\"139\" y=\"107\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#4c1d95\">\"mp2i\"</text>\n    <rect x=\"194\" y=\"72\" width=\"78\" height=\"44\" fill=\"#ddd6fe\" stroke=\"#6d28d9\" rx=\"4\"/>\n    <text x=\"233\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" fill=\"#4c1d95\">tag GC</text>\n    <text x=\"233\" y=\"107\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#4c1d95\">\"ok\"</text>\n    <text x=\"140\" y=\"142\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">1 seul code machine généré pour</text>\n    <text x=\"140\" y=\"156\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">tout 'a (sûr et effacement de type)</text>\n  </g>\n  <line x1=\"360\" y1=\"54\" x2=\"360\" y2=\"232\" stroke=\"#cbd5e1\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/>\n  <!-- C -->\n  <text x=\"390\" y=\"64\" font-size=\"13\" font-weight=\"700\" fill=\"#1e3a8a\">C : bloc brut void * + taille elem_size</text>\n  <g transform=\"translate(390,78)\">\n    <rect x=\"0\" y=\"0\" width=\"110\" height=\"46\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"55\" y=\"20\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e3a8a\">elem 0</text>\n    <text x=\"55\" y=\"36\" text-anchor=\"middle\" font-size=\"10\" fill=\"#3b82f6\">base + 0*sz</text>\n    <rect x=\"112\" y=\"0\" width=\"110\" height=\"46\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"167\" y=\"20\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e3a8a\">elem 1</text>\n    <text x=\"167\" y=\"36\" text-anchor=\"middle\" font-size=\"10\" fill=\"#3b82f6\">base + 1*sz</text>\n    <rect x=\"224\" y=\"0\" width=\"110\" height=\"46\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\" rx=\"4\"/>\n    <text x=\"279\" y=\"20\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1e3a8a\">elem 2</text>\n    <text x=\"279\" y=\"36\" text-anchor=\"middle\" font-size=\"10\" fill=\"#3b82f6\">base + 2*sz</text>\n    <rect x=\"0\" y=\"66\" width=\"334\" height=\"52\" fill=\"#fef3c7\" stroke=\"#d97706\" rx=\"6\"/>\n    <text x=\"167\" y=\"88\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#92400e\">Arithmétique interdite sur void *</text>\n    <text x=\"167\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" fill=\"#78350f\">cast vers (const char *) base + i * elem_size</text>\n    <text x=\"167\" y=\"142\" text-anchor=\"middle\" font-size=\"11\" fill=\"#dc2626\">Excellente localité cache, MAIS</text>\n    <text x=\"167\" y=\"156\" text-anchor=\"middle\" font-size=\"11\" fill=\"#dc2626\">aucun contrôle de type au callback !</text>\n  </g>\n</svg>",
+          "ascii": "OCaml ('a array) : [ ptr ] [ ptr ] [ ptr ]  --> blocs uniformes sur le tas + tag GC\nC (void * + sz)  : [ elem 0 | elem 1 | elem 2 ]  --> contigu, adresse = (unsigned char *)base + i * sz"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m5_fold",
+          "title": "Différence d'associativité et de pile entre fold_left et fold_right",
+          "type": "svg_animated_and_frames",
+          "duration_seconds": 8,
+          "description": "Montre pourquoi fold_left (-) 0 [3;1;4] donne -8 alors que fold_right (-) [3;1;4] 0 donne +6.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 740 230\" width=\"740\" height=\"230\" font-family=\"ui-monospace, Menlo, Consolas, monospace\">\n  <style>\n    @keyframes f0 { 0%,24%{opacity:1} 25%,100%{opacity:0} }\n    @keyframes f1 { 0%,24%{opacity:0} 25%,49%{opacity:1} 50%,100%{opacity:0} }\n    @keyframes f2 { 0%,49%{opacity:0} 50%,74%{opacity:1} 75%,100%{opacity:0} }\n    @keyframes f3 { 0%,74%{opacity:0} 75%,100%{opacity:1} }\n    .fl0{animation:f0 8s infinite} .fl1{animation:f1 8s infinite}\n    .fl2{animation:f2 8s infinite} .fl3{animation:f3 8s infinite}\n  </style>\n  <rect width=\"740\" height=\"230\" fill=\"#0f172a\" rx=\"12\"/>\n  <text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"700\" fill=\"#f8fafc\">List.fold_left (fun acc x -> acc - x) 0 [3; 1; 4]  vs  fold_right (-)</text>\n  <rect x=\"24\" y=\"52\" width=\"692\" height=\"72\" rx=\"8\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/>\n  <text x=\"42\" y=\"76\" font-size=\"12\" fill=\"#38bdf8\">fold_left (récursif terminal · O(1) pile · associative à gauche) :</text>\n  <g class=\"fl0\"><text x=\"42\" y=\"106\" font-size=\"16\" font-weight=\"700\" fill=\"#f8fafc\">acc = 0        restant = [3; 1; 4]</text></g>\n  <g class=\"fl1\"><text x=\"42\" y=\"106\" font-size=\"16\" font-weight=\"700\" fill=\"#fde047\">acc = (0 - 3) = -3     restant = [1; 4]</text></g>\n  <g class=\"fl2\"><text x=\"42\" y=\"106\" font-size=\"16\" font-weight=\"700\" fill=\"#fb923c\">acc = (-3 - 1) = -4    restant = [4]</text></g>\n  <g class=\"fl3\"><text x=\"42\" y=\"106\" font-size=\"16\" font-weight=\"700\" fill=\"#4ade80\">acc = (-4 - 4) = -8    restant = [] → FIN</text></g>\n\n  <rect x=\"24\" y=\"140\" width=\"692\" height=\"72\" rx=\"8\" fill=\"#1e293b\" stroke=\"#a78bfa\" stroke-width=\"1.5\"/>\n  <text x=\"42\" y=\"164\" font-size=\"12\" fill=\"#a78bfa\">fold_right (non terminal · O(n) pile · associative à droite) :</text>\n  <g class=\"fl0\"><text x=\"42\" y=\"194\" font-size=\"15\" fill=\"#cbd5e1\">3 - (fold_right (-) [1; 4] 0)</text></g>\n  <g class=\"fl1\"><text x=\"42\" y=\"194\" font-size=\"15\" fill=\"#cbd5e1\">3 - (1 - (fold_right (-) [4] 0))</text></g>\n  <g class=\"fl2\"><text x=\"42\" y=\"194\" font-size=\"15\" fill=\"#cbd5e1\">3 - (1 - (4 - 0)) = 3 - (1 - 4)</text></g>\n  <g class=\"fl3\"><text x=\"42\" y=\"194\" font-size=\"15\" font-weight=\"700\" fill=\"#c4b5fd\">3 - (-3) = +6   (≠ -8 !)</text></g>\n</svg>",
+          "frames": [
+            {
+              "step": 1,
+              "fold_left": "acc=0, [3;1;4]",
+              "fold_right": "3 - fold_right [1;4] 0"
+            },
+            {
+              "step": 2,
+              "fold_left": "acc=0-3=-3, [1;4]",
+              "fold_right": "3 - (1 - fold_right [4] 0)"
+            },
+            {
+              "step": 3,
+              "fold_left": "acc=-3-1=-4, [4]",
+              "fold_right": "3 - (1 - (4 - 0))"
+            },
+            {
+              "step": 4,
+              "fold_left": "acc=-4-4=-8 (terminé)",
+              "fold_right": "3 - (-3) = +6 (terminé)"
+            }
+          ]
+        }
+      ],
+      "comparison_table": {
+        "title": "Généricité : OCaml vs C11",
+        "headers": [
+          "Aspect",
+          "OCaml",
+          "C11 (void *)"
+        ],
+        "rows": [
+          [
+            "Vérification de type",
+            "Complète à la compilation",
+            "Perdue au cast void *"
+          ],
+          [
+            "Fermetures (closures)",
+            "Natives et automatiques",
+            "Absentes (paramètre void *ctx manuel)"
+          ],
+          [
+            "Coût mémoire / cache",
+            "Indirection pointeurs (boxing)",
+            "Stockage contigu optimal"
+          ],
+          [
+            "Duplication de code",
+            "Aucune",
+            "Aucune (mais macros/void * fragiles)"
+          ]
+        ]
+      },
+      "mini_exercises": [
+        {
+          "question": "Quel est le type de `let f x y = (y, x)` ? Et de `List.fold_left (fun acc x -> x :: acc)` ?",
+          "answer": "`f : 'a -> 'b -> 'b * 'a`. `List.fold_left (fun acc x -> x :: acc) : 'a list -> 'a list -> 'a list`."
+        },
+        {
+          "question": "Pourquoi le comparateur `qsort` pour des `double` ne doit-il pas faire `return (int)(*a - *b);` ?",
+          "answer": "Si `*a = 0.2` et `*b = 0.1`, la différence `0.1` tronquée en `int` vaut `0` (fausse égalité) ! Et risque de débordement pour de très grands flottants. Utiliser `(*a > *b) - (*a < *b)`."
+        }
+      ]
+    },
+    {
+      "id": "m6_memoire_mutabilite_pieges",
+      "number": 6,
+      "title": "Mémoire, mutabilité contrôlée et pièges classiques",
+      "summary": "Comprendre pile vs tas, const correctness, propriété mémoire (ownership) et copie profonde en C ; maîtriser la mutabilité explicite (ref, champs mutable, array) et le partage mémoire en OCaml.",
+      "duration_minutes": 45,
+      "concepts": [
+        {
+          "id": "c6_const_mut_alias",
+          "title": "Const correctness (C) et mutabilité explicite (OCaml)",
+          "theory_markdown": "En C, `const` se lit **de droite à gauche** autour de l'étoile `*` :\n- `const int *p` (ou `int const *p`) : pointeur **modifiable** vers un entier **constant** (`*p = 3` interdit, `p++` permis).\n- `int * const p` : pointeur **constant** vers un entier **modifiable** (`*p = 3` permis, `p++` interdit).\n- `const int * const p` : ni le pointeur ni la valeur pointée ne sont modifiables.\n\nEn OCaml, **tout est immuable par défaut** : la mutabilité apparaît explicitement dans le type via :\n- `'a ref` (sucre syntaxique pour `{ mutable contents : 'a }`).\n- Des champs `mutable` dans un record (`type compteur = { mutable n : int }`).\n- `'a array` et `Bytes.t`.\nL'immuabilité garantit un partage mémoire sûr ; dès qu'une valeur est mutable, le partage (**aliasing**) devient une source subtile de bugs !",
+          "formal_definitions": [
+            "Dangling pointer : pointeur référençant une zone mémoire libérée (variable locale sortie de portée ou bloc déjà passé à `free`).",
+            "Copie superficielle (shallow copy) vs copie profonde (deep copy) : copier `struct` contenant un pointeur copie l'adresse (aliasing), pas le tableau pointé.",
+            "Propriété mémoire (ownership) en C : chaque `malloc` doit correspondre à un unique `free`."
+          ],
+          "key_rules": [
+            "Après `free(p);`, assignez `p = NULL;` si la variable reste en portée pour éviter les use-after-free silencieux.",
+            "En OCaml, pour un tableau de structures mutables, utiliser `Array.init n (fun i -> ...)` plutôt que `Array.make n v` !"
+          ],
+          "pitfalls": [
+            "En C, passer `p` à une fonction `void detruire(int *p) { free(p); p = NULL; }` ne met PAS à `NULL` le pointeur de l'appelant (passage par valeur !). Passer `int **pp` si on veut annuler le pointeur de l'appelant.",
+            "En OCaml, `type t = { mutable x : int }` stocké dans un record partagé modifie les deux références simultanément."
+          ]
+        }
+      ],
+      "code_blocks": [
+        {
+          "id": "m6_c_const_deep_copy",
+          "language": "c",
+          "title": "Const correctness, copie profonde et libération avec remise à NULL (C)",
+          "filename": "memoire_sure.c",
+          "difficulty": "Intermédiaire",
+          "tags": [
+            "const",
+            "deep_copy",
+            "ownership",
+            "dangling_pointer",
+            "free"
+          ],
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n#include <assert.h>\n\ntypedef struct {\n    int *notes;\n    size_t nb;\n} bulletin_t;\n\n/* Copie PROFONDE : évite que b1.notes et b2.notes pointent vers le même bloc */\nbool bulletin_cloner(const bulletin_t *src, bulletin_t *dst) {\n    assert(src != NULL && dst != NULL);\n    int *copie = malloc(src->nb * sizeof(*copie));\n    if (copie == NULL) return false;\n    memcpy(copie, src->notes, src->nb * sizeof(*copie));\n    dst->notes = copie;\n    dst->nb = src->nb;\n    return true;\n}\n\n/* Lecture seule garantie par const int * */\ndouble bulletin_moyenne(const bulletin_t *b) {\n    assert(b != NULL && b->nb > 0);\n    long somme = 0;\n    for (size_t i = 0; i < b->nb; i++) {\n        somme += b->notes[i];\n    }\n    return (double)somme / (double)b->nb;\n}\n\n/* Libère ET met le pointeur de l'appelant à NULL grâce au double pointeur */\nvoid bulletin_detruire(bulletin_t **pb) {\n    if (pb == NULL || *pb == NULL) return;\n    free((*pb)->notes);\n    free(*pb);\n    *pb = NULL;\n}\n\n/* Démonstration des 3 niveaux de const */\nvoid demo_const(void) {\n    int a = 1, b = 2;\n    const int *p1 = &a;        /* *p1 interdit, p1 = &b permis */\n    int * const p2 = &a;       /* *p2 permis, p2 = &b interdit */\n    const int * const p3 = &a; /* les deux interdits */\n    p1 = &b;\n    *p2 = 10;\n    printf(\"demo_const : *p1=%d *p2=%d *p3=%d\\n\", *p1, *p2, *p3);\n}\n\nint main(void) {\n    demo_const();\n    bulletin_t *b1 = malloc(sizeof(*b1));\n    b1->nb = 3;\n    b1->notes = malloc(3 * sizeof(int));\n    b1->notes[0] = 14; b1->notes[1] = 16; b1->notes[2] = 18;\n\n    bulletin_t b2 = { NULL, 0 };\n    assert(bulletin_cloner(b1, &b2));\n    b2.notes[0] = 0; /* ne modifie PAS b1 grâce à la copie profonde ! */\n\n    printf(\"moyenne b1 = %.2f | moyenne b2 = %.2f\\n\",\n           bulletin_moyenne(b1), bulletin_moyenne(&b2));\n\n    free(b2.notes);\n    bulletin_detruire(&b1);\n    assert(b1 == NULL); /* impossible d'utiliser b1 par erreur après free ! */\n    return 0;\n}",
+          "expected_output_or_signature": "demo_const : *p1=2 *p2=10 *p3=10\nmoyenne b1 = 16.00 | moyenne b2 = 11.33",
+          "explanation": "La copie profonde `bulletin_cloner` garantit deux propriétaires mémoire totalement indépendants, et `bulletin_detruire(&b1)` évite tout use-after-free accidentel en remettant le pointeur appelant à `NULL`.",
+          "complexity": "bulletin_cloner / bulletin_moyenne : O(nb)."
+        },
+        {
+          "id": "m6_ocaml_mutabilite_aliasing",
+          "language": "ocaml",
+          "title": "Mutabilité contrôlée, ref, champs mutable et piège d'aliasing sur Array.make",
+          "filename": "mutabilite_alias.ml",
+          "difficulty": "Fondamental",
+          "tags": [
+            "mutable",
+            "ref",
+            "array",
+            "aliasing",
+            "encapsulation"
+          ],
+          "code": "(* Encapsuler la mutabilité derrière un compteur abstrait *)\nlet make_compteur () : unit -> int =\n  let c = ref 0 in\n  fun () ->\n    incr c;\n    !c\n\n(* Démonstration du piège classique d'aliasing *)\nlet demo_aliasing () =\n  let mauvaise = Array.make 3 (Array.make 3 0) in\n  mauvaise.(0).(0) <- 9;\n  Printf.printf \"BUG Array.make : m.(0).(0)=%d, m.(1).(0)=%d, m.(2).(0)=%d\\n\"\n    mauvaise.(0).(0) mauvaise.(1).(0) mauvaise.(2).(0);\n\n  let bonne = Array.make_matrix 3 3 0 in\n  bonne.(0).(0) <- 9;\n  Printf.printf \"OK  make_matrix : m.(0).(0)=%d, m.(1).(0)=%d, m.(2).(0)=%d\\n\"\n    bonne.(0).(0) bonne.(1).(0) bonne.(2).(0);\n\n  (* Cas général pour des valeurs mutables arbitraires : Array.init *)\n  let compteurs = Array.init 3 (fun _ -> ref 0) in\n  incr compteurs.(0);\n  Printf.printf \"Array.init refs : %d %d %d\\n\"\n    !(compteurs.(0)) !(compteurs.(1)) !(compteurs.(2))\n\nlet () =\n  let next_id = make_compteur () in\n  Printf.printf \"IDs : %d, %d, %d\\n\" (next_id ()) (next_id ()) (next_id ());\n  demo_aliasing ()",
+          "expected_output_or_signature": "IDs : 1, 2, 3\nBUG Array.make : m.(0).(0)=9, m.(1).(0)=9, m.(2).(0)=9\nOK  make_matrix : m.(0).(0)=9, m.(1).(0)=0, m.(2).(0)=0\nArray.init refs : 1 0 0",
+          "explanation": "L'argument de `Array.make n x` est évalué **une seule fois** et la référence obtenue est dupliquée n fois. Dès que `x` est mutable (`array`, `ref`, record à champ `mutable`, `Bytes.t`), il faut absolument `Array.init n (fun _ -> ...)`.",
+          "complexity": "O(n) pour créer le tableau, O(1) par accès."
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_m6_mem",
+          "type": "svg_and_ascii",
+          "title": "Dangling pointer (C) et aliasing de Array.make (OCaml)",
+          "description": "Deux causes majeures de bugs mémoire en MP2I illustrées côte à côte.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 250\" width=\"760\" height=\"250\" font-family=\"ui-monospace, Menlo, Consolas, monospace\">\n  <rect width=\"760\" height=\"250\" fill=\"#f8fafc\" rx=\"12\"/>\n  <text x=\"24\" y=\"32\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">Deux pièges majeurs : Dangling Pointer (C) &amp; Aliasing de Array.make (OCaml)</text>\n  <!-- C Dangling Pointer -->\n  <text x=\"24\" y=\"64\" font-size=\"13\" font-weight=\"700\" fill=\"#991b1b\">1. C : retourner &amp;locale (Stack) → UB !</text>\n  <rect x=\"24\" y=\"76\" width=\"160\" height=\"118\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.5\"/>\n  <text x=\"104\" y=\"96\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#991b1b\">Pile (stack frame)</text>\n  <rect x=\"38\" y=\"108\" width=\"132\" height=\"36\" fill=\"#fecaca\" stroke=\"#ef4444\" stroke-dasharray=\"4 2\" rx=\"4\"/>\n  <text x=\"104\" y=\"130\" text-anchor=\"middle\" font-size=\"11\" fill=\"#7f1d1d\">int x = 42 (libéré!)</text>\n  <text x=\"104\" y=\"168\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#991b1b\">p pointe sur de la</text>\n  <text x=\"104\" y=\"182\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#991b1b\">mémoire invalide !</text>\n  <rect x=\"200\" y=\"76\" width=\"150\" height=\"118\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"275\" y=\"96\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#14532d\">Tas (malloc) ✓</text>\n  <rect x=\"214\" y=\"108\" width=\"122\" height=\"36\" fill=\"#bbf7d0\" stroke=\"#16a34a\" rx=\"4\"/>\n  <text x=\"275\" y=\"130\" text-anchor=\"middle\" font-size=\"11\" fill=\"#14532d\">*p = 42 (valide)</text>\n  <text x=\"275\" y=\"168\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#166534\">Vit jusqu'au free(p)</text>\n  <line x1=\"372\" y1=\"54\" x2=\"372\" y2=\"232\" stroke=\"#cbd5e1\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/>\n  <!-- OCaml Aliasing -->\n  <text x=\"394\" y=\"64\" font-size=\"13\" font-weight=\"700\" fill=\"#92400e\">2. OCaml : Array.make 3 (Array.make 3 0)</text>\n  <g transform=\"translate(394,82)\">\n    <rect x=\"0\" y=\"0\" width=\"90\" height=\"32\" fill=\"#fef3c7\" stroke=\"#d97706\" rx=\"4\"/>\n    <text x=\"45\" y=\"21\" text-anchor=\"middle\" font-size=\"11\" fill=\"#92400e\">m.(0)</text>\n    <rect x=\"0\" y=\"38\" width=\"90\" height=\"32\" fill=\"#fef3c7\" stroke=\"#d97706\" rx=\"4\"/>\n    <text x=\"45\" y=\"59\" text-anchor=\"middle\" font-size=\"11\" fill=\"#92400e\">m.(1)</text>\n    <rect x=\"0\" y=\"76\" width=\"90\" height=\"32\" fill=\"#fef3c7\" stroke=\"#d97706\" rx=\"4\"/>\n    <text x=\"45\" y=\"97\" text-anchor=\"middle\" font-size=\"11\" fill=\"#92400e\">m.(2)</text>\n    <line x1=\"90\" y1=\"16\" x2=\"178\" y2=\"54\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n    <line x1=\"90\" y1=\"54\" x2=\"178\" y2=\"54\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n    <line x1=\"90\" y1=\"92\" x2=\"178\" y2=\"54\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n    <rect x=\"180\" y=\"32\" width=\"150\" height=\"44\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\" rx=\"6\"/>\n    <text x=\"255\" y=\"58\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#991b1b\">[| 9 ; 0 ; 0 |]</text>\n    <text x=\"170\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" fill=\"#dc2626\">m.(0).(0) &lt;- 9 modifie LES 3 LIGNES !</text>\n    <text x=\"170\" y=\"148\" text-anchor=\"middle\" font-size=\"11\" fill=\"#15803d\">Fix : Array.make_matrix 3 3 0</text>\n  </g>\n</svg>",
+          "ascii": "C :  int *bad() { int x = 42; return &x; }  // x détruit au return !\nOCaml : let m = Array.make 3 (Array.make 3 0)\n        m.(0), m.(1), m.(2) ---> [| 9; 0; 0 |]  (un seul tableau partagé !)"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_m6_alias",
+          "title": "Impact de m.(0).(0) <- 9 avec et sans aliasing",
+          "type": "svg_animated_and_frames",
+          "duration_seconds": 6,
+          "description": "Alterne la vue mémoire bugguée (Array.make) et correcte (Array.make_matrix).",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 220\" width=\"720\" height=\"220\" font-family=\"ui-monospace, Menlo, Consolas, monospace\">\n  <style>\n    @keyframes a0 { 0%,49%{opacity:1} 50%,100%{opacity:0} }\n    @keyframes a1 { 0%,49%{opacity:0} 50%,100%{opacity:1} }\n    .al0{animation:a0 6s infinite} .al1{animation:a1 6s infinite}\n  </style>\n  <rect width=\"720\" height=\"220\" fill=\"#0f172a\" rx=\"12\"/>\n  <text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"700\" fill=\"#f8fafc\">Avant / Après m.(0).(0) &lt;- 9 avec partage (BUG) vs Array.make_matrix (OK)</text>\n  <g class=\"al0\">\n    <text x=\"24\" y=\"64\" font-size=\"13\" fill=\"#fca5a5\">Bug : let m = Array.make 3 (Array.make 3 0)</text>\n    <text x=\"24\" y=\"96\" font-size=\"15\" fill=\"#f8fafc\">m.(0) → [| 9; 0; 0 |]   ← même adresse 0xA1</text>\n    <text x=\"24\" y=\"126\" font-size=\"15\" fill=\"#f8fafc\">m.(1) → [| 9; 0; 0 |]   ← même adresse 0xA1</text>\n    <text x=\"24\" y=\"156\" font-size=\"15\" fill=\"#f8fafc\">m.(2) → [| 9; 0; 0 |]   ← même adresse 0xA1</text>\n    <text x=\"24\" y=\"192\" font-size=\"13\" fill=\"#f43f5e\">3 alias vers UNE seule ligne physique en mémoire !</text>\n  </g>\n  <g class=\"al1\">\n    <text x=\"24\" y=\"64\" font-size=\"13\" fill=\"#86efac\">Correct : let m = Array.make_matrix 3 3 0</text>\n    <text x=\"24\" y=\"96\" font-size=\"15\" fill=\"#4ade80\">m.(0) → [| 9; 0; 0 |]   ← adresse 0xB1</text>\n    <text x=\"24\" y=\"126\" font-size=\"15\" fill=\"#e2e8f0\">m.(1) → [| 0; 0; 0 |]   ← adresse 0xB2</text>\n    <text x=\"24\" y=\"156\" font-size=\"15\" fill=\"#e2e8f0\">m.(2) → [| 0; 0; 0 |]   ← adresse 0xB3</text>\n    <text x=\"24\" y=\"192\" font-size=\"13\" fill=\"#86efac\">3 tableaux distincts sur le tas (identique à Array.init 3 (fun _ -> Array.make 3 0)).</text>\n  </g>\n</svg>",
+          "frames": [
+            {
+              "step": 1,
+              "mode": "BUG Array.make",
+              "m0": "[|9;0;0|]",
+              "m1": "[|9;0;0|]",
+              "m2": "[|9;0;0|]",
+              "note": "Une seule adresse physique 0xA1 partagée."
+            },
+            {
+              "step": 2,
+              "mode": "OK Array.make_matrix",
+              "m0": "[|9;0;0|]",
+              "m1": "[|0;0;0|]",
+              "m2": "[|0;0;0|]",
+              "note": "Trois adresses distinctes 0xB1, 0xB2, 0xB3."
+            }
+          ]
+        }
+      ],
+      "comparison_table": {
+        "title": "Discipline mémoire et mutabilité",
+        "headers": [
+          "Problème",
+          "C11",
+          "OCaml"
+        ],
+        "rows": [
+          [
+            "Pointeur pendant",
+            "Possible (UB) — utiliser ASan",
+            "Impossible (GC)"
+          ],
+          [
+            "Double free / fuite",
+            "Possible — ownership strict",
+            "Impossible (GC)"
+          ],
+          [
+            "Aliasing mutable",
+            "Fréquent (shallow copy)",
+            "Possible (Array.make, ref)"
+          ],
+          [
+            "Garantie lecture seule",
+            "const T *",
+            "Immuable par défaut"
+          ]
+        ]
+      },
+      "mini_exercises": [
+        {
+          "question": "Quel est le type de `p` dans `int const * const p` ?",
+          "answer": "Pointeur constant vers un entier constant (équivalent à `const int * const p`)."
+        },
+        {
+          "question": "Pourquoi `let copy = Array.copy m` ne suffit-il pas pour copier en profondeur une matrice `int array array` en OCaml ?",
+          "answer": "`Array.copy` ne duplique que le tableau externe de pointeurs : les lignes restent partagées. Il faut `Array.map Array.copy m`."
+        }
+      ]
+    }
+  ],
+  "exam_problems": [
+    {
+      "id": "prob1_ocaml_abr_set",
+      "title": "Problème 1 (OCaml — style Mines-Ponts / Centrale) : Foncteur d'ensemble par ABR",
+      "statement": "Écrire un foncteur `MakeBSTSet (Ord : ORDERED) : SET with type elt = Ord.t` implémentant un ensemble persistant via un Arbre Binaire de Recherche (ABR). On spécifiera l'invariant de représentation, on écrira `mem`, `add`, `min_elt`, `remove` (suppression de Hibbard par le successeur), `elements` (en O(n) sans `@`) et une fonction de test d'invariant `check_inv`.",
+      "invariants": [
+        "Pour tout nœud `Node (l, x, r)` : toutes les clés de `l` sont strictement inférieures à `x` (selon `Ord.compare`), et toutes les clés de `r` sont strictement supérieures à `x`.",
+        "Pas de doublons : conséquence immédiate de l'inégalité stricte."
+      ],
+      "solution_code_blocks": [
+        {
+          "language": "ocaml",
+          "filename": "abr_set.ml",
+          "title": "Correction complète du foncteur MakeBSTSet",
+          "code": "module type ORDERED = sig\n  type t\n  val compare : t -> t -> int\nend\n\nmodule type SET = sig\n  type elt\n  type t\n  val empty : t\n  val mem : elt -> t -> bool\n  val add : elt -> t -> t\n  val remove : elt -> t -> t\n  val min_elt : t -> elt option\n  val elements : t -> elt list\n  val check_inv : t -> bool\nend\n\nmodule MakeBSTSet (Ord : ORDERED) : SET with type elt = Ord.t = struct\n  type elt = Ord.t\n  type t = Empty | Node of t * elt * t\n\n  let empty = Empty\n\n  let rec mem x = function\n    | Empty -> false\n    | Node (l, v, r) ->\n        let c = Ord.compare x v in\n        if c = 0 then true\n        else if c < 0 then mem x l\n        else mem x r\n\n  let rec add x = function\n    | Empty -> Node (Empty, x, Empty)\n    | Node (l, v, r) as t ->\n        let c = Ord.compare x v in\n        if c = 0 then t (* préserve unicité et partage *)\n        else if c < 0 then Node (add x l, v, r)\n        else Node (l, v, add x r)\n\n  let rec min_elt = function\n    | Empty -> None\n    | Node (Empty, v, _) -> Some v\n    | Node (l, _, _) -> min_elt l\n\n  let rec remove x = function\n    | Empty -> Empty\n    | Node (l, v, r) ->\n        let c = Ord.compare x v in\n        if c < 0 then Node (remove x l, v, r)\n        else if c > 0 then Node (l, v, remove x r)\n        else\n          match l, r with\n          | Empty, _ -> r\n          | _, Empty -> l\n          | _, _ -> (\n              match min_elt r with\n              | None -> l (* impossible car r <> Empty *)\n              | Some succ -> Node (l, succ, remove succ r))\n\n  (* Parcours infixe en O(n) sans concaténation @ *)\n  let elements t =\n    let rec aux acc = function\n      | Empty -> acc\n      | Node (l, v, r) -> aux (v :: aux acc r) l\n    in\n    aux [] t\n\n  (* Vérification exacte de l'invariant ABR par bornes (lo, hi) en O(n) *)\n  let check_inv t =\n    let rec aux lo hi = function\n      | Empty -> true\n      | Node (l, v, r) ->\n          let ok_lo = match lo with None -> true | Some a -> Ord.compare a v < 0 in\n          let ok_hi = match hi with None -> true | Some b -> Ord.compare v b < 0 in\n          ok_lo && ok_hi && aux lo (Some v) l && aux (Some v) hi r\n    in\n    aux None None t\nend\n\nmodule IntBST = MakeBSTSet (struct type t = int let compare = Int.compare end)\n\nlet () =\n  let s = List.fold_left (fun acc x -> IntBST.add x acc) IntBST.empty [5; 2; 8; 1; 3; 7; 9] in\n  let s' = IntBST.remove 5 s in\n  assert (IntBST.check_inv s && IntBST.check_inv s');\n  assert (not (IntBST.mem 5 s'));\n  Printf.printf \"elements apres remove 5 : [%s]\\n\"\n    (String.concat \"; \" (List.map string_of_int (IntBST.elements s')))",
+          "complexity": "O(h) pour mem/add/min_elt/remove (h = hauteur, O(n) pire cas si non équilibré, O(log n) en moyenne) ; elements et check_inv en O(n)."
+        }
+      ],
+      "key_lesson": "Piège classique de `check_inv` : vérifier uniquement `max(gauche) < v` au niveau du parent local ne suffit PAS ! Il faut propager des bornes globales `(lo, hi)` (optionnelles) lors de la descente."
+    },
+    {
+      "id": "prob2_c_min_heap_opaque",
+      "title": "Problème 2 (C11 — style CCINP / TP MP2I) : File de priorité par Tas binaire min opaque",
+      "statement": "Implémenter en compilation séparée (`heap.h` + `heap.c`) un tas binaire min opaque d'entiers avec redimensionnement géométrique ×2 : `heap_create`, `heap_destroy`, `heap_push`, `heap_pop`, `heap_is_empty` et `heap_check_invariant`.",
+      "invariants": [
+        "Tableau 0-indexé : pour tout nœud d'indice `i`, parent = `(i - 1) / 2` (si `i > 0`), fils gauche = `2*i + 1`, fils droit = `2*i + 2`.",
+        "Invariant de tas min : pour tout `i` tel que `1 <= i < len`, `data[(i - 1) / 2] <= data[i]`.",
+        "Invariant de capacité : `0 <= len <= cap` et `cap > 0`."
+      ],
+      "solution_code_blocks": [
+        {
+          "language": "c",
+          "filename": "heap.h",
+          "title": "Interface opaque : heap.h",
+          "code": "#ifndef HEAP_H\n#define HEAP_H\n\n#include <stdbool.h>\n#include <stddef.h>\n\ntypedef struct heap_s heap_t;\n\nheap_t *heap_create(size_t initial_cap);\nvoid    heap_destroy(heap_t *h);\nbool    heap_is_empty(const heap_t *h);\nsize_t  heap_size(const heap_t *h);\nbool    heap_push(heap_t *h, int val);\nbool    heap_pop(heap_t *h, int *out);\nbool    heap_check_invariant(const heap_t *h);\n\n#endif /* HEAP_H */",
+          "complexity": "Interface pure."
+        },
+        {
+          "language": "c",
+          "filename": "heap.c",
+          "title": "Implémentation complète : heap.c",
+          "code": "#include \"heap.h\"\n#include <stdlib.h>\n#include <stdint.h>\n#include <assert.h>\n\nstruct heap_s {\n    int *data;\n    size_t len;\n    size_t cap;\n};\n\nstatic void swap_int(int *a, int *b) {\n    int tmp = *a; *a = *b; *b = tmp;\n}\n\nstatic void sift_up(heap_t *h, size_t i) {\n    while (i > 0) {\n        size_t parent = (i - 1) / 2;\n        if (h->data[parent] <= h->data[i]) break;\n        swap_int(&h->data[parent], &h->data[i]);\n        i = parent;\n    }\n}\n\nstatic void sift_down(heap_t *h, size_t i) {\n    for (;;) {\n        size_t smallest = i;\n        /* Attention à l'overflow de 2*i + 1 : comparer prudemment */\n        if (i < (h->len) / 2) {\n            size_t left = 2 * i + 1;\n            size_t right = left + 1;\n            if (left < h->len && h->data[left] < h->data[smallest]) smallest = left;\n            if (right < h->len && h->data[right] < h->data[smallest]) smallest = right;\n        }\n        if (smallest == i) break;\n        swap_int(&h->data[i], &h->data[smallest]);\n        i = smallest;\n    }\n}\n\nheap_t *heap_create(size_t initial_cap) {\n    if (initial_cap == 0) initial_cap = 8;\n    heap_t *h = malloc(sizeof(*h));\n    if (h == NULL) return NULL;\n    h->data = malloc(initial_cap * sizeof(*h->data));\n    if (h->data == NULL) { free(h); return NULL; }\n    h->len = 0;\n    h->cap = initial_cap;\n    return h;\n}\n\nvoid heap_destroy(heap_t *h) {\n    if (h == NULL) return;\n    free(h->data);\n    free(h);\n}\n\nbool heap_is_empty(const heap_t *h) {\n    assert(h != NULL);\n    return h->len == 0;\n}\n\nsize_t heap_size(const heap_t *h) {\n    assert(h != NULL);\n    return h->len;\n}\n\nbool heap_check_invariant(const heap_t *h) {\n    if (h == NULL || h->data == NULL || h->cap == 0 || h->len > h->cap) return false;\n    for (size_t i = 1; i < h->len; i++) {\n        if (h->data[(i - 1) / 2] > h->data[i]) return false;\n    }\n    return true;\n}\n\nbool heap_push(heap_t *h, int val) {\n    assert(h != NULL);\n    if (h->len == h->cap) {\n        if (h->cap > SIZE_MAX / 2) return false;\n        size_t new_cap = h->cap * 2;\n        int *nd = realloc(h->data, new_cap * sizeof(*nd));\n        if (nd == NULL) return false;\n        h->data = nd;\n        h->cap = new_cap;\n    }\n    h->data[h->len] = val;\n    sift_up(h, h->len);\n    h->len++;\n    assert(heap_check_invariant(h));\n    return true;\n}\n\nbool heap_pop(heap_t *h, int *out) {\n    assert(h != NULL && out != NULL);\n    if (h->len == 0) return false;\n    *out = h->data[0];\n    h->len--;\n    if (h->len > 0) {\n        h->data[0] = h->data[h->len];\n        sift_down(h, 0);\n    }\n    assert(heap_check_invariant(h));\n    return true;\n}",
+          "complexity": "heap_push : O(log n) amorti. heap_pop : O(log n) pire cas. heap_check_invariant : O(n)."
+        }
+      ],
+      "key_lesson": "Remarquez que `assert(heap_check_invariant(h))` est très précieux en phase de test mais fait passer push/pop de O(log n) à O(n) tant que `NDEBUG` n'est pas défini ! On compile en release avec `-DNDEBUG` pour les benchmarks."
+    }
+  ],
+  "cheatsheet": {
+    "ocaml_vs_c": [
+      {
+        "concept": "Type abstrait",
+        "ocaml": "type t (dans .mli / sig)",
+        "c": "typedef struct s s_t; (dans .h)"
+      },
+      {
+        "concept": "Type produit",
+        "ocaml": "tuple / record",
+        "c": "struct"
+      },
+      {
+        "concept": "Type somme sûr",
+        "ocaml": "type t = A of int | B",
+        "c": "struct { enum tag; union { ... }; }"
+      },
+      {
+        "concept": "Valeur optionnelle",
+        "ocaml": "'a option (None | Some x)",
+        "c": "NULL ou struct { bool ok; T val; }"
+      },
+      {
+        "concept": "Polymorphisme",
+        "ocaml": "'a (Hindley-Milner)",
+        "c": "void * + elem_size + callbacks"
+      },
+      {
+        "concept": "Encapsulation privée",
+        "ocaml": "absent du .mli",
+        "c": "static dans le .c"
+      },
+      {
+        "concept": "Égalité structurelle",
+        "ocaml": "= (vs == physique !)",
+        "c": "fonction manuelle equal()"
+      }
+    ],
+    "compiler_commands": {
+      "c_strict_debug": "gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion -Wsign-compare -g -fsanitize=address,undefined main.c pile.c -o prog -lm",
+      "c_separate_compile": "gcc -std=c11 -Wall -Wextra -c pile.c && gcc -std=c11 -Wall -Wextra -c main.c && gcc pile.o main.o -o prog",
+      "c_release": "gcc -std=c11 -O2 -DNDEBUG main.c pile.c -o prog",
+      "ocaml_bytecode": "ocamlc -w +A pile.mli pile.ml main.ml -o prog",
+      "ocaml_native": "ocamlopt -O2 pile.mli pile.ml main.ml -o prog"
+    },
+    "golden_rules": [
+      "Concevez d'abord la signature et les invariants AVANT d'écrire une ligne d'implémentation.",
+      "En OCaml, éliminez les sentinelles (-1, 0, \"\") : utilisez 'a option ou ('a, 'e) result.",
+      "En OCaml, vérifiez vos match exhaustifs et évitez == ainsi que Array.make n (ref ...) !",
+      "En C, tout pointeur renvoyé par malloc a un unique propriétaire chargé de son free.",
+      "En C, vérifiez systématiquement les retours de malloc/realloc (via pointeur temporaire !).",
+      "En C, utilisez const partout où une donnée ne doit pas être modifiée.",
+      "En C, ne faites jamais `a - b` dans un comparateur qsort (risque d'overflow UB).",
+      "Ne modifiez pas un invariant sans passer par une fonction dédiée qui le rétablit.",
+      "En OCaml, utilisez `with type elt = Ord.t` sur les signatures retournées par vos foncteurs.",
+      "Testez vos TAD en C avec `-fsanitize=address,undefined` et une fonction `check_invariant`."
+    ]
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "En C11, quel est le résultat garanti de `int a = -1; unsigned int b = 1; printf(\"%d\", a < b);` ?",
+      "options": [
+        "A. 1 (vrai)",
+        "B. 0 (faux)",
+        "C. Erreur de compilation",
+        "D. Comportement indéfini"
+      ],
+      "correct": "B",
+      "explanation": "La conversion arithmétique usuelle promeut `a` en `unsigned int` (= UINT_MAX), donc `UINT_MAX < 1U` est faux (0)."
+    },
+    {
+      "id": "q2",
+      "question": "Quel est le type inféré en OCaml de `let f g h x = g (h x)` ?",
+      "options": [
+        "A. ('a -> 'b) -> ('c -> 'a) -> 'c -> 'b",
+        "B. ('a -> 'a) -> ('a -> 'a) -> 'a -> 'a",
+        "C. ('a -> 'b) -> ('b -> 'c) -> 'a -> 'c",
+        "D. Erreur de type"
+      ],
+      "correct": "A",
+      "explanation": "`h` prend `x : 'c` et renvoie `'a` ; `g` prend ce `'a` et renvoie `'b`. Donc `('a -> 'b) -> ('c -> 'a) -> 'c -> 'b`."
+    },
+    {
+      "id": "q3",
+      "question": "En C, quelle ligne interdit à la fois de modifier le pointeur ET la valeur pointée ?",
+      "options": [
+        "A. const int *p;",
+        "B. int * const p;",
+        "C. const int * const p;",
+        "D. static int *p;"
+      ],
+      "correct": "C",
+      "explanation": "Lire de droite à gauche : `p` est un pointeur constant vers un entier constant."
+    },
+    {
+      "id": "q4",
+      "question": "En OCaml, pourquoi écrit-on `module Make (Ord : ORDERED) : SET with type elt = Ord.t` ?",
+      "options": [
+        "A. Pour accélérer la compilation",
+        "B. Pour que le type `elt` reste visible et égal à `Ord.t` à l'extérieur du module",
+        "C. Pour rendre `t` transparent",
+        "D. Pour autoriser la mutabilité"
+      ],
+      "correct": "B",
+      "explanation": "Sans contrainte de partage (`with type`), la signature `SET` scelle `elt` en un type abstrait incompatible avec `Ord.t`."
+    },
+    {
+      "id": "q5",
+      "question": "Quelle est la complexité amortie de `defiler` sur une file à deux piles (Okasaki) utilisée de façon linéaire ?",
+      "options": [
+        "A. O(n)",
+        "B. O(log n)",
+        "C. O(1) amorti",
+        "D. O(1) pire cas"
+      ],
+      "correct": "C",
+      "explanation": "Chaque élément n'est transféré de `arriere` vers `avant` (via `List.rev`) qu'une seule fois. Le potentiel Φ = |arriere| prouve O(1) amorti."
+    },
+    {
+      "id": "q6",
+      "question": "Que produit `let m = Array.make 2 (Array.make 2 0) in m.(0).(1) <- 7; m.(1).(1)` en OCaml ?",
+      "options": [
+        "A. 0",
+        "B. 7",
+        "C. Exception Invalid_argument",
+        "D. Erreur de type"
+      ],
+      "correct": "B",
+      "explanation": "Les deux lignes `m.(0)` et `m.(1)` pointent vers le même tableau physique (aliasing) !"
+    },
+    {
+      "id": "q7",
+      "question": "En C, pourquoi `pile_t p;` dans `main.c` ne compile-t-il pas avec un type opaque `typedef struct pile_s pile_t;` ?",
+      "options": [
+        "A. Les structs ne peuvent pas être locales",
+        "B. `pile_t` est un type incomplet : sa taille `sizeof(pile_t)` est inconnue dans `main.c`",
+        "C. Il manque le mot-clé `extern`",
+        "D. `typedef` interdit la pile d'exécution"
+      ],
+      "correct": "B",
+      "explanation": "Seul `pile_t *p;` est autorisé car la taille d'un pointeur est connue indépendamment du contenu de la struct."
+    },
+    {
+      "id": "q8",
+      "question": "Que vaut `List.fold_left (fun acc x -> acc - x) 10 [3; 2]` ?",
+      "options": [
+        "A. 5",
+        "B. 9",
+        "C. -5",
+        "D. 1"
+      ],
+      "correct": "A",
+      "explanation": "`((10 - 3) - 2) = 7 - 2 = 5` (associativité à gauche)."
+    },
+    {
+      "id": "q9",
+      "question": "Dans `realloc`, pourquoi écrire `p->data = realloc(p->data, n);` est-il un bug ?",
+      "options": [
+        "A. `realloc` ne fonctionne pas sur des champs de struct",
+        "B. Si `realloc` échoue et renvoie `NULL`, l'ancienne adresse est perdue (fuite mémoire)",
+        "C. `realloc` libère toujours l'ancien bloc même en cas d'échec",
+        "D. Cela ne compile pas en C11"
+      ],
+      "correct": "B",
+      "explanation": "En cas d'échec, `realloc` retourne `NULL` SANS libérer l'ancien bloc ; écraser `p->data` immédiatement provoque une fuite irrécupérable."
+    },
+    {
+      "id": "q10",
+      "question": "Quelle est la principale raison de privilégier `'a option` plutôt qu'une valeur sentinelle comme `-1` ?",
+      "options": [
+        "A. `'a option` occupe moins de mémoire",
+        "B. Le système de types force l'appelant à traiter explicitement le cas d'absence (`None`), évitant les oublis silencieux",
+        "C. Les entiers négatifs sont interdits en OCaml",
+        "D. C'est plus rapide en cache L1"
+      ],
+      "correct": "B",
+      "explanation": "Rendre les états invalides ou les oublis non représentables (ou vérifiés statiquement par le compilateur) est le cœur de l'abstraction sûre."
+    }
+  ]
+}
