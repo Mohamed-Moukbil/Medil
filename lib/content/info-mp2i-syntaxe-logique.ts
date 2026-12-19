@@ -329,6 +329,12 @@ for (const ill of Object.values(source.illustrations ?? {})) {
 }
 
 for (const [name, anim] of Object.entries(source.animations ?? {})) {
+  if (Array.isArray(anim)) {
+    annexBlocks.push(
+      animationBlock(humanize(name), normInfo(framesCaption(anim))),
+    );
+    continue;
+  }
   const record = anim as {
     titre?: string;
     svg?: string;
