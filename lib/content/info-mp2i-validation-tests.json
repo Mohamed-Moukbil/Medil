@@ -1,0 +1,864 @@
+{
+  "metadata": {
+    "titre": "Validation, Mise au Point et Test de Programmes",
+    "sous_titre": "Cours complet CPGE MP2I — Informatique (C & OCaml)",
+    "niveau": "CPGE MP2I (1re année)",
+    "programme_reference": "Informatique MP2I — Spécification, assertions, tests boîte noire / boîte blanche, couverture, débogage, mémoire, complémentarité avec la preuve",
+    "langages_principaux": [
+      "C (C11)",
+      "OCaml",
+      "Makefile",
+      "Bash (gcov / gdb)"
+    ],
+    "outils_couverts": [
+      "gcc",
+      "assert.h",
+      "gcov",
+      "AddressSanitizer / UBSan",
+      "Valgrind",
+      "gdb",
+      "Make",
+      "Random (OCaml)"
+    ],
+    "version": "1.0",
+    "langue": "fr",
+    "verification_code": "Tous les programmes C autonomes ont été compilés avec gcc -std=c11 -Wall -Wextra -Wpedantic (-Werror sauf démo bugs mémoire intentionnels) et exécutés pour valider les sorties attendues.",
+    "formats_visuels": [
+      "ascii",
+      "svg_statique",
+      "svg_anime (SMIL natif sans JavaScript)",
+      "animation_keyframes"
+    ],
+    "guide_exploitation": "Ouvrez ce JSON dans votre éditeur, un visualiseur web ou un script Python pour afficher chaque champ 'svg'/'svg_anime' directement dans un navigateur HTML et copier les champs 'code' dans des fichiers .c / .ml."
+  },
+  "objectifs_programme": [
+    "Rédiger des spécifications précises (domaine, préconditions, postconditions, effets de bord, invariants).",
+    "Distinguer programmation défensive (erreurs externes/utilisateur) et programmation par contrat (assertions internes).",
+    "Construire des jeux de tests boîte noire (classes d'équivalence, valeurs limites) et boîte blanche (couverture C0 instructions, C1 branches, conditions).",
+    "Implémenter des suites de tests unitaires, de non-régression, différentiels et basés sur les propriétés (avec shrinking).",
+    "Utiliser les options strictes de gcc, les sanitizers ASan/UBSan, gcov, Valgrind, gdb et un Makefile automatisé.",
+    "Articuler tests dynamiques et preuves formelles (invariants de boucle/structure, variants de terminaison)."
+  ],
+  "sommaire": [
+    {
+      "numero": 1,
+      "id": "ch01_specification_contrats",
+      "titre": "Fondements, Spécification et Programmation par Contrat"
+    },
+    {
+      "numero": 2,
+      "id": "ch02_boite_noire_blanche",
+      "titre": "Stratégies de Test : Boîte Noire et Boîte Blanche"
+    },
+    {
+      "numero": 3,
+      "id": "ch03_niveaux_differentiel_pbt",
+      "titre": "Niveaux de Test, Test Différentiel et Property-Based Testing"
+    },
+    {
+      "numero": 4,
+      "id": "ch04_outils_memoire_debug",
+      "titre": "Outils de Mise au Point, Mémoire, Sanitizers et Automatisation"
+    },
+    {
+      "numero": 5,
+      "id": "ch05_tests_vs_preuve",
+      "titre": "Articulation Tests, Preuve de Correction et Terminaison"
+    },
+    {
+      "numero": "EX",
+      "id": "exercices_corriges",
+      "titre": "4 Exercices Corrigés (Dates, CFG, RLE OCaml, Audit mémoire)"
+    },
+    {
+      "numero": "EC",
+      "id": "etude_de_cas_complete",
+      "titre": "Étude de Cas Complète : Validation d'un Tas-Min en C (50 000 ops)"
+    },
+    {
+      "numero": "FM",
+      "id": "fiches_memo",
+      "titre": "Fiches Mémo Concours & TP"
+    }
+  ],
+  "chapitres": [
+    {
+      "id": "ch01_specification_contrats",
+      "numero": 1,
+      "titre": "Fondements, Spécification et Programmation par Contrat",
+      "introduction": "Avant d'écrire une seule ligne de test, il faut savoir précisément ce que le programme est censé faire. En MP2I, on rappelle la célèbre mise en garde d'Edsger W. Dijkstra : « Le test de programmes peut servir à montrer la présence de bugs, mais jamais leur absence. »",
+      "sections": [
+        {
+          "titre": "1.1 Spécification d'une fonction",
+          "contenu": "Une spécification définit le contrat entre l'appelant et la fonction : (1) le domaine d'entrée et les préconditions (ce que l'appelant garantit), (2) les postconditions (ce que la fonction garantit en retour), (3) les effets de bord éventuels (modification d'un tableau en place, E/S, allocation mémoire), et (4) la gestion des cas d'erreur."
+        },
+        {
+          "titre": "1.2 Taxonomie des erreurs",
+          "contenu": "On distingue : erreurs lexicales/syntaxiques (refusées par le compilateur), erreurs de typage (détectées statiquement surtout en OCaml), erreurs à l'exécution (division par zéro, débordement de pile, segfault, exception non rattrapée, comportement indéfini UB en C) et erreurs logiques/sémantiques (le programme termine sans crash mais retourne une mauvaise valeur)."
+        },
+        {
+          "titre": "1.3 Programmation défensive vs Assertions",
+          "contenu": "Les assertions (`assert` en C via `<assert.h>`, mot-clé `assert` en OCaml) détectent des erreurs internes de programmation (violations de préconditions ou d'invariants). Elles peuvent être désactivées en production (`-DNDEBUG` en C, `-noassert` en OCaml). Pour des entrées externes potentiellement invalides (utilisateur, fichier, réseau), on utilise impérativement la programmation défensive : code de retour `bool` / pointeurs de sortie en C, types `'a option` ou `('a, 'e) result` en OCaml."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "ch1_c_contrat_defensif",
+          "titre": "Programmation défensive vs contrat avec assert (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror contrat.c -o contrat && ./contrat",
+          "code": "#include <assert.h>\n#include <limits.h>\n#include <stdbool.h>\n#include <stdio.h>\n\n/* Approche 1 : Programmation défensive (entrées potentiellement invalides).\n * Spécification :\n *   Précondition  : q != NULL et r != NULL.\n *   Postcondition : si b != 0 et pas de débordement (a != INT_MIN || b != -1),\n *                   retourne true avec a == (*q) * b + (*r) et |*r| < |b|\n *                   (convention C99/C11 : troncature vers 0).\n *                   Sinon retourne false sans modifier *q ni *r.\n */\nbool division_euclidienne(int a, int b, int *q, int *r) {\n    if (q == NULL || r == NULL || b == 0) {\n        return false;\n    }\n    if (a == INT_MIN && b == -1) {\n        return false; /* Evite le comportement indéfini (overflow signé) */\n    }\n    *q = a / b;\n    *r = a % b;\n    return true;\n}\n\n/* Approche 2 : Programmation par contrat (assert pour les préconditions internes).\n * Spécification :\n *   Précondition  : a > 0 et b > 0.\n *   Postcondition : retourne le plus grand diviseur commun de a et b (>= 1).\n */\nint pgcd(int a, int b) {\n    assert(a > 0 && b > 0);\n    while (b != 0) {\n        int tmp = a % b;\n        a = b;\n        b = tmp;\n    }\n    assert(a > 0); /* Postcondition vérifiée à la sortie */\n    return a;\n}\n\nint main(void) {\n    int q = 0, r = 0;\n    if (division_euclidienne(17, 5, &q, &r)) {\n        printf(\"17 = %d * 5 + %d\\n\", q, r);\n    }\n    printf(\"division par 0 geree : %s\\n\",\n           division_euclidienne(10, 0, &q, &r) ? \"true\" : \"false\");\n    printf(\"INT_MIN / -1 gere    : %s\\n\",\n           division_euclidienne(INT_MIN, -1, &q, &r) ? \"true\" : \"false\");\n    printf(\"pgcd(48, 18)         = %d\\n\", pgcd(48, 18));\n    return 0;\n}\n",
+          "sortie_attendue": "17 = 3 * 5 + 2\ndivision par 0 geree : false\nINT_MIN / -1 gere    : false\npgcd(48, 18)         = 6",
+          "points_cles": [
+            "division_euclidienne gère explicitement b == 0, pointeurs NULL et INT_MIN / -1.",
+            "pgcd vérifie précondition et postcondition avec assert (erreur de programmation interne)."
+          ]
+        },
+        {
+          "id": "ch1_c_piege_assert",
+          "titre": "Piège fatal : effet de bord dans un assert() (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -DNDEBUG piege_assert.c -o piege_assert && ./piege_assert",
+          "code": "#include <assert.h>\n#include <stdio.h>\n\ntypedef struct {\n    int data[16];\n    int sommet; /* Indice du prochain emplacement libre */\n} pile_t;\n\nint depiler(pile_t *p) {\n    assert(p != NULL && p->sommet > 0);\n    p->sommet--;\n    return p->data[p->sommet];\n}\n\nint main(void) {\n    pile_t p = { .data = {10, 42}, .sommet = 2 };\n\n    /* MAUVAISE PRATIQUE (ne jamais écrire) :\n     *   assert(depiler(&p) == 42);\n     * Avec -DNDEBUG, la ligne disparaît totalement : 42 n'est JAMAIS dépilé !\n     */\n\n    /* BONNE PRATIQUE : isoler l'effet de bord de l'assertion. */\n    int val = depiler(&p);\n    assert(val == 42);\n    (void)val; /* Evite l'avertissement -Wunused-variable avec -DNDEBUG */\n\n    printf(\"Sommet restant : %d (valeur attendue : 10)\\n\", p.data[p.sommet - 1]);\n    return 0;\n}\n",
+          "sortie_attendue": "Sommet restant : 10 (valeur attendue : 10)",
+          "points_cles": [
+            "assert(depiler(&p) == 42) est supprimé intégralement par le préprocesseur si -DNDEBUG est actif.",
+            "Toujours stocker le résultat dans une variable avant assert, et ajouter (void)val; pour éviter -Wunused-variable."
+          ]
+        },
+        {
+          "id": "ch1_c_erreurs_unsigned",
+          "titre": "Pièges classiques sur size_t et comparaisons signées/non signées (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror erreurs_uint.c -o erreurs_uint && ./erreurs_uint",
+          "code": "#include <stddef.h>\n#include <stdio.h>\n\nint main(void) {\n    /* Piège 1 : comparaison signé vs non signé.\n     * -1 est converti en size_t (SIZE_MAX), donc (-1 < (size_t)5) est FAUX ! */\n    int neg = -1;\n    size_t pos = 5;\n    printf(\"(-1 < (size_t)5) vaut : %s\\n\", ((size_t)neg < pos) ? \"true\" : \"false\");\n\n    /* Piège 2 : boucle inversée avec size_t (boucle infinie sans garde).\n     * Lorsque i == 0, i-- produit SIZE_MAX qui reste >= 0. */\n    int t[3] = {10, 20, 30};\n    int garde = 0;\n    printf(\"Parcours piege size_t : \");\n    for (size_t i = 2; /* i >= 0 toujours vrai */ garde < 5; i--) {\n        if (i < 3) {\n            printf(\"t[%zu]=%d \", i, t[i]);\n        } else {\n            printf(\"[WRAP i=%zu] \", i);\n            break;\n        }\n        garde++;\n    }\n    printf(\"\\n\");\n\n    /* Correction idiomatique en C : */\n    printf(\"Parcours corrige       : \");\n    for (size_t i = 3; i-- > 0; ) {\n        printf(\"t[%zu]=%d \", i, t[i]);\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+          "sortie_attendue": "(-1 < (size_t)5) vaut : false\nParcours piege size_t : t[2]=30 t[1]=20 t[0]=10 [WRAP i=18446744073709551615] \nParcours corrige       : t[2]=30 t[1]=20 t[0]=10",
+          "points_cles": [
+            "Comparer un int négatif et un size_t convertit le négatif en très grand entier positif.",
+            "Forme idiomatique de boucle décroissante en size_t : for (size_t i = n; i-- > 0; )."
+          ]
+        },
+        {
+          "id": "ch1_ocaml_contrats",
+          "titre": "Contrats via exceptions, option, result et assert (OCaml)",
+          "langage": "ocaml",
+          "compilation_ou_execution": "ocaml contrats.ml",
+          "code": "(* Approche 1 : contrat par exception documentée *)\nlet fact n =\n  if n < 0 then invalid_arg \"fact : n doit etre >= 0\";\n  let rec aux k acc = if k = 0 then acc else aux (k - 1) (k * acc) in\n  aux n 1\n\n(* Approche 2 : encodage dans le système de types avec option / result *)\nlet tete_opt = function\n  | [] -> None\n  | x :: _ -> Some x\n\nlet division_sure a b =\n  if b = 0 then Error \"division par zero\"\n  else Ok (a / b, a mod b)\n\n(* Vérification par assert (désactivable avec ocamlc -noassert) *)\nlet () =\n  assert (fact 0 = 1);\n  assert (fact 5 = 120);\n  assert (tete_opt [] = None);\n  assert (tete_opt [3; 4] = Some 3);\n  assert (division_sure 17 5 = Ok (3, 2));\n  assert (division_sure 10 0 = Error \"division par zero\");\n  Printf.printf \"Contrats OCaml : tous les tests passes.\\n\"\n",
+          "sortie_attendue": "Contrats OCaml : tous les tests passes.",
+          "points_cles": [
+            "Les types somme ('a option, ('a, string) result) forcent l'appelant à traiter l'échec grâce au filtrage exhaustif.",
+            "invalid_arg lève Invalid_argument lors d'une violation de précondition."
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_ch1_cycle",
+          "titre": "Cycle Spécification -> Implémentation -> Validation",
+          "ascii": "[Spécification] --> [Implémentation C/OCaml] --> [Tests (dynamique)] --\\\n                           ^                   \\-> [Preuve (statique)] --> [Confiance]\n                           |____ Contre-exemple / Bug + Non-régression ____|",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 220\" width=\"760\" height=\"220\">\n  <rect width=\"760\" height=\"220\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"380\" y=\"30\" fill=\"#e2e8f0\" font-family=\"sans-serif\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"middle\">Cycle de développement et validation en MP2I</text>\n  <rect x=\"30\" y=\"75\" width=\"145\" height=\"68\" rx=\"10\" fill=\"#1e3a8a\" stroke=\"#60a5fa\" stroke-width=\"2\"/>\n  <text x=\"102\" y=\"105\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Spécification</text>\n  <text x=\"102\" y=\"125\" fill=\"#bfdbfe\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Pré / Post-conditions</text>\n  <rect x=\"220\" y=\"75\" width=\"145\" height=\"68\" rx=\"10\" fill=\"#065f46\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"292\" y=\"105\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Implémentation</text>\n  <text x=\"292\" y=\"125\" fill=\"#a7f3d0\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Code C / OCaml</text>\n  <rect x=\"410\" y=\"48\" width=\"150\" height=\"54\" rx=\"10\" fill=\"#7c2d12\" stroke=\"#fb923c\" stroke-width=\"2\"/>\n  <text x=\"485\" y=\"72\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Tests (Dynamique)</text>\n  <text x=\"485\" y=\"90\" fill=\"#fed7aa\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Exécutions choisies</text>\n  <rect x=\"410\" y=\"118\" width=\"150\" height=\"54\" rx=\"10\" fill=\"#581c87\" stroke=\"#c084fc\" stroke-width=\"2\"/>\n  <text x=\"485\" y=\"142\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Preuve (Statique)</text>\n  <text x=\"485\" y=\"160\" fill=\"#e9d5ff\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Invariant + Variant</text>\n  <rect x=\"605\" y=\"75\" width=\"125\" height=\"68\" rx=\"10\" fill=\"#1e293b\" stroke=\"#22d3ee\" stroke-width=\"2\"/>\n  <text x=\"667\" y=\"105\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Confiance</text>\n  <text x=\"667\" y=\"125\" fill=\"#a5f3fc\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Programme fiable</text>\n  <line x1=\"175\" y1=\"109\" x2=\"218\" y2=\"109\" stroke=\"#94a3b8\" stroke-width=\"2.5\"/>\n  <polygon points=\"218,109 209,103 209,115\" fill=\"#94a3b8\"/>\n  <line x1=\"365\" y1=\"95\" x2=\"408\" y2=\"75\" stroke=\"#fb923c\" stroke-width=\"2\"/>\n  <line x1=\"365\" y1=\"123\" x2=\"408\" y2=\"145\" stroke=\"#c084fc\" stroke-width=\"2\"/>\n  <line x1=\"560\" y1=\"75\" x2=\"603\" y2=\"98\" stroke=\"#fb923c\" stroke-width=\"2\"/>\n  <line x1=\"560\" y1=\"145\" x2=\"603\" y2=\"120\" stroke=\"#c084fc\" stroke-width=\"2\"/>\n  <path d=\"M 485 172 L 485 200 L 292 200 L 292 145\" fill=\"none\" stroke=\"#f87171\" stroke-width=\"2\" stroke-dasharray=\"6,4\"/>\n  <polygon points=\"292,145 286,154 298,154\" fill=\"#f87171\"/>\n  <text x=\"388\" y=\"194\" fill=\"#fca5a5\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Contre-exemple trouvé -&gt; Correction + Test de non-régression</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_ch1_wrap_size_t",
+          "titre": "Boucle infinie due au wrap-around de size_t",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 160\" width=\"640\" height=\"160\">\n  <rect width=\"640\" height=\"160\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"320\" y=\"28\" fill=\"#e2e8f0\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation : Wrap-around d'un compteur size_t (i = 2 -&gt; 1 -&gt; 0 -&gt; SIZE_MAX)</text>\n  <rect x=\"40\" y=\"55\" width=\"110\" height=\"54\" rx=\"8\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <text x=\"95\" y=\"87\" fill=\"#fff\" font-family=\"monospace\" font-size=\"15\" text-anchor=\"middle\">i = 2</text>\n  <rect x=\"175\" y=\"55\" width=\"110\" height=\"54\" rx=\"8\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <text x=\"230\" y=\"87\" fill=\"#fff\" font-family=\"monospace\" font-size=\"15\" text-anchor=\"middle\">i = 1</text>\n  <rect x=\"310\" y=\"55\" width=\"110\" height=\"54\" rx=\"8\" fill=\"#1e293b\" stroke=\"#facc15\" stroke-width=\"2\"/>\n  <text x=\"365\" y=\"87\" fill=\"#fff\" font-family=\"monospace\" font-size=\"15\" text-anchor=\"middle\">i = 0</text>\n  <rect x=\"445\" y=\"55\" width=\"160\" height=\"54\" rx=\"8\" fill=\"#7f1d1d\" stroke=\"#f87171\" stroke-width=\"2\"/>\n  <text x=\"525\" y=\"80\" fill=\"#fecaca\" font-family=\"monospace\" font-size=\"12\" text-anchor=\"middle\">i = 18446744...</text>\n  <text x=\"525\" y=\"98\" fill=\"#f87171\" font-family=\"sans-serif\" font-size=\"10\" text-anchor=\"middle\">(i &gt;= 0 reste VRAI !)</text>\n  <circle cx=\"95\" cy=\"130\" r=\"9\" fill=\"#22d3ee\">\n    <animate attributeName=\"cx\" values=\"95;230;365;525;525\" dur=\"4s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"fill\" values=\"#22d3ee;#22d3ee;#facc15;#ef4444;#ef4444\" dur=\"4s\" repeatCount=\"indefinite\"/>\n  </circle>\n  <text x=\"320\" y=\"148\" fill=\"#94a3b8\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Décrémentation i-- sur entier non signé</text>\n</svg>",
+          "animation_keyframes": [
+            {
+              "step": 1,
+              "etat": "i = 2",
+              "condition_i_ge_0": true,
+              "ascii": "t: [10, 20, *30*]  | i=2 -> OK"
+            },
+            {
+              "step": 2,
+              "etat": "i = 1",
+              "condition_i_ge_0": true,
+              "ascii": "t: [10, *20*, 30]  | i=1 -> OK"
+            },
+            {
+              "step": 3,
+              "etat": "i = 0",
+              "condition_i_ge_0": true,
+              "ascii": "t: [*10*, 20, 30]  | i=0 -> DERNIER INDICE VALIDE"
+            },
+            {
+              "step": 4,
+              "etat": "i = 18446744073709551615 (SIZE_MAX)",
+              "condition_i_ge_0": true,
+              "ascii": "t: [10, 20, 30] ... [HORS BORNES !] -> i-- wrap-around, BOUCLE INFINIE / SEGFAULT"
+            }
+          ]
+        }
+      ],
+      "points_cles": [
+        "Un test échoue si la sortie observée diverge de la spécification (oracle).",
+        "Ne jamais confondre assert (bug interne) et validation défensive (entrée utilisateur).",
+        "Ne jamais placer d'effet de bord dans assert()."
+      ],
+      "pieges_classiques": [
+        "Oublier INT_MIN / -1 en C (comportement indéfini malgré b != 0).",
+        "Écrire for (size_t i = n - 1; i >= 0; i--).",
+        "Se fier à des exemples manuels sans spécification préalable."
+      ]
+    },
+    {
+      "id": "ch02_boite_noire_blanche",
+      "numero": 2,
+      "titre": "Stratégies de Test : Boîte Noire et Boîte Blanche",
+      "introduction": "Comment choisir des cas de test pertinents sans tester toutes les entrées possibles (souvent infini) ? On combine une analyse fonctionnelle fondée sur la spécification (boîte noire) et une analyse structurelle fondée sur le code source (boîte blanche).",
+      "sections": [
+        {
+          "titre": "2.1 Test boîte noire (analyse fonctionnelle)",
+          "contenu": "On ignore le code interne. On partitionne le domaine d'entrée en classes d'équivalence (un représentant par classe : ex. triangle équilatéral, isocèle, scalène, invalide), puis on applique l'analyse aux valeurs limites (Boundary Value Analysis) : 0, 1, -1, taille 0, taille 1, premier/dernier élément, doublons, bornes INT_MIN/INT_MAX."
+        },
+        {
+          "titre": "2.2 Test boîte blanche et critères de couverture",
+          "contenu": "On modélise la fonction sous forme de graphe de flot de contrôle (CFG). Critères classiques par force croissante : C0 (couverture des instructions/lignes), C1 (couverture des branches/décisions : chaque test Vrai ET Faux d'un if/while), couverture des conditions atomiques / MC/DC (important avec les opérateurs court-circuités && et ||), et couverture des chemins (souvent impossible en présence de boucles)."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "ch2_c_triangle",
+          "titre": "Boîte noire et valeurs limites : classifier_triangle (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror triangle.c -o triangle && ./triangle",
+          "code": "#include <assert.h>\n#include <limits.h>\n#include <stdio.h>\n\ntypedef enum {\n    TRI_INVALIDE,\n    TRI_EQUILATERAL,\n    TRI_ISOCELE,\n    TRI_SCALENE\n} type_triangle_t;\n\n/* Version BUGGÉE : (a + b) déborde si a et b sont proches de INT_MAX */\ntype_triangle_t classifier_bugge(int a, int b, int c) {\n    if (a <= 0 || b <= 0 || c <= 0) return TRI_INVALIDE;\n    if (a + b <= c || a + c <= b || b + c <= a) return TRI_INVALIDE;\n    if (a == b && b == c) return TRI_EQUILATERAL;\n    if (a == b || b == c || a == c) return TRI_ISOCELE;\n    return TRI_SCALENE;\n}\n\n/* Version CORRIGÉE : évite tout débordement d'entier signé */\ntype_triangle_t classifier_triangle(int a, int b, int c) {\n    if (a <= 0 || b <= 0 || c <= 0) return TRI_INVALIDE;\n    /* Puisque a, b, c > 0, (c - b) ne déborde jamais et a <= c - b <=> a + b <= c */\n    if (a <= c - b || a <= b - c || b <= a - c) return TRI_INVALIDE;\n    if (a == b && b == c) return TRI_EQUILATERAL;\n    if (a == b || b == c || a == c) return TRI_ISOCELE;\n    return TRI_SCALENE;\n}\n\nstatic const char *nom_type(type_triangle_t t) {\n    switch (t) {\n        case TRI_INVALIDE:    return \"INVALIDE\";\n        case TRI_EQUILATERAL: return \"EQUILATERAL\";\n        case TRI_ISOCELE:     return \"ISOCELE\";\n        case TRI_SCALENE:     return \"SCALENE\";\n    }\n    return \"?\";\n}\n\nint main(void) {\n    struct cas {\n        const char *desc;\n        int a, b, c;\n        type_triangle_t attendu;\n    } tests[] = {\n        /* Classes valides */\n        {\"Equilateral simple\",        5, 5, 5, TRI_EQUILATERAL},\n        {\"Isocele (a == b)\",          5, 5, 3, TRI_ISOCELE},\n        {\"Isocele (b == c)\",          3, 5, 5, TRI_ISOCELE},\n        {\"Isocele (a == c)\",          5, 3, 5, TRI_ISOCELE},\n        {\"Scalene (3,4,5)\",           3, 4, 5, TRI_SCALENE},\n        /* Valeurs limites et dégénérées */\n        {\"Cote nul\",                  0, 4, 5, TRI_INVALIDE},\n        {\"Cote negatif\",             -1, 4, 5, TRI_INVALIDE},\n        {\"Inegalite limite (1+2=3)\",  1, 2, 3, TRI_INVALIDE},\n        {\"Inegalite permutee (3,1,2)\",3, 1, 2, TRI_INVALIDE},\n        {\"Inegalite stricte (1,2,4)\", 1, 2, 4, TRI_INVALIDE},\n        {\"Grand equilateral\",         INT_MAX, INT_MAX, INT_MAX, TRI_EQUILATERAL},\n        {\"Grand isocele valide\",      INT_MAX, INT_MAX, 1, TRI_ISOCELE},\n        {\"Grand invalide\",            INT_MAX, 1, 1, TRI_INVALIDE}\n    };\n\n    size_t n = sizeof(tests) / sizeof(tests[0]);\n    size_t ok = 0;\n    for (size_t i = 0; i < n; i++) {\n        type_triangle_t obtenu = classifier_triangle(tests[i].a, tests[i].b, tests[i].c);\n        if (obtenu == tests[i].attendu) {\n            ok++;\n        } else {\n            printf(\"ECHEC [%s] : attendu=%s, obtenu=%s\\n\",\n                   tests[i].desc, nom_type(tests[i].attendu), nom_type(obtenu));\n        }\n    }\n    printf(\"Boite noire triangle : %zu/%zu tests reussis\\n\", ok, n);\n    (void)classifier_bugge;\n    return (ok == n) ? 0 : 1;\n}\n",
+          "sortie_attendue": "Boite noire triangle : 13/13 tests reussis",
+          "bugs_illustres": "Dans classifier_bugge, (a + b <= c) déborde si a = b = INT_MAX. La réécriture a <= c - b (valide car a,b,c > 0) élimine l'overflow.",
+          "points_cles": [
+            "Tester les 3 permutations d'un triangle isocèle et d'une inégalité triangulaire dégénérée.",
+            "Inclure les extrêmes INT_MAX dans les valeurs limites."
+          ]
+        },
+        {
+          "id": "ch2_c_couverture",
+          "titre": "Couverture trompeuse C0 vs branches C1 et court-circuit (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 --coverage -O0 -g cov.c -o cov && ./cov && gcov -b cov.c",
+          "code": "#include <assert.h>\n#include <stdio.h>\n\n/* Illustre la différence entre :\n *   - C0 : couverture des instructions (lignes exécutées)\n *   - C1 : couverture des branches (vrai ET faux de chaque décision)\n *   - Conditions atomiques / MC/DC : effet indépendant de chaque opérande de ||\n */\nint tarif_reduit(int age, int etudiant, int carte_jeune) {\n    int reduction = 0;\n    if (age < 26) {\n        reduction += 20;\n    }\n    /* Court-circuit : le test (age=20, etudiant=1, carte_jeune=0) exécute\n     * 100 % des lignes (C0) sans jamais évaluer carte_jeune ni les branches FALSE ! */\n    if (etudiant || carte_jeune) {\n        reduction += 15;\n    }\n    return 100 - reduction;\n}\n\nint main(void) {\n    /* T1 seul : C0 = 100%, mais C1 incomplet (branches FALSE non prises) */\n    assert(tarif_reduit(20, 1, 0) == 65);\n    printf(\"T1 passe (100%% lignes C0, branches FALSE non couvertes)\\n\");\n\n    /* T1 + T2 : atteint 100% des branches (C1) */\n    assert(tarif_reduit(30, 0, 0) == 100);\n    printf(\"T1+T2 passent (100%% branches C1)\\n\");\n\n    /* T1 + T2 + T3 : couvre également carte_jeune = 1 (condition droite de ||) */\n    assert(tarif_reduit(30, 0, 1) == 85);\n    printf(\"T1+T2+T3 passent (toutes les conditions atomiques de || testees)\\n\");\n    return 0;\n}\n",
+          "sortie_attendue": "T1 passe (100% lignes C0, branches FALSE non couvertes)\nT1+T2 passent (100% branches C1)\nT1+T2+T3 passent (toutes les conditions atomiques de || testees)\n--- gcov ---\nFile '/tmp/tmpukavqs82/cov.c'\nLines executed:100.00% of 15\nBranches executed:100.00% of 12\nTaken at least once:75.00% of 12\nCalls executed:66.67% of 9\nCreating 'cov.c.gcov'\n\nLines executed:100.00% of 15",
+          "points_cles": [
+            "100 % des lignes exécutées (C0) peut laisser la moitié des branches non testées.",
+            "Les opérateurs && et || créent des branches implicites de court-circuit."
+          ]
+        },
+        {
+          "id": "ch2_ocaml_dicho",
+          "titre": "Tests aux limites sur une recherche dichotomique (OCaml)",
+          "langage": "ocaml",
+          "compilation_ou_execution": "ocaml dicho.ml",
+          "code": "(* Version BUGGÉE typique : m = (g + d) / 2 et branche else \"aux g m\".\n   Si g = d = m et t.(m) > x, la fonction boucle indéfiniment ! *)\nlet dicho_buggee t x =\n  let rec aux g d =\n    if g > d then None\n    else\n      let m = (g + d) / 2 in\n      if t.(m) = x then Some m\n      else if t.(m) < x then aux (m + 1) d\n      else aux g m\n  in\n  aux 0 (Array.length t - 1)\n\n(* Version CORRIGÉE : réduction stricte [g, m - 1] et milieu sans overflow *)\nlet recherche_dicho t x =\n  let n = Array.length t in\n  let rec aux g d =\n    if g > d then None\n    else\n      let m = g + (d - g) / 2 in\n      if t.(m) = x then Some m\n      else if t.(m) < x then aux (m + 1) d\n      else aux g (m - 1)\n  in\n  aux 0 (n - 1)\n\nlet () =\n  let check cond msg = if not cond then failwith (\"ECHEC : \" ^ msg) in\n  check (recherche_dicho [||] 5 = None) \"tableau vide\";\n  check (recherche_dicho [|7|] 7 = Some 0) \"singleton present\";\n  check (recherche_dicho [|7|] 6 = None) \"singleton absent inferieur\";\n  check (recherche_dicho [|7|] 8 = None) \"singleton absent superieur\";\n  let t = [|2; 4; 6; 8; 10|] in\n  check (recherche_dicho t 2 = Some 0) \"premier element\";\n  check (recherche_dicho t 10 = Some 4) \"dernier element\";\n  check (recherche_dicho t 6 = Some 2) \"element central\";\n  check (recherche_dicho t 1 = None) \"absent avant debut\";\n  check (recherche_dicho t 5 = None) \"absent entre deux elements\";\n  check (recherche_dicho t 11 = None) \"absent apres fin\";\n  let dup = [|1; 3; 3; 3; 9|] in\n  (match recherche_dicho dup 3 with\n   | Some i -> check (dup.(i) = 3) \"doublon valeur incorrecte\"\n   | None -> check false \"doublon non trouve\");\n  ignore dicho_buggee;\n  Printf.printf \"Tests dicho OCaml : tous passes.\\n\"\n",
+          "sortie_attendue": "Tests dicho OCaml : tous passes.",
+          "bugs_illustres": "dicho_buggee écrit 'aux g m' au lieu de 'aux g (m - 1)' et boucle à l'infini sur un singleton supérieur à x.",
+          "points_cles": [
+            "Toujours tester : tableau vide, singleton (présent, <, >), premier, dernier, milieu, absent avant/entre/après, doublons."
+          ]
+        },
+        {
+          "id": "ch2_ocaml_abr",
+          "titre": "Test structurel d'un invariant d'ABR (OCaml)",
+          "langage": "ocaml",
+          "compilation_ou_execution": "ocaml test_abr.ml",
+          "code": "type 'a abr =\n  | Vide\n  | Noeud of 'a abr * 'a * 'a abr\n\n(* PIÈGE CLASSIQUE : vérifier seulement gauche.val < x < droit.val est FAUX !\n   On propage des bornes globales (min_opt, max_opt) dans les sous-arbres. *)\nlet est_abr arbre =\n  let rec aux min_opt max_opt = function\n    | Vide -> true\n    | Noeud (g, x, d) ->\n        let ok_min = match min_opt with None -> true | Some lo -> lo < x in\n        let ok_max = match max_opt with None -> true | Some hi -> x < hi in\n        ok_min && ok_max\n        && aux min_opt (Some x) g\n        && aux (Some x) max_opt d\n  in\n  aux None None arbre\n\nlet () =\n  let valide = Noeud (Noeud (Vide, 2, Vide), 5, Noeud (Vide, 8, Vide)) in\n  (* Arbre piège : localement 5 < 8 et 4 < 8, MAIS 4 est dans le sous-arbre\n     droit de 5 alors que 4 < 5 ! *)\n  let piege = Noeud (Vide, 5, Noeud (Noeud (Vide, 4, Vide), 8, Vide)) in\n  assert (est_abr Vide);\n  assert (est_abr valide);\n  assert (not (est_abr piege));\n  Printf.printf \"Invariant ABR OCaml : tests structuraux passes.\\n\"\n",
+          "sortie_attendue": "Invariant ABR OCaml : tests structuraux passes.",
+          "points_cles": [
+            "Ne jamais se contenter de vérifier g.val < x < d.val localement : propager les bornes globales."
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_ch2_boites",
+          "titre": "Comparaison Boîte Noire vs Boîte Blanche",
+          "ascii": "BOITE NOIRE : [Entrées] -> [ ? Code opaque ? ] -> [Sortie == Oracle]\nBOITE BLANCHE : [CFG visible : D1 -> Vrai/Faux -> D2 -> Sortie] (mesure C0 / C1 / MC/DC)",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 220\" width=\"760\" height=\"220\">\n  <rect width=\"760\" height=\"220\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"190\" y=\"30\" fill=\"#38bdf8\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\">Boîte Noire (Fonctionnel)</text>\n  <rect x=\"115\" y=\"65\" width=\"150\" height=\"90\" rx=\"8\" fill=\"#020617\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <text x=\"190\" y=\"110\" fill=\"#94a3b8\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">? Code opaque ?</text>\n  <text x=\"190\" y=\"130\" fill=\"#64748b\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">(spécification seule)</text>\n  <line x1=\"35\" y1=\"110\" x2=\"113\" y2=\"110\" stroke=\"#34d399\" stroke-width=\"3\"/>\n  <text x=\"72\" y=\"98\" fill=\"#a7f3d0\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Entrées</text>\n  <line x1=\"265\" y1=\"110\" x2=\"340\" y2=\"110\" stroke=\"#fbbf24\" stroke-width=\"3\"/>\n  <text x=\"303\" y=\"98\" fill=\"#fde68a\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Oracle</text>\n  <text x=\"190\" y=\"190\" fill=\"#cbd5e1\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Classes d'équivalence + Valeurs limites</text>\n  <line x1=\"380\" y1=\"20\" x2=\"380\" y2=\"205\" stroke=\"#334155\" stroke-width=\"2\" stroke-dasharray=\"5,5\"/>\n  <text x=\"570\" y=\"30\" fill=\"#c084fc\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\">Boîte Blanche (Structurel)</text>\n  <rect x=\"475\" y=\"55\" width=\"190\" height=\"115\" rx=\"8\" fill=\"#1e293b\" stroke=\"#c084fc\" stroke-width=\"2\"/>\n  <circle cx=\"570\" cy=\"78\" r=\"10\" fill=\"#38bdf8\"/>\n  <line x1=\"570\" y1=\"88\" x2=\"525\" y2=\"116\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <line x1=\"570\" y1=\"88\" x2=\"615\" y2=\"116\" stroke=\"#f87171\" stroke-width=\"2\"/>\n  <circle cx=\"525\" cy=\"122\" r=\"9\" fill=\"#34d399\"/>\n  <circle cx=\"615\" cy=\"122\" r=\"9\" fill=\"#f87171\"/>\n  <line x1=\"525\" y1=\"131\" x2=\"570\" y2=\"152\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"615\" y1=\"131\" x2=\"570\" y2=\"152\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <circle cx=\"570\" cy=\"155\" r=\"8\" fill=\"#fbbf24\"/>\n  <text x=\"570\" y=\"190\" fill=\"#cbd5e1\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Graphe CFG : C0 lignes, C1 branches, chemins</text>\n</svg>"
+        },
+        {
+          "id": "ill_ch2_bva",
+          "titre": "Classes d'équivalence et valeurs limites sur [0, 100]",
+          "ascii": "  invalide < 0   |      classe valide [0..100]      |  invalide > 100\n<----------------+----------------------------------+----------------->\n          -1   0   1                            99 100 101\n          ^    ^   ^                            ^   ^   ^\n         [valeurs limites indispensables à tester !]"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_ch2_cfg",
+          "titre": "Couverture progressive des branches du CFG de calcul(x, y, z)",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 280\" width=\"600\" height=\"280\">\n  <rect width=\"600\" height=\"280\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"300\" y=\"25\" fill=\"#e2e8f0\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Animation CFG : calcul(x,y,z) - Couverture des branches par T1, T2, T3</text>\n  <rect x=\"240\" y=\"42\" width=\"120\" height=\"32\" rx=\"8\" fill=\"#1e293b\" stroke=\"#60a5fa\" stroke-width=\"2\"/>\n  <text x=\"300\" y=\"63\" fill=\"#fff\" font-family=\"monospace\" font-size=\"12\" text-anchor=\"middle\">D1: x &gt; 0 ?</text>\n  <rect x=\"105\" y=\"102\" width=\"120\" height=\"32\" rx=\"8\" fill=\"#1e293b\" stroke=\"#60a5fa\" stroke-width=\"2\"/>\n  <text x=\"165\" y=\"123\" fill=\"#fff\" font-family=\"monospace\" font-size=\"12\" text-anchor=\"middle\">D2: y &gt; 0 ?</text>\n  <rect x=\"380\" y=\"102\" width=\"120\" height=\"32\" rx=\"8\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <text x=\"440\" y=\"123\" fill=\"#fff\" font-family=\"monospace\" font-size=\"12\" text-anchor=\"middle\">r = -x</text>\n  <rect x=\"35\" y=\"160\" width=\"105\" height=\"30\" rx=\"6\" fill=\"#064e3b\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"87\" y=\"180\" fill=\"#a7f3d0\" font-family=\"monospace\" font-size=\"11\" text-anchor=\"middle\">r = x + y</text>\n  <rect x=\"175\" y=\"160\" width=\"105\" height=\"30\" rx=\"6\" fill=\"#1e3a8a\" stroke=\"#60a5fa\" stroke-width=\"2\"/>\n  <text x=\"227\" y=\"180\" fill=\"#bfdbfe\" font-family=\"monospace\" font-size=\"11\" text-anchor=\"middle\">r = x - y</text>\n  <rect x=\"240\" y=\"212\" width=\"120\" height=\"32\" rx=\"8\" fill=\"#1e293b\" stroke=\"#facc15\" stroke-width=\"2\"/>\n  <text x=\"300\" y=\"233\" fill=\"#fef08a\" font-family=\"monospace\" font-size=\"12\" text-anchor=\"middle\">D3: z &gt; 0 ?</text>\n  <line x1=\"270\" y1=\"74\" x2=\"165\" y2=\"102\" stroke=\"#34d399\" stroke-width=\"3\">\n    <animate attributeName=\"opacity\" values=\"1;0.3;0.3;1\" dur=\"6s\" repeatCount=\"indefinite\"/>\n  </line>\n  <line x1=\"330\" y1=\"74\" x2=\"440\" y2=\"102\" stroke=\"#f97316\" stroke-width=\"3\">\n    <animate attributeName=\"opacity\" values=\"0.2;0.2;1;1\" dur=\"6s\" repeatCount=\"indefinite\"/>\n  </line>\n  <line x1=\"140\" y1=\"134\" x2=\"87\" y2=\"160\" stroke=\"#34d399\" stroke-width=\"3\">\n    <animate attributeName=\"opacity\" values=\"1;0.2;0.2;1\" dur=\"6s\" repeatCount=\"indefinite\"/>\n  </line>\n  <line x1=\"190\" y1=\"134\" x2=\"227\" y2=\"160\" stroke=\"#38bdf8\" stroke-width=\"3\">\n    <animate attributeName=\"opacity\" values=\"0.2;1;0.2;1\" dur=\"6s\" repeatCount=\"indefinite\"/>\n  </line>\n  <line x1=\"87\" y1=\"190\" x2=\"260\" y2=\"212\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <line x1=\"227\" y1=\"190\" x2=\"285\" y2=\"212\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <line x1=\"440\" y1=\"134\" x2=\"340\" y2=\"212\" stroke=\"#f97316\" stroke-width=\"2\"/>\n  <text x=\"300\" y=\"266\" fill=\"#94a3b8\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">T1(1,2,3) vert | T2(1,-2,0) bleu | T3(-4,0,0) orange -&gt; 100% C1</text>\n</svg>",
+          "animation_keyframes": [
+            {
+              "step": 1,
+              "test": "T1(1, 2, 3)",
+              "branches_nouvelles": [
+                "D1=V",
+                "D2=V",
+                "D3=V"
+              ],
+              "taux_C1": "3/6 (50%)"
+            },
+            {
+              "step": 2,
+              "test": "T2(1, -2, 0)",
+              "branches_nouvelles": [
+                "D2=F",
+                "D3=F"
+              ],
+              "taux_C1": "5/6 (83%)"
+            },
+            {
+              "step": 3,
+              "test": "T3(-4, 0, 0)",
+              "branches_nouvelles": [
+                "D1=F"
+              ],
+              "taux_C1": "6/6 (100% C1 atteint !)"
+            }
+          ]
+        }
+      ],
+      "points_cles": [
+        "Les bugs se nichent majoritairement aux frontières (< vs <=, indices 0 et n-1, n = 0, n = 1).",
+        "100 % C1 implique 100 % C0, mais l'inverse est faux.",
+        "Même 100 % de couverture des branches ne garantit pas l'absence de bug (ex : faute de signe dans un calcul ou overflow)."
+      ],
+      "pieges_classiques": [
+        "Oublier de tester l'absence d'un élément dans une fonction de recherche.",
+        "Tester un ABR uniquement sur des arbres de hauteur 2 ou avec une vérification locale erronée."
+      ]
+    },
+    {
+      "id": "ch03_niveaux_differentiel_pbt",
+      "numero": 3,
+      "titre": "Niveaux de Test, Test Différentiel et Property-Based Testing",
+      "introduction": "Écrire 10 cas à la main est un bon début, mais en algorithmique (concours / TP MP2I), les techniques les plus puissantes pour débusquer des bugs subtils sont le test différentiel (face à un oracle naïf) et le test basé sur les propriétés avec graine aléatoire fixe.",
+      "sections": [
+        {
+          "titre": "3.1 Pyramide des tests et non-régression",
+          "contenu": "On empile : tests unitaires (isolés, rapides, nombreux), tests d'intégration (interaction entre modules), tests système/acceptation (programme complet). Chaque bug découvert et corrigé doit donner naissance à un test de non-régression permanent afin qu'il ne réapparaisse jamais."
+        },
+        {
+          "titre": "3.2 Oracles et test différentiel",
+          "contenu": "Un oracle permet de juger si la sortie est correcte. Lorsque l'algorithme rapide est complexe (tri rapide, DP, tas binaire, segment tree), on écrit un oracle naïf trivial en O(n^2) ou O(2^n) puis on compare les deux implémentations sur des milliers de petites entrées aléatoires reproductibles."
+        },
+        {
+          "titre": "3.3 Property-Based Testing (PBT) et shrinking",
+          "contenu": "Au lieu de fixer la réponse exacte, on énonce des invariants (ex. pour un tri : tableau trié ET même multi-ensemble ; pour une compression : decode(encode(x)) = x). En cas d'échec, le shrinking réduit le contre-exemple à une instance minimale lisible."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "ch3_c_framework",
+          "titre": "Mini-framework de tests unitaires complet (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror tests_fw.c -o tests_fw && ./tests_fw",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n\n/* Compteurs globaux du mini-harnais de test */\nstatic int nb_tests_executes = 0;\nstatic int nb_tests_echoues = 0;\n\n#define TEST_ASSERT(cond) do {                                                \\\n    if (!(cond)) {                                                            \\\n        fprintf(stderr, \"  [ECHEC] %s:%d : condition fausse -> %s\\n\",         \\\n                __FILE__, __LINE__, #cond);                                   \\\n        return 1;                                                             \\\n    }                                                                         \\\n} while (0)\n\n#define TEST_ASSERT_EQ_INT(attendu, obtenu) do {                              \\\n    int _a = (attendu);                                                       \\\n    int _o = (obtenu);                                                        \\\n    if (_a != _o) {                                                           \\\n        fprintf(stderr, \"  [ECHEC] %s:%d : attendu=%d, obtenu=%d\\n\",          \\\n                __FILE__, __LINE__, _a, _o);                                  \\\n        return 1;                                                             \\\n    }                                                                         \\\n} while (0)\n\n#define RUN_TEST(fn) do {                                                     \\\n    nb_tests_executes++;                                                      \\\n    if ((fn)() == 0) {                                                        \\\n        printf(\"[OK]    %s\\n\", #fn);                                          \\\n    } else {                                                                  \\\n        nb_tests_echoues++;                                                   \\\n        printf(\"[ECHEC] %s\\n\", #fn);                                          \\\n    }                                                                         \\\n} while (0)\n\n/* Fonction à tester : puissance entière rapide (exposant >= 0) */\nint puiss_rapide(int x, int n) {\n    int res = 1;\n    while (n > 0) {\n        if (n % 2 == 1) res *= x;\n        x *= x;\n        n /= 2;\n    }\n    return res;\n}\n\nstatic int test_exposant_zero(void) {\n    TEST_ASSERT_EQ_INT(1, puiss_rapide(5, 0));\n    TEST_ASSERT_EQ_INT(1, puiss_rapide(0, 0));\n    return 0;\n}\n\nstatic int test_puissances_classiques(void) {\n    TEST_ASSERT_EQ_INT(1024, puiss_rapide(2, 10));\n    TEST_ASSERT_EQ_INT(-27, puiss_rapide(-3, 3));\n    TEST_ASSERT_EQ_INT(81, puiss_rapide(-3, 4));\n    return 0;\n}\n\nstatic int test_base_zero_et_un(void) {\n    TEST_ASSERT_EQ_INT(0, puiss_rapide(0, 7));\n    TEST_ASSERT_EQ_INT(1, puiss_rapide(1, 1000000));\n    return 0;\n}\n\nint main(void) {\n    RUN_TEST(test_exposant_zero);\n    RUN_TEST(test_puissances_classiques);\n    RUN_TEST(test_base_zero_et_un);\n\n    printf(\"Bilan : %d/%d tests reussis.\\n\",\n           nb_tests_executes - nb_tests_echoues, nb_tests_executes);\n    return (nb_tests_echoues == 0) ? 0 : 1;\n}\n",
+          "sortie_attendue": "[OK]    test_exposant_zero\n[OK]    test_puissances_classiques\n[OK]    test_base_zero_et_un\nBilan : 3/3 tests reussis.",
+          "points_cles": [
+            "Encapsulation do { ... } while (0) indispensable pour que la macro se comporte comme une instruction sûre dans un if/else.",
+            "Retourne 0 si tout passe, 1 sinon (exploitable directement par Make ou une CI)."
+          ]
+        },
+        {
+          "id": "ch3_c_pbt_tri",
+          "titre": "Test différentiel et propriétés d'un tri (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror pbt_tri.c -o pbt_tri && ./pbt_tri",
+          "code": "#include <stdbool.h>\n#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n/* PRNG déterministe (xorshift32) : garantit la reproductibilité des bugs */\nstatic uint32_t seed = 20261220u;\nstatic uint32_t rng_next(void) {\n    uint32_t x = seed;\n    x ^= x << 13;\n    x ^= x >> 17;\n    x ^= x << 5;\n    seed = x;\n    return x;\n}\n\n/* Oracle de référence (qsort standard) */\nstatic int cmp_int(const void *a, const void *b) {\n    int va = *(const int *)a;\n    int vb = *(const int *)b;\n    return (va > vb) - (va < vb); /* Evite tout overflow de va - vb ! */\n}\n\n/* Algorithme à tester : tri par insertion */\nstatic void tri_insertion(int *t, size_t n) {\n    for (size_t i = 1; i < n; i++) {\n        int cle = t[i];\n        size_t j = i;\n        while (j > 0 && t[j - 1] > cle) {\n            t[j] = t[j - 1];\n            j--;\n        }\n        t[j] = cle;\n    }\n}\n\n/* Contre-exemple pédagogique : fonction \"tri\" qui efface tout en 0 !\n * Passe un test naïf qui vérifie uniquement est_trie(t, n). */\nstatic void faux_tri_zeros(int *t, size_t n) {\n    memset(t, 0, n * sizeof(int));\n}\n\n/* Propriété 1 : le tableau résultat est trié par ordre croissant */\nstatic bool est_trie(const int *t, size_t n) {\n    for (size_t i = 1; i < n; i++) {\n        if (t[i - 1] > t[i]) return false;\n    }\n    return true;\n}\n\n/* Propriété 2 (différentielle) : identique à l'oracle trié => garantit\n * à la fois l'ordre ET le fait que la sortie est une permutation de l'entrée. */\nstatic bool egal_oracle(const int *a, const int *b, size_t n) {\n    for (size_t i = 0; i < n; i++) {\n        if (a[i] != b[i]) return false;\n    }\n    return true;\n}\n\nstatic bool tester_tri(const char *nom, void (*tri)(int *, size_t), int essais) {\n    for (int e = 0; e < essais; e++) {\n        size_t n = rng_next() % 64; /* Inclut n = 0, n = 1, ... */\n        int entree[64], test_buf[64], oracle_buf[64];\n        for (size_t i = 0; i < n; i++) {\n            /* Valeurs dans [-10, 10] pour favoriser les doublons ! */\n            entree[i] = (int)(rng_next() % 21) - 10;\n        }\n        if (n > 0) {\n            memcpy(test_buf, entree, n * sizeof(int));\n            memcpy(oracle_buf, entree, n * sizeof(int));\n        }\n\n        tri(test_buf, n);\n        qsort(oracle_buf, n, sizeof(int), cmp_int);\n\n        if (!est_trie(test_buf, n) || !egal_oracle(test_buf, oracle_buf, n)) {\n            printf(\"[%s] CONTRE-EXEMPLE trouve (essai %d, n=%zu) : \", nom, e, n);\n            for (size_t i = 0; i < n && i < 8; i++) printf(\"%d \", entree[i]);\n            printf(\"...\\n\");\n            return false;\n        }\n    }\n    printf(\"[%s] OK sur %d essais aleatoires (ordre + permutation).\\n\", nom, essais);\n    return true;\n}\n\nint main(void) {\n    tester_tri(\"tri_insertion\", tri_insertion, 2000);\n    tester_tri(\"faux_tri_zeros\", faux_tri_zeros, 200);\n    return 0;\n}\n",
+          "sortie_attendue": "[tri_insertion] OK sur 2000 essais aleatoires (ordre + permutation).\n[faux_tri_zeros] CONTRE-EXEMPLE trouve (essai 0, n=56) : -2 -5 5 7 -5 3 -10 -9 ...",
+          "bugs_illustres": "faux_tri_zeros passe tout test qui vérifie uniquement est_trie(t, n) ; l'oracle différentiel qsort (ou vérification du multi-ensemble) l'intercepte immédiatement !",
+          "points_cles": [
+            "PRNG déterministe xorshift32 (graine fixe) : permet de rejouer exactement un échec.",
+            "Plage de valeurs volontairement restreinte [-10, 10] pour générer des doublons."
+          ]
+        },
+        {
+          "id": "ch3_c_regression",
+          "titre": "Test de non-régression documenté : moyenne sans overflow (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror reg42.c -o reg42 && ./reg42",
+          "code": "#include <assert.h>\n#include <limits.h>\n#include <stdint.h>\n#include <stdio.h>\n\n/* Moyenne entière exacte (tronquée vers 0) sans aucun débordement d'entier.\n * Ticket #42 : l'ancienne formule (a + b) / 2 provoquait un UB pour a, b grands.\n * On décompose a = 2*(a/2) + (a%2) et b = 2*(b/2) + (b%2). */\nint moyenne_sure(int a, int b) {\n    int q = a / 2 + b / 2;\n    int s = (a % 2) + (b % 2); /* s appartient a {-2, -1, 0, 1, 2} */\n    if (s == 2) return q + 1;\n    if (s == -2) return q - 1;\n    if (s == 1 && q < 0) return q + 1;\n    if (s == -1 && q > 0) return q - 1;\n    return q;\n}\n\n/* Oracle mathématique exact utilisant int64_t pour vérifier les cas limites */\nstatic void verifier_paire(int a, int b) {\n    int64_t attendu = ((int64_t)a + (int64_t)b) / 2;\n    assert(moyenne_sure(a, b) == (int)attendu);\n}\n\n/* Ce test reste définitivement dans la suite de non-régression. */\nstatic void test_regression_issue_42(void) {\n    int bornes[] = {INT_MIN, INT_MIN + 1, -4, -3, -1, 0, 1, 3, 4, INT_MAX - 1, INT_MAX};\n    size_t n = sizeof(bornes) / sizeof(bornes[0]);\n    for (size_t i = 0; i < n; i++) {\n        for (size_t j = 0; j < n; j++) {\n            verifier_paire(bornes[i], bornes[j]);\n        }\n    }\n    assert(moyenne_sure(INT_MAX - 1, INT_MAX) == INT_MAX - 1);\n    assert(moyenne_sure(INT_MIN, INT_MIN + 1) == INT_MIN + 1); /* -2147483647.5 -> -2147483647 */\n    assert(moyenne_sure(-3, 4) == 0);\n}\n\nint main(void) {\n    test_regression_issue_42();\n    printf(\"Test de non-regression #42 : 121 paires limites + assertions OK\\n\");\n    return 0;\n}\n",
+          "sortie_attendue": "Test de non-regression #42 : 121 paires limites + assertions OK",
+          "points_cles": [
+            "Utilise un oracle mathématique int64_t pour vérifier les 121 paires de valeurs bornées (signes identiques et opposés)."
+          ]
+        },
+        {
+          "id": "ch3_ocaml_pbt_shrinking",
+          "titre": "PBT + Shrinking : contre-exemple du rendu glouton (OCaml)",
+          "langage": "ocaml",
+          "compilation_ou_execution": "ocaml pbt_monnaie.ml",
+          "code": "(* Système non canonique [4; 3; 1] : le glouton donne [4; 1; 1] (3 pièces)\n   pour somme = 6 alors que l'optimal est [3; 3] (2 pièces). *)\nlet rendu_glouton pieces somme =\n  let rec aux ps s acc =\n    match ps, s with\n    | _, 0 -> List.rev acc\n    | [], _ -> failwith \"impossible\"\n    | p :: reste, s ->\n        if p <= s then aux ps (s - p) (p :: acc)\n        else aux reste s acc\n  in\n  aux pieces somme []\n\n(* Oracle exact par programmation dynamique (en supposant 1 dans pieces) *)\nlet rendu_dp pieces somme =\n  let inf = max_int / 2 in\n  let dp = Array.make (somme + 1) inf in\n  dp.(0) <- 0;\n  for s = 1 to somme do\n    List.iter (fun p ->\n      if p <= s && dp.(s - p) + 1 < dp.(s) then\n        dp.(s) <- dp.(s - p) + 1\n    ) pieces\n  done;\n  dp.(somme)\n\nlet propriete pieces s =\n  List.length (rendu_glouton pieces s) = rendu_dp pieces s\n\n(* Shrinking : réduit le contre-exemple aléatoire au plus petit s fautif *)\nlet shrink prop s_echec =\n  let rec aux meilleur k =\n    if k < 0 then meilleur\n    else if not (prop k) then aux k (k - 1)\n    else aux meilleur (k - 1)\n  in\n  aux s_echec (s_echec - 1)\n\nlet () =\n  Random.init 42; (* Graine fixe => résultat 100 % reproductible *)\n  let systeme = [4; 3; 1] in\n  let rec chercher i =\n    if i = 500 then\n      Printf.printf \"Aucun contre-exemple trouve.\\n\"\n    else\n      let s = Random.int 100 in\n      if not (propriete systeme s) then begin\n        let minimal = shrink (propriete systeme) s in\n        Printf.printf \"Echec aleatoire s=%d -> contre-exemple minimal s=%d\\n\" s minimal;\n        Printf.printf \"  glouton = %d pieces, optimal DP = %d pieces\\n\"\n          (List.length (rendu_glouton systeme minimal))\n          (rendu_dp systeme minimal)\n      end else\n        chercher (i + 1)\n  in\n  chercher 0\n",
+          "sortie_attendue": "Echec aleatoire s=<n> -> contre-exemple minimal s=6\n  glouton = 3 pieces, optimal DP = 2 pieces",
+          "points_cles": [
+            "Random.init 42 rend la recherche de contre-exemple déterministe.",
+            "Le shrinking ramène instantanément un grand contre-exemple au cas pédagogique minimal s = 6."
+          ]
+        },
+        {
+          "id": "ch3_ocaml_model_based",
+          "titre": "Model-based testing d'une file persistante d'Okasaki (OCaml)",
+          "langage": "ocaml",
+          "compilation_ou_execution": "ocaml test_file.ml",
+          "code": "(* File persistante d'Okasaki : paire (entree, sortie), file = sortie @ List.rev entree *)\ntype 'a file = { entree : 'a list; sortie : 'a list }\n\nlet vide = { entree = []; sortie = [] }\n\nlet normaliser f =\n  match f.sortie with\n  | [] -> { entree = []; sortie = List.rev f.entree }\n  | _ -> f\n\nlet enfiler x f = normaliser { f with entree = x :: f.entree }\n\nlet defiler f =\n  match f.sortie with\n  | [] -> None\n  | x :: reste -> Some (x, normaliser { f with sortie = reste })\n\nlet to_list f = f.sortie @ List.rev f.entree\n\n(* Oracle naïf : simple liste *)\nlet oracle_enfiler x l = l @ [x]\nlet oracle_defiler = function [] -> None | x :: r -> Some (x, r)\n\nlet () =\n  Random.init 2026;\n  let rec loop i f o =\n    if i = 10000 then\n      Printf.printf \"Model-based testing file : 10000 operations OK.\\n\"\n    else\n      let op = Random.int 100 in\n      if op < 55 then begin\n        let v = Random.int 50 in\n        let f' = enfiler v f in\n        let o' = oracle_enfiler v o in\n        assert (to_list f' = o');\n        loop (i + 1) f' o'\n      end else\n        match defiler f, oracle_defiler o with\n        | None, None -> loop (i + 1) f o\n        | Some (vf, f'), Some (vo, o') ->\n            assert (vf = vo);\n            assert (to_list f' = o');\n            loop (i + 1) f' o'\n        | _ -> failwith \"Divergence entre file Okasaki et oracle !\"\n  in\n  loop 0 vide []\n",
+          "sortie_attendue": "Model-based testing file : 10000 operations OK.",
+          "points_cles": [
+            "Compare une structure amortie à deux piles avec un oracle trivial à simple liste sur une longue séquence aléatoire."
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_ch3_pyramide",
+          "titre": "Pyramide des tests et architecture différentielle",
+          "ascii": "      / Système \\          Entrée aléatoire x\n     /Intégration\\         /               \\\n    /  Unitaires  \\   [Algo rapide]   [Oracle naïf]\n   -----------------       \\               /\n                            [f(x) == g(x) ?]",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 220\" width=\"700\" height=\"220\">\n  <rect width=\"700\" height=\"220\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"195\" y=\"28\" fill=\"#e2e8f0\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Pyramide des tests</text>\n  <polygon points=\"195,48 140,100 250,100\" fill=\"#7c2d12\" stroke=\"#fb923c\" stroke-width=\"2\"/>\n  <text x=\"195\" y=\"90\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Système</text>\n  <polygon points=\"135,106 90,152 300,152 255,106\" fill=\"#1e3a8a\" stroke=\"#60a5fa\" stroke-width=\"2\"/>\n  <text x=\"195\" y=\"135\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"12\" text-anchor=\"middle\">Intégration / Différentiel</text>\n  <polygon points=\"85,158 40,204 350,204 305,158\" fill=\"#065f46\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"195\" y=\"186\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Tests Unitaires (rapides, nombreux)</text>\n  <text x=\"530\" y=\"28\" fill=\"#e2e8f0\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Test différentiel</text>\n  <rect x=\"465\" y=\"46\" width=\"130\" height=\"32\" rx=\"6\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  <text x=\"530\" y=\"67\" fill=\"#bae6fd\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Entrée aléatoire x</text>\n  <rect x=\"395\" y=\"108\" width=\"120\" height=\"36\" rx=\"6\" fill=\"#064e3b\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"455\" y=\"130\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Algo rapide f(x)</text>\n  <rect x=\"545\" y=\"108\" width=\"120\" height=\"36\" rx=\"6\" fill=\"#4c1d95\" stroke=\"#c084fc\" stroke-width=\"2\"/>\n  <text x=\"605\" y=\"130\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">Oracle naïf g(x)</text>\n  <rect x=\"465\" y=\"170\" width=\"130\" height=\"32\" rx=\"6\" fill=\"#7f1d1d\" stroke=\"#f87171\" stroke-width=\"2\"/>\n  <text x=\"530\" y=\"191\" fill=\"#fecaca\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">f(x) == g(x) ?</text>\n  <line x1=\"505\" y1=\"78\" x2=\"455\" y2=\"108\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"555\" y1=\"78\" x2=\"605\" y2=\"108\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"455\" y1=\"144\" x2=\"505\" y2=\"170\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"605\" y1=\"144\" x2=\"555\" y2=\"170\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_ch3_shrinking",
+          "titre": "Découverte aléatoire puis shrinking sur rendu de monnaie [4; 3; 1]",
+          "animation_keyframes": [
+            {
+              "step": 1,
+              "somme": "s aléatoire (ex: 74)",
+              "glouton": "20 pièces",
+              "dp": "19 pièces",
+              "action": "CONTRE-EXEMPLE DÉTECTÉ !"
+            },
+            {
+              "step": 2,
+              "somme": "shrinking: k = 10",
+              "glouton": "[4;4;1;1] (4)",
+              "dp": "[4;3;3] (3)",
+              "action": "Plus petit échec trouvé"
+            },
+            {
+              "step": 3,
+              "somme": "shrinking: k = 6",
+              "glouton": "[4;1;1] (3)",
+              "dp": "[3;3] (2)",
+              "action": "Échec minimal (k < 6 réussissent tous)"
+            },
+            {
+              "step": 4,
+              "somme": "bilan",
+              "glouton": "3",
+              "dp": "2",
+              "action": "Contre-exemple minimal rapporté à l'utilisateur : s = 6"
+            }
+          ]
+        }
+      ],
+      "points_cles": [
+        "Toujours fixer la graine (seed) lors de tests aléatoires.",
+        "Un test de tri qui oublie la vérification de permutation est gravement incomplet.",
+        "Dans un comparateur qsort en C, écrire (va > vb) - (va < vb) et jamais (va - vb) (overflow !)."
+      ],
+      "pieges_classiques": [
+        "Oublier de dupliquer l'entrée avant d'appeler l'algorithme et l'oracle lors d'un tri en place.",
+        "Comparer des doubles avec == au lieu d'une tolérance fabs(a - b) <= eps."
+      ]
+    },
+    {
+      "id": "ch04_outils_memoire_debug",
+      "numero": 4,
+      "titre": "Outils de Mise au Point, Mémoire, Sanitizers et Automatisation",
+      "introduction": "En C, de nombreux bugs mémoire ou comportements indéfinis passent inaperçus lors d'une exécution normale (ils écrivent dans une zone adjacente par hasard ou corrompent silencieusement le tas). Les outils de compilation et d'analyse dynamique sont indispensables en MP2I.",
+      "sections": [
+        {
+          "titre": "4.1 Compilation stricte et Undefined Behavior (UB)",
+          "contenu": "Activer systématiquement `-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Werror`. En C, un UB (débordement signé, déréférencement NULL, accès hors bornes, variable non initialisée) autorise le compilateur à optimiser en supposant que le bug n'arrive jamais."
+        },
+        {
+          "titre": "4.2 AddressSanitizer, UBSan et Valgrind",
+          "contenu": "Compiler avec `-g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer` détecte quasi instantanément les dépassements tas/pile, use-after-free, double-free, fuites (LSan) et UB. Valgrind (`--leak-check=full`) est un complément précieux pour les lectures de mémoire non initialisée sans recompilation."
+        },
+        {
+          "titre": "4.3 Couverture (gcov), débogage (gdb) et Makefile",
+          "contenu": "`gcc --coverage` + `gcov -b` produit un rapport annoté ligne par ligne et branche par branche. `gdb` permet de figer un crash (backtrace `bt`), d'inspecter la mémoire et de poser des points d'arrêt conditionnels."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "ch4_c_bugs_memoire",
+          "titre": "Catalogue des 5 bugs mémoire classiques pour tester ASan/Valgrind (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -g -O1 -fsanitize=address,undefined bugs.c -o bugs && ./bugs 1",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n\n/* Programme pédagogique regroupant 5 erreurs mémoire classiques en C.\n * Compiler SANS -Werror (car les bugs 3 et 4 déclenchent -Wuse-after-free sur GCC récent) :\n *   gcc -std=c11 -Wall -Wextra -g -O1 -fsanitize=address,undefined bugs.c -o bugs\n * Exécuter avec un mode de 0 (sain) à 5 (bug ciblé).\n */\nint main(int argc, char **argv) {\n    int mode = (argc > 1) ? atoi(argv[1]) : 0;\n\n    if (mode == 0) {\n        int *t = malloc(5 * sizeof(int));\n        if (t == NULL) return 1;\n        for (int i = 0; i < 5; i++) t[i] = i * 10;\n        printf(\"Mode sain : t[4]=%d (aucune erreur memoire)\\n\", t[4]);\n        free(t);\n        return 0;\n    }\n    if (mode == 1) {\n        /* 1. heap-buffer-overflow : écriture hors bloc malloc */\n        int *t = malloc(5 * sizeof(int));\n        if (t == NULL) return 1;\n        t[5] = 42; /* BUG : indices valides 0..4 uniquement */\n        printf(\"%d\\n\", t[5]);\n        free(t);\n    } else if (mode == 2) {\n        /* 2. stack-buffer-overflow : dépassement d'un tableau sur la pile */\n        int t[4] = {0, 1, 2, 3};\n        volatile int idx = 4; /* Empêche l'optimisation/avertissement statique */\n        printf(\"%d\\n\", t[idx]); /* BUG : hors bornes */\n    } else if (mode == 3) {\n        /* 3. heap-use-after-free : lecture après libération */\n        int *p = malloc(sizeof(int));\n        if (p == NULL) return 1;\n        *p = 99;\n        free(p);\n        printf(\"%d\\n\", *p); /* BUG : p pointe vers une mémoire libérée */\n    } else if (mode == 4) {\n        /* 4. double-free : double libération du même bloc */\n        int *p = malloc(sizeof(int));\n        if (p == NULL) return 1;\n        free(p);\n        free(p); /* BUG : libérer deux fois corrompt l'allocateur */\n    } else if (mode == 5) {\n        /* 5. memory leak (détecté par LeakSanitizer / Valgrind) */\n        int *p = malloc(100 * sizeof(int));\n        if (p == NULL) return 1;\n        p[0] = 7;\n        printf(\"Bloc alloue non libere (p[0]=%d)\\n\", p[0]);\n        /* BUG : free(p) manquant */\n    } else {\n        printf(\"Usage : %s [0..5]\\n\", argv[0]);\n    }\n    return 0;\n}\n",
+          "sortie_attendue": "Mode sain : t[4]=40 (aucune erreur memoire)\n(Modes 1..5 : stoppés avec rapport détaillé par ASan/LSan ou Valgrind)",
+          "points_cles": [
+            "Mode 1 : heap-buffer-overflow | Mode 2 : stack-buffer-overflow | Mode 3 : heap-use-after-free | Mode 4 : double-free | Mode 5 : memory leak.",
+            "GCC récent détecte déjà statiquement les modes 3 et 4 via -Wuse-after-free."
+          ]
+        },
+        {
+          "id": "ch4_c_log_debug",
+          "titre": "Traces conditionnelles à coût nul sans -DDEBUG (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -DDEBUG trace.c -o trace && ./trace",
+          "code": "#include <stdio.h>\n\n/* Macro de trace conditionnelle : coût nul lorsqu'on compile sans -DDEBUG.\n * Compiler en mode debug : gcc -std=c11 -Wall -Wextra -DDEBUG trace.c -o trace\n */\n#ifdef DEBUG\n  #define LOG_DEBUG(fmt, ...) \\\n      fprintf(stderr, \"[DEBUG %s:%d %s()] \" fmt \"\\n\", \\\n              __FILE__, __LINE__, __func__, __VA_ARGS__)\n#else\n  #define LOG_DEBUG(fmt, ...) ((void)0)\n#endif\n\nint somme_carres(int n) {\n    int acc = 0;\n    for (int i = 1; i <= n; i++) {\n        acc += i * i;\n        LOG_DEBUG(\"i=%d, acc=%d\", i, acc);\n    }\n    return acc;\n}\n\nint main(void) {\n    int s = somme_carres(4);\n    printf(\"somme_carres(4) = %d\\n\", s);\n    return 0;\n}\n",
+          "sortie_attendue": "somme_carres(4) = 30\n[DEBUG /tmp/tmpgwwo4mn3/test.c:18 somme_carres()] i=1, acc=1\n[DEBUG /tmp/tmpgwwo4mn3/test.c:18 somme_carres()] i=2, acc=5\n[DEBUG /tmp/tmpgwwo4mn3/test.c:18 somme_carres()] i=3, acc=14\n[DEBUG /tmp/tmpgwwo4mn3/test.c:18 somme_carres()] i=4, acc=30",
+          "points_cles": [
+            "Évite de polluer stdout avec des printf oubliés lors du rendu de TP."
+          ]
+        },
+        {
+          "id": "ch4_c_ub_optim",
+          "titre": "Piège de l'Undefined Behavior sur entier signé et addition sûre (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror ub.c -o ub && ./ub",
+          "code": "#include <limits.h>\n#include <stdbool.h>\n#include <stdio.h>\n\n/* VERSION PIEGE (à NE PAS utiliser) :\n *   bool va_deborder_bugge(int x) { return (x + 1 < x); }\n * En C, le débordement d'entier signé est un Comportement Indéfini (UB).\n * Le compilateur (gcc -O2) a le droit de supposer que x + 1 > x est TOUJOURS\n * vrai et de remplacer la fonction entière par : return false; !\n */\n\n/* VERSION SURE : on teste avant d'additionner (aucun UB possible). */\nbool addition_sure(int a, int b, int *res) {\n    if (b > 0 && a > INT_MAX - b) return false;\n    if (b < 0 && a < INT_MIN - b) return false;\n    *res = a + b;\n    return true;\n}\n\nint main(void) {\n    int r = 0;\n    printf(\"INT_MAX + 1 autorise ? %s\\n\", addition_sure(INT_MAX, 1, &r) ? \"oui\" : \"non\");\n    printf(\"INT_MIN - 1 autorise ? %s\\n\", addition_sure(INT_MIN, -1, &r) ? \"oui\" : \"non\");\n    if (addition_sure(40, 2, &r)) {\n        printf(\"40 + 2 = %d\\n\", r);\n    }\n    return 0;\n}\n",
+          "sortie_attendue": "INT_MAX + 1 autorise ? non\nINT_MIN - 1 autorise ? non\n40 + 2 = 42",
+          "points_cles": [
+            "Toujours tester le débordement AVANT d'effectuer l'opération arithmétique signée."
+          ]
+        },
+        {
+          "id": "ch4_makefile",
+          "titre": "Makefile prêt à l'emploi pour TP/Projet MP2I (test, san, coverage, valgrind)",
+          "langage": "makefile",
+          "compilation_ou_execution": "make test && make san && make coverage && make valgrind",
+          "code": "CC      = gcc\nCFLAGS  = -std=c11 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Werror\nLDFLAGS =\nTARGET  = app\nTESTBIN = test_app\n\n.PHONY: all test san coverage valgrind clean\n\nall: $(TARGET)\n\n$(TARGET): main.o module.o\n\t$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)\n\n# Tests unitaires standards\ntest: module.c test_module.c\n\t$(CC) $(CFLAGS) -g -O0 $^ -o $(TESTBIN) $(LDFLAGS)\n\t./$(TESTBIN)\n\n# Tests avec AddressSanitizer + UndefinedBehaviorSanitizer\nsan: module.c test_module.c\n\t$(CC) $(CFLAGS) -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer $^ -o $(TESTBIN)_san $(LDFLAGS)\n\t./$(TESTBIN)_san\n\n# Mesure de couverture lignes et branches avec gcov\ncoverage: module.c test_module.c\n\t$(CC) -std=c11 -Wall -Wextra -g -O0 --coverage $^ -o $(TESTBIN)_cov $(LDFLAGS)\n\t./$(TESTBIN)_cov\n\tgcov -b module.c\n\n# Vérification complète mémoire et fuites avec Valgrind\nvalgrind: test\n\tvalgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 ./$(TESTBIN)\n\nclean:\n\trm -f *.o *.gcda *.gcno *.gcov $(TARGET) $(TESTBIN) $(TESTBIN)_san $(TESTBIN)_cov\n",
+          "sortie_attendue": "Exécution automatisée des tests unitaires, sanitizers, gcov et valgrind.",
+          "points_cles": [
+            "Note : dans un vrai Makefile, les indentations de recettes DOIVENT être des tabulations réelles (\\t)."
+          ]
+        },
+        {
+          "id": "ch4_bash_gcov_gdb",
+          "titre": "Workflow terminal gcov + session type gdb (Bash)",
+          "langage": "bash",
+          "compilation_ou_execution": "Exécuter les commandes dans un terminal Linux (Arch/Debian/Ubuntu).",
+          "code": "# 1. Mesure de couverture de lignes et branches avec GCC + gcov\ngcc -std=c11 --coverage -O0 -g cov.c -o cov\n./cov\ngcov -b cov.c\n# -> Produit cov.c.gcov :\n#    \"#####:\" marque une ligne JAMAIS exécutée !\n#    \"branch N never executed\" marque une branche jamais prise !\n\n# 2. Session type gdb sur un crash (Segmentation fault)\ngcc -std=c11 -Wall -Wextra -g -O0 liste.c -o liste\ngdb ./liste\n(gdb) run                  # Lance le programme jusqu'au crash\n(gdb) bt                   # Affiche la pile d'appels (backtrace)\n(gdb) frame 1              # Se place dans la fonction appelante\n(gdb) list                 # Montre le code autour du crash\n(gdb) print p              # Inspecte le pointeur (ex: 0x0 == NULL)\n(gdb) break inserer if p == NULL   # Point d'arrêt conditionnel\n(gdb) watch taille         # Arrête dès que la variable taille change\n(gdb) next                 # Ligne suivante (sans entrer dans les appels)\n(gdb) step                 # Ligne suivante (en entrant dans les appels)\n(gdb) quit\n",
+          "sortie_attendue": "Rapport cov.c.gcov et inspection interactive de la pile d'appels.",
+          "points_cles": [
+            "Compiler avec -g -O0 pour que gdb suive fidèlement les numéros de lignes et variables locales."
+          ]
+        },
+        {
+          "id": "ch4_ocaml_test_module",
+          "titre": "Harnais de tests unitaires autonome avec exceptions (OCaml)",
+          "langage": "ocaml",
+          "compilation_ou_execution": "ocamlc -w +a-4 -warn-error +a -o test_module test_module.ml && ./test_module",
+          "code": "(* Fichier : test_module.ml\n   Exécution directe : ocaml test_module.ml\n   Compilation stricte : ocamlc -w +a-4 -warn-error +a -o test_module test_module.ml && ./test_module\n*)\nlet passed = ref 0\nlet failed = ref 0\n\nlet run_test nom fn =\n  try\n    fn ();\n    incr passed;\n    Printf.printf \"[OK]    %s\\n\" nom\n  with e ->\n    incr failed;\n    Printf.printf \"[ECHEC] %s -> %s\\n\" nom (Printexc.to_string e)\n\nlet assert_eq nom ~attendu ~obtenu =\n  if attendu <> obtenu then\n    failwith (Printf.sprintf \"%s : attendu != obtenu\" nom)\n\nlet assert_raises nom fn =\n  let leve = try fn (); false with Invalid_argument _ -> true in\n  if not leve then failwith (nom ^ \" : Invalid_argument attendue\")\n\n(* Exemple de fonction testée *)\nlet somme_prefixe n =\n  if n < 0 then invalid_arg \"n negatif\";\n  n * (n + 1) / 2\n\nlet () =\n  run_test \"somme_prefixe 0\" (fun () -> assert_eq \"n=0\" ~attendu:0 ~obtenu:(somme_prefixe 0));\n  run_test \"somme_prefixe 10\" (fun () -> assert_eq \"n=10\" ~attendu:55 ~obtenu:(somme_prefixe 10));\n  run_test \"somme_prefixe negatif leve Invalid_argument\"\n    (fun () -> assert_raises \"n=-1\" (fun () -> ignore (somme_prefixe (-1))));\n  Printf.printf \"Bilan : %d reussi(s), %d echec(s).\\n\" !passed !failed;\n  if !failed > 0 then exit 1\n",
+          "sortie_attendue": "[OK]    somme_prefixe 0\n[OK]    somme_prefixe 10\n[OK]    somme_prefixe negatif leve Invalid_argument\nBilan : 3 reussi(s), 0 echec(s).",
+          "points_cles": [
+            "-w +a-4 -warn-error +a active presque tous les warnings OCaml en erreurs strictes (très utile pour détecter les filtrages non exhaustifs)."
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_ch4_asan",
+          "titre": "Mémoire instrumentée par AddressSanitizer",
+          "ascii": "[REDZONE] [t[0]] [t[1]] [t[2]] [t[3]] [t[4]] [REDZONE t[5]!]\n  POISON    ok     ok     ok     ok     ok     POISON -> ABORT"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_ch4_asan_overflow",
+          "titre": "Détection en direct d'un heap-buffer-overflow par AddressSanitizer",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 180\" width=\"680\" height=\"180\">\n  <rect width=\"680\" height=\"180\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"340\" y=\"28\" fill=\"#e2e8f0\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">AddressSanitizer : Redzones autour de malloc(5 * sizeof(int))</text>\n  <rect x=\"40\" y=\"65\" width=\"90\" height=\"52\" fill=\"#7f1d1d\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n  <text x=\"85\" y=\"95\" fill=\"#fecaca\" font-family=\"monospace\" font-size=\"11\" text-anchor=\"middle\">REDZONE</text>\n  <rect x=\"130\" y=\"65\" width=\"70\" height=\"52\" fill=\"#064e3b\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"165\" y=\"95\" fill=\"#fff\" font-family=\"monospace\" font-size=\"12\" text-anchor=\"middle\">t[0]</text>\n  <rect x=\"200\" y=\"65\" width=\"70\" height=\"52\" fill=\"#064e3b\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"235\" y=\"95\" fill=\"#fff\" font-family=\"monospace\" font-size=\"12\" text-anchor=\"middle\">t[1]</text>\n  <rect x=\"270\" y=\"65\" width=\"70\" height=\"52\" fill=\"#064e3b\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"305\" y=\"95\" fill=\"#fff\" font-family=\"monospace\" font-size=\"12\" text-anchor=\"middle\">t[2]</text>\n  <rect x=\"340\" y=\"65\" width=\"70\" height=\"52\" fill=\"#064e3b\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"375\" y=\"95\" fill=\"#fff\" font-family=\"monospace\" font-size=\"12\" text-anchor=\"middle\">t[3]</text>\n  <rect x=\"410\" y=\"65\" width=\"70\" height=\"52\" fill=\"#064e3b\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"445\" y=\"95\" fill=\"#fff\" font-family=\"monospace\" font-size=\"12\" text-anchor=\"middle\">t[4]</text>\n  <rect x=\"480\" y=\"65\" width=\"160\" height=\"52\" fill=\"#7f1d1d\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n  <text x=\"560\" y=\"89\" fill=\"#fecaca\" font-family=\"monospace\" font-size=\"11\" text-anchor=\"middle\">REDZONE t[5] !</text>\n  <text x=\"560\" y=\"106\" fill=\"#f87171\" font-family=\"sans-serif\" font-size=\"10\" text-anchor=\"middle\">POISONED -&gt; ABORT</text>\n  <polygon points=\"165,55 158,42 172,42\" fill=\"#38bdf8\">\n    <animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0; 140 0; 280 0; 365 0; 365 0\" dur=\"4.5s\" repeatCount=\"indefinite\"/>\n  </polygon>\n  <text x=\"340\" y=\"150\" fill=\"#fca5a5\" font-family=\"sans-serif\" font-size=\"12\" text-anchor=\"middle\">Le pointeur valide parcourt t[0..4], puis déclenche heap-buffer-overflow sur t[5]</text>\n</svg>",
+          "animation_keyframes": [
+            {
+              "step": 1,
+              "acces": "t[0]",
+              "shadow": "00 (valide)",
+              "resultat": "OK"
+            },
+            {
+              "step": 2,
+              "acces": "t[2]",
+              "shadow": "00 (valide)",
+              "resultat": "OK"
+            },
+            {
+              "step": 3,
+              "acces": "t[4]",
+              "shadow": "00 (valide)",
+              "resultat": "OK"
+            },
+            {
+              "step": 4,
+              "acces": "t[5]",
+              "shadow": "fa (heap redzone)",
+              "resultat": "ERROR: AddressSanitizer: heap-buffer-overflow !"
+            }
+          ]
+        }
+      ],
+      "points_cles": [
+        "Ne jamais utiliser -O2 avec gdb (utiliser -g -O0).",
+        "Un programme qui semble marcher sans ASan peut contenir un dépassement mémoire latent.",
+        "Ne pas oublier de tester avec valgrind ou ASan toute fonction utilisant malloc/realloc/free."
+      ],
+      "pieges_classiques": [
+        "Mélanger ASan et Valgrind simultanément (toujours les lancer sur deux binaires séparés).",
+        "Oublier les tabulations dans un Makefile."
+      ]
+    },
+    {
+      "id": "ch05_tests_vs_preuve",
+      "numero": 5,
+      "titre": "Articulation Tests, Preuve de Correction et Terminaison",
+      "introduction": "En MP2I, on maîtrise deux piliers complémentaires : la preuve mathématique (invariant de boucle + variant entier positif strictement décroissant) et la validation expérimentale par le test. Aucun des deux ne remplace l'autre.",
+      "sections": [
+        {
+          "titre": "5.1 Pourquoi les tests ne suffisent pas",
+          "contenu": "Un polynôme comme n^2 + n + 41 d'Euler est premier pour les 40 premiers entiers n = 0..39 mais composé dès n = 40. De même, un bug d'overflow sur (g + d) / 2 passe tous les tests unitaires sur petits tableaux mais explose sur un tableau de 2 milliards d'éléments."
+        },
+        {
+          "titre": "5.2 Pourquoi la preuve abstraite ne suffit pas",
+          "contenu": "La preuve sur papier raisonne souvent sur des entiers mathématiques infinis (Z) et suppose l'absence de faute de frappe, de fuite mémoire ou d'UB. Les tests confrontent l'implémentation réelle aux limites machine (32/64 bits, pile finie, pointeurs NULL, cas limites d'E/S)."
+        },
+        {
+          "titre": "5.3 Vérification dynamique des invariants et variants",
+          "contenu": "Traduire son invariant de boucle/structure et son variant en fonctions booléennes appelées dans assert() (désactivables via -DNDEBUG) offre un lien concret immédiat entre théorie et pratique !"
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "ch5_c_dicho_inv",
+          "titre": "Recherche dichotomique [g, d) avec assertion de l'invariant ET du variant (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror dicho_inv.c -o dicho_inv && ./dicho_inv",
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n\nstatic bool est_trie(const int *t, size_t n) {\n    for (size_t i = 1; i < n; i++) {\n        if (t[i - 1] > t[i]) return false;\n    }\n    return true;\n}\n\n/* Vérifie dynamiquement l'invariant de la recherche dichotomique sur [g, d) :\n *   - pour tout k < g : t[k] < x\n *   - pour tout k >= d : t[k] > x\n * (si x n'a pas déjà été trouvé).\n */\nstatic bool invariant_dicho(const int *t, size_t n, int x, size_t g, size_t d) {\n    if (!(g <= d && d <= n)) return false;\n    for (size_t k = 0; k < g; k++) {\n        if (t[k] >= x) return false;\n    }\n    for (size_t k = d; k < n; k++) {\n        if (t[k] <= x) return false;\n    }\n    return true;\n}\n\n/* Recherche dichotomique sur intervalle semi-ouvert [g, d) :\n *   - Aucun risque de underflow size_t (d = 0 est représentable proprement !)\n *   - Variant : v = d - g >= 0, strictement décroissant à chaque tour.\n *   - Milieu sûr : g + (d - g) / 2 (aucun overflow même si n est immense).\n * Retourne l'indice trouvé, ou n si absent.\n */\nsize_t recherche_dichotomique(const int *t, size_t n, int x) {\n    assert(n == 0 || t != NULL);\n    assert(est_trie(t, n));\n\n    size_t g = 0;\n    size_t d = n;\n    assert(invariant_dicho(t, n, x, g, d));\n\n    while (g < d) {\n        size_t variant_avant = d - g;\n        size_t m = g + (d - g) / 2;\n\n        if (t[m] == x) {\n            return m;\n        } else if (t[m] < x) {\n            g = m + 1; /* t[0..m] < x car t est trié */\n        } else {\n            d = m;     /* t[m..n-1] > x car t est trié */\n        }\n\n        size_t variant_apres = d - g;\n        assert(variant_apres < variant_avant); /* Preuve dynamique de terminaison */\n        assert(invariant_dicho(t, n, x, g, d));\n    }\n\n    assert(g == d && invariant_dicho(t, n, x, g, d));\n    return n; /* Absent : prouvé par l'invariant puisque [0, g) < x et [g, n) > x */\n}\n\nint main(void) {\n    assert(recherche_dichotomique(NULL, 0, 42) == 0);\n\n    for (int n = 1; n <= 12; n++) {\n        int t[12];\n        for (int i = 0; i < n; i++) t[i] = 2 * i;\n        for (int x = -2; x <= 2 * n + 2; x++) {\n            size_t idx = recherche_dichotomique(t, (size_t)n, x);\n            if (x >= 0 && x % 2 == 0 && x / 2 < n) {\n                assert(idx < (size_t)n && t[idx] == x);\n            } else {\n                assert(idx == (size_t)n);\n            }\n        }\n    }\n\n    int dup[] = {1, 3, 3, 3, 5, 9};\n    size_t pos = recherche_dichotomique(dup, 6, 3);\n    assert(pos < 6 && dup[pos] == 3);\n    assert(recherche_dichotomique(dup, 6, 4) == 6);\n\n    printf(\"Dichotomie [g, d) : invariant et variant verifies sur tous les cas.\\n\");\n    return 0;\n}\n",
+          "sortie_attendue": "Dichotomie [g, d) : invariant et variant verifies sur tous les cas.",
+          "points_cles": [
+            "L'intervalle semi-ouvert [g, d) élimine tout underflow de size_t lorsque d vaut 0.",
+            "variant_apres < variant_avant vérifie dynamiquement la terminaison à chaque itération."
+          ]
+        },
+        {
+          "id": "ch5_c_euler",
+          "titre": "Pourquoi 40 tests réussis ne prouvent rien : n^2 + n + 41 d'Euler (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror euler.c -o euler && ./euler",
+          "code": "#include <stdbool.h>\n#include <stdio.h>\n\nstatic bool est_premier(long long x) {\n    if (x < 2) return false;\n    if (x % 2 == 0) return x == 2;\n    for (long long d = 3; d * d <= x; d += 2) {\n        if (x % d == 0) return false;\n    }\n    return true;\n}\n\nint main(void) {\n    int nb_tests_reussis = 0;\n    for (long long n = 0; n <= 41; n++) {\n        long long val = n * n + n + 41;\n        if (est_premier(val)) {\n            nb_tests_reussis++;\n        } else {\n            printf(\"CONTRE-EXEMPLE apres %d tests reussis : n=%lld -> %lld (non premier !)\\n\",\n                   nb_tests_reussis, n, val);\n            break;\n        }\n    }\n    return 0;\n}\n",
+          "sortie_attendue": "CONTRE-EXEMPLE apres 40 tests reussis : n=40 -> 1681 (non premier !)",
+          "points_cles": [
+            "Illustre concrètement la limite inductive du test : 40 succès d'affilée ne garantissent pas le 41e."
+          ]
+        },
+        {
+          "id": "ch5_c_pile_inv",
+          "titre": "Invariant structurel complet d'une pile chaînée avec détection de cycle (C)",
+          "langage": "c",
+          "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror pile_inv.c -o pile_inv && ./pile_inv",
+          "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct maillon {\n    int val;\n    struct maillon *suiv;\n} maillon_t;\n\ntypedef struct {\n    maillon_t *sommet;\n    size_t taille;\n} pile_t;\n\n/* Invariant structurel complet :\n *   1. p != NULL\n *   2. Aucun cycle (algorithme du lièvre et de la tortue de Floyd)\n *   3. Le nombre exact de maillons accessibles vaut p->taille\n */\nbool pile_est_valide(const pile_t *p) {\n    if (p == NULL) return false;\n\n    const maillon_t *tortue = p->sommet;\n    const maillon_t *lievre = p->sommet;\n    while (lievre != NULL && lievre->suiv != NULL) {\n        tortue = tortue->suiv;\n        lievre = lievre->suiv->suiv;\n        if (tortue == lievre) return false; /* Cycle corrompu ! */\n    }\n\n    size_t count = 0;\n    for (const maillon_t *cur = p->sommet; cur != NULL; cur = cur->suiv) {\n        count++;\n    }\n    return count == p->taille;\n}\n\nvoid pile_empiler(pile_t *p, int x) {\n    assert(pile_est_valide(p));\n    maillon_t *m = malloc(sizeof(maillon_t));\n    assert(m != NULL);\n    m->val = x;\n    m->suiv = p->sommet;\n    p->sommet = m;\n    p->taille++;\n    assert(pile_est_valide(p));\n}\n\nint pile_depiler(pile_t *p) {\n    assert(pile_est_valide(p) && p->taille > 0);\n    maillon_t *m = p->sommet;\n    int v = m->val;\n    p->sommet = m->suiv;\n    p->taille--;\n    free(m);\n    assert(pile_est_valide(p));\n    return v;\n}\n\nint main(void) {\n    pile_t p = { .sommet = NULL, .taille = 0 };\n    pile_empiler(&p, 10);\n    pile_empiler(&p, 20);\n    pile_empiler(&p, 30);\n    printf(\"Pile valide : %s (taille=%zu)\\n\", pile_est_valide(&p) ? \"oui\" : \"non\", p.taille);\n\n    /* Simulation de corruption mémoire (cycle artificiel) */\n    p.sommet->suiv->suiv->suiv = p.sommet;\n    printf(\"Apres injection d'un cycle, pile valide : %s\\n\",\n           pile_est_valide(&p) ? \"oui\" : \"non\");\n\n    /* Réparation avant libération propre */\n    p.sommet->suiv->suiv->suiv = NULL;\n    while (p.taille > 0) (void)pile_depiler(&p);\n    return 0;\n}\n",
+          "sortie_attendue": "Pile valide : oui (taille=3)\nApres injection d'un cycle, pile valide : non",
+          "points_cles": [
+            "L'algorithme du lièvre et de la tortue (Floyd) détecte les boucles de pointeurs corrompues avant que le parcours ne tourne à l'infini."
+          ]
+        },
+        {
+          "id": "ch5_ocaml_tri_fusion_inv",
+          "titre": "Tri fusion avec vérification dynamique du variant et des postconditions (OCaml)",
+          "langage": "ocaml",
+          "compilation_ou_execution": "ocaml tri_fusion_inv.ml",
+          "code": "let rec est_triee = function\n  | [] | [_] -> true\n  | x :: y :: reste -> x <= y && est_triee (y :: reste)\n\nlet decouper xs =\n  let rec aux l1 l2 = function\n    | [] -> (l1, l2)\n    | [x] -> (x :: l1, l2)\n    | x :: y :: reste -> aux (x :: l1) (y :: l2) reste\n  in\n  aux [] [] xs\n\nlet rec fusionner l1 l2 =\n  assert (est_triee l1 && est_triee l2); (* Précondition *)\n  match l1, l2 with\n  | [], l | l, [] -> l\n  | x :: r1, y :: r2 ->\n      if x <= y then x :: fusionner r1 l2\n      else y :: fusionner l1 r2\n\nlet rec tri_fusion xs =\n  let n = List.length xs in\n  if n <= 1 then xs\n  else begin\n    let g, d = decouper xs in\n    (* Variant : les deux sous-listes ont une longueur strictement < n *)\n    assert (List.length g < n && List.length d < n);\n    let res = fusionner (tri_fusion g) (tri_fusion d) in\n    (* Postconditions dynamiques : trié ET même multi-ensemble *)\n    assert (est_triee res);\n    assert (List.sort compare xs = res);\n    res\n  end\n\nlet () =\n  Random.init 7;\n  for _ = 1 to 200 do\n    let len = Random.int 40 in\n    let xs = List.init len (fun _ -> Random.int 30 - 15) in\n    ignore (tri_fusion xs)\n  done;\n  Printf.printf \"Tri fusion OCaml : invariants et variants verifies sur 200 listes.\\n\"\n",
+          "sortie_attendue": "Tri fusion OCaml : invariants et variants verifies sur 200 listes.",
+          "points_cles": [
+            "Le coût en O(n log n) des assertions est acceptable en phase de test et désactivable ensuite (-noassert)."
+          ]
+        }
+      ],
+      "illustrations": [
+        {
+          "id": "ill_ch5_venn",
+          "titre": "Diagramme de complémentarité Tests vs Preuve",
+          "ascii": "   (  Tests : UB, fuites,   ( Logiciel )  Preuve : toutes entrées,  )\n   (   overflow, I/O réel    (  Robuste )  terminaison, grands n    )",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 230\" width=\"680\" height=\"230\">\n  <rect width=\"680\" height=\"230\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"340\" y=\"28\" fill=\"#e2e8f0\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\">Complémentarité : Tests dynamiques vs Preuve formelle</text>\n  <circle cx=\"255\" cy=\"125\" r=\"82\" fill=\"#1e3a8a\" fill-opacity=\"0.65\" stroke=\"#60a5fa\" stroke-width=\"2.5\"/>\n  <circle cx=\"425\" cy=\"125\" r=\"82\" fill=\"#581c87\" fill-opacity=\"0.65\" stroke=\"#c084fc\" stroke-width=\"2.5\"/>\n  <text x=\"210\" y=\"105\" fill=\"#bfdbfe\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Tests</text>\n  <text x=\"210\" y=\"124\" fill=\"#dbeafe\" font-family=\"sans-serif\" font-size=\"10\" text-anchor=\"middle\">Overflow machine</text>\n  <text x=\"210\" y=\"139\" fill=\"#dbeafe\" font-family=\"sans-serif\" font-size=\"10\" text-anchor=\"middle\">UB, fuites mémoire</text>\n  <text x=\"210\" y=\"154\" fill=\"#dbeafe\" font-family=\"sans-serif\" font-size=\"10\" text-anchor=\"middle\">Spéc. réelle / I/O</text>\n  <text x=\"470\" y=\"105\" fill=\"#e9d5ff\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Preuve</text>\n  <text x=\"470\" y=\"124\" fill=\"#f3e8ff\" font-family=\"sans-serif\" font-size=\"10\" text-anchor=\"middle\">Toutes entrées</text>\n  <text x=\"470\" y=\"139\" fill=\"#f3e8ff\" font-family=\"sans-serif\" font-size=\"10\" text-anchor=\"middle\">Terminaison</text>\n  <text x=\"470\" y=\"154\" fill=\"#f3e8ff\" font-family=\"sans-serif\" font-size=\"10\" text-anchor=\"middle\">Bugs rares / grands n</text>\n  <text x=\"340\" y=\"122\" fill=\"#ffffff\" font-family=\"sans-serif\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Logiciel</text>\n  <text x=\"340\" y=\"138\" fill=\"#6ee7b7\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Robuste</text>\n</svg>"
+        }
+      ],
+      "animations": [
+        {
+          "id": "anim_ch5_dicho_invariant",
+          "titre": "Évolution de l'invariant [g, d) et décroissance du variant d - g",
+          "svg_anime": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 185\" width=\"680\" height=\"185\">\n  <rect width=\"680\" height=\"185\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"340\" y=\"26\" fill=\"#e2e8f0\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Invariant dichotomique [g, d) — Recherche de x = 14 dans [2, 5, 8, 11, 14, 19, 23]</text>\n  <rect x=\"65\" y=\"58\" width=\"75\" height=\"44\" fill=\"#1e293b\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"102\" y=\"85\" fill=\"#cbd5e1\" font-family=\"monospace\" font-size=\"14\" text-anchor=\"middle\">2</text>\n  <rect x=\"140\" y=\"58\" width=\"75\" height=\"44\" fill=\"#1e293b\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"177\" y=\"85\" fill=\"#cbd5e1\" font-family=\"monospace\" font-size=\"14\" text-anchor=\"middle\">5</text>\n  <rect x=\"215\" y=\"58\" width=\"75\" height=\"44\" fill=\"#1e293b\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"252\" y=\"85\" fill=\"#cbd5e1\" font-family=\"monospace\" font-size=\"14\" text-anchor=\"middle\">8</text>\n  <rect x=\"290\" y=\"58\" width=\"75\" height=\"44\" fill=\"#1e293b\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"327\" y=\"85\" fill=\"#cbd5e1\" font-family=\"monospace\" font-size=\"14\" text-anchor=\"middle\">11</text>\n  <rect x=\"365\" y=\"58\" width=\"75\" height=\"44\" fill=\"#065f46\" stroke=\"#34d399\" stroke-width=\"2.5\"/>\n  <text x=\"402\" y=\"85\" fill=\"#ecfdf5\" font-family=\"monospace\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">14</text>\n  <rect x=\"440\" y=\"58\" width=\"75\" height=\"44\" fill=\"#1e293b\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"477\" y=\"85\" fill=\"#cbd5e1\" font-family=\"monospace\" font-size=\"14\" text-anchor=\"middle\">19</text>\n  <rect x=\"515\" y=\"58\" width=\"75\" height=\"44\" fill=\"#1e293b\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"552\" y=\"85\" fill=\"#cbd5e1\" font-family=\"monospace\" font-size=\"14\" text-anchor=\"middle\">23</text>\n  <rect x=\"65\" y=\"54\" width=\"525\" height=\"52\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\">\n    <animate attributeName=\"x\" values=\"65;365;365\" dur=\"4.5s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"width\" values=\"525;225;75\" dur=\"4.5s\" repeatCount=\"indefinite\"/>\n  </rect>\n  <text x=\"340\" y=\"138\" fill=\"#7dd3fc\" font-family=\"monospace\" font-size=\"12\" text-anchor=\"middle\">Tour 1: [0,7) v=7 m=3 (11&lt;14)  -&gt;  Tour 2: [4,7) v=3 m=5 (19&gt;14)  -&gt;  Tour 3: [4,5) v=1 m=4 TROUVE</text>\n  <text x=\"340\" y=\"162\" fill=\"#94a3b8\" font-family=\"sans-serif\" font-size=\"11\" text-anchor=\"middle\">À gauche du cadre : strictement &lt; 14 | À droite : strictement &gt; 14 | Variant d - g strictement décroissant</text>\n</svg>",
+          "animation_keyframes": [
+            {
+              "step": 1,
+              "g": 0,
+              "d": 7,
+              "m": 3,
+              "variant": 7,
+              "note": "t[3]=11 < 14 -> g := 4"
+            },
+            {
+              "step": 2,
+              "g": 4,
+              "d": 7,
+              "m": 5,
+              "variant": 3,
+              "note": "t[5]=19 > 14 -> d := 5"
+            },
+            {
+              "step": 3,
+              "g": 4,
+              "d": 5,
+              "m": 4,
+              "variant": 1,
+              "note": "t[4]=14 == 14 -> TROUVE (indice 4)"
+            }
+          ]
+        }
+      ],
+      "points_cles": [
+        "Désactiver les assertions coûteuses en O(n) dans la boucle lors des benchmarks de performance (-DNDEBUG).",
+        "Un invariant structurel (abr_est_valide, tas_est_valide, pile_est_valide) permet de repérer un bug dès la première opération fautive."
+      ],
+      "pieges_classiques": [
+        "Croire que l'assertion vérifie un invariant si on a oublié de la réévaluer après modification de la structure.",
+        "Dans un test de performance, oublier de compiler sans les vérifications d'invariants en O(n) qui transforment O(log n) en O(n)."
+      ]
+    }
+  ],
+  "exercices_corriges": [
+    {
+      "id": "ex01_dates_bissextiles",
+      "titre": "Exercice 1 : Boîte noire et valeurs limites sur les dates (C)",
+      "enonce": "Spécifier et valider les fonctions est_bissextile(int annee) et jour_suivant(date_t d) en couvrant toutes les classes d'équivalence et les transitions de mois/année/siècles.",
+      "langage": "c",
+      "code_solution": "#include <assert.h>\n#include <stdbool.h>\n#include <stdio.h>\n\ntypedef struct {\n    int jour;\n    int mois;\n    int annee;\n} date_t;\n\nbool est_bissextile(int annee) {\n    /* Piège classique : oublier la règle des siècles (1900 non, 2000 oui) */\n    return (annee % 4 == 0 && annee % 100 != 0) || (annee % 400 == 0);\n}\n\nstatic int jours_dans_mois(int mois, int annee) {\n    static const int jours[13] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};\n    assert(mois >= 1 && mois <= 12);\n    if (mois == 2 && est_bissextile(annee)) return 29;\n    return jours[mois];\n}\n\ndate_t jour_suivant(date_t d) {\n    assert(d.mois >= 1 && d.mois <= 12);\n    assert(d.jour >= 1 && d.jour <= jours_dans_mois(d.mois, d.annee));\n\n    if (d.jour < jours_dans_mois(d.mois, d.annee)) {\n        d.jour++;\n    } else {\n        d.jour = 1;\n        if (d.mois < 12) {\n            d.mois++;\n        } else {\n            d.mois = 1;\n            d.annee++;\n        }\n    }\n    return d;\n}\n\nstatic bool date_egale(date_t a, date_t b) {\n    return a.jour == b.jour && a.mois == b.mois && a.annee == b.annee;\n}\n\nint main(void) {\n    assert(!est_bissextile(2023));\n    assert(est_bissextile(2024));\n    assert(!est_bissextile(1900));\n    assert(est_bissextile(2000));\n    assert(!est_bissextile(2100));\n\n    struct { date_t in; date_t out; } tests[] = {\n        {{14, 7, 2025},  {15, 7, 2025}},\n        {{30, 4, 2025},  {1, 5, 2025}},\n        {{31, 1, 2025},  {1, 2, 2025}},\n        {{28, 2, 2023},  {1, 3, 2023}},\n        {{28, 2, 2024},  {29, 2, 2024}},\n        {{29, 2, 2024},  {1, 3, 2024}},\n        {{28, 2, 1900},  {1, 3, 1900}},\n        {{28, 2, 2000},  {29, 2, 2000}},\n        {{31, 12, 2025}, {1, 1, 2026}}\n    };\n    size_t n = sizeof(tests) / sizeof(tests[0]);\n    for (size_t i = 0; i < n; i++) {\n        assert(date_egale(jour_suivant(tests[i].in), tests[i].out));\n    }\n    printf(\"Exercice 1 (dates et bissextiles) : %zu/%zu cas limites OK\\n\", n, n);\n    return 0;\n}\n",
+      "sortie_attendue": "Exercice 1 (dates et bissextiles) : 9/9 cas limites OK",
+      "explication": "4 classes pour bissextile : non div/4 (2023), div/4 mais non/100 (2024), div/100 mais non/400 (1900, 2100), div/400 (2000). Puis transitions limites de février 28/29, mois à 30/31 jours et 31 décembre."
+    },
+    {
+      "id": "ex02_couverture_cfg",
+      "titre": "Exercice 2 : Jeu minimal pour 100 % couverture des branches C1 (C)",
+      "enonce": "Déterminer le nombre minimal de cas de test atteignant 100 % des branches (C1) sur calcul(x, y, z) comportant 3 décisions (D1 imbriquant D2, puis D3).",
+      "langage": "c",
+      "code_solution": "#include <assert.h>\n#include <stdio.h>\n\n/* 3 décisions (D1, D2, D3) :\n * - D1 : x > 0 (V/F)\n * - D2 : y > 0 (V/F) — imbriquée dans D1=V\n * - D3 : z > 0 (V/F) — après le bloc if/else\n */\nint calcul(int x, int y, int z) {\n    int r = 0;\n    if (x > 0) {            /* D1 */\n        if (y > 0) {        /* D2 */\n            r = x + y;\n        } else {\n            r = x - y;\n        }\n    } else {\n        r = -x;\n    }\n    if (z > 0) {            /* D3 */\n        r += z;\n    }\n    return r;\n}\n\nint main(void) {\n    /* Jeu minimal pour 100% de couverture des BRANCHES (C1) : 3 cas suffisent !\n     *   T1(1, 2, 3)   : D1=V, D2=V, D3=V  -> 1 + 2 + 3 = 6\n     *   T2(1, -2, 0)  : D1=V, D2=F, D3=F  -> 1 - (-2)  = 3\n     *   T3(-4, 0, 0)  : D1=F, (D2 non atteint), D3=F -> 4\n     */\n    assert(calcul(1, 2, 3) == 6);\n    assert(calcul(1, -2, 0) == 3);\n    assert(calcul(-4, 0, 0) == 4);\n    printf(\"Exercice 2 : couverture 100%% branches C1 atteinte en 3 tests.\\n\");\n    return 0;\n}\n",
+      "sortie_attendue": "Exercice 2 : couverture 100% branches C1 atteinte en 3 tests.",
+      "explication": "3 cas suffisent car D1=V doit être parcouru deux fois (pour couvrir D2=V et D2=F), et D1=F une fois. En plaçant z > 0 sur T1 et z <= 0 sur T2/T3, on couvre aussi D3=V et D3=F sans test supplémentaire."
+    },
+    {
+      "id": "ex03_rle_ocaml",
+      "titre": "Exercice 3 : Détection de bug par PBT sur la compression RLE (OCaml)",
+      "enonce": "Écrire des propriétés formelles (bijection decode/encode, compteurs >= 1, absence de paires adjacentes identiques) qui révèlent automatiquement un bug d'oubli de la dernière séquence.",
+      "langage": "ocaml",
+      "code_solution": "(* Compression Run-Length Encoding (RLE) : ['a';'a';'b'] -> [(2,'a'); (1,'b')] *)\n\n(* VERSION BUGGÉE : oublie de vider la dernière séquence lorsque xs est non vide *)\nlet encode_bugge = function\n  | [] -> []\n  | x :: reste ->\n      let rec aux courant compte acc = function\n        | [] -> List.rev acc (* BUG : (compte, courant) oublié ! *)\n        | y :: ys when y = courant -> aux courant (compte + 1) acc ys\n        | y :: ys -> aux y 1 ((compte, courant) :: acc) ys\n      in\n      aux x 1 [] reste\n\n(* VERSION CORRIGÉE *)\nlet encode = function\n  | [] -> []\n  | x :: reste ->\n      let rec aux courant compte acc = function\n        | [] -> List.rev ((compte, courant) :: acc)\n        | y :: ys when y = courant -> aux courant (compte + 1) acc ys\n        | y :: ys -> aux y 1 ((compte, courant) :: acc) ys\n      in\n      aux x 1 [] reste\n\nlet decode paires =\n  let rec repeter k v acc =\n    if k <= 0 then acc else repeter (k - 1) v (v :: acc)\n  in\n  List.concat_map (fun (k, v) -> repeter k v []) paires\n\nlet tous_compteurs_positifs paires =\n  List.for_all (fun (k, _) -> k >= 1) paires\n\nlet aucune_fusion_manquee paires =\n  let rec aux = function\n    | [] | [_] -> true\n    | (_, a) :: (k, b) :: r -> a <> b && aux ((k, b) :: r)\n  in\n  aux paires\n\nlet () =\n  Random.init 99;\n  (* La propriété sur la version buggée échoue dès le premier test non vide *)\n  assert (decode (encode_bugge [1; 1; 2]) <> [1; 1; 2]);\n  for _ = 1 to 1000 do\n    let len = Random.int 30 in\n    let xs = List.init len (fun _ -> Random.int 4) in (* Alphabet réduit => longues séries *)\n    let enc = encode xs in\n    assert (tous_compteurs_positifs enc);\n    assert (aucune_fusion_manquee enc);\n    assert (decode enc = xs)\n  done;\n  Printf.printf \"Exercice 3 (RLE) : bug detecte + 1000 tests PBT reussis sur la version corrigee.\\n\"\n",
+      "sortie_attendue": "Exercice 3 (RLE) : bug detecte + 1000 tests PBT reussis sur la version corrigee.",
+      "explication": "Un alphabet volontairement petit (Random.int 4) crée de longues répétitions consécutives et augmente fortement la probabilité de détecter des bugs de fusion."
+    },
+    {
+      "id": "ex04_audit_vecteur_c",
+      "titre": "Exercice 4 : Audit mémoire d'un tableau dynamique vecteur_t (C)",
+      "enonce": "Corriger 4 bugs classiques : perte de pointeur sur realloc échoué, oubli de mise à jour de capacite, accès hors bornes (<= au lieu de <), et double free.",
+      "langage": "c",
+      "code_solution": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct {\n    int *data;\n    size_t taille;\n    size_t capacite;\n} vecteur_t;\n\nbool vec_init(vecteur_t *v, size_t cap_init) {\n    assert(v != NULL);\n    v->taille = 0;\n    v->capacite = (cap_init > 0) ? cap_init : 4;\n    v->data = malloc(v->capacite * sizeof(int));\n    if (v->data == NULL) {\n        v->capacite = 0;\n        return false;\n    }\n    return true;\n}\n\nbool vec_push(vecteur_t *v, int x) {\n    assert(v != NULL);\n    if (v->taille == v->capacite) {\n        size_t nouvelle_cap = (v->capacite > 0) ? v->capacite * 2 : 4;\n        /* CORRECTION BUG 1 : ne JAMAIS écrire v->data = realloc(v->data, ...) !\n         * Si realloc échoue et retourne NULL, le pointeur d'origine est perdu (fuite). */\n        int *tmp = realloc(v->data, nouvelle_cap * sizeof(int));\n        if (tmp == NULL) return false;\n        v->data = tmp;\n        /* CORRECTION BUG 2 : ne pas oublier de mettre à jour la capacité ! */\n        v->capacite = nouvelle_cap;\n    }\n    v->data[v->taille] = x;\n    v->taille++;\n    return true;\n}\n\nbool vec_get(const vecteur_t *v, size_t i, int *out) {\n    assert(v != NULL && out != NULL);\n    /* CORRECTION BUG 3 : borne stricte i < v->taille (pas <= !) */\n    if (i >= v->taille) return false;\n    *out = v->data[i];\n    return true;\n}\n\nvoid vec_free(vecteur_t *v) {\n    assert(v != NULL);\n    free(v->data);\n    /* CORRECTION BUG 4 : remettre à NULL/0 rend un second vec_free inoffensif */\n    v->data = NULL;\n    v->taille = 0;\n    v->capacite = 0;\n}\n\nint main(void) {\n    vecteur_t v;\n    assert(vec_init(&v, 2));\n    for (int i = 0; i < 100; i++) {\n        assert(vec_push(&v, i * 3));\n    }\n    assert(v.taille == 100 && v.capacite >= 100);\n\n    int x = -1;\n    assert(vec_get(&v, 0, &x) && x == 0);\n    assert(vec_get(&v, 99, &x) && x == 297);\n    assert(!vec_get(&v, 100, &x));\n\n    vec_free(&v);\n    vec_free(&v); /* Idempotence : aucun double free ! */\n    printf(\"Exercice 4 (vecteur_t corrige) : tous les tests passes sans fuite.\\n\");\n    return 0;\n}\n",
+      "sortie_attendue": "Exercice 4 (vecteur_t corrige) : tous les tests passes sans fuite.",
+      "explication": "Le pointeur temporaire tmp protège v->data si realloc échoue ; remettre v->data = NULL rend vec_free idempotent."
+    }
+  ],
+  "etude_de_cas_complete": {
+    "id": "cas_tas_min_c",
+    "titre": "Étude de cas complète : Validation intégrale d'un tas-min (file de priorité) en C",
+    "description": "Combine dans un seul fichier exécutable : (1) contrat d'interface, (2) invariant structurel tas_est_valide vérifié après chaque opération, (3) tests unitaires et aux limites (vide, taille 1, négatifs, doublons, redimensionnement), (4) test différentiel aléatoire de 50 000 opérations face à un oracle naïf O(n), et (5) libération mémoire idempotente sans fuite.",
+    "langage": "c",
+    "compilation_ou_execution": "gcc -std=c11 -Wall -Wextra -Wpedantic -Werror tas_validation.c -o tas_validation && ./tas_validation",
+    "code": "#include <assert.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n/* ============================================================\n * SPÉCIFICATION DU MODULE TAS-MIN (file de priorité d'entiers)\n * ============================================================ */\ntypedef struct {\n    int *tab;\n    size_t taille;\n    size_t capacite;\n} tas_min_t;\n\nbool tas_init(tas_min_t *h, size_t capacite_init);\nvoid tas_liberer(tas_min_t *h);\nbool tas_est_valide(const tas_min_t *h);\nbool tas_inserer(tas_min_t *h, int val);\nbool tas_extraire_min(tas_min_t *h, int *out);\n\n/* ============================================================\n * IMPLÉMENTATION ET INVARIANT STRUCTUREL\n * ============================================================ */\nstatic void echanger(int *a, int *b) {\n    int tmp = *a;\n    *a = *b;\n    *b = tmp;\n}\n\nbool tas_est_valide(const tas_min_t *h) {\n    if (h == NULL) return false;\n    if (h->taille > h->capacite) return false;\n    if (h->capacite > 0 && h->tab == NULL) return false;\n    /* Propriété de tas-min : pour tout fils i >= 1, tab[(i-1)/2] <= tab[i] */\n    for (size_t i = 1; i < h->taille; i++) {\n        size_t parent = (i - 1) / 2;\n        if (h->tab[parent] > h->tab[i]) return false;\n    }\n    return true;\n}\n\nbool tas_init(tas_min_t *h, size_t capacite_init) {\n    assert(h != NULL);\n    h->taille = 0;\n    h->capacite = (capacite_init > 0) ? capacite_init : 8;\n    h->tab = malloc(h->capacite * sizeof(int));\n    if (h->tab == NULL) {\n        h->capacite = 0;\n        return false;\n    }\n    assert(tas_est_valide(h));\n    return true;\n}\n\nvoid tas_liberer(tas_min_t *h) {\n    if (h == NULL) return;\n    free(h->tab);\n    h->tab = NULL;\n    h->taille = 0;\n    h->capacite = 0;\n}\n\nbool tas_inserer(tas_min_t *h, int val) {\n    assert(tas_est_valide(h));\n    if (h->taille == h->capacite) {\n        size_t nouv_cap = h->capacite * 2;\n        int *tmp = realloc(h->tab, nouv_cap * sizeof(int));\n        if (tmp == NULL) return false;\n        h->tab = tmp;\n        h->capacite = nouv_cap;\n    }\n    size_t i = h->taille;\n    h->tab[i] = val;\n    h->taille++;\n    /* Tamisage vers le haut (sift-up) */\n    while (i > 0) {\n        size_t p = (i - 1) / 2;\n        if (h->tab[p] <= h->tab[i]) break;\n        echanger(&h->tab[p], &h->tab[i]);\n        i = p;\n    }\n    assert(tas_est_valide(h));\n    return true;\n}\n\nbool tas_extraire_min(tas_min_t *h, int *out) {\n    assert(tas_est_valide(h) && out != NULL);\n    if (h->taille == 0) return false;\n\n    *out = h->tab[0];\n    h->taille--;\n    if (h->taille > 0) {\n        h->tab[0] = h->tab[h->taille];\n        /* Tamisage vers le bas (sift-down) */\n        size_t i = 0;\n        while (true) {\n            size_t g = 2 * i + 1;\n            size_t d = 2 * i + 2;\n            size_t plus_petit = i;\n            if (g < h->taille && h->tab[g] < h->tab[plus_petit]) plus_petit = g;\n            if (d < h->taille && h->tab[d] < h->tab[plus_petit]) plus_petit = d;\n            if (plus_petit == i) break;\n            echanger(&h->tab[i], &h->tab[plus_petit]);\n            i = plus_petit;\n        }\n    }\n    assert(tas_est_valide(h));\n    return true;\n}\n\n/* ============================================================\n * ORACLE NAIF O(n) + PRNG DÉTERMINISTE\n * ============================================================ */\nstatic uint32_t rng_state = 133742u;\nstatic uint32_t rng_next(void) {\n    uint32_t x = rng_state;\n    x ^= x << 13;\n    x ^= x >> 17;\n    x ^= x << 5;\n    rng_state = x;\n    return x;\n}\n\ntypedef struct {\n    int data[2048];\n    size_t n;\n} oracle_t;\n\nstatic void oracle_inserer(oracle_t *o, int x) {\n    assert(o->n < 2048);\n    o->data[o->n++] = x;\n}\n\nstatic bool oracle_extraire_min(oracle_t *o, int *out) {\n    if (o->n == 0) return false;\n    size_t imin = 0;\n    for (size_t i = 1; i < o->n; i++) {\n        if (o->data[i] < o->data[imin]) imin = i;\n    }\n    *out = o->data[imin];\n    o->data[imin] = o->data[--o->n];\n    return true;\n}\n\nint main(void) {\n    /* 1. Tests unitaires et aux limites */\n    tas_min_t h;\n    assert(tas_init(&h, 1));\n    int v = 0;\n    assert(!tas_extraire_min(&h, &v));\n    assert(tas_inserer(&h, -5));\n    assert(tas_extraire_min(&h, &v) && v == -5);\n    assert(!tas_extraire_min(&h, &v));\n\n    int init_vals[] = {7, -3, 7, 0, -3, 100};\n    for (size_t i = 0; i < 6; i++) assert(tas_inserer(&h, init_vals[i]));\n    int attendus[] = {-3, -3, 0, 7, 7, 100};\n    for (size_t i = 0; i < 6; i++) {\n        assert(tas_extraire_min(&h, &v) && v == attendus[i]);\n    }\n    tas_liberer(&h);\n\n    /* 2. Test différentiel aléatoire : 50 000 opérations contre l'oracle */\n    assert(tas_init(&h, 4));\n    oracle_t oracle = { .n = 0 };\n    int nb_ins = 0, nb_ext = 0;\n\n    for (int op = 0; op < 50000; op++) {\n        bool do_insert = (rng_next() % 100 < 52) && (oracle.n < 1000);\n        if (do_insert) {\n            int val = (int)(rng_next() % 201) - 100;\n            assert(tas_inserer(&h, val));\n            oracle_inserer(&oracle, val);\n            nb_ins++;\n        } else {\n            int vh = 0, vo = 0;\n            bool okh = tas_extraire_min(&h, &vh);\n            bool oko = oracle_extraire_min(&oracle, &vo);\n            assert(okh == oko);\n            if (okh) assert(vh == vo);\n            nb_ext++;\n        }\n        assert(h.taille == oracle.n);\n    }\n    tas_liberer(&h);\n    tas_liberer(&h);\n\n    printf(\"Tas-min valide : tests unitaires + %d insertions + %d extractions OK.\\n\",\n           nb_ins, nb_ext);\n    return 0;\n}\n",
+    "sortie_attendue": "Tas-min valide : tests unitaires + 25482 insertions + 24518 extractions OK."
+  },
+  "fiches_memo": {
+    "checklist_validation_concours_tp": [
+      "1. Ai-je écrit la précondition, la postcondition et les effets de bord en commentaire ?",
+      "2. Ai-je compilé avec -Wall -Wextra -Wpedantic -Werror (C) ou -w +a-4 (OCaml) ?",
+      "3. Ai-je testé les cas dégénérés : vide, taille 1, doublons, valeurs négatives, élément absent, extrêmes ?",
+      "4. Y a-t-il un test d'invariant structurel (est_trie, est_abr, tas_est_valide, detection de cycle) ?",
+      "5. Ai-je écrit un test différentiel aléatoire reproductible (seed fixe) face à un oracle naïf ?",
+      "6. En C, ai-je vérifié la mémoire et les UB avec -fsanitize=address,undefined ou Valgrind ?",
+      "7. Mes assert() sont-ils exempts d'effets de bord ?",
+      "8. Ai-je désactivé ou retiré les traces debug et gardé un test de non-régression pour chaque bug corrigé ?"
+    ],
+    "options_gcc_recommandees": [
+      {
+        "flag": "-std=c11",
+        "role": "Impose la norme C11 stricte."
+      },
+      {
+        "flag": "-Wall -Wextra -Wpedantic",
+        "role": "Active la majorité des avertissements utiles."
+      },
+      {
+        "flag": "-Wshadow -Wconversion",
+        "role": "Repère les variables masquées et conversions implicites risquées."
+      },
+      {
+        "flag": "-Werror",
+        "role": "Transforme chaque warning en erreur de compilation."
+      },
+      {
+        "flag": "-g -O0",
+        "role": "Symboles de débogage fidèles pour gdb et gcov."
+      },
+      {
+        "flag": "-fsanitize=address,undefined",
+        "role": "Active ASan + UBSan (mémoire et comportements indéfinis)."
+      },
+      {
+        "flag": "--coverage",
+        "role": "Instrumente le binaire pour mesurer la couverture avec gcov -b."
+      },
+      {
+        "flag": "-DNDEBUG",
+        "role": "Désactive les assert() pour les mesures de performance / production."
+      }
+    ],
+    "commandes_gdb_essentielles": [
+      {
+        "commande": "run [args]",
+        "role": "Lance l'exécution du programme."
+      },
+      {
+        "commande": "bt",
+        "role": "Affiche la pile d'appels au moment de l'arrêt ou du crash."
+      },
+      {
+        "commande": "break f / break f if cond",
+        "role": "Pose un point d'arrêt (simple ou conditionnel)."
+      },
+      {
+        "commande": "watch expr",
+        "role": "Arrête dès que la valeur de expr change."
+      },
+      {
+        "commande": "next / step",
+        "role": "Avance d'une ligne (sans / en entrant dans les appels)."
+      },
+      {
+        "commande": "print expr / display expr",
+        "role": "Affiche la valeur d'une variable (ponctuellement / à chaque pas)."
+      }
+    ],
+    "valeurs_limites_par_type": [
+      {
+        "type": "C int (32 bits)",
+        "valeurs_a_tester": "INT_MIN (-2147483648), -1, 0, 1, INT_MAX (2147483647), INT_MIN/-1"
+      },
+      {
+        "type": "C size_t",
+        "valeurs_a_tester": "0, 1, n-1, n (attention au wrap-around 0 - 1 = SIZE_MAX)"
+      },
+      {
+        "type": "C chaînes char*",
+        "valeurs_a_tester": "NULL, \"\", \"a\", espace/tab/\\n, absence de place pour '\\0'"
+      },
+      {
+        "type": "C double",
+        "valeurs_a_tester": "-0.0, 0.0, ±1e-9, ±inf, NaN (comparer avec tolérance eps)"
+      },
+      {
+        "type": "OCaml int (63 bits)",
+        "valeurs_a_tester": "min_int, -1, 0, 1, max_int (attention : wrap silencieux !)"
+      },
+      {
+        "type": "Structures (tab/liste/arbre)",
+        "valeurs_a_tester": "vide, singleton, 2 éléments, doublons, déjà trié, trié inverse, arbre filiforme/peigne"
+      }
+    ]
+  }
+}

@@ -54,30 +54,9 @@ export const INFORMATIQUE_MP2I_SEMESTER_1: ComputerScienceCourseChapter[] = [
       "Distinguer test unitaire, test d’intégration et test de non-régression.",
       "Utiliser assertions et outils de débogage.",
     ],
-    sections: [
-      {
-        id: "tester-ce-qui-compte",
-        kicker: "Cours",
-        title: "Tester ce qui compte",
-        paragraphs: [
-          String.raw`Un test compare le résultat observé à un résultat attendu. Les cas limites — vide, un élément, borne, valeur invalide — révèlent la plupart des erreurs.`,
-          String.raw`Les tests unitaires isolent une fonction ; les tests d’intégration vérifient les interactions ; les tests de non-régression figent les bugs corrigés.`,
-        ],
-        formula: String.raw`\text{couverture}\neq\text{correction}`,
-        note: "Un jeu de tests qui ne teste que le cas nominal donne une fausse impression de sécurité.",
-      },
-      {
-        id: "assertions-debogage",
-        kicker: "Méthode",
-        title: "Assertions et débogage",
-        paragraphs: [
-          String.raw`Une assertion documente une hypothèse et arrête le programme si elle est fausse. Elle se place aux endroits où une erreur silencieuse serait coûteuse.`,
-          String.raw`Le débogage procède par réduction : reproduire, isoler, instrumenter, corriger, puis ajouter un test de non-régression.`,
-        ],
-        formula: String.raw`\texttt{assert(condition)}`,
-        note: "En production, les assertions peuvent être désactivées ; ne pas les utiliser pour valider une entrée utilisateur.",
-      },
-    ],
+    // Contenu riche chargé à la demande via `loadInformatiqueMp2iRichChapter`.
+    sections: [],
+    richSectionCount: 6,
   },
   {
     id: "recursivite-induction",

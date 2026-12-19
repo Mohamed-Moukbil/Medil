@@ -1,0 +1,1867 @@
+{
+  "metadata": {
+    "titre": "Algorithmique des graphes — Cours complet CPGE MP2I (avec prolongements MPI)",
+    "niveau": "CPGE MP2I (Option Informatique) + approfondissements MPI clairement balisés",
+    "langages": [
+      "C (C11)",
+      "OCaml"
+    ],
+    "version": "1.0",
+    "encodage": "UTF-8",
+    "conventions": {
+      "G": "G = (S, A) pour un graphe orienté, G = (S, E) pour un graphe non orienté",
+      "n": "n = |S|, nombre de sommets indexés de 0 à n - 1",
+      "m": "m = |A| ou |E|, nombre d'arcs ou d'arêtes",
+      "poids": "w(u, v) : poids (coût) de l'arc ou de l'arête (u, v)"
+    },
+    "decoupage_programme": {
+      "mp2i_socle": "Représentations mémoire, parcours BFS/DFS, connexité, détection de cycle, bipartisme, tri topologique, DAG, modélisation en graphes implicites.",
+      "mpi_approfondissement": "Composantes fortement connexes (Kosaraju, Tarjan), plus courts chemins pondérés (Dijkstra, Bellman-Ford, Floyd-Warshall), arbres couvrants minimaux (Kruskal/Union-Find, Prim), 2-SAT."
+    }
+  },
+  "schema_guide": {
+    "description": "Chaque chapitre suit une structure homogène exploitable directement par un lecteur humain ou une interface web d'apprentissage.",
+    "champs_chapitre": {
+      "id": "Identifiant unique du chapitre",
+      "titre": "Titre du chapitre",
+      "perimetre": "mp2i_socle | mpi_approfondissement | mp2i_socle_et_mpi",
+      "notions_cles": "Définitions, théorèmes, invariants et preuves condensées",
+      "complexites": "Tableau synthétique temps/mémoire",
+      "illustrations": "Schémas ASCII et SVG autonomes (viewBox vectoriel valide XML)",
+      "animation": "Trace d'exécution image par image (état des structures à chaque étape)",
+      "blocs_de_code": "Implémentations complètes, autonomes et commentées en C11 et OCaml"
+    }
+  },
+  "chapitres": [
+    {
+      "id": "ch01_definitions",
+      "titre": "1. Définitions, vocabulaire et propriétés fondamentales",
+      "perimetre": "mp2i_socle",
+      "objectifs": [
+        "Maîtriser la terminologie des graphes orientés et non orientés.",
+        "Démontrer et appliquer le lemme des poignées de main.",
+        "Caractériser les arbres, les graphes connexes, les DAG et les graphes bipartis."
+      ],
+      "notions_cles": [
+        {
+          "nom": "Graphe orienté vs non orienté",
+          "definition": "Un graphe orienté est un couple G = (S, A) où S est l'ensemble fini des sommets et A ⊆ S × S l'ensemble des arcs (couples ordonnés (u, v)). Un graphe non orienté est un couple G = (S, E) où E est un ensemble de paires {u, v} (arêtes). Un graphe est simple s'il n'a ni boucle (u, u) ni arêtes/arcs multiples."
+        },
+        {
+          "nom": "Degrés et lemme des poignées de main",
+          "definition": "Non orienté : deg(v) = nombre d'arêtes incidentes à v (une boucle compterait pour 2). On a Σ_{v ∈ S} deg(v) = 2|E|. Corollaire : le nombre de sommets de degré impair est pair. Orienté : deg+(v) = |{u | (v, u) ∈ A}| et deg-(v) = |{u | (u, v) ∈ A}|, avec Σ deg+(v) = Σ deg-(v) = |A|."
+        },
+        {
+          "nom": "Chemins, cycles, connexité",
+          "definition": "Un chemin (ou chaîne en non orienté) de longueur k est une suite (v_0, v_1, ..., v_k) telle que (v_i, v_{i+1}) soit un arc (ou arête). Il est élémentaire si tous les sommets sont distincts. Un cycle est un chemin fermé non trivial (v_0 = v_k, k ≥ 1 en orienté, k ≥ 3 en non orienté simple). Un graphe non orienté est connexe si tout couple de sommets est relié par une chaîne."
+        },
+        {
+          "nom": "Caractérisations d'un arbre",
+          "definition": "Pour un graphe non orienté G à n ≥ 1 sommets, les assertions suivantes sont équivalentes : (1) G est un arbre (connexe et acyclique) ; (2) G est connexe et |E| = n - 1 ; (3) G est acyclique et |E| = n - 1 ; (4) entre toute paire de sommets existe une unique chaîne élémentaire."
+        },
+        {
+          "nom": "Graphe biparti",
+          "definition": "G = (S, E) est biparti si S se partitionne en S_1 ⊔ S_2 tels que toute arête relie un sommet de S_1 à un sommet de S_2. Théorème : G est biparti ⟺ G ne contient aucun cycle de longueur impaire."
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "ascii",
+          "titre": "Comparaison visuelle des trois familles de base",
+          "contenu": "Non orienté (simple)      Orienté avec cycle       DAG (orienté acyclique)\n    (0)---(1)                 (0)--->(1)               (0)--->(1)\n     \\     /                   ^      |                 |     /\n      \\   /                     \\     v                 v    v\n       (2)                       (2)<--                (2)<-/\ndeg(0)=deg(1)=deg(2)=2       0 -> 1 -> 2 -> 0          arcs: (0,1),(0,2),(1,2)"
+        },
+        {
+          "type": "svg",
+          "titre": "Graphe non orienté, orienté cyclique et DAG",
+          "contenu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 210\" font-family=\"monospace\" font-size=\"13\">\n  <defs>\n    <marker id=\"arrow\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\">\n      <path d=\"M0,0 L8,4 L0,8 Z\" fill=\"#1e40af\"/>\n    </marker>\n    <marker id=\"arrow-dag\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\">\n      <path d=\"M0,0 L8,4 L0,8 Z\" fill=\"#0f766e\"/>\n    </marker>\n  </defs>\n  <rect width=\"640\" height=\"210\" fill=\"#f8fafc\" rx=\"10\"/>\n  <!-- Non oriente -->\n  <text x=\"105\" y=\"25\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">Graphe non orienté</text>\n  <line x1=\"55\" y1=\"75\" x2=\"155\" y2=\"75\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <line x1=\"55\" y1=\"75\" x2=\"105\" y2=\"155\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <line x1=\"155\" y1=\"75\" x2=\"105\" y2=\"155\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <circle cx=\"55\" cy=\"75\" r=\"18\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"55\" y=\"80\" text-anchor=\"middle\" fill=\"#0f172a\">0</text>\n  <circle cx=\"155\" cy=\"75\" r=\"18\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"155\" y=\"80\" text-anchor=\"middle\" fill=\"#0f172a\">1</text>\n  <circle cx=\"105\" cy=\"155\" r=\"18\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"105\" y=\"160\" text-anchor=\"middle\" fill=\"#0f172a\">2</text>\n  <text x=\"105\" y=\"192\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">deg(v) = 2, Σdeg = 6 = 2|E|</text>\n\n  <!-- Oriente avec cycle -->\n  <text x=\"320\" y=\"25\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">Orienté (avec cycle)</text>\n  <line x1=\"286\" y1=\"75\" x2=\"352\" y2=\"75\" stroke=\"#1e40af\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n  <line x1=\"362\" y1=\"92\" x2=\"329\" y2=\"138\" stroke=\"#1e40af\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n  <line x1=\"309\" y1=\"140\" x2=\"279\" y2=\"92\" stroke=\"#1e40af\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n  <circle cx=\"270\" cy=\"75\" r=\"18\" fill=\"#e0e7ff\" stroke=\"#1e40af\" stroke-width=\"2\"/>\n  <text x=\"270\" y=\"80\" text-anchor=\"middle\" fill=\"#0f172a\">0</text>\n  <circle cx=\"370\" cy=\"75\" r=\"18\" fill=\"#e0e7ff\" stroke=\"#1e40af\" stroke-width=\"2\"/>\n  <text x=\"370\" y=\"80\" text-anchor=\"middle\" fill=\"#0f172a\">1</text>\n  <circle cx=\"320\" cy=\"155\" r=\"18\" fill=\"#e0e7ff\" stroke=\"#1e40af\" stroke-width=\"2\"/>\n  <text x=\"320\" y=\"160\" text-anchor=\"middle\" fill=\"#0f172a\">2</text>\n  <text x=\"320\" y=\"192\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Cycle 0 → 1 → 2 → 0</text>\n\n  <!-- DAG -->\n  <text x=\"530\" y=\"25\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">DAG (orienté acyclique)</text>\n  <line x1=\"496\" y1=\"75\" x2=\"562\" y2=\"75\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#arrow-dag)\"/>\n  <line x1=\"489\" y1=\"91\" x2=\"520\" y2=\"139\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#arrow-dag)\"/>\n  <line x1=\"571\" y1=\"91\" x2=\"540\" y2=\"139\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#arrow-dag)\"/>\n  <circle cx=\"480\" cy=\"75\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n  <text x=\"480\" y=\"80\" text-anchor=\"middle\" fill=\"#0f172a\">0</text>\n  <circle cx=\"580\" cy=\"75\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n  <text x=\"580\" y=\"80\" text-anchor=\"middle\" fill=\"#0f172a\">1</text>\n  <circle cx=\"530\" cy=\"155\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n  <text x=\"530\" y=\"160\" text-anchor=\"middle\" fill=\"#0f172a\">2</text>\n  <text x=\"530\" y=\"192\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Ordre topologique : 0, 1, 2</text>\n</svg>"
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "ch01_c_degres",
+          "titre": "Calcul des degrés et vérification du lemme des poignées de main",
+          "langage": "c",
+          "complexite_temps": "O(n + m)",
+          "complexite_espace": "O(n)",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct {\n    int u;\n    int v;\n} Arc;\n\n/* Calcule deg+ et deg- pour un graphe orienté défini par une liste d'arcs. */\nvoid calculer_degres_oriente(int n, const Arc *arcs, int m,\n                             int *deg_plus, int *deg_moins) {\n    for (int i = 0; i < n; i++) {\n        deg_plus[i] = 0;\n        deg_moins[i] = 0;\n    }\n    for (int k = 0; k < m; k++) {\n        int u = arcs[k].u;\n        int v = arcs[k].v;\n        if (u >= 0 && u < n && v >= 0 && v < n) {\n            deg_plus[u]++;\n            deg_moins[v]++;\n        }\n    }\n}\n\n/* Vérifie Σ deg+(v) = Σ deg-(v) = m. */\nint main(void) {\n    int n = 4;\n    Arc arcs[] = {{0, 1}, {0, 2}, {1, 2}, {2, 3}, {3, 0}};\n    int m = (int)(sizeof(arcs) / sizeof(arcs[0]));\n\n    int *dp = malloc((size_t)n * sizeof(int));\n    int *dm = malloc((size_t)n * sizeof(int));\n    if (!dp || !dm) { free(dp); free(dm); return 1; }\n\n    calculer_degres_oriente(n, arcs, m, dp, dm);\n\n    int sum_p = 0, sum_m = 0;\n    for (int i = 0; i < n; i++) {\n        printf(\"sommet %d : deg+ = %d, deg- = %d\\n\", i, dp[i], dm[i]);\n        sum_p += dp[i];\n        sum_m += dm[i];\n    }\n    printf(\"Somme deg+ = %d, Somme deg- = %d, m = %d\\n\", sum_p, sum_m, m);\n\n    free(dp);\n    free(dm);\n    return 0;\n}"
+        },
+        {
+          "id": "ch01_ocaml_degres",
+          "titre": "Calcul des degrés et détection d'un nombre pair de degrés impairs",
+          "langage": "ocaml",
+          "complexite_temps": "O(n + m)",
+          "complexite_espace": "O(n)",
+          "code": "type arc = { u : int; v : int }\n\nlet degres_oriente (n : int) (arcs : arc list) : int array * int array =\n  let deg_plus = Array.make n 0 in\n  let deg_moins = Array.make n 0 in\n  List.iter (fun { u; v } ->\n    deg_plus.(u) <- deg_plus.(u) + 1;\n    deg_moins.(v) <- deg_moins.(v) + 1\n  ) arcs;\n  (deg_plus, deg_moins)\n\nlet degres_non_oriente (n : int) (aretes : (int * int) list) : int array =\n  let deg = Array.make n 0 in\n  List.iter (fun (u, v) ->\n    deg.(u) <- deg.(u) + 1;\n    deg.(v) <- deg.(v) + 1\n  ) aretes;\n  deg\n\nlet verifier_poignees_de_main (n : int) (aretes : (int * int) list) : bool =\n  let deg = degres_non_oriente n aretes in\n  let somme = Array.fold_left ( + ) 0 deg in\n  let nb_impairs = Array.fold_left (fun acc d -> if d mod 2 = 1 then acc + 1 else acc) 0 deg in\n  somme = 2 * List.length aretes && nb_impairs mod 2 = 0\n\nlet () =\n  let aretes = [(0, 1); (1, 2); (2, 0); (2, 3)] in\n  assert (verifier_poignees_de_main 4 aretes);\n  let dp, dm = degres_oriente 4 [{u=0;v=1}; {u=0;v=2}; {u=1;v=2}; {u=2;v=3}] in\n  Array.iteri (fun i d -> Printf.printf \"s=%d : deg+=%d deg-=%d\\n\" i d dm.(i)) dp"
+        }
+      ]
+    },
+    {
+      "id": "ch02_representations",
+      "titre": "2. Représentations des graphes en mémoire",
+      "perimetre": "mp2i_socle",
+      "objectifs": [
+        "Choisir entre matrice d'adjacence et listes d'adjacence selon la densité m/n².",
+        "Implémenter proprement les deux structures sans fuite mémoire en C et de manière idiomatique en OCaml.",
+        "Convertir une représentation vers l'autre."
+      ],
+      "notions_cles": [
+        {
+          "nom": "Matrice d'adjacence M ∈ {0,1}^{n×n} (ou ℝ^{n×n} pondéré)",
+          "definition": "M[u][v] = 1 (ou poids w(u, v)) s'il existe un arc de u vers v, 0 (ou +∞ / None) sinon. Pour un graphe non orienté, M est symétrique. Idéale pour les graphes denses (m = Θ(n²)) et Floyd-Warshall."
+        },
+        {
+          "nom": "Listes d'adjacence",
+          "definition": "Un tableau adj de taille n tel que adj[u] contient la liste des voisins sortants de u (couples (v, w) si le graphe est pondéré). Taille totale Θ(n + m) (un graphe non orienté stocke chaque arête deux fois). Indispensable pour les graphes creux (m = O(n))."
+        },
+        {
+          "nom": "Critère de choix en concours",
+          "definition": "Si n ≤ 10³ et test d'arête fréquent ou m ≈ n² : matrice. Si n = 10⁵ et m = 3·10⁵ : matrice impossible (10¹⁰ cases ≈ 40 Go !), listes d'adjacence obligatoires (quelques Mo)."
+        }
+      ],
+      "complexites": [
+        {
+          "operation": "Mémoire",
+          "matrice": "Θ(n²)",
+          "listes": "Θ(n + m)"
+        },
+        {
+          "operation": "Tester si (u, v) ∈ A",
+          "matrice": "O(1)",
+          "listes": "O(deg+(u))"
+        },
+        {
+          "operation": "Ajouter l'arc (u, v)",
+          "matrice": "O(1)",
+          "listes": "O(1) (en tête)"
+        },
+        {
+          "operation": "Parcourir voisins sortants de u",
+          "matrice": "Θ(n)",
+          "listes": "Θ(deg+(u))"
+        },
+        {
+          "operation": "Parcours complet (BFS/DFS)",
+          "matrice": "Θ(n²)",
+          "listes": "Θ(n + m)"
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "ascii",
+          "titre": "Même graphe orienté en matrice et en listes d'adjacence",
+          "contenu": "Arcs : (0,1), (0,2), (0,3), (1,3), (3,2)\n\nMatrice d'adjacence :          Listes d'adjacence :\n    0  1  2  3                 0 -> [3] -> [2] -> [1] -> NULL\n0 [ 0  1  1  1 ]               1 -> [3] -> NULL\n1 [ 0  0  0  1 ]               2 -> NULL\n2 [ 0  0  0  0 ]               3 -> [2] -> NULL\n3 [ 0  0  1  0 ]"
+        },
+        {
+          "type": "svg",
+          "titre": "Comparaison Matrice vs Listes d'adjacence",
+          "contenu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 220\" font-family=\"monospace\" font-size=\"12\">\n  <rect width=\"680\" height=\"220\" fill=\"#f8fafc\" rx=\"10\"/>\n  <!-- Graphe -->\n  <text x=\"95\" y=\"24\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">Graphe G (4 sommets)</text>\n  <defs><marker id=\"a2\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0,0 L7,3.5 L0,7 Z\" fill=\"#334155\"/></marker></defs>\n  <line x1=\"65\" y1=\"68\" x2=\"127\" y2=\"68\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#a2)\"/>\n  <line x1=\"48\" y1=\"86\" x2=\"48\" y2=\"144\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#a2)\"/>\n  <line x1=\"145\" y1=\"86\" x2=\"145\" y2=\"144\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#a2)\"/>\n  <line x1=\"61\" y1=\"81\" x2=\"132\" y2=\"149\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#a2)\"/>\n  <line x1=\"127\" y1=\"162\" x2=\"65\" y2=\"162\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#a2)\"/>\n  <circle cx=\"48\" cy=\"68\" r=\"16\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"48\" y=\"73\" text-anchor=\"middle\">0</text>\n  <circle cx=\"145\" cy=\"68\" r=\"16\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"145\" y=\"73\" text-anchor=\"middle\">1</text>\n  <circle cx=\"48\" cy=\"162\" r=\"16\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"48\" y=\"167\" text-anchor=\"middle\">2</text>\n  <circle cx=\"145\" cy=\"162\" r=\"16\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"145\" y=\"167\" text-anchor=\"middle\">3</text>\n\n  <!-- Matrice -->\n  <text x=\"305\" y=\"24\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">Matrice d'adjacence Θ(n²)</text>\n  <text x=\"275\" y=\"55\" fill=\"#475569\">0   1   2   3</text>\n  <text x=\"250\" y=\"83\" fill=\"#475569\">0</text><text x=\"275\" y=\"83\" fill=\"#0f172a\">0   1   1   1</text>\n  <text x=\"250\" y=\"111\" fill=\"#475569\">1</text><text x=\"275\" y=\"111\" fill=\"#0f172a\">0   0   0   1</text>\n  <text x=\"250\" y=\"139\" fill=\"#475569\">2</text><text x=\"275\" y=\"139\" fill=\"#0f172a\">0   0   0   0</text>\n  <text x=\"250\" y=\"167\" fill=\"#475569\">3</text><text x=\"275\" y=\"167\" fill=\"#0f172a\">0   0   1   0</text>\n  <rect x=\"266\" y=\"62\" width=\"110\" height=\"114\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"1.5\" rx=\"4\"/>\n  <text x=\"305\" y=\"198\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Test arc(u,v) : O(1)</text>\n\n  <!-- Listes -->\n  <text x=\"540\" y=\"24\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">Listes d'adjacence Θ(n+m)</text>\n  <rect x=\"440\" y=\"58\" width=\"28\" height=\"24\" fill=\"#ccfbf1\" stroke=\"#0f766e\"/><text x=\"454\" y=\"74\" text-anchor=\"middle\">0</text>\n  <text x=\"478\" y=\"74\" fill=\"#0f172a\">→ [1] → [2] → [3] → ∅</text>\n  <rect x=\"440\" y=\"88\" width=\"28\" height=\"24\" fill=\"#ccfbf1\" stroke=\"#0f766e\"/><text x=\"454\" y=\"104\" text-anchor=\"middle\">1</text>\n  <text x=\"478\" y=\"104\" fill=\"#0f172a\">→ [3] → ∅</text>\n  <rect x=\"440\" y=\"118\" width=\"28\" height=\"24\" fill=\"#ccfbf1\" stroke=\"#0f766e\"/><text x=\"454\" y=\"134\" text-anchor=\"middle\">2</text>\n  <text x=\"478\" y=\"134\" fill=\"#0f172a\">→ ∅</text>\n  <rect x=\"440\" y=\"148\" width=\"28\" height=\"24\" fill=\"#ccfbf1\" stroke=\"#0f766e\"/><text x=\"454\" y=\"164\" text-anchor=\"middle\">3</text>\n  <text x=\"478\" y=\"164\" fill=\"#0f172a\">→ [2] → ∅</text>\n  <text x=\"540\" y=\"198\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Parcours voisins(u) : Θ(deg⁺(u))</text>\n</svg>"
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "ch02_c_matrice",
+          "titre": "Matrice d'adjacence complète en C (allocation contiguë + libération)",
+          "langage": "c",
+          "complexite_temps": "création O(n²), ajout/test O(1)",
+          "complexite_espace": "O(n²)",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct {\n    int n;\n    bool oriente;\n    int *data;   /* Matrice linéarisée : case (u, v) = data[u * n + v] */\n} GrapheMat;\n\nGrapheMat *mat_creer(int n, bool oriente) {\n    GrapheMat *g = malloc(sizeof(GrapheMat));\n    if (!g) return NULL;\n    g->n = n;\n    g->oriente = oriente;\n    g->data = calloc((size_t)n * (size_t)n, sizeof(int));\n    if (!g->data) {\n        free(g);\n        return NULL;\n    }\n    return g;\n}\n\nvoid mat_ajouter_arete(GrapheMat *g, int u, int v, int poids) {\n    g->data[u * g->n + v] = poids;\n    if (!g->oriente) {\n        g->data[v * g->n + u] = poids;\n    }\n}\n\nbool mat_existe_arc(const GrapheMat *g, int u, int v) {\n    return g->data[u * g->n + v] != 0;\n}\n\nint mat_degre_sortant(const GrapheMat *g, int u) {\n    int d = 0;\n    for (int v = 0; v < g->n; v++) {\n        if (g->data[u * g->n + v] != 0) d++;\n    }\n    return d;\n}\n\nvoid mat_afficher(const GrapheMat *g) {\n    for (int u = 0; u < g->n; u++) {\n        for (int v = 0; v < g->n; v++) {\n            printf(\"%d \", g->data[u * g->n + v]);\n        }\n        putchar('\\n');\n    }\n}\n\nvoid mat_liberer(GrapheMat *g) {\n    if (!g) return;\n    free(g->data);\n    free(g);\n}\n\nint main(void) {\n    GrapheMat *g = mat_creer(4, true);\n    if (!g) return 1;\n    mat_ajouter_arete(g, 0, 1, 1);\n    mat_ajouter_arete(g, 0, 2, 1);\n    mat_ajouter_arete(g, 0, 3, 1);\n    mat_ajouter_arete(g, 1, 3, 1);\n    mat_ajouter_arete(g, 3, 2, 1);\n    mat_afficher(g);\n    printf(\"deg+(0) = %d, arc(1,3) = %d\\n\",\n           mat_degre_sortant(g, 0), mat_existe_arc(g, 1, 3));\n    mat_liberer(g);\n    return 0;\n}"
+        },
+        {
+          "id": "ch02_c_listes",
+          "titre": "Listes d'adjacence pondérées en C + conversion depuis matrice",
+          "langage": "c",
+          "complexite_temps": "ajout O(1), libération O(n + m)",
+          "complexite_espace": "O(n + m)",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct Noeud {\n    int sommet;\n    int poids;\n    struct Noeud *suiv;\n} Noeud;\n\ntypedef struct {\n    int n;\n    bool oriente;\n    Noeud **adj;\n} GrapheListes;\n\nGrapheListes *listes_creer(int n, bool oriente) {\n    GrapheListes *g = malloc(sizeof(GrapheListes));\n    if (!g) return NULL;\n    g->n = n;\n    g->oriente = oriente;\n    g->adj = calloc((size_t)n, sizeof(Noeud *));\n    if (!g->adj) { free(g); return NULL; }\n    return g;\n}\n\n/* Insertion en tête : O(1). */\nstatic bool ajouter_arc_interne(GrapheListes *g, int u, int v, int poids) {\n    Noeud *cell = malloc(sizeof(Noeud));\n    if (!cell) return false;\n    cell->sommet = v;\n    cell->poids = poids;\n    cell->suiv = g->adj[u];\n    g->adj[u] = cell;\n    return true;\n}\n\nbool listes_ajouter_arete(GrapheListes *g, int u, int v, int poids) {\n    if (!ajouter_arc_interne(g, u, v, poids)) return false;\n    if (!g->oriente && u != v) {\n        if (!ajouter_arc_interne(g, v, u, poids)) return false;\n    }\n    return true;\n}\n\nbool listes_existe_arc(const GrapheListes *g, int u, int v) {\n    for (Noeud *cur = g->adj[u]; cur != NULL; cur = cur->suiv) {\n        if (cur->sommet == v) return true;\n    }\n    return false;\n}\n\nvoid listes_afficher(const GrapheListes *g) {\n    for (int u = 0; u < g->n; u++) {\n        printf(\"%d :\", u);\n        for (Noeud *cur = g->adj[u]; cur != NULL; cur = cur->suiv) {\n            printf(\" -> (%d, w=%d)\", cur->sommet, cur->poids);\n        }\n        putchar('\\n');\n    }\n}\n\nvoid listes_liberer(GrapheListes *g) {\n    if (!g) return;\n    for (int u = 0; u < g->n; u++) {\n        Noeud *cur = g->adj[u];\n        while (cur != NULL) {\n            Noeud *tmp = cur->suiv;\n            free(cur);\n            cur = tmp;\n        }\n    }\n    free(g->adj);\n    free(g);\n}\n\nint main(void) {\n    GrapheListes *g = listes_creer(4, true);\n    if (!g) return 1;\n    listes_ajouter_arete(g, 0, 1, 5);\n    listes_ajouter_arete(g, 0, 2, 2);\n    listes_ajouter_arete(g, 1, 3, 1);\n    listes_ajouter_arete(g, 3, 2, 4);\n    listes_afficher(g);\n    listes_liberer(g);\n    return 0;\n}"
+        },
+        {
+          "id": "ch02_ocaml_representations",
+          "titre": "Matrice, listes d'adjacence et conversions en OCaml",
+          "langage": "ocaml",
+          "complexite_temps": "conversions Θ(n²)",
+          "complexite_espace": "matrice Θ(n²), listes Θ(n + m)",
+          "code": "type graphe_mat = bool array array\ntype graphe_listes = int list array\ntype graphe_pondere = (int * int) list array  (* (voisin, poids) *)\n\n(* Construction d'un graphe par listes d'adjacence depuis une liste d'arêtes *)\nlet listes_depuis_aretes ~(oriente : bool) (n : int) (aretes : (int * int) list) : graphe_listes =\n  let adj = Array.make n [] in\n  List.iter (fun (u, v) ->\n    adj.(u) <- v :: adj.(u);\n    if not oriente && u <> v then adj.(v) <- u :: adj.(v)\n  ) aretes;\n  adj\n\n(* Conversion listes -> matrice : Θ(n² + m) *)\nlet listes_vers_matrice (adj : graphe_listes) : graphe_mat =\n  let n = Array.length adj in\n  let mat = Array.make_matrix n n false in\n  for u = 0 to n - 1 do\n    List.iter (fun v -> mat.(u).(v) <- true) adj.(u)\n  done;\n  mat\n\n(* Conversion matrice -> listes : Θ(n²) *)\nlet matrice_vers_listes (mat : graphe_mat) : graphe_listes =\n  let n = Array.length mat in\n  let adj = Array.make n [] in\n  for u = 0 to n - 1 do\n    for v = n - 1 downto 0 do\n      if mat.(u).(v) then adj.(u) <- v :: adj.(u)\n    done\n  done;\n  adj\n\n(* Graphe transposé G^T (inverse tous les arcs) : Θ(n + m) *)\nlet transposer (adj : graphe_listes) : graphe_listes =\n  let n = Array.length adj in\n  let gt = Array.make n [] in\n  for u = 0 to n - 1 do\n    List.iter (fun v -> gt.(v) <- u :: gt.(v)) adj.(u)\n  done;\n  gt\n\nlet () =\n  let g = listes_depuis_aretes ~oriente:true 4 [(0, 1); (0, 2); (0, 3); (1, 3); (3, 2)] in\n  let m = listes_vers_matrice g in\n  assert m.(0).(3);\n  assert (not m.(2).(0));\n  let g2 = matrice_vers_listes m in\n  assert (g2.(3) = [2])"
+        }
+      ]
+    },
+    {
+      "id": "ch03_bfs",
+      "titre": "3. Parcours en largeur (BFS) et plus courts chemins non pondérés",
+      "perimetre": "mp2i_socle",
+      "objectifs": [
+        "Implémenter BFS avec une file FIFO sans doublon dans la file.",
+        "Prouver que dist[v] donne la distance minimale en nombre d'arcs depuis s.",
+        "Reconstruire un plus court chemin via le tableau parent et généraliser au BFS multi-sources."
+      ],
+      "notions_cles": [
+        {
+          "nom": "Invariant fondamental de la file FIFO",
+          "definition": "À tout instant du parcours, si la file contient (u_1, u_2, ..., u_k), alors dist[u_1] ≤ dist[u_2] ≤ ... ≤ dist[u_k] ≤ dist[u_1] + 1. Conséquence : les sommets sont extraits par ordre croissant de distance à la source s."
+        },
+        {
+          "nom": "Règle d'or d'implémentation",
+          "definition": "Marquer un sommet comme visité (ou fixer dist[v] = dist[u] + 1) AU MOMENT DE L'ENFILEMENT, jamais au moment du défilement. Sinon un même sommet peut être enfilé plusieurs fois (explosion mémoire et perte de linéarité)."
+        },
+        {
+          "nom": "BFS multi-sources",
+          "definition": "Pour calculer la distance de chaque sommet à un ensemble de sources S_0 ⊆ S, il suffit d'initialiser dist[s] = 0 et d'enfiler tous les s ∈ S_0 avant de lancer la boucle principale. Complexité inchangée : Θ(n + m)."
+        }
+      ],
+      "complexites": [
+        {
+          "variante": "BFS (listes d'adjacence)",
+          "temps": "Θ(n + m)",
+          "espace": "Θ(n)"
+        },
+        {
+          "variante": "BFS (matrice d'adjacence)",
+          "temps": "Θ(n²)",
+          "espace": "Θ(n)"
+        },
+        {
+          "variante": "Reconstruction d'un chemin",
+          "temps": "O(n)",
+          "espace": "O(n)"
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "ascii",
+          "titre": "Exploration par couches depuis s = 0",
+          "contenu": "Graphe non orienté : (0,1), (0,2), (1,2), (1,3), (2,4), (3,5), (4,5)\n\nCouche 0 : [0]\n           / \\\nCouche 1 : [1]-[2]      dist = 1\n           |   |\nCouche 2 : [3] [4]      dist = 2\n            \\ /\nCouche 3 :  [5]         dist = 3\nChemin reconstruit 0 -> 5 : 0 -> 1 -> 3 -> 5 (longueur 3)"
+        },
+        {
+          "type": "svg",
+          "titre": "Arbre BFS et niveaux de distance",
+          "contenu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 220\" font-family=\"monospace\" font-size=\"13\">\n  <rect width=\"600\" height=\"220\" fill=\"#f8fafc\" rx=\"10\"/>\n  <rect x=\"20\" y=\"42\" width=\"110\" height=\"150\" rx=\"8\" fill=\"#dbeafe\" opacity=\"0.5\"/>\n  <rect x=\"160\" y=\"42\" width=\"120\" height=\"150\" rx=\"8\" fill=\"#ccfbf1\" opacity=\"0.5\"/>\n  <rect x=\"310\" y=\"42\" width=\"120\" height=\"150\" rx=\"8\" fill=\"#fef3c7\" opacity=\"0.6\"/>\n  <rect x=\"460\" y=\"42\" width=\"120\" height=\"150\" rx=\"8\" fill=\"#fce7f3\" opacity=\"0.6\"/>\n  <text x=\"75\" y=\"28\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1e40af\">dist = 0</text>\n  <text x=\"220\" y=\"28\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f766e\">dist = 1</text>\n  <text x=\"370\" y=\"28\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#b45309\">dist = 2</text>\n  <text x=\"520\" y=\"28\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#be185d\">dist = 3</text>\n  <!-- aretes de l'arbre BFS -->\n  <line x1=\"75\" y1=\"117\" x2=\"220\" y2=\"82\" stroke=\"#1e293b\" stroke-width=\"2.5\"/>\n  <line x1=\"75\" y1=\"117\" x2=\"220\" y2=\"152\" stroke=\"#1e293b\" stroke-width=\"2.5\"/>\n  <line x1=\"220\" y1=\"82\" x2=\"370\" y2=\"82\" stroke=\"#1e293b\" stroke-width=\"2.5\"/>\n  <line x1=\"220\" y1=\"152\" x2=\"370\" y2=\"152\" stroke=\"#1e293b\" stroke-width=\"2.5\"/>\n  <line x1=\"370\" y1=\"82\" x2=\"520\" y2=\"117\" stroke=\"#1e293b\" stroke-width=\"2.5\"/>\n  <!-- arete non-arbre -->\n  <line x1=\"220\" y1=\"82\" x2=\"220\" y2=\"152\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"370\" y1=\"152\" x2=\"520\" y2=\"117\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"5,4\"/>\n  <!-- sommets -->\n  <circle cx=\"75\" cy=\"117\" r=\"20\" fill=\"#2563eb\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"75\" y=\"122\" text-anchor=\"middle\" fill=\"white\" font-weight=\"bold\">0</text>\n  <circle cx=\"220\" cy=\"82\" r=\"20\" fill=\"#0d9488\" stroke=\"#115e59\" stroke-width=\"2\"/><text x=\"220\" y=\"87\" text-anchor=\"middle\" fill=\"white\" font-weight=\"bold\">1</text>\n  <circle cx=\"220\" cy=\"152\" r=\"20\" fill=\"#0d9488\" stroke=\"#115e59\" stroke-width=\"2\"/><text x=\"220\" y=\"157\" text-anchor=\"middle\" fill=\"white\" font-weight=\"bold\">2</text>\n  <circle cx=\"370\" cy=\"82\" r=\"20\" fill=\"#d97706\" stroke=\"#92400e\" stroke-width=\"2\"/><text x=\"370\" y=\"87\" text-anchor=\"middle\" fill=\"white\" font-weight=\"bold\">3</text>\n  <circle cx=\"370\" cy=\"152\" r=\"20\" fill=\"#d97706\" stroke=\"#92400e\" stroke-width=\"2\"/><text x=\"370\" y=\"157\" text-anchor=\"middle\" fill=\"white\" font-weight=\"bold\">4</text>\n  <circle cx=\"520\" cy=\"117\" r=\"20\" fill=\"#db2777\" stroke=\"#9d174d\" stroke-width=\"2\"/><text x=\"520\" y=\"122\" text-anchor=\"middle\" fill=\"white\" font-weight=\"bold\">5</text>\n  <text x=\"300\" y=\"208\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Trait plein : arbre BFS (tableau parent) | Pointillé : arêtes hors arbre</text>\n</svg>"
+        }
+      ],
+      "animation": {
+        "titre": "Trace BFS pas à pas depuis la source 0",
+        "graphe": {
+          "oriente": false,
+          "n": 6,
+          "aretes": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        "frames": [
+          {
+            "step": 0,
+            "sommet_courant": null,
+            "action": "Initialisation : enfiler 0, dist[0]=0",
+            "file": [
+              0
+            ],
+            "dist": [
+              0,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "parent": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "arete_active": null
+          },
+          {
+            "step": 1,
+            "sommet_courant": 0,
+            "action": "Défiler 0. Découvrir 1 et 2 à distance 1.",
+            "file": [
+              1,
+              2
+            ],
+            "dist": [
+              0,
+              1,
+              1,
+              -1,
+              -1,
+              -1
+            ],
+            "parent": [
+              -1,
+              0,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "arete_active": [
+              0,
+              2
+            ]
+          },
+          {
+            "step": 2,
+            "sommet_courant": 1,
+            "action": "Défiler 1. Voisin 0 et 2 déjà vus ; découvrir 3 à distance 2.",
+            "file": [
+              2,
+              3
+            ],
+            "dist": [
+              0,
+              1,
+              1,
+              2,
+              -1,
+              -1
+            ],
+            "parent": [
+              -1,
+              0,
+              0,
+              1,
+              -1,
+              -1
+            ],
+            "arete_active": [
+              1,
+              3
+            ]
+          },
+          {
+            "step": 3,
+            "sommet_courant": 2,
+            "action": "Défiler 2. Découvrir 4 à distance 2.",
+            "file": [
+              3,
+              4
+            ],
+            "dist": [
+              0,
+              1,
+              1,
+              2,
+              2,
+              -1
+            ],
+            "parent": [
+              -1,
+              0,
+              0,
+              1,
+              2,
+              -1
+            ],
+            "arete_active": [
+              2,
+              4
+            ]
+          },
+          {
+            "step": 4,
+            "sommet_courant": 3,
+            "action": "Défiler 3. Découvrir 5 à distance 3.",
+            "file": [
+              4,
+              5
+            ],
+            "dist": [
+              0,
+              1,
+              1,
+              2,
+              2,
+              3
+            ],
+            "parent": [
+              -1,
+              0,
+              0,
+              1,
+              2,
+              3
+            ],
+            "arete_active": [
+              3,
+              5
+            ]
+          },
+          {
+            "step": 5,
+            "sommet_courant": 4,
+            "action": "Défiler 4. Voisin 5 déjà découvert (dist=3).",
+            "file": [
+              5
+            ],
+            "dist": [
+              0,
+              1,
+              1,
+              2,
+              2,
+              3
+            ],
+            "parent": [
+              -1,
+              0,
+              0,
+              1,
+              2,
+              3
+            ],
+            "arete_active": [
+              4,
+              5
+            ]
+          },
+          {
+            "step": 6,
+            "sommet_courant": 5,
+            "action": "Défiler 5. Tous les voisins visités. File vide : fin.",
+            "file": [],
+            "dist": [
+              0,
+              1,
+              1,
+              2,
+              2,
+              3
+            ],
+            "parent": [
+              -1,
+              0,
+              0,
+              1,
+              2,
+              3
+            ],
+            "arete_active": null
+          }
+        ]
+      },
+      "blocs_de_code": [
+        {
+          "id": "ch03_c_bfs",
+          "titre": "BFS complet en C avec file circulaire et reconstruction du plus court chemin",
+          "langage": "c",
+          "complexite_temps": "Θ(n + m)",
+          "complexite_espace": "Θ(n)",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct Noeud {\n    int v;\n    struct Noeud *suiv;\n} Noeud;\n\ntypedef struct {\n    int n;\n    Noeud **adj;\n} Graphe;\n\n/* File FIFO à capacité fixe (au plus n sommets distincts enfilés). */\ntypedef struct {\n    int *buf;\n    int tete;\n    int queue;\n    int cap;\n} File;\n\nstatic File file_creer(int cap) {\n    File f = { malloc((size_t)cap * sizeof(int)), 0, 0, cap };\n    return f;\n}\nstatic bool file_vide(const File *f) { return f->tete == f->queue; }\nstatic void file_enfiler(File *f, int x) { f->buf[f->queue++] = x; }\nstatic int file_defiler(File *f) { return f->buf[f->tete++]; }\nstatic void file_liberer(File *f) { free(f->buf); }\n\n/* BFS depuis s. dist[v] = -1 si inaccessible. parent[v] = prédécesseur sur le PCC. */\nvoid bfs(const Graphe *g, int s, int *dist, int *parent) {\n    for (int i = 0; i < g->n; i++) {\n        dist[i] = -1;\n        parent[i] = -1;\n    }\n    File f = file_creer(g->n);\n    dist[s] = 0;\n    file_enfiler(&f, s);\n\n    while (!file_vide(&f)) {\n        int u = file_defiler(&f);\n        for (Noeud *cur = g->adj[u]; cur != NULL; cur = cur->suiv) {\n            int v = cur->v;\n            if (dist[v] == -1) {          /* marquer à l'enfilement ! */\n                dist[v] = dist[u] + 1;\n                parent[v] = u;\n                file_enfiler(&f, v);\n            }\n        }\n    }\n    file_liberer(&f);\n}\n\n/* Reconstruit le chemin de s à cible dans chemin[]. Retourne sa longueur en sommets (0 si absent). */\nint reconstruire_chemin(const int *parent, const int *dist, int cible, int *chemin) {\n    if (dist[cible] == -1) return 0;\n    int len = dist[cible] + 1;\n    int cur = cible;\n    for (int i = len - 1; i >= 0; i--) {\n        chemin[i] = cur;\n        cur = parent[cur];\n    }\n    return len;\n}\n\nstatic void ajouter_arete(Graphe *g, int u, int v) {\n    Noeud *a = malloc(sizeof(Noeud)); a->v = v; a->suiv = g->adj[u]; g->adj[u] = a;\n    Noeud *b = malloc(sizeof(Noeud)); b->v = u; b->suiv = g->adj[v]; g->adj[v] = b;\n}\n\nint main(void) {\n    int n = 6;\n    Graphe g = { n, calloc((size_t)n, sizeof(Noeud *)) };\n    int e[][2] = {{0,1},{0,2},{1,2},{1,3},{2,4},{3,5},{4,5}};\n    for (int i = 0; i < 7; i++) ajouter_arete(&g, e[i][0], e[i][1]);\n\n    int dist[6], parent[6], chemin[6];\n    bfs(&g, 0, dist, parent);\n    int len = reconstruire_chemin(parent, dist, 5, chemin);\n    printf(\"dist(0,5) = %d : \", dist[5]);\n    for (int i = 0; i < len; i++) printf(\"%d%s\", chemin[i], i + 1 < len ? \" -> \" : \"\\n\");\n\n    for (int i = 0; i < n; i++) {\n        Noeud *c = g.adj[i];\n        while (c) { Noeud *t = c->suiv; free(c); c = t; }\n    }\n    free(g.adj);\n    return 0;\n}"
+        },
+        {
+          "id": "ch03_ocaml_bfs",
+          "titre": "BFS en OCaml : version impérative (Queue) + version purement fonctionnelle (file à 2 listes)",
+          "langage": "ocaml",
+          "complexite_temps": "Θ(n + m)",
+          "complexite_espace": "Θ(n)",
+          "code": "type graphe = int list array\n\n(* 1. Version impérative standard avec Queue *)\nlet bfs (g : graphe) (s : int) : int array * int array =\n  let n = Array.length g in\n  let dist = Array.make n (-1) in\n  let parent = Array.make n (-1) in\n  let q = Queue.create () in\n  dist.(s) <- 0;\n  Queue.add s q;\n  while not (Queue.is_empty q) do\n    let u = Queue.pop q in\n    List.iter (fun v ->\n      if dist.(v) = -1 then begin\n        dist.(v) <- dist.(u) + 1;\n        parent.(v) <- u;\n        Queue.add v q\n      end\n    ) g.(u)\n  done;\n  (dist, parent)\n\n(* Reconstruction du chemin s -> t sous forme de liste *)\nlet reconstruire_chemin (parent : int array) (dist : int array) (t : int) : int list option =\n  if dist.(t) = -1 then None\n  else\n    let rec remonter acc u =\n      if u = -1 then acc else remonter (u :: acc) parent.(u)\n    in\n    Some (remonter [] t)\n\n(* 2. File fonctionnelle amortie O(1) à deux listes (classique MP2I) *)\ntype 'a file = 'a list * 'a list  (* (entrée inversée, sortie) *)\nlet enfiler x (ent, sor) = (x :: ent, sor)\nlet defiler = function\n  | [], [] -> None\n  | ent, x :: sor -> Some (x, (ent, sor))\n  | ent, [] ->\n    match List.rev ent with\n    | [] -> None\n    | x :: sor -> Some (x, ([], sor))\n\n(* BFS multi-sources avec file fonctionnelle *)\nlet bfs_multi_sources (g : graphe) (sources : int list) : int array =\n  let n = Array.length g in\n  let dist = Array.make n (-1) in\n  let q0 =\n    List.fold_left (fun q s ->\n      if dist.(s) = -1 then (dist.(s) <- 0; enfiler s q) else q\n    ) ([], []) sources\n  in\n  let rec boucle q =\n    match defiler q with\n    | None -> dist\n    | Some (u, q') ->\n      let q'' =\n        List.fold_left (fun acc v ->\n          if dist.(v) = -1 then (dist.(v) <- dist.(u) + 1; enfiler v acc) else acc\n        ) q' g.(u)\n      in\n      boucle q''\n  in\n  boucle q0\n\nlet () =\n  let g = [| [1; 2]; [0; 2; 3]; [0; 1; 4]; [1; 5]; [2; 5]; [3; 4] |] in\n  let dist, parent = bfs g 0 in\n  assert (dist.(5) = 3);\n  match reconstruire_chemin parent dist 5 with\n  | Some p -> List.iter (Printf.printf \"%d \") p; print_newline ()\n  | None -> ()"
+        }
+      ]
+    },
+    {
+      "id": "ch04_dfs",
+      "titre": "4. Parcours en profondeur (DFS) et applications classiques",
+      "perimetre": "mp2i_socle",
+      "objectifs": [
+        "Maîtriser le DFS récursif (3 couleurs + dates début/fin) et itératif (pile explicite).",
+        "Classifier les arcs d'un graphe orienté et détecter un cycle (orienté et non orienté).",
+        "Calculer les composantes connexes et tester si un graphe est biparti."
+      ],
+      "notions_cles": [
+        {
+          "nom": "Coloration tricolore",
+          "definition": "BLANC (0) : jamais visité ; GRIS (1) : découvert mais exploration des descendants non terminée (présent sur la pile d'appels) ; NOIR (2) : tous les voisins ont été explorés."
+        },
+        {
+          "nom": "Théorème des parenthèses (horodatage)",
+          "definition": "Pour deux sommets u et v, les intervalles [deb[u], fin[u]] et [deb[v], fin[v]] sont soit disjoints, soit emboîtés. u est un ancêtre de v dans la forêt DFS ⟺ deb[u] < deb[v] < fin[v] < fin[u]."
+        },
+        {
+          "nom": "Classification des arcs (u, v) lors du DFS",
+          "definition": "Si v est BLANC : arc d'arbre. Si v est GRIS : arc arrière (retour vers un ancêtre). Si v est NOIR et deb[u] < deb[v] : arc avant. Si v est NOIR et deb[u] > deb[v] : arc croisé. Théorème : un graphe orienté possède un cycle ⟺ un DFS découvre un arc arrière."
+        },
+        {
+          "nom": "Attention au cycle en non orienté",
+          "definition": "Dans un graphe non orienté, l'arête {u, v} qui mène à u depuis son parent ne doit PAS être prise pour un cycle. Il y a cycle ssi u possède un voisin v déjà visité avec v ≠ parent[u]."
+        }
+      ],
+      "complexites": [
+        {
+          "algorithme": "DFS complet (forêt)",
+          "temps": "Θ(n + m)",
+          "espace": "Θ(n)"
+        },
+        {
+          "algorithme": "Composantes connexes",
+          "temps": "Θ(n + m)",
+          "espace": "Θ(n)"
+        },
+        {
+          "algorithme": "Détection de cycle",
+          "temps": "Θ(n + m)",
+          "espace": "Θ(n)"
+        },
+        {
+          "algorithme": "Test de bipartisme (2-coloration)",
+          "temps": "Θ(n + m)",
+          "espace": "Θ(n)"
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "ascii",
+          "titre": "Cycle détecté via un arc arrière (2 -> 0 alors que 0 est GRIS)",
+          "contenu": "État au moment d'explorer les voisins de 2 :\n  Pile active : [0 (GRIS), 1 (GRIS), 2 (GRIS)]\n  0[1,..] ---> 1[2,..] ---> 2[3,..]\n     ^                         |\n     +------ arc arrière ------+   (0 est GRIS => CYCLE !)\n  Autre branche plus tard : 3[6,7] -> 2[3,4] (NOIR, deb[3]>deb[2] => arc croisé)"
+        },
+        {
+          "type": "svg",
+          "titre": "Classification des arcs et intervalles [deb, fin]",
+          "contenu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 220\" font-family=\"monospace\" font-size=\"12\">\n  <defs>\n    <marker id=\"at\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0,0 L7,3.5 L0,7 Z\" fill=\"#0f172a\"/></marker>\n    <marker id=\"ab\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0,0 L7,3.5 L0,7 Z\" fill=\"#dc2626\"/></marker>\n    <marker id=\"af\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0,0 L7,3.5 L0,7 Z\" fill=\"#2563eb\"/></marker>\n  </defs>\n  <rect width=\"600\" height=\"220\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"300\" y=\"24\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">Classification des arcs en DFS (coloration tricolore)</text>\n  <!-- arbre -->\n  <line x1=\"100\" y1=\"95\" x2=\"215\" y2=\"95\" stroke=\"#0f172a\" stroke-width=\"2.5\" marker-end=\"url(#at)\"/>\n  <line x1=\"255\" y1=\"95\" x2=\"365\" y2=\"95\" stroke=\"#0f172a\" stroke-width=\"2.5\" marker-end=\"url(#at)\"/>\n  <line x1=\"100\" y1=\"115\" x2=\"218\" y2=\"165\" stroke=\"#0f172a\" stroke-width=\"2.5\" marker-end=\"url(#at)\"/>\n  <!-- arc arriere (cycle) -->\n  <path d=\"M 385 75 Q 240 20 92 75\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"5,3\" marker-end=\"url(#ab)\"/>\n  <text x=\"240\" y=\"47\" text-anchor=\"middle\" font-size=\"11\" fill=\"#dc2626\">arc arrière → CYCLE</text>\n  <!-- arc croise -->\n  <path d=\"M 235 152 L 368 106\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"1.8\" stroke-dasharray=\"3,3\" marker-end=\"url(#af)\"/>\n  <text x=\"330\" y=\"148\" text-anchor=\"middle\" font-size=\"11\" fill=\"#2563eb\">arc croisé</text>\n  <!-- noeuds -->\n  <circle cx=\"80\" cy=\"95\" r=\"20\" fill=\"#94a3b8\" stroke=\"#0f172a\" stroke-width=\"2\"/><text x=\"80\" y=\"99\" text-anchor=\"middle\" font-weight=\"bold\">0</text><text x=\"80\" y=\"128\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">[1, 8]</text>\n  <circle cx=\"235\" cy=\"95\" r=\"20\" fill=\"#94a3b8\" stroke=\"#0f172a\" stroke-width=\"2\"/><text x=\"235\" y=\"99\" text-anchor=\"middle\" font-weight=\"bold\">1</text><text x=\"235\" y=\"128\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">[2, 5]</text>\n  <circle cx=\"385\" cy=\"95\" r=\"20\" fill=\"#1e293b\" stroke=\"#0f172a\" stroke-width=\"2\"/><text x=\"385\" y=\"99\" text-anchor=\"middle\" fill=\"white\" font-weight=\"bold\">2</text><text x=\"385\" y=\"128\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">[3, 4]</text>\n  <circle cx=\"235\" cy=\"170\" r=\"20\" fill=\"#1e293b\" stroke=\"#0f172a\" stroke-width=\"2\"/><text x=\"235\" y=\"174\" text-anchor=\"middle\" fill=\"white\" font-weight=\"bold\">3</text><text x=\"235\" y=\"202\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">[6, 7]</text>\n  <text x=\"495\" y=\"80\" font-size=\"11\" fill=\"#475569\">Blanc : non visité</text>\n  <text x=\"495\" y=\"100\" font-size=\"11\" fill=\"#475569\">Gris : dans la pile</text>\n  <text x=\"495\" y=\"120\" font-size=\"11\" fill=\"#475569\">Noir : terminé</text>\n</svg>"
+        }
+      ],
+      "animation": {
+        "titre": "Trace DFS tricolore avec détection d'arc arrière",
+        "graphe": {
+          "oriente": true,
+          "n": 4,
+          "arcs": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        "frames": [
+          {
+            "step": 0,
+            "action": "Départ : tous BLANCs",
+            "couleur": [
+              "BLANC",
+              "BLANC",
+              "BLANC",
+              "BLANC"
+            ],
+            "pile": [],
+            "deb": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fin": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "date": 0
+          },
+          {
+            "step": 1,
+            "action": "Entrer dans 0 (GRIS, deb=1)",
+            "couleur": [
+              "GRIS",
+              "BLANC",
+              "BLANC",
+              "BLANC"
+            ],
+            "pile": [
+              0
+            ],
+            "deb": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "fin": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "date": 1
+          },
+          {
+            "step": 2,
+            "action": "Suivre (0,1) -> entrer dans 1 (GRIS, deb=2)",
+            "couleur": [
+              "GRIS",
+              "GRIS",
+              "BLANC",
+              "BLANC"
+            ],
+            "pile": [
+              0,
+              1
+            ],
+            "deb": [
+              1,
+              2,
+              0,
+              0
+            ],
+            "fin": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "date": 2
+          },
+          {
+            "step": 3,
+            "action": "Suivre (1,2) -> entrer dans 2 (GRIS, deb=3)",
+            "couleur": [
+              "GRIS",
+              "GRIS",
+              "GRIS",
+              "BLANC"
+            ],
+            "pile": [
+              0,
+              1,
+              2
+            ],
+            "deb": [
+              1,
+              2,
+              3,
+              0
+            ],
+            "fin": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "date": 3
+          },
+          {
+            "step": 4,
+            "action": "Explorer (2,0) : 0 est GRIS ! Arc arrière => CYCLE détecté.",
+            "couleur": [
+              "GRIS",
+              "GRIS",
+              "GRIS",
+              "BLANC"
+            ],
+            "pile": [
+              0,
+              1,
+              2
+            ],
+            "deb": [
+              1,
+              2,
+              3,
+              0
+            ],
+            "fin": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "date": 3
+          },
+          {
+            "step": 5,
+            "action": "Fermer 2 (NOIR, fin=4)",
+            "couleur": [
+              "GRIS",
+              "GRIS",
+              "NOIR",
+              "BLANC"
+            ],
+            "pile": [
+              0,
+              1
+            ],
+            "deb": [
+              1,
+              2,
+              3,
+              0
+            ],
+            "fin": [
+              0,
+              0,
+              4,
+              0
+            ],
+            "date": 4
+          },
+          {
+            "step": 6,
+            "action": "Fermer 1 (NOIR, fin=5)",
+            "couleur": [
+              "GRIS",
+              "NOIR",
+              "NOIR",
+              "BLANC"
+            ],
+            "pile": [
+              0
+            ],
+            "deb": [
+              1,
+              2,
+              3,
+              0
+            ],
+            "fin": [
+              0,
+              5,
+              4,
+              0
+            ],
+            "date": 5
+          },
+          {
+            "step": 7,
+            "action": "Suivre (0,3) -> entrer dans 3 (GRIS, deb=6)",
+            "couleur": [
+              "GRIS",
+              "NOIR",
+              "NOIR",
+              "GRIS"
+            ],
+            "pile": [
+              0,
+              3
+            ],
+            "deb": [
+              1,
+              2,
+              3,
+              6
+            ],
+            "fin": [
+              0,
+              5,
+              4,
+              0
+            ],
+            "date": 6
+          },
+          {
+            "step": 8,
+            "action": "Explorer (3,2) : 2 est NOIR, deb[3]>deb[2] => arc croisé.",
+            "couleur": [
+              "GRIS",
+              "NOIR",
+              "NOIR",
+              "GRIS"
+            ],
+            "pile": [
+              0,
+              3
+            ],
+            "deb": [
+              1,
+              2,
+              3,
+              6
+            ],
+            "fin": [
+              0,
+              5,
+              4,
+              0
+            ],
+            "date": 6
+          },
+          {
+            "step": 9,
+            "action": "Fermer 3 (fin=7) puis 0 (fin=8). Terminé.",
+            "couleur": [
+              "NOIR",
+              "NOIR",
+              "NOIR",
+              "NOIR"
+            ],
+            "pile": [],
+            "deb": [
+              1,
+              2,
+              3,
+              6
+            ],
+            "fin": [
+              8,
+              5,
+              4,
+              7
+            ],
+            "date": 8
+          }
+        ]
+      },
+      "blocs_de_code": [
+        {
+          "id": "ch04_c_dfs_apps",
+          "titre": "DFS tricolore (horodatage + cycle orienté), DFS itératif anti-overflow et test biparti en C",
+          "langage": "c",
+          "complexite_temps": "Θ(n + m)",
+          "complexite_espace": "Θ(n)",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\n#define BLANC 0\n#define GRIS  1\n#define NOIR  2\n\ntypedef struct Noeud { int v; struct Noeud *suiv; } Noeud;\ntypedef struct { int n; Noeud **adj; } Graphe;\n\nstatic void dfs_rec(const Graphe *g, int u, int *coul, int *deb, int *fin,\n                    int *horloge, bool *a_cycle) {\n    coul[u] = GRIS;\n    deb[u] = ++(*horloge);\n    for (Noeud *cur = g->adj[u]; cur != NULL; cur = cur->suiv) {\n        int v = cur->v;\n        if (coul[v] == BLANC) {\n            dfs_rec(g, v, coul, deb, fin, horloge, a_cycle);\n        } else if (coul[v] == GRIS) {\n            *a_cycle = true; /* arc arrière */\n        }\n    }\n    coul[u] = NOIR;\n    fin[u] = ++(*horloge);\n}\n\nbool dfs_complet_cycle_oriente(const Graphe *g, int *deb, int *fin) {\n    int *coul = calloc((size_t)g->n, sizeof(int));\n    int horloge = 0;\n    bool a_cycle = false;\n    for (int u = 0; u < g->n; u++) {\n        if (coul[u] == BLANC) {\n            dfs_rec(g, u, coul, deb, fin, &horloge, &a_cycle);\n        }\n    }\n    free(coul);\n    return a_cycle;\n}\n\n/* DFS itératif avec pile explicite : sûr même sur un chemin de 10^6 sommets. */\nvoid dfs_iteratif(const Graphe *g, int s, bool *visite) {\n    int *pile = malloc((size_t)g->n * sizeof(int));\n    int top = 0;\n    pile[top++] = s;\n    visite[s] = true;\n    while (top > 0) {\n        int u = pile[--top];\n        printf(\"%d \", u);\n        for (Noeud *cur = g->adj[u]; cur != NULL; cur = cur->suiv) {\n            if (!visite[cur->v]) {\n                visite[cur->v] = true;\n                pile[top++] = cur->v;\n            }\n        }\n    }\n    free(pile);\n}\n\n/* Test de bipartisme (graphe non orienté) par 2-coloration DFS. */\nstatic bool colorier_biparti(const Graphe *g, int u, int c, int *couleur) {\n    couleur[u] = c;\n    for (Noeud *cur = g->adj[u]; cur != NULL; cur = cur->suiv) {\n        int v = cur->v;\n        if (couleur[v] == -1) {\n            if (!colorier_biparti(g, v, 1 - c, couleur)) return false;\n        } else if (couleur[v] == c) {\n            return false; /* conflit : cycle impair ! */\n        }\n    }\n    return true;\n}\n\nbool est_biparti(const Graphe *g, int *couleur) {\n    for (int i = 0; i < g->n; i++) couleur[i] = -1;\n    for (int u = 0; u < g->n; u++) {\n        if (couleur[u] == -1 && !colorier_biparti(g, u, 0, couleur))\n            return false;\n    }\n    return true;\n}\n\nstatic void add_arc(Graphe *g, int u, int v) {\n    Noeud *x = malloc(sizeof(Noeud)); x->v = v; x->suiv = g->adj[u]; g->adj[u] = x;\n}\n\nint main(void) {\n    Graphe g = { 4, calloc(4, sizeof(Noeud *)) };\n    add_arc(&g, 0, 1); add_arc(&g, 1, 2); add_arc(&g, 2, 0); add_arc(&g, 0, 3);\n    int deb[4], fin[4];\n    bool cyc = dfs_complet_cycle_oriente(&g, deb, fin);\n    printf(\"Cycle orienté ? %s\\n\", cyc ? \"OUI\" : \"NON\");\n    for (int i = 0; i < 4; i++) printf(\"sommet %d : [%d, %d]\\n\", i, deb[i], fin[i]);\n\n    for (int i = 0; i < 4; i++) {\n        Noeud *c = g.adj[i]; while (c) { Noeud *t = c->suiv; free(c); c = t; }\n    }\n    free(g.adj);\n    return 0;\n}"
+        },
+        {
+          "id": "ch04_ocaml_dfs_apps",
+          "titre": "DFS tricolore, extraction de cycle orienté, composantes connexes et bipartisme en OCaml",
+          "langage": "ocaml",
+          "complexite_temps": "Θ(n + m)",
+          "complexite_espace": "Θ(n)",
+          "code": "type graphe = int list array\ntype couleur = Blanc | Gris | Noir\n\n(* Composantes connexes d'un graphe non orienté.\n   Retourne comp.(u) = numéro de la composante (0, 1, ...) et le nombre total. *)\nlet composantes_connexes (g : graphe) : int array * int =\n  let n = Array.length g in\n  let comp = Array.make n (-1) in\n  let nb = ref 0 in\n  let rec dfs u =\n    comp.(u) <- !nb;\n    List.iter (fun v -> if comp.(v) = -1 then dfs v) g.(u)\n  in\n  for u = 0 to n - 1 do\n    if comp.(u) = -1 then begin\n      dfs u;\n      incr nb\n    end\n  done;\n  (comp, !nb)\n\n(* Détection ET reconstruction d'un cycle dans un graphe orienté *)\nlet trouver_cycle_oriente (g : graphe) : int list option =\n  let n = Array.length g in\n  let coul = Array.make n Blanc in\n  let parent = Array.make n (-1) in\n  let extraire_cycle u v =\n    let rec remonter acc x =\n      if x = v then v :: acc else remonter (x :: acc) parent.(x)\n    in\n    remonter [v] u\n  in\n  let exception Cycle of int list in\n  let rec dfs u =\n    coul.(u) <- Gris;\n    List.iter (fun v ->\n      match coul.(v) with\n      | Blanc -> parent.(v) <- u; dfs v\n      | Gris -> raise (Cycle (extraire_cycle u v))\n      | Noir -> ()\n    ) g.(u);\n    coul.(u) <- Noir\n  in\n  try\n    for u = 0 to n - 1 do\n      if coul.(u) = Blanc then dfs u\n    done;\n    None\n  with Cycle c -> Some c\n\n(* Test de cycle dans un graphe non orienté simple (attention au parent !) *)\nlet a_cycle_non_oriente (g : graphe) : bool =\n  let n = Array.length g in\n  let vu = Array.make n false in\n  let rec dfs u p =\n    vu.(u) <- true;\n    List.exists (fun v ->\n      if not vu.(v) then dfs v u\n      else v <> p\n    ) g.(u)\n  in\n  let res = ref false in\n  for u = 0 to n - 1 do\n    if not vu.(u) && dfs u (-1) then res := true\n  done;\n  !res\n\n(* Test de bipartisme : Some coloration ou None *)\nlet bipartition (g : graphe) : int array option =\n  let n = Array.length g in\n  let col = Array.make n (-1) in\n  let rec dfs u c =\n    col.(u) <- c;\n    List.for_all (fun v ->\n      if col.(v) = -1 then dfs v (1 - c)\n      else col.(v) <> c\n    ) g.(u)\n  in\n  let ok = ref true in\n  for u = 0 to n - 1 do\n    if !ok && col.(u) = -1 then ok := dfs u 0\n  done;\n  if !ok then Some col else None\n\nlet () =\n  let g = [| [1; 3]; [2]; [0]; [2] |] in\n  (match trouver_cycle_oriente g with\n   | Some c -> Printf.printf \"Cycle : \"; List.iter (Printf.printf \"%d \") c; print_newline ()\n   | None -> print_endline \"Acyclique\")"
+        }
+      ]
+    },
+    {
+      "id": "ch05_dag_topo",
+      "titre": "5. DAG et tri topologique",
+      "perimetre": "mp2i_socle",
+      "objectifs": [
+        "Démontrer qu'un graphe orienté admet un tri topologique ssi c'est un DAG.",
+        "Implémenter le tri topologique par DFS et par l'algorithme de Kahn (avec détection de cycle).",
+        "Résoudre le plus court/plus long chemin dans un DAG en temps linéaire Θ(n + m)."
+      ],
+      "notions_cles": [
+        {
+          "nom": "Définition du tri topologique",
+          "definition": "Permutation (v_1, ..., v_n) des sommets telle que pour tout arc (v_i, v_j) ∈ A, on ait i < j. Un tri topologique n'est en général pas unique."
+        },
+        {
+          "nom": "Théorème de caractérisation",
+          "definition": "G est un DAG ⟺ G admet un tri topologique ⟺ tout DFS de G ne comporte aucun arc arrière. Preuve (sens direct) : dans un DAG, tout arc (u, v) vérifie fin[u] > fin[v], donc trier par date de fin décroissante donne un tri topologique valide."
+        },
+        {
+          "nom": "Algorithme de Kahn (iteratif)",
+          "definition": "Calculer les degrés entrants deg-(v). Enfiler les sommets de deg- = 0. Tant que la file n'est pas vide, extraire u, l'ajouter à l'ordre, décrémenter deg-(v) pour chaque voisin v, enfiler v s'il atteint 0. G est un DAG ⟺ exactement n sommets ont été extraits."
+        },
+        {
+          "nom": "Programmation dynamique sur un DAG",
+          "definition": "Parcourir les sommets u dans l'ordre topologique et relâcher tous les arcs sortants (u, v). Comme tous les prédécesseurs de u sont déjà traités, dist[u] est définitif ! Fonctionne même avec des poids négatifs en Θ(n + m)."
+        }
+      ],
+      "complexites": [
+        {
+          "algorithme": "Tri topologique DFS",
+          "temps": "Θ(n + m)",
+          "espace": "Θ(n)"
+        },
+        {
+          "algorithme": "Algorithme de Kahn",
+          "temps": "Θ(n + m)",
+          "espace": "Θ(n)"
+        },
+        {
+          "algorithme": "Plus court / plus long chemin DAG",
+          "temps": "Θ(n + m)",
+          "espace": "Θ(n)"
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "ascii",
+          "titre": "Ordonnancement de tâches (DAG)",
+          "contenu": "0 -> 1 -> 3 -> 4\n \\    \\  ^    ^\n  +---> 2 +---+\nDegrés entrants initiaux : deg-(0)=0, deg-(1)=1, deg-(2)=2, deg-(3)=2, deg-(4)=2\nOrdre de Kahn : [0, 1, 2, 3, 4]"
+        },
+        {
+          "type": "svg",
+          "titre": "DAG ordonné topologiquement",
+          "contenu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 180\" font-family=\"monospace\" font-size=\"12\">\n  <defs><marker id=\"ap\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0,0 L7,3.5 L0,7 Z\" fill=\"#0f766e\"/></marker></defs>\n  <rect width=\"640\" height=\"180\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"320\" y=\"24\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">Tri topologique d'un DAG (ordre : 0, 1, 2, 3, 4)</text>\n  <path d=\"M 88 85 L 182 55\" stroke=\"#0f766e\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ap)\"/>\n  <path d=\"M 88 95 L 302 125\" stroke=\"#0f766e\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ap)\"/>\n  <path d=\"M 218 55 L 302 115\" stroke=\"#0f766e\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ap)\"/>\n  <path d=\"M 218 50 L 422 50\" stroke=\"#0f766e\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ap)\"/>\n  <path d=\"M 338 125 L 422 65\" stroke=\"#0f766e\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ap)\"/>\n  <path d=\"M 458 55 L 542 88\" stroke=\"#0f766e\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ap)\"/>\n  <path d=\"M 338 125 L 542 97\" stroke=\"#0f766e\" stroke-width=\"2\" fill=\"none\" marker-end=\"url(#ap)\"/>\n  <circle cx=\"70\" cy=\"90\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"70\" y=\"94\" text-anchor=\"middle\" font-weight=\"bold\">0</text>\n  <circle cx=\"200\" cy=\"50\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"200\" y=\"54\" text-anchor=\"middle\" font-weight=\"bold\">1</text>\n  <circle cx=\"320\" cy=\"125\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"320\" y=\"129\" text-anchor=\"middle\" font-weight=\"bold\">2</text>\n  <circle cx=\"440\" cy=\"50\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"440\" y=\"54\" text-anchor=\"middle\" font-weight=\"bold\">3</text>\n  <circle cx=\"560\" cy=\"90\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"560\" y=\"94\" text-anchor=\"middle\" font-weight=\"bold\">4</text>\n  <text x=\"320\" y=\"164\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Tous les arcs vont de la gauche vers la droite : pour tout (u,v) ∈ A, pos(u) &lt; pos(v)</text>\n</svg>"
+        }
+      ],
+      "animation": {
+        "titre": "Exécution de l'algorithme de Kahn",
+        "graphe": {
+          "oriente": true,
+          "n": 5,
+          "arcs": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        "frames": [
+          {
+            "step": 0,
+            "action": "Init deg- et enfiler ceux à 0 (sommet 0)",
+            "deg_in": [
+              0,
+              1,
+              2,
+              2,
+              2
+            ],
+            "file": [
+              0
+            ],
+            "ordre": []
+          },
+          {
+            "step": 1,
+            "action": "Retirer 0 ; décrémenter 1 (→0) et 2 (→1) ; enfiler 1",
+            "deg_in": [
+              0,
+              0,
+              1,
+              2,
+              2
+            ],
+            "file": [
+              1
+            ],
+            "ordre": [
+              0
+            ]
+          },
+          {
+            "step": 2,
+            "action": "Retirer 1 ; décrémenter 2 (→0) et 3 (→1) ; enfiler 2",
+            "deg_in": [
+              0,
+              0,
+              0,
+              1,
+              2
+            ],
+            "file": [
+              2
+            ],
+            "ordre": [
+              0,
+              1
+            ]
+          },
+          {
+            "step": 3,
+            "action": "Retirer 2 ; décrémenter 3 (→0) et 4 (→1) ; enfiler 3",
+            "deg_in": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "file": [
+              3
+            ],
+            "ordre": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "step": 4,
+            "action": "Retirer 3 ; décrémenter 4 (→0) ; enfiler 4",
+            "deg_in": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "file": [
+              4
+            ],
+            "ordre": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "step": 5,
+            "action": "Retirer 4. len(ordre)=5=n => DAG valide !",
+            "deg_in": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "file": [],
+            "ordre": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      "blocs_de_code": [
+        {
+          "id": "ch05_c_kahn_dag",
+          "titre": "Algorithme de Kahn + plus court chemin pondéré (poids négatifs autorisés) en C",
+          "langage": "c",
+          "complexite_temps": "Θ(n + m)",
+          "complexite_espace": "Θ(n)",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <limits.h>\n\n#define INF (LLONG_MAX / 4)\n\ntypedef struct Noeud { int v; long long w; struct Noeud *suiv; } Noeud;\ntypedef struct { int n; Noeud **adj; } GrapheP;\n\n/* Remplit ordre[0..n-1]. Retourne true ssi G est un DAG. */\nbool tri_topologique_kahn(const GrapheP *g, int *ordre) {\n    int *deg_in = calloc((size_t)g->n, sizeof(int));\n    int *file = malloc((size_t)g->n * sizeof(int));\n    int tete = 0, queue = 0, idx = 0;\n\n    for (int u = 0; u < g->n; u++) {\n        for (Noeud *cur = g->adj[u]; cur != NULL; cur = cur->suiv) {\n            deg_in[cur->v]++;\n        }\n    }\n    for (int u = 0; u < g->n; u++) {\n        if (deg_in[u] == 0) file[queue++] = u;\n    }\n\n    while (tete < queue) {\n        int u = file[tete++];\n        ordre[idx++] = u;\n        for (Noeud *cur = g->adj[u]; cur != NULL; cur = cur->suiv) {\n            if (--deg_in[cur->v] == 0) {\n                file[queue++] = cur->v;\n            }\n        }\n    }\n    free(deg_in);\n    free(file);\n    return idx == g->n;\n}\n\n/* Plus court chemin dans un DAG depuis s (autorise des poids négatifs !). */\nbool pcc_dag(const GrapheP *g, int s, long long *dist) {\n    int *ordre = malloc((size_t)g->n * sizeof(int));\n    if (!tri_topologique_kahn(g, ordre)) {\n        free(ordre);\n        return false; /* contient un cycle */\n    }\n    for (int i = 0; i < g->n; i++) dist[i] = INF;\n    dist[s] = 0;\n    for (int i = 0; i < g->n; i++) {\n        int u = ordre[i];\n        if (dist[u] == INF) continue;\n        for (Noeud *cur = g->adj[u]; cur != NULL; cur = cur->suiv) {\n            if (dist[u] + cur->w < dist[cur->v]) {\n                dist[cur->v] = dist[u] + cur->w;\n            }\n        }\n    }\n    free(ordre);\n    return true;\n}\n\nstatic void add_arc(GrapheP *g, int u, int v, long long w) {\n    Noeud *x = malloc(sizeof(Noeud)); x->v = v; x->w = w; x->suiv = g->adj[u]; g->adj[u] = x;\n}\n\nint main(void) {\n    GrapheP g = { 5, calloc(5, sizeof(Noeud *)) };\n    add_arc(&g, 0, 1, 2); add_arc(&g, 0, 2, 6); add_arc(&g, 1, 2, -1);\n    add_arc(&g, 1, 3, 4); add_arc(&g, 2, 3, 1); add_arc(&g, 3, 4, 3);\n    add_arc(&g, 2, 4, 5);\n    long long dist[5];\n    if (pcc_dag(&g, 0, dist)) {\n        for (int i = 0; i < 5; i++) printf(\"dist(0, %d) = %lld\\n\", i, dist[i]);\n    }\n    for (int i = 0; i < 5; i++) {\n        Noeud *c = g.adj[i]; while (c) { Noeud *t = c->suiv; free(c); c = t; }\n    }\n    free(g.adj);\n    return 0;\n}"
+        },
+        {
+          "id": "ch05_ocaml_topo",
+          "titre": "Tri topologique par DFS et par Kahn en OCaml (+ chemin critique dans un DAG)",
+          "langage": "ocaml",
+          "complexite_temps": "Θ(n + m)",
+          "complexite_espace": "Θ(n)",
+          "code": "type graphe = int list array\ntype couleur = Blanc | Gris | Noir\n\n(* 1. Tri topologique par DFS : empile les sommets à leur fermeture (fin décroissante) *)\nlet tri_topo_dfs (g : graphe) : int list option =\n  let n = Array.length g in\n  let coul = Array.make n Blanc in\n  let ordre = ref [] in\n  let exception Cycle in\n  let rec dfs u =\n    coul.(u) <- Gris;\n    List.iter (fun v ->\n      match coul.(v) with\n      | Blanc -> dfs v\n      | Gris -> raise Cycle\n      | Noir -> ()\n    ) g.(u);\n    coul.(u) <- Noir;\n    ordre := u :: !ordre\n  in\n  try\n    for u = 0 to n - 1 do\n      if coul.(u) = Blanc then dfs u\n    done;\n    Some !ordre\n  with Cycle -> None\n\n(* 2. Algorithme de Kahn en OCaml *)\nlet tri_topo_kahn (g : graphe) : int list option =\n  let n = Array.length g in\n  let deg_in = Array.make n 0 in\n  for u = 0 to n - 1 do\n    List.iter (fun v -> deg_in.(v) <- deg_in.(v) + 1) g.(u)\n  done;\n  let q = Queue.create () in\n  for u = 0 to n - 1 do\n    if deg_in.(u) = 0 then Queue.add u q\n  done;\n  let ordre = ref [] in\n  let count = ref 0 in\n  while not (Queue.is_empty q) do\n    let u = Queue.pop q in\n    ordre := u :: !ordre;\n    incr count;\n    List.iter (fun v ->\n      deg_in.(v) <- deg_in.(v) - 1;\n      if deg_in.(v) = 0 then Queue.add v q\n    ) g.(u)\n  done;\n  if !count = n then Some (List.rev !ordre) else None\n\n(* 3. Plus long chemin (chemin critique) dans un DAG pondéré *)\nlet plus_long_chemin_dag (g : (int * int) list array) (durees : int array) : int array option =\n  let g_non_pond = Array.map (List.map fst) g in\n  match tri_topo_kahn g_non_pond with\n  | None -> None\n  | Some ordre ->\n    let n = Array.length g in\n    let fin = Array.copy durees in (* fin.(u) = date minimale de fin de la tâche u *)\n    List.iter (fun u ->\n      List.iter (fun (v, w) ->\n        if fin.(u) + w + durees.(v) > fin.(v) then\n          fin.(v) <- fin.(u) + w + durees.(v)\n      ) g.(u)\n    ) ordre;\n    Some fin\n\nlet () =\n  let g = [| [1; 2]; [2; 3]; [3; 4]; [4]; [] |] in\n  assert (tri_topo_dfs g <> None);\n  match tri_topo_kahn g with\n  | Some l -> List.iter (Printf.printf \"%d \") l; print_newline ()\n  | None -> print_endline \"Cycle !\" "
+        }
+      ]
+    },
+    {
+      "id": "ch06_cfc",
+      "titre": "6. Composantes fortement connexes (Kosaraju & Tarjan)",
+      "perimetre": "mpi_approfondissement",
+      "objectifs": [
+        "Comprendre la relation d'équivalence de forte connexité et la structure en DAG du graphe condensé.",
+        "Implémenter Kosaraju (2 DFS) et Tarjan (1 DFS) en Θ(n + m).",
+        "Appliquer les CFC à la résolution du problème 2-SAT (voir chapitre 10)."
+      ],
+      "notions_cles": [
+        {
+          "nom": "Composante fortement connexe (CFC)",
+          "definition": "On pose u ~ v ssi il existe un chemin de u vers v ET un chemin de v vers u. C'est une relation d'équivalence dont les classes sont les CFC. En contractant chaque CFC en un unique macro-sommet, on obtient le graphe condensé, qui est toujours un DAG."
+        },
+        {
+          "nom": "Algorithme de Kosaraju (2 DFS)",
+          "definition": "Étape 1 : lancer un DFS sur G et empiler chaque sommet à sa fermeture (ordre croissant des dates de fin). Étape 2 : calculer le graphe transposé G^T. Étape 3 : dépiler les sommets (ordre décroissant de fin) ; pour chaque sommet non visité, un DFS dans G^T découvre exactement sa CFC."
+        },
+        {
+          "nom": "Algorithme de Tarjan (1 seul DFS)",
+          "definition": "Maintient un numéro de découverte num[u], un indice minimal atteignable low[u] (via arcs d'arbre et arcs arrière vers des sommets encore dans la pile) et une pile active. Un sommet u est racine de sa CFC ssi low[u] = num[u] à la fin de son exploration ; on dépile alors jusqu'à u inclus."
+        }
+      ],
+      "complexites": [
+        {
+          "algorithme": "Kosaraju",
+          "temps": "Θ(n + m)",
+          "espace": "Θ(n + m) (construit G^T)"
+        },
+        {
+          "algorithme": "Tarjan",
+          "temps": "Θ(n + m)",
+          "espace": "Θ(n)"
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "ascii",
+          "titre": "CFC et graphe condensé",
+          "contenu": "Graphe G : [0 <-> 1] ---> [2 <-> 3] ---> [4]\n             CFC 1          CFC 2       CFC 3\nOrdre de fermeture (pile) possible : [4, 3, 2, 1, 0]\nSur G^T : 0 atteint {0,1}, puis 2 atteint {2,3}, puis 4 atteint {4}."
+        },
+        {
+          "type": "svg",
+          "titre": "Partition en 3 composantes fortement connexes",
+          "contenu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 200\" font-family=\"monospace\" font-size=\"12\">\n  <defs><marker id=\"as\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0,0 L7,3.5 L0,7 Z\" fill=\"#334155\"/></marker></defs>\n  <rect width=\"640\" height=\"200\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"200\" y=\"22\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">Graphe orienté G et ses 3 CFC</text>\n  <text x=\"515\" y=\"22\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">Graphe condensé (DAG)</text>\n  <!-- Zones CFC -->\n  <rect x=\"28\" y=\"48\" width=\"135\" height=\"90\" rx=\"18\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-dasharray=\"5,3\"/>\n  <text x=\"95\" y=\"156\" text-anchor=\"middle\" font-size=\"11\" fill=\"#1d4ed8\">CFC C1</text>\n  <rect x=\"198\" y=\"48\" width=\"115\" height=\"90\" rx=\"18\" fill=\"#ccfbf1\" stroke=\"#0d9488\" stroke-dasharray=\"5,3\"/>\n  <text x=\"255\" y=\"156\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f766e\">CFC C2</text>\n  <rect x=\"335\" y=\"65\" width=\"55\" height=\"55\" rx=\"18\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-dasharray=\"5,3\"/>\n  <text x=\"362\" y=\"156\" text-anchor=\"middle\" font-size=\"11\" fill=\"#b45309\">CFC C3</text>\n  <!-- arcs internes et ponts -->\n  <line x1=\"76\" y1=\"86\" x2=\"112\" y2=\"86\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#as)\"/>\n  <line x1=\"112\" y1=\"100\" x2=\"76\" y2=\"100\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#as)\"/>\n  <line x1=\"148\" y1=\"93\" x2=\"210\" y2=\"93\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#as)\"/>\n  <line x1=\"242\" y1=\"86\" x2=\"270\" y2=\"86\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#as)\"/>\n  <line x1=\"270\" y1=\"100\" x2=\"242\" y2=\"100\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#as)\"/>\n  <line x1=\"302\" y1=\"93\" x2=\"344\" y2=\"93\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#as)\"/>\n  <!-- sommets -->\n  <circle cx=\"58\" cy=\"93\" r=\"16\" fill=\"#fff\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"58\" y=\"97\" text-anchor=\"middle\">0</text>\n  <circle cx=\"130\" cy=\"93\" r=\"16\" fill=\"#fff\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"130\" y=\"97\" text-anchor=\"middle\">1</text>\n  <circle cx=\"226\" cy=\"93\" r=\"16\" fill=\"#fff\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"226\" y=\"97\" text-anchor=\"middle\">2</text>\n  <circle cx=\"286\" cy=\"93\" r=\"16\" fill=\"#fff\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"286\" y=\"97\" text-anchor=\"middle\">3</text>\n  <circle cx=\"362\" cy=\"93\" r=\"16\" fill=\"#fff\" stroke=\"#d97706\" stroke-width=\"2\"/><text x=\"362\" y=\"97\" text-anchor=\"middle\">4</text>\n  <!-- Condense -->\n  <line x1=\"464\" y1=\"93\" x2=\"496\" y2=\"93\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#as)\"/>\n  <line x1=\"538\" y1=\"93\" x2=\"570\" y2=\"93\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#as)\"/>\n  <circle cx=\"445\" cy=\"93\" r=\"19\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"2\"/><text x=\"445\" y=\"97\" text-anchor=\"middle\">C1</text>\n  <circle cx=\"517\" cy=\"93\" r=\"19\" fill=\"#ccfbf1\" stroke=\"#0d9488\" stroke-width=\"2\"/><text x=\"517\" y=\"97\" text-anchor=\"middle\">C2</text>\n  <circle cx=\"590\" cy=\"93\" r=\"19\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/><text x=\"590\" y=\"97\" text-anchor=\"middle\">C3</text>\n  <text x=\"320\" y=\"185\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Kosaraju (2 DFS) et Tarjan (1 DFS) extraient C1, C2, C3 en Θ(n + m)</text>\n</svg>"
+        }
+      ],
+      "animation": {
+        "titre": "Trace de Kosaraju sur le graphe [0<->1] -> [2<->3] -> [4]",
+        "frames": [
+          {
+            "step": 0,
+            "phase": 1,
+            "action": "DFS(0) sur G : visite 0->1->2->3->4. Ferme 4, empile 4.",
+            "pile_fin": [
+              4
+            ]
+          },
+          {
+            "step": 1,
+            "phase": 1,
+            "action": "Ferme 3, empile 3. Ferme 2, empile 2. Ferme 1, empile 1. Ferme 0, empile 0.",
+            "pile_fin": [
+              4,
+              3,
+              2,
+              1,
+              0
+            ]
+          },
+          {
+            "step": 2,
+            "phase": 2,
+            "action": "Dépile 0. DFS sur G^T depuis 0 : visite {0, 1} => CFC 0 (les arcs sortants de C1 dans G sont entrants dans G^T !).",
+            "comp": [
+              0,
+              0,
+              -1,
+              -1,
+              -1
+            ]
+          },
+          {
+            "step": 3,
+            "phase": 2,
+            "action": "Dépile 1 (déjà vu). Dépile 2. DFS sur G^T depuis 2 : visite {2, 3} => CFC 1 (0,1 déjà marqués).",
+            "comp": [
+              0,
+              0,
+              1,
+              1,
+              -1
+            ]
+          },
+          {
+            "step": 4,
+            "phase": 2,
+            "action": "Dépile 3 (déjà vu). Dépile 4. DFS sur G^T depuis 4 : visite {4} => CFC 2.",
+            "comp": [
+              0,
+              0,
+              1,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "blocs_de_code": [
+        {
+          "id": "ch06_c_kosaraju_tarjan",
+          "titre": "Kosaraju ET Tarjan complets en C",
+          "langage": "c",
+          "complexite_temps": "Θ(n + m)",
+          "complexite_espace": "Kosaraju Θ(n+m), Tarjan Θ(n)",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct Noeud { int v; struct Noeud *suiv; } Noeud;\ntypedef struct { int n; Noeud **adj; } Graphe;\n\nstatic void add_arc(Graphe *g, int u, int v) {\n    Noeud *x = malloc(sizeof(Noeud)); x->v = v; x->suiv = g->adj[u]; g->adj[u] = x;\n}\n\nstatic void liberer_graphe(Graphe *g) {\n    for (int i = 0; i < g->n; i++) {\n        Noeud *c = g->adj[i]; while (c) { Noeud *t = c->suiv; free(c); c = t; }\n    }\n    free(g->adj);\n}\n\n/* ---------- 1. KOSARAJU ---------- */\nstatic void dfs1(const Graphe *g, int u, bool *vis, int *pile, int *top) {\n    vis[u] = true;\n    for (Noeud *c = g->adj[u]; c != NULL; c = c->suiv)\n        if (!vis[c->v]) dfs1(g, c->v, vis, pile, top);\n    pile[(*top)++] = u;\n}\n\nstatic void dfs2(const Graphe *gt, int u, int id, int *comp) {\n    comp[u] = id;\n    for (Noeud *c = gt->adj[u]; c != NULL; c = c->suiv)\n        if (comp[c->v] == -1) dfs2(gt, c->v, id, comp);\n}\n\nint kosaraju(const Graphe *g, int *comp) {\n    int n = g->n;\n    bool *vis = calloc((size_t)n, sizeof(bool));\n    int *pile = malloc((size_t)n * sizeof(int));\n    int top = 0;\n    for (int u = 0; u < n; u++)\n        if (!vis[u]) dfs1(g, u, vis, pile, &top);\n\n    Graphe gt = { n, calloc((size_t)n, sizeof(Noeud *)) };\n    for (int u = 0; u < n; u++)\n        for (Noeud *c = g->adj[u]; c != NULL; c = c->suiv)\n            add_arc(&gt, c->v, u);\n\n    for (int i = 0; i < n; i++) comp[i] = -1;\n    int nb_cfc = 0;\n    for (int i = top - 1; i >= 0; i--) {\n        int u = pile[i];\n        if (comp[u] == -1) dfs2(&gt, u, nb_cfc++, comp);\n    }\n\n    free(vis);\n    free(pile);\n    liberer_graphe(&gt);\n    return nb_cfc; /* Les CFC sont numérotées dans l'ordre topologique du condensé ! */\n}\n\n/* ---------- 2. TARJAN ---------- */\ntypedef struct {\n    const Graphe *g;\n    int *num, *low, *pile, *comp;\n    bool *dans_pile;\n    int horloge, top, nb_cfc;\n} EtatTarjan;\n\nstatic void dfs_tarjan(EtatTarjan *et, int u) {\n    et->num[u] = et->low[u] = et->horloge++;\n    et->pile[et->top++] = u;\n    et->dans_pile[u] = true;\n\n    for (Noeud *c = et->g->adj[u]; c != NULL; c = c->suiv) {\n        int v = c->v;\n        if (et->num[v] == -1) {\n            dfs_tarjan(et, v);\n            if (et->low[v] < et->low[u]) et->low[u] = et->low[v];\n        } else if (et->dans_pile[v] && et->num[v] < et->low[u]) {\n            et->low[u] = et->num[v];\n        }\n    }\n\n    if (et->low[u] == et->num[u]) {\n        int x;\n        do {\n            x = et->pile[--et->top];\n            et->dans_pile[x] = false;\n            et->comp[x] = et->nb_cfc;\n        } while (x != u);\n        et->nb_cfc++;\n    }\n}\n\nint tarjan(const Graphe *g, int *comp) {\n    int n = g->n;\n    EtatTarjan et = {\n        g,\n        malloc((size_t)n * sizeof(int)),\n        malloc((size_t)n * sizeof(int)),\n        malloc((size_t)n * sizeof(int)),\n        comp,\n        calloc((size_t)n, sizeof(bool)),\n        0, 0, 0\n    };\n    for (int i = 0; i < n; i++) et.num[i] = -1;\n    for (int u = 0; u < n; u++)\n        if (et.num[u] == -1) dfs_tarjan(&et, u);\n\n    free(et.num); free(et.low); free(et.pile); free(et.dans_pile);\n    return et.nb_cfc; /* Numérotées dans l'ordre topologique INVERSE du condensé */\n}\n\nint main(void) {\n    Graphe g = { 5, calloc(5, sizeof(Noeud *)) };\n    add_arc(&g, 0, 1); add_arc(&g, 1, 0); add_arc(&g, 1, 2);\n    add_arc(&g, 2, 3); add_arc(&g, 3, 2); add_arc(&g, 3, 4);\n    int ck[5], ct[5];\n    int nk = kosaraju(&g, ck), nt = tarjan(&g, ct);\n    printf(\"Kosaraju : %d CFC | Tarjan : %d CFC\\n\", nk, nt);\n    for (int i = 0; i < 5; i++) printf(\"s=%d : K=%d T=%d\\n\", i, ck[i], ct[i]);\n    liberer_graphe(&g);\n    return 0;\n}"
+        },
+        {
+          "id": "ch06_ocaml_kosaraju_tarjan",
+          "titre": "Kosaraju et Tarjan en OCaml",
+          "langage": "ocaml",
+          "complexite_temps": "Θ(n + m)",
+          "complexite_espace": "Θ(n + m) / Θ(n)",
+          "code": "type graphe = int list array\n\n(* 1. Kosaraju : retourne (comp, nb_cfc), CFC en ordre topologique du condensé *)\nlet kosaraju (g : graphe) : int array * int =\n  let n = Array.length g in\n  let vu = Array.make n false in\n  let ordre = ref [] in\n  let rec dfs1 u =\n    vu.(u) <- true;\n    List.iter (fun v -> if not vu.(v) then dfs1 v) g.(u);\n    ordre := u :: !ordre\n  in\n  for u = 0 to n - 1 do\n    if not vu.(u) then dfs1 u\n  done;\n  (* Transposé G^T *)\n  let gt = Array.make n [] in\n  for u = 0 to n - 1 do\n    List.iter (fun v -> gt.(v) <- u :: gt.(v)) g.(u)\n  done;\n  let comp = Array.make n (-1) in\n  let nb = ref 0 in\n  let rec dfs2 u =\n    comp.(u) <- !nb;\n    List.iter (fun v -> if comp.(v) = -1 then dfs2 v) gt.(u)\n  in\n  List.iter (fun u ->\n    if comp.(u) = -1 then begin\n      dfs2 u;\n      incr nb\n    end\n  ) !ordre;\n  (comp, !nb)\n\n(* 2. Tarjan en OCaml : retourne la liste des CFC *)\nlet tarjan (g : graphe) : int list list =\n  let n = Array.length g in\n  let num = Array.make n (-1) in\n  let low = Array.make n 0 in\n  let dans_pile = Array.make n false in\n  let pile = Stack.create () in\n  let horloge = ref 0 in\n  let cfcs = ref [] in\n  let rec dfs u =\n    num.(u) <- !horloge;\n    low.(u) <- !horloge;\n    incr horloge;\n    Stack.push u pile;\n    dans_pile.(u) <- true;\n    List.iter (fun v ->\n      if num.(v) = -1 then begin\n        dfs v;\n        low.(u) <- min low.(u) low.(v)\n      end else if dans_pile.(v) then\n        low.(u) <- min low.(u) num.(v)\n    ) g.(u);\n    if low.(u) = num.(u) then begin\n      let rec depiler acc =\n        let x = Stack.pop pile in\n        dans_pile.(x) <- false;\n        if x = u then x :: acc else depiler (x :: acc)\n      in\n      cfcs := depiler [] :: !cfcs\n    end\n  in\n  for u = 0 to n - 1 do\n    if num.(u) = -1 then dfs u\n  done;\n  !cfcs\n\nlet () =\n  let g = [| [1]; [0; 2]; [3]; [2; 4]; [] |] in\n  let comp, nb = kosaraju g in\n  assert (nb = 3 && comp.(0) = comp.(1) && comp.(2) = comp.(3) && comp.(0) <> comp.(2));\n  let cfcs = tarjan g in\n  assert (List.length cfcs = 3)"
+        }
+      ]
+    },
+    {
+      "id": "ch07_pcc_ponderes",
+      "titre": "7. Plus courts chemins dans les graphes pondérés (Dijkstra, Bellman-Ford, Floyd-Warshall)",
+      "perimetre": "mpi_approfondissement",
+      "objectifs": [
+        "Savoir choisir entre Dijkstra, Bellman-Ford et Floyd-Warshall selon les poids et la taille du graphe.",
+        "Comprendre le relâchement, l'invariant glouton de Dijkstra et son échec sur les arcs négatifs.",
+        "Implémenter un tas binaire min (lazy deletion) et détecter un cycle absorbant."
+      ],
+      "notions_cles": [
+        {
+          "nom": "Relâchement d'un arc (u, v) de poids w",
+          "definition": "Si dist[u] + w < dist[v], alors mettre à jour dist[v] := dist[u] + w et parent[v] := u. Toujours vérifier dist[u] < INF avant l'addition pour éviter un dépassement d'entier !"
+        },
+        {
+          "nom": "Dijkstra (poids ≥ 0)",
+          "definition": "À chaque étape, extrait le sommet u non figé de dist[u] minimal. Puisque tous les poids sont ≥ 0, aucun autre chemin passant par un sommet non figé ne pourra améliorer dist[u] : dist[u] est donc définitif. Avec un tas binaire (lazy deletion : ignorer un couple (d, u) si d > dist[u]), complexité O((n + m) log n). Version naïve tableau : Θ(n²) (optimale pour les graphes denses)."
+        },
+        {
+          "nom": "Bellman-Ford (poids quelconques)",
+          "definition": "Tout plus court chemin élémentaire comporte au plus n - 1 arcs. On effectue donc n - 1 passes de relâchement sur TOUS les arcs (arrêt anticipé possible si aucune modification). Si lors d'une n-ième passe un arc peut encore être relâché, il existe un cycle de poids strictement négatif (absorbant) atteignable depuis s."
+        },
+        {
+          "nom": "Floyd-Warshall (toutes paires)",
+          "definition": "Programmation dynamique : D_k[i][j] = distance minimale de i à j en n'utilisant que des sommets intermédiaires dans {0, ..., k - 1}. Récurrence : D[i][j] = min(D[i][j], D[i][k] + D[k][j]). Attention à l'ordre des boucles : k DOIT être la boucle EXTERNE ! Présence d'un cycle négatif ⟺ ∃ i, D[i][i] < 0."
+        }
+      ],
+      "complexites": [
+        {
+          "algorithme": "Dijkstra (tas binaire min)",
+          "condition": "w ≥ 0",
+          "temps": "O((n + m) log n)",
+          "espace": "Θ(n + m)"
+        },
+        {
+          "algorithme": "Dijkstra (recherche linéaire)",
+          "condition": "w ≥ 0",
+          "temps": "Θ(n²)",
+          "espace": "Θ(n)"
+        },
+        {
+          "algorithme": "Bellman-Ford",
+          "condition": "w ∈ ℝ, détecte cycles < 0",
+          "temps": "O(n · m)",
+          "espace": "Θ(n)"
+        },
+        {
+          "algorithme": "Floyd-Warshall",
+          "condition": "toutes paires, w ∈ ℝ",
+          "temps": "Θ(n³)",
+          "espace": "Θ(n²)"
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "ascii",
+          "titre": "Dijkstra vs contre-exemple à poids négatif",
+          "contenu": "Dijkstra (OK, w >= 0) :  0 --2--> 1 --1--> 2 --3--> 3   (d = [0, 2, 3, 6])\nContre-exemple (KO)   :  0 --2--> 1\n                          \\       ^\n                           5    -10\n                            v   /\n                              2\nDijkstra extrait 1 avec d[1]=2 (figé !), puis 2 avec d[2]=5 -> rate le chemin 0->2->1 de coût -5."
+        },
+        {
+          "type": "svg",
+          "titre": "Arbre des plus courts chemins (Dijkstra) et contre-exemple négatif",
+          "contenu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 220\" font-family=\"monospace\" font-size=\"12\">\n  <defs>\n    <marker id=\"ad\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0,0 L7,3.5 L0,7 Z\" fill=\"#0f766e\"/></marker>\n    <marker id=\"an\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0,0 L7,3.5 L0,7 Z\" fill=\"#94a3b8\"/></marker>\n    <marker id=\"ar\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\"><path d=\"M0,0 L7,3.5 L0,7 Z\" fill=\"#dc2626\"/></marker>\n  </defs>\n  <rect width=\"640\" height=\"220\" fill=\"#f8fafc\" rx=\"10\"/>\n  <!-- Arbre Dijkstra -->\n  <text x=\"200\" y=\"24\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">Dijkstra depuis 0 (poids ≥ 0)</text>\n  <line x1=\"78\" y1=\"95\" x2=\"172\" y2=\"62\" stroke=\"#0f766e\" stroke-width=\"2.5\" marker-end=\"url(#ad)\"/>\n  <text x=\"115\" y=\"68\" fill=\"#0f766e\" font-weight=\"bold\">2</text>\n  <line x1=\"78\" y1=\"112\" x2=\"172\" y2=\"148\" stroke=\"#94a3b8\" stroke-width=\"1.8\" stroke-dasharray=\"4,3\" marker-end=\"url(#an)\"/>\n  <text x=\"115\" y=\"146\" fill=\"#64748b\">5</text>\n  <line x1=\"192\" y1=\"74\" x2=\"192\" y2=\"132\" stroke=\"#0f766e\" stroke-width=\"2.5\" marker-end=\"url(#ad)\"/>\n  <text x=\"202\" y=\"108\" fill=\"#0f766e\" font-weight=\"bold\">1</text>\n  <line x1=\"212\" y1=\"60\" x2=\"312\" y2=\"95\" stroke=\"#94a3b8\" stroke-width=\"1.8\" stroke-dasharray=\"4,3\" marker-end=\"url(#an)\"/>\n  <text x=\"266\" y=\"68\" fill=\"#64748b\">7</text>\n  <line x1=\"212\" y1=\"148\" x2=\"312\" y2=\"112\" stroke=\"#0f766e\" stroke-width=\"2.5\" marker-end=\"url(#ad)\"/>\n  <text x=\"266\" y=\"146\" fill=\"#0f766e\" font-weight=\"bold\">3</text>\n  <circle cx=\"60\" cy=\"103\" r=\"19\" fill=\"#2563eb\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"60\" y=\"107\" text-anchor=\"middle\" fill=\"#fff\">0</text><text x=\"60\" y=\"138\" text-anchor=\"middle\" font-size=\"10\">d=0</text>\n  <circle cx=\"192\" cy=\"56\" r=\"19\" fill=\"#0d9488\" stroke=\"#115e59\" stroke-width=\"2\"/><text x=\"192\" y=\"60\" text-anchor=\"middle\" fill=\"#fff\">1</text><text x=\"192\" y=\"34\" text-anchor=\"middle\" font-size=\"10\">d=2</text>\n  <circle cx=\"192\" cy=\"153\" r=\"19\" fill=\"#0d9488\" stroke=\"#115e59\" stroke-width=\"2\"/><text x=\"192\" y=\"157\" text-anchor=\"middle\" fill=\"#fff\">2</text><text x=\"192\" y=\"186\" text-anchor=\"middle\" font-size=\"10\">d=3</text>\n  <circle cx=\"332\" cy=\"103\" r=\"19\" fill=\"#0d9488\" stroke=\"#115e59\" stroke-width=\"2\"/><text x=\"332\" y=\"107\" text-anchor=\"middle\" fill=\"#fff\">3</text><text x=\"332\" y=\"138\" text-anchor=\"middle\" font-size=\"10\">d=6</text>\n\n  <!-- Contre-exemple poids negatif -->\n  <line x1=\"395\" y1=\"20\" x2=\"395\" y2=\"200\" stroke=\"#cbd5e1\" stroke-dasharray=\"4,4\"/>\n  <text x=\"518\" y=\"24\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#b91c1c\">Échec si poids &lt; 0</text>\n  <line x1=\"452\" y1=\"75\" x2=\"562\" y2=\"75\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#ar)\"/>\n  <text x=\"507\" y=\"66\" text-anchor=\"middle\">2</text>\n  <line x1=\"444\" y1=\"92\" x2=\"496\" y2=\"148\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#ar)\"/>\n  <text x=\"456\" y=\"128\">5</text>\n  <line x1=\"520\" y1=\"148\" x2=\"572\" y2=\"92\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#ar)\"/>\n  <text x=\"562\" y=\"128\" fill=\"#dc2626\" font-weight=\"bold\">-10</text>\n  <circle cx=\"435\" cy=\"75\" r=\"16\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/><text x=\"435\" y=\"79\" text-anchor=\"middle\">0</text>\n  <circle cx=\"580\" cy=\"75\" r=\"16\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/><text x=\"580\" y=\"79\" text-anchor=\"middle\">1</text>\n  <circle cx=\"508\" cy=\"162\" r=\"16\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/><text x=\"508\" y=\"166\" text-anchor=\"middle\">2</text>\n  <text x=\"518\" y=\"200\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">Dijkstra fige d[1]=2 alors que 0→2→1 = -5</text>\n</svg>"
+        }
+      ],
+      "animation": {
+        "titre": "Trace Dijkstra pas à pas (source 0)",
+        "graphe": {
+          "oriente": true,
+          "n": 4,
+          "arcs": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              2,
+              5
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              1,
+              3,
+              7
+            ],
+            [
+              2,
+              3,
+              3
+            ]
+          ]
+        },
+        "frames": [
+          {
+            "step": 0,
+            "action": "Init dist[0]=0, push (0,0)",
+            "tas": [
+              [
+                0,
+                0
+              ]
+            ],
+            "dist": [
+              0,
+              "INF",
+              "INF",
+              "INF"
+            ],
+            "figes": []
+          },
+          {
+            "step": 1,
+            "action": "Pop (0,0). Fige 0. Relâche (0,1,2) et (0,2,5).",
+            "tas": [
+              [
+                2,
+                1
+              ],
+              [
+                5,
+                2
+              ]
+            ],
+            "dist": [
+              0,
+              2,
+              5,
+              "INF"
+            ],
+            "figes": [
+              0
+            ]
+          },
+          {
+            "step": 2,
+            "action": "Pop (2,1). Fige 1. Relâche (1,2,1) -> dist[2]=3! Relâche (1,3,7) -> dist[3]=9.",
+            "tas": [
+              [
+                3,
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                9,
+                3
+              ]
+            ],
+            "dist": [
+              0,
+              2,
+              3,
+              9
+            ],
+            "figes": [
+              0,
+              1
+            ]
+          },
+          {
+            "step": 3,
+            "action": "Pop (3,2). Fige 2. Relâche (2,3,3) -> dist[3]=6!",
+            "tas": [
+              [
+                5,
+                2
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                9,
+                3
+              ]
+            ],
+            "dist": [
+              0,
+              2,
+              3,
+              6
+            ],
+            "figes": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "step": 4,
+            "action": "Pop (5,2) : 5 > dist[2]=3 -> OBSOLÈTE (lazy deletion), ignoré.",
+            "tas": [
+              [
+                6,
+                3
+              ],
+              [
+                9,
+                3
+              ]
+            ],
+            "dist": [
+              0,
+              2,
+              3,
+              6
+            ],
+            "figes": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "step": 5,
+            "action": "Pop (6,3). Fige 3. Pop (9,3) obsolète. Terminé.",
+            "tas": [],
+            "dist": [
+              0,
+              2,
+              3,
+              6
+            ],
+            "figes": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      "blocs_de_code": [
+        {
+          "id": "ch07_c_dijkstra_bf_fw",
+          "titre": "Dijkstra (tas binaire min + lazy deletion), Bellman-Ford et Floyd-Warshall en C",
+          "langage": "c",
+          "complexite_temps": "Dijkstra O((n+m)log n), BF O(nm), FW Θ(n³)",
+          "complexite_espace": "O(n+m) / O(n) / Θ(n²)",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <limits.h>\n\n#define INF (LLONG_MAX / 4)\n\ntypedef struct Noeud { int v; long long w; struct Noeud *suiv; } Noeud;\ntypedef struct { int n; Noeud **adj; } GrapheP;\n\ntypedef struct { int u; int v; long long w; } Arete;\n\n/* ---------- Tas binaire min pour Dijkstra ---------- */\ntypedef struct { long long d; int u; } Item;\ntypedef struct { Item *a; int taille; int cap; } TasMin;\n\nstatic TasMin tas_creer(int cap) {\n    TasMin t = { malloc((size_t)cap * sizeof(Item)), 0, cap };\n    return t;\n}\nstatic void tas_echanger(Item *x, Item *y) { Item tmp = *x; *x = *y; *y = tmp; }\nstatic void tas_push(TasMin *t, long long d, int u) {\n    if (t->taille == t->cap) {\n        t->cap *= 2;\n        t->a = realloc(t->a, (size_t)t->cap * sizeof(Item));\n    }\n    int i = t->taille++;\n    t->a[i] = (Item){d, u};\n    while (i > 0) {\n        int p = (i - 1) / 2;\n        if (t->a[p].d <= t->a[i].d) break;\n        tas_echanger(&t->a[p], &t->a[i]);\n        i = p;\n    }\n}\nstatic Item tas_pop(TasMin *t) {\n    Item res = t->a[0];\n    t->a[0] = t->a[--t->taille];\n    int i = 0;\n    while (true) {\n        int g = 2 * i + 1, dr = 2 * i + 2, best = i;\n        if (g < t->taille && t->a[g].d < t->a[best].d) best = g;\n        if (dr < t->taille && t->a[dr].d < t->a[best].d) best = dr;\n        if (best == i) break;\n        tas_echanger(&t->a[i], &t->a[best]);\n        i = best;\n    }\n    return res;\n}\n\n/* ---------- 1. DIJKSTRA O((n + m) log n) ---------- */\nvoid dijkstra(const GrapheP *g, int s, long long *dist, int *parent) {\n    for (int i = 0; i < g->n; i++) { dist[i] = INF; parent[i] = -1; }\n    dist[s] = 0;\n    TasMin tas = tas_creer(g->n > 0 ? g->n : 1);\n    tas_push(&tas, 0, s);\n\n    while (tas.taille > 0) {\n        Item cur = tas_pop(&tas);\n        if (cur.d > dist[cur.u]) continue; /* lazy deletion */\n        for (Noeud *e = g->adj[cur.u]; e != NULL; e = e->suiv) {\n            if (dist[cur.u] + e->w < dist[e->v]) {\n                dist[e->v] = dist[cur.u] + e->w;\n                parent[e->v] = cur.u;\n                tas_push(&tas, dist[e->v], e->v);\n            }\n        }\n    }\n    free(tas.a);\n}\n\n/* ---------- 2. BELLMAN-FORD O(n * m) ---------- */\n/* Retourne false si un cycle absorbant atteignable depuis s existe. */\nbool bellman_ford(int n, const Arete *aretes, int m, int s, long long *dist) {\n    for (int i = 0; i < n; i++) dist[i] = INF;\n    dist[s] = 0;\n    for (int pass = 0; pass < n - 1; pass++) {\n        bool modif = false;\n        for (int k = 0; k < m; k++) {\n            int u = aretes[k].u, v = aretes[k].v;\n            long long w = aretes[k].w;\n            if (dist[u] < INF && dist[u] + w < dist[v]) {\n                dist[v] = dist[u] + w;\n                modif = true;\n            }\n        }\n        if (!modif) break; /* optimisation arrêt anticipé */\n    }\n    /* n-ième passe : test cycle de poids < 0 */\n    for (int k = 0; k < m; k++) {\n        int u = aretes[k].u, v = aretes[k].v;\n        if (dist[u] < INF && dist[u] + aretes[k].w < dist[v]) return false;\n    }\n    return true;\n}\n\n/* ---------- 3. FLOYD-WARSHALL Θ(n³) ---------- */\n/* d[i * n + j] initialisé à INF sauf diag=0 et arcs directs. */\nvoid floyd_warshall(int n, long long *d, int *suiv) {\n    for (int k = 0; k < n; k++) {          /* k EN EXTERNE ! */\n        for (int i = 0; i < n; i++) {\n            if (d[i * n + k] >= INF) continue;\n            for (int j = 0; j < n; j++) {\n                if (d[k * n + j] >= INF) continue;\n                long long cand = d[i * n + k] + d[k * n + j];\n                if (cand < d[i * n + j]) {\n                    d[i * n + j] = cand;\n                    suiv[i * n + j] = suiv[i * n + k];\n                }\n            }\n        }\n    }\n}\n\nstatic void add_arc(GrapheP *g, int u, int v, long long w) {\n    Noeud *x = malloc(sizeof(Noeud)); x->v = v; x->w = w; x->suiv = g->adj[u]; g->adj[u] = x;\n}\n\nint main(void) {\n    GrapheP g = { 4, calloc(4, sizeof(Noeud *)) };\n    add_arc(&g, 0, 1, 2); add_arc(&g, 0, 2, 5);\n    add_arc(&g, 1, 2, 1); add_arc(&g, 1, 3, 7); add_arc(&g, 2, 3, 3);\n    long long dist[4]; int parent[4];\n    dijkstra(&g, 0, dist, parent);\n    printf(\"Dijkstra : \");\n    for (int i = 0; i < 4; i++) printf(\"%lld \", dist[i]);\n    putchar('\\n');\n\n    Arete neg[] = {{0,1,2}, {0,2,5}, {2,1,-10}};\n    long long dbf[3];\n    if (bellman_ford(3, neg, 3, 0, dbf))\n        printf(\"Bellman-Ford d(0,1) = %lld\\n\", dbf[1]);\n\n    for (int i = 0; i < 4; i++) {\n        Noeud *c = g.adj[i]; while (c) { Noeud *t = c->suiv; free(c); c = t; }\n    }\n    free(g.adj);\n    return 0;\n}"
+        },
+        {
+          "id": "ch07_ocaml_pcc",
+          "titre": "Dijkstra (Set équilibré + tas min), Bellman-Ford et Floyd-Warshall en OCaml",
+          "langage": "ocaml",
+          "complexite_temps": "Dijkstra O((n+m)log n), BF O(nm), FW Θ(n³)",
+          "complexite_espace": "O(n+m) / O(n) / Θ(n²)",
+          "code": "type graphe_pondere = (int * int) list array\n\n(* 1. Dijkstra avec module Set (file de priorité élégante en O((n+m) log n)) *)\nmodule PQ = Set.Make(struct\n  type t = int * int (* (distance, sommet) *)\n  let compare = compare\nend)\n\nlet dijkstra (g : graphe_pondere) (s : int) : int array * int array =\n  let n = Array.length g in\n  let dist = Array.make n max_int in\n  let parent = Array.make n (-1) in\n  dist.(s) <- 0;\n  let rec boucle pq =\n    match PQ.min_elt_opt pq with\n    | None -> ()\n    | Some (du, u) ->\n      let pq' = PQ.remove (du, u) pq in\n      if du > dist.(u) then boucle pq'\n      else\n        let pq'' =\n          List.fold_left (fun acc (v, w) ->\n            let nd = du + w in\n            if nd < dist.(v) then begin\n              dist.(v) <- nd;\n              parent.(v) <- u;\n              PQ.add (nd, v) acc\n            end else acc\n          ) pq' g.(u)\n        in\n        boucle pq''\n  in\n  boucle (PQ.singleton (0, s));\n  (dist, parent)\n\n(* 2. Bellman-Ford : Some dist ou None si cycle absorbant atteignable depuis s *)\nlet bellman_ford (n : int) (arcs : (int * int * int) list) (s : int) : int array option =\n  let inf = max_int / 4 in\n  let dist = Array.make n inf in\n  dist.(s) <- 0;\n  let rec passes k =\n    if k = 0 then ()\n    else begin\n      let modif = ref false in\n      List.iter (fun (u, v, w) ->\n        if dist.(u) < inf && dist.(u) + w < dist.(v) then begin\n          dist.(v) <- dist.(u) + w;\n          modif := true\n        end\n      ) arcs;\n      if !modif then passes (k - 1)\n    end\n  in\n  passes (n - 1);\n  let cycle_neg =\n    List.exists (fun (u, v, w) -> dist.(u) < inf && dist.(u) + w < dist.(v)) arcs\n  in\n  if cycle_neg then None else Some dist\n\n(* 3. Floyd-Warshall : modifie une matrice copie et retourne None si cycle négatif *)\nlet floyd_warshall (g : graphe_pondere) : int array array option =\n  let n = Array.length g in\n  let inf = max_int / 4 in\n  let d = Array.make_matrix n n inf in\n  for i = 0 to n - 1 do d.(i).(i) <- 0 done;\n  for u = 0 to n - 1 do\n    List.iter (fun (v, w) -> if w < d.(u).(v) then d.(u).(v) <- w) g.(u)\n  done;\n  for k = 0 to n - 1 do\n    for i = 0 to n - 1 do\n      if d.(i).(k) < inf then\n        for j = 0 to n - 1 do\n          if d.(k).(j) < inf then\n            let cand = d.(i).(k) + d.(k).(j) in\n            if cand < d.(i).(j) then d.(i).(j) <- cand\n        done\n    done\n  done;\n  let neg = ref false in\n  for i = 0 to n - 1 do if d.(i).(i) < 0 then neg := true done;\n  if !neg then None else Some d\n\nlet () =\n  let g = [| [(1, 2); (2, 5)]; [(2, 1); (3, 7)]; [(3, 3)]; [] |] in\n  let dist, _ = dijkstra g 0 in\n  assert (dist = [| 0; 2; 3; 6 |]);\n  match bellman_ford 3 [(0,1,2); (0,2,5); (2,1,-10)] 0 with\n  | Some d -> assert (d.(1) = -5)\n  | None -> assert false"
+        }
+      ]
+    },
+    {
+      "id": "ch08_acpm",
+      "titre": "8. Arbres couvrants de poids minimal (ACPM) : Union-Find, Kruskal et Prim",
+      "perimetre": "mpi_approfondissement",
+      "objectifs": [
+        "Énoncer et démontrer la propriété de la coupe (lemme d'échange).",
+        "Implémenter Union-Find avec compression de chemin et union par rang.",
+        "Implémenter Kruskal O(m log m) et Prim O((n + m) log n)."
+      ],
+      "notions_cles": [
+        {
+          "nom": "Propriété de la coupe",
+          "definition": "Soit (X, S \\ X) une coupe non triviale de G non orienté connexe pondéré, et e une arête de poids minimal traversant cette coupe. Alors il existe un ACPM contenant e. Cet argument justifie à la fois Kruskal et Prim !"
+        },
+        {
+          "nom": "Union-Find (Classes disjointes / DSU)",
+          "definition": "Supporte find(x) (représentant) et union(x, y). Avec compression de chemin + union par rang (ou taille), toute séquence de k opérations sur n éléments s'exécute en O(k · α(n)), où α est la réciproque de la fonction d'Ackermann (≤ 4 en pratique)."
+        },
+        {
+          "nom": "Kruskal vs Prim",
+          "definition": "Kruskal trie toutes les arêtes et ajoute une arête si elle relie deux composantes distinctes (Union-Find) — idéal sur liste d'arêtes ou graphe creux. Prim fait croître un unique arbre depuis une racine en choisissant toujours l'arête de coupe minimale (tas min) — proche de Dijkstra."
+        }
+      ],
+      "complexites": [
+        {
+          "algorithme": "Union-Find (compression + rang)",
+          "temps": "O(α(n)) amorti/op",
+          "espace": "Θ(n)"
+        },
+        {
+          "algorithme": "Kruskal",
+          "temps": "O(m log m) = O(m log n)",
+          "espace": "Θ(n + m)"
+        },
+        {
+          "algorithme": "Prim (tas binaire min)",
+          "temps": "O((n + m) log n)",
+          "espace": "Θ(n + m)"
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "ascii",
+          "titre": "Sélection gloutonne de Kruskal",
+          "contenu": "Arêtes triées par poids croissant :\n  {0,1}:1 -> ACCEPTÉ (0 et 1 distincts)\n  {2,4}:1 -> ACCEPTÉ\n  {0,2}:2 -> ACCEPTÉ\n  {2,3}:2 -> ACCEPTÉ\n  {3,5}:3 -> ACCEPTÉ  (5 = n - 1 arêtes => TERMINÉ ! Poids = 9)\n  {0,3}:4, {1,3}:5, {2,5}:6 -> IGNORÉES (formeraient un cycle)"
+        },
+        {
+          "type": "svg",
+          "titre": "Arbre couvrant de poids minimal (ACPM)",
+          "contenu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 220\" font-family=\"monospace\" font-size=\"12\">\n  <rect width=\"600\" height=\"220\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"300\" y=\"24\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">Arbre couvrant de poids minimal (ACPM) — Poids total = 9</text>\n  <!-- aretes hors ACPM -->\n  <line x1=\"120\" y1=\"155\" x2=\"290\" y2=\"155\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/><text x=\"205\" y=\"172\" text-anchor=\"middle\" fill=\"#64748b\">5 (rejeté)</text>\n  <line x1=\"290\" y1=\"65\" x2=\"470\" y2=\"155\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/><text x=\"405\" y=\"100\" text-anchor=\"middle\" fill=\"#64748b\">6 (rejeté)</text>\n  <line x1=\"120\" y1=\"65\" x2=\"290\" y2=\"155\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/><text x=\"180\" y=\"125\" text-anchor=\"middle\" fill=\"#64748b\">4 (rejeté)</text>\n  <!-- aretes ACPM -->\n  <line x1=\"120\" y1=\"65\" x2=\"120\" y2=\"155\" stroke=\"#0f766e\" stroke-width=\"4\"/><text x=\"102\" y=\"114\" fill=\"#0f766e\" font-weight=\"bold\">1</text>\n  <line x1=\"120\" y1=\"65\" x2=\"290\" y2=\"65\" stroke=\"#0f766e\" stroke-width=\"4\"/><text x=\"205\" y=\"55\" text-anchor=\"middle\" fill=\"#0f766e\" font-weight=\"bold\">2</text>\n  <line x1=\"290\" y1=\"65\" x2=\"290\" y2=\"155\" stroke=\"#0f766e\" stroke-width=\"4\"/><text x=\"306\" y=\"114\" fill=\"#0f766e\" font-weight=\"bold\">2</text>\n  <line x1=\"290\" y1=\"155\" x2=\"470\" y2=\"155\" stroke=\"#0f766e\" stroke-width=\"4\"/><text x=\"380\" y=\"172\" text-anchor=\"middle\" fill=\"#0f766e\" font-weight=\"bold\">3</text>\n  <line x1=\"290\" y1=\"65\" x2=\"470\" y2=\"65\" stroke=\"#0f766e\" stroke-width=\"4\"/><text x=\"380\" y=\"55\" text-anchor=\"middle\" fill=\"#0f766e\" font-weight=\"bold\">1</text>\n  <!-- sommets -->\n  <circle cx=\"120\" cy=\"65\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"120\" y=\"69\" text-anchor=\"middle\" font-weight=\"bold\">0</text>\n  <circle cx=\"120\" cy=\"155\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"120\" y=\"159\" text-anchor=\"middle\" font-weight=\"bold\">1</text>\n  <circle cx=\"290\" cy=\"65\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"290\" y=\"69\" text-anchor=\"middle\" font-weight=\"bold\">2</text>\n  <circle cx=\"290\" cy=\"155\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"290\" y=\"159\" text-anchor=\"middle\" font-weight=\"bold\">3</text>\n  <circle cx=\"470\" cy=\"65\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"470\" y=\"69\" text-anchor=\"middle\" font-weight=\"bold\">4</text>\n  <circle cx=\"470\" cy=\"155\" r=\"18\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/><text x=\"470\" y=\"159\" text-anchor=\"middle\" font-weight=\"bold\">5</text>\n  <text x=\"300\" y=\"205\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">5 = n - 1 arêtes sélectionnées (trait vert) : {0,1}:1, {2,4}:1, {0,2}:2, {2,3}:2, {3,5}:3</text>\n</svg>"
+        }
+      ],
+      "animation": {
+        "titre": "Trace de Kruskal pas à pas",
+        "frames": [
+          {
+            "step": 0,
+            "arete": null,
+            "action": "6 composantes isolées",
+            "acpm": [],
+            "poids_total": 0
+          },
+          {
+            "step": 1,
+            "arete": [
+              0,
+              1,
+              1
+            ],
+            "action": "Acceptée : fusionne {0} et {1}",
+            "acpm": [
+              [
+                0,
+                1
+              ]
+            ],
+            "poids_total": 1
+          },
+          {
+            "step": 2,
+            "arete": [
+              2,
+              4,
+              1
+            ],
+            "action": "Acceptée : fusionne {2} et {4}",
+            "acpm": [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                4
+              ]
+            ],
+            "poids_total": 2
+          },
+          {
+            "step": 3,
+            "arete": [
+              0,
+              2,
+              2
+            ],
+            "action": "Acceptée : fusionne {0,1} et {2,4}",
+            "acpm": [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "poids_total": 4
+          },
+          {
+            "step": 4,
+            "arete": [
+              2,
+              3,
+              2
+            ],
+            "action": "Acceptée : fusionne {0,1,2,4} et {3}",
+            "acpm": [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "poids_total": 6
+          },
+          {
+            "step": 5,
+            "arete": [
+              3,
+              5,
+              3
+            ],
+            "action": "Acceptée : fusionne tout ! n-1=5 arêtes atteintes.",
+            "acpm": [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                5
+              ]
+            ],
+            "poids_total": 9
+          }
+        ]
+      },
+      "blocs_de_code": [
+        {
+          "id": "ch08_c_kruskal_prim",
+          "titre": "Union-Find, Kruskal (qsort) et Prim (tas min) en C",
+          "langage": "c",
+          "complexite_temps": "O(m log m) / O((n+m) log n)",
+          "complexite_espace": "O(n + m)",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct { int u, v; int w; } Arete;\n\n/* ---------- 1. UNION-FIND (compression + union par rang) ---------- */\ntypedef struct { int *parent; int *rang; int n; } UnionFind;\n\nstatic UnionFind uf_creer(int n) {\n    UnionFind uf = { malloc((size_t)n * sizeof(int)), calloc((size_t)n, sizeof(int)), n };\n    for (int i = 0; i < n; i++) uf.parent[i] = i;\n    return uf;\n}\nstatic int uf_find(UnionFind *uf, int x) {\n    if (uf->parent[x] != x) uf->parent[x] = uf_find(uf, uf->parent[x]);\n    return uf->parent[x];\n}\nstatic bool uf_union(UnionFind *uf, int x, int y) {\n    int rx = uf_find(uf, x), ry = uf_find(uf, y);\n    if (rx == ry) return false;\n    if (uf->rang[rx] < uf->rang[ry]) uf->parent[rx] = ry;\n    else if (uf->rang[rx] > uf->rang[ry]) uf->parent[ry] = rx;\n    else { uf->parent[ry] = rx; uf->rang[rx]++; }\n    return true;\n}\nstatic void uf_liberer(UnionFind *uf) { free(uf->parent); free(uf->rang); }\n\n/* ---------- 2. KRUSKAL ---------- */\nstatic int cmp_aretes(const void *a, const void *b) {\n    const Arete *x = (const Arete *)a, *y = (const Arete *)b;\n    return (x->w > y->w) - (x->w < y->w); /* évite l'overflow de x->w - y->w */\n}\n\nlong long kruskal(int n, Arete *aretes, int m, Arete *mst_out, int *nb_retenues) {\n    qsort(aretes, (size_t)m, sizeof(Arete), cmp_aretes);\n    UnionFind uf = uf_creer(n);\n    long long total = 0;\n    int k = 0;\n    for (int i = 0; i < m && k < n - 1; i++) {\n        if (uf_union(&uf, aretes[i].u, aretes[i].v)) {\n            mst_out[k++] = aretes[i];\n            total += aretes[i].w;\n        }\n    }\n    uf_liberer(&uf);\n    *nb_retenues = k;\n    return total;\n}\n\n/* ---------- 3. PRIM (tas binaire min) ---------- */\ntypedef struct Noeud { int v, w; struct Noeud *suiv; } Noeud;\ntypedef struct { int n; Noeud **adj; } GrapheP;\ntypedef struct { int w, v; } ItemP;\n\nstatic void prim_push(ItemP *h, int *sz, int w, int v) {\n    int i = (*sz)++;\n    h[i] = (ItemP){w, v};\n    while (i > 0) {\n        int p = (i - 1) / 2;\n        if (h[p].w <= h[i].w) break;\n        ItemP t = h[p]; h[p] = h[i]; h[i] = t;\n        i = p;\n    }\n}\nstatic ItemP prim_pop(ItemP *h, int *sz) {\n    ItemP r = h[0];\n    h[0] = h[--(*sz)];\n    int i = 0;\n    while (true) {\n        int g = 2*i+1, d = 2*i+2, b = i;\n        if (g < *sz && h[g].w < h[b].w) b = g;\n        if (d < *sz && h[d].w < h[b].w) b = d;\n        if (b == i) break;\n        ItemP t = h[i]; h[i] = h[b]; h[b] = t;\n        i = b;\n    }\n    return r;\n}\n\nlong long prim(const GrapheP *g, int depart, int *nb_sommets_atteints) {\n    bool *dans_arbre = calloc((size_t)g->n, sizeof(bool));\n    int cap = 0;\n    for (int u = 0; u < g->n; u++)\n        for (Noeud *c = g->adj[u]; c; c = c->suiv) cap++;\n    ItemP *tas = malloc((size_t)(cap + 1) * sizeof(ItemP));\n    int sz = 0;\n    long long total = 0;\n    int pris = 0;\n\n    prim_push(tas, &sz, 0, depart);\n    while (sz > 0 && pris < g->n) {\n        ItemP cur = prim_pop(tas, &sz);\n        if (dans_arbre[cur.v]) continue;\n        dans_arbre[cur.v] = true;\n        total += cur.w;\n        pris++;\n        for (Noeud *c = g->adj[cur.v]; c; c = c->suiv)\n            if (!dans_arbre[c->v]) prim_push(tas, &sz, c->w, c->v);\n    }\n    free(dans_arbre);\n    free(tas);\n    *nb_sommets_atteints = pris;\n    return total;\n}\n\nstatic void add_undir(GrapheP *g, int u, int v, int w) {\n    Noeud *a = malloc(sizeof(Noeud)); a->v = v; a->w = w; a->suiv = g->adj[u]; g->adj[u] = a;\n    Noeud *b = malloc(sizeof(Noeud)); b->v = u; b->w = w; b->suiv = g->adj[v]; g->adj[v] = b;\n}\n\nint main(void) {\n    Arete e[] = {{0,1,1},{2,4,1},{0,2,2},{2,3,2},{3,5,3},{0,3,4},{1,3,5},{2,5,6}};\n    Arete mst[5]; int nb = 0;\n    long long pk = kruskal(6, e, 8, mst, &nb);\n    GrapheP g = { 6, calloc(6, sizeof(Noeud *)) };\n    for (int i = 0; i < 8; i++) add_undir(&g, e[i].u, e[i].v, e[i].w);\n    int pris = 0;\n    long long pp = prim(&g, 0, &pris);\n    printf(\"Kruskal = %lld (%d aretes), Prim = %lld (%d sommets)\\n\", pk, nb, pp, pris);\n    for (int i = 0; i < 6; i++) {\n        Noeud *c = g.adj[i]; while (c) { Noeud *t = c->suiv; free(c); c = t; }\n    }\n    free(g.adj);\n    return 0;\n}"
+        },
+        {
+          "id": "ch08_ocaml_kruskal_prim",
+          "titre": "Union-Find, Kruskal et Prim en OCaml",
+          "langage": "ocaml",
+          "complexite_temps": "O(m log m) / O((n+m) log n)",
+          "complexite_espace": "O(n + m)",
+          "code": "(* Module Union-Find réutilisable *)\ntype uf = { parent : int array; rang : int array }\n\nlet uf_creer n = { parent = Array.init n (fun i -> i); rang = Array.make n 0 }\n\nlet rec uf_find uf x =\n  if uf.parent.(x) <> x then uf.parent.(x) <- uf_find uf uf.parent.(x);\n  uf.parent.(x)\n\nlet uf_union uf x y =\n  let rx = uf_find uf x and ry = uf_find uf y in\n  if rx = ry then false\n  else begin\n    if uf.rang.(rx) < uf.rang.(ry) then uf.parent.(rx) <- ry\n    else if uf.rang.(rx) > uf.rang.(ry) then uf.parent.(ry) <- rx\n    else begin uf.parent.(ry) <- rx; uf.rang.(rx) <- uf.rang.(rx) + 1 end;\n    true\n  end\n\n(* Kruskal : retourne (poids_total, liste_aretes_acpm) *)\nlet kruskal (n : int) (aretes : (int * int * int) list) : int * (int * int * int) list =\n  let triees = List.sort (fun (_, _, w1) (_, _, w2) -> compare w1 w2) aretes in\n  let uf = uf_creer n in\n  List.fold_left (fun (tot, acc) ((u, v, w) as e) ->\n    if uf_union uf u v then (tot + w, e :: acc) else (tot, acc)\n  ) (0, []) triees\n\n(* Prim avec Set *)\nmodule PQ = Set.Make(struct\n  type t = int * int (* (poids_arete, sommet) *)\n  let compare = compare\nend)\n\nlet prim (g : (int * int) list array) (depart : int) : int =\n  let n = Array.length g in\n  let pris = Array.make n false in\n  let rec boucle pq tot nb =\n    if nb = n then tot\n    else match PQ.min_elt_opt pq with\n    | None -> tot\n    | Some (w, u) ->\n      let pq' = PQ.remove (w, u) pq in\n      if pris.(u) then boucle pq' tot nb\n      else begin\n        pris.(u) <- true;\n        let pq'' =\n          List.fold_left (fun acc (v, wv) ->\n            if not pris.(v) then PQ.add (wv, v) acc else acc\n          ) pq' g.(u)\n        in\n        boucle pq'' (tot + w) (nb + 1)\n      end\n  in\n  boucle (PQ.singleton (0, depart)) 0 0\n\nlet () =\n  let aretes = [(0,1,1);(2,4,1);(0,2,2);(2,3,2);(3,5,3);(0,3,4);(1,3,5);(2,5,6)] in\n  let pk, mst = kruskal 6 aretes in\n  assert (pk = 9 && List.length mst = 5);\n  let g = Array.make 6 [] in\n  List.iter (fun (u,v,w) -> g.(u) <- (v,w)::g.(u); g.(v) <- (u,w)::g.(v)) aretes;\n  assert (prim g 0 = 9)"
+        }
+      ]
+    },
+    {
+      "id": "ch09_outils",
+      "titre": "9. Boîte à outils : structures auxiliaires indispensables en C et OCaml",
+      "perimetre": "mp2i_socle",
+      "objectifs": [
+        "Savoir recoder sans bibliothèque externe une file circulaire, une pile dynamique et un tas binaire min.",
+        "Maîtriser la différence de coût mémoire/pile d'exécution entre C et OCaml."
+      ],
+      "notions_cles": [
+        {
+          "nom": "File circulaire vs file à tableau simple",
+          "definition": "En BFS sur graphe, on enfile chaque sommet au plus une fois donc un tableau linéaire de taille n suffit. Si on ré-enfile dynamiquement (ex: algorithme de SPFA, file circulaire générale), utiliser tete = (tete + 1) % cap et queue = (queue + 1) % cap."
+        },
+        {
+          "nom": "Tas binaire min en tableau",
+          "definition": "Arbre binaire presque complet stocké dans un tableau indexé à partir de 0 : parent(i) = (i - 1) / 2, fils gauche = 2i + 1, fils droit = 2i + 2. Insertion (sift-up) et extraction du min (sift-down) en O(log n)."
+        },
+        {
+          "nom": "Risque de Stack Overflow",
+          "definition": "Un graphe chemin de 10⁵ sommets dépasse la pile d'appels par défaut sur de nombreuses machines en DFS récursif (C ou OCaml). Toujours connaître la version itérative avec pile explicite !"
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "ascii",
+          "titre": "Représentation en tableau d'un tas binaire min",
+          "contenu": "Arbre :        2(idx 0)\n             /          \\\n         5(idx 1)      4(idx 2)\n         /     \\\n     9(idx 3)  7(idx 4)\nTableau : [ 2 | 5 | 4 | 9 | 7 ]\nparent(i)=(i-1)/2, gauche(i)=2i+1, droit(i)=2i+2"
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "ch09_ocaml_tas_min",
+          "titre": "Tas binaire min générique codé à la main en OCaml (indispensable à l'oral)",
+          "langage": "ocaml",
+          "complexite_temps": "push/pop O(log n)",
+          "complexite_espace": "O(n)",
+          "code": "type 'a tas_min = {\n  mutable data : 'a array;\n  mutable size : int;\n  cmp : 'a -> 'a -> int;\n  dummy : 'a;\n}\n\nlet creer_tas cap cmp dummy =\n  { data = Array.make (max 1 cap) dummy; size = 0; cmp; dummy }\n\nlet echanger a i j =\n  let tmp = a.(i) in a.(i) <- a.(j); a.(j) <- tmp\n\nlet aggrandir t =\n  let nd = Array.make (2 * Array.length t.data) t.dummy in\n  Array.blit t.data 0 nd 0 t.size;\n  t.data <- nd\n\nlet push t x =\n  if t.size = Array.length t.data then aggrandir t;\n  let i = ref t.size in\n  t.data.(!i) <- x;\n  t.size <- t.size + 1;\n  while !i > 0 do\n    let p = (!i - 1) / 2 in\n    if t.cmp t.data.(p) t.data.(!i) <= 0 then i := 0\n    else begin echanger t.data p !i; i := p end\n  done\n\nlet pop t =\n  if t.size = 0 then failwith \"tas vide\";\n  let res = t.data.(0) in\n  t.size <- t.size - 1;\n  t.data.(0) <- t.data.(t.size);\n  let i = ref 0 in\n  let fini = ref false in\n  while not !fini do\n    let g = 2 * !i + 1 and d = 2 * !i + 2 in\n    let best = ref !i in\n    if g < t.size && t.cmp t.data.(g) t.data.(!best) < 0 then best := g;\n    if d < t.size && t.cmp t.data.(d) t.data.(!best) < 0 then best := d;\n    if !best = !i then fini := true\n    else begin echanger t.data !i !best; i := !best end\n  done;\n  res\n\nlet () =\n  let t = creer_tas 4 compare 0 in\n  List.iter (push t) [9; 2; 7; 4; 5];\n  assert (pop t = 2 && pop t = 4 && pop t = 5)"
+        },
+        {
+          "id": "ch09_c_file_circulaire",
+          "titre": "File circulaire dynamique en C (pour tout algorithme de file)",
+          "langage": "c",
+          "complexite_temps": "amorti O(1) par opération",
+          "complexite_espace": "O(taille_max)",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct {\n    int *buf;\n    size_t tete, queue, taille, cap;\n} FileCirc;\n\nFileCirc fc_creer(size_t cap) {\n    if (cap == 0) cap = 4;\n    FileCirc f = { malloc(cap * sizeof(int)), 0, 0, 0, cap };\n    return f;\n}\n\nvoid fc_enfiler(FileCirc *f, int x) {\n    if (f->taille == f->cap) {\n        size_t ncap = f->cap * 2;\n        int *nbuf = malloc(ncap * sizeof(int));\n        for (size_t i = 0; i < f->taille; i++) {\n            nbuf[i] = f->buf[(f->tete + i) % f->cap];\n        }\n        free(f->buf);\n        f->buf = nbuf;\n        f->tete = 0;\n        f->queue = f->taille;\n        f->cap = ncap;\n    }\n    f->buf[f->queue] = x;\n    f->queue = (f->queue + 1) % f->cap;\n    f->taille++;\n}\n\nint fc_defiler(FileCirc *f) {\n    int x = f->buf[f->tete];\n    f->tete = (f->tete + 1) % f->cap;\n    f->taille--;\n    return x;\n}\n\nvoid fc_liberer(FileCirc *f) { free(f->buf); }\n\nint main(void) {\n    FileCirc f = fc_creer(2);\n    for (int i = 0; i < 6; i++) fc_enfiler(&f, i * 10);\n    while (f.taille > 0) printf(\"%d \", fc_defiler(&f));\n    putchar('\\n');\n    fc_liberer(&f);\n    return 0;\n}"
+        }
+      ]
+    },
+    {
+      "id": "ch10_patrons_concours",
+      "titre": "10. Patrons classiques de concours (Grilles 2D, graphes d'états et 2-SAT)",
+      "perimetre": "mp2i_socle_et_mpi",
+      "objectifs": [
+        "Parcourir un labyrinthe/grille 2D en graphe implicite sans construire explicitement les listes.",
+        "Modéliser un problème avec contraintes par un graphe produit (sommet étendu = (u, etat)).",
+        "Résoudre une formule 2-CNF (2-SAT) en temps linéaire via le graphe des implications et Kosaraju."
+      ],
+      "notions_cles": [
+        {
+          "nom": "Graphe implicite (grille H × W)",
+          "definition": "Chaque case libre (r, c) est un sommet ; ses voisins sont les 4 cases adjacentes valides via les tableaux de déplacements dr = {-1, 1, 0, 0}, dc = {0, 0, -1, 1}. Gains majeurs en mémoire et simplicité."
+        },
+        {
+          "nom": "Graphe d'états (sommet produit)",
+          "definition": "Exemple type : plus court chemin en pouvant ignorer (ou diviser par 2) le poids d'au plus K arcs. On duplique chaque sommet u en (u, k) pour k ∈ [0, K]. Un arc (u, v, w) engendre (u, k) -> (v, k) de poids w et (u, k) -> (v, k+1) de poids 0 (si k < K). Puis on lance simplement Dijkstra sur ce graphe de taille n(K+1) !"
+        },
+        {
+          "nom": "2-SAT via les CFC",
+          "definition": "Pour chaque variable x_i, deux sommets : x_i (indice 2i) et ¬x_i (indice 2i+1). Chaque clause (a ∨ b) équivaut aux deux implications (¬a ⇒ b) et (¬b ⇒ a). La formule est satisfiable ⟺ aucune variable x_i n'est dans la même CFC que ¬x_i. Affectation : x_i = vrai ssi num_CFC(x_i) > num_CFC(¬x_i) dans l'ordre topologique de Kosaraju."
+        }
+      ],
+      "illustrations": [
+        {
+          "type": "svg",
+          "titre": "BFS sur une grille 2D implicite",
+          "contenu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 190\" font-family=\"monospace\" font-size=\"13\">\n  <rect width=\"460\" height=\"190\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"230\" y=\"22\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f172a\">Grille 2D vue comme un graphe implicite (4 voisins)</text>\n  <!-- Grille 4x5 -->\n  <g transform=\"translate(80,40)\">\n    <!-- row 0 -->\n    <rect x=\"0\" y=\"0\" width=\"44\" height=\"32\" fill=\"#2563eb\" stroke=\"#94a3b8\"/><text x=\"22\" y=\"21\" text-anchor=\"middle\" fill=\"#fff\">S(0)</text>\n    <rect x=\"44\" y=\"0\" width=\"44\" height=\"32\" fill=\"#dbeafe\" stroke=\"#94a3b8\"/><text x=\"66\" y=\"21\" text-anchor=\"middle\">1</text>\n    <rect x=\"88\" y=\"0\" width=\"44\" height=\"32\" fill=\"#334155\" stroke=\"#94a3b8\"/><text x=\"110\" y=\"21\" text-anchor=\"middle\" fill=\"#fff\">#</text>\n    <rect x=\"132\" y=\"0\" width=\"44\" height=\"32\" fill=\"#fff\" stroke=\"#94a3b8\"/><text x=\"154\" y=\"21\" text-anchor=\"middle\">.</text>\n    <rect x=\"176\" y=\"0\" width=\"44\" height=\"32\" fill=\"#fff\" stroke=\"#94a3b8\"/><text x=\"198\" y=\"21\" text-anchor=\"middle\">.</text>\n    <!-- row 1 -->\n    <rect x=\"0\" y=\"32\" width=\"44\" height=\"32\" fill=\"#dbeafe\" stroke=\"#94a3b8\"/><text x=\"22\" y=\"53\" text-anchor=\"middle\">1</text>\n    <rect x=\"44\" y=\"32\" width=\"44\" height=\"32\" fill=\"#ccfbf1\" stroke=\"#94a3b8\"/><text x=\"66\" y=\"53\" text-anchor=\"middle\">2</text>\n    <rect x=\"88\" y=\"32\" width=\"44\" height=\"32\" fill=\"#fef3c7\" stroke=\"#94a3b8\"/><text x=\"110\" y=\"53\" text-anchor=\"middle\">3</text>\n    <rect x=\"132\" y=\"32\" width=\"44\" height=\"32\" fill=\"#fce7f3\" stroke=\"#94a3b8\"/><text x=\"154\" y=\"53\" text-anchor=\"middle\">4</text>\n    <rect x=\"176\" y=\"32\" width=\"44\" height=\"32\" fill=\"#334155\" stroke=\"#94a3b8\"/><text x=\"198\" y=\"53\" text-anchor=\"middle\" fill=\"#fff\">#</text>\n    <!-- row 2 -->\n    <rect x=\"0\" y=\"64\" width=\"44\" height=\"32\" fill=\"#334155\" stroke=\"#94a3b8\"/><text x=\"22\" y=\"85\" text-anchor=\"middle\" fill=\"#fff\">#</text>\n    <rect x=\"44\" y=\"64\" width=\"44\" height=\"32\" fill=\"#fef3c7\" stroke=\"#94a3b8\"/><text x=\"66\" y=\"85\" text-anchor=\"middle\">3</text>\n    <rect x=\"88\" y=\"64\" width=\"44\" height=\"32\" fill=\"#334155\" stroke=\"#94a3b8\"/><text x=\"110\" y=\"85\" text-anchor=\"middle\" fill=\"#fff\">#</text>\n    <rect x=\"132\" y=\"64\" width=\"44\" height=\"32\" fill=\"#e0e7ff\" stroke=\"#94a3b8\"/><text x=\"154\" y=\"85\" text-anchor=\"middle\">5</text>\n    <rect x=\"176\" y=\"64\" width=\"44\" height=\"32\" fill=\"#16a3a4\" stroke=\"#94a3b8\"/><text x=\"198\" y=\"85\" text-anchor=\"middle\" fill=\"#fff\">E(6)</text>\n  </g>\n  <text x=\"355\" y=\"75\" text-anchor=\"middle\" font-size=\"11\" fill=\"#334155\">dr = {-1, 1, 0, 0}</text>\n  <text x=\"355\" y=\"95\" text-anchor=\"middle\" font-size=\"11\" fill=\"#334155\">dc = {0, 0, -1, 1}</text>\n  <text x=\"355\" y=\"120\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f766e\">dist(S, E) = 6</text>\n  <text x=\"230\" y=\"168\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Pas besoin de construire les listes : O(H·W) temps et espace</text>\n</svg>"
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "id": "ch10_c_bfs_grille",
+          "titre": "BFS sur un labyrinthe 2D (graphe implicite) en C",
+          "langage": "c",
+          "complexite_temps": "Θ(H · W)",
+          "complexite_espace": "Θ(H · W)",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct { int r, c; } Pos;\n\nint bfs_labyrinthe(int H, int W, const char *grille[], Pos dep, Pos arr) {\n    int total = H * W;\n    int *dist = malloc((size_t)total * sizeof(int));\n    Pos *file = malloc((size_t)total * sizeof(Pos));\n    for (int i = 0; i < total; i++) dist[i] = -1;\n\n    const int dr[4] = {-1, 1, 0, 0};\n    const int dc[4] = {0, 0, -1, 1};\n\n    int tete = 0, queue = 0;\n    dist[dep.r * W + dep.c] = 0;\n    file[queue++] = dep;\n\n    while (tete < queue) {\n        Pos u = file[tete++];\n        if (u.r == arr.r && u.c == arr.c) break;\n        for (int k = 0; k < 4; k++) {\n            int nr = u.r + dr[k], nc = u.c + dc[k];\n            if (nr < 0 || nr >= H || nc < 0 || nc >= W) continue;\n            if (grille[nr][nc] == '#') continue;\n            int idx = nr * W + nc;\n            if (dist[idx] == -1) {\n                dist[idx] = dist[u.r * W + u.c] + 1;\n                file[queue++] = (Pos){nr, nc};\n            }\n        }\n    }\n    int ans = dist[arr.r * W + arr.c];\n    free(dist);\n    free(file);\n    return ans;\n}\n\nint main(void) {\n    const char *laby[3] = {\n        \"S.#..\",\n        \"....#\",\n        \"#.#.E\"\n    };\n    int d = bfs_labyrinthe(3, 5, laby, (Pos){0, 0}, (Pos){2, 4});\n    printf(\"Distance minimale S -> E : %d\\n\", d);\n    return 0;\n}"
+        },
+        {
+          "id": "ch10_ocaml_2sat",
+          "titre": "Solveur 2-SAT complet en OCaml via Kosaraju",
+          "langage": "ocaml",
+          "complexite_temps": "Θ(n + c) (n variables, c clauses)",
+          "complexite_espace": "Θ(n + c)",
+          "code": "(* Encodage des littéraux : var i -> 2*i (positif), 2*i + 1 (négatif).\n   Négation d'un littéral l : l lxor 1 *)\nlet lit_pos i = 2 * i\nlet lit_neg i = 2 * i + 1\nlet neg l = l lxor 1\n\nlet resoudre_2sat (nb_vars : int) (clauses : (int * int) list) : bool array option =\n  let n = 2 * nb_vars in\n  let g = Array.make n [] in\n  List.iter (fun (a, b) ->\n    g.(neg a) <- b :: g.(neg a);\n    g.(neg b) <- a :: g.(neg b)\n  ) clauses;\n  (* Kosaraju : comp.(u) est croissant dans l'ordre topologique du condensé *)\n  let vu = Array.make n false in\n  let ordre = ref [] in\n  let rec dfs1 u =\n    vu.(u) <- true;\n    List.iter (fun v -> if not vu.(v) then dfs1 v) g.(u);\n    ordre := u :: !ordre\n  in\n  for u = 0 to n - 1 do if not vu.(u) then dfs1 u done;\n  let gt = Array.make n [] in\n  for u = 0 to n - 1 do List.iter (fun v -> gt.(v) <- u :: gt.(v)) g.(u) done;\n  let comp = Array.make n (-1) in\n  let nb = ref 0 in\n  let rec dfs2 u =\n    comp.(u) <- !nb;\n    List.iter (fun v -> if comp.(v) = -1 then dfs2 v) gt.(u)\n  in\n  List.iter (fun u -> if comp.(u) = -1 then (dfs2 u; incr nb)) !ordre;\n  let ok = ref true in\n  let val_vars = Array.make nb_vars false in\n  for i = 0 to nb_vars - 1 do\n    if comp.(lit_pos i) = comp.(lit_neg i) then ok := false\n    else val_vars.(i) <- comp.(lit_pos i) > comp.(lit_neg i)\n  done;\n  if !ok then Some val_vars else None\n\nlet () =\n  (* Exemple : (x0 ∨ x1) ∧ (¬x0 ∨ x1) ∧ (¬x1 ∨ ¬x2) *)\n  let clauses = [\n    (lit_pos 0, lit_pos 1);\n    (lit_neg 0, lit_pos 1);\n    (lit_neg 1, lit_neg 2);\n  ] in\n  match resoudre_2sat 3 clauses with\n  | Some vals ->\n    assert vals.(1);       (* x1 doit être vrai *)\n    assert (not vals.(2))  (* donc x2 doit être faux *)\n  | None -> assert false"
+        }
+      ]
+    }
+  ],
+  "annexe_complexites": [
+    {
+      "algorithme": "BFS",
+      "programme": "MP2I",
+      "hypothese": "non pondéré (ou poids = 1)",
+      "temps_listes": "Θ(n + m)",
+      "temps_matrice": "Θ(n²)",
+      "espace": "Θ(n)"
+    },
+    {
+      "algorithme": "DFS (+ cycle, CC, biparti)",
+      "programme": "MP2I",
+      "hypothese": "quelconque",
+      "temps_listes": "Θ(n + m)",
+      "temps_matrice": "Θ(n²)",
+      "espace": "Θ(n)"
+    },
+    {
+      "algorithme": "Tri topologique (DFS / Kahn)",
+      "programme": "MP2I",
+      "hypothese": "DAG",
+      "temps_listes": "Θ(n + m)",
+      "temps_matrice": "Θ(n²)",
+      "espace": "Θ(n)"
+    },
+    {
+      "algorithme": "PCC dans un DAG (DP)",
+      "programme": "MP2I/MPI",
+      "hypothese": "DAG, poids ∈ ℝ",
+      "temps_listes": "Θ(n + m)",
+      "temps_matrice": "Θ(n²)",
+      "espace": "Θ(n)"
+    },
+    {
+      "algorithme": "Kosaraju / Tarjan (CFC)",
+      "programme": "MPI",
+      "hypothese": "orienté",
+      "temps_listes": "Θ(n + m)",
+      "temps_matrice": "Θ(n²)",
+      "espace": "Θ(n+m) / Θ(n)"
+    },
+    {
+      "algorithme": "Dijkstra (tas binaire)",
+      "programme": "MPI",
+      "hypothese": "poids ≥ 0",
+      "temps_listes": "O((n + m) log n)",
+      "temps_matrice": "Θ(n²) (sans tas)",
+      "espace": "Θ(n + m)"
+    },
+    {
+      "algorithme": "Bellman-Ford",
+      "programme": "MPI",
+      "hypothese": "poids ∈ ℝ (détecte cycles < 0)",
+      "temps_listes": "O(n · m)",
+      "temps_matrice": "Θ(n³)",
+      "espace": "Θ(n)"
+    },
+    {
+      "algorithme": "Floyd-Warshall",
+      "programme": "MPI",
+      "hypothese": "toutes paires, poids ∈ ℝ",
+      "temps_listes": "Θ(n³)",
+      "temps_matrice": "Θ(n³)",
+      "espace": "Θ(n²)"
+    },
+    {
+      "algorithme": "Kruskal (+ Union-Find)",
+      "programme": "MPI",
+      "hypothese": "non orienté connexe",
+      "temps_listes": "O(m log m)",
+      "temps_matrice": "O(n² log n)",
+      "espace": "Θ(n + m)"
+    },
+    {
+      "algorithme": "Prim (tas binaire)",
+      "programme": "MPI",
+      "hypothese": "non orienté connexe",
+      "temps_listes": "O((n + m) log n)",
+      "temps_matrice": "Θ(n²) (sans tas)",
+      "espace": "Θ(n + m)"
+    }
+  ],
+  "annexe_pieges_concours": [
+    "BFS : marquer un sommet visité au moment de l'ENFILEMENT, pas du défilement.",
+    "DFS cycle non orienté : ne pas confondre l'arête vers parent[u] avec un cycle.",
+    "DFS cycle orienté : utiliser 3 couleurs (Blanc/Gris/Noir) ; tomber sur un sommet NOIR n'est PAS un cycle (c'est un arc avant ou croisé).",
+    "Débordement d'entier en C : ne jamais utiliser INT_MAX directement puis faire dist[u] + w ; utiliser LLONG_MAX / 4 et tester dist[u] < INF.",
+    "Comparateur qsort en C : écrire (x->w > y->w) - (x->w < y->w) plutôt que x->w - y->w (overflow si poids négatifs/grands).",
+    "Dijkstra : ne fonctionne PAS avec des poids négatifs ; en lazy deletion, ne jamais oublier `if (d > dist[u]) continue;`.",
+    "Floyd-Warshall : la boucle k (sommet intermédiaire) doit impérativement être la boucle EXTERNE.",
+    "Bellman-Ford : une n-ième passe détecte les cycles absorbants atteignables depuis la source s (pour tous les cycles du graphe, initialiser toutes les dist à 0).",
+    "Graphe potentiellement non connexe : boucler `for (u = 0; u < n; u++)` pour DFS, composantes connexes, tri topologique, Kosaraju et Tarjan.",
+    "Mémoire en C : libérer chaque maillon de liste chaînée avant de libérer le tableau adj et la structure Graphe."
+  ]
+}

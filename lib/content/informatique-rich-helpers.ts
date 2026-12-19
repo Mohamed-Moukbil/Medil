@@ -77,16 +77,18 @@ function wrapBareMathOutsideSegments(value: string): string {
  */
 function derefStarsToTypographic(value: string): string {
   return value
-    // `Node **head`, `(int **)` : `**` précédé d’un identifiant et d’une
-    // espace, suivi d’une espace ou d’une parenthèse fermante.
-    .replace(/([A-Za-z_]\w* )(\*\*)(?=[\s)])/g, "$1∗∗")
-    // `**pp =`, `**head à`, `int **pp` si… : `**` suivi d’un identifiant
-    // puis d’un signe ou d’un mot-outil — sauf si une fermeture de gras
-    // `**` suit dans la même ligne (alors c’est un vrai `**gras**`).
+    // `Node **head`, `(int **)`, `` `Noeud **` `` : `**` précédé d’un
+    // identifiant et d’une espace, suivi d’une espace, d’une parenthèse
+    // fermante ou d’un backtick fermant.
+    .replace(/([A-Za-z_]\w* )(\*\*)(?=[\s)`])/g, "$1∗∗")
+    // `**pp =`, `**head à`, `` `int **dp`. ``, `int **pp` si… : `**` suivi
+    // d’un identifiant puis d’un signe ou d’un mot-outil — sauf si une
+    // fermeture de gras `**` suit dans la même ligne (alors c’est un vrai
+    // `**gras**`).
     // (Pas de `\b` autour des mots-outils : `\b`/`\w` sont ASCII en JS et
     // « à » n’y est pas un caractère de mot — séparateur explicite requis.)
     .replace(
-      /(\s|^|=|\()(\*\*)(?=[A-Za-z_]\w*`?\s*(?:\+=|=|;|,|:|\)|\*(?=\s)|(?:à|pour|permet|si)(?=[\s.,;:)]|$)))/g,
+      /(\s|^|=|\()(\*\*)(?=[A-Za-z_]\w*`?\s*(?:\+=|=|;|,|:|\)|\.|\*(?=\s)|(?:à|pour|permet|si|Si)(?=[\s.,;:)]|$)))/g,
       (match, prefix: string, _stars: string, offset: number, whole: string) => {
         const after = whole.slice(offset + match.length, offset + match.length + 80);
         return /^(?:[^*\n]|\*(?!\*))*\*\*/.test(after) ? match : `${prefix}∗∗`;

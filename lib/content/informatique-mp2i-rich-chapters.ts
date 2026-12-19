@@ -40,6 +40,46 @@ const RICH_CHAPTER_LOADERS: Record<
   "gestion-fichiers": async () => ({
     content: (await import("./info-mp2i-fichiers-io")).INFO_MP2I_FICHIERS_IO_CONTENT,
   }),
+  "validation-test": async () => ({
+    content: (await import("./info-mp2i-validation-tests"))
+      .INFO_MP2I_VALIDATION_TESTS_CONTENT,
+  }),
+  "structures-hierarchiques": async () => ({
+    content: (await import("./info-mp2i-structures-hierarchiques"))
+      .INFO_MP2I_STRUCTURES_HIERARCHIQUES_CONTENT,
+  }),
+  "structures-relationnelles": async () => ({
+    content: (await import("./info-mp2i-structures-relationnelles"))
+      .INFO_MP2I_STRUCTURES_RELATIONNELLES_CONTENT,
+  }),
+  "exploration-exhaustive": async () => ({
+    content: (await import("./info-mp2i-exploration-exhaustive"))
+      .INFO_MP2I_EXPLORATION_EXHAUSTIVE_CONTENT,
+  }),
+  "decomposition-sous-problemes": async () => ({
+    content: (await import("./info-mp2i-decomposition-sous-problemes"))
+      .INFO_MP2I_DECOMPOSITION_SOUS_PROBLEMES_CONTENT,
+  }),
+  "algorithmique-textes": async () => ({
+    content: (await import("./info-mp2i-algorithmique-textes"))
+      .INFO_MP2I_ALGORITHMIQUE_TEXTES_CONTENT,
+  }),
+  "algorithmique-graphes": async () => ({
+    content: (await import("./info-mp2i-algorithmique-graphes"))
+      .INFO_MP2I_ALGORITHMIQUE_GRAPHES_CONTENT,
+  }),
+  "syntaxe-formules-logiques": async () => ({
+    content: (await import("./info-mp2i-syntaxe-logique"))
+      .INFO_MP2I_SYNTAXE_LOGIQUE_CONTENT,
+  }),
+  "semantique-verite": async () => ({
+    content: (await import("./info-mp2i-semantique-verite"))
+      .INFO_MP2I_SEMANTIQUE_VERITE_CONTENT,
+  }),
+  "bases-de-donnees": async () => ({
+    content: (await import("./info-mp2i-bases-de-donnees"))
+      .INFO_MP2I_BASES_DE_DONNEES_CONTENT,
+  }),
 };
 
 /** Contenu riche du chapitre, ou `null` pour les chapitres au format compact. */

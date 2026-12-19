@@ -1,0 +1,883 @@
+{
+  "metadata": {
+    "titre": "Syntaxe des formules logiques (Logique propositionnelle)",
+    "niveau": "CPGE MP2I — Informatique",
+    "version": "1.0",
+    "format": "Document autonome unique (cours + blocs de code complets + illustrations SVG/ASCII + animations frame par frame)",
+    "objectifs": [
+      "Définir inductivement l'ensemble F des formules propositionnelles bien formées",
+      "Justifier la lecture unique (syntaxe concrète entièrement parenthésée) et manipuler les AST",
+      "Calculer et démontrer par induction structurelle des propriétés sur taille, hauteur, feuilles et sous-formules",
+      "Maîtriser les priorités, l'associativité à droite de ⇒ et les notations linéaires (polonaise, infixée, RPN)",
+      "Implémenter un AST complet, un parseur LL(1), des conversions en O(|φ|) et des réécritures (NNF) en OCaml et C11"
+    ],
+    "conventions": {
+      "hauteur_feuille": 0,
+      "taille_feuille": 1,
+      "norme_c": "C11 strict (-std=c11 -Wall -Wextra -Wpedantic)",
+      "compilateur_ocaml": "ocamlc / utop (stdlib uniquement)"
+    }
+  },
+  "alphabet": {
+    "variables_propositionnelles": "Ensemble infini dénombrable V (identifiants : [a-z][a-z0-9_]*)",
+    "constantes": [
+      {
+        "symbole": "⊤",
+        "ascii": "1",
+        "nom": "vrai (top)",
+        "arite": 0
+      },
+      {
+        "symbole": "⊥",
+        "ascii": "0",
+        "nom": "faux (bottom)",
+        "arite": 0
+      }
+    ],
+    "connecteurs": [
+      {
+        "symbole": "¬",
+        "ascii": [
+          "!",
+          "~"
+        ],
+        "nom": "négation",
+        "arite": 1,
+        "priorite": 5,
+        "associativite": "préfixe"
+      },
+      {
+        "symbole": "∧",
+        "ascii": [
+          "/\\",
+          "&"
+        ],
+        "nom": "conjonction",
+        "arite": 2,
+        "priorite": 4,
+        "associativite": "gauche"
+      },
+      {
+        "symbole": "∨",
+        "ascii": [
+          "\\/",
+          "|"
+        ],
+        "nom": "disjonction",
+        "arite": 2,
+        "priorite": 3,
+        "associativite": "gauche"
+      },
+      {
+        "symbole": "⇒",
+        "ascii": [
+          "->"
+        ],
+        "nom": "implication",
+        "arite": 2,
+        "priorite": 2,
+        "associativite": "droite"
+      },
+      {
+        "symbole": "⇔",
+        "ascii": [
+          "<->"
+        ],
+        "nom": "équivalence",
+        "arite": 2,
+        "priorite": 1,
+        "associativite": "gauche"
+      }
+    ],
+    "ponctuation": [
+      "(",
+      ")"
+    ]
+  },
+  "sections": [
+    {
+      "id": 1,
+      "titre": "Définition inductive et théorème de lecture unique",
+      "definition_inductive": {
+        "ensemble": "F (plus petit ensemble de mots vérifiant les règles ci-dessous)",
+        "cas_de_base": [
+          "⊤ ∈ F et ⊥ ∈ F",
+          "∀p ∈ V, p ∈ F"
+        ],
+        "cas_inductifs": [
+          "Si φ ∈ F, alors ¬φ ∈ F",
+          "Si φ, ψ ∈ F et ★ ∈ {∧, ∨, ⇒, ⇔}, alors (φ ★ ψ) ∈ F"
+        ]
+      },
+      "theoreme_lecture_unique": {
+        "enonce": "Tout mot φ ∈ F possède une unique décomposition selon les cas de base ou inductifs (son connecteur principal et ses sous-formules immédiates sont uniques).",
+        "idee_preuve": [
+          "Pour tout mot u, on définit son déséquilibre δ(u) = #('(' dans u) - #(')' dans u).",
+          "Lemme (par induction structurelle) : ∀φ ∈ F, δ(φ) = 0 et pour tout préfixe propre non vide u de φ, δ(u) ≥ 0 (et δ(u) ≥ 1 si φ commence par '(').",
+          "Si (φ1 ★1 ψ1) = (φ2 ★2 ψ2), alors φ1 et φ2 sont deux préfixes tels que δ(φ1) = δ(φ2) = 0 avec la même propriété de préfixe : si l'un était préfixe propre de l'autre, on aurait une contradiction avec le signe de δ sur les préfixes propres de la sous-formule commençant par '('. D'où φ1 = φ2, puis ★1 = ★2 et ψ1 = ψ2."
+        ],
+        "consequence": "Légitime toute définition récursive et toute preuve par induction structurelle sur F."
+      },
+      "remarque_langage": "F n'est pas un langage rationnel (à cause de l'imbrication arbitraire des parenthèses, similaire au langage de Dyck), mais il est algébrique (grammaire hors-contexte)."
+    },
+    {
+      "id": 2,
+      "titre": "Arbre de syntaxe abstraite (AST) et métriques",
+      "description": "En syntaxe abstraite, les parenthèses disparaissent : la hiérarchie est portée par un arbre enraciné ordonné dont les nœuds internes sont étiquetés par des connecteurs et les feuilles par V ∪ {⊤, ⊥}.",
+      "metriques": [
+        {
+          "nom": "taille |φ|",
+          "definition": "Nombre total de nœuds (connecteurs + feuilles)",
+          "equations": [
+            "|⊤| = |⊥| = |p| = 1",
+            "|¬φ| = 1 + |φ|",
+            "|φ ★ ψ| = 1 + |φ| + |ψ|"
+          ]
+        },
+        {
+          "nom": "hauteur h(φ)",
+          "definition": "Nombre maximal d'arêtes d'un chemin racine-feuille",
+          "equations": [
+            "h(⊤) = h(⊥) = h(p) = 0",
+            "h(¬φ) = 1 + h(φ)",
+            "h(φ ★ ψ) = 1 + max(h(φ), h(ψ))"
+          ]
+        },
+        {
+          "nom": "décompte (n0, n1, n2)",
+          "definition": "n0 feuilles, n1 connecteurs unaires (¬), n2 connecteurs binaires (∧, ∨, ⇒, ⇔)",
+          "relation": "|φ| = n0 + n1 + n2"
+        }
+      ],
+      "theoremes_classiques": [
+        {
+          "enonce": "n0 = n2 + 1",
+          "preuve_esquisse": "Induction structurelle : feuille (1 = 0 + 1) ; ¬φ conserve n0 et n2 ; φ ★ ψ donne (n0(φ)+n0(ψ)) = (n2(φ)+1)+(n2(ψ)+1) = (n2(φ)+n2(ψ)+1)+1."
+        },
+        {
+          "enonce": "h(φ) ≤ |φ| - 1",
+          "cas_egalite": "Arbres dégénérés (peignes, chaînes de négations ¬¬...¬p)."
+        },
+        {
+          "enonce": "|φ| ≤ 2^(h(φ) + 1) - 1",
+          "cas_egalite": "Arbres binaires parfaits sans négation."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "titre": "Priorités, associativité et allègement des parenthèses",
+      "ordre_priorite": "parenthèses > ¬ > ∧ > ∨ > ⇒ > ⇔",
+      "exemples": [
+        {
+          "ecriture_allegee": "¬p ∧ q",
+          "lecture_complete": "((¬p) ∧ q)"
+        },
+        {
+          "ecriture_allegee": "p ∧ q ∨ r",
+          "lecture_complete": "((p ∧ q) ∨ r)"
+        },
+        {
+          "ecriture_allegee": "p ⇒ q ⇒ r",
+          "lecture_complete": "(p ⇒ (q ⇒ r))"
+        },
+        {
+          "ecriture_allegee": "¬p ∧ q ⇒ r ∨ ¬s",
+          "lecture_complete": "(((¬p) ∧ q) ⇒ (r ∨ (¬s)))"
+        },
+        {
+          "ecriture_allegee": "¬¬p",
+          "lecture_complete": "(¬(¬p))"
+        }
+      ],
+      "piege": "⇒ est associative à droite : p ⇒ q ⇒ r signifie (p ⇒ (q ⇒ r)), ce qui n'est pas équivalent à (p ⇒ q) ⇒ r (tester p = 0, q = 0, r = 0 : 0 ⇒ (0 ⇒ 0) vaut 1 tandis que (0 ⇒ 0) ⇒ 0 vaut 0)."
+    },
+    {
+      "id": 4,
+      "titre": "Sous-formules et schéma d'induction structurelle",
+      "definition_SF": [
+        "SF(⊤) = {⊤}, SF(⊥) = {⊥}, SF(p) = {p}",
+        "SF(¬φ) = {¬φ} ∪ SF(φ)",
+        "SF(φ ★ ψ) = {φ ★ ψ} ∪ SF(φ) ∪ SF(ψ)"
+      ],
+      "majoration": "Card(SF(φ)) ≤ |φ| (inégalité stricte dès qu'une sous-formule est répétée, ex. SF(p ∧ p) = {p ∧ p, p}).",
+      "schema_induction_structurelle": {
+        "objectif": "Prouver ∀φ ∈ F, P(φ)",
+        "etapes": [
+          "Cas de base : prouver P(⊤), P(⊥) et P(p) pour tout p ∈ V.",
+          "Hérédité unaire : supposer P(φ) et montrer P(¬φ).",
+          "Hérédité binaire : supposer P(φ) et P(ψ), puis montrer P(φ ★ ψ) pour tout ★ ∈ {∧, ∨, ⇒, ⇔}."
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "titre": "Notations linéaires (préfixée, infixée, RPN) et parcours DFS",
+      "comparatif": [
+        {
+          "notation": "Préfixée (polonaise)",
+          "parcours": "racine, gauche, droite",
+          "parentheses": false,
+          "exemple": "⇒ ∧ ¬ p q ∨ r ⊥"
+        },
+        {
+          "notation": "Infixée",
+          "parcours": "gauche, racine, droite",
+          "parentheses": true,
+          "exemple": "((¬p ∧ q) ⇒ (r ∨ ⊥))"
+        },
+        {
+          "notation": "Postfixée (RPN)",
+          "parcours": "gauche, droite, racine",
+          "parentheses": false,
+          "exemple": "p ¬ q ∧ r ⊥ ∨ ⇒"
+        }
+      ],
+      "theoreme_rpn": "Un mot w non vide est une formule bien formée en notation postfixée ssi, en initialisant c = 0 et en lisant w de gauche à droite (+1 feuille, 0 pour ¬, -1 binaire), c ≥ 1 après chaque symbole et c = 1 à la fin.",
+      "complexite_reconstruction": "Reconstruction de l'AST en O(|w|) par pile (voir of_postfixe en OCaml)."
+    },
+    {
+      "id": 6,
+      "titre": "Substitutions et transformations syntaxiques (NNF)",
+      "definitions": [
+        "Substitution φ[x := ψ] : remplace simultanément chaque occurrence de la variable x dans φ par ψ.",
+        "Élimination de ⇒ et ⇔ : φ ⇒ ψ réécrit en ¬φ ∨ ψ ; φ ⇔ ψ réécrit en (¬φ ∨ ψ) ∧ (¬ψ ∨ φ).",
+        "Forme normale négative (NNF) : formule utilisant uniquement {¬, ∧, ∨, ⊤, ⊥} où ¬ ne porte que sur des variables (littéraux). Obtenue par descente des négations grâce aux lois de De Morgan et à l'élimination de ¬¬."
+      ]
+    }
+  ],
+  "blocs_de_code": [
+    {
+      "id": "ebnf_grammaire_complete",
+      "titre": "Grammaire EBNF non ambiguë (niveaux de priorité)",
+      "langage": "ebnf",
+      "fichier_cible": "grammaire_logique.ebnf",
+      "compilation": "Spécification formelle servant de plan au parseur LL(1).",
+      "description": "Encode ¬ > ∧ > ∨ > ⇒ > ⇔ et l'associativité à droite de ->.",
+      "code": "(* Grammaire EBNF non ambiguë de la logique propositionnelle *)\n(* Priorités décroissantes : parenthèses > ¬ > ∧ > ∨ > ⇒ > ⇔ *)\n(* Associativité : gauche pour <->, \\/, /\\ ; droite pour ->  *)\n\nequiv ::= imp  ( \"<->\" imp )*\nimp   ::= ou   ( \"->\"  imp )?\nou    ::= et   ( \"\\\\/\" et  )*\net    ::= neg  ( \"/\\\\\" neg )*\nneg   ::= ( \"!\" | \"~\" ) neg | atome\natome ::= \"1\" | \"0\" | VAR | \"(\" equiv \")\"\n\nVAR   ::= [a-z][a-z0-9_]*"
+    },
+    {
+      "id": "ocaml_cours_complet",
+      "titre": "OCaml complet : AST, métriques, Buffer O(|φ|), RPN, lexer et parseur LL(1)",
+      "langage": "ocaml",
+      "fichier_cible": "logique.ml",
+      "compilation": "ocamlc -o logique logique.ml && ./logique",
+      "description": "Implémentation idiomatique MP2I sans dépendance externe, avec suite complète d'assertions.",
+      "code": "(* ================================================================= *)\n(* Cours MP2I : Syntaxe des formules propositionnelles en OCaml      *)\n(* Compilation : ocamlc -o logique logique.ml                        *)\n(* Exécution   : ./logique   (ou #use \"logique.ml\";; dans utop)      *)\n(* ================================================================= *)\n\n(* 1. Type algébrique (AST) *)\ntype formule =\n  | Top\n  | Bot\n  | Var of string\n  | Neg of formule\n  | Et of formule * formule\n  | Ou of formule * formule\n  | Imp of formule * formule\n  | Equiv of formule * formule\n\n(* 2. Fonctions récursives par induction structurelle *)\nlet rec taille (f : formule) : int =\n  match f with\n  | Top | Bot | Var _ -> 1\n  | Neg g -> 1 + taille g\n  | Et (g, d) | Ou (g, d) | Imp (g, d) | Equiv (g, d) ->\n      1 + taille g + taille d\n\n(* Convention MP2I : hauteur en nombre d'arêtes (feuille -> 0) *)\nlet rec hauteur (f : formule) : int =\n  match f with\n  | Top | Bot | Var _ -> 0\n  | Neg g -> 1 + hauteur g\n  | Et (g, d) | Ou (g, d) | Imp (g, d) | Equiv (g, d) ->\n      1 + max (hauteur g) (hauteur d)\n\n(* Décompte (n0 feuilles, n1 unaires, n2 binaires) *)\nlet rec compter_noeuds (f : formule) : int * int * int =\n  match f with\n  | Top | Bot | Var _ -> (1, 0, 0)\n  | Neg g ->\n      let n0, n1, n2 = compter_noeuds g in\n      (n0, n1 + 1, n2)\n  | Et (g, d) | Ou (g, d) | Imp (g, d) | Equiv (g, d) ->\n      let g0, g1, g2 = compter_noeuds g in\n      let d0, d1, d2 = compter_noeuds d in\n      (g0 + d0, g1 + d1, g2 + d2 + 1)\n\nmodule SSet = Set.Make (String)\nmodule FSet = Set.Make (struct\n  type t = formule\n  let compare = Stdlib.compare\nend)\n\nlet rec variables (f : formule) : SSet.t =\n  match f with\n  | Top | Bot -> SSet.empty\n  | Var x -> SSet.singleton x\n  | Neg g -> variables g\n  | Et (g, d) | Ou (g, d) | Imp (g, d) | Equiv (g, d) ->\n      SSet.union (variables g) (variables d)\n\nlet rec sous_formules (f : formule) : FSet.t =\n  match f with\n  | Top | Bot | Var _ -> FSet.singleton f\n  | Neg g -> FSet.add f (sous_formules g)\n  | Et (g, d) | Ou (g, d) | Imp (g, d) | Equiv (g, d) ->\n      FSet.add f (FSet.union (sous_formules g) (sous_formules d))\n\n(* 3. Conversions linéaires (O(|φ|) avec Buffer pour préfixe/postfixe) *)\nlet priorite = function\n  | Equiv _ -> 1\n  | Imp _ -> 2\n  | Ou _ -> 3\n  | Et _ -> 4\n  | Neg _ -> 5\n  | Top | Bot | Var _ -> 6\n\nlet to_infixe (f : formule) : string =\n  let buf = Buffer.create 64 in\n  let rec aux parent_prio need_paren_eq f_cur =\n    let p = priorite f_cur in\n    let paren = p < parent_prio || (p = parent_prio && need_paren_eq) in\n    if paren then Buffer.add_char buf '(';\n    (match f_cur with\n     | Top -> Buffer.add_string buf \"⊤\"\n     | Bot -> Buffer.add_string buf \"⊥\"\n     | Var x -> Buffer.add_string buf x\n     | Neg g ->\n         Buffer.add_string buf \"¬\";\n         aux p false g\n     | Et (g, d) ->\n         aux p false g;\n         Buffer.add_string buf \" ∧ \";\n         aux p true d\n     | Ou (g, d) ->\n         aux p false g;\n         Buffer.add_string buf \" ∨ \";\n         aux p true d\n     | Imp (g, d) ->\n         (* Associativité à droite : parenthèses à gauche si même priorité *)\n         aux p true g;\n         Buffer.add_string buf \" ⇒ \";\n         aux p false d\n     | Equiv (g, d) ->\n         aux p false g;\n         Buffer.add_string buf \" ⇔ \";\n         aux p true d);\n    if paren then Buffer.add_char buf ')'\n  in\n  aux 0 false f;\n  Buffer.contents buf\n\nlet to_prefixe (f : formule) : string =\n  let buf = Buffer.create 64 in\n  let first = ref true in\n  let emit s =\n    if not !first then Buffer.add_char buf ' ';\n    first := false;\n    Buffer.add_string buf s\n  in\n  let rec aux = function\n    | Top -> emit \"⊤\"\n    | Bot -> emit \"⊥\"\n    | Var x -> emit x\n    | Neg g -> emit \"¬\"; aux g\n    | Et (g, d) -> emit \"∧\"; aux g; aux d\n    | Ou (g, d) -> emit \"∨\"; aux g; aux d\n    | Imp (g, d) -> emit \"⇒\"; aux g; aux d\n    | Equiv (g, d) -> emit \"⇔\"; aux g; aux d\n  in\n  aux f;\n  Buffer.contents buf\n\nlet to_postfixe (f : formule) : string =\n  let buf = Buffer.create 64 in\n  let first = ref true in\n  let emit s =\n    if not !first then Buffer.add_char buf ' ';\n    first := false;\n    Buffer.add_string buf s\n  in\n  let rec aux = function\n    | Top -> emit \"⊤\"\n    | Bot -> emit \"⊥\"\n    | Var x -> emit x\n    | Neg g -> aux g; emit \"¬\"\n    | Et (g, d) -> aux g; aux d; emit \"∧\"\n    | Ou (g, d) -> aux g; aux d; emit \"∨\"\n    | Imp (g, d) -> aux g; aux d; emit \"⇒\"\n    | Equiv (g, d) -> aux g; aux d; emit \"⇔\"\n  in\n  aux f;\n  Buffer.contents buf\n\n(* 4. Validation et reconstruction depuis la notation postfixée (RPN) *)\nlet est_postfixe_valide (jetons : string list) : bool =\n  let rec aux c = function\n    | [] -> c = 1\n    | tok :: r ->\n        let c' =\n          match tok with\n          | \"¬\" | \"!\" | \"~\" -> c\n          | \"∧\" | \"∨\" | \"⇒\" | \"⇔\" | \"&\" | \"|\" | \"->\" | \"<->\" -> c - 1\n          | _ -> c + 1\n        in\n        c' >= 1 && aux c' r\n  in\n  aux 0 jetons\n\nlet of_postfixe (jetons : string list) : formule =\n  let step pile tok =\n    match tok with\n    | \"¬\" | \"!\" | \"~\" -> (\n        match pile with\n        | f :: r -> Neg f :: r\n        | _ -> failwith (\"Notation RPN invalide près de : \" ^ tok))\n    | \"∧\" | \"&\" -> (\n        match pile with\n        | d :: g :: r -> Et (g, d) :: r\n        | _ -> failwith (\"Notation RPN invalide près de : \" ^ tok))\n    | \"∨\" | \"|\" -> (\n        match pile with\n        | d :: g :: r -> Ou (g, d) :: r\n        | _ -> failwith (\"Notation RPN invalide près de : \" ^ tok))\n    | \"⇒\" | \"->\" -> (\n        match pile with\n        | d :: g :: r -> Imp (g, d) :: r\n        | _ -> failwith (\"Notation RPN invalide près de : \" ^ tok))\n    | \"⇔\" | \"<->\" -> (\n        match pile with\n        | d :: g :: r -> Equiv (g, d) :: r\n        | _ -> failwith (\"Notation RPN invalide près de : \" ^ tok))\n    | \"⊤\" | \"1\" -> Top :: pile\n    | \"⊥\" | \"0\" -> Bot :: pile\n    | x -> Var x :: pile\n  in\n  match List.fold_left step [] jetons with\n  | [ res ] -> res\n  | _ -> failwith \"Notation RPN invalide : la pile finale ne contient pas 1 élément\"\n\n(* 5. Lexer ASCII et parseur récursif descendant LL(1) *)\ntype token =\n  | TTop | TBot | TVar of string\n  | TNot | TAnd | TOr | TImp | TIff\n  | TLpar | TRpar\n\nlet is_alpha_low c = c >= 'a' && c <= 'z'\nlet is_ident_char c = is_alpha_low c || (c >= '0' && c <= '9') || c = '_'\n\nlet lexer (s : string) : token list =\n  let n = String.length s in\n  let rec aux i acc =\n    if i >= n then List.rev acc\n    else\n      match s.[i] with\n      | ' ' | '\\t' | '\\n' | '\\r' -> aux (i + 1) acc\n      | '(' -> aux (i + 1) (TLpar :: acc)\n      | ')' -> aux (i + 1) (TRpar :: acc)\n      | '!' | '~' -> aux (i + 1) (TNot :: acc)\n      | '&' -> aux (i + 1) (TAnd :: acc)\n      | '|' -> aux (i + 1) (TOr :: acc)\n      | '1' -> aux (i + 1) (TTop :: acc)\n      | '0' -> aux (i + 1) (TBot :: acc)\n      | '-' when i + 1 < n && s.[i + 1] = '>' -> aux (i + 2) (TImp :: acc)\n      | '<' when i + 2 < n && s.[i + 1] = '-' && s.[i + 2] = '>' ->\n          aux (i + 3) (TIff :: acc)\n      | '/' when i + 1 < n && s.[i + 1] = '\\\\' -> aux (i + 2) (TAnd :: acc)\n      | '\\\\' when i + 1 < n && s.[i + 1] = '/' -> aux (i + 2) (TOr :: acc)\n      | c when is_alpha_low c ->\n          let j = ref (i + 1) in\n          while !j < n && is_ident_char s.[!j] do incr j done;\n          aux !j (TVar (String.sub s i (!j - i)) :: acc)\n      | c ->\n          failwith (Printf.sprintf \"Caractère inattendu '%c' à l'indice %d\" c i)\n  in\n  aux 0 []\n\nlet rec parse_equiv toks =\n  let g, rest = parse_imp toks in\n  let rec loop acc = function\n    | TIff :: r ->\n        let d, r' = parse_imp r in\n        loop (Equiv (acc, d)) r'\n    | r -> (acc, r)\n  in\n  loop g rest\n\nand parse_imp toks =\n  let g, rest = parse_ou toks in\n  match rest with\n  | TImp :: r ->\n      let d, r' = parse_imp r in (* récursion à droite *)\n      (Imp (g, d), r')\n  | r -> (g, r)\n\nand parse_ou toks =\n  let g, rest = parse_et toks in\n  let rec loop acc = function\n    | TOr :: r ->\n        let d, r' = parse_et r in\n        loop (Ou (acc, d)) r'\n    | r -> (acc, r)\n  in\n  loop g rest\n\nand parse_et toks =\n  let g, rest = parse_neg toks in\n  let rec loop acc = function\n    | TAnd :: r ->\n        let d, r' = parse_neg r in\n        loop (Et (acc, d)) r'\n    | r -> (acc, r)\n  in\n  loop g rest\n\nand parse_neg = function\n  | TNot :: r ->\n      let f, r' = parse_neg r in\n      (Neg f, r')\n  | r -> parse_atome r\n\nand parse_atome = function\n  | TTop :: r -> (Top, r)\n  | TBot :: r -> (Bot, r)\n  | TVar x :: r -> (Var x, r)\n  | TLpar :: r -> (\n      let f, r' = parse_equiv r in\n      match r' with\n      | TRpar :: r'' -> (f, r'')\n      | _ -> failwith \"Parenthèse fermante ')' attendue\")\n  | _ -> failwith \"Erreur de syntaxe : atome attendu\"\n\nlet parse (s : string) : formule =\n  let f, rest = parse_equiv (lexer s) in\n  match rest with\n  | [] -> f\n  | _ -> failwith \"Jetons résiduels en fin d'entrée\"\n\n(* 6. Tests unitaires *)\nlet () =\n  let phi = parse \"(!p /\\\\ q) -> (r \\\\/ 0)\" in\n  let n0, n1, n2 = compter_noeuds phi in\n  assert (taille phi = 8);\n  assert (hauteur phi = 3);\n  assert (n0 = 4 && n1 = 1 && n2 = 3);\n  assert (n0 = n2 + 1);\n  assert (to_infixe phi = \"¬p ∧ q ⇒ r ∨ ⊥\");\n  assert (to_prefixe phi = \"⇒ ∧ ¬ p q ∨ r ⊥\");\n  assert (to_postfixe phi = \"p ¬ q ∧ r ⊥ ∨ ⇒\");\n  let toks_rpn = String.split_on_char ' ' (to_postfixe phi) in\n  assert (est_postfixe_valide toks_rpn);\n  assert (not (est_postfixe_valide [ \"p\"; \"∧\"; \"q\" ]));\n  assert (try ignore (of_postfixe [ \"&\" ]); false with Failure _ -> true);\n  assert (of_postfixe toks_rpn = phi);\n\n  let f_prio = parse \"!p /\\\\ q -> r \\\\/ !s\" in\n  assert (taille f_prio = 9 && hauteur f_prio = 3);\n  assert (to_infixe f_prio = \"¬p ∧ q ⇒ r ∨ ¬s\");\n  assert (parse \"p -> q -> r\" = Imp (Var \"p\", Imp (Var \"q\", Var \"r\")));\n  assert (to_infixe (parse \"(p -> q) -> r\") = \"(p ⇒ q) ⇒ r\");\n  assert (FSet.cardinal (sous_formules (parse \"p /\\\\ p\")) = 2);\n  print_endline (\"OK — Infixe   : \" ^ to_infixe phi);\n  print_endline (\"OK — Préfixe  : \" ^ to_prefixe phi);\n  print_endline (\"OK — Postfixe : \" ^ to_postfixe phi)"
+    },
+    {
+      "id": "ocaml_rewriting_nnf",
+      "titre": "OCaml : substitution, élimination de ⇒/⇔ et mise en NNF",
+      "langage": "ocaml",
+      "fichier_cible": "transformations.ml",
+      "compilation": "ocamlc -o transformations transformations.ml && ./transformations",
+      "description": "Opérations de réécriture syntaxique par récursion mutuelle (nnf_pos / nnf_neg) et prédicat est_nnf.",
+      "code": "(* ================================================================= *)\n(* Transformations syntaxiques classiques MP2I en OCaml              *)\n(* Substitution, élimination de ⇒/⇔, Forme Normale Négative (NNF)    *)\n(* ================================================================= *)\n\n(* Suppose le type `formule` défini dans logique.ml *)\ntype formule =\n  | Top | Bot | Var of string\n  | Neg of formule\n  | Et of formule * formule\n  | Ou of formule * formule\n  | Imp of formule * formule\n  | Equiv of formule * formule\n\n(* Substitution φ[x := ψ] : remplace chaque occurrence de x par ψ *)\nlet rec substituer (x : string) (psi : formule) (phi : formule) : formule =\n  match phi with\n  | Top | Bot -> phi\n  | Var y -> if y = x then psi else phi\n  | Neg g -> Neg (substituer x psi g)\n  | Et (g, d) -> Et (substituer x psi g, substituer x psi d)\n  | Ou (g, d) -> Ou (substituer x psi g, substituer x psi d)\n  | Imp (g, d) -> Imp (substituer x psi g, substituer x psi d)\n  | Equiv (g, d) -> Equiv (substituer x psi g, substituer x psi d)\n\n(* Élimination syntaxique de ⇒ et ⇔ vers le système complet {¬, ∧, ∨} *)\nlet rec eliminer_imp_equiv (phi : formule) : formule =\n  match phi with\n  | Top | Bot | Var _ -> phi\n  | Neg g -> Neg (eliminer_imp_equiv g)\n  | Et (g, d) -> Et (eliminer_imp_equiv g, eliminer_imp_equiv d)\n  | Ou (g, d) -> Ou (eliminer_imp_equiv g, eliminer_imp_equiv d)\n  | Imp (g, d) -> Ou (Neg (eliminer_imp_equiv g), eliminer_imp_equiv d)\n  | Equiv (g, d) ->\n      let g' = eliminer_imp_equiv g in\n      let d' = eliminer_imp_equiv d in\n      Et (Ou (Neg g', d'), Ou (Neg d', g'))\n\n(* Mise en forme normale négative (NNF) : négations uniquement sur variables *)\nlet rec nnf_pos (phi : formule) : formule =\n  match phi with\n  | Top | Bot | Var _ -> phi\n  | Neg g -> nnf_neg g\n  | Et (g, d) -> Et (nnf_pos g, nnf_pos d)\n  | Ou (g, d) -> Ou (nnf_pos g, nnf_pos d)\n  | Imp (g, d) -> Ou (nnf_neg g, nnf_pos d)\n  | Equiv (g, d) ->\n      Et (Ou (nnf_neg g, nnf_pos d), Ou (nnf_neg d, nnf_pos g))\n\nand nnf_neg (phi : formule) : formule =\n  match phi with\n  | Top -> Bot\n  | Bot -> Top\n  | Var x -> Neg (Var x)\n  | Neg g -> nnf_pos g                                  (* ¬¬g -> g *)\n  | Et (g, d) -> Ou (nnf_neg g, nnf_neg d)              (* De Morgan *)\n  | Ou (g, d) -> Et (nnf_neg g, nnf_neg d)              (* De Morgan *)\n  | Imp (g, d) -> Et (nnf_pos g, nnf_neg d)             (* ¬(g⇒d) ≡ g ∧ ¬d *)\n  | Equiv (g, d) ->\n      Ou (Et (nnf_pos g, nnf_neg d), Et (nnf_pos d, nnf_neg g))\n\nlet to_nnf = nnf_pos\n\n(* Prédicat syntaxique : vérifie si une formule est bien en NNF *)\nlet rec est_nnf = function\n  | Top | Bot | Var _ | Neg (Var _) -> true\n  | Et (g, d) | Ou (g, d) -> est_nnf g && est_nnf d\n  | Neg _ | Imp _ | Equiv _ -> false\n\n(* Tests *)\nlet () =\n  let f = Neg (Imp (Var \"p\", Ou (Var \"q\", Neg (Var \"r\")))) in\n  let n = to_nnf f in\n  assert (est_nnf n);\n  assert (n = Et (Var \"p\", Et (Neg (Var \"q\"), Var \"r\")));\n  let s = substituer \"p\" (Ou (Var \"a\", Var \"b\")) (Imp (Var \"p\", Var \"q\")) in\n  assert (s = Imp (Ou (Var \"a\", Var \"b\"), Var \"q\"));\n  print_endline \"OK — Tests de substitution et NNF réussis\" "
+    },
+    {
+      "id": "c11_ast_et_parser_complet",
+      "titre": "C11 complet : AST, union étiquetée, métriques, parseur LL(1) et libération sans fuite",
+      "langage": "c",
+      "fichier_cible": "logique.c",
+      "compilation": "gcc -std=c11 -Wall -Wextra -Wpedantic -o logique logique.c && ./logique",
+      "description": "Strictement conforme C11 (sans strdup POSIX). Gestion mémoire propre même en cas d'erreur de syntaxe.",
+      "code": "/* ================================================================= */\n/* Cours MP2I : AST, métriques, parseur LL(1) et libération en C11   */\n/* Compilation : gcc -std=c11 -Wall -Wextra -Wpedantic -o logique logique.c */\n/* Vérification fuites : valgrind --leak-check=full ./logique        */\n/* ================================================================= */\n#include <assert.h>\n#include <ctype.h>\n#include <stdbool.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef enum {\n    F_TOP, F_BOT, F_VAR,\n    F_NEG,\n    F_ET, F_OU, F_IMP, F_EQUIV\n} Tag;\n\ntypedef struct Formule {\n    Tag tag;\n    union {\n        char *var;              /* F_VAR */\n        struct Formule *unaire; /* F_NEG */\n        struct {\n            struct Formule *g;\n            struct Formule *d;\n        } binaire;              /* F_ET, F_OU, F_IMP, F_EQUIV */\n    } data;\n} Formule;\n\n/* --- Constructeurs et libération mémoire --- */\nstatic Formule *alloc_noeud(Tag tag) {\n    Formule *f = malloc(sizeof(Formule));\n    if (f == NULL) {\n        fprintf(stderr, \"Erreur : allocation memoire echouee\\n\");\n        exit(EXIT_FAILURE);\n    }\n    f->tag = tag;\n    return f;\n}\n\nFormule *mk_top(void) { return alloc_noeud(F_TOP); }\nFormule *mk_bot(void) { return alloc_noeud(F_BOT); }\n\nFormule *mk_var(const char *nom) {\n    Formule *f = alloc_noeud(F_VAR);\n    size_t len = strlen(nom);\n    f->data.var = malloc(len + 1);\n    if (f->data.var == NULL) {\n        free(f);\n        fprintf(stderr, \"Erreur : allocation memoire echouee\\n\");\n        exit(EXIT_FAILURE);\n    }\n    memcpy(f->data.var, nom, len + 1);\n    return f;\n}\n\nFormule *mk_neg(Formule *g) {\n    Formule *f = alloc_noeud(F_NEG);\n    f->data.unaire = g;\n    return f;\n}\n\nFormule *mk_bin(Tag tag, Formule *g, Formule *d) {\n    assert(tag >= F_ET && tag <= F_EQUIV);\n    Formule *f = alloc_noeud(tag);\n    f->data.binaire.g = g;\n    f->data.binaire.d = d;\n    return f;\n}\n\n/* Parcours postfixé : libère impérativement les fils avant le nœud parent.\n * Précondition : f est un arbre strict sans partage (pas un DAG). */\nvoid liberer_formule(Formule *f) {\n    if (f == NULL) return;\n    switch (f->tag) {\n        case F_TOP:\n        case F_BOT:\n            break;\n        case F_VAR:\n            free(f->data.var);\n            break;\n        case F_NEG:\n            liberer_formule(f->data.unaire);\n            break;\n        case F_ET:\n        case F_OU:\n        case F_IMP:\n        case F_EQUIV:\n            liberer_formule(f->data.binaire.g);\n            liberer_formule(f->data.binaire.d);\n            break;\n    }\n    free(f);\n}\n\n/* --- Métriques structurelles --- */\nint taille(const Formule *f) {\n    switch (f->tag) {\n        case F_TOP: case F_BOT: case F_VAR: return 1;\n        case F_NEG: return 1 + taille(f->data.unaire);\n        default: return 1 + taille(f->data.binaire.g) + taille(f->data.binaire.d);\n    }\n}\n\nint hauteur(const Formule *f) {\n    switch (f->tag) {\n        case F_TOP: case F_BOT: case F_VAR: return 0;\n        case F_NEG: return 1 + hauteur(f->data.unaire);\n        default: {\n            int hg = hauteur(f->data.binaire.g);\n            int hd = hauteur(f->data.binaire.d);\n            return 1 + (hg > hd ? hg : hd);\n        }\n    }\n}\n\nvoid compter_noeuds(const Formule *f, int *n0, int *n1, int *n2) {\n    switch (f->tag) {\n        case F_TOP: case F_BOT: case F_VAR:\n            (*n0)++;\n            break;\n        case F_NEG:\n            (*n1)++;\n            compter_noeuds(f->data.unaire, n0, n1, n2);\n            break;\n        default:\n            (*n2)++;\n            compter_noeuds(f->data.binaire.g, n0, n1, n2);\n            compter_noeuds(f->data.binaire.d, n0, n1, n2);\n            break;\n    }\n}\n\n/* --- Affichages infixe / préfixe / postfixe --- */\nstatic const char *symbole_bin(Tag tag) {\n    switch (tag) {\n        case F_ET:    return \"∧\";\n        case F_OU:    return \"∨\";\n        case F_IMP:   return \"⇒\";\n        case F_EQUIV: return \"⇔\";\n        default:      return \"?\";\n    }\n}\n\nvoid afficher_infixe(const Formule *f) {\n    switch (f->tag) {\n        case F_TOP: printf(\"⊤\"); break;\n        case F_BOT: printf(\"⊥\"); break;\n        case F_VAR: printf(\"%s\", f->data.var); break;\n        case F_NEG:\n            printf(\"¬\");\n            if (f->data.unaire->tag >= F_ET) printf(\"(\");\n            afficher_infixe(f->data.unaire);\n            if (f->data.unaire->tag >= F_ET) printf(\")\");\n            break;\n        default:\n            printf(\"(\");\n            afficher_infixe(f->data.binaire.g);\n            printf(\" %s \", symbole_bin(f->tag));\n            afficher_infixe(f->data.binaire.d);\n            printf(\")\");\n            break;\n    }\n}\n\nvoid afficher_prefixe(const Formule *f) {\n    switch (f->tag) {\n        case F_TOP: printf(\"⊤ \"); break;\n        case F_BOT: printf(\"⊥ \"); break;\n        case F_VAR: printf(\"%s \", f->data.var); break;\n        case F_NEG: printf(\"¬ \"); afficher_prefixe(f->data.unaire); break;\n        default:\n            printf(\"%s \", symbole_bin(f->tag));\n            afficher_prefixe(f->data.binaire.g);\n            afficher_prefixe(f->data.binaire.d);\n            break;\n    }\n}\n\nvoid afficher_postfixe(const Formule *f) {\n    switch (f->tag) {\n        case F_TOP: printf(\"⊤ \"); break;\n        case F_BOT: printf(\"⊥ \"); break;\n        case F_VAR: printf(\"%s \", f->data.var); break;\n        case F_NEG: afficher_postfixe(f->data.unaire); printf(\"¬ \"); break;\n        default:\n            afficher_postfixe(f->data.binaire.g);\n            afficher_postfixe(f->data.binaire.d);\n            printf(\"%s \", symbole_bin(f->tag));\n            break;\n    }\n}\n\n/* --- Analyseur syntaxique récursif descendant LL(1) en ASCII --- */\ntypedef struct {\n    const char *src;\n    size_t pos;\n    bool erreur;\n    const char *msg;\n} Parser;\n\nstatic void skip_ws(Parser *p) {\n    while (p->src[p->pos] != '\\0' && isspace((unsigned char)p->src[p->pos])) {\n        p->pos++;\n    }\n}\n\nstatic bool match_str(Parser *p, const char *tok) {\n    skip_ws(p);\n    size_t len = strlen(tok);\n    if (strncmp(p->src + p->pos, tok, len) == 0) {\n        p->pos += len;\n        return true;\n    }\n    return false;\n}\n\nstatic Formule *fail_parse(Parser *p, const char *msg) {\n    if (!p->erreur) {\n        p->erreur = true;\n        p->msg = msg;\n    }\n    return NULL;\n}\n\nstatic Formule *parse_equiv(Parser *p);\n\nstatic Formule *parse_atome(Parser *p) {\n    skip_ws(p);\n    char c = p->src[p->pos];\n    if (c == '1') { p->pos++; return mk_top(); }\n    if (c == '0') { p->pos++; return mk_bot(); }\n    if (c == '(') {\n        p->pos++;\n        Formule *f = parse_equiv(p);\n        if (f == NULL) return NULL;\n        if (!match_str(p, \")\")) {\n            liberer_formule(f);\n            return fail_parse(p, \"Parenthese fermante ')' attendue\");\n        }\n        return f;\n    }\n    if (c >= 'a' && c <= 'z') {\n        size_t start = p->pos;\n        while ((p->src[p->pos] >= 'a' && p->src[p->pos] <= 'z') ||\n               (p->src[p->pos] >= '0' && p->src[p->pos] <= '9') ||\n               p->src[p->pos] == '_') {\n            p->pos++;\n        }\n        size_t len = p->pos - start;\n        char *nom = malloc(len + 1);\n        if (nom == NULL) exit(EXIT_FAILURE);\n        memcpy(nom, p->src + start, len);\n        nom[len] = '\\0';\n        Formule *v = mk_var(nom);\n        free(nom);\n        return v;\n    }\n    return fail_parse(p, \"Atome attendu (1, 0, variable ou '(')\");\n}\n\nstatic Formule *parse_neg(Parser *p) {\n    if (match_str(p, \"!\") || match_str(p, \"~\")) {\n        Formule *g = parse_neg(p);\n        return (g != NULL) ? mk_neg(g) : NULL;\n    }\n    return parse_atome(p);\n}\n\nstatic Formule *parse_et(Parser *p) {\n    Formule *g = parse_neg(p);\n    if (g == NULL) return NULL;\n    while (match_str(p, \"/\\\\\") || match_str(p, \"&\")) {\n        Formule *d = parse_neg(p);\n        if (d == NULL) { liberer_formule(g); return NULL; }\n        g = mk_bin(F_ET, g, d);\n    }\n    return g;\n}\n\nstatic Formule *parse_ou(Parser *p) {\n    Formule *g = parse_et(p);\n    if (g == NULL) return NULL;\n    while (match_str(p, \"\\\\/\") || match_str(p, \"|\")) {\n        Formule *d = parse_et(p);\n        if (d == NULL) { liberer_formule(g); return NULL; }\n        g = mk_bin(F_OU, g, d);\n    }\n    return g;\n}\n\nstatic Formule *parse_imp(Parser *p) {\n    Formule *g = parse_ou(p);\n    if (g == NULL) return NULL;\n    if (match_str(p, \"->\")) {\n        Formule *d = parse_imp(p); /* associativité à droite */\n        if (d == NULL) { liberer_formule(g); return NULL; }\n        return mk_bin(F_IMP, g, d);\n    }\n    return g;\n}\n\nstatic Formule *parse_equiv(Parser *p) {\n    Formule *g = parse_imp(p);\n    if (g == NULL) return NULL;\n    while (match_str(p, \"<->\")) {\n        Formule *d = parse_imp(p);\n        if (d == NULL) { liberer_formule(g); return NULL; }\n        g = mk_bin(F_EQUIV, g, d);\n    }\n    return g;\n}\n\nFormule *parser_chaine(const char *s, const char **err_out) {\n    Parser p = { .src = s, .pos = 0, .erreur = false, .msg = NULL };\n    Formule *f = parse_equiv(&p);\n    if (f != NULL) {\n        skip_ws(&p);\n        if (p.src[p.pos] != '\\0') {\n            liberer_formule(f);\n            f = fail_parse(&p, \"Caracteres residuels en fin d'entree\");\n        }\n    }\n    if (err_out != NULL) *err_out = p.msg;\n    return f;\n}\n\nint main(void) {\n    const char *err = NULL;\n    const char *expr = \"(!p /\\\\ q) -> (r \\\\/ 0)\";\n    Formule *phi = parser_chaine(expr, &err);\n    assert(phi != NULL && err == NULL);\n\n    int n0 = 0, n1 = 0, n2 = 0;\n    compter_noeuds(phi, &n0, &n1, &n2);\n    assert(taille(phi) == 8);\n    assert(hauteur(phi) == 3);\n    assert(n0 == 4 && n1 == 1 && n2 == 3);\n    assert(n0 == n2 + 1);\n\n    printf(\"Infixe   : \"); afficher_infixe(phi);   printf(\"\\n\");\n    printf(\"Prefixe  : \"); afficher_prefixe(phi);  printf(\"\\n\");\n    printf(\"Postfixe : \"); afficher_postfixe(phi); printf(\"\\n\");\n    printf(\"Metriques: taille=%d, hauteur=%d, n0=%d, n1=%d, n2=%d\\n\",\n           taille(phi), hauteur(phi), n0, n1, n2);\n\n    liberer_formule(phi);\n\n    /* Vérification d'erreur syntaxique (aucune fuite mémoire) */\n    Formule *bad = parser_chaine(\"p /\\\\ (q -> )\", &err);\n    assert(bad == NULL && err != NULL);\n    printf(\"Test erreur OK : %s\\n\", err);\n    return 0;\n}"
+    },
+    {
+      "id": "json_ast_exemple",
+      "titre": "AST sérialisé en JSON pour (¬p ∧ q) ⇒ (r ∨ ⊥)",
+      "langage": "json",
+      "fichier_cible": "ast_exemple.json",
+      "compilation": "Données JSON directement exploitables",
+      "description": "Représentation arborescente avec identifiants uniques, arités, métriques et notations linéaires.",
+      "code": "{\n  \"formule\": \"(¬p ∧ q) ⇒ (r ∨ ⊥)\",\n  \"metriques\": {\n    \"taille\": 8,\n    \"hauteur\": 3,\n    \"n0_feuilles\": 4,\n    \"n1_unaires\": 1,\n    \"n2_binaires\": 3,\n    \"card_SF\": 8\n  },\n  \"notations\": {\n    \"prefixe\": \"⇒ ∧ ¬ p q ∨ r ⊥\",\n    \"infixe\": \"((¬p ∧ q) ⇒ (r ∨ ⊥))\",\n    \"postfixe_rpn\": \"p ¬ q ∧ r ⊥ ∨ ⇒\"\n  },\n  \"arbre\": {\n    \"type\": \"op\",\n    \"label\": \"⇒\",\n    \"arite\": 2,\n    \"fils\": [\n      {\n        \"type\": \"op\",\n        \"label\": \"∧\",\n        \"arite\": 2,\n        \"fils\": [\n          {\n            \"type\": \"op\",\n            \"label\": \"¬\",\n            \"arite\": 1,\n            \"fils\": [\n              {\n                \"type\": \"var\",\n                \"label\": \"p\",\n                \"arite\": 0,\n                \"fils\": [],\n                \"id\": \"n4\"\n              }\n            ],\n            \"id\": \"n3\"\n          },\n          {\n            \"type\": \"var\",\n            \"label\": \"q\",\n            \"arite\": 0,\n            \"fils\": [],\n            \"id\": \"n5\"\n          }\n        ],\n        \"id\": \"n2\"\n      },\n      {\n        \"type\": \"op\",\n        \"label\": \"∨\",\n        \"arite\": 2,\n        \"fils\": [\n          {\n            \"type\": \"var\",\n            \"label\": \"r\",\n            \"arite\": 0,\n            \"fils\": [],\n            \"id\": \"n7\"\n          },\n          {\n            \"type\": \"const\",\n            \"label\": \"⊥\",\n            \"arite\": 0,\n            \"fils\": [],\n            \"id\": \"n8\"\n          }\n        ],\n        \"id\": \"n6\"\n      }\n    ],\n    \"id\": \"n1\"\n  }\n}"
+    },
+    {
+      "id": "python_extracteur_code",
+      "titre": "Script Python d'extraction automatique de tous les fichiers depuis ce JSON",
+      "langage": "python",
+      "fichier_cible": "extraire_cours.py",
+      "compilation": "python3 extraire_cours.py",
+      "description": "Recrée automatiquement les fichiers .ebnf, .ml, .c, .json, .svg et l'animation SVG dans ./extraction_mp2i/.",
+      "code": "#!/usr/bin/env python3\n\"\"\"Extrait tous les blocs de code et les SVG depuis cours_syntaxe_logique_mp2i.json.\"\"\"\nimport json\nfrom pathlib import Path\n\nSOURCE = Path(\"cours_syntaxe_logique_mp2i.json\")\nOUT = Path(\"extraction_mp2i\")\nOUT.mkdir(exist_ok=True)\n\ndata = json.loads(SOURCE.read_text(encoding=\"utf-8\"))\n\nfor bloc in data[\"blocs_de_code\"]:\n    cible = OUT / bloc[\"fichier_cible\"]\n    cible.write_text(bloc[\"code\"], encoding=\"utf-8\")\n    print(f\"[CODE] {cible} ({len(bloc['code'].splitlines())} lignes)\")\n\nfor nom, illu in data[\"illustrations\"].items():\n    if \"svg\" in illu:\n        cible = OUT / f\"{nom}.svg\"\n        cible.write_text(illu[\"svg\"], encoding=\"utf-8\")\n        print(f\"[SVG ] {cible}\")\n\nif \"svg_anime_dfs_postfixe\" in data[\"animations\"]:\n    cible = OUT / \"animation_dfs_postfixe.svg\"\n    cible.write_text(data[\"animations\"][\"svg_anime_dfs_postfixe\"][\"svg\"], encoding=\"utf-8\")\n    print(f\"[ANIM] {cible}\")\n"
+    }
+  ],
+  "illustrations": {
+    "ast_principal": {
+      "titre": "AST de (¬p ∧ q) ⇒ (r ∨ ⊥)",
+      "ascii": "          ⇒   (racine, arité 2, h=3, |φ|=8)\n        /   \\\n       ∧     ∨\n      / \\   / \\\n     ¬   q r   ⊥\n     |\n     p",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 380\" width=\"720\" height=\"380\" font-family=\"ui-sans-serif, system-ui, sans-serif\">\n  <rect width=\"720\" height=\"380\" rx=\"14\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"360\" y=\"32\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#0f172a\">AST : (¬p ∧ q) ⇒ (r ∨ ⊥)  —  |φ| = 8, h(φ) = 3, n0 = 4, n1 = 1, n2 = 3</text>\n  <!-- Arêtes -->\n  <g stroke=\"#64748b\" stroke-width=\"2.2\" stroke-linecap=\"round\">\n    <line x1=\"360\" y1=\"84\" x2=\"210\" y2=\"162\"/>\n    <line x1=\"360\" y1=\"84\" x2=\"510\" y2=\"162\"/>\n    <line x1=\"210\" y1=\"162\" x2=\"120\" y2=\"242\"/>\n    <line x1=\"210\" y1=\"162\" x2=\"300\" y2=\"242\"/>\n    <line x1=\"120\" y1=\"242\" x2=\"120\" y2=\"318\"/>\n    <line x1=\"510\" y1=\"162\" x2=\"420\" y2=\"242\"/>\n    <line x1=\"510\" y1=\"162\" x2=\"600\" y2=\"242\"/>\n  </g>\n  <!-- Nœuds binaires (#1d4ed8) -->\n  <g>\n    <circle cx=\"360\" cy=\"84\" r=\"24\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n    <text x=\"360\" y=\"90\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"#1e3a8a\">⇒</text>\n    <text x=\"360\" y=\"54\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">racine (n1) — arité 2</text>\n\n    <circle cx=\"210\" cy=\"162\" r=\"22\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/>\n    <text x=\"210\" y=\"168\" text-anchor=\"middle\" font-size=\"19\" font-weight=\"700\" fill=\"#1e3a8a\">∧</text>\n    <text x=\"148\" y=\"164\" text-anchor=\"end\" font-size=\"11\" fill=\"#475569\">¬p ∧ q</text>\n\n    <circle cx=\"510\" cy=\"162\" r=\"22\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/>\n    <text x=\"510\" y=\"168\" text-anchor=\"middle\" font-size=\"19\" font-weight=\"700\" fill=\"#1e3a8a\">∨</text>\n    <text x=\"542\" y=\"164\" text-anchor=\"start\" font-size=\"11\" fill=\"#475569\">r ∨ ⊥</text>\n  </g>\n  <!-- Nœud unaire (#d97706) -->\n  <g>\n    <circle cx=\"120\" cy=\"242\" r=\"21\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2.2\"/>\n    <text x=\"120\" y=\"248\" text-anchor=\"middle\" font-size=\"19\" font-weight=\"700\" fill=\"#92400e\">¬</text>\n    <text x=\"90\" y=\"246\" text-anchor=\"end\" font-size=\"11\" fill=\"#475569\">arité 1</text>\n  </g>\n  <!-- Feuilles (#059669) -->\n  <g>\n    <rect x=\"98\" y=\"298\" width=\"44\" height=\"38\" rx=\"9\" fill=\"#d1fae5\" stroke=\"#059669\" stroke-width=\"2\"/>\n    <text x=\"120\" y=\"323\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#065f46\">p</text>\n\n    <rect x=\"278\" y=\"222\" width=\"44\" height=\"38\" rx=\"9\" fill=\"#d1fae5\" stroke=\"#059669\" stroke-width=\"2\"/>\n    <text x=\"300\" y=\"247\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#065f46\">q</text>\n\n    <rect x=\"398\" y=\"222\" width=\"44\" height=\"38\" rx=\"9\" fill=\"#d1fae5\" stroke=\"#059669\" stroke-width=\"2\"/>\n    <text x=\"420\" y=\"247\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#065f46\">r</text>\n\n    <rect x=\"578\" y=\"222\" width=\"44\" height=\"38\" rx=\"9\" fill=\"#d1fae5\" stroke=\"#059669\" stroke-width=\"2\"/>\n    <text x=\"600\" y=\"247\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#065f46\">⊥</text>\n  </g>\n  <!-- Légende -->\n  <g transform=\"translate(26, 344)\" font-size=\"12\" fill=\"#334155\">\n    <circle cx=\"8\" cy=\"10\" r=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n    <text x=\"20\" y=\"14\">Connecteur binaire (n2 = 3)</text>\n    <circle cx=\"218\" cy=\"10\" r=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.8\"/>\n    <text x=\"230\" y=\"14\">Connecteur unaire (n1 = 1)</text>\n    <rect x=\"420\" y=\"4\" width=\"12\" height=\"12\" rx=\"3\" fill=\"#d1fae5\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n    <text x=\"438\" y=\"14\">Feuille : var / ⊤ / ⊥ (n0 = 4 = n2 + 1)</text>\n  </g>\n</svg>"
+    },
+    "ast_complexe": {
+      "titre": "AST de ((a ∧ b) ∨ (¬c ⇒ d)) ⇔ (¬e ⇒ ¬(d ⇒ ¬c))",
+      "ascii": "              ⇔\n          /       \\\n        ∨           ⇒\n      /   \\       /   \\\n     ∧     ⇒     ¬     ¬\n    / \\   / \\    |     |\n   a   b ¬   d   e     ⇒\n         |            / \\\n         c           d   ¬\n                         |\n                         c",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 440\" width=\"820\" height=\"440\" font-family=\"ui-sans-serif, system-ui, sans-serif\">\n  <rect width=\"820\" height=\"440\" rx=\"14\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"410\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#0f172a\">AST : ((a ∧ b) ∨ (¬c ⇒ d)) ⇔ (¬e ⇒ ¬(d ⇒ ¬c)) — |φ| = 17, |SF(φ)| = 14</text>\n  <g stroke=\"#64748b\" stroke-width=\"1.8\">\n    <line x1=\"410\" y1=\"68\" x2=\"210\" y2=\"128\"/>\n    <line x1=\"410\" y1=\"68\" x2=\"610\" y2=\"128\"/>\n    <line x1=\"210\" y1=\"128\" x2=\"115\" y2=\"195\"/>\n    <line x1=\"210\" y1=\"128\" x2=\"305\" y2=\"195\"/>\n    <line x1=\"115\" y1=\"195\" x2=\"70\" y2=\"265\"/>\n    <line x1=\"115\" y1=\"195\" x2=\"160\" y2=\"265\"/>\n    <line x1=\"305\" y1=\"195\" x2=\"255\" y2=\"265\"/>\n    <line x1=\"305\" y1=\"195\" x2=\"355\" y2=\"265\"/>\n    <line x1=\"255\" y1=\"265\" x2=\"255\" y2=\"332\"/>\n    <line x1=\"610\" y1=\"128\" x2=\"515\" y2=\"195\"/>\n    <line x1=\"610\" y1=\"128\" x2=\"700\" y2=\"195\"/>\n    <line x1=\"515\" y1=\"195\" x2=\"515\" y2=\"265\"/>\n    <line x1=\"700\" y1=\"195\" x2=\"700\" y2=\"265\"/>\n    <line x1=\"700\" y1=\"265\" x2=\"645\" y2=\"328\"/>\n    <line x1=\"700\" y1=\"265\" x2=\"750\" y2=\"328\"/>\n    <line x1=\"750\" y1=\"328\" x2=\"750\" y2=\"378\"/>\n  </g>\n  <!-- Binaires -->\n  <g fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\">\n    <circle cx=\"410\" cy=\"68\" r=\"19\"/>\n    <circle cx=\"210\" cy=\"128\" r=\"18\"/>\n    <circle cx=\"115\" cy=\"195\" r=\"17\"/>\n    <circle cx=\"305\" cy=\"195\" r=\"17\"/>\n    <circle cx=\"610\" cy=\"128\" r=\"18\"/>\n    <circle cx=\"700\" cy=\"265\" r=\"17\"/>\n  </g>\n  <g text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#1e3a8a\">\n    <text x=\"410\" y=\"74\">⇔</text>\n    <text x=\"210\" y=\"134\">∨</text>\n    <text x=\"115\" y=\"201\">∧</text>\n    <text x=\"305\" y=\"201\">⇒</text>\n    <text x=\"610\" y=\"134\">⇒</text>\n    <text x=\"700\" y=\"271\">⇒</text>\n  </g>\n  <!-- Unaires -->\n  <g fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\">\n    <circle cx=\"255\" cy=\"265\" r=\"16\"/>\n    <circle cx=\"515\" cy=\"195\" r=\"16\"/>\n    <circle cx=\"700\" cy=\"195\" r=\"16\"/>\n    <circle cx=\"750\" cy=\"328\" r=\"16\"/>\n  </g>\n  <g text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" fill=\"#92400e\">\n    <text x=\"255\" y=\"271\">¬</text>\n    <text x=\"515\" y=\"201\">¬</text>\n    <text x=\"700\" y=\"201\">¬</text>\n    <text x=\"750\" y=\"334\">¬</text>\n  </g>\n  <!-- Feuilles -->\n  <g fill=\"#d1fae5\" stroke=\"#059669\" stroke-width=\"1.8\">\n    <rect x=\"52\" y=\"249\" width=\"36\" height=\"32\" rx=\"7\"/>\n    <rect x=\"142\" y=\"249\" width=\"36\" height=\"32\" rx=\"7\"/>\n    <rect x=\"237\" y=\"316\" width=\"36\" height=\"32\" rx=\"7\"/>\n    <rect x=\"337\" y=\"249\" width=\"36\" height=\"32\" rx=\"7\"/>\n    <rect x=\"497\" y=\"249\" width=\"36\" height=\"32\" rx=\"7\"/>\n    <rect x=\"627\" y=\"312\" width=\"36\" height=\"32\" rx=\"7\"/>\n    <rect x=\"732\" y=\"362\" width=\"36\" height=\"32\" rx=\"7\"/>\n  </g>\n  <g text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#065f46\">\n    <text x=\"70\" y=\"270\">a</text>\n    <text x=\"160\" y=\"270\">b</text>\n    <text x=\"255\" y=\"337\">c</text>\n    <text x=\"355\" y=\"270\">d</text>\n    <text x=\"515\" y=\"270\">e</text>\n    <text x=\"645\" y=\"333\">d</text>\n    <text x=\"750\" y=\"383\">c</text>\n  </g>\n  <text x=\"28\" y=\"420\" font-size=\"12\" fill=\"#475569\">Remarque : la sous-formule ¬c (et donc c) apparaît deux fois ⇒ |SF(φ)| = 14 &lt; |φ| = 17 (n0=7, n1=4, n2=6).</text>\n</svg>"
+    },
+    "comparaison_associativite_imp": {
+      "titre": "Associativité à droite de ⇒ : p ⇒ q ⇒ r  ≠  (p ⇒ q) ⇒ r",
+      "ascii": "   p ⇒ q ⇒ r   (CORRECT : droite)     (p ⇒ q) ⇒ r   (DIFFÉRENT : gauche)\n          ⇒                                     ⇒\n        /   \\                                 /   \\\n       p     ⇒                               ⇒     r\n            / \\                             / \\\n           q   r                           p   q"
+    }
+  },
+  "animations": {
+    "arbre_support": {
+      "type": "op",
+      "label": "⇒",
+      "arite": 2,
+      "fils": [
+        {
+          "type": "op",
+          "label": "∧",
+          "arite": 2,
+          "fils": [
+            {
+              "type": "op",
+              "label": "¬",
+              "arite": 1,
+              "fils": [
+                {
+                  "type": "var",
+                  "label": "p",
+                  "arite": 0,
+                  "fils": [],
+                  "id": "n4"
+                }
+              ],
+              "id": "n3"
+            },
+            {
+              "type": "var",
+              "label": "q",
+              "arite": 0,
+              "fils": [],
+              "id": "n5"
+            }
+          ],
+          "id": "n2"
+        },
+        {
+          "type": "op",
+          "label": "∨",
+          "arite": 2,
+          "fils": [
+            {
+              "type": "var",
+              "label": "r",
+              "arite": 0,
+              "fils": [],
+              "id": "n7"
+            },
+            {
+              "type": "const",
+              "label": "⊥",
+              "arite": 0,
+              "fils": [],
+              "id": "n8"
+            }
+          ],
+          "id": "n6"
+        }
+      ],
+      "id": "n1"
+    },
+    "svg_anime_dfs_postfixe": {
+      "titre": "SVG animé autonome (CSS @keyframes) : parcours postfixe (RPN) de (¬p ∧ q) ⇒ (r ∨ ⊥)",
+      "duree_boucle_s": 8,
+      "instruction": "Enregistrer le contenu du champ 'svg' dans un fichier .svg et l'ouvrir dans un navigateur.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 400\" width=\"720\" height=\"400\" font-family=\"ui-sans-serif, system-ui, sans-serif\">\n  <style>\n    .node { transition: opacity 0.2s; }\n    .active-ring { fill: none; stroke: #e11d48; stroke-width: 4; opacity: 0; }\n    @keyframes pulse {\n      0%, 100% { opacity: 0; }\n      2%, 11% { opacity: 1; }\n      13% { opacity: 0; }\n    }\n    @keyframes showtok {\n      0% { opacity: 0; }\n      100% { opacity: 1; }\n    }\n    .r1 { animation: pulse 8s infinite 0s; }\n    .r2 { animation: pulse 8s infinite 1s; }\n    .r3 { animation: pulse 8s infinite 2s; }\n    .r4 { animation: pulse 8s infinite 3s; }\n    .r5 { animation: pulse 8s infinite 4s; }\n    .r6 { animation: pulse 8s infinite 5s; }\n    .r7 { animation: pulse 8s infinite 6s; }\n    .r8 { animation: pulse 8s infinite 7s; }\n    .t1 { opacity: 0; animation: showtok 0.1s forwards 0s; }\n    .t2 { opacity: 0; animation: showtok 0.1s forwards 1s; }\n    .t3 { opacity: 0; animation: showtok 0.1s forwards 2s; }\n    .t4 { opacity: 0; animation: showtok 0.1s forwards 3s; }\n    .t5 { opacity: 0; animation: showtok 0.1s forwards 4s; }\n    .t6 { opacity: 0; animation: showtok 0.1s forwards 5s; }\n    .t7 { opacity: 0; animation: showtok 0.1s forwards 6s; }\n    .t8 { opacity: 0; animation: showtok 0.1s forwards 7s; }\n  </style>\n  <rect width=\"720\" height=\"400\" rx=\"14\" fill=\"#0f172a\"/>\n  <text x=\"360\" y=\"30\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#f8fafc\">Animation DFS Postfixe (RPN) : p ¬ q ∧ r ⊥ ∨ ⇒</text>\n  <g stroke=\"#64748b\" stroke-width=\"2.2\">\n    <line x1=\"360\" y1=\"84\" x2=\"210\" y2=\"162\"/>\n    <line x1=\"360\" y1=\"84\" x2=\"510\" y2=\"162\"/>\n    <line x1=\"210\" y1=\"162\" x2=\"120\" y2=\"242\"/>\n    <line x1=\"210\" y1=\"162\" x2=\"300\" y2=\"242\"/>\n    <line x1=\"120\" y1=\"242\" x2=\"120\" y2=\"310\"/>\n    <line x1=\"510\" y1=\"162\" x2=\"420\" y2=\"242\"/>\n    <line x1=\"510\" y1=\"162\" x2=\"600\" y2=\"242\"/>\n  </g>\n  <!-- Nodes -->\n  <circle cx=\"360\" cy=\"84\" r=\"24\" fill=\"#1e3a8a\" stroke=\"#60a5fa\" stroke-width=\"2\"/>\n  <text x=\"360\" y=\"90\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"#eff6ff\">⇒</text>\n  <circle class=\"active-ring r8\" cx=\"360\" cy=\"84\" r=\"30\"/>\n\n  <circle cx=\"210\" cy=\"162\" r=\"22\" fill=\"#1e3a8a\" stroke=\"#60a5fa\" stroke-width=\"2\"/>\n  <text x=\"210\" y=\"168\" text-anchor=\"middle\" font-size=\"19\" font-weight=\"700\" fill=\"#eff6ff\">∧</text>\n  <circle class=\"active-ring r4\" cx=\"210\" cy=\"162\" r=\"28\"/>\n\n  <circle cx=\"510\" cy=\"162\" r=\"22\" fill=\"#1e3a8a\" stroke=\"#60a5fa\" stroke-width=\"2\"/>\n  <text x=\"510\" y=\"168\" text-anchor=\"middle\" font-size=\"19\" font-weight=\"700\" fill=\"#eff6ff\">∨</text>\n  <circle class=\"active-ring r7\" cx=\"510\" cy=\"162\" r=\"28\"/>\n\n  <circle cx=\"120\" cy=\"242\" r=\"21\" fill=\"#78350f\" stroke=\"#fbbf24\" stroke-width=\"2\"/>\n  <text x=\"120\" y=\"248\" text-anchor=\"middle\" font-size=\"19\" font-weight=\"700\" fill=\"#fef3c7\">¬</text>\n  <circle class=\"active-ring r2\" cx=\"120\" cy=\"242\" r=\"27\"/>\n\n  <rect x=\"98\" y=\"290\" width=\"44\" height=\"38\" rx=\"9\" fill=\"#064e3b\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"120\" y=\"315\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#d1fae5\">p</text>\n  <rect class=\"active-ring r1\" x=\"92\" y=\"284\" width=\"56\" height=\"50\" rx=\"12\"/>\n\n  <rect x=\"278\" y=\"222\" width=\"44\" height=\"38\" rx=\"9\" fill=\"#064e3b\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"300\" y=\"247\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#d1fae5\">q</text>\n  <rect class=\"active-ring r3\" x=\"272\" y=\"216\" width=\"56\" height=\"50\" rx=\"12\"/>\n\n  <rect x=\"398\" y=\"222\" width=\"44\" height=\"38\" rx=\"9\" fill=\"#064e3b\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"420\" y=\"247\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#d1fae5\">r</text>\n  <rect class=\"active-ring r5\" x=\"392\" y=\"216\" width=\"56\" height=\"50\" rx=\"12\"/>\n\n  <rect x=\"578\" y=\"222\" width=\"44\" height=\"38\" rx=\"9\" fill=\"#064e3b\" stroke=\"#34d399\" stroke-width=\"2\"/>\n  <text x=\"600\" y=\"247\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\" fill=\"#d1fae5\">⊥</text>\n  <rect class=\"active-ring r6\" x=\"572\" y=\"216\" width=\"56\" height=\"50\" rx=\"12\"/>\n\n  <!-- Bandeau de sortie RPN -->\n  <rect x=\"40\" y=\"346\" width=\"640\" height=\"40\" rx=\"8\" fill=\"#1e293b\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <text x=\"58\" y=\"371\" font-size=\"13\" fill=\"#94a3b8\" font-weight=\"600\">Sortie RPN :</text>\n  <g font-size=\"17\" font-weight=\"700\" fill=\"#fda4af\" font-family=\"ui-monospace, monospace\">\n    <text class=\"t1\" x=\"170\" y=\"372\">p</text>\n    <text class=\"t2\" x=\"220\" y=\"372\">¬</text>\n    <text class=\"t3\" x=\"270\" y=\"372\">q</text>\n    <text class=\"t4\" x=\"320\" y=\"372\">∧</text>\n    <text class=\"t5\" x=\"370\" y=\"372\">r</text>\n    <text class=\"t6\" x=\"420\" y=\"372\">⊥</text>\n    <text class=\"t7\" x=\"470\" y=\"372\">∨</text>\n    <text class=\"t8\" x=\"520\" y=\"372\">⇒</text>\n  </g>\n</svg>"
+    },
+    "frames_dfs_prefixe": [
+      {
+        "etape": 1,
+        "noeud_actif": "n1",
+        "symbole": "⇒",
+        "arite": 2,
+        "sous_formule": "((¬p ∧ q) ⇒ (r ∨ ⊥))",
+        "sortie": "⇒",
+        "noeuds_emis": [
+          "n1"
+        ],
+        "explication": "Parcours préfixe : émission de ⇒ avant ses fils."
+      },
+      {
+        "etape": 2,
+        "noeud_actif": "n2",
+        "symbole": "∧",
+        "arite": 2,
+        "sous_formule": "(¬p ∧ q)",
+        "sortie": "⇒ ∧",
+        "noeuds_emis": [
+          "n1",
+          "n2"
+        ],
+        "explication": "Parcours préfixe : émission de ∧ avant ses fils."
+      },
+      {
+        "etape": 3,
+        "noeud_actif": "n3",
+        "symbole": "¬",
+        "arite": 1,
+        "sous_formule": "¬p",
+        "sortie": "⇒ ∧ ¬",
+        "noeuds_emis": [
+          "n1",
+          "n2",
+          "n3"
+        ],
+        "explication": "Parcours préfixe : émission de ¬ avant ses fils."
+      },
+      {
+        "etape": 4,
+        "noeud_actif": "n4",
+        "symbole": "p",
+        "arite": 0,
+        "sous_formule": "p",
+        "sortie": "⇒ ∧ ¬ p",
+        "noeuds_emis": [
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "explication": "Parcours préfixe : émission de p avant ses fils."
+      },
+      {
+        "etape": 5,
+        "noeud_actif": "n5",
+        "symbole": "q",
+        "arite": 0,
+        "sous_formule": "q",
+        "sortie": "⇒ ∧ ¬ p q",
+        "noeuds_emis": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "explication": "Parcours préfixe : émission de q avant ses fils."
+      },
+      {
+        "etape": 6,
+        "noeud_actif": "n6",
+        "symbole": "∨",
+        "arite": 2,
+        "sous_formule": "(r ∨ ⊥)",
+        "sortie": "⇒ ∧ ¬ p q ∨",
+        "noeuds_emis": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5",
+          "n6"
+        ],
+        "explication": "Parcours préfixe : émission de ∨ avant ses fils."
+      },
+      {
+        "etape": 7,
+        "noeud_actif": "n7",
+        "symbole": "r",
+        "arite": 0,
+        "sous_formule": "r",
+        "sortie": "⇒ ∧ ¬ p q ∨ r",
+        "noeuds_emis": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5",
+          "n6",
+          "n7"
+        ],
+        "explication": "Parcours préfixe : émission de r avant ses fils."
+      },
+      {
+        "etape": 8,
+        "noeud_actif": "n8",
+        "symbole": "⊥",
+        "arite": 0,
+        "sous_formule": "⊥",
+        "sortie": "⇒ ∧ ¬ p q ∨ r ⊥",
+        "noeuds_emis": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5",
+          "n6",
+          "n7",
+          "n8"
+        ],
+        "explication": "Parcours préfixe : émission de ⊥ avant ses fils."
+      }
+    ],
+    "frames_dfs_infixe": [
+      {
+        "etape": 1,
+        "noeud_actif": "n3",
+        "symbole": "¬",
+        "arite": 1,
+        "sous_formule": "¬p",
+        "sortie": "¬",
+        "noeuds_emis": [
+          "n3"
+        ],
+        "explication": "Connecteur unaire préfixe : émission de ¬ avant son unique fils."
+      },
+      {
+        "etape": 2,
+        "noeud_actif": "n4",
+        "symbole": "p",
+        "arite": 0,
+        "sous_formule": "p",
+        "sortie": "¬ p",
+        "noeuds_emis": [
+          "n3",
+          "n4"
+        ],
+        "explication": "Feuille : émission de p."
+      },
+      {
+        "etape": 3,
+        "noeud_actif": "n2",
+        "symbole": "∧",
+        "arite": 2,
+        "sous_formule": "(¬p ∧ q)",
+        "sortie": "¬ p ∧",
+        "noeuds_emis": [
+          "n3",
+          "n4",
+          "n2"
+        ],
+        "explication": "Fils gauche terminé : émission de ∧, puis visite du fils droit."
+      },
+      {
+        "etape": 4,
+        "noeud_actif": "n5",
+        "symbole": "q",
+        "arite": 0,
+        "sous_formule": "q",
+        "sortie": "¬ p ∧ q",
+        "noeuds_emis": [
+          "n3",
+          "n4",
+          "n2",
+          "n5"
+        ],
+        "explication": "Feuille : émission de q."
+      },
+      {
+        "etape": 5,
+        "noeud_actif": "n1",
+        "symbole": "⇒",
+        "arite": 2,
+        "sous_formule": "((¬p ∧ q) ⇒ (r ∨ ⊥))",
+        "sortie": "¬ p ∧ q ⇒",
+        "noeuds_emis": [
+          "n3",
+          "n4",
+          "n2",
+          "n5",
+          "n1"
+        ],
+        "explication": "Fils gauche terminé : émission de ⇒, puis visite du fils droit."
+      },
+      {
+        "etape": 6,
+        "noeud_actif": "n7",
+        "symbole": "r",
+        "arite": 0,
+        "sous_formule": "r",
+        "sortie": "¬ p ∧ q ⇒ r",
+        "noeuds_emis": [
+          "n3",
+          "n4",
+          "n2",
+          "n5",
+          "n1",
+          "n7"
+        ],
+        "explication": "Feuille : émission de r."
+      },
+      {
+        "etape": 7,
+        "noeud_actif": "n6",
+        "symbole": "∨",
+        "arite": 2,
+        "sous_formule": "(r ∨ ⊥)",
+        "sortie": "¬ p ∧ q ⇒ r ∨",
+        "noeuds_emis": [
+          "n3",
+          "n4",
+          "n2",
+          "n5",
+          "n1",
+          "n7",
+          "n6"
+        ],
+        "explication": "Fils gauche terminé : émission de ∨, puis visite du fils droit."
+      },
+      {
+        "etape": 8,
+        "noeud_actif": "n8",
+        "symbole": "⊥",
+        "arite": 0,
+        "sous_formule": "⊥",
+        "sortie": "¬ p ∧ q ⇒ r ∨ ⊥",
+        "noeuds_emis": [
+          "n3",
+          "n4",
+          "n2",
+          "n5",
+          "n1",
+          "n7",
+          "n6",
+          "n8"
+        ],
+        "explication": "Feuille : émission de ⊥."
+      }
+    ],
+    "frames_dfs_postfixe": [
+      {
+        "etape": 1,
+        "noeud_actif": "n4",
+        "symbole": "p",
+        "arite": 0,
+        "sous_formule": "p",
+        "sortie": "p",
+        "noeuds_emis": [
+          "n4"
+        ],
+        "explication": "Parcours postfixe (RPN) : fils traités, émission de p."
+      },
+      {
+        "etape": 2,
+        "noeud_actif": "n3",
+        "symbole": "¬",
+        "arite": 1,
+        "sous_formule": "¬p",
+        "sortie": "p ¬",
+        "noeuds_emis": [
+          "n4",
+          "n3"
+        ],
+        "explication": "Parcours postfixe (RPN) : fils traités, émission de ¬."
+      },
+      {
+        "etape": 3,
+        "noeud_actif": "n5",
+        "symbole": "q",
+        "arite": 0,
+        "sous_formule": "q",
+        "sortie": "p ¬ q",
+        "noeuds_emis": [
+          "n4",
+          "n3",
+          "n5"
+        ],
+        "explication": "Parcours postfixe (RPN) : fils traités, émission de q."
+      },
+      {
+        "etape": 4,
+        "noeud_actif": "n2",
+        "symbole": "∧",
+        "arite": 2,
+        "sous_formule": "(¬p ∧ q)",
+        "sortie": "p ¬ q ∧",
+        "noeuds_emis": [
+          "n4",
+          "n3",
+          "n5",
+          "n2"
+        ],
+        "explication": "Parcours postfixe (RPN) : fils traités, émission de ∧."
+      },
+      {
+        "etape": 5,
+        "noeud_actif": "n7",
+        "symbole": "r",
+        "arite": 0,
+        "sous_formule": "r",
+        "sortie": "p ¬ q ∧ r",
+        "noeuds_emis": [
+          "n4",
+          "n3",
+          "n5",
+          "n2",
+          "n7"
+        ],
+        "explication": "Parcours postfixe (RPN) : fils traités, émission de r."
+      },
+      {
+        "etape": 6,
+        "noeud_actif": "n8",
+        "symbole": "⊥",
+        "arite": 0,
+        "sous_formule": "⊥",
+        "sortie": "p ¬ q ∧ r ⊥",
+        "noeuds_emis": [
+          "n4",
+          "n3",
+          "n5",
+          "n2",
+          "n7",
+          "n8"
+        ],
+        "explication": "Parcours postfixe (RPN) : fils traités, émission de ⊥."
+      },
+      {
+        "etape": 7,
+        "noeud_actif": "n6",
+        "symbole": "∨",
+        "arite": 2,
+        "sous_formule": "(r ∨ ⊥)",
+        "sortie": "p ¬ q ∧ r ⊥ ∨",
+        "noeuds_emis": [
+          "n4",
+          "n3",
+          "n5",
+          "n2",
+          "n7",
+          "n8",
+          "n6"
+        ],
+        "explication": "Parcours postfixe (RPN) : fils traités, émission de ∨."
+      },
+      {
+        "etape": 8,
+        "noeud_actif": "n1",
+        "symbole": "⇒",
+        "arite": 2,
+        "sous_formule": "((¬p ∧ q) ⇒ (r ∨ ⊥))",
+        "sortie": "p ¬ q ∧ r ⊥ ∨ ⇒",
+        "noeuds_emis": [
+          "n4",
+          "n3",
+          "n5",
+          "n2",
+          "n7",
+          "n8",
+          "n6",
+          "n1"
+        ],
+        "explication": "Parcours postfixe (RPN) : fils traités, émission de ⇒."
+      }
+    ],
+    "frames_validation_rpn": {
+      "entree": [
+        "p",
+        "¬",
+        "q",
+        "∧",
+        "r",
+        "⊥",
+        "∨",
+        "⇒"
+      ],
+      "compteur_initial": 0,
+      "critere": "c ≥ 1 à chaque étape et c = 1 à la fin",
+      "resultat_final": "VALIDE (c = 1)",
+      "etapes": [
+        {
+          "etape": 1,
+          "jeton": "p",
+          "type": "feuille",
+          "regle": "empile 1 => Δc = +1",
+          "delta": 1,
+          "compteur_c": 1,
+          "invariant_c_ge_1": true
+        },
+        {
+          "etape": 2,
+          "jeton": "¬",
+          "type": "unaire",
+          "regle": "dépile 1, empile 1 => Δc = 0",
+          "delta": 0,
+          "compteur_c": 1,
+          "invariant_c_ge_1": true
+        },
+        {
+          "etape": 3,
+          "jeton": "q",
+          "type": "feuille",
+          "regle": "empile 1 => Δc = +1",
+          "delta": 1,
+          "compteur_c": 2,
+          "invariant_c_ge_1": true
+        },
+        {
+          "etape": 4,
+          "jeton": "∧",
+          "type": "binaire",
+          "regle": "dépile 2, empile 1 => Δc = -1",
+          "delta": -1,
+          "compteur_c": 1,
+          "invariant_c_ge_1": true
+        },
+        {
+          "etape": 5,
+          "jeton": "r",
+          "type": "feuille",
+          "regle": "empile 1 => Δc = +1",
+          "delta": 1,
+          "compteur_c": 2,
+          "invariant_c_ge_1": true
+        },
+        {
+          "etape": 6,
+          "jeton": "⊥",
+          "type": "feuille",
+          "regle": "empile 1 => Δc = +1",
+          "delta": 1,
+          "compteur_c": 3,
+          "invariant_c_ge_1": true
+        },
+        {
+          "etape": 7,
+          "jeton": "∨",
+          "type": "binaire",
+          "regle": "dépile 2, empile 1 => Δc = -1",
+          "delta": -1,
+          "compteur_c": 2,
+          "invariant_c_ge_1": true
+        },
+        {
+          "etape": 8,
+          "jeton": "⇒",
+          "type": "binaire",
+          "regle": "dépile 2, empile 1 => Δc = -1",
+          "delta": -1,
+          "compteur_c": 1,
+          "invariant_c_ge_1": true
+        }
+      ]
+    }
+  },
+  "exercices_corriges": [
+    {
+      "id": 1,
+      "titre": "Preuve par induction structurelle : n0 = n2 + 1",
+      "enonce": "Pour toute formule φ ∈ F, montrer que le nombre de feuilles n0(φ) est égal à n2(φ) + 1 (où n2(φ) est le nombre de connecteurs binaires), indépendamment du nombre n1(φ) de négations.",
+      "correction": "Par induction structurelle sur F. Base : si φ ∈ {⊤, ⊥} ∪ V, alors n0(φ) = 1 et n2(φ) = 0, donc 1 = 0 + 1. Cas unaire : si φ = ¬ψ, par HR n0(ψ) = n2(ψ) + 1 ; or n0(¬ψ) = n0(ψ) et n2(¬ψ) = n2(ψ), donc vrai. Cas binaire : si φ = (ψ1 ★ ψ2), alors n0(φ) = n0(ψ1) + n0(ψ2) = (n2(ψ1) + 1) + (n2(ψ2) + 1) = (n2(ψ1) + n2(ψ2) + 1) + 1 = n2(φ) + 1."
+    },
+    {
+      "id": 2,
+      "titre": "Complexité de la sérialisation naïve en OCaml",
+      "enonce": "Pourquoi une fonction to_prefixe utilisant l'opérateur '^' de concaténation de chaînes est-elle en O(|φ|²) dans le pire cas, et comment obtenir O(|φ|) ?",
+      "correction": "Sur un peigne gauche de taille n, chaque appel récursif recopie la totalité de la chaîne gauche construite jusque-là (coût proportionnel à 1 + 2 + ... + n = Θ(n²)). En utilisant un unique Buffer.t passé ou capturé en fermeture avec Buffer.add_string (coût amorti O(1) par caractère), le parcours total devient linéaire en O(|φ|)."
+    },
+    {
+      "id": 3,
+      "titre": "Reconnaissance en notation polonaise inverse (RPN)",
+      "enonce": "Les mots suivants sont-ils des formules RPN valides ? (a) p q ¬ ∧ r ∨ ; (b) p ∧ q ; (c) p ¬ ¬.",
+      "correction": "(a) Trace du compteur c : 1, 2, 2, 1, 2, 1 -> c ≥ 1 partout et fin à 1 : VALIDE, correspond à (p ∧ ¬q) ∨ r. (b) Trace : 1, 0 -> violation dès le 2e symbole (c = 0 < 1) : INVALIDE. (c) Trace : 1, 1, 1 -> VALIDE, correspond à ¬¬p."
+    }
+  ],
+  "pieges_et_bonnes_pratiques": [
+    "En OCaml, préférer Buffer.t à '^' pour sérialiser un AST en O(|φ|) au lieu de O(|φ|²).",
+    "En OCaml, s.[i] lit des octets (UTF-8 multi-octets pour ¬, ∧, ∨, ⇒) : écrire un lexer simple en ASCII (!, /\\, \\/, ->, <->).",
+    "En C, liberer_formule parcourt en postfixe et suppose un arbre strict sans partage : sur un DAG, un double free se produit (il faudrait du comptage de références ou un ensemble de pointeurs déjà libérés).",
+    "En C11 strict (-Wpedantic), strdup est une extension POSIX (avant C23) : allouer avec malloc(len + 1) + memcpy pour rester 100% portable.",
+    "Toujours vérifier si un énoncé de concours définit la hauteur d'une feuille à 0 (arêtes, convention MP2I usuelle) ou à 1 (nœuds)."
+  ]
+}

@@ -1,0 +1,1387 @@
+{
+  "metadata": {
+    "titre": "Cours complet : Structures de données hiérarchiques (CPGE MP2I / MPI)",
+    "programme": "Informatique CPGE MP2I / MPI — Structures de données hiérarchiques et applications",
+    "langages": [
+      "C (C11)",
+      "OCaml (4.14 / 5.x)"
+    ],
+    "version": "1.0.0",
+    "date_creation": "2026-12-20",
+    "statistiques": {
+      "nb_chapitres": 6,
+      "nb_blocs_code_cours": 27,
+      "nb_blocs_code_exercices": 6,
+      "nb_blocs_code_total": 33,
+      "nb_animations_svg": 9
+    },
+    "conventions": {
+      "hauteur_arbre": "Convention principale : h(Vide) = -1, h(feuille) = 0 (mentionnée explicitement là où la convention alternative h(feuille)=1 existe).",
+      "indices_tas": "Tableaux indicés à partir de 0 : parent(i)=(i-1)/2, gauche(i)=2i+1, droite(i)=2i+2.",
+      "langage_c": "Standard C11, allocation vérifiée, libération suffixe systématique (zéro fuite mémoire).",
+      "langage_ocaml": "Structures persistantes / types algébriques avec pattern matching exhaustif (aucun warning -w +a)."
+    },
+    "schema_blocs": {
+      "texte": "Explication en Markdown avec formules LaTeX.",
+      "definition": "Définition formelle avec énoncé et formules_latex.",
+      "theoreme": "Résultat + preuve_etapes détaillées.",
+      "remarque_piege": "Piège classique DS/concours (niveau : critique | attention | astuce).",
+      "illustration": "Schéma ASCII/Unicode lisible dans tout éditeur.",
+      "animation": "SVG auto-porteur avec animations SMIL (<animate>, <animateMotion>) + tableau `frames` exploitable en JS/React/Python.",
+      "code": "Bloc de code complet (`langage`: c | ocaml) avec complexité temps/espace."
+    }
+  },
+  "chapitres": [
+    {
+      "id": "ch01_fondamentaux",
+      "numero": 1,
+      "titre": "Arbres enracinés, vocabulaire et représentations en mémoire",
+      "resume": "Définitions inductives, propriétés combinatoires (taille/hauteur), encadrements et représentations classiques en C (pointeurs, LCRS, tableau de pères) et en OCaml (types algébriques récursifs).",
+      "notions_cles": [
+        "Définition inductive d'un arbre binaire / n-aire",
+        "Racine, nœud interne, feuille, profondeur, hauteur, arité",
+        "Conventions de hauteur (feuille = 0 vs vide = 0)",
+        "Encadrements taille/hauteur",
+        "Représentation Fils Gauche / Frère Droit (LCRS)",
+        "Tableau des pères",
+        "Types algébriques récursifs en OCaml et libération mémoire suffixe en C"
+      ],
+      "sections": [
+        {
+          "id": "1.1_definitions",
+          "titre": "1.1 Définitions inductives et propriétés combinatoires",
+          "contenu": [
+            {
+              "type": "definition",
+              "terme": "Arbre binaire (définition inductive)",
+              "enonce": "Un arbre binaire sur un ensemble d'étiquettes E est soit l'arbre vide (noté Vide ou ∅), soit un triplet (r, G, D) où r ∈ E est la racine, G est le sous-arbre gauche et D est le sous-arbre droit (tous deux des arbres binaires).",
+              "formules_latex": [
+                "\\mathcal{B}(E) ::= \\varnothing \\mid (E, \\mathcal{B}(E), \\mathcal{B}(E))",
+                "t(\\varnothing) = 0, \\quad t(r, G, D) = 1 + t(G) + t(D)",
+                "h(\\varnothing) = -1, \\quad h(r, G, D) = 1 + \\max(h(G), h(D)) \\quad (\\text{conv. feuille} = 0)"
+              ]
+            },
+            {
+              "type": "theoreme",
+              "nom": "Encadrement taille / hauteur et relation nœuds-feuilles",
+              "enonce": "Pour tout arbre binaire non vide de taille n et de hauteur h (avec h(feuille) = 0) : h + 1 ≤ n ≤ 2^(h+1) - 1, d'où ⌊log2(n)⌋ ≤ h ≤ n - 1. Pour tout arbre binaire strict (chaque nœud a 0 ou 2 fils), si n_i est le nombre de nœuds internes et n_f le nombre de feuilles : n_f = n_i + 1 et n = 2*n_i + 1.",
+              "preuve_etapes": [
+                "Min de n : un arbre de hauteur h possède un chemin d'au moins h+1 sommets (cas limite : peigne).",
+                "Max de n : à la profondeur k (0 ≤ k ≤ h), il y a au plus 2^k nœuds. Somme géométrique : ∑_{k=0}^{h} 2^k = 2^(h+1) - 1 (cas limite : arbre parfait).",
+                "Arbre strict : chaque nœud interne a exactement 2 fils. En comptant les arêtes : e = n - 1 (tout arbre) et e = 2*n_i. Comme n = n_i + n_f, on obtient n_i + n_f - 1 = 2*n_i ⇔ n_f = n_i + 1."
+              ]
+            },
+            {
+              "type": "remarque_piege",
+              "niveau": "critique",
+              "titre": "Deux conventions de hauteur en concours",
+              "explication": "En MP2I, vérifiez TOUJOURS l'énoncé : (1) convention la plus fréquente en info : h(Vide) = -1, h(feuille) = 0 (longueur en arêtes du plus long chemin racine→feuille) ; (2) convention alternative : h(Vide) = 0, h(feuille) = 1 (nombre de nœuds). Attention : les facteurs d'équilibre AVL (h_g - h_d) sont invariants par changement de convention !"
+            },
+            {
+              "type": "animation",
+              "id": "anim_anatomie",
+              "titre": "Anatomie d'un arbre binaire (n = 8, h = 3)",
+              "format": "svg_smil",
+              "description": "Illustration vectorielle animée montrant la racine (pulsation), les nœuds internes, les feuilles et les niveaux de profondeur.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 340\" width=\"600\" height=\"340\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"600\" height=\"340\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"20\" y=\"26\" fill=\"#e2e8f0\" font-size=\"14\" font-weight=\"bold\">Anatomie d&#39;un arbre binaire (n = 8, h = 3)</text>\n  <!-- Lignes de profondeur -->\n  <g stroke=\"#334155\" stroke-dasharray=\"4 4\" stroke-width=\"1\">\n    <line x1=\"20\" y1=\"60\" x2=\"540\" y2=\"60\"/>\n    <line x1=\"20\" y1=\"140\" x2=\"540\" y2=\"140\"/>\n    <line x1=\"20\" y1=\"220\" x2=\"540\" y2=\"220\"/>\n    <line x1=\"20\" y1=\"295\" x2=\"540\" y2=\"295\"/>\n  </g>\n  <g fill=\"#64748b\" font-size=\"11\">\n    <text x=\"546\" y=\"64\">prof. 0</text>\n    <text x=\"546\" y=\"144\">prof. 1</text>\n    <text x=\"546\" y=\"224\">prof. 2</text>\n    <text x=\"546\" y=\"299\">prof. 3</text>\n  </g>\n  <!-- Arêtes -->\n  <g stroke=\"#475569\" stroke-width=\"2.5\">\n    <line x1=\"280\" y1=\"60\" x2=\"150\" y2=\"140\"/>\n    <line x1=\"280\" y1=\"60\" x2=\"410\" y2=\"140\"/>\n    <line x1=\"150\" y1=\"140\" x2=\"90\" y2=\"220\"/>\n    <line x1=\"150\" y1=\"140\" x2=\"210\" y2=\"220\"/>\n    <line x1=\"410\" y1=\"140\" x2=\"350\" y2=\"220\"/>\n    <line x1=\"410\" y1=\"140\" x2=\"470\" y2=\"220\"/>\n    <line x1=\"90\" y1=\"220\" x2=\"50\" y2=\"295\"/>\n  </g>\n  <!-- Racine animée -->\n  <circle cx=\"280\" cy=\"60\" r=\"24\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"2\" opacity=\"0.7\">\n    <animate attributeName=\"r\" values=\"21;30;21\" dur=\"2.2s\" repeatCount=\"indefinite\"/>\n    <animate attributeName=\"opacity\" values=\"0.9;0.1;0.9\" dur=\"2.2s\" repeatCount=\"indefinite\"/>\n  </circle>\n  <circle cx=\"280\" cy=\"60\" r=\"20\" fill=\"#d97706\" stroke=\"#fef3c7\" stroke-width=\"2\"/>\n  <text x=\"280\" y=\"65\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">10</text>\n  <!-- Nœuds internes -->\n  <circle cx=\"150\" cy=\"140\" r=\"20\" fill=\"#2563eb\" stroke=\"#bfdbfe\" stroke-width=\"2\"/>\n  <text x=\"150\" y=\"145\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">5</text>\n  <circle cx=\"410\" cy=\"140\" r=\"20\" fill=\"#2563eb\" stroke=\"#bfdbfe\" stroke-width=\"2\"/>\n  <text x=\"410\" y=\"145\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">15</text>\n  <circle cx=\"90\" cy=\"220\" r=\"20\" fill=\"#2563eb\" stroke=\"#bfdbfe\" stroke-width=\"2\"/>\n  <text x=\"90\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">3</text>\n  <!-- Feuilles -->\n  <g fill=\"#059669\" stroke=\"#a7f3d0\" stroke-width=\"2\">\n    <circle cx=\"210\" cy=\"220\" r=\"20\"/>\n    <circle cx=\"350\" cy=\"220\" r=\"20\"/>\n    <circle cx=\"470\" cy=\"220\" r=\"20\"/>\n    <circle cx=\"50\" cy=\"295\" r=\"20\"/>\n  </g>\n  <g fill=\"#fff\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">\n    <text x=\"210\" y=\"225\">7</text>\n    <text x=\"350\" y=\"225\">12</text>\n    <text x=\"470\" y=\"225\">20</text>\n    <text x=\"50\" y=\"300\">1</text>\n  </g>\n  <!-- Légende -->\n  <rect x=\"260\" y=\"286\" width=\"275\" height=\"38\" rx=\"6\" fill=\"#1e293b\"/>\n  <circle cx=\"278\" cy=\"305\" r=\"6\" fill=\"#d97706\"/><text x=\"289\" y=\"309\" fill=\"#cbd5e1\" font-size=\"11\">Racine</text>\n  <circle cx=\"350\" cy=\"305\" r=\"6\" fill=\"#2563eb\"/><text x=\"361\" y=\"309\" fill=\"#cbd5e1\" font-size=\"11\">Interne</text>\n  <circle cx=\"430\" cy=\"305\" r=\"6\" fill=\"#059669\"/><text x=\"441\" y=\"309\" fill=\"#cbd5e1\" font-size=\"11\">Feuille (h=0)</text>\n</svg>",
+              "frames": [
+                {
+                  "element": "racine",
+                  "noeud": 10,
+                  "profondeur": 0,
+                  "hauteur_sous_arbre": 3
+                },
+                {
+                  "element": "internes",
+                  "noeuds": [
+                    5,
+                    3,
+                    15
+                  ],
+                  "profondeurs": {
+                    "5": 1,
+                    "15": 1,
+                    "3": 2
+                  }
+                },
+                {
+                  "element": "feuilles",
+                  "noeuds": [
+                    1,
+                    7,
+                    12,
+                    20
+                  ],
+                  "hauteur": 0
+                }
+              ]
+            },
+            {
+              "type": "illustration",
+              "titre": "Typologie des arbres binaires",
+              "format": "ascii",
+              "description": "Comparaison visuelle : arbre strict, complet, parfait et peigne.",
+              "contenu": "  Strict (0 ou 2 fils)    Parfait (tous niv. pleins)   Peigne (dégénéré, h=n-1)\n          10                        10                        10\n         /  \\                      /  \\                      /\n        5    15                   5    15                   5\n       / \\                       / \\   / \\                 /\n      3   7                     3   7 12  20              3\n                                                         /\n  Complet : tous niveaux pleins sauf le dernier,        1\n  rempli de gauche à droite (base des tas binaires)."
+            }
+          ]
+        },
+        {
+          "id": "1.2_implementations",
+          "titre": "1.2 Représentations en C et en OCaml",
+          "contenu": [
+            {
+              "type": "code",
+              "id": "code_ch1_c_bin",
+              "langage": "c",
+              "titre": "Arbre binaire en C : structure, métriques, propriétés et libération suffixe",
+              "description": "Implémentation complète C11 avec vérification malloc, convention h(NULL) = -1, test strict et test parfait (via comptage de taille/indices).",
+              "complexite": {
+                "temps": "O(n) pour taille, hauteur, nb_feuilles, est_strict, est_parfait, liberer",
+                "espace": "O(h) sur la pile d'appels (O(n) pire cas)"
+              },
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct noeud {\n    int val;\n    struct noeud *gauche;\n    struct noeud *droite;\n} Noeud;\n\n/* Création sécurisée d'un nœud feuille */\nNoeud *creer_noeud(int val, Noeud *g, Noeud *d) {\n    Noeud *n = malloc(sizeof(*n));\n    if (n == NULL) {\n        fprintf(stderr, \"Erreur d'allocation mémoire\\n\");\n        exit(EXIT_FAILURE);\n    }\n    n->val = val;\n    n->gauche = g;\n    n->droite = d;\n    return n;\n}\n\n/* OBLIGATOIRE : libération en parcours SUFFIXE (évite use-after-free) */\nvoid liberer_arbre(Noeud *r) {\n    if (r == NULL) return;\n    liberer_arbre(r->gauche);\n    liberer_arbre(r->droite);\n    free(r);\n}\n\nint taille(const Noeud *r) {\n    if (r == NULL) return 0;\n    return 1 + taille(r->gauche) + taille(r->droite);\n}\n\nstatic int max_int(int a, int b) { return (a > b) ? a : b; }\n\n/* Convention : hauteur(NULL) = -1, hauteur(feuille) = 0 */\nint hauteur(const Noeud *r) {\n    if (r == NULL) return -1;\n    return 1 + max_int(hauteur(r->gauche), hauteur(r->droite));\n}\n\nint nb_feuilles(const Noeud *r) {\n    if (r == NULL) return 0;\n    if (r->gauche == NULL && r->droite == NULL) return 1;\n    return nb_feuilles(r->gauche) + nb_feuilles(r->droite);\n}\n\n/* Un arbre est strict ssi chaque nœud a 0 ou 2 fils (l'arbre vide est strict ici) */\nbool est_strict(const Noeud *r) {\n    if (r == NULL) return true;\n    bool g_vide = (r->gauche == NULL);\n    bool d_vide = (r->droite == NULL);\n    if (g_vide != d_vide) return false;\n    return est_strict(r->gauche) && est_strict(r->droite);\n}\n\n/* Test de complétude (forme tas : indices 0..n-1 contigus sans trou) */\nstatic bool est_complet_aux(const Noeud *r, int idx, int n) {\n    if (r == NULL) return true;\n    if (idx >= n) return false;\n    return est_complet_aux(r->gauche, 2 * idx + 1, n)\n        && est_complet_aux(r->droite, 2 * idx + 2, n);\n}\n\nbool est_complet(const Noeud *r) {\n    int n = taille(r);\n    return est_complet_aux(r, 0, n);\n}\n\n/* Test d'arbre parfait en O(n) via hauteur et taille : n == 2^(h+1) - 1 */\nstatic bool est_parfait_aux(const Noeud *r, int prof, int prof_feuille) {\n    if (r == NULL) return true;\n    if (r->gauche == NULL && r->droite == NULL)\n        return prof == prof_feuille;\n    if (r->gauche == NULL || r->droite == NULL)\n        return false;\n    return est_parfait_aux(r->gauche, prof + 1, prof_feuille)\n        && est_parfait_aux(r->droite, prof + 1, prof_feuille);\n}\n\nbool est_parfait(const Noeud *r) {\n    if (r == NULL) return true;\n    /* Profondeur de la feuille la plus à gauche */\n    int p = 0;\n    const Noeud *cur = r;\n    while (cur->gauche != NULL) { p++; cur = cur->gauche; }\n    return est_parfait_aux(r, 0, p);\n}"
+            },
+            {
+              "type": "code",
+              "id": "code_ch1_ocaml_bin",
+              "langage": "ocaml",
+              "titre": "Arbres binaires et n-aires en OCaml : types algébriques et combinatoires",
+              "description": "Type polymorphe 'a arbre_bin, métriques récursives structurelles, fonctions d'ordre supérieur (map, fold) et type 'a arbre_naire.",
+              "complexite": {
+                "temps": "O(n) pour toutes les fonctions structurelles",
+                "espace": "O(h) sur la pile d'appels + O(n) si nouvel arbre construit (persistance)"
+              },
+              "code": "(* Arbre binaire polymorphe (structure persistante / immuable) *)\ntype 'a arbre_bin =\n  | Vide\n  | Noeud of 'a * 'a arbre_bin * 'a arbre_bin\n\nlet est_vide = function\n  | Vide -> true\n  | Noeud _ -> false\n\nlet rec taille = function\n  | Vide -> 0\n  | Noeud (_, g, d) -> 1 + taille g + taille d\n\n(* Convention : hauteur Vide = -1, hauteur d'une feuille = 0 *)\nlet rec hauteur = function\n  | Vide -> -1\n  | Noeud (_, g, d) -> 1 + max (hauteur g) (hauteur d)\n\nlet rec nb_feuilles = function\n  | Vide -> 0\n  | Noeud (_, Vide, Vide) -> 1\n  | Noeud (_, g, d) -> nb_feuilles g + nb_feuilles d\n\nlet rec miroir = function\n  | Vide -> Vide\n  | Noeud (x, g, d) -> Noeud (x, miroir d, miroir g)\n\nlet rec map_arbre f = function\n  | Vide -> Vide\n  | Noeud (x, g, d) -> Noeud (f x, map_arbre f g, map_arbre f d)\n\n(* Catamorphisme (fold) général sur arbre binaire *)\nlet rec fold_arbre f acc = function\n  | Vide -> acc\n  | Noeud (x, g, d) -> f x (fold_arbre f acc g) (fold_arbre f acc d)\n\n(* Exemples immédiats grâce à fold_arbre *)\nlet taille_via_fold a = fold_arbre (fun _ tg td -> 1 + tg + td) 0 a\nlet somme_via_fold a  = fold_arbre (fun x sg sd -> x + sg + sd) 0 a\n\n(* Test de perfection en un seul parcours : renvoie (est_parfait, hauteur) *)\nlet est_parfait a =\n  let rec aux = function\n    | Vide -> (true, -1)\n    | Noeud (_, g, d) ->\n        let (pg, hg) = aux g in\n        let (pd, hd) = aux d in\n        (pg && pd && hg = hd, 1 + max hg hd)\n  in\n  fst (aux a)\n\n(* Arbre n-aire (enraciné, ordonné) : une liste de sous-arbres *)\ntype 'a arbre_naire = N of 'a * 'a arbre_naire list\n\nlet rec taille_naire (N (_, fils)) =\n  List.fold_left (fun acc f -> acc + taille_naire f) 1 fils\n\nlet rec hauteur_naire (N (_, fils)) =\n  match fils with\n  | [] -> 0\n  | _ -> 1 + List.fold_left (fun acc f -> max acc (hauteur_naire f)) 0 fils\n\nlet rec nb_feuilles_naire (N (_, fils)) =\n  match fils with\n  | [] -> 1\n  | _ -> List.fold_left (fun acc f -> acc + nb_feuilles_naire f) 0 fils"
+            },
+            {
+              "type": "code",
+              "id": "code_ch1_c_lcrs",
+              "langage": "c",
+              "titre": "Arbre n-aire en C : représentation Fils Gauche / Frère Droit (LCRS)",
+              "description": "Transforme un arbre n-aire d'arité arbitraire en arbre binaire en mémoire (Left-Child Right-Sibling), idéal lorsque le nombre de fils n'est pas borné.",
+              "complexite": {
+                "temps": "O(n) pour taille, hauteur, liberer",
+                "espace": "2 pointeurs par nœud (optimal sans tableau dynamique de fils)"
+              },
+              "code": "#include <stdlib.h>\n#include <stdio.h>\n\ntypedef struct noeud_n {\n    int val;\n    struct noeud_n *fils;   /* Premier fils (NULL si feuille) */\n    struct noeud_n *frere;  /* Frère suivant du même père (NULL si dernier) */\n} NoeudN;\n\nNoeudN *creer_noeud_n(int val) {\n    NoeudN *n = malloc(sizeof(*n));\n    if (!n) exit(EXIT_FAILURE);\n    n->val = val;\n    n->fils = NULL;\n    n->frere = NULL;\n    return n;\n}\n\n/* Ajoute 'enfant' en tête de la liste des fils de 'parent' en O(1) */\nvoid ajouter_fils(NoeudN *parent, NoeudN *enfant) {\n    enfant->frere = parent->fils;\n    parent->fils = enfant;\n}\n\nint taille_n(const NoeudN *r) {\n    if (r == NULL) return 0;\n    /* ATTENTION : on compte aussi les frères (sous-arbre + liste des frères) */\n    return 1 + taille_n(r->fils) + taille_n(r->frere);\n}\n\n/* Hauteur réelle de l'arbre n-aire (les frères sont à la MÊME profondeur !) */\nint hauteur_n(const NoeudN *r) {\n    if (r == NULL) return -1;\n    int max_h_fils = -1;\n    for (const NoeudN *f = r->fils; f != NULL; f = f->frere) {\n        int hf = hauteur_n(f);\n        if (hf > max_h_fils) max_h_fils = hf;\n    }\n    return 1 + max_h_fils;\n}\n\n/* Libération en suffixe (les fils ET les frères doivent être libérés) */\nvoid liberer_n(NoeudN *r) {\n    if (r == NULL) return;\n    liberer_n(r->fils);\n    liberer_n(r->frere);\n    free(r);\n}"
+            },
+            {
+              "type": "code",
+              "id": "code_ch1_c_parent_array",
+              "langage": "c",
+              "titre": "Représentation par tableau des pères (parent[])",
+              "description": "Utilisée pour les arbres enracinés étiquetés 0..n-1 (ex: forêts, arborescences BFS/DFS, Union-Find). Convention : parent[racine] == -1 (ou parent[r] == r).",
+              "complexite": {
+                "temps": "parent en O(1), profondeur/racine/LCA en O(h)",
+                "espace": "O(n) contigu, cache-friendly"
+              },
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\n/* Convention : parent[i] = indice du père de i, ou -1 si i est racine */\nint trouver_racine(const int *parent, int u) {\n    while (parent[u] != -1) {\n        u = parent[u];\n    }\n    return u;\n}\n\nint profondeur(const int *parent, int u) {\n    int p = 0;\n    while (parent[u] != -1) {\n        u = parent[u];\n        p++;\n    }\n    return p;\n}\n\n/* Plus proche ancêtre commun (LCA) en O(h) et espace O(1) */\nint lca_tableau_peres(const int *parent, int u, int v) {\n    int pu = profondeur(parent, u);\n    int pv = profondeur(parent, v);\n    /* Remonter le nœud le plus profond jusqu'à même profondeur */\n    while (pu > pv) { u = parent[u]; pu--; }\n    while (pv > pu) { v = parent[v]; pv--; }\n    /* Remonter en parallèle */\n    while (u != v) {\n        u = parent[u];\n        v = parent[v];\n    }\n    return u;\n}"
+            }
+          ]
+        }
+      ],
+      "exercices_corriges": [
+        {
+          "id": "ex1_nb_noeuds_prof_k",
+          "titre": "Compter les nœuds à profondeur k & vérifier l'isomorphisme",
+          "difficulte": "Classique",
+          "enonce": "Écrire en OCaml (1) une fonction `noeuds_profondeur k a` retournant la liste des étiquettes de profondeur exacte k (de gauche à droite) en temps O(n) sans `@`, et (2) une fonction `est_isomorphe a b` testant si b peut être obtenu à partir de a en permutant arbitrairement fils gauche/droit de certains nœuds.",
+          "indices": [
+            "Pour `noeuds_profondeur`, utiliser un accumulateur et parcourir d'abord le sous-arbre droit puis le gauche (comme un DFS préfixe à l'envers).",
+            "Pour `est_isomorphe`, si deux racines coïncident : soit (g1~g2 et d1~d2) soit (g1~d2 et d1~g2)."
+          ],
+          "solution_explication": "Complexité de `noeuds_profondeur` : O(n) dans le pire cas, coupure dès que k = 0 donc s'arrête au niveau k. Attention à `est_isomorphe` : la complexité dans le pire cas est O(4^(min(h1,h2))) sur arbres symétriques (exponentiel sans mémoïsation / forme canonique, mais classique pour de petits arbres ou en ajoutant la condition de taille).",
+          "solution_code": {
+            "langage": "ocaml",
+            "code": "let noeuds_profondeur k a =\n  let rec aux k a acc =\n    match a with\n    | Vide -> acc\n    | Noeud (x, _, _) when k = 0 -> x :: acc\n    | Noeud (_, g, d) -> aux (k - 1) g (aux (k - 1) d acc)\n  in\n  if k < 0 then [] else aux k a []\n\nlet rec est_isomorphe a b =\n  match a, b with\n  | Vide, Vide -> true\n  | Noeud (x, g1, d1), Noeud (y, g2, d2) ->\n      x = y && (\n        (est_isomorphe g1 g2 && est_isomorphe d1 d2) ||\n        (est_isomorphe g1 d2 && est_isomorphe d1 g2)\n      )\n  | _ -> false"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch02_parcours_ast",
+      "numero": 2,
+      "titre": "Parcours d'arbres (DFS, BFS), reconstruction et arbres syntaxiques",
+      "resume": "Parcours en profondeur (récursifs et itératifs avec pile explicite), piège de la concaténation OCaml en O(n²), parcours en largeur (file circulaire en C, file amortie en OCaml), reconstruction à partir de deux parcours et AST.",
+      "notions_cles": [
+        "DFS Préfixe (R-G-D), Infixe (G-R-D), Suffixe (G-D-R)",
+        "DFS itératif avec pile explicite (C)",
+        "Parcours linéaires O(n) par accumulateur (OCaml)",
+        "BFS avec file FIFO (file circulaire C, file à deux listes OCaml)",
+        "Unicité de la reconstruction (Préfixe+Infixe, Suffixe+Infixe)",
+        "Arbres de syntaxe abstraite (AST) et notation polonaise inverse (RPN)"
+      ],
+      "sections": [
+        {
+          "id": "2.1_dfs",
+          "titre": "2.1 Parcours en profondeur (DFS) : récursifs et itératifs",
+          "contenu": [
+            {
+              "type": "texte",
+              "markdown": "Les trois parcours en profondeur d'un arbre binaire visitent chaque nœud exactement une fois en **temps $\\Theta(n)$** et **espace $\\Theta(h)$** (pile d'exécution). Ils ne diffèrent que par l'instant où la racine est traitée : **Préfixe** (Racine, Gauche, Droit — copie/sérialisation), **Infixe** (Gauche, Racine, Droit — ordre trié d'un ABR), **Suffixe** (Gauche, Droit, Racine — `free()`, évaluation d'AST)."
+            },
+            {
+              "type": "animation",
+              "id": "anim_prefixe",
+              "titre": "Animation DFS Préfixe (R - G - D)",
+              "format": "svg_smil",
+              "description": "Ordre exact sur l'arbre témoin : [10, 5, 3, 1, 7, 15, 12, 20]",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 580 345\" width=\"580\" height=\"345\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n<rect width=\"580\" height=\"345\" rx=\"12\" fill=\"#0f172a\"/>\n<text x=\"20\" y=\"26\" fill=\"#e2e8f0\" font-size=\"13\" font-weight=\"bold\">Animation DFS Préfixe (R - G - D)</text>\n<g stroke=\"#475569\" stroke-width=\"2.5\">\n<line x1=\"280\" y1=\"60\" x2=\"150\" y2=\"140\"/>\n<line x1=\"280\" y1=\"60\" x2=\"410\" y2=\"140\"/>\n<line x1=\"150\" y1=\"140\" x2=\"90\" y2=\"220\"/>\n<line x1=\"150\" y1=\"140\" x2=\"210\" y2=\"220\"/>\n<line x1=\"410\" y1=\"140\" x2=\"350\" y2=\"220\"/>\n<line x1=\"410\" y1=\"140\" x2=\"470\" y2=\"220\"/>\n<line x1=\"90\" y1=\"220\" x2=\"50\" y2=\"295\"/>\n</g>\n<circle cx=\"280\" cy=\"60\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#f59e0b;#f59e0b;#065f46;#065f46\" keyTimes=\"0;0.106;0.126;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"280\" y=\"65\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">10</text>\n<text x=\"302\" y=\"46\" fill=\"#94a3b8\" font-size=\"10\">#1</text>\n<circle cx=\"150\" cy=\"140\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#f59e0b;#f59e0b;#065f46;#065f46\" keyTimes=\"0;0.125;0.145;0.231;0.251;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"150\" y=\"145\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">5</text>\n<text x=\"172\" y=\"126\" fill=\"#94a3b8\" font-size=\"10\">#2</text>\n<circle cx=\"410\" cy=\"140\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#f59e0b;#f59e0b;#065f46;#065f46\" keyTimes=\"0;0.625;0.645;0.731;0.751;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"410\" y=\"145\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">15</text>\n<text x=\"432\" y=\"126\" fill=\"#94a3b8\" font-size=\"10\">#6</text>\n<circle cx=\"90\" cy=\"220\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#f59e0b;#f59e0b;#065f46;#065f46\" keyTimes=\"0;0.250;0.270;0.356;0.376;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"90\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">3</text>\n<text x=\"112\" y=\"206\" fill=\"#94a3b8\" font-size=\"10\">#3</text>\n<circle cx=\"210\" cy=\"220\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#f59e0b;#f59e0b;#065f46;#065f46\" keyTimes=\"0;0.500;0.520;0.606;0.626;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"210\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">7</text>\n<text x=\"232\" y=\"206\" fill=\"#94a3b8\" font-size=\"10\">#5</text>\n<circle cx=\"350\" cy=\"220\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#f59e0b;#f59e0b;#065f46;#065f46\" keyTimes=\"0;0.750;0.770;0.856;0.876;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"350\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">12</text>\n<text x=\"372\" y=\"206\" fill=\"#94a3b8\" font-size=\"10\">#7</text>\n<circle cx=\"470\" cy=\"220\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#f59e0b;#f59e0b;#065f46;#065f46\" keyTimes=\"0;0.875;0.895;0.981;0.999;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"470\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">20</text>\n<text x=\"492\" y=\"206\" fill=\"#94a3b8\" font-size=\"10\">#8</text>\n<circle cx=\"50\" cy=\"295\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#f59e0b;#f59e0b;#065f46;#065f46\" keyTimes=\"0;0.375;0.395;0.481;0.501;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"50\" y=\"300\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">1</text>\n<text x=\"72\" y=\"281\" fill=\"#94a3b8\" font-size=\"10\">#4</text>\n<rect x=\"20\" y=\"308\" width=\"540\" height=\"28\" rx=\"6\" fill=\"#1e293b\"/>\n<text x=\"290\" y=\"326\" text-anchor=\"middle\" fill=\"#38bdf8\" font-size=\"12\" font-weight=\"bold\">Ordre : 10 → 5 → 3 → 1 → 7 → 15 → 12 → 20</text>\n</svg>",
+              "frames": [
+                {
+                  "step": 1,
+                  "noeud": 10,
+                  "visites": [
+                    10
+                  ]
+                },
+                {
+                  "step": 2,
+                  "noeud": 5,
+                  "visites": [
+                    10,
+                    5
+                  ]
+                },
+                {
+                  "step": 3,
+                  "noeud": 3,
+                  "visites": [
+                    10,
+                    5,
+                    3
+                  ]
+                },
+                {
+                  "step": 4,
+                  "noeud": 1,
+                  "visites": [
+                    10,
+                    5,
+                    3,
+                    1
+                  ]
+                },
+                {
+                  "step": 5,
+                  "noeud": 7,
+                  "visites": [
+                    10,
+                    5,
+                    3,
+                    1,
+                    7
+                  ]
+                },
+                {
+                  "step": 6,
+                  "noeud": 15,
+                  "visites": [
+                    10,
+                    5,
+                    3,
+                    1,
+                    7,
+                    15
+                  ]
+                },
+                {
+                  "step": 7,
+                  "noeud": 12,
+                  "visites": [
+                    10,
+                    5,
+                    3,
+                    1,
+                    7,
+                    15,
+                    12
+                  ]
+                },
+                {
+                  "step": 8,
+                  "noeud": 20,
+                  "visites": [
+                    10,
+                    5,
+                    3,
+                    1,
+                    7,
+                    15,
+                    12,
+                    20
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "animation",
+              "id": "anim_infixe",
+              "titre": "Animation DFS Infixe (G - R - D)",
+              "format": "svg_smil",
+              "description": "Ordre exact sur l'arbre témoin (trié car ABR !) : [1, 3, 5, 7, 10, 12, 15, 20]",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 580 345\" width=\"580\" height=\"345\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n<rect width=\"580\" height=\"345\" rx=\"12\" fill=\"#0f172a\"/>\n<text x=\"20\" y=\"26\" fill=\"#e2e8f0\" font-size=\"13\" font-weight=\"bold\">Animation DFS Infixe (G - R - D = trié !)</text>\n<g stroke=\"#475569\" stroke-width=\"2.5\">\n<line x1=\"280\" y1=\"60\" x2=\"150\" y2=\"140\"/>\n<line x1=\"280\" y1=\"60\" x2=\"410\" y2=\"140\"/>\n<line x1=\"150\" y1=\"140\" x2=\"90\" y2=\"220\"/>\n<line x1=\"150\" y1=\"140\" x2=\"210\" y2=\"220\"/>\n<line x1=\"410\" y1=\"140\" x2=\"350\" y2=\"220\"/>\n<line x1=\"410\" y1=\"140\" x2=\"470\" y2=\"220\"/>\n<line x1=\"90\" y1=\"220\" x2=\"50\" y2=\"295\"/>\n</g>\n<circle cx=\"280\" cy=\"60\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#8b5cf6;#8b5cf6;#065f46;#065f46\" keyTimes=\"0;0.500;0.520;0.606;0.626;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"280\" y=\"65\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">10</text>\n<text x=\"302\" y=\"46\" fill=\"#94a3b8\" font-size=\"10\">#5</text>\n<circle cx=\"150\" cy=\"140\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#8b5cf6;#8b5cf6;#065f46;#065f46\" keyTimes=\"0;0.250;0.270;0.356;0.376;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"150\" y=\"145\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">5</text>\n<text x=\"172\" y=\"126\" fill=\"#94a3b8\" font-size=\"10\">#3</text>\n<circle cx=\"410\" cy=\"140\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#8b5cf6;#8b5cf6;#065f46;#065f46\" keyTimes=\"0;0.750;0.770;0.856;0.876;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"410\" y=\"145\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">15</text>\n<text x=\"432\" y=\"126\" fill=\"#94a3b8\" font-size=\"10\">#7</text>\n<circle cx=\"90\" cy=\"220\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#8b5cf6;#8b5cf6;#065f46;#065f46\" keyTimes=\"0;0.125;0.145;0.231;0.251;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"90\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">3</text>\n<text x=\"112\" y=\"206\" fill=\"#94a3b8\" font-size=\"10\">#2</text>\n<circle cx=\"210\" cy=\"220\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#8b5cf6;#8b5cf6;#065f46;#065f46\" keyTimes=\"0;0.375;0.395;0.481;0.501;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"210\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">7</text>\n<text x=\"232\" y=\"206\" fill=\"#94a3b8\" font-size=\"10\">#4</text>\n<circle cx=\"350\" cy=\"220\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#8b5cf6;#8b5cf6;#065f46;#065f46\" keyTimes=\"0;0.625;0.645;0.731;0.751;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"350\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">12</text>\n<text x=\"372\" y=\"206\" fill=\"#94a3b8\" font-size=\"10\">#6</text>\n<circle cx=\"470\" cy=\"220\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#8b5cf6;#8b5cf6;#065f46;#065f46\" keyTimes=\"0;0.875;0.895;0.981;0.999;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"470\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">20</text>\n<text x=\"492\" y=\"206\" fill=\"#94a3b8\" font-size=\"10\">#8</text>\n<circle cx=\"50\" cy=\"295\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#8b5cf6;#8b5cf6;#065f46;#065f46\" keyTimes=\"0;0.106;0.126;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"50\" y=\"300\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">1</text>\n<text x=\"72\" y=\"281\" fill=\"#94a3b8\" font-size=\"10\">#1</text>\n<rect x=\"20\" y=\"308\" width=\"540\" height=\"28\" rx=\"6\" fill=\"#1e293b\"/>\n<text x=\"290\" y=\"326\" text-anchor=\"middle\" fill=\"#38bdf8\" font-size=\"12\" font-weight=\"bold\">Ordre : 1 → 3 → 5 → 7 → 10 → 12 → 15 → 20</text>\n</svg>",
+              "frames": [
+                {
+                  "step": 1,
+                  "noeud": 1,
+                  "visites": [
+                    1
+                  ]
+                },
+                {
+                  "step": 2,
+                  "noeud": 3,
+                  "visites": [
+                    1,
+                    3
+                  ]
+                },
+                {
+                  "step": 3,
+                  "noeud": 5,
+                  "visites": [
+                    1,
+                    3,
+                    5
+                  ]
+                },
+                {
+                  "step": 4,
+                  "noeud": 7,
+                  "visites": [
+                    1,
+                    3,
+                    5,
+                    7
+                  ]
+                },
+                {
+                  "step": 5,
+                  "noeud": 10,
+                  "visites": [
+                    1,
+                    3,
+                    5,
+                    7,
+                    10
+                  ]
+                },
+                {
+                  "step": 6,
+                  "noeud": 12,
+                  "visites": [
+                    1,
+                    3,
+                    5,
+                    7,
+                    10,
+                    12
+                  ]
+                },
+                {
+                  "step": 7,
+                  "noeud": 15,
+                  "visites": [
+                    1,
+                    3,
+                    5,
+                    7,
+                    10,
+                    12,
+                    15
+                  ]
+                },
+                {
+                  "step": 8,
+                  "noeud": 20,
+                  "visites": [
+                    1,
+                    3,
+                    5,
+                    7,
+                    10,
+                    12,
+                    15,
+                    20
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "id": "code_ch2_c_dfs_rec",
+              "langage": "c",
+              "titre": "DFS récursifs en C avec pointeur de fonction (callback)",
+              "description": "Pattern générique permettant de réutiliser le même parcours pour afficher, sommer ou collecter les étiquettes.",
+              "complexite": {
+                "temps": "O(n) (si f est en O(1))",
+                "espace": "O(h) sur la pile"
+              },
+              "code": "#include <stdio.h>\n\ntypedef struct noeud {\n    int val;\n    struct noeud *gauche;\n    struct noeud *droite;\n} Noeud;\n\ntypedef void (*callback_t)(int);\n\nvoid dfs_prefixe(const Noeud *r, callback_t f) {\n    if (r == NULL) return;\n    f(r->val);\n    dfs_prefixe(r->gauche, f);\n    dfs_prefixe(r->droite, f);\n}\n\nvoid dfs_infixe(const Noeud *r, callback_t f) {\n    if (r == NULL) return;\n    dfs_infixe(r->gauche, f);\n    f(r->val);\n    dfs_infixe(r->droite, f);\n}\n\nvoid dfs_suffixe(const Noeud *r, callback_t f) {\n    if (r == NULL) return;\n    dfs_suffixe(r->gauche, f);\n    dfs_suffixe(r->droite, f);\n    f(r->val);\n}\n\n/* Exemple de callback */\nvoid afficher_entier(int x) { printf(\"%d \", x); }"
+            },
+            {
+              "type": "code",
+              "id": "code_ch2_c_dfs_iter",
+              "langage": "c",
+              "titre": "DFS itératifs en C avec pile explicite (évite le stack overflow sur peigne)",
+              "description": "Les trois parcours sans récursion ! Le parcours suffixe itératif utilise un pointeur `dernier_visite` pour savoir si le sous-arbre droit vient d'être remonté.",
+              "complexite": {
+                "temps": "O(n) (chaque nœud empilé/dépilé une seule fois)",
+                "espace": "O(h) (ou O(cap) max)"
+              },
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct noeud {\n    int val;\n    struct noeud *gauche;\n    struct noeud *droite;\n} Noeud;\n\n/* Pile dynamique minimale de const Noeud* */\ntypedef struct {\n    const Noeud **data;\n    size_t top;\n    size_t cap;\n} Pile;\n\nstatic Pile *pile_creer(size_t cap) {\n    Pile *p = malloc(sizeof(*p));\n    p->data = malloc(cap * sizeof(*(p->data)));\n    if (!p || !p->data) exit(EXIT_FAILURE);\n    p->top = 0; p->cap = cap;\n    return p;\n}\nstatic void pile_push(Pile *p, const Noeud *x) {\n    if (p->top == p->cap) {\n        p->cap *= 2;\n        p->data = realloc(p->data, p->cap * sizeof(*(p->data)));\n        if (!p->data) exit(EXIT_FAILURE);\n    }\n    p->data[p->top++] = x;\n}\nstatic const Noeud *pile_pop(Pile *p)  { return p->data[--p->top]; }\nstatic const Noeud *pile_peek(const Pile *p) { return p->data[p->top - 1]; }\nstatic int pile_vide(const Pile *p)    { return p->top == 0; }\nstatic void pile_liberer(Pile *p)      { free(p->data); free(p); }\n\n/* 1. PRÉFIXE itératif : empiler DROITE avant GAUCHE (LIFO !) */\nvoid prefixe_iter(const Noeud *r) {\n    if (!r) return;\n    Pile *p = pile_creer(32);\n    pile_push(p, r);\n    while (!pile_vide(p)) {\n        const Noeud *u = pile_pop(p);\n        printf(\"%d \", u->val);\n        if (u->droite) pile_push(p, u->droite);\n        if (u->gauche) pile_push(p, u->gauche);\n    }\n    pile_liberer(p);\n}\n\n/* 2. INFIXE itératif : descendre tout à gauche, dépiler, passer à droite */\nvoid infixe_iter(const Noeud *r) {\n    Pile *p = pile_creer(32);\n    const Noeud *cur = r;\n    while (cur != NULL || !pile_vide(p)) {\n        while (cur != NULL) {\n            pile_push(p, cur);\n            cur = cur->gauche;\n        }\n        cur = pile_pop(p);\n        printf(\"%d \", cur->val);\n        cur = cur->droite;\n    }\n    pile_liberer(p);\n}\n\n/* 3. SUFFIXE itératif (1 pile + pointeur dernier_visite) */\nvoid suffixe_iter(const Noeud *r) {\n    Pile *p = pile_creer(32);\n    const Noeud *cur = r;\n    const Noeud *dernier_visite = NULL;\n    while (cur != NULL || !pile_vide(p)) {\n        if (cur != NULL) {\n            pile_push(p, cur);\n            cur = cur->gauche;\n        } else {\n            const Noeud *sommet = pile_peek(p);\n            if (sommet->droite != NULL && dernier_visite != sommet->droite) {\n                cur = sommet->droite;\n            } else {\n                printf(\"%d \", sommet->val);\n                dernier_visite = pile_pop(p);\n            }\n        }\n    }\n    pile_liberer(p);\n}"
+            },
+            {
+              "type": "code",
+              "id": "code_ch2_ocaml_dfs_acc",
+              "langage": "ocaml",
+              "titre": "OCaml : piège du '@' en O(n²) vs accumulateur linéaire en O(n)",
+              "description": "Ne JAMAIS écrire `(prefixe g) @ (prefixe d)` dans une copie MP2I sans justifier (coût quadratique sur un peigne gauche !). Utilisez un accumulateur.",
+              "complexite": {
+                "temps": "O(n) avec accumulateur (vs O(n²) avec @)",
+                "espace": "O(h) sur la pile + O(n) pour la liste retournée"
+              },
+              "code": "type 'a arbre_bin = Vide | Noeud of 'a * 'a arbre_bin * 'a arbre_bin\n\n(* === VERSION NAÏVE (À ÉVITER ! O(n²) pire cas sur peigne gauche) === *)\nlet rec prefixe_naif = function\n  | Vide -> []\n  | Noeud (x, g, d) -> x :: (prefixe_naif g @ prefixe_naif d)\n\n(* === VERSION OPTIMALE O(n) par accumulateur droit-à-gauche === *)\n(* Spécification : aux t acc = (parcours t) @ acc *)\nlet prefixe a =\n  let rec aux t acc =\n    match t with\n    | Vide -> acc\n    | Noeud (x, g, d) -> x :: aux g (aux d acc)\n  in\n  aux a []\n\nlet infixe a =\n  let rec aux t acc =\n    match t with\n    | Vide -> acc\n    | Noeud (x, g, d) -> aux g (x :: aux d acc)\n  in\n  aux a []\n\nlet suffixe a =\n  let rec aux t acc =\n    match t with\n    | Vide -> acc\n    | Noeud (x, g, d) -> aux g (aux d (x :: acc))\n  in\n  aux a []\n\n(* Variante RÉCURSIVE TERMINALE (pile explicite = liste de tâches, O(1) stack) *)\nlet prefixe_tailrec a =\n  let rec aux acc = function\n    | [] -> List.rev acc\n    | Vide :: reste -> aux acc reste\n    | Noeud (x, g, d) :: reste -> aux (x :: acc) (g :: d :: reste)\n  in\n  aux [] [a]"
+            }
+          ]
+        },
+        {
+          "id": "2.2_bfs",
+          "titre": "2.2 Parcours en largeur (BFS) et files FIFO",
+          "contenu": [
+            {
+              "type": "animation",
+              "id": "anim_bfs",
+              "titre": "Animation Parcours en Largeur (BFS)",
+              "format": "svg_smil",
+              "description": "Visite niveau par niveau via une file FIFO : [10, 5, 15, 3, 7, 12, 20, 1]",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 580 345\" width=\"580\" height=\"345\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n<rect width=\"580\" height=\"345\" rx=\"12\" fill=\"#0f172a\"/>\n<text x=\"20\" y=\"26\" fill=\"#e2e8f0\" font-size=\"13\" font-weight=\"bold\">Animation Parcours en Largeur (BFS / File FIFO)</text>\n<g stroke=\"#475569\" stroke-width=\"2.5\">\n<line x1=\"280\" y1=\"60\" x2=\"150\" y2=\"140\"/>\n<line x1=\"280\" y1=\"60\" x2=\"410\" y2=\"140\"/>\n<line x1=\"150\" y1=\"140\" x2=\"90\" y2=\"220\"/>\n<line x1=\"150\" y1=\"140\" x2=\"210\" y2=\"220\"/>\n<line x1=\"410\" y1=\"140\" x2=\"350\" y2=\"220\"/>\n<line x1=\"410\" y1=\"140\" x2=\"470\" y2=\"220\"/>\n<line x1=\"90\" y1=\"220\" x2=\"50\" y2=\"295\"/>\n</g>\n<circle cx=\"280\" cy=\"60\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#06b6d4;#06b6d4;#065f46;#065f46\" keyTimes=\"0;0.106;0.126;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"280\" y=\"65\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">10</text>\n<text x=\"302\" y=\"46\" fill=\"#94a3b8\" font-size=\"10\">#1</text>\n<circle cx=\"150\" cy=\"140\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#06b6d4;#06b6d4;#065f46;#065f46\" keyTimes=\"0;0.125;0.145;0.231;0.251;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"150\" y=\"145\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">5</text>\n<text x=\"172\" y=\"126\" fill=\"#94a3b8\" font-size=\"10\">#2</text>\n<circle cx=\"410\" cy=\"140\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#06b6d4;#06b6d4;#065f46;#065f46\" keyTimes=\"0;0.250;0.270;0.356;0.376;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"410\" y=\"145\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">15</text>\n<text x=\"432\" y=\"126\" fill=\"#94a3b8\" font-size=\"10\">#3</text>\n<circle cx=\"90\" cy=\"220\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#06b6d4;#06b6d4;#065f46;#065f46\" keyTimes=\"0;0.375;0.395;0.481;0.501;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"90\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">3</text>\n<text x=\"112\" y=\"206\" fill=\"#94a3b8\" font-size=\"10\">#4</text>\n<circle cx=\"210\" cy=\"220\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#06b6d4;#06b6d4;#065f46;#065f46\" keyTimes=\"0;0.500;0.520;0.606;0.626;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"210\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">7</text>\n<text x=\"232\" y=\"206\" fill=\"#94a3b8\" font-size=\"10\">#5</text>\n<circle cx=\"350\" cy=\"220\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#06b6d4;#06b6d4;#065f46;#065f46\" keyTimes=\"0;0.625;0.645;0.731;0.751;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"350\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">12</text>\n<text x=\"372\" y=\"206\" fill=\"#94a3b8\" font-size=\"10\">#6</text>\n<circle cx=\"470\" cy=\"220\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#06b6d4;#06b6d4;#065f46;#065f46\" keyTimes=\"0;0.750;0.770;0.856;0.876;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"470\" y=\"225\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">20</text>\n<text x=\"492\" y=\"206\" fill=\"#94a3b8\" font-size=\"10\">#7</text>\n<circle cx=\"50\" cy=\"295\" r=\"20\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n  <animate attributeName=\"fill\" values=\"#1e293b;#1e293b;#06b6d4;#06b6d4;#065f46;#065f46\" keyTimes=\"0;0.875;0.895;0.981;0.999;1\" dur=\"8.0s\" repeatCount=\"indefinite\"/>\n</circle>\n<text x=\"50\" y=\"300\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"14\" font-weight=\"bold\">1</text>\n<text x=\"72\" y=\"281\" fill=\"#94a3b8\" font-size=\"10\">#8</text>\n<rect x=\"20\" y=\"308\" width=\"540\" height=\"28\" rx=\"6\" fill=\"#1e293b\"/>\n<text x=\"290\" y=\"326\" text-anchor=\"middle\" fill=\"#38bdf8\" font-size=\"12\" font-weight=\"bold\">Ordre : 10 → 5 → 15 → 3 → 7 → 12 → 20 → 1</text>\n</svg>",
+              "frames": [
+                {
+                  "step": 1,
+                  "noeud": 10,
+                  "visites": [
+                    10
+                  ]
+                },
+                {
+                  "step": 2,
+                  "noeud": 5,
+                  "visites": [
+                    10,
+                    5
+                  ]
+                },
+                {
+                  "step": 3,
+                  "noeud": 15,
+                  "visites": [
+                    10,
+                    5,
+                    15
+                  ]
+                },
+                {
+                  "step": 4,
+                  "noeud": 3,
+                  "visites": [
+                    10,
+                    5,
+                    15,
+                    3
+                  ]
+                },
+                {
+                  "step": 5,
+                  "noeud": 7,
+                  "visites": [
+                    10,
+                    5,
+                    15,
+                    3,
+                    7
+                  ]
+                },
+                {
+                  "step": 6,
+                  "noeud": 12,
+                  "visites": [
+                    10,
+                    5,
+                    15,
+                    3,
+                    7,
+                    12
+                  ]
+                },
+                {
+                  "step": 7,
+                  "noeud": 20,
+                  "visites": [
+                    10,
+                    5,
+                    15,
+                    3,
+                    7,
+                    12,
+                    20
+                  ]
+                },
+                {
+                  "step": 8,
+                  "noeud": 1,
+                  "visites": [
+                    10,
+                    5,
+                    15,
+                    3,
+                    7,
+                    12,
+                    20,
+                    1
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "id": "code_ch2_c_bfs",
+              "langage": "c",
+              "titre": "BFS en C avec file circulaire dynamique + affichage niveau par niveau",
+              "description": "File circulaire (tableau redimensionnable avec tete/taille). La variante `bfs_par_niveaux` capture `nb = f->taille` au début de chaque étage.",
+              "complexite": {
+                "temps": "O(n) (enfiler/défiler en O(1) amorti)",
+                "espace": "O(w) ≤ O(n) où w est la largeur max"
+              },
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct noeud {\n    int val;\n    struct noeud *gauche;\n    struct noeud *droite;\n} Noeud;\n\ntypedef struct {\n    const Noeud **data;\n    size_t tete;\n    size_t taille;\n    size_t cap;\n} File;\n\nstatic File *file_creer(size_t cap_init) {\n    File *f = malloc(sizeof(*f));\n    f->data = malloc(cap_init * sizeof(*(f->data)));\n    if (!f || !f->data) exit(EXIT_FAILURE);\n    f->tete = 0; f->taille = 0; f->cap = cap_init;\n    return f;\n}\n\nstatic void file_agrandir(File *f) {\n    size_t new_cap = f->cap * 2;\n    const Noeud **nd = malloc(new_cap * sizeof(*nd));\n    if (!nd) exit(EXIT_FAILURE);\n    for (size_t i = 0; i < f->taille; i++) {\n        nd[i] = f->data[(f->tete + i) % f->cap];\n    }\n    free(f->data);\n    f->data = nd;\n    f->tete = 0;\n    f->cap = new_cap;\n}\n\nstatic void enfiler(File *f, const Noeud *x) {\n    if (f->taille == f->cap) file_agrandir(f);\n    f->data[(f->tete + f->taille) % f->cap] = x;\n    f->taille++;\n}\n\nstatic const Noeud *defiler(File *f) {\n    const Noeud *x = f->data[f->tete];\n    f->tete = (f->tete + 1) % f->cap;\n    f->taille--;\n    return x;\n}\n\nstatic void file_liberer(File *f) { free(f->data); free(f); }\n\nvoid bfs(const Noeud *racine) {\n    if (!racine) return;\n    File *f = file_creer(16);\n    enfiler(f, racine);\n    while (f->taille > 0) {\n        const Noeud *u = defiler(f);\n        printf(\"%d \", u->val);\n        if (u->gauche) enfiler(f, u->gauche);\n        if (u->droite) enfiler(f, u->droite);\n    }\n    file_liberer(f);\n}\n\nvoid bfs_par_niveaux(const Noeud *racine) {\n    if (!racine) return;\n    File *f = file_creer(16);\n    enfiler(f, racine);\n    int prof = 0;\n    while (f->taille > 0) {\n        size_t nb_niveau = f->taille;  /* Capture la taille exacte de l'étage */\n        printf(\"Niveau %d : \", prof++);\n        for (size_t i = 0; i < nb_niveau; i++) {\n            const Noeud *u = defiler(f);\n            printf(\"%d \", u->val);\n            if (u->gauche) enfiler(f, u->gauche);\n            if (u->droite) enfiler(f, u->droite);\n        }\n        printf(\"\\n\");\n    }\n    file_liberer(f);\n}"
+            },
+            {
+              "type": "code",
+              "id": "code_ch2_ocaml_bfs",
+              "langage": "ocaml",
+              "titre": "BFS en OCaml avec file fonctionnelle à deux listes (O(1) amorti)",
+              "description": "Implémentation purement fonctionnelle (Okasaki / classique MP2I) : entrée en tête de `entree`, sortie en tête de `sortie`, retournement `List.rev entree` uniquement si `sortie` est vide.",
+              "complexite": {
+                "temps": "O(n) (chaque élément est retourné au plus une fois)",
+                "espace": "O(w) ≤ O(n)"
+              },
+              "code": "type 'a arbre_bin = Vide | Noeud of 'a * 'a arbre_bin * 'a arbre_bin\n\n(* File FIFO persistante : invariant si sortie = [] alors entree = [] *)\ntype 'a file = 'a list * 'a list\n\nlet file_vide : 'a file = ([], [])\n\nlet normaliser = function\n  | (e, []) -> ([], List.rev e)\n  | f -> f\n\nlet enfiler x (e, s) = normaliser (x :: e, s)\n\nlet defiler = function\n  | ([], []) -> None\n  | (e, x :: s) -> Some (x, normaliser (e, s))\n  | (_, []) -> failwith \"Invariant violé\"\n\n(* Parcours en largeur (retourne la liste des étiquettes dans l'ordre BFS) *)\nlet largeur a =\n  let rec aux f acc =\n    match defiler f with\n    | None -> List.rev acc\n    | Some (Vide, f') -> aux f' acc\n    | Some (Noeud (x, g, d), f') ->\n        let f'' = f' |> enfiler g |> enfiler d in\n        aux f'' (x :: acc)\n  in\n  aux (enfiler a file_vide) []\n\n(* Variante pour arbre n-aire *)\ntype 'a arbre_naire = N of 'a * 'a arbre_naire list\n\nlet largeur_naire a =\n  let rec aux f acc =\n    match defiler f with\n    | None -> List.rev acc\n    | Some (N (x, fils), f') ->\n        let f'' = List.fold_left (fun q c -> enfiler c q) f' fils in\n        aux f'' (x :: acc)\n  in\n  aux (enfiler a file_vide) []"
+            }
+          ]
+        },
+        {
+          "id": "2.3_reconstruction_ast",
+          "titre": "2.3 Reconstruction d'arbre et arbres de syntaxe abstraite (AST)",
+          "contenu": [
+            {
+              "type": "theoreme",
+              "nom": "Unicité de reconstruction",
+              "enonce": "Si toutes les étiquettes sont DISTINCTES, le couple (Préfixe, Infixe) ou (Suffixe, Infixe) détermine de manière UNIQUE l'arbre binaire. En revanche, (Préfixe, Suffixe) ne suffit PAS en général (contre-exemple : racine 1 avec unique fils 2 à gauche vs à droite donnent tous deux Préfixe = [1; 2] et Suffixe = [2; 1])."
+            },
+            {
+              "type": "code",
+              "id": "code_ch2_ocaml_recon",
+              "langage": "ocaml",
+              "titre": "Reconstruction d'un arbre binaire depuis (Préfixe, Infixe) en OCaml",
+              "description": "Version claire O(n²) sur tableaux avec indices [i..j] (pas de recopie de sous-listes), extensible en O(n) via une table de hachage des positions infixées.",
+              "complexite": {
+                "temps": "O(n) avec Hashtbl des positions infixées (O(n²) sinon)",
+                "espace": "O(n)"
+              },
+              "code": "type 'a arbre_bin = Vide | Noeud of 'a * 'a arbre_bin * 'a arbre_bin\n\n(* Reconstruction en O(n) grâce à une Hashtbl : val -> indice dans infixe *)\nlet reconstruire_pref_inf pref inf =\n  let n = Array.length pref in\n  if n <> Array.length inf then invalid_arg \"Tailles différentes\";\n  let pos_inf = Hashtbl.create n in\n  Array.iteri (fun i v -> Hashtbl.add pos_inf v i) inf;\n  let idx_pref = ref 0 in\n  let rec build g d =\n    if g > d then Vide\n    else begin\n      let r = pref.(!idx_pref) in\n      incr idx_pref;\n      let m = Hashtbl.find pos_inf r in\n      (* CRITIQUE : construire sous-arbre GAUCHE avant DROIT (ordre préfixe !) *)\n      let gauche = build g (m - 1) in\n      let droite = build (m + 1) d in\n      Noeud (r, gauche, droite)\n    end\n  in\n  build 0 (n - 1)\n\n(* Reconstruction depuis (Suffixe, Infixe) : lire suffixe à l'envers\n   et construire sous-arbre DROIT avant GAUCHE ! *)\nlet reconstruire_suff_inf suff inf =\n  let n = Array.length suff in\n  let pos_inf = Hashtbl.create n in\n  Array.iteri (fun i v -> Hashtbl.add pos_inf v i) inf;\n  let idx_suff = ref (n - 1) in\n  let rec build g d =\n    if g > d then Vide\n    else begin\n      let r = suff.(!idx_suff) in\n      decr idx_suff;\n      let m = Hashtbl.find pos_inf r in\n      let droite = build (m + 1) d in\n      let gauche = build g (m - 1) in\n      Noeud (r, gauche, droite)\n    end\n  in\n  build 0 (n - 1)"
+            },
+            {
+              "type": "code",
+              "id": "code_ch2_ocaml_ast",
+              "langage": "ocaml",
+              "titre": "Arbre syntaxique (AST) : évaluation, dérivation formelle et RPN",
+              "description": "Cas d'étude phare en OCaml MP2I : évaluation récursive suffixe, conversion en notation polonaise inverse et dérivation symbolique avec simplification locale.",
+              "complexite": {
+                "temps": "O(|AST|) pour eval/rpn ; O(|AST|) pour une dérivation",
+                "espace": "O(|AST|)"
+              },
+              "code": "type expr =\n  | Const of float\n  | Var of string\n  | Add of expr * expr\n  | Mul of expr * expr\n  | Div of expr * expr\n\nlet rec eval env = function\n  | Const c -> c\n  | Var x -> List.assoc x env\n  | Add (e1, e2) -> eval env e1 +. eval env e2\n  | Mul (e1, e2) -> eval env e1 *. eval env e2\n  | Div (e1, e2) ->\n      let v2 = eval env e2 in\n      if v2 = 0. then failwith \"Division par zéro\" else eval env e1 /. v2\n\n(* Simplification algébrique locale (\"smart constructors\") *)\nlet smart_add e1 e2 = match e1, e2 with\n  | Const 0., e | e, Const 0. -> e\n  | Const a, Const b -> Const (a +. b)\n  | _ -> Add (e1, e2)\n\nlet smart_mul e1 e2 = match e1, e2 with\n  | Const 0., _ | _, Const 0. -> Const 0.\n  | Const 1., e | e, Const 1. -> e\n  | Const a, Const b -> Const (a *. b)\n  | _ -> Mul (e1, e2)\n\n(* Dérivation formelle par rapport à la variable v *)\nlet rec deriv v = function\n  | Const _ -> Const 0.\n  | Var x -> if x = v then Const 1. else Const 0.\n  | Add (e1, e2) -> smart_add (deriv v e1) (deriv v e2)\n  | Mul (e1, e2) ->\n      smart_add (smart_mul (deriv v e1) e2) (smart_mul e1 (deriv v e2))\n  | Div (e1, e2) ->\n      Div (smart_add (smart_mul (deriv v e1) e2)\n                     (smart_mul (Const (-1.)) (smart_mul e1 (deriv v e2))),\n           Mul (e2, e2))\n\n(* Conversion en Notation Polonaise Inverse (parcours suffixe) *)\nlet to_rpn e =\n  let rec aux t acc = match t with\n    | Const c -> string_of_float c :: acc\n    | Var x -> x :: acc\n    | Add (e1, e2) -> aux e1 (aux e2 (\"+\" :: acc))\n    | Mul (e1, e2) -> aux e1 (aux e2 (\"*\" :: acc))\n    | Div (e1, e2) -> aux e1 (aux e2 (\"/\" :: acc))\n  in\n  aux e []"
+            },
+            {
+              "type": "code",
+              "id": "code_ch2_c_rpn",
+              "langage": "c",
+              "titre": "Évaluation d'une expression en notation polonaise inverse (RPN) en C",
+              "description": "Pile d'opérandes : un token binaire dépile d'abord le droit `b` puis le gauche `a` (piège classique pour `-` et `/` !).",
+              "complexite": {
+                "temps": "O(n) où n est le nombre de tokens",
+                "espace": "O(n) (pile)"
+              },
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n/* Évalue un tableau de tokens en RPN, ex: {\"3\", \"4\", \"+\", \"2\", \"*\"} -> 14 */\ndouble eval_rpn(const char *tokens[], size_t n) {\n    double *pile = malloc(n * sizeof(*pile));\n    if (!pile) exit(EXIT_FAILURE);\n    size_t top = 0;\n\n    for (size_t i = 0; i < n; i++) {\n        const char *tok = tokens[i];\n        if (strlen(tok) == 1 && strchr(\"+-*/\", tok[0]) != NULL) {\n            if (top < 2) { fprintf(stderr, \"Expression invalide\\n\"); exit(EXIT_FAILURE); }\n            /* ATTENTION À L'ORDRE : le sommet est l'opérande DROIT ! */\n            double b = pile[--top];\n            double a = pile[--top];\n            switch (tok[0]) {\n                case '+': pile[top++] = a + b; break;\n                case '-': pile[top++] = a - b; break;\n                case '*': pile[top++] = a * b; break;\n                case '/':\n                    if (b == 0.0) { fprintf(stderr, \"Division par 0\\n\"); exit(EXIT_FAILURE); }\n                    pile[top++] = a / b;\n                    break;\n            }\n        } else {\n            pile[top++] = strtod(tok, NULL);\n        }\n    }\n    if (top != 1) { fprintf(stderr, \"Expression invalide\\n\"); exit(EXIT_FAILURE); }\n    double res = pile[0];\n    free(pile);\n    return res;\n}"
+            }
+          ]
+        }
+      ],
+      "exercices_corriges": [
+        {
+          "id": "ex2_diametre",
+          "titre": "Diamètre d'un arbre binaire en O(n)",
+          "difficulte": "Intermédiaire",
+          "enonce": "Le diamètre d'un arbre binaire est la longueur (en nombre d'arêtes) du plus long chemin entre deux nœuds quelconques (passant ou non par la racine). Écrire une fonction O(n) en C et expliquer pourquoi l'algorithme naïf est O(n²).",
+          "indices": [
+            "Un chemin le plus long soit reste dans G, soit reste dans D, soit passe par la racine (longueur = h(G) + h(D) + 2).",
+            "Retourner la hauteur tout en mettant à jour le diamètre maximal via un pointeur `int *diam`."
+          ],
+          "solution_explication": "L'algorithme naïf appelle `hauteur` à chaque nœud, d'où O(n²) sur un peigne. En calculant la hauteur et le diamètre en un seul parcours suffixe, chaque nœud n'est visité qu'une fois : O(n).",
+          "solution_code": {
+            "langage": "c",
+            "code": "static int diam_aux(const Noeud *r, int *max_diam) {\n    if (r == NULL) return -1;\n    int hg = diam_aux(r->gauche, max_diam);\n    int hd = diam_aux(r->droite, max_diam);\n    int par_racine = hg + hd + 2; /* si feuille : (-1)+(-1)+2 = 0 */\n    if (par_racine > *max_diam) *max_diam = par_racine;\n    return 1 + (hg > hd ? hg : hd);\n}\n\nint diametre(const Noeud *r) {\n    int d = 0;\n    diam_aux(r, &d);\n    return d;\n}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch03_abr",
+      "numero": 3,
+      "titre": "Arbres Binaires de Recherche (ABR)",
+      "resume": "Invariant d'ordre global, preuve de correction, piège classique de vérification locale, implémentations complètes en C (recherche, insertion, suppression 3 cas, successeur, vérification) et en OCaml (version persistante, split, tri).",
+      "notions_cles": [
+        "Invariant ABR global (et non local !)",
+        "Recherche, min, max, successeur, prédécesseur en O(h)",
+        "Insertion aux feuilles (itératif, double pointeur, persistant)",
+        "Suppression : 3 cas (feuille, 1 fils, 2 fils via successeur/min droit)",
+        "Tri par ABR (O(n log n) moyen, O(n²) pire cas)",
+        "Dépendance à l'ordre d'insertion (arbre dégénéré / peigne)"
+      ],
+      "sections": [
+        {
+          "id": "3.1_invariant",
+          "titre": "3.1 Invariant global, recherche et piège de vérification",
+          "contenu": [
+            {
+              "type": "definition",
+              "terme": "Arbre Binaire de Recherche (ABR)",
+              "enonce": "Un arbre binaire étiqueté par un ensemble totalement ordonné (E, <) est un ABR strict si, pour tout nœud (x, G, D) : toute étiquette y de G vérifie y < x, et toute étiquette z de D vérifie x < z (et G et D sont eux-mêmes des ABR). Conséquence fondamentale : le parcours INFIXE d'un ABR est strictement croissant.",
+              "formules_latex": [
+                "\\forall y \\in G,\\; y < x < z \\;\\forall z \\in D",
+                "\\text{Infixe}(A) \\text{ strictement croissant} \\iff A \\text{ est un ABR strict}"
+              ]
+            },
+            {
+              "type": "remarque_piege",
+              "niveau": "critique",
+              "titre": "PIÈGE D'EXAMEN : la vérification locale est FAUSSE !",
+              "explication": "Vérifier seulement `g.val < r.val < d.val` ne suffit PAS ! Contre-exemple : racine 10, fils gauche 5, fils droit de 5 = 12. Localement 5 < 12 est vrai, mais 12 est dans le sous-arbre gauche de 10 alors que 12 > 10 ! Il faut propager un intervalle de bornes (min, max) ou vérifier la croissance du parcours infixe."
+            },
+            {
+              "type": "animation",
+              "id": "anim_abr_search",
+              "titre": "Animation : Recherche de 7 dans l'ABR",
+              "format": "svg_smil",
+              "description": "Chemin racine → 10 → 5 → 7 (3 comparaisons au lieu de 8). Chaque comparaison élimine un sous-arbre entier.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 580 340\" width=\"580\" height=\"340\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"580\" height=\"340\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"20\" y=\"26\" fill=\"#e2e8f0\" font-size=\"13\" font-weight=\"bold\">Animation : Recherche de 7 dans un ABR (O(h))</text>\n  <g stroke=\"#334155\" stroke-width=\"2.5\">\n    <line x1=\"280\" y1=\"60\" x2=\"150\" y2=\"140\"/>\n    <line x1=\"280\" y1=\"60\" x2=\"410\" y2=\"140\"/>\n    <line x1=\"150\" y1=\"140\" x2=\"90\" y2=\"220\"/>\n    <line x1=\"150\" y1=\"140\" x2=\"210\" y2=\"220\"/>\n    <line x1=\"410\" y1=\"140\" x2=\"350\" y2=\"220\"/>\n    <line x1=\"410\" y1=\"140\" x2=\"470\" y2=\"220\"/>\n    <line x1=\"90\" y1=\"220\" x2=\"50\" y2=\"295\"/>\n  </g>\n  <!-- Chemin lumineux -->\n  <polyline points=\"280,60 150,140 210,220\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"4\" stroke-dasharray=\"220\" stroke-dashoffset=\"220\">\n    <animate attributeName=\"stroke-dashoffset\" values=\"220;0;0;220\" keyTimes=\"0;0.6;0.88;1\" dur=\"4.5s\" repeatCount=\"indefinite\"/>\n  </polyline>\n  <!-- Nœuds non visités -->\n  <g fill=\"#1e293b\" stroke=\"#64748b\" stroke-width=\"2\">\n    <circle cx=\"410\" cy=\"140\" r=\"20\"/><circle cx=\"90\" cy=\"220\" r=\"20\"/>\n    <circle cx=\"350\" cy=\"220\" r=\"20\"/><circle cx=\"470\" cy=\"220\" r=\"20\"/>\n    <circle cx=\"50\" cy=\"295\" r=\"20\"/>\n  </g>\n  <!-- Nœuds visités -->\n  <circle cx=\"280\" cy=\"60\" r=\"20\" fill=\"#2563eb\" stroke=\"#bfdbfe\" stroke-width=\"2\"/>\n  <circle cx=\"150\" cy=\"140\" r=\"20\" fill=\"#2563eb\" stroke=\"#bfdbfe\" stroke-width=\"2\"/>\n  <circle cx=\"210\" cy=\"220\" r=\"20\" fill=\"#059669\" stroke=\"#a7f3d0\" stroke-width=\"2\"/>\n  <!-- Labels -->\n  <g fill=\"#fff\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">\n    <text x=\"280\" y=\"65\">10</text><text x=\"150\" y=\"145\">5</text><text x=\"410\" y=\"145\">15</text>\n    <text x=\"90\" y=\"225\">3</text><text x=\"210\" y=\"225\">7</text><text x=\"350\" y=\"225\">12</text>\n    <text x=\"470\" y=\"225\">20</text><text x=\"50\" y=\"300\">1</text>\n  </g>\n  <!-- Jeton animé -->\n  <circle r=\"8\" fill=\"#facc15\" stroke=\"#fff\" stroke-width=\"2\">\n    <animateMotion dur=\"4.5s\" repeatCount=\"indefinite\" path=\"M280,60 L150,140 L210,220 L210,220\"/>\n  </circle>\n  <!-- Étiquettes de comparaison -->\n  <text x=\"180\" y=\"88\" fill=\"#fbbf24\" font-size=\"11\">7 &lt; 10 → G</text>\n  <text x=\"188\" y=\"182\" fill=\"#fbbf24\" font-size=\"11\">7 &gt; 5 → D</text>\n  <text x=\"240\" y=\"225\" fill=\"#34d399\" font-size=\"12\" font-weight=\"bold\">7 == 7 ✓</text>\n  <rect x=\"20\" y=\"308\" width=\"540\" height=\"24\" rx=\"5\" fill=\"#1e293b\"/>\n  <text x=\"290\" y=\"324\" text-anchor=\"middle\" fill=\"#cbd5e1\" font-size=\"11\">3 comparaisons au lieu de 8 : le sous-arbre droit (15,12,20) et gauche de 5 (3,1) sont élagués.</text>\n</svg>",
+              "frames": [
+                {
+                  "step": 1,
+                  "noeud": 10,
+                  "comparaison": "7 < 10",
+                  "direction": "gauche"
+                },
+                {
+                  "step": 2,
+                  "noeud": 5,
+                  "comparaison": "7 > 5",
+                  "direction": "droite"
+                },
+                {
+                  "step": 3,
+                  "noeud": 7,
+                  "comparaison": "7 == 7",
+                  "direction": "trouvé"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.2_implementations_abr",
+          "titre": "3.2 Implémentations complètes ABR en C et OCaml",
+          "contenu": [
+            {
+              "type": "code",
+              "id": "code_ch3_c_abr",
+              "langage": "c",
+              "titre": "ABR complet en C : recherche, min/max, successeur, insertion (double pointeur), suppression (3 cas) et vérification",
+              "description": "Implémentation de référence C11 sans doublons. Noter `const int *min, const int *max` dans `est_abr` pour éviter tout bug avec `INT_MIN`/`INT_MAX`.",
+              "complexite": {
+                "temps": "O(h) pour recherche/min/max/successeur/insertion/suppression (O(log n) moy., O(n) pire cas) ; O(n) pour est_abr et liberer",
+                "espace": "O(1) itératif / O(h) récursif"
+              },
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct abr {\n    int cle;\n    struct abr *gauche;\n    struct abr *droite;\n} ABR;\n\nstatic ABR *creer_abr(int cle) {\n    ABR *n = malloc(sizeof(*n));\n    if (!n) exit(EXIT_FAILURE);\n    n->cle = cle;\n    n->gauche = n->droite = NULL;\n    return n;\n}\n\nvoid abr_liberer(ABR *r) {\n    if (!r) return;\n    abr_liberer(r->gauche);\n    abr_liberer(r->droite);\n    free(r);\n}\n\n/* Recherche itérative : O(h) temps, O(1) espace */\nABR *abr_rechercher(ABR *r, int cle) {\n    while (r != NULL && r->cle != cle) {\n        r = (cle < r->cle) ? r->gauche : r->droite;\n    }\n    return r;\n}\n\n/* Minimum et maximum (NULL si arbre vide) */\nABR *abr_min(ABR *r) {\n    if (!r) return NULL;\n    while (r->gauche != NULL) r = r->gauche;\n    return r;\n}\n\nABR *abr_max(ABR *r) {\n    if (!r) return NULL;\n    while (r->droite != NULL) r = r->droite;\n    return r;\n}\n\n/* Successeur de 'cle' sans pointeur parent : O(h) temps, O(1) espace */\nABR *abr_successeur(ABR *r, int cle) {\n    ABR *succ = NULL;\n    while (r != NULL) {\n        if (cle < r->cle) {\n            succ = r;       /* r est candidat successeur */\n            r = r->gauche;\n        } else {\n            r = r->droite;\n        }\n    }\n    return succ;\n}\n\n/* Insertion par DOUBLE POINTEUR : évite les cas particuliers de la racine */\nvoid abr_inserer(ABR **r, int cle) {\n    while (*r != NULL) {\n        if (cle < (*r)->cle)      r = &((*r)->gauche);\n        else if (cle > (*r)->cle) r = &((*r)->droite);\n        else return; /* Déjà présent : pas de doublon */\n    }\n    *r = creer_abr(cle);\n}\n\n/* Suppression complète : gère les 3 cas (feuille, 1 fils, 2 fils) */\nABR *abr_supprimer(ABR *r, int cle) {\n    if (r == NULL) return NULL;\n    if (cle < r->cle) {\n        r->gauche = abr_supprimer(r->gauche, cle);\n    } else if (cle > r->cle) {\n        r->droite = abr_supprimer(r->droite, cle);\n    } else {\n        /* Cas 1 et 2 : au plus un fils (feuille incluse) */\n        if (r->gauche == NULL) {\n            ABR *d = r->droite;\n            free(r);\n            return d;\n        }\n        if (r->droite == NULL) {\n            ABR *g = r->gauche;\n            free(r);\n            return g;\n        }\n        /* Cas 3 : deux fils -> remplacer par le min du sous-arbre droit (successeur) */\n        ABR *succ = abr_min(r->droite);\n        r->cle = succ->cle;\n        r->droite = abr_supprimer(r->droite, succ->cle);\n    }\n    return r;\n}\n\n/* Vérification RIGOUREUSE d'un ABR strict sans sentinelles INT_MIN/INT_MAX */\nstatic bool est_abr_aux(const ABR *r, const int *min_b, const int *max_b) {\n    if (r == NULL) return true;\n    if (min_b != NULL && r->cle <= *min_b) return false;\n    if (max_b != NULL && r->cle >= *max_b) return false;\n    return est_abr_aux(r->gauche, min_b, &r->cle)\n        && est_abr_aux(r->droite, &r->cle, max_b);\n}\n\nbool est_abr(const ABR *r) {\n    return est_abr_aux(r, NULL, NULL);\n}\n\n/* Tri d'un tableau par ABR (O(n log n) moy., O(n²) pire cas sur tableau déjà trié !) */\nstatic void remplir_infixe(const ABR *r, int *tab, size_t *idx) {\n    if (!r) return;\n    remplir_infixe(r->gauche, tab, idx);\n    tab[(*idx)++] = r->cle;\n    remplir_infixe(r->droite, tab, idx);\n}"
+            },
+            {
+              "type": "code",
+              "id": "code_ch3_ocaml_abr",
+              "langage": "ocaml",
+              "titre": "ABR persistant (immuable) en OCaml : insertion, suppression, split, vérification, tri",
+              "description": "Structure persistante : `inserer` ne copie que les nœuds sur le chemin racine→feuille (O(h) allocations) et partage le reste !",
+              "complexite": {
+                "temps": "O(h) pour mem/min/max/inserer/supprimer/diviser ; O(n) pour est_abr",
+                "espace": "O(h) nœuds alloués par mise à jour (partage structurel)"
+              },
+              "code": "type 'a abr =\n  | Vide\n  | Noeud of 'a * 'a abr * 'a abr\n\nlet rec mem x = function\n  | Vide -> false\n  | Noeud (y, g, d) ->\n      if x = y then true\n      else if x < y then mem x g\n      else mem x d\n\nlet rec min_abr = function\n  | Vide -> invalid_arg \"min_abr : arbre vide\"\n  | Noeud (x, Vide, _) -> x\n  | Noeud (_, g, _) -> min_abr g\n\nlet rec max_abr = function\n  | Vide -> invalid_arg \"max_abr : arbre vide\"\n  | Noeud (x, _, Vide) -> x\n  | Noeud (_, _, d) -> max_abr d\n\n(* Insertion avec partage structurel (optimisation possible via exception si déjà présent) *)\nlet rec inserer x = function\n  | Vide -> Noeud (x, Vide, Vide)\n  | Noeud (y, g, d) as n ->\n      if x < y then Noeud (y, inserer x g, d)\n      else if x > y then Noeud (y, g, inserer x d)\n      else n\n\n(* Extrait (minimum, arbre privé de ce minimum) en un seul parcours *)\nlet rec extraire_min = function\n  | Vide -> invalid_arg \"extraire_min : arbre vide\"\n  | Noeud (x, Vide, d) -> (x, d)\n  | Noeud (x, g, d) ->\n      let (m, g') = extraire_min g in\n      (m, Noeud (x, g', d))\n\nlet rec supprimer x = function\n  | Vide -> Vide\n  | Noeud (y, g, d) ->\n      if x < y then Noeud (y, supprimer x g, d)\n      else if x > y then Noeud (y, g, supprimer x d)\n      else match g, d with\n        | Vide, _ -> d\n        | _, Vide -> g\n        | _, _ ->\n            let (succ, d') = extraire_min d in\n            Noeud (succ, g, d')\n\n(* Découpe (split) en (clés < x, x présent?, clés > x) en O(h) *)\nlet rec diviser x = function\n  | Vide -> (Vide, false, Vide)\n  | Noeud (y, g, d) ->\n      if x = y then (g, true, d)\n      else if x < y then\n        let (gg, trouve, gd) = diviser x g in\n        (gg, trouve, Noeud (y, gd, d))\n      else\n        let (dg, trouve, dd) = diviser x d in\n        (Noeud (y, g, dg), trouve, dd)\n\n(* Vérification rigoureuse avec bornes optionnelles *)\nlet est_abr a =\n  let rec aux min_b max_b = function\n    | Vide -> true\n    | Noeud (x, g, d) ->\n        let ok_min = match min_b with None -> true | Some lo -> x > lo in\n        let ok_max = match max_b with None -> true | Some hi -> x < hi in\n        ok_min && ok_max\n        && aux min_b (Some x) g\n        && aux (Some x) max_b d\n  in\n  aux None None a\n\n(* Tri par ABR (élimine les doublons ; utiliser <= à gauche pour les garder) *)\nlet tri_abr_sans_doublons lst =\n  let a = List.fold_left (fun acc x -> inserer x acc) Vide lst in\n  let rec infixe t acc = match t with\n    | Vide -> acc\n    | Noeud (x, g, d) -> infixe g (x :: infixe d acc)\n  in\n  infixe a []"
+            }
+          ]
+        }
+      ],
+      "exercices_corriges": [
+        {
+          "id": "ex3_kth_smallest",
+          "titre": "k-ième plus petit élément en O(h) (ABR augmenté)",
+          "difficulte": "Concours",
+          "enonce": "Comment modifier un ABR pour répondre à `kth_min(r, k)` (1-indexé) en temps O(h) sans faire de parcours infixe complet ? Écrire le code en C.",
+          "indices": [
+            "Stocker le champ `taille` (nombre de nœuds du sous-arbre) dans chaque nœud.",
+            "Soit `tg = taille(r->gauche)`. Si `k == tg + 1`, on a trouvé ! Si `k <= tg`, descendre à gauche. Sinon descendre à droite avec `k - tg - 1`."
+          ],
+          "solution_explication": "L'augmentation d'une structure de données (order-statistic tree) maintient `taille = 1 + taille(g) + taille(d)` lors des insertions/rotations/suppressions en O(1) supplémentaire par nœud visité.",
+          "solution_code": {
+            "langage": "c",
+            "code": "typedef struct abr_aug {\n    int cle;\n    int taille; /* taille du sous-arbre enraciné ici */\n    struct abr_aug *gauche, *droite;\n} ABRAug;\n\nstatic int get_taille(const ABRAug *r) { return r ? r->taille : 0; }\n\n/* Retourne NULL si k < 1 ou k > r->taille */\nconst ABRAug *kth_min(const ABRAug *r, int k) {\n    if (!r || k < 1 || k > r->taille) return NULL;\n    while (r != NULL) {\n        int tg = get_taille(r->gauche);\n        if (k == tg + 1) return r;\n        if (k <= tg) {\n            r = r->gauche;\n        } else {\n            k -= (tg + 1);\n            r = r->droite;\n        }\n    }\n    return NULL;\n}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch04_arbres_equilibres",
+      "numero": 4,
+      "titre": "Arbres équilibrés : AVL et aperçu Rouge-Noir",
+      "resume": "Garantir O(log n) dans le pire cas. Preuve logarithmique par Fibonacci, facteurs d'équilibre, 4 rotations (LL, RR, LR, RL), implémentations AVL complètes en C et OCaml, et insertion Okasaki dans un Arbre Rouge-Noir en OCaml.",
+      "notions_cles": [
+        "Facteur d'équilibre fe(u) = h(G) - h(D) ∈ {-1, 0, +1}",
+        "Preuve de h = O(log n) via la suite de Fibonacci",
+        "Rotations simples (LL, RR) et doubles (LR, RL)",
+        "Rééquilibrage lors de l'insertion et de la suppression",
+        "Invariants des Arbres Rouge-Noir (Okasaki)"
+      ],
+      "sections": [
+        {
+          "id": "4.1_avl_theorie",
+          "titre": "4.1 Définition, preuve logarithmique et rotations",
+          "contenu": [
+            {
+              "type": "definition",
+              "terme": "Arbre AVL (Adelson-Velsky & Landis, 1962)",
+              "enonce": "Un ABR est un AVL si pour tout nœud u, le facteur d'équilibre fe(u) = h(u_g) - h(u_d) appartient à {-1, 0, +1}.",
+              "formules_latex": [
+                "\\forall u,\\; \\mathrm{fe}(u) = h(u_g) - h(u_d) \\in \\{-1, 0, 1\\}",
+                "N(0) = 1,\\; N(1) = 2,\\; N(h) = 1 + N(h-1) + N(h-2) = F_{h+3} - 1",
+                "h \\le 1{,}44 \\cdot \\log_2(n + 2) - 0{,}328 = O(\\log n)"
+              ]
+            },
+            {
+              "type": "theoreme",
+              "nom": "Preuve que la hauteur d'un AVL est O(log n)",
+              "enonce": "Un AVL de hauteur h (conv. h(feuille)=0) contient au moins N(h) = F_{h+3} - 1 nœuds, donc h = O(log n).",
+              "preuve_etapes": [
+                "Soit N(h) le nombre minimal de nœuds d'un AVL de hauteur h. On a N(-1) = 0, N(0) = 1, N(1) = 2.",
+                "Pour obtenir un AVL minimal de hauteur h ≥ 2, la racine a un sous-arbre de hauteur h-1 et l'autre de hauteur h-2 (d'écart 1).",
+                "D'où la récurrence : N(h) = 1 + N(h-1) + N(h-2). Par récurrence immédiate, N(h) + 1 = (N(h-1)+1) + (N(h-2)+1), donc N(h) = F_{h+3} - 1 (avec F_0=0, F_1=1, F_2=1, F_3=2...).",
+                "Comme F_k ≥ φ^{k-2} (où φ = (1+√5)/2 ≈ 1,618), on obtient n ≥ φ^{h+1} - 1, d'où h ≤ log_φ(n+1) - 1 = O(log n)."
+              ]
+            },
+            {
+              "type": "animation",
+              "id": "anim_avl_rot",
+              "titre": "Animation : Rotation Droite AVL (cas LL)",
+              "format": "svg_smil",
+              "description": "Montre le déplacement critique du sous-arbre intermédiaire T2 (de fils droit de y vers fils gauche de x) tout en préservant l'ordre infixe T1 < y < T2 < x < T3.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" width=\"640\" height=\"280\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"640\" height=\"280\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"20\" y=\"26\" fill=\"#e2e8f0\" font-size=\"13\" font-weight=\"bold\">Rotation Droite AVL (Cas LL) : T2 change de père (y → x)</text>\n  <!-- AVANT -->\n  <text x=\"145\" y=\"54\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"12\" font-weight=\"bold\">AVANT (fe(x) = +2)</text>\n  <g stroke=\"#475569\" stroke-width=\"2\">\n    <line x1=\"175\" y1=\"88\" x2=\"105\" y2=\"152\"/>\n    <line x1=\"175\" y1=\"88\" x2=\"225\" y2=\"152\"/>\n    <line x1=\"105\" y1=\"152\" x2=\"60\" y2=\"220\"/>\n    <line x1=\"105\" y1=\"152\" x2=\"150\" y2=\"220\" stroke=\"#f59e0b\" stroke-width=\"3\" stroke-dasharray=\"5 3\"/>\n  </g>\n  <circle cx=\"175\" cy=\"88\" r=\"20\" fill=\"#dc2626\" stroke=\"#fecaca\" stroke-width=\"2\"/>\n  <text x=\"175\" y=\"93\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13\" font-weight=\"bold\">x</text>\n  <circle cx=\"105\" cy=\"152\" r=\"20\" fill=\"#2563eb\" stroke=\"#bfdbfe\" stroke-width=\"2\"/>\n  <text x=\"105\" y=\"157\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13\" font-weight=\"bold\">y</text>\n  <!-- Triangles sous-arbres -->\n  <polygon points=\"225,134 205,176 245,176\" fill=\"#334155\" stroke=\"#94a3b8\"/>\n  <text x=\"225\" y=\"168\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"11\">T3</text>\n  <polygon points=\"60,202 40,244 80,244\" fill=\"#334155\" stroke=\"#94a3b8\"/>\n  <text x=\"60\" y=\"236\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"11\">T1</text>\n  <polygon points=\"150,202 130,244 170,244\" fill=\"#78350f\" stroke=\"#f59e0b\" stroke-width=\"2\">\n    <animate attributeName=\"opacity\" values=\"1;0.45;1\" dur=\"1.8s\" repeatCount=\"indefinite\"/>\n  </polygon>\n  <text x=\"150\" y=\"236\" text-anchor=\"middle\" fill=\"#fef3c7\" font-size=\"11\" font-weight=\"bold\">T2</text>\n  <!-- Flèche centrale animée -->\n  <text x=\"320\" y=\"146\" text-anchor=\"middle\" fill=\"#facc15\" font-size=\"22\" font-weight=\"bold\">\n    ⟶\n    <animate attributeName=\"opacity\" values=\"0.3;1;0.3\" dur=\"1.8s\" repeatCount=\"indefinite\"/>\n  </text>\n  <text x=\"320\" y=\"166\" text-anchor=\"middle\" fill=\"#cbd5e1\" font-size=\"10\">rot_droite(x)</text>\n  <!-- APRÈS -->\n  <text x=\"495\" y=\"54\" text-anchor=\"middle\" fill=\"#34d399\" font-size=\"12\" font-weight=\"bold\">APRÈS (fe(y) = 0, fe(x) = 0)</text>\n  <g stroke=\"#475569\" stroke-width=\"2\">\n    <line x1=\"465\" y1=\"88\" x2=\"415\" y2=\"152\"/>\n    <line x1=\"465\" y1=\"88\" x2=\"535\" y2=\"152\"/>\n    <line x1=\"535\" y1=\"152\" x2=\"490\" y2=\"220\" stroke=\"#f59e0b\" stroke-width=\"3\" stroke-dasharray=\"5 3\"/>\n    <line x1=\"535\" y1=\"152\" x2=\"580\" y2=\"220\"/>\n  </g>\n  <circle cx=\"465\" cy=\"88\" r=\"20\" fill=\"#059669\" stroke=\"#a7f3d0\" stroke-width=\"2\"/>\n  <text x=\"465\" y=\"93\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13\" font-weight=\"bold\">y</text>\n  <circle cx=\"535\" cy=\"152\" r=\"20\" fill=\"#2563eb\" stroke=\"#bfdbfe\" stroke-width=\"2\"/>\n  <text x=\"535\" y=\"157\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13\" font-weight=\"bold\">x</text>\n  <polygon points=\"415,134 395,176 435,176\" fill=\"#334155\" stroke=\"#94a3b8\"/>\n  <text x=\"415\" y=\"168\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"11\">T1</text>\n  <polygon points=\"490,202 470,244 510,244\" fill=\"#78350f\" stroke=\"#f59e0b\" stroke-width=\"2\">\n    <animate attributeName=\"opacity\" values=\"1;0.45;1\" dur=\"1.8s\" repeatCount=\"indefinite\"/>\n  </polygon>\n  <text x=\"490\" y=\"236\" text-anchor=\"middle\" fill=\"#fef3c7\" font-size=\"11\" font-weight=\"bold\">T2</text>\n  <polygon points=\"580,202 560,244 600,244\" fill=\"#334155\" stroke=\"#94a3b8\"/>\n  <text x=\"580\" y=\"236\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"11\">T3</text>\n  <text x=\"320\" y=\"268\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"11\">Invariant ABR préservé : T1 &lt; y &lt; T2 &lt; x &lt; T3</text>\n</svg>",
+              "frames": [
+                {
+                  "etat": "avant",
+                  "racine": "x",
+                  "fe_x": "+2",
+                  "T2_parent": "y (droite)"
+                },
+                {
+                  "etat": "apres",
+                  "racine": "y",
+                  "fe_y": "0",
+                  "fe_x": "0",
+                  "T2_parent": "x (gauche)"
+                }
+              ]
+            },
+            {
+              "type": "illustration",
+              "titre": "Tableau des 4 cas de rééquilibrage AVL",
+              "format": "ascii",
+              "description": "Règle mnémotechnique selon le signe de fe(x) et du fils lourd.",
+              "contenu": "  Cas  | fe(x) | fe(fils lourd) | Action\n  -----+-------+----------------+-----------------------------------\n   LL  |  +2   | fe(g) >= 0     | rot_droite(x)\n   LR  |  +2   | fe(g) == -1    | x->g = rot_gauche(x->g); rot_droite(x)\n   RR  |  -2   | fe(d) <= 0     | rot_gauche(x)\n   RL  |  -2   | fe(d) == +1    | x->d = rot_droite(x->d); rot_gauche(x)\n\n  NOTE : lors d'une SUPPRESSION, les cas fe(g) == 0 et fe(d) == 0\n  apparaissent ! D'où '>=' et '<=' (et non '>' / '<' seulement)."
+            }
+          ]
+        },
+        {
+          "id": "4.2_avl_code",
+          "titre": "4.2 Implémentations AVL (C et OCaml) et Rouge-Noir (OCaml)",
+          "contenu": [
+            {
+              "type": "code",
+              "id": "code_ch4_c_avl",
+              "langage": "c",
+              "titre": "AVL complet en C : insertion, suppression, rotations et auto-vérification",
+              "description": "Hauteur maintenue dans chaque nœud en O(1). Ordre de mise à jour CRUCIAL après rotation : d'abord l'ancien pivot (désormais enfant), puis la nouvelle racine !",
+              "complexite": {
+                "temps": "O(log n) garanti pire cas pour recherche, insertion, suppression",
+                "espace": "O(log n) sur la pile récursive + 1 int `hauteur` par nœud"
+              },
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct avl {\n    int cle;\n    int hauteur; /* feuille = 0, NULL = -1 */\n    struct avl *gauche;\n    struct avl *droite;\n} AVL;\n\nstatic int h(const AVL *n) { return n ? n->hauteur : -1; }\nstatic int max_i(int a, int b) { return a > b ? a : b; }\n\nstatic void maj_hauteur(AVL *n) {\n    if (n) n->hauteur = 1 + max_i(h(n->gauche), h(n->droite));\n}\n\nstatic int fe(const AVL *n) { return n ? h(n->gauche) - h(n->droite) : 0; }\n\nstatic AVL *creer_avl(int cle) {\n    AVL *n = malloc(sizeof(*n));\n    if (!n) exit(EXIT_FAILURE);\n    n->cle = cle; n->hauteur = 0;\n    n->gauche = n->droite = NULL;\n    return n;\n}\n\nvoid avl_liberer(AVL *r) {\n    if (!r) return;\n    avl_liberer(r->gauche);\n    avl_liberer(r->droite);\n    free(r);\n}\n\n/* Rotation droite :\n       x              y\n      / \\            / \\\n     y   T3   ==>   T1  x\n    / \\                / \\\n   T1  T2             T2  T3   */\nstatic AVL *rot_droite(AVL *x) {\n    AVL *y = x->gauche;\n    AVL *t2 = y->droite;\n    y->droite = x;\n    x->gauche = t2;\n    /* ORDRE IMPÉRATIF : mettre à jour x (descendu) AVANT y (monté) ! */\n    maj_hauteur(x);\n    maj_hauteur(y);\n    return y;\n}\n\nstatic AVL *rot_gauche(AVL *x) {\n    AVL *y = x->droite;\n    AVL *t2 = y->gauche;\n    y->gauche = x;\n    x->droite = t2;\n    maj_hauteur(x);\n    maj_hauteur(y);\n    return y;\n}\n\nstatic AVL *reequilibrer(AVL *n) {\n    if (!n) return NULL;\n    maj_hauteur(n);\n    int b = fe(n);\n    if (b == 2) {\n        if (fe(n->gauche) < 0) /* cas LR */\n            n->gauche = rot_gauche(n->gauche);\n        return rot_droite(n);  /* cas LL (inclut fe(g)==0 lors suppression) */\n    }\n    if (b == -2) {\n        if (fe(n->droite) > 0) /* cas RL */\n            n->droite = rot_droite(n->droite);\n        return rot_gauche(n);  /* cas RR */\n    }\n    return n;\n}\n\nAVL *avl_inserer(AVL *r, int cle) {\n    if (!r) return creer_avl(cle);\n    if (cle < r->cle)      r->gauche = avl_inserer(r->gauche, cle);\n    else if (cle > r->cle) r->droite = avl_inserer(r->droite, cle);\n    else return r;\n    return reequilibrer(r);\n}\n\nstatic AVL *avl_min(AVL *r) {\n    while (r->gauche) r = r->gauche;\n    return r;\n}\n\nAVL *avl_supprimer(AVL *r, int cle) {\n    if (!r) return NULL;\n    if (cle < r->cle) {\n        r->gauche = avl_supprimer(r->gauche, cle);\n    } else if (cle > r->cle) {\n        r->droite = avl_supprimer(r->droite, cle);\n    } else {\n        if (!r->gauche || !r->droite) {\n            AVL *fils = r->gauche ? r->gauche : r->droite;\n            free(r);\n            return fils;\n        }\n        AVL *succ = avl_min(r->droite);\n        r->cle = succ->cle;\n        r->droite = avl_supprimer(r->droite, succ->cle);\n    }\n    return reequilibrer(r);\n}\n\nbool avl_rechercher(const AVL *r, int cle) {\n    while (r) {\n        if (cle == r->cle) return true;\n        r = (cle < r->cle) ? r->gauche : r->droite;\n    }\n    return false;\n}\n\n/* Auto-test des invariants AVL + cohérence des hauteurs stockées */\nstatic bool est_avl_aux(const AVL *r, const int *lo, const int *hi) {\n    if (!r) return true;\n    if ((lo && r->cle <= *lo) || (hi && r->cle >= *hi)) return false;\n    int hg = h(r->gauche), hd = h(r->droite);\n    if (r->hauteur != 1 + max_i(hg, hd)) return false;\n    if (hg - hd < -1 || hg - hd > 1) return false;\n    return est_avl_aux(r->gauche, lo, &r->cle)\n        && est_avl_aux(r->droite, &r->cle, hi);\n}\nbool est_avl(const AVL *r) { return est_avl_aux(r, NULL, NULL); }"
+            },
+            {
+              "type": "code",
+              "id": "code_ch4_ocaml_avl",
+              "langage": "ocaml",
+              "titre": "AVL fonctionnel persistant en OCaml (insertion & suppression)",
+              "description": "Le constructeur intelligent `noeud` maintient la hauteur automatiquement. Très proche de l'implémentation interne du module `Set`/`Map` de la bibliothèque standard OCaml !",
+              "complexite": {
+                "temps": "O(log n) garanti pire cas",
+                "espace": "O(log n) allocations par insertion/suppression"
+              },
+              "code": "type 'a avl =\n  | Vide\n  | N of int * 'a * 'a avl * 'a avl (* hauteur, clé, gauche, droite *)\n\nlet hauteur = function\n  | Vide -> -1\n  | N (h, _, _, _) -> h\n\n(* Constructeur intelligent maintenant la hauteur en O(1) *)\nlet noeud x g d = N (1 + max (hauteur g) (hauteur d), x, g, d)\n\nlet fe = function\n  | Vide -> 0\n  | N (_, _, g, d) -> hauteur g - hauteur d\n\nlet rot_droite = function\n  | N (_, x, N (_, y, t1, t2), t3) -> noeud y t1 (noeud x t2 t3)\n  | t -> t\n\nlet rot_gauche = function\n  | N (_, x, t1, N (_, y, t2, t3)) -> noeud y (noeud x t1 t2) t3\n  | t -> t\n\nlet equilibrer x g d =\n  let b = hauteur g - hauteur d in\n  if b = 2 then\n    if fe g >= 0 then rot_droite (noeud x g d)\n    else rot_droite (noeud x (rot_gauche g) d)\n  else if b = -2 then\n    if fe d <= 0 then rot_gauche (noeud x g d)\n    else rot_gauche (noeud x g (rot_droite d))\n  else\n    noeud x g d\n\nlet rec mem x = function\n  | Vide -> false\n  | N (_, y, g, d) ->\n      if x = y then true else if x < y then mem x g else mem x d\n\nlet rec inserer x = function\n  | Vide -> noeud x Vide Vide\n  | N (_, y, g, d) as t ->\n      if x < y then equilibrer y (inserer x g) d\n      else if x > y then equilibrer y g (inserer x d)\n      else t\n\nlet rec extraire_min = function\n  | Vide -> invalid_arg \"extraire_min\"\n  | N (_, x, Vide, d) -> (x, d)\n  | N (_, x, g, d) ->\n      let (m, g') = extraire_min g in\n      (m, equilibrer x g' d)\n\nlet rec supprimer x = function\n  | Vide -> Vide\n  | N (_, y, g, d) ->\n      if x < y then equilibrer y (supprimer x g) d\n      else if x > y then equilibrer y g (supprimer x d)\n      else match g, d with\n        | Vide, _ -> d\n        | _, Vide -> g\n        | _, _ ->\n            let (succ, d') = extraire_min d in\n            equilibrer succ g d'\n\n(* Vérification complète : ABR + |fe| <= 1 + cohérence hauteur *)\nlet est_avl a =\n  let rec aux lo hi = function\n    | Vide -> true\n    | N (h, x, g, d) ->\n        (match lo with None -> true | Some m -> x > m)\n        && (match hi with None -> true | Some mx -> x < mx)\n        && h = 1 + max (hauteur g) (hauteur d)\n        && abs (hauteur g - hauteur d) <= 1\n        && aux lo (Some x) g\n        && aux (Some x) hi d\n  in\n  aux None None a"
+            },
+            {
+              "type": "code",
+              "id": "code_ch4_ocaml_rn",
+              "langage": "ocaml",
+              "titre": "Bonus MP2I/MPI : Arbre Rouge-Noir fonctionnel (Okasaki, 15 lignes !)",
+              "description": "Les 4 configurations rouge-rouge s'unifient dans une UNIQUE symétrie grâce au pattern matching OCaml. Hauteur garantie ≤ 2 log2(n + 1).",
+              "complexite": {
+                "temps": "O(log n) pire cas",
+                "espace": "O(log n) allocations"
+              },
+              "code": "type couleur = R | N\ntype 'a arn =\n  | Vide\n  | Noeud of couleur * 'a arn * 'a * 'a arn\n\n(* Les 4 cas de violation rouge-rouge se réduisent à la MÊME forme :\n         y(R)\n        /    \\\n     x(N)    z(N)\n     / \\     / \\\n    a   b   c   d     *)\nlet equilibrer = function\n  | (N, Noeud (R, Noeud (R, a, x, b), y, c), z, d)\n  | (N, Noeud (R, a, x, Noeud (R, b, y, c)), z, d)\n  | (N, a, x, Noeud (R, Noeud (R, b, y, c), z, d))\n  | (N, a, x, Noeud (R, b, y, Noeud (R, c, z, d))) ->\n      Noeud (R, Noeud (N, a, x, b), y, Noeud (N, c, z, d))\n  | (c, g, v, d) -> Noeud (c, g, v, d)\n\nlet inserer x t =\n  let rec ins = function\n    | Vide -> Noeud (R, Vide, x, Vide)\n    | Noeud (c, g, y, d) as n ->\n        if x < y then equilibrer (c, ins g, y, d)\n        else if x > y then equilibrer (c, g, y, ins d)\n        else n\n  in\n  match ins t with\n  | Noeud (_, g, y, d) -> Noeud (N, g, y, d) (* La racine reste toujours NOIRE *)\n  | Vide -> failwith \"impossible\""
+            }
+          ]
+        }
+      ],
+      "exercices_corriges": [
+        {
+          "id": "ex4_avl_depuis_trie",
+          "titre": "Construire un AVL de hauteur minimale depuis un tableau trié en O(n)",
+          "difficulte": "Classique",
+          "enonce": "Étant donné un tableau strictement croissant `t` de taille `n`, construire un AVL contenant ses éléments en temps O(n) (et non O(n log n)).",
+          "indices": [
+            "Choisir la médiane `m = (g + d) / 2` comme racine, construire récursivement à gauche `[g, m-1]` et à droite `[m+1, d]`.",
+            "L'écart entre les hauteurs gauche et droite vaut au plus 1 : l'arbre obtenu est directement équilibré sans aucune rotation !"
+          ],
+          "solution_explication": "Relation de récurrence : T(n) = 2 T(n/2) + O(1) = O(n) par le théorème maître. Chaque case du tableau est lue exactement une fois.",
+          "solution_code": {
+            "langage": "c",
+            "code": "static AVL *build_trie_aux(const int *t, int g, int d) {\n    if (g > d) return NULL;\n    int m = g + (d - g) / 2; /* Évite le débordement (g + d) */\n    AVL *n = creer_avl(t[m]);\n    n->gauche = build_trie_aux(t, g, m - 1);\n    n->droite = build_trie_aux(t, m + 1, d);\n    maj_hauteur(n);\n    return n;\n}\n\nAVL *avl_depuis_tableau_trie(const int *t, int n) {\n    return build_trie_aux(t, 0, n - 1);\n}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch05_tas_priorite",
+      "numero": 5,
+      "titre": "Tas binaires, files de priorité et tri par tas (Heapsort)",
+      "resume": "Structure compacte en tableau (zéro pointeur !), opérations percoler_haut / percoler_bas en O(log n), preuve rigoureuse de la construction de Floyd en O(n), Heapsort en place O(n log n) / O(1) espace, et Tas Gaucher (Leftist Heap) fusionnable en OCaml.",
+      "notions_cles": [
+        "Arbre binaire complet stocké en tableau (indices 0 : parent=(i-1)/2, g=2i+1, d=2i+2)",
+        "Invariant de min-tas / max-tas",
+        "percoler_haut (inserer) et percoler_bas (extraire_min)",
+        "Algorithme de Floyd (heapify) en O(n) avec preuve",
+        "Tri par tas (Heapsort) en place, non stable",
+        "Tas gaucher (Leftist Heap) persistant en OCaml : fusion en O(log n)"
+      ],
+      "sections": [
+        {
+          "id": "5.1_tas_theorie",
+          "titre": "5.1 Arithmétique d'indices et preuve de Floyd en O(n)",
+          "contenu": [
+            {
+              "type": "definition",
+              "terme": "Min-tas binaire (tableau indicé à partir de 0)",
+              "enonce": "Un tableau T[0..n-1] est un min-tas si pour tout i ∈ {1, ..., n-1}, T[parent(i)] ≤ T[i], avec parent(i) = ⌊(i-1)/2⌋, gauche(i) = 2i+1, droite(i) = 2i+2. (Si indicé à partir de 1 : parent = i/2, g = 2i, d = 2i+1.) Les feuilles sont exactement les indices i ≥ ⌊n/2⌋.",
+              "formules_latex": [
+                "\\forall i \\in [1, n-1],\\quad T[\\lfloor (i-1)/2 \\rfloor] \\le T[i]",
+                "T_{\\text{Floyd}}(n) = \\sum_{k=0}^{\\lfloor \\log_2 n \\rfloor} \\left\\lceil \\frac{n}{2^{k+1}} \\right\\rceil \\cdot O(k) \\le n \\sum_{k=0}^{+\\infty} \\frac{k}{2^{k+1}} = n = O(n)"
+              ]
+            },
+            {
+              "type": "animation",
+              "id": "anim_heap",
+              "titre": "Animation : Insertion de 8 dans un Min-Tas (percoler_haut)",
+              "format": "svg_smil",
+              "description": "8 est inséré en dernière position (i=6), puis remonte par échanges successifs avec ses parents : i=6 ↔ i=2 (20), puis i=2 ↔ i=0 (10).",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 320\" width=\"600\" height=\"320\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"600\" height=\"320\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"20\" y=\"26\" fill=\"#e2e8f0\" font-size=\"13\" font-weight=\"bold\">Min-Tas : Insertion de 8 (percoler_haut : 6 → 2 → 0)</text>\n  <!-- Arêtes -->\n  <g stroke=\"#475569\" stroke-width=\"2.5\">\n    <line x1=\"300\" y1=\"68\" x2=\"180\" y2=\"132\"/>\n    <line x1=\"300\" y1=\"68\" x2=\"420\" y2=\"132\"/>\n    <line x1=\"180\" y1=\"132\" x2=\"120\" y2=\"196\"/>\n    <line x1=\"180\" y1=\"132\" x2=\"240\" y2=\"196\"/>\n    <line x1=\"420\" y1=\"132\" x2=\"360\" y2=\"196\"/>\n    <line x1=\"420\" y1=\"132\" x2=\"480\" y2=\"196\" stroke=\"#f59e0b\" stroke-dasharray=\"4 3\"/>\n  </g>\n  <!-- Arbres fixes -->\n  <g fill=\"#1e293b\" stroke=\"#64748b\" stroke-width=\"2\">\n    <circle cx=\"300\" cy=\"68\" r=\"20\"/><circle cx=\"180\" cy=\"132\" r=\"20\"/>\n    <circle cx=\"420\" cy=\"132\" r=\"20\"/><circle cx=\"120\" cy=\"196\" r=\"20\"/>\n    <circle cx=\"240\" cy=\"196\" r=\"20\"/><circle cx=\"360\" cy=\"196\" r=\"20\"/>\n    <circle cx=\"480\" cy=\"196\" r=\"20\"/>\n  </g>\n  <g fill=\"#e2e8f0\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">\n    <text x=\"300\" y=\"73\">10</text><text x=\"180\" y=\"137\">15</text><text x=\"420\" y=\"137\">20</text>\n    <text x=\"120\" y=\"201\">17</text><text x=\"240\" y=\"201\">25</text><text x=\"360\" y=\"201\">30</text>\n    <text x=\"480\" y=\"201\">·</text>\n  </g>\n  <!-- Indices au-dessus -->\n  <g fill=\"#64748b\" font-size=\"10\" text-anchor=\"middle\">\n    <text x=\"300\" y=\"42\">[0]</text><text x=\"180\" y=\"106\">[1]</text><text x=\"420\" y=\"106\">[2]</text>\n    <text x=\"120\" y=\"170\">[3]</text><text x=\"240\" y=\"170\">[4]</text><text x=\"360\" y=\"170\">[5]</text>\n    <text x=\"480\" y=\"170\">[6]</text>\n  </g>\n  <!-- Élément 8 qui remonte -->\n  <g>\n    <circle cx=\"0\" cy=\"0\" r=\"19\" fill=\"#d97706\" stroke=\"#fef3c7\" stroke-width=\"2.5\"/>\n    <text x=\"0\" y=\"5\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13\" font-weight=\"bold\">8</text>\n    <animateMotion dur=\"4.2s\" repeatCount=\"indefinite\" path=\"M480,196 L480,196 L420,132 L300,68 L300,68\"/>\n  </g>\n  <!-- Représentation tableau final -->\n  <text x=\"40\" y=\"254\" fill=\"#94a3b8\" font-size=\"11\">Tableau après percolation :</text>\n  <g transform=\"translate(40,264)\">\n    <rect x=\"0\" y=\"0\" width=\"70\" height=\"34\" fill=\"#065f46\" stroke=\"#34d399\"/><text x=\"35\" y=\"22\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13\" font-weight=\"bold\">8</text>\n    <rect x=\"70\" y=\"0\" width=\"70\" height=\"34\" fill=\"#1e293b\" stroke=\"#475569\"/><text x=\"105\" y=\"22\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"13\">15</text>\n    <rect x=\"140\" y=\"0\" width=\"70\" height=\"34\" fill=\"#1e293b\" stroke=\"#475569\"/><text x=\"175\" y=\"22\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"13\">10</text>\n    <rect x=\"210\" y=\"0\" width=\"70\" height=\"34\" fill=\"#1e293b\" stroke=\"#475569\"/><text x=\"245\" y=\"22\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"13\">17</text>\n    <rect x=\"280\" y=\"0\" width=\"70\" height=\"34\" fill=\"#1e293b\" stroke=\"#475569\"/><text x=\"315\" y=\"22\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"13\">25</text>\n    <rect x=\"350\" y=\"0\" width=\"70\" height=\"34\" fill=\"#1e293b\" stroke=\"#475569\"/><text x=\"385\" y=\"22\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"13\">30</text>\n    <rect x=\"420\" y=\"0\" width=\"70\" height=\"34\" fill=\"#1e293b\" stroke=\"#475569\"/><text x=\"455\" y=\"22\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"13\">20</text>\n    <g fill=\"#64748b\" font-size=\"10\" text-anchor=\"middle\">\n      <text x=\"35\" y=\"48\">i=0</text><text x=\"105\" y=\"48\">i=1</text><text x=\"175\" y=\"48\">i=2</text>\n      <text x=\"245\" y=\"48\">i=3</text><text x=\"315\" y=\"48\">i=4</text><text x=\"385\" y=\"48\">i=5</text><text x=\"455\" y=\"48\">i=6</text>\n    </g>\n  </g>\n</svg>",
+              "frames": [
+                {
+                  "step": 0,
+                  "array": [
+                    10,
+                    15,
+                    20,
+                    17,
+                    25,
+                    30
+                  ],
+                  "action": "Tas initial valide (min-tas).",
+                  "active": []
+                },
+                {
+                  "step": 1,
+                  "array": [
+                    10,
+                    15,
+                    20,
+                    17,
+                    25,
+                    30,
+                    8
+                  ],
+                  "action": "Ajout de 8 à la fin (indice 6). Violation locale avec parent 2 (20).",
+                  "active": [
+                    6,
+                    2
+                  ]
+                },
+                {
+                  "step": 2,
+                  "array": [
+                    10,
+                    15,
+                    8,
+                    17,
+                    25,
+                    30,
+                    20
+                  ],
+                  "action": "Échange indice 6 et parent indice 2 : 8 remonte à l'indice 2.",
+                  "active": [
+                    2,
+                    6
+                  ]
+                },
+                {
+                  "step": 3,
+                  "array": [
+                    8,
+                    15,
+                    10,
+                    17,
+                    25,
+                    30,
+                    20
+                  ],
+                  "action": "Échange indice 2 et parent indice 0 : 8 remonte à l'indice 0.",
+                  "active": [
+                    0,
+                    2
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "theoreme",
+              "nom": "Complexité linéaire de la construction de Floyd",
+              "enonce": "Transformer un tableau arbitraire de taille n en tas en appelant `percoler_bas` pour i = ⌊n/2⌋ - 1 jusqu'à 0 coûte O(n) dans le pire cas (et non O(n log n)).",
+              "preuve_etapes": [
+                "Les indices i ≥ ⌊n/2⌋ sont des feuilles (hauteur 0) : déjà des tas triviaux.",
+                "Il y a au plus ⌈n / 2^{k+1}⌉ nœuds de hauteur k, et `percoler_bas` sur un tel nœud fait au plus k échanges.",
+                "Or la série ∑_{k=1}^{+∞} k / 2^k converge vers 2 (car ∑ k x^k = x/(1-x)² évaluée en x = 1/2).",
+                "Donc le coût total est borné par n · ∑ k/2^{k+1} = n · 1 = O(n)."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5.2_tas_code",
+          "titre": "5.2 Implémentations : Min-Tas & Heapsort (C), Tas Gaucher & Tas Impératif (OCaml)",
+          "contenu": [
+            {
+              "type": "code",
+              "id": "code_ch5_c_minheap",
+              "langage": "c",
+              "titre": "Min-Tas dynamique complet en C (file de priorité + Floyd + diminuer_cle)",
+              "description": "Tableau dynamique avec doublement de capacité. Inclut `tas_construire_floyd` en O(n) et `tas_diminuer_cle` (essentiel pour Dijkstra/Prim !).",
+              "complexite": {
+                "temps": "min O(1), inserer/extraire_min/diminuer_cle O(log n), construire_floyd O(n)",
+                "espace": "O(n) contigu"
+              },
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct {\n    int *data;\n    size_t taille;\n    size_t cap;\n} MinTas;\n\nstatic void echanger(int *a, int *b) { int tmp = *a; *a = *b; *b = tmp; }\n\nMinTas *tas_creer(size_t cap_init) {\n    MinTas *t = malloc(sizeof(*t));\n    if (!t) exit(EXIT_FAILURE);\n    if (cap_init < 4) cap_init = 4;\n    t->data = malloc(cap_init * sizeof(*(t->data)));\n    if (!t->data) exit(EXIT_FAILURE);\n    t->taille = 0;\n    t->cap = cap_init;\n    return t;\n}\n\nvoid tas_liberer(MinTas *t) {\n    if (!t) return;\n    free(t->data);\n    free(t);\n}\n\nstatic void percoler_haut(int *a, size_t i) {\n    while (i > 0) {\n        size_t p = (i - 1) / 2;\n        if (a[i] < a[p]) {\n            echanger(&a[i], &a[p]);\n            i = p;\n        } else {\n            break;\n        }\n    }\n}\n\nstatic void percoler_bas(int *a, size_t n, size_t i) {\n    while (true) {\n        size_t min_i = i;\n        size_t g = 2 * i + 1;\n        size_t d = 2 * i + 2;\n        if (g < n && a[g] < a[min_i]) min_i = g;\n        if (d < n && a[d] < a[min_i]) min_i = d;\n        if (min_i == i) break;\n        echanger(&a[i], &a[min_i]);\n        i = min_i;\n    }\n}\n\nvoid tas_inserer(MinTas *t, int x) {\n    if (t->taille == t->cap) {\n        t->cap *= 2;\n        t->data = realloc(t->data, t->cap * sizeof(*(t->data)));\n        if (!t->data) exit(EXIT_FAILURE);\n    }\n    t->data[t->taille] = x;\n    percoler_haut(t->data, t->taille);\n    t->taille++;\n}\n\nbool tas_extraire_min(MinTas *t, int *out) {\n    if (t->taille == 0) return false;\n    *out = t->data[0];\n    t->taille--;\n    if (t->taille > 0) {\n        t->data[0] = t->data[t->taille];\n        percoler_bas(t->data, t->taille, 0);\n    }\n    return true;\n}\n\nvoid tas_diminuer_cle(MinTas *t, size_t i, int nouvelle_val) {\n    if (i >= t->taille || nouvelle_val > t->data[i]) return;\n    t->data[i] = nouvelle_val;\n    percoler_haut(t->data, i);\n}\n\n/* Construction de Floyd en temps O(n) */\nMinTas *tas_construire_floyd(const int *src, size_t n) {\n    MinTas *t = tas_creer(n);\n    for (size_t i = 0; i < n; i++) t->data[i] = src[i];\n    t->taille = n;\n    /* Attention au type size_t (non signé) : boucle descendante sûre ! */\n    for (size_t i = n / 2; i > 0; i--) {\n        percoler_bas(t->data, n, i - 1);\n    }\n    return t;\n}"
+            },
+            {
+              "type": "code",
+              "id": "code_ch5_c_heapsort",
+              "langage": "c",
+              "titre": "Tri par tas (Heapsort) en place en C (max-tas)",
+              "description": "Tri par comparaison en O(n log n) GARANTI dans le pire cas, espace auxiliaire O(1) (non stable). Remarque : boucle `size_t` descendante écrite sans underflow !",
+              "complexite": {
+                "temps": "O(n log n) dans le meilleur, moyen et pire cas",
+                "espace": "O(1) auxiliaire"
+              },
+              "code": "#include <stddef.h>\n\nstatic void swap_i(int *a, int *b) { int tmp = *a; *a = *b; *b = tmp; }\n\n/* Max-tas : la racine est le MAXIMUM du sous-tableau a[0..n-1] */\nstatic void max_percoler_bas(int *a, size_t n, size_t i) {\n    while (1) {\n        size_t max_i = i;\n        size_t g = 2 * i + 1;\n        size_t d = 2 * i + 2;\n        if (g < n && a[g] > a[max_i]) max_i = g;\n        if (d < n && a[d] > a[max_i]) max_i = d;\n        if (max_i == i) break;\n        swap_i(&a[i], &a[max_i]);\n        i = max_i;\n    }\n}\n\nvoid tri_par_tas(int *a, size_t n) {\n    if (n < 2) return;\n    /* Phase 1 : construire un max-tas en O(n) */\n    for (size_t i = n / 2; i > 0; i--) {\n        max_percoler_bas(a, n, i - 1);\n    }\n    /* Phase 2 : extraire le max en fin de tableau (n-1 fois) */\n    for (size_t fin = n - 1; fin > 0; fin--) {\n        swap_i(&a[0], &a[fin]);\n        max_percoler_bas(a, fin, 0);\n    }\n}"
+            },
+            {
+              "type": "code",
+              "id": "code_ch5_ocaml_leftist",
+              "langage": "ocaml",
+              "titre": "Tas Gaucher (Leftist Heap) persistant en OCaml : fusion en O(log n)",
+              "description": "Classique des concours MP2I/MPI ! Contrairement au tas binaire (fusion en O(n)), le tas gaucher maintient `rang(G) ≥ rang(D)` où `rang` est la longueur du plus court chemin vers `Vide` (donc le chemin droit a longueur ≤ ⌊log2(n+1)⌋).",
+              "complexite": {
+                "temps": "min O(1), fusion/inserer/extraire_min O(log n) pire cas",
+                "espace": "O(log n) allocations par opération (persistant)"
+              },
+              "code": "type 'a tas_g =\n  | Vide\n  | N of int * 'a * 'a tas_g * 'a tas_g  (* rang, élément min, gauche, droite *)\n\nlet rang = function\n  | Vide -> 0\n  | N (r, _, _, _) -> r\n\n(* Garantit l'invariant gaucher : rang g >= rang d *)\nlet make_node x a b =\n  if rang a >= rang b then N (rang b + 1, x, a, b)\n  else N (rang a + 1, x, b, a)\n\n(* Opération fondamentale : fusion de deux tas gauchers en O(log n1 + log n2) *)\nlet rec fusion t1 t2 =\n  match t1, t2 with\n  | Vide, t | t, Vide -> t\n  | N (_, x1, g1, d1), N (_, x2, g2, d2) ->\n      if x1 <= x2 then make_node x1 g1 (fusion d1 t2)\n      else make_node x2 g2 (fusion t1 d2)\n\nlet inserer x t = fusion (N (1, x, Vide, Vide)) t\n\nlet minimum = function\n  | Vide -> None\n  | N (_, x, _, _) -> Some x\n\nlet extraire_min = function\n  | Vide -> None\n  | N (_, x, g, d) -> Some (x, fusion g d)\n\nlet of_list lst = List.fold_left (fun acc x -> inserer x acc) Vide lst"
+            }
+          ]
+        }
+      ],
+      "exercices_corriges": [
+        {
+          "id": "ex5_fusion_k_listes",
+          "titre": "Fusion de k listes triées en O(N log k) avec un tas gaucher",
+          "difficulte": "Concours",
+          "enonce": "Étant données k listes triées totalisant N éléments, écrire en OCaml une fonction qui les fusionne en une unique liste triée en temps O(N log k) en réutilisant le tas gaucher.",
+          "indices": [
+            "Insérer dans le tas des paires `(tête, reste_de_la_liste)` en comparant sur la tête.",
+            "À chaque extraction `(x, q)`, ajouter `x` au résultat et réinsérer `(tête_q, reste_q)` si `q` est non vide."
+          ],
+          "solution_explication": "Le tas contient au plus k éléments à tout instant. Chaque élément des N éléments subit 1 insertion et 1 extraction : O(log k) par élément, soit O(N log k) au total.",
+          "solution_code": {
+            "langage": "ocaml",
+            "code": "(* En supposant le type tas_g du chapitre avec comparaison sur fst *)\nlet fusion_k_listes listes =\n  let init =\n    List.fold_left (fun acc l ->\n      match l with\n      | [] -> acc\n      | x :: xs -> inserer (x, xs) acc\n    ) Vide listes\n  in\n  let rec aux t acc =\n    match extraire_min t with\n    | None -> List.rev acc\n    | Some ((x, xs), t') ->\n        let t'' = match xs with\n          | [] -> t'\n          | y :: ys -> inserer (y, ys) t'\n        in\n        aux t'' (x :: acc)\n  in\n  aux init []"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch06_structures_avancees",
+      "numero": 6,
+      "titre": "Structures hiérarchiques avancées : Huffman, Union-Find, Trie & Segment Tree",
+      "resume": "Codage préfixe optimal de Huffman (C & OCaml), classes disjointes Union-Find avec union par rang + compression de chemin (O(α(n)) amorti), arbre préfixe Trie (C & OCaml) et arbre de segments pour requêtes sur intervalles.",
+      "notions_cles": [
+        "Arbre de Huffman et codage préfixe optimal sans perte",
+        "Union-Find : union par rang/taille + compression de chemin",
+        "Trie (arbre préfixe / dictionnaire) en O(|mot|)",
+        "Arbre de segments (Segment Tree) : requête et MAJ en O(log n)"
+      ],
+      "sections": [
+        {
+          "id": "6.1_huffman",
+          "titre": "6.1 Codage de Huffman (compression sans perte)",
+          "contenu": [
+            {
+              "type": "texte",
+              "markdown": "Un **code préfixe** est tel qu'aucun mot-code n'est préfixe d'un autre : il correspond exactement aux **feuilles d'un arbre binaire** (arête gauche = `0`, arête droite = `1`). L'algorithme glouton de Huffman fusionne à chaque étape les deux arbres de fréquences minimales (via un min-tas), minimisant la longueur moyenne pondérée $\\sum f(c) \\cdot \\text{prof}(c)$ en $O(k \\log k)$ où $k$ est la taille de l'alphabet."
+            },
+            {
+              "type": "animation",
+              "id": "anim_huffman",
+              "titre": "Arbre de Huffman vérifié pour \"ABRACADABRA\"",
+              "format": "svg_smil",
+              "description": "Fréquences : {'A': 5, 'B': 2, 'C': 1, 'D': 1, 'R': 2}. Longueur encodée : 23 bits au lieu de 33 bits (gain -30.3%).",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 320\" width=\"600\" height=\"320\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"600\" height=\"320\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"20\" y=\"26\" fill=\"#e2e8f0\" font-size=\"13\" font-weight=\"bold\">Arbre de Huffman : &quot;ABRACADABRA&quot; (23 bits vs 33 bits fixe)</text>\n  <g stroke=\"#475569\" stroke-width=\"2.2\">\n    <line x1=\"270\" y1=\"62\" x2=\"150\" y2=\"128\"/>\n    <line x1=\"270\" y1=\"62\" x2=\"390\" y2=\"128\"/>\n    <line x1=\"390\" y1=\"128\" x2=\"300\" y2=\"196\"/>\n    <line x1=\"390\" y1=\"128\" x2=\"480\" y2=\"196\"/>\n    <line x1=\"300\" y1=\"196\" x2=\"235\" y2=\"262\"/>\n    <line x1=\"300\" y1=\"196\" x2=\"365\" y2=\"262\"/>\n    <line x1=\"480\" y1=\"196\" x2=\"445\" y2=\"262\"/>\n    <line x1=\"480\" y1=\"196\" x2=\"535\" y2=\"262\"/>\n  </g>\n  <!-- Labels 0/1 -->\n  <g fill=\"#fbbf24\" font-size=\"12\" font-weight=\"bold\">\n    <text x=\"195\" y=\"90\">0</text><text x=\"340\" y=\"90\">1</text>\n    <text x=\"330\" y=\"160\">0</text><text x=\"445\" y=\"160\">1</text>\n    <text x=\"256\" y=\"228\">0</text><text x=\"342\" y=\"228\">1</text>\n    <text x=\"452\" y=\"228\">0</text><text x=\"516\" y=\"228\">1</text>\n  </g>\n  <!-- Nœuds internes -->\n  <g fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n    <circle cx=\"270\" cy=\"62\" r=\"20\"/>\n    <circle cx=\"390\" cy=\"128\" r=\"20\"/>\n    <circle cx=\"300\" cy=\"196\" r=\"18\"/>\n    <circle cx=\"480\" cy=\"196\" r=\"18\"/>\n  </g>\n  <g fill=\"#e2e8f0\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">\n    <text x=\"270\" y=\"67\">11</text>\n    <text x=\"390\" y=\"133\">6</text>\n    <text x=\"300\" y=\"201\">2</text>\n    <text x=\"480\" y=\"201\">4</text>\n  </g>\n  <!-- Feuilles -->\n  <g fill=\"#059669\" stroke=\"#a7f3d0\" stroke-width=\"2\">\n    <rect x=\"118\" y=\"108\" width=\"64\" height=\"40\" rx=\"8\"/>\n    <rect x=\"204\" y=\"242\" width=\"62\" height=\"40\" rx=\"8\"/>\n    <rect x=\"334\" y=\"242\" width=\"62\" height=\"40\" rx=\"8\"/>\n    <rect x=\"415\" y=\"242\" width=\"60\" height=\"40\" rx=\"8\"/>\n    <rect x=\"505\" y=\"242\" width=\"60\" height=\"40\" rx=\"8\"/>\n  </g>\n  <g fill=\"#fff\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">\n    <text x=\"150\" y=\"125\">A (5)</text><text x=\"150\" y=\"140\" fill=\"#fef08a\">0</text>\n    <text x=\"235\" y=\"259\">C (1)</text><text x=\"235\" y=\"274\" fill=\"#fef08a\">100</text>\n    <text x=\"365\" y=\"259\">D (1)</text><text x=\"365\" y=\"274\" fill=\"#fef08a\">101</text>\n    <text x=\"445\" y=\"259\">B (2)</text><text x=\"445\" y=\"274\" fill=\"#fef08a\">110</text>\n    <text x=\"535\" y=\"259\">R (2)</text><text x=\"535\" y=\"274\" fill=\"#fef08a\">111</text>\n  </g>\n  <text x=\"20\" y=\"306\" fill=\"#38bdf8\" font-size=\"11\">Codage : 01101110100010101101110</text>\n</svg>",
+              "frames": [
+                {
+                  "left": [
+                    "C",
+                    1
+                  ],
+                  "right": [
+                    "D",
+                    1
+                  ],
+                  "merged": [
+                    "C+D",
+                    2
+                  ]
+                },
+                {
+                  "left": [
+                    "B",
+                    2
+                  ],
+                  "right": [
+                    "R",
+                    2
+                  ],
+                  "merged": [
+                    "B+R",
+                    4
+                  ]
+                },
+                {
+                  "left": [
+                    "C+D",
+                    2
+                  ],
+                  "right": [
+                    "B+R",
+                    4
+                  ],
+                  "merged": [
+                    "C+D+B+R",
+                    6
+                  ]
+                },
+                {
+                  "left": [
+                    "A",
+                    5
+                  ],
+                  "right": [
+                    "C+D+B+R",
+                    6
+                  ],
+                  "merged": [
+                    "A+C+D+B+R",
+                    11
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "id": "code_ch6_ocaml_huffman",
+              "langage": "ocaml",
+              "titre": "Codage et décodage de Huffman complet en OCaml",
+              "description": "Inclut le comptage de fréquences, la construction par file de priorité (tas gaucher), la génération de la table de codes, l'encodage et le décodage sans ambiguïté (gère aussi l'alphabet à 1 caractère !).",
+              "complexite": {
+                "temps": "O(n + k log k) pour construire l'arbre (k = alphabet), O(n) pour encoder/décoder",
+                "espace": "O(k) pour l'arbre + table de codes"
+              },
+              "code": "type huff =\n  | Feuille of char * int\n  | Interne of int * huff * huff\n\nlet freq_h = function Feuille (_, f) | Interne (f, _, _) -> f\n\n(* Tas gaucher minimal dédié aux arbres de Huffman *)\ntype tas_h = V | T of int * huff * tas_h * tas_h\nlet rg = function V -> 0 | T (r, _, _, _) -> r\nlet mk h a b = if rg a >= rg b then T (rg b + 1, h, a, b) else T (rg a + 1, h, b, a)\nlet rec merge t1 t2 = match t1, t2 with\n  | V, t | t, V -> t\n  | T (_, x, g1, d1), T (_, y, g2, d2) ->\n      if freq_h x <= freq_h y then mk x g1 (merge d1 t2)\n      else mk y g2 (merge t1 d2)\nlet push h t = merge (T (1, h, V, V)) t\nlet pop = function V -> None | T (_, x, g, d) -> Some (x, merge g d)\n\nlet construire_huffman s =\n  let tbl = Hashtbl.create 64 in\n  String.iter (fun c ->\n    let v = Option.value (Hashtbl.find_opt tbl c) ~default:0 in\n    Hashtbl.replace tbl c (v + 1)\n  ) s;\n  let tas0 = Hashtbl.fold (fun c f acc -> push (Feuille (c, f)) acc) tbl V in\n  let rec loop t =\n    match pop t with\n    | None -> invalid_arg \"Chaîne vide\"\n    | Some (a, t1) -> (\n        match pop t1 with\n        | None -> a (* Un seul nœud restant = racine *)\n        | Some (b, t2) ->\n            let parent = Interne (freq_h a + freq_h b, a, b) in\n            loop (push parent t2))\n  in\n  loop tas0\n\nlet table_codes racine =\n  let tbl = Hashtbl.create 64 in\n  let rec aux pref = function\n    | Feuille (c, _) ->\n        (* Cas limite : un seul caractère dans le texte -> code \"0\" *)\n        Hashtbl.add tbl c (if pref = \"\" then \"0\" else pref)\n    | Interne (_, g, d) ->\n        aux (pref ^ \"0\") g;\n        aux (pref ^ \"1\") d\n  in\n  aux \"\" racine;\n  tbl\n\nlet encoder tbl s =\n  let buf = Buffer.create (String.length s * 2) in\n  String.iter (fun c -> Buffer.add_string buf (Hashtbl.find tbl c)) s;\n  Buffer.contents buf\n\nlet decoder racine bits =\n  let n = String.length bits in\n  let buf = Buffer.create n in\n  match racine with\n  | Feuille (c, _) -> String.make n c\n  | _ ->\n      let rec descend i node =\n        match node with\n        | Feuille (c, _) ->\n            Buffer.add_char buf c;\n            if i < n then descend i racine\n        | Interne (_, g, d) ->\n            if i >= n then invalid_arg \"Séquence binaire tronquée\"\n            else if bits.[i] = '0' then descend (i + 1) g\n            else descend (i + 1) d\n      in\n      if n > 0 then descend 0 racine;\n      Buffer.contents buf"
+            },
+            {
+              "type": "code",
+              "id": "code_ch6_c_huffman",
+              "langage": "c",
+              "titre": "Arbre de Huffman en C (min-tas de pointeurs + libération)",
+              "description": "Construction de l'arbre à partir de deux tableaux parallèles `cars[]` / `freqs[]`, affichage des codes binaires et libération propre.",
+              "complexite": {
+                "temps": "O(k log k)",
+                "espace": "O(k)"
+              },
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct hnode {\n    char c;\n    int freq;\n    struct hnode *gauche, *droite;\n} HNode;\n\nstatic HNode *creer_hnode(char c, int freq, HNode *g, HNode *d) {\n    HNode *n = malloc(sizeof(*n));\n    if (!n) exit(EXIT_FAILURE);\n    n->c = c; n->freq = freq; n->gauche = g; n->droite = d;\n    return n;\n}\n\nstatic void h_swap(HNode **a, HNode **b) { HNode *t = *a; *a = *b; *b = t; }\n\nstatic void h_sift_down(HNode **heap, size_t n, size_t i) {\n    while (1) {\n        size_t m = i, g = 2 * i + 1, d = 2 * i + 2;\n        if (g < n && heap[g]->freq < heap[m]->freq) m = g;\n        if (d < n && heap[d]->freq < heap[m]->freq) m = d;\n        if (m == i) break;\n        h_swap(&heap[i], &heap[m]);\n        i = m;\n    }\n}\n\nstatic void h_sift_up(HNode **heap, size_t i) {\n    while (i > 0) {\n        size_t p = (i - 1) / 2;\n        if (heap[i]->freq < heap[p]->freq) { h_swap(&heap[i], &heap[p]); i = p; }\n        else break;\n    }\n}\n\nstatic HNode *h_pop(HNode **heap, size_t *n) {\n    HNode *min = heap[0];\n    heap[0] = heap[--(*n)];\n    if (*n > 0) h_sift_down(heap, *n, 0);\n    return min;\n}\n\nHNode *construire_huffman_c(const char *cars, const int *freqs, size_t k) {\n    if (k == 0) return NULL;\n    HNode **heap = malloc(k * sizeof(*heap));\n    if (!heap) exit(EXIT_FAILURE);\n    for (size_t i = 0; i < k; i++) heap[i] = creer_hnode(cars[i], freqs[i], NULL, NULL);\n    for (size_t i = k / 2; i > 0; i--) h_sift_down(heap, k, i - 1);\n    size_t sz = k;\n    while (sz > 1) {\n        HNode *a = h_pop(heap, &sz);\n        HNode *b = h_pop(heap, &sz);\n        heap[sz] = creer_hnode('\\0', a->freq + b->freq, a, b);\n        h_sift_up(heap, sz);\n        sz++;\n    }\n    HNode *racine = heap[0];\n    free(heap);\n    return racine;\n}\n\nvoid afficher_codes(const HNode *r, char *buf, int prof) {\n    if (!r) return;\n    if (!r->gauche && !r->droite) {\n        if (prof == 0) { buf[0] = '0'; prof = 1; }\n        buf[prof] = '\\0';\n        printf(\"'%c' (%d) -> %s\\n\", r->c, r->freq, buf);\n        return;\n    }\n    buf[prof] = '0'; afficher_codes(r->gauche, buf, prof + 1);\n    buf[prof] = '1'; afficher_codes(r->droite, buf, prof + 1);\n}\n\nvoid liberer_huffman(HNode *r) {\n    if (!r) return;\n    liberer_huffman(r->gauche);\n    liberer_huffman(r->droite);\n    free(r);\n}"
+            }
+          ]
+        },
+        {
+          "id": "6.2_union_find",
+          "titre": "6.2 Classes disjointes (Union-Find)",
+          "contenu": [
+            {
+              "type": "animation",
+              "id": "anim_uf",
+              "titre": "Animation : Compression de chemin dans Union-Find",
+              "format": "svg_smil",
+              "description": "Lors de `find(4)`, tous les sommets sur le chemin vers la racine 0 sont rattachés directement à 0, réduisant la hauteur de 4 à 1.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 260\" width=\"600\" height=\"260\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"600\" height=\"260\" rx=\"12\" fill=\"#0f172a\"/>\n  <text x=\"20\" y=\"26\" fill=\"#e2e8f0\" font-size=\"13\" font-weight=\"bold\">Union-Find : Compression de chemin lors de find(4)</text>\n  <!-- AVANT -->\n  <text x=\"130\" y=\"54\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"12\" font-weight=\"bold\">AVANT find(4)</text>\n  <g stroke=\"#64748b\" stroke-width=\"2\">\n    <line x1=\"130\" y1=\"86\" x2=\"130\" y2=\"122\"/>\n    <line x1=\"130\" y1=\"122\" x2=\"130\" y2=\"158\"/>\n    <line x1=\"130\" y1=\"158\" x2=\"130\" y2=\"194\"/>\n    <line x1=\"130\" y1=\"194\" x2=\"130\" y2=\"230\"/>\n  </g>\n  <g fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\">\n    <circle cx=\"130\" cy=\"82\" r=\"14\" fill=\"#d97706\" stroke=\"#fef3c7\"/>\n    <circle cx=\"130\" cy=\"118\" r=\"14\"/>\n    <circle cx=\"130\" cy=\"154\" r=\"14\"/>\n    <circle cx=\"130\" cy=\"190\" r=\"14\"/>\n    <circle cx=\"130\" cy=\"226\" r=\"14\" stroke=\"#facc15\"/>\n  </g>\n  <g fill=\"#fff\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">\n    <text x=\"130\" y=\"86\">0</text><text x=\"130\" y=\"122\">1</text>\n    <text x=\"130\" y=\"158\">2</text><text x=\"130\" y=\"194\">3</text><text x=\"130\" y=\"230\">4</text>\n  </g>\n  <text x=\"300\" y=\"155\" text-anchor=\"middle\" fill=\"#facc15\" font-size=\"22\">\n    ⟶<animate attributeName=\"opacity\" values=\"0.3;1;0.3\" dur=\"1.8s\" repeatCount=\"indefinite\"/>\n  </text>\n  <!-- APRÈS -->\n  <text x=\"460\" y=\"54\" text-anchor=\"middle\" fill=\"#34d399\" font-size=\"12\" font-weight=\"bold\">APRÈS compression</text>\n  <g stroke=\"#34d399\" stroke-width=\"2.2\">\n    <line x1=\"460\" y1=\"88\" x2=\"370\" y2=\"178\"/>\n    <line x1=\"460\" y1=\"88\" x2=\"430\" y2=\"178\"/>\n    <line x1=\"460\" y1=\"88\" x2=\"490\" y2=\"178\"/>\n    <line x1=\"460\" y1=\"88\" x2=\"550\" y2=\"178\"/>\n  </g>\n  <circle cx=\"460\" cy=\"84\" r=\"18\" fill=\"#d97706\" stroke=\"#fef3c7\" stroke-width=\"2\"/>\n  <g fill=\"#059669\" stroke=\"#a7f3d0\" stroke-width=\"2\">\n    <circle cx=\"370\" cy=\"182\" r=\"16\"/>\n    <circle cx=\"430\" cy=\"182\" r=\"16\"/>\n    <circle cx=\"490\" cy=\"182\" r=\"16\"/>\n    <circle cx=\"550\" cy=\"182\" r=\"16\"/>\n  </g>\n  <g fill=\"#fff\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">\n    <text x=\"460\" y=\"88\">0</text><text x=\"370\" y=\"186\">1</text>\n    <text x=\"430\" y=\"186\">2</text><text x=\"490\" y=\"186\">3</text><text x=\"550\" y=\"186\">4</text>\n  </g>\n  <text x=\"460\" y=\"232\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"11\">Hauteur réduite de 4 à 1 : futurs accès O(1)</text>\n</svg>",
+              "frames": [
+                {
+                  "etat": "avant",
+                  "parent": [
+                    -1,
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "hauteur": 4
+                },
+                {
+                  "etat": "apres_find_4",
+                  "parent": [
+                    -1,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "hauteur": 1
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "id": "code_ch6_c_uf",
+              "langage": "c",
+              "titre": "Union-Find complet en C (union par rang + compression de chemin)",
+              "description": "Complexité amortie quasi-constante O(α(n)) par opération (α = réciproque d'Ackermann, ≤ 4 pour tout n réalisable !). Indispensable pour Kruskal.",
+              "complexite": {
+                "temps": "O(α(n)) amorti par find/union_sets",
+                "espace": "O(n) (deux tableaux parent et rang)"
+              },
+              "code": "#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct {\n    int *parent;\n    int *rang;\n    int n;\n    int nb_composantes;\n} UnionFind;\n\nUnionFind *uf_creer(int n) {\n    UnionFind *uf = malloc(sizeof(*uf));\n    uf->parent = malloc((size_t)n * sizeof(int));\n    uf->rang = calloc((size_t)n, sizeof(int));\n    if (!uf || !uf->parent || !uf->rang) exit(EXIT_FAILURE);\n    for (int i = 0; i < n; i++) uf->parent[i] = i; /* racine : parent[i] == i */\n    uf->n = n;\n    uf->nb_composantes = n;\n    return uf;\n}\n\n/* find avec compression de chemin récursive */\nint uf_find(UnionFind *uf, int x) {\n    if (uf->parent[x] != x) {\n        uf->parent[x] = uf_find(uf, uf->parent[x]);\n    }\n    return uf->parent[x];\n}\n\n/* Union par rang : retourne true si deux classes distinctes ont fusionné */\nbool uf_union(UnionFind *uf, int x, int y) {\n    int rx = uf_find(uf, x);\n    int ry = uf_find(uf, y);\n    if (rx == ry) return false;\n    if (uf->rang[rx] < uf->rang[ry]) {\n        uf->parent[rx] = ry;\n    } else if (uf->rang[rx] > uf->rang[ry]) {\n        uf->parent[ry] = rx;\n    } else {\n        uf->parent[ry] = rx;\n        uf->rang[rx]++;\n    }\n    uf->nb_composantes--;\n    return true;\n}\n\nvoid uf_liberer(UnionFind *uf) {\n    free(uf->parent);\n    free(uf->rang);\n    free(uf);\n}"
+            },
+            {
+              "type": "code",
+              "id": "code_ch6_ocaml_uf",
+              "langage": "ocaml",
+              "titre": "Union-Find impératif en OCaml (tableaux parent & taille)",
+              "description": "Variante par taille (permet d'obtenir instantanément la cardinalité de la composante connexe d'un sommet !).",
+              "complexite": {
+                "temps": "O(α(n)) amorti",
+                "espace": "O(n)"
+              },
+              "code": "type uf = {\n  parent : int array;\n  taille : int array;\n  mutable nb_comp : int;\n}\n\nlet uf_creer n = {\n  parent = Array.init n (fun i -> i);\n  taille = Array.make n 1;\n  nb_comp = n;\n}\n\nlet rec uf_find uf x =\n  if uf.parent.(x) <> x then\n    uf.parent.(x) <- uf_find uf uf.parent.(x);\n  uf.parent.(x)\n\nlet uf_union uf x y =\n  let rx = uf_find uf x in\n  let ry = uf_find uf y in\n  if rx <> ry then begin\n    if uf.taille.(rx) < uf.taille.(ry) then begin\n      uf.parent.(rx) <- ry;\n      uf.taille.(ry) <- uf.taille.(ry) + uf.taille.(rx)\n    end else begin\n      uf.parent.(ry) <- rx;\n      uf.taille.(rx) <- uf.taille.(rx) + uf.taille.(ry)\n    end;\n    uf.nb_comp <- uf.nb_comp - 1\n  end\n\nlet taille_comp uf x = uf.taille.(uf_find uf x)"
+            }
+          ]
+        },
+        {
+          "id": "6.3_trie_segtree",
+          "titre": "6.3 Arbres préfixes (Tries) et Arbres de segments (Segment Tree)",
+          "contenu": [
+            {
+              "type": "code",
+              "id": "code_ch6_c_trie",
+              "langage": "c",
+              "titre": "Trie (arbre préfixe) en C pour alphabet 'a'..'z'",
+              "description": "Insertion, recherche exacte et recherche de préfixe en O(|mot|), indépendant du nombre de mots stockés.",
+              "complexite": {
+                "temps": "O(L) par mot de longueur L",
+                "espace": "O(26 * nb_noeuds)"
+              },
+              "code": "#include <stdlib.h>\n#include <stdbool.h>\n\n#define ALPHA 26\n\ntypedef struct trie {\n    struct trie *fils[ALPHA];\n    bool fin_mot;\n} Trie;\n\nTrie *trie_creer(void) {\n    Trie *t = calloc(1, sizeof(*t)); /* initialise tous les pointeurs à NULL et fin_mot à false */\n    if (!t) exit(EXIT_FAILURE);\n    return t;\n}\n\nvoid trie_inserer(Trie *racine, const char *mot) {\n    Trie *cur = racine;\n    for (size_t i = 0; mot[i] != '\\0'; i++) {\n        int idx = mot[i] - 'a';\n        if (idx < 0 || idx >= ALPHA) continue;\n        if (!cur->fils[idx]) cur->fils[idx] = trie_creer();\n        cur = cur->fils[idx];\n    }\n    cur->fin_mot = true;\n}\n\nstatic const Trie *trie_descendre(const Trie *racine, const char *s) {\n    const Trie *cur = racine;\n    for (size_t i = 0; s[i] != '\\0'; i++) {\n        int idx = s[i] - 'a';\n        if (idx < 0 || idx >= ALPHA || !cur->fils[idx]) return NULL;\n        cur = cur->fils[idx];\n    }\n    return cur;\n}\n\nbool trie_contient(const Trie *racine, const char *mot) {\n    const Trie *n = trie_descendre(racine, mot);\n    return n != NULL && n->fin_mot;\n}\n\nbool trie_commence_par(const Trie *racine, const char *pref) {\n    return trie_descendre(racine, pref) != NULL;\n}\n\nvoid trie_liberer(Trie *t) {\n    if (!t) return;\n    for (int i = 0; i < ALPHA; i++) trie_liberer(t->fils[i]);\n    free(t);\n}"
+            },
+            {
+              "type": "code",
+              "id": "code_ch6_ocaml_trie",
+              "langage": "ocaml",
+              "titre": "Trie fonctionnel persistant en OCaml (via Map.Make(Char))",
+              "description": "Ne gaspille pas 26 pointeurs par nœud : fonctionne sur tout `char` ASCII/UTF-8 octet, et gère l'élagage lors de la suppression !",
+              "complexite": {
+                "temps": "O(L log Σ) (Σ = alphabet local)",
+                "espace": "O(nombre de caractères stockés)"
+              },
+              "code": "module CharMap = Map.Make(Char)\n\ntype trie = T of bool * trie CharMap.t\n\nlet trie_vide = T (false, CharMap.empty)\n\nlet inserer mot t =\n  let n = String.length mot in\n  let rec aux i (T (fin, fils)) =\n    if i = n then T (true, fils)\n    else\n      let c = mot.[i] in\n      let sous = Option.value (CharMap.find_opt c fils) ~default:trie_vide in\n      T (fin, CharMap.add c (aux (i + 1) sous) fils)\n  in\n  aux 0 t\n\nlet contient mot t =\n  let n = String.length mot in\n  let rec aux i (T (fin, fils)) =\n    if i = n then fin\n    else match CharMap.find_opt mot.[i] fils with\n      | None -> false\n      | Some sous -> aux (i + 1) sous\n  in\n  aux 0 t\n\nlet supprimer mot t =\n  let n = String.length mot in\n  let rec aux i (T (fin, fils)) =\n    if i = n then T (false, fils)\n    else match CharMap.find_opt mot.[i] fils with\n      | None -> T (fin, fils)\n      | Some sous ->\n          let (T (f', m') as sous') = aux (i + 1) sous in\n          let fils' =\n            if not f' && CharMap.is_empty m' then CharMap.remove mot.[i] fils\n            else CharMap.add mot.[i] sous' fils\n          in\n          T (fin, fils')\n  in\n  aux 0 t"
+            },
+            {
+              "type": "code",
+              "id": "code_ch6_c_segtree",
+              "langage": "c",
+              "titre": "Arbre de segments (Segment Tree) itératif en C (somme sur [l, r))",
+              "description": "Complément concours / MPI : requête de somme sur intervalle semi-ouvert `[l, r)` et mise à jour ponctuelle en O(log n) dans un tableau compact de taille `2*n` !",
+              "complexite": {
+                "temps": "construction O(n), requête/MAJ O(log n)",
+                "espace": "O(2*n)"
+              },
+              "code": "#include <stdlib.h>\n\ntypedef struct {\n    long long *tree;\n    size_t n;\n} SegTree;\n\nSegTree *st_construire(const long long *arr, size_t n) {\n    SegTree *st = malloc(sizeof(*st));\n    st->n = n;\n    st->tree = calloc(2 * n, sizeof(long long));\n    if (!st || !st->tree) exit(EXIT_FAILURE);\n    /* Feuilles placées dans [n .. 2n-1] */\n    for (size_t i = 0; i < n; i++) st->tree[n + i] = arr[i];\n    /* Nœuds internes : tree[i] = tree[2i] + tree[2i+1] */\n    for (size_t i = n - 1; i > 0; i--) {\n        st->tree[i] = st->tree[2 * i] + st->tree[2 * i + 1];\n    }\n    return st;\n}\n\n/* Mise à jour arr[pos] = val en O(log n) */\nvoid st_maj(SegTree *st, size_t pos, long long val) {\n    size_t i = pos + st->n;\n    st->tree[i] = val;\n    for (i /= 2; i > 0; i /= 2) {\n        st->tree[i] = st->tree[2 * i] + st->tree[2 * i + 1];\n    }\n}\n\n/* Somme sur l'intervalle semi-ouvert [l, r) en O(log n) */\nlong long st_somme(const SegTree *st, size_t l, size_t r) {\n    long long res = 0;\n    for (l += st->n, r += st->n; l < r; l /= 2, r /= 2) {\n        if (l & 1) res += st->tree[l++];\n        if (r & 1) res += st->tree[--r];\n    }\n    return res;\n}\n\nvoid st_liberer(SegTree *st) { free(st->tree); free(st); }"
+            }
+          ]
+        }
+      ],
+      "exercices_corriges": [
+        {
+          "id": "ex6_kruskal",
+          "titre": "Détection de cycle / Arbre couvrant minimal (Kruskal) avec Union-Find",
+          "difficulte": "Classique",
+          "enonce": "Écrire en C l'algorithme de Kruskal utilisant `UnionFind` et `qsort` pour calculer le poids de l'arbre couvrant minimal (ACM) d'un graphe non orienté pondéré à V sommets et E arêtes.",
+          "indices": [
+            "Trier les arêtes par poids croissant (attention à ne PAS écrire `a->w - b->w` pour éviter le débordement d'entier : utiliser `(a->w > b->w) - (a->w < b->w)`).",
+            "Ajouter une arête `(u, v, w)` ssi `uf_union(uf, u, v)` retourne `true` ; arrêter dès que V-1 arêtes ont été ajoutées."
+          ],
+          "solution_explication": "Complexité dominée par le tri : O(E log E) = O(E log V).",
+          "solution_code": {
+            "langage": "c",
+            "code": "typedef struct { int u, v, w; } Arete;\n\nstatic int cmp_arete(const void *pa, const void *pb) {\n    const Arete *a = (const Arete *)pa;\n    const Arete *b = (const Arete *)pb;\n    return (a->w > b->w) - (a->w < b->w); /* Zéro overflow ! */\n}\n\n/* Retourne le poids total de l'ACM (ou -1 si graphe non connexe) */\nlong long kruskal(int v, Arete *aretes, size_t e) {\n    qsort(aretes, e, sizeof(Arete), cmp_arete);\n    UnionFind *uf = uf_creer(v);\n    long long poids_total = 0;\n    int prises = 0;\n    for (size_t i = 0; i < e && prises < v - 1; i++) {\n        if (uf_union(uf, aretes[i].u, aretes[i].v)) {\n            poids_total += aretes[i].w;\n            prises++;\n        }\n    }\n    uf_liberer(uf);\n    return (prises == v - 1) ? poids_total : -1;\n}"
+          }
+        }
+      ]
+    }
+  ],
+  "synthese_comparative": {
+    "tableau_complexites": [
+      {
+        "structure": "ABR (non équilibré)",
+        "recherche": "O(n) pire / O(log n) moy.",
+        "insertion": "O(n) pire / O(log n) moy.",
+        "suppression": "O(n) pire / O(log n) moy.",
+        "min_max": "O(h)",
+        "espace": "O(n)"
+      },
+      {
+        "structure": "AVL",
+        "recherche": "O(log n)",
+        "insertion": "O(log n)",
+        "suppression": "O(log n)",
+        "min_max": "O(log n)",
+        "espace": "O(n)"
+      },
+      {
+        "structure": "Arbre Rouge-Noir",
+        "recherche": "O(log n)",
+        "insertion": "O(log n)",
+        "suppression": "O(log n)",
+        "min_max": "O(log n)",
+        "espace": "O(n)"
+      },
+      {
+        "structure": "Tas binaire (Min/Max)",
+        "recherche": "O(n)",
+        "insertion": "O(log n)",
+        "suppression": "O(log n) (extraire min/max)",
+        "min_max": "O(1) (min ou max)",
+        "espace": "O(n) tableau"
+      },
+      {
+        "structure": "Tas gaucher (OCaml)",
+        "recherche": "O(n)",
+        "insertion": "O(log n)",
+        "suppression": "O(log n) (extraire + fusion O(log n))",
+        "min_max": "O(1)",
+        "espace": "O(n) persistant"
+      },
+      {
+        "structure": "Union-Find (rang + compr.)",
+        "recherche": "O(α(n)) amorti (find)",
+        "insertion": "O(α(n)) amorti (union)",
+        "suppression": "N/A",
+        "min_max": "N/A",
+        "espace": "O(n)"
+      },
+      {
+        "structure": "Trie (alphabet Σ)",
+        "recherche": "O(|mot|)",
+        "insertion": "O(|mot|)",
+        "suppression": "O(|mot|)",
+        "min_max": "O(h)",
+        "espace": "O(Σ · nb_nœuds)"
+      },
+      {
+        "structure": "Segment Tree (tableau)",
+        "recherche": "O(log n) (intervalle [l, r))",
+        "insertion": "O(log n) (MAJ point)",
+        "suppression": "N/A",
+        "min_max": "O(log n) (si min/max)",
+        "espace": "O(2n)"
+      }
+    ],
+    "checklist_colles_ds": [
+      "Toujours préciser la convention de hauteur (h(Vide) = -1 vs 0) en début de copie/colle.",
+      "En C, libérer un arbre en parcours SUFFIXE (gauche, droite, puis free(racine)) — jamais en préfixe !",
+      "En C, éviter les `size_t` sous-zéro dans les boucles descendantes (ex: `for (size_t i = n/2; i > 0; i--)` puis utiliser `i-1`).",
+      "En C, vérifier `qsort` avec `(a > b) - (a < b)` plutôt que `a - b` (anti-overflow).",
+      "En OCaml, bannir `@` dans les parcours DFS récursifs (coût quadratique O(n²) sur peigne gauche) : utiliser un accumulateur.",
+      "Pour tester `est_abr`, ne JAMAIS vérifier seulement `g.val < x < d.val` : propager les bornes `(min, max)`.",
+      "Dans une rotation AVL, mettre à jour la hauteur de l'ancien pivot (descendu) AVANT celle de la nouvelle racine.",
+      "Lors d'une suppression AVL, penser aux cas `fe(g) == 0` et `fe(d) == 0` (rotation simple).",
+      "Pour `construire_tas_floyd`, connaître par cœur la preuve de O(n) via ∑ k/2^k = 2.",
+      "Pour reconstruction d'arbre : préfixe+infixe (G puis D), suffixe+infixe (à l'envers, D puis G), préfixe+suffixe insuffisant."
+    ],
+    "aide_memoire_code_patterns": [
+      {
+        "nom": "Double pointeur C (`Noeud **`) pour insertion ABR",
+        "astuce": "Permet de modifier indifféremment le pointeur racine ou le champ `gauche`/`droite` du père sans aucun `if (parent == NULL)`."
+      },
+      {
+        "nom": "Accumulateur droit-à-gauche OCaml",
+        "astuce": "`aux g (x :: aux d acc)` = infixe O(n) ; `x :: aux g (aux d acc)` = préfixe O(n) ; `aux g (aux d (x :: acc))` = suffixe O(n)."
+      },
+      {
+        "nom": "Smart constructor OCaml (AVL / Leftist / AST)",
+        "astuce": "Encapsule le maintien d'un invariant local (hauteur, rang, simplification algébrique) dans une unique fonction `noeud` / `make_node`."
+      }
+    ]
+  }
+}

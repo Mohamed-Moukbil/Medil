@@ -1,0 +1,2856 @@
+{
+  "metadata": {
+    "titre": "Exploration exhaustive : Backtracking, Elagage et Separation-Evaluation",
+    "niveau": "CPGE MP2I - Informatique",
+    "langages": [
+      "OCaml",
+      "C"
+    ],
+    "version": "2.0",
+    "encodage": "UTF-8",
+    "description": "Cours complet et autonome en un seul fichier JSON : theorie rigoureuse, preuves, complexites, blocs de code OCaml et C (tous les blocs C sont verifies avec gcc -Wall -Wextra -std=c11), illustrations ASCII, SVG statiques, SVG animes (SMIL), traces frame-by-frame exactes generees par programme, pieges de concours et exercices corriges.",
+    "schema_lecture": {
+      "blocs_de_code": "Tableaux d'objets {titre, langage, complexite_temps, complexite_espace, explication, code}.",
+      "illustration_svg": "Chaine SVG statique autonome affichable dans tout navigateur ou balise <img>.",
+      "animation_svg": "Chaine SVG animee autonome (SMIL <animate> / <animateMotion>) lisible directement dans un navigateur.",
+      "animation_trace": "Tableau sequentiel de frames JSON exactes pret a alimenter un lecteur interactif (Play/Pause/Step)."
+    },
+    "prerequis": [
+      "Recursivite, arbres d'appels et pile d'execution",
+      "Listes persistantes et tableaux mutables (OCaml), pointeurs et allocation dynamique (C)",
+      "Complexite asymptotique et parcours en profondeur (DFS)",
+      "Logique propositionnelle (clauses FNC) pour le solveur DPLL"
+    ],
+    "objectifs": [
+      "Modeliser tout probleme combinatoire sous forme d'arbre de decision (etats partiels, candidats, contraintes)",
+      "Maitriser la dualite OCaml fonctionnel pur (persistance sans undo) / C imperatif (etat mutable + restauration)",
+      "Concevoir et justifier la correction d'elagages (pruning) et de bornes optimistes (Branch & Bound)",
+      "Connaitre les classiques de concours : enumerations, N-Reines, Subset Sum, k-coloration, Sudoku MRV, DPLL, Sac a dos 0/1, TSP et Meet-in-the-Middle"
+    ]
+  },
+  "modules": [
+    {
+      "id": "mod_01_fondements",
+      "titre": "1. Fondements, arbre de decision et schemas generiques",
+      "resume": "L'exploration exhaustive parcourt systematiquement un espace de recherche organise en arbre. Le retour sur trace (backtracking) effectue un parcours en profondeur (DFS) et coupe (elague) tout sous-arbre incompatible avec les contraintes des que possible.",
+      "concepts_cles": [
+        {
+          "terme": "Solution partielle",
+          "definition": "Etat representant les k premiers choix deja fixes (ex. k premieres reines placees ou prefixe de tableau rempli)."
+        },
+        {
+          "terme": "Elagage (pruning)",
+          "definition": "Abandon anticipe d'un sous-arbre des qu'une contrainte locale est violee ou qu'une borne montre qu'aucune meilleure solution ne peut en emerger."
+        },
+        {
+          "terme": "Correction d'un elagage",
+          "definition": "Propriete obligatoire : si un sous-arbre est coupe, il ne contient aucune solution valide (decision) ou aucune solution strictement meilleure que l'incumbent (optimisation)."
+        },
+        {
+          "terme": "Restauration (undo)",
+          "definition": "Invariant imperatif : apres le retour de l'appel recursif, toute structure mutable doit retrouver exactement son etat d'avant l'appel."
+        }
+      ],
+      "methode_preuve_concours": [
+        "Terminaison : la profondeur est bornee par une hauteur finie d (variant : d - prof qui decroit strictement) et chaque noeud possede un nombre fini de candidats.",
+        "Invariant d'etat (en imperatif) : en entree et en sortie de explorer(e), e represente exactement la meme solution partielle.",
+        "Correction : on ne valide une feuille que si elle verifie l'integralite des contraintes du probleme.",
+        "Completude : par recurrence descendante sur la profondeur restante, aucune branche contenant une solution valide n'est elaguee."
+      ],
+      "analyse_complexite": {
+        "formule_generale": "T(n) <= sum_{k=0..d} b^k * C_noeud + nb_feuilles * C_feuille = O(b^d * C_noeud + nb_feuilles * C_feuille)",
+        "remarque": "Ne jamais oublier le cout C_feuille (souvent O(n) pour copier/afficher une solution) : par ex. O(n * n!) pour enumerer les permutations."
+      },
+      "illustration_ascii": [
+        "                  (vide)",
+        "               /     |     \\",
+        "           choix 1 choix 2 choix 3",
+        "           /    \\      |      |",
+        "        [SOL]   [X]   [KO]   [X]",
+        "                      (undo)"
+      ],
+      "illustration_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" font-family=\"monospace\">\n  <rect width=\"640\" height=\"280\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">Arbre de decision : Backtracking (DFS) et Elagage</text>\n  <line x1=\"320\" y1=\"68\" x2=\"140\" y2=\"132\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"320\" y1=\"68\" x2=\"320\" y2=\"132\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"320\" y1=\"68\" x2=\"500\" y2=\"132\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"140\" y1=\"158\" x2=\"75\" y2=\"220\" stroke=\"#16a34a\" stroke-width=\"2.5\"/>\n  <line x1=\"140\" y1=\"158\" x2=\"205\" y2=\"220\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"320\" y1=\"158\" x2=\"320\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <circle cx=\"320\" cy=\"58\" r=\"20\" fill=\"#1e293b\"/><text x=\"320\" y=\"63\" text-anchor=\"middle\" font-size=\"11\" fill=\"#ffffff\">vide</text>\n  <circle cx=\"140\" cy=\"145\" r=\"20\" fill=\"#2563eb\"/><text x=\"140\" y=\"150\" text-anchor=\"middle\" font-size=\"11\" fill=\"#ffffff\">c1</text>\n  <circle cx=\"320\" cy=\"145\" r=\"20\" fill=\"#2563eb\"/><text x=\"320\" y=\"150\" text-anchor=\"middle\" font-size=\"11\" fill=\"#ffffff\">c2</text>\n  <circle cx=\"500\" cy=\"145\" r=\"20\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-width=\"2\"/><text x=\"500\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#991b1b\">X</text>\n  <circle cx=\"75\" cy=\"230\" r=\"22\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2.5\"/><text x=\"75\" y=\"234\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#166534\">SOL</text>\n  <circle cx=\"205\" cy=\"230\" r=\"20\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-width=\"2\"/><text x=\"205\" y=\"235\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#991b1b\">X</text>\n  <circle cx=\"320\" cy=\"230\" r=\"20\" fill=\"#e2e8f0\" stroke=\"#64748b\" stroke-width=\"2\"/><text x=\"320\" y=\"234\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">KO</text>\n  <text x=\"500\" y=\"182\" text-anchor=\"middle\" font-size=\"11\" fill=\"#991b1b\">Branche elaguee</text>\n  <text x=\"500\" y=\"196\" text-anchor=\"middle\" font-size=\"10\" fill=\"#64748b\">(contrainte violee)</text>\n  <text x=\"320\" y=\"268\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Retour sur trace (undo) des qu'une feuille ou une impasse est atteinte</text>\n</svg>",
+      "animation_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" font-family=\"monospace\">\n  <rect width=\"640\" height=\"280\" fill=\"#0f172a\" rx=\"10\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\" fill=\"#f8fafc\">Animation DFS Backtracking : parcours + elagage + solution</text>\n  <line x1=\"320\" y1=\"68\" x2=\"140\" y2=\"145\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <line x1=\"320\" y1=\"68\" x2=\"320\" y2=\"145\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <line x1=\"320\" y1=\"68\" x2=\"500\" y2=\"145\" stroke=\"#ef4444\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"140\" y1=\"145\" x2=\"75\" y2=\"230\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <line x1=\"140\" y1=\"145\" x2=\"205\" y2=\"230\" stroke=\"#ef4444\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"320\" y1=\"145\" x2=\"320\" y2=\"230\" stroke=\"#22c55e\" stroke-width=\"2.5\"/>\n  <circle cx=\"320\" cy=\"68\" r=\"18\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"320\" y=\"72\" text-anchor=\"middle\" font-size=\"10\" fill=\"#f8fafc\">root</text>\n  <circle cx=\"140\" cy=\"145\" r=\"18\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/><text x=\"140\" y=\"149\" text-anchor=\"middle\" font-size=\"11\" fill=\"#f8fafc\">A</text>\n  <circle cx=\"320\" cy=\"145\" r=\"18\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/><text x=\"320\" y=\"149\" text-anchor=\"middle\" font-size=\"11\" fill=\"#f8fafc\">B</text>\n  <circle cx=\"500\" cy=\"145\" r=\"18\" fill=\"#450a0a\" stroke=\"#ef4444\" stroke-width=\"2\"/><text x=\"500\" y=\"149\" text-anchor=\"middle\" font-size=\"11\" fill=\"#fca5a5\">X</text>\n  <circle cx=\"75\" cy=\"230\" r=\"18\" fill=\"#334155\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"75\" y=\"234\" text-anchor=\"middle\" font-size=\"10\" fill=\"#e2e8f0\">KO</text>\n  <circle cx=\"205\" cy=\"230\" r=\"18\" fill=\"#450a0a\" stroke=\"#ef4444\" stroke-width=\"2\"/><text x=\"205\" y=\"234\" text-anchor=\"middle\" font-size=\"11\" fill=\"#fca5a5\">X</text>\n  <circle cx=\"320\" cy=\"230\" r=\"20\" fill=\"#052e16\" stroke=\"#22c55e\" stroke-width=\"2.5\"/><text x=\"320\" y=\"234\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#86efac\">SOL</text>\n  <circle r=\"9\" fill=\"#facc15\" stroke=\"#ffffff\" stroke-width=\"2\">\n    <animateMotion dur=\"8s\" repeatCount=\"indefinite\"\n      path=\"M320,68 L140,145 L75,230 L140,145 L205,230 L140,145 L320,68 L320,145 L320,230 L320,145 L320,68 L500,145 L320,68\"/>\n  </circle>\n  <text x=\"320\" y=\"268\" text-anchor=\"middle\" font-size=\"11\" fill=\"#cbd5e1\">Curseur DFS : root -&gt; A -&gt; KO (undo) -&gt; X (elague) -&gt; root -&gt; B -&gt; SOL -&gt; root -&gt; X</text>\n</svg>",
+      "blocs_de_code": [
+        {
+          "titre": "Schema generique fonctionnel pur (OCaml)",
+          "langage": "ocaml",
+          "complexite_temps": "O(b^d * (C_cand + C_val)) pire cas",
+          "complexite_espace": "O(d * taille_etat)",
+          "explication": "Grace a la persistance des listes, `c :: etat` ne modifie jamais `etat` : aucun `undo` n'est requis. On inclut aussi la variante comptage et recherche de la premiere solution.",
+          "code": "(* 1. Enumerer toutes les solutions *)\nlet rec explorer est_sol candidats est_valide traiter etat =\n  if est_sol etat then\n    traiter (List.rev etat)\n  else\n    List.iter (fun c ->\n      if est_valide etat c then\n        explorer est_sol candidats est_valide traiter (c :: etat)\n    ) (candidats etat)\n\n(* 2. Chercher une seule solution (arret des le premier succes) *)\nlet rec chercher_une est_sol candidats est_valide etat =\n  if est_sol etat then\n    Some (List.rev etat)\n  else\n    let rec essayer = function\n      | [] -> None\n      | c :: reste ->\n          if est_valide etat c then\n            match chercher_une est_sol candidats est_valide (c :: etat) with\n            | Some sol -> Some sol\n            | None -> essayer reste\n          else\n            essayer reste\n    in\n    essayer (candidats etat)\n\n(* 3. Compter les solutions sans les stocker en memoire *)\nlet rec compter est_sol candidats est_valide etat =\n  if est_sol etat then 1\n  else\n    List.fold_left (fun acc c ->\n      if est_valide etat c then\n        acc + compter est_sol candidats est_valide (c :: etat)\n      else acc\n    ) 0 (candidats etat)"
+        },
+        {
+          "titre": "Schema generique imperatif avec restauration (C)",
+          "langage": "c",
+          "complexite_temps": "O(b^d * (C_cand + C_val))",
+          "complexite_espace": "O(d) (un seul etat modifie en place)",
+          "explication": "Verifie avec `gcc -Wall -Wextra -std=c11 -c`. La paire `appliquer`/`annuler` garantit zero fuite d'etat entre branches soeurs.",
+          "code": "#include <stdbool.h>\n\ntypedef struct {\n    int prof;\n    int choix[64];\n} Etat;\n\n/* Contrats specifiques au probleme */\nbool est_solution(const Etat *e);\nint  nb_candidats(const Etat *e);\nint  candidat(const Etat *e, int i);\nbool est_valide(const Etat *e, int c);\nvoid appliquer(Etat *e, int c);\nvoid annuler(Etat *e, int c);\nvoid traiter_solution(const Etat *e);\n\n/* 1. Enumerer toutes les solutions */\nvoid explorer_toutes(Etat *e) {\n    if (est_solution(e)) {\n        traiter_solution(e);\n        return;\n    }\n    int k = nb_candidats(e);\n    for (int i = 0; i < k; i++) {\n        int c = candidat(e, i);\n        if (est_valide(e, c)) {\n            appliquer(e, c);\n            explorer_toutes(e);\n            annuler(e, c); /* Restauration indispensable */\n        }\n    }\n}\n\n/* 2. Chercher une seule solution (arret anticipe) */\nbool chercher_une(Etat *e) {\n    if (est_solution(e)) {\n        traiter_solution(e);\n        return true;\n    }\n    int k = nb_candidats(e);\n    for (int i = 0; i < k; i++) {\n        int c = candidat(e, i);\n        if (est_valide(e, c)) {\n            appliquer(e, c);\n            if (chercher_une(e)) return true;\n            annuler(e, c);\n        }\n    }\n    return false;\n}"
+        }
+      ]
+    },
+    {
+      "id": "mod_02_combinatoire",
+      "titre": "2. Enumerations combinatoires elementaires",
+      "resume": "Generation exhaustive des parties, combinaisons, permutations, arrangements, partitions d'entier et mots bien parentheses (nombres de Catalan).",
+      "tableau_complexite": [
+        {
+          "objet": "Parties d'un ensemble de taille n",
+          "cardinal": "2^n",
+          "profondeur": "n",
+          "cout_enumeration": "O(n * 2^n)"
+        },
+        {
+          "objet": "Combinaisons de k parmi n",
+          "cardinal": "C(n, k)",
+          "profondeur": "n",
+          "cout_enumeration": "O(k * C(n, k)) avec elagage"
+        },
+        {
+          "objet": "Permutations de [[0, n-1]]",
+          "cardinal": "n!",
+          "profondeur": "n",
+          "cout_enumeration": "O(n * n!)"
+        },
+        {
+          "objet": "Arrangements A(n, k)",
+          "cardinal": "n! / (n-k)!",
+          "profondeur": "k",
+          "cout_enumeration": "O(k * A(n, k))"
+        },
+        {
+          "objet": "Partitions de l'entier n",
+          "cardinal": "p(n) ~ exp(pi*sqrt(2n/3))/(4n*sqrt(3))",
+          "profondeur": "<= n",
+          "cout_enumeration": "O(n * p(n))"
+        },
+        {
+          "objet": "Mots bien parentheses (Catalan C_n)",
+          "cardinal": "C(2n,n)/(n+1) ~ 4^n / (n^(3/2)*sqrt(pi))",
+          "profondeur": "2n",
+          "cout_enumeration": "O(n * C_n)"
+        }
+      ],
+      "illustration_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 270\" font-family=\"monospace\">\n  <rect width=\"660\" height=\"270\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"330\" y=\"26\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Arbre binaire des 2^3 = 8 parties de {a, b, c}</text>\n  <line x1=\"330\" y1=\"54\" x2=\"175\" y2=\"104\" stroke=\"#64748b\" stroke-width=\"1.8\"/>\n  <line x1=\"330\" y1=\"54\" x2=\"485\" y2=\"104\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <text x=\"235\" y=\"75\" font-size=\"10\" fill=\"#64748b\">-a</text>\n  <text x=\"415\" y=\"75\" font-size=\"10\" fill=\"#2563eb\">+a</text>\n  <line x1=\"175\" y1=\"112\" x2=\"95\" y2=\"162\" stroke=\"#64748b\" stroke-width=\"1.6\"/>\n  <line x1=\"175\" y1=\"112\" x2=\"255\" y2=\"162\" stroke=\"#2563eb\" stroke-width=\"1.6\"/>\n  <line x1=\"485\" y1=\"112\" x2=\"405\" y2=\"162\" stroke=\"#64748b\" stroke-width=\"1.6\"/>\n  <line x1=\"485\" y1=\"112\" x2=\"565\" y2=\"162\" stroke=\"#2563eb\" stroke-width=\"1.6\"/>\n  <line x1=\"95\" y1=\"168\" x2=\"55\" y2=\"220\" stroke=\"#64748b\"/><line x1=\"95\" y1=\"168\" x2=\"135\" y2=\"220\" stroke=\"#2563eb\"/>\n  <line x1=\"255\" y1=\"168\" x2=\"215\" y2=\"220\" stroke=\"#64748b\"/><line x1=\"255\" y1=\"168\" x2=\"295\" y2=\"220\" stroke=\"#2563eb\"/>\n  <line x1=\"405\" y1=\"168\" x2=\"365\" y2=\"220\" stroke=\"#64748b\"/><line x1=\"405\" y1=\"168\" x2=\"445\" y2=\"220\" stroke=\"#2563eb\"/>\n  <line x1=\"565\" y1=\"168\" x2=\"525\" y2=\"220\" stroke=\"#64748b\"/><line x1=\"565\" y1=\"168\" x2=\"605\" y2=\"220\" stroke=\"#2563eb\"/>\n  <circle cx=\"330\" cy=\"54\" r=\"10\" fill=\"#0f172a\"/>\n  <circle cx=\"175\" cy=\"108\" r=\"9\" fill=\"#475569\"/><circle cx=\"485\" cy=\"108\" r=\"9\" fill=\"#2563eb\"/>\n  <circle cx=\"95\" cy=\"165\" r=\"8\" fill=\"#475569\"/><circle cx=\"255\" cy=\"165\" r=\"8\" fill=\"#2563eb\"/>\n  <circle cx=\"405\" cy=\"165\" r=\"8\" fill=\"#475569\"/><circle cx=\"565\" cy=\"165\" r=\"8\" fill=\"#2563eb\"/>\n  <g font-size=\"11\" text-anchor=\"middle\" fill=\"#0f172a\">\n    <rect x=\"27\" y=\"218\" width=\"56\" height=\"24\" rx=\"4\" fill=\"#e2e8f0\"/><text x=\"55\" y=\"234\">{}</text>\n    <rect x=\"107\" y=\"218\" width=\"56\" height=\"24\" rx=\"4\" fill=\"#dbeafe\"/><text x=\"135\" y=\"234\">{c}</text>\n    <rect x=\"187\" y=\"218\" width=\"56\" height=\"24\" rx=\"4\" fill=\"#dbeafe\"/><text x=\"215\" y=\"234\">{b}</text>\n    <rect x=\"267\" y=\"218\" width=\"56\" height=\"24\" rx=\"4\" fill=\"#bfdbfe\"/><text x=\"295\" y=\"234\">{b,c}</text>\n    <rect x=\"337\" y=\"218\" width=\"56\" height=\"24\" rx=\"4\" fill=\"#dbeafe\"/><text x=\"365\" y=\"234\">{a}</text>\n    <rect x=\"417\" y=\"218\" width=\"56\" height=\"24\" rx=\"4\" fill=\"#bfdbfe\"/><text x=\"445\" y=\"234\">{a,c}</text>\n    <rect x=\"497\" y=\"218\" width=\"56\" height=\"24\" rx=\"4\" fill=\"#bfdbfe\"/><text x=\"525\" y=\"234\">{a,b}</text>\n    <rect x=\"577\" y=\"218\" width=\"56\" height=\"24\" rx=\"4\" fill=\"#93c5fd\"/><text x=\"605\" y=\"234\">{a,b,c}</text>\n  </g>\n</svg>",
+      "animation_trace_parties": {
+        "description": "Trace DFS exacte de generation des 8 parties de {a, b, c}.",
+        "frames": [
+          {
+            "etape": 1,
+            "action": "exclure",
+            "idx": 0,
+            "elem": "a",
+            "courant": []
+          },
+          {
+            "etape": 2,
+            "action": "exclure",
+            "idx": 1,
+            "elem": "b",
+            "courant": []
+          },
+          {
+            "etape": 3,
+            "action": "exclure",
+            "idx": 2,
+            "elem": "c",
+            "courant": []
+          },
+          {
+            "etape": 4,
+            "action": "feuille",
+            "idx": 3,
+            "courant": []
+          },
+          {
+            "etape": 5,
+            "action": "inclure",
+            "idx": 2,
+            "elem": "c",
+            "courant": [
+              "c"
+            ]
+          },
+          {
+            "etape": 6,
+            "action": "feuille",
+            "idx": 3,
+            "courant": [
+              "c"
+            ]
+          },
+          {
+            "etape": 7,
+            "action": "inclure",
+            "idx": 1,
+            "elem": "b",
+            "courant": [
+              "b"
+            ]
+          },
+          {
+            "etape": 8,
+            "action": "exclure",
+            "idx": 2,
+            "elem": "c",
+            "courant": [
+              "b"
+            ]
+          },
+          {
+            "etape": 9,
+            "action": "feuille",
+            "idx": 3,
+            "courant": [
+              "b"
+            ]
+          },
+          {
+            "etape": 10,
+            "action": "inclure",
+            "idx": 2,
+            "elem": "c",
+            "courant": [
+              "b",
+              "c"
+            ]
+          },
+          {
+            "etape": 11,
+            "action": "feuille",
+            "idx": 3,
+            "courant": [
+              "b",
+              "c"
+            ]
+          },
+          {
+            "etape": 12,
+            "action": "inclure",
+            "idx": 0,
+            "elem": "a",
+            "courant": [
+              "a"
+            ]
+          },
+          {
+            "etape": 13,
+            "action": "exclure",
+            "idx": 1,
+            "elem": "b",
+            "courant": [
+              "a"
+            ]
+          },
+          {
+            "etape": 14,
+            "action": "exclure",
+            "idx": 2,
+            "elem": "c",
+            "courant": [
+              "a"
+            ]
+          },
+          {
+            "etape": 15,
+            "action": "feuille",
+            "idx": 3,
+            "courant": [
+              "a"
+            ]
+          },
+          {
+            "etape": 16,
+            "action": "inclure",
+            "idx": 2,
+            "elem": "c",
+            "courant": [
+              "a",
+              "c"
+            ]
+          },
+          {
+            "etape": 17,
+            "action": "feuille",
+            "idx": 3,
+            "courant": [
+              "a",
+              "c"
+            ]
+          },
+          {
+            "etape": 18,
+            "action": "inclure",
+            "idx": 1,
+            "elem": "b",
+            "courant": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "etape": 19,
+            "action": "exclure",
+            "idx": 2,
+            "elem": "c",
+            "courant": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "etape": 20,
+            "action": "feuille",
+            "idx": 3,
+            "courant": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "etape": 21,
+            "action": "inclure",
+            "idx": 2,
+            "elem": "c",
+            "courant": [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          {
+            "etape": 22,
+            "action": "feuille",
+            "idx": 3,
+            "courant": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      },
+      "animation_trace_permutations": {
+        "description": "Trace DFS lexicographique exacte des 6 permutations de [0, 1, 2].",
+        "frames": [
+          {
+            "etape": 1,
+            "action": "placer",
+            "pos": 0,
+            "val": 0,
+            "perm": [
+              0,
+              -1,
+              -1
+            ],
+            "vu": [
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "etape": 2,
+            "action": "placer",
+            "pos": 1,
+            "val": 1,
+            "perm": [
+              0,
+              1,
+              -1
+            ],
+            "vu": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "etape": 3,
+            "action": "placer",
+            "pos": 2,
+            "val": 2,
+            "perm": [
+              0,
+              1,
+              2
+            ],
+            "vu": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 4,
+            "action": "solution",
+            "pos": 3,
+            "perm": [
+              0,
+              1,
+              2
+            ],
+            "vu": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 5,
+            "action": "restaurer",
+            "pos": 2,
+            "val": 2,
+            "perm": [
+              0,
+              1,
+              -1
+            ],
+            "vu": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "etape": 6,
+            "action": "restaurer",
+            "pos": 1,
+            "val": 1,
+            "perm": [
+              0,
+              -1,
+              -1
+            ],
+            "vu": [
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "etape": 7,
+            "action": "placer",
+            "pos": 1,
+            "val": 2,
+            "perm": [
+              0,
+              2,
+              -1
+            ],
+            "vu": [
+              true,
+              false,
+              true
+            ]
+          },
+          {
+            "etape": 8,
+            "action": "placer",
+            "pos": 2,
+            "val": 1,
+            "perm": [
+              0,
+              2,
+              1
+            ],
+            "vu": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 9,
+            "action": "solution",
+            "pos": 3,
+            "perm": [
+              0,
+              2,
+              1
+            ],
+            "vu": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 10,
+            "action": "restaurer",
+            "pos": 2,
+            "val": 1,
+            "perm": [
+              0,
+              2,
+              -1
+            ],
+            "vu": [
+              true,
+              false,
+              true
+            ]
+          },
+          {
+            "etape": 11,
+            "action": "restaurer",
+            "pos": 1,
+            "val": 2,
+            "perm": [
+              0,
+              -1,
+              -1
+            ],
+            "vu": [
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "etape": 12,
+            "action": "restaurer",
+            "pos": 0,
+            "val": 0,
+            "perm": [
+              -1,
+              -1,
+              -1
+            ],
+            "vu": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "etape": 13,
+            "action": "placer",
+            "pos": 0,
+            "val": 1,
+            "perm": [
+              1,
+              -1,
+              -1
+            ],
+            "vu": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "etape": 14,
+            "action": "placer",
+            "pos": 1,
+            "val": 0,
+            "perm": [
+              1,
+              0,
+              -1
+            ],
+            "vu": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "etape": 15,
+            "action": "placer",
+            "pos": 2,
+            "val": 2,
+            "perm": [
+              1,
+              0,
+              2
+            ],
+            "vu": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 16,
+            "action": "solution",
+            "pos": 3,
+            "perm": [
+              1,
+              0,
+              2
+            ],
+            "vu": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 17,
+            "action": "restaurer",
+            "pos": 2,
+            "val": 2,
+            "perm": [
+              1,
+              0,
+              -1
+            ],
+            "vu": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "etape": 18,
+            "action": "restaurer",
+            "pos": 1,
+            "val": 0,
+            "perm": [
+              1,
+              -1,
+              -1
+            ],
+            "vu": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "etape": 19,
+            "action": "placer",
+            "pos": 1,
+            "val": 2,
+            "perm": [
+              1,
+              2,
+              -1
+            ],
+            "vu": [
+              false,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 20,
+            "action": "placer",
+            "pos": 2,
+            "val": 0,
+            "perm": [
+              1,
+              2,
+              0
+            ],
+            "vu": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 21,
+            "action": "solution",
+            "pos": 3,
+            "perm": [
+              1,
+              2,
+              0
+            ],
+            "vu": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 22,
+            "action": "restaurer",
+            "pos": 2,
+            "val": 0,
+            "perm": [
+              1,
+              2,
+              -1
+            ],
+            "vu": [
+              false,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 23,
+            "action": "restaurer",
+            "pos": 1,
+            "val": 2,
+            "perm": [
+              1,
+              -1,
+              -1
+            ],
+            "vu": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "etape": 24,
+            "action": "restaurer",
+            "pos": 0,
+            "val": 1,
+            "perm": [
+              -1,
+              -1,
+              -1
+            ],
+            "vu": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "etape": 25,
+            "action": "placer",
+            "pos": 0,
+            "val": 2,
+            "perm": [
+              2,
+              -1,
+              -1
+            ],
+            "vu": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "etape": 26,
+            "action": "placer",
+            "pos": 1,
+            "val": 0,
+            "perm": [
+              2,
+              0,
+              -1
+            ],
+            "vu": [
+              true,
+              false,
+              true
+            ]
+          },
+          {
+            "etape": 27,
+            "action": "placer",
+            "pos": 2,
+            "val": 1,
+            "perm": [
+              2,
+              0,
+              1
+            ],
+            "vu": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 28,
+            "action": "solution",
+            "pos": 3,
+            "perm": [
+              2,
+              0,
+              1
+            ],
+            "vu": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 29,
+            "action": "restaurer",
+            "pos": 2,
+            "val": 1,
+            "perm": [
+              2,
+              0,
+              -1
+            ],
+            "vu": [
+              true,
+              false,
+              true
+            ]
+          },
+          {
+            "etape": 30,
+            "action": "restaurer",
+            "pos": 1,
+            "val": 0,
+            "perm": [
+              2,
+              -1,
+              -1
+            ],
+            "vu": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "etape": 31,
+            "action": "placer",
+            "pos": 1,
+            "val": 1,
+            "perm": [
+              2,
+              1,
+              -1
+            ],
+            "vu": [
+              false,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 32,
+            "action": "placer",
+            "pos": 2,
+            "val": 0,
+            "perm": [
+              2,
+              1,
+              0
+            ],
+            "vu": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 33,
+            "action": "solution",
+            "pos": 3,
+            "perm": [
+              2,
+              1,
+              0
+            ],
+            "vu": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 34,
+            "action": "restaurer",
+            "pos": 2,
+            "val": 0,
+            "perm": [
+              2,
+              1,
+              -1
+            ],
+            "vu": [
+              false,
+              true,
+              true
+            ]
+          },
+          {
+            "etape": 35,
+            "action": "restaurer",
+            "pos": 1,
+            "val": 1,
+            "perm": [
+              2,
+              -1,
+              -1
+            ],
+            "vu": [
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "etape": 36,
+            "action": "restaurer",
+            "pos": 0,
+            "val": 2,
+            "perm": [
+              -1,
+              -1,
+              -1
+            ],
+            "vu": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      "blocs_de_code": [
+        {
+          "titre": "Parties d'un ensemble : liste, iterateur et bitmask (OCaml)",
+          "langage": "ocaml",
+          "complexite_temps": "O(n * 2^n)",
+          "complexite_espace": "O(n * 2^n) pour `parties`, O(n) pour `iter_parties`",
+          "explication": "`iter_parties` consomme une memoire lineaire. La version `parties_bitmask` exploite les entiers natifs (valable tant que n <= Sys.int_size - 2).",
+          "code": "(* 1. Constructive *)\nlet rec parties = function\n  | [] -> [[]]\n  | x :: xs ->\n      let ps = parties xs in\n      ps @ List.map (fun s -> x :: s) ps\n\n(* 2. Iterateur paresseux (memoire O(n)) *)\nlet iter_parties f lst =\n  let rec aux acc = function\n    | [] -> f (List.rev acc)\n    | x :: xs ->\n        aux acc xs;\n        aux (x :: acc) xs\n  in\n  aux [] lst\n\n(* 3. Masques binaires sur tableau *)\nlet iter_parties_bitmask f t =\n  let n = Array.length t in\n  let total = 1 lsl n in\n  for mask = 0 to total - 1 do\n    let acc = ref [] in\n    for i = n - 1 downto 0 do\n      if (mask lsr i) land 1 = 1 then acc := t.(i) :: !acc\n    done;\n    f !acc\n  done"
+        },
+        {
+          "titre": "Parties d'un ensemble : recursif et bitmask (C)",
+          "langage": "c",
+          "complexite_temps": "O(n * 2^n)",
+          "complexite_espace": "O(n)",
+          "explication": "Pas de restauration supplementaire en fin de fonction car la seconde branche ecrase `pris[i] = false` par `true`.",
+          "code": "#include <stdio.h>\n#include <stdbool.h>\n\nvoid afficher_partie(const int t[], const bool pris[], int n) {\n    printf(\"{ \");\n    for (int i = 0; i < n; i++) {\n        if (pris[i]) printf(\"%d \", t[i]);\n    }\n    printf(\"}\\n\");\n}\n\nvoid explorer_parties(const int t[], bool pris[], int n, int i) {\n    if (i == n) {\n        afficher_partie(t, pris, n);\n        return;\n    }\n    pris[i] = false;\n    explorer_parties(t, pris, n, i + 1);\n    pris[i] = true;\n    explorer_parties(t, pris, n, i + 1);\n}\n\n/* Variante iterative par masque binaire (0 <= n < 31) */\nvoid parties_bitmask(const int t[], int n) {\n    int total = 1 << n;\n    for (int mask = 0; mask < total; mask++) {\n        printf(\"{ \");\n        for (int i = 0; i < n; i++) {\n            if ((mask >> i) & 1) printf(\"%d \", t[i]);\n        }\n        printf(\"}\\n\");\n    }\n}"
+        },
+        {
+          "titre": "Combinaisons de k parmi n avec elagage (OCaml)",
+          "langage": "ocaml",
+          "complexite_temps": "O(k * C(n, k))",
+          "complexite_espace": "O(k)",
+          "explication": "L'elagage `n - i >= k - pos` evite de descendre dans des branches condamnees. Toujours utiliser `Array.copy tab` avant d'appeler `f`.",
+          "code": "let iter_combinaisons n k f =\n  let tab = Array.make k 0 in\n  let rec aux i pos =\n    if pos = k then\n      f (Array.copy tab)\n    else if n - i >= k - pos then begin\n      tab.(pos) <- i;\n      aux (i + 1) (pos + 1);\n      aux (i + 1) pos\n    end\n  in\n  aux 0 0"
+        },
+        {
+          "titre": "Combinaisons de k parmi n avec elagage (C)",
+          "langage": "c",
+          "complexite_temps": "O(k * C(n, k))",
+          "complexite_espace": "O(n)",
+          "explication": "Coupe des que le nombre d'elements restants `n - i` ne suffit plus a combler les `k - pos` places restantes.",
+          "code": "#include <stdio.h>\n\nvoid combinaisons(int n, int k, int i, int pos, int comb[]) {\n    if (pos == k) {\n        for (int j = 0; j < k; j++) printf(\"%d \", comb[j]);\n        printf(\"\\n\");\n        return;\n    }\n    if (n - i < k - pos) return; /* elagage : plus assez d'elements */\n    comb[pos] = i;\n    combinaisons(n, k, i + 1, pos + 1, comb);\n    combinaisons(n, k, i + 1, pos, comb);\n}"
+        },
+        {
+          "titre": "Permutations lexicographiques (OCaml et C)",
+          "langage": "ocaml",
+          "complexite_temps": "O(n * n!)",
+          "complexite_espace": "O(n)",
+          "explication": "Le tableau booleen `vu` permet de parcourir `x` de `0` a `n-1` dans l'ordre croissant et produit donc l'ordre lexicographique exact.",
+          "code": "let iter_permutations_lex n f =\n  let perm = Array.make n 0 in\n  let vu = Array.make n false in\n  let rec aux pos =\n    if pos = n then\n      f (Array.copy perm)\n    else\n      for x = 0 to n - 1 do\n        if not vu.(x) then begin\n          vu.(x) <- true;\n          perm.(pos) <- x;\n          aux (pos + 1);\n          vu.(x) <- false\n        end\n      done\n  in\n  aux 0"
+        },
+        {
+          "titre": "Permutations lexicographiques (C)",
+          "langage": "c",
+          "complexite_temps": "O(n * n!)",
+          "complexite_espace": "O(n)",
+          "explication": "Version imperative avec restauration `vu[x] = false`.",
+          "code": "#include <stdio.h>\n#include <stdbool.h>\n\n/* Ordre lexicographique exact */\nvoid permutations_lex(int n, int pos, int perm[], bool vu[]) {\n    if (pos == n) {\n        for (int i = 0; i < n; i++) printf(\"%d \", perm[i]);\n        printf(\"\\n\");\n        return;\n    }\n    for (int x = 0; x < n; x++) {\n        if (!vu[x]) {\n            vu[x] = true;\n            perm[pos] = x;\n            permutations_lex(n, pos + 1, perm, vu);\n            vu[x] = false; /* restauration */\n        }\n    }\n}"
+        },
+        {
+          "titre": "Permutations par echanges en place (C)",
+          "langage": "c",
+          "complexite_temps": "O(n * n!)",
+          "complexite_espace": "O(n) (sans tableau auxiliaire)",
+          "explication": "Attention : ne preserve pas l'ordre lexicographique.",
+          "code": "#include <stdio.h>\n\nstatic void echanger(int t[], int i, int j) {\n    int tmp = t[i];\n    t[i] = t[j];\n    t[j] = tmp;\n}\n\n/* Sans tableau auxiliaire 'vu', mais ordre non lexicographique */\nvoid permutations_swap(int t[], int n, int pos) {\n    if (pos == n) {\n        for (int i = 0; i < n; i++) printf(\"%d \", t[i]);\n        printf(\"\\n\");\n        return;\n    }\n    for (int i = pos; i < n; i++) {\n        echanger(t, pos, i);\n        permutations_swap(t, n, pos + 1);\n        echanger(t, pos, i); /* restauration */\n    }\n}"
+        },
+        {
+          "titre": "Arrangements A(n, k) (C et OCaml)",
+          "langage": "c",
+          "complexite_temps": "O(k * A(n, k))",
+          "complexite_espace": "O(n)",
+          "explication": "Meme schema que les permutations mais on s'arrete a la profondeur `k`.",
+          "code": "#include <stdio.h>\n#include <stdbool.h>\n\n/* A(n, k) : k-uplets d'elements distincts de [[0, n-1]] */\nvoid arrangements(int n, int k, int pos, int arr[], bool vu[]) {\n    if (pos == k) {\n        for (int i = 0; i < k; i++) printf(\"%d \", arr[i]);\n        printf(\"\\n\");\n        return;\n    }\n    for (int x = 0; x < n; x++) {\n        if (!vu[x]) {\n            vu[x] = true;\n            arr[pos] = x;\n            arrangements(n, k, pos + 1, arr, vu);\n            vu[x] = false;\n        }\n    }\n}"
+        },
+        {
+          "titre": "Partitions d'un entier n (OCaml)",
+          "langage": "ocaml",
+          "complexite_temps": "O(n * p(n))",
+          "complexite_espace": "O(n)",
+          "explication": "Contraindre les termes a etre decroissants (`p <= borne_max`) elimine automatiquement les doublons a permutation pres (casse de symetrie).",
+          "code": "let iter_partitions n f =\n  let rec aux reste borne_max acc =\n    if reste = 0 then\n      f (List.rev acc)\n    else\n      let lim = min reste borne_max in\n      for p = lim downto 1 do\n        aux (reste - p) p (p :: acc)\n      done\n  in\n  aux n n []"
+        },
+        {
+          "titre": "Partitions d'un entier n (C)",
+          "langage": "c",
+          "complexite_temps": "O(n * p(n))",
+          "complexite_espace": "O(n)",
+          "explication": "Genere les partitions decroissantes de `reste`.",
+          "code": "#include <stdio.h>\n\nvoid partitions_entier(int reste, int borne_max, int pos, int part[]) {\n    if (reste == 0) {\n        for (int i = 0; i < pos; i++) printf(\"%d \", part[i]);\n        printf(\"\\n\");\n        return;\n    }\n    int lim = (reste < borne_max) ? reste : borne_max;\n    for (int p = lim; p >= 1; p--) {\n        part[pos] = p;\n        partitions_entier(reste - p, p, pos + 1, part);\n    }\n}"
+        },
+        {
+          "titre": "Mots bien parentheses / Catalan C_n (OCaml)",
+          "langage": "ocaml",
+          "complexite_temps": "O(n * C_n)",
+          "complexite_espace": "O(n)",
+          "explication": "Double invariant de Dyck : on ne peut ouvrir que si `ouv < n`, et fermer que si `fer < ouv`.",
+          "code": "let iter_parenthesages n f =\n  let buf = Bytes.create (2 * n) in\n  let rec aux ouv fer =\n    if ouv = n && fer = n then\n      f (Bytes.to_string buf)\n    else begin\n      if ouv < n then begin\n        Bytes.set buf (ouv + fer) '(';\n        aux (ouv + 1) fer\n      end;\n      if fer < ouv then begin\n        Bytes.set buf (ouv + fer) ')';\n        aux ouv (fer + 1)\n      end\n    end\n  in\n  aux 0 0"
+        },
+        {
+          "titre": "Mots bien parentheses / Catalan C_n (C)",
+          "langage": "c",
+          "complexite_temps": "O(n * C_n)",
+          "complexite_espace": "O(n)",
+          "explication": "Le tampon `buf` doit etre de taille au moins `2 * n + 1` pour le caractere nul terminal `\\0`.",
+          "code": "#include <stdio.h>\n\n/* Genere les C_n mots bien parentheses de longueur 2n */\nvoid parenthesages(int n, int ouv, int fer, char buf[]) {\n    if (ouv == n && fer == n) {\n        buf[2 * n] = '\\0';\n        printf(\"%s\\n\", buf);\n        return;\n    }\n    if (ouv < n) {\n        buf[ouv + fer] = '(';\n        parenthesages(n, ouv + 1, fer, buf);\n    }\n    if (fer < ouv) {\n        buf[ouv + fer] = ')';\n        parenthesages(n, ouv, fer + 1, buf);\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "mod_03_n_reines",
+      "titre": "3. Cas d'ecole : le probleme des N-Reines",
+      "resume": "Placer n reines sur un echiquier n x n sans attaque mutuelle. Fixer une reine par colonne (`pos[col] = lig`) elimine immediatement les conflits de colonne et ramene la recherche naive de C(n^2, n) a n!.",
+      "astuce_optimisation": {
+        "conflit_ligne": "lig[l] = true si la ligne l est deja occupee",
+        "conflit_diag_montante": "d1 = l + col (constant le long des diagonales '/', dans [[0, 2n-2]])",
+        "conflit_diag_descendante": "d2 = l - col + n - 1 (constant le long des diagonales '\\', dans [[0, 2n-2]])"
+      },
+      "valeurs_reference_n_1_a_12": [
+        {
+          "n": 1,
+          "solutions": 1
+        },
+        {
+          "n": 2,
+          "solutions": 0
+        },
+        {
+          "n": 3,
+          "solutions": 0
+        },
+        {
+          "n": 4,
+          "solutions": 2
+        },
+        {
+          "n": 5,
+          "solutions": 10
+        },
+        {
+          "n": 6,
+          "solutions": 4
+        },
+        {
+          "n": 7,
+          "solutions": 40
+        },
+        {
+          "n": 8,
+          "solutions": 92
+        },
+        {
+          "n": 9,
+          "solutions": 352
+        },
+        {
+          "n": 10,
+          "solutions": 724
+        },
+        {
+          "n": 11,
+          "solutions": 2680
+        },
+        {
+          "n": 12,
+          "solutions": 14200
+        }
+      ],
+      "statistiques_exploration_n_4_a_8": [
+        {
+          "n": 4,
+          "solutions": 2,
+          "essais": 60,
+          "elagages": 44,
+          "placements_valides": 16
+        },
+        {
+          "n": 5,
+          "solutions": 10,
+          "essais": 220,
+          "elagages": 167,
+          "placements_valides": 53
+        },
+        {
+          "n": 6,
+          "solutions": 4,
+          "essais": 894,
+          "elagages": 742,
+          "placements_valides": 152
+        },
+        {
+          "n": 7,
+          "solutions": 40,
+          "essais": 3584,
+          "elagages": 3033,
+          "placements_valides": 551
+        },
+        {
+          "n": 8,
+          "solutions": 92,
+          "essais": 15720,
+          "elagages": 13664,
+          "placements_valides": 2056
+        }
+      ],
+      "illustration_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 280\" font-family=\"monospace\">\n  <rect width=\"540\" height=\"280\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"145\" y=\"26\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">Solution 4-Reines [1, 3, 0, 2]</text>\n  <g transform=\"translate(45,42)\">\n    <rect x=\"0\" y=\"0\" width=\"50\" height=\"50\" fill=\"#e2e8f0\"/><rect x=\"50\" y=\"0\" width=\"50\" height=\"50\" fill=\"#64748b\"/>\n    <rect x=\"100\" y=\"0\" width=\"50\" height=\"50\" fill=\"#e2e8f0\"/><rect x=\"150\" y=\"0\" width=\"50\" height=\"50\" fill=\"#64748b\"/>\n    <rect x=\"0\" y=\"50\" width=\"50\" height=\"50\" fill=\"#64748b\"/><rect x=\"50\" y=\"50\" width=\"50\" height=\"50\" fill=\"#e2e8f0\"/>\n    <rect x=\"100\" y=\"50\" width=\"50\" height=\"50\" fill=\"#64748b\"/><rect x=\"150\" y=\"50\" width=\"50\" height=\"50\" fill=\"#e2e8f0\"/>\n    <rect x=\"0\" y=\"100\" width=\"50\" height=\"50\" fill=\"#e2e8f0\"/><rect x=\"50\" y=\"100\" width=\"50\" height=\"50\" fill=\"#64748b\"/>\n    <rect x=\"100\" y=\"100\" width=\"50\" height=\"50\" fill=\"#e2e8f0\"/><rect x=\"150\" y=\"100\" width=\"50\" height=\"50\" fill=\"#64748b\"/>\n    <rect x=\"0\" y=\"150\" width=\"50\" height=\"50\" fill=\"#64748b\"/><rect x=\"50\" y=\"150\" width=\"50\" height=\"50\" fill=\"#e2e8f0\"/>\n    <rect x=\"100\" y=\"150\" width=\"50\" height=\"50\" fill=\"#64748b\"/><rect x=\"150\" y=\"150\" width=\"50\" height=\"50\" fill=\"#e2e8f0\"/>\n    <rect x=\"0\" y=\"0\" width=\"200\" height=\"200\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2\"/>\n    <circle cx=\"25\" cy=\"75\" r=\"16\" fill=\"#2563eb\"/><text x=\"25\" y=\"81\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n    <circle cx=\"75\" cy=\"175\" r=\"16\" fill=\"#2563eb\"/><text x=\"75\" y=\"181\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n    <circle cx=\"125\" cy=\"25\" r=\"16\" fill=\"#2563eb\"/><text x=\"125\" y=\"31\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n    <circle cx=\"175\" cy=\"125\" r=\"16\" fill=\"#2563eb\"/><text x=\"175\" y=\"131\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n  </g>\n  <text x=\"145\" y=\"262\" text-anchor=\"middle\" font-size=\"11\" fill=\"#334155\">colonnes 0..3 / lignes 0..3</text>\n  <g transform=\"translate(275,45)\" font-size=\"11\" fill=\"#0f172a\">\n    <text x=\"0\" y=\"12\" font-weight=\"bold\" font-size=\"12\">Indexation O(1) des conflits :</text>\n    <text x=\"0\" y=\"38\">ligne  : lig[l]</text>\n    <text x=\"0\" y=\"58\">diag / : d1 = l + c       in [0..2n-2]</text>\n    <text x=\"0\" y=\"78\">diag \\ : d2 = l - c + n-1 in [0..2n-2]</text>\n    <text x=\"0\" y=\"110\" font-weight=\"bold\" fill=\"#1d4ed8\">Pour [1, 3, 0, 2] (n = 4) :</text>\n    <text x=\"0\" y=\"132\">(c=0, l=1) -&gt; d1=1, d2=4</text>\n    <text x=\"0\" y=\"152\">(c=1, l=3) -&gt; d1=4, d2=5</text>\n    <text x=\"0\" y=\"172\">(c=2, l=0) -&gt; d1=2, d2=1</text>\n    <text x=\"0\" y=\"192\">(c=3, l=2) -&gt; d1=5, d2=2</text>\n    <text x=\"0\" y=\"216\" fill=\"#15803d\" font-weight=\"bold\">Tous d1, d2 et l distincts !</text>\n  </g>\n</svg>",
+      "animation_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 460 280\" font-family=\"monospace\">\n<rect width=\"460\" height=\"280\" fill=\"#0f172a\" rx=\"10\"/>\n<text x=\"230\" y=\"24\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#f8fafc\">Animation 4-Reines : Backtracking pas-a-pas (31 etapes)</text>\n<g transform=\"translate(30,44)\">\n<rect x=\"0\" y=\"0\" width=\"48\" height=\"48\" fill=\"#cbd5e1\"/>\n<rect x=\"48\" y=\"0\" width=\"48\" height=\"48\" fill=\"#475569\"/>\n<rect x=\"96\" y=\"0\" width=\"48\" height=\"48\" fill=\"#cbd5e1\"/>\n<rect x=\"144\" y=\"0\" width=\"48\" height=\"48\" fill=\"#475569\"/>\n<rect x=\"0\" y=\"48\" width=\"48\" height=\"48\" fill=\"#475569\"/>\n<rect x=\"48\" y=\"48\" width=\"48\" height=\"48\" fill=\"#cbd5e1\"/>\n<rect x=\"96\" y=\"48\" width=\"48\" height=\"48\" fill=\"#475569\"/>\n<rect x=\"144\" y=\"48\" width=\"48\" height=\"48\" fill=\"#cbd5e1\"/>\n<rect x=\"0\" y=\"96\" width=\"48\" height=\"48\" fill=\"#cbd5e1\"/>\n<rect x=\"48\" y=\"96\" width=\"48\" height=\"48\" fill=\"#475569\"/>\n<rect x=\"96\" y=\"96\" width=\"48\" height=\"48\" fill=\"#cbd5e1\"/>\n<rect x=\"144\" y=\"96\" width=\"48\" height=\"48\" fill=\"#475569\"/>\n<rect x=\"0\" y=\"144\" width=\"48\" height=\"48\" fill=\"#475569\"/>\n<rect x=\"48\" y=\"144\" width=\"48\" height=\"48\" fill=\"#cbd5e1\"/>\n<rect x=\"96\" y=\"144\" width=\"48\" height=\"48\" fill=\"#475569\"/>\n<rect x=\"144\" y=\"144\" width=\"48\" height=\"48\" fill=\"#cbd5e1\"/>\n<rect x=\"0\" y=\"0\" width=\"192\" height=\"192\" fill=\"none\" stroke=\"#f8fafc\" stroke-width=\"2\"/>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"visible;hidden;hidden\" keyTimes=\"0;0.0323;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 1/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : placer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 1</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 0</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 0</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, -1, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.0323;0.0645;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"50\" y=\"2\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"72\" y=\"30\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"24\" y1=\"24\" x2=\"72\" y2=\"24\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 2/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 2</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 1</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 0</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, -1, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.0645;0.0968;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"50\" y=\"50\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"72\" y=\"78\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"24\" y1=\"24\" x2=\"72\" y2=\"72\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 3/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 3</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 2</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 0</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, -1, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.0968;0.1290;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"120\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"126\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 4/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : placer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 4</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 2</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 0</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 2, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.1290;0.1613;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"120\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"126\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"98\" y=\"2\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"120\" y=\"30\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"24\" y1=\"24\" x2=\"120\" y2=\"24\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 5/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 5</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 3</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 0</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 2, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.1613;0.1935;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"120\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"126\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"98\" y=\"50\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"120\" y=\"78\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"72\" y1=\"120\" x2=\"120\" y2=\"72\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 6/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 6</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 4</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 0</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 2, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.1935;0.2258;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"120\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"126\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"98\" y=\"98\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"120\" y=\"126\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"72\" y1=\"120\" x2=\"120\" y2=\"120\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 7/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 7</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 5</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 0</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 2, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.2258;0.2581;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"120\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"126\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"98\" y=\"146\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"120\" y=\"174\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"72\" y1=\"120\" x2=\"120\" y2=\"168\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 8/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 8</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 6</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 0</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 2, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.2581;0.2903;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"50\" y=\"98\" width=\"44\" height=\"44\" fill=\"rgba(245,158,11,0.4)\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 9/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : retour_trace</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 8</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 6</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 1</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, -1, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.2903;0.3226;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 10/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : placer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 9</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 6</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 1</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 3, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.3226;0.3548;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"98\" y=\"2\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"120\" y=\"30\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"24\" y1=\"24\" x2=\"120\" y2=\"24\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 11/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 10</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 7</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 1</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 3, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.3548;0.3871;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"120\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"120\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 12/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : placer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 11</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 7</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 1</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 3, 1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.3871;0.4194;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"120\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"120\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"146\" y=\"2\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"168\" y=\"30\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"120\" y1=\"72\" x2=\"168\" y2=\"24\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 13/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 12</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 8</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 1</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 3, 1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.4194;0.4516;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"120\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"120\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"146\" y=\"50\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"168\" y=\"78\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"120\" y1=\"72\" x2=\"168\" y2=\"72\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 14/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 13</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 9</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 1</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 3, 1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.4516;0.4839;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"120\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"120\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"146\" y=\"98\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"168\" y=\"126\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"120\" y1=\"72\" x2=\"168\" y2=\"120\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 15/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 14</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 10</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 1</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 3, 1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.4839;0.5161;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"120\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"120\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"146\" y=\"146\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"168\" y=\"174\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"72\" y1=\"168\" x2=\"168\" y2=\"168\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 16/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 15</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 11</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 1</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 3, 1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.5161;0.5484;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"98\" y=\"50\" width=\"44\" height=\"44\" fill=\"rgba(245,158,11,0.4)\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 17/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : retour_trace</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 15</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 11</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 2</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 3, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.5484;0.5806;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"98\" y=\"98\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"120\" y=\"126\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"72\" y1=\"168\" x2=\"120\" y2=\"120\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 18/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 16</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 12</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 2</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 3, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.5806;0.6129;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"98\" y=\"146\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"120\" y=\"174\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"72\" y1=\"168\" x2=\"120\" y2=\"168\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 19/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 17</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 13</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 2</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, 3, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.6129;0.6452;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"50\" y=\"146\" width=\"44\" height=\"44\" fill=\"rgba(245,158,11,0.4)\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 20/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : retour_trace</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 17</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 13</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 3</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [0, -1, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.6452;0.6774;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<rect x=\"2\" y=\"2\" width=\"44\" height=\"44\" fill=\"rgba(245,158,11,0.4)\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 21/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : retour_trace</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 17</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 13</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 4</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [-1, -1, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.6774;0.7097;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 22/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : placer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 18</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 13</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 4</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [1, -1, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.7097;0.7419;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"50\" y=\"2\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"72\" y=\"30\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"24\" y1=\"72\" x2=\"72\" y2=\"24\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 23/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 19</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 14</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 4</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [1, -1, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.7419;0.7742;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"50\" y=\"50\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"72\" y=\"78\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"24\" y1=\"72\" x2=\"72\" y2=\"72\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 24/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 20</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 15</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 4</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [1, -1, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.7742;0.8065;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"50\" y=\"98\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"72\" y=\"126\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"24\" y1=\"72\" x2=\"72\" y2=\"120\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 25/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 21</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 16</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 4</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [1, -1, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.8065;0.8387;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 26/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : placer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 22</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 16</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 4</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [1, 3, -1, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.8387;0.8710;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"120\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"120\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 27/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : placer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 23</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 16</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 4</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [1, 3, 0, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.8710;0.9032;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"120\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"120\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"146\" y=\"2\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"168\" y=\"30\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"120\" y1=\"24\" x2=\"168\" y2=\"24\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 28/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 24</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 17</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 4</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [1, 3, 0, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.9032;0.9355;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"120\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"120\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<rect x=\"146\" y=\"50\" width=\"44\" height=\"44\" fill=\"rgba(220,38,38,0.45)\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n<text x=\"168\" y=\"78\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"bold\" fill=\"#fff\">X</text>\n<line x1=\"120\" y1=\"24\" x2=\"168\" y2=\"72\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 29/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : elaguer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 25</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 18</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 4</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [1, 3, 0, -1]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;hidden;hidden\" keyTimes=\"0;0.9355;0.9677;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"72\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"24\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"120\" cy=\"24\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"120\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"168\" cy=\"120\" r=\"15\" fill=\"#2563eb\"/>\n<text x=\"168\" y=\"126\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 30/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : placer</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 26</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 18</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 4</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 0</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [1, 3, 0, 2]</text>\n</g>\n<g visibility=\"hidden\">\n<animate attributeName=\"visibility\" values=\"hidden;visible;visible\" keyTimes=\"0;0.9677;1\" dur=\"20.2s\" repeatCount=\"indefinite\" calcMode=\"discrete\"/>\n<circle cx=\"24\" cy=\"72\" r=\"15\" fill=\"#16a34a\"/>\n<text x=\"24\" y=\"78\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"72\" cy=\"168\" r=\"15\" fill=\"#16a34a\"/>\n<text x=\"72\" y=\"174\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"120\" cy=\"24\" r=\"15\" fill=\"#16a34a\"/>\n<text x=\"120\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<circle cx=\"168\" cy=\"120\" r=\"15\" fill=\"#16a34a\"/>\n<text x=\"168\" y=\"126\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"bold\" fill=\"#fff\">Q</text>\n<text x=\"215\" y=\"25\" font-size=\"12\" font-weight=\"bold\" fill=\"#38bdf8\">Etape 31/31</text>\n<text x=\"215\" y=\"50\" font-size=\"11\" fill=\"#facc15\">Action : solution</text>\n<text x=\"215\" y=\"80\" font-size=\"11\" fill=\"#e2e8f0\">Noeuds testes : 26</text>\n<text x=\"215\" y=\"102\" font-size=\"11\" fill=\"#fca5a5\">Elagages      : 18</text>\n<text x=\"215\" y=\"124\" font-size=\"11\" fill=\"#fdba74\">Retours trace : 4</text>\n<text x=\"215\" y=\"146\" font-size=\"11\" fill=\"#86efac\">Solutions     : 1</text>\n<text x=\"215\" y=\"176\" font-size=\"10\" fill=\"#cbd5e1\">plateau = [1, 3, 0, 2]</text>\n</g>\n</g>\n<text x=\"230\" y=\"264\" text-anchor=\"middle\" font-size=\"10\" fill=\"#94a3b8\">Bleu = reine placee | Rouge X = elagage | Orange = undo | Vert = solution</text>\n</svg>",
+      "animation_trace": {
+        "description": "Trace complete de 31 etapes jusqu'a la premiere solution [1, 3, 0, 2] pour N = 4.",
+        "frames": [
+          {
+            "etape": 1,
+            "action": "placer",
+            "col": 0,
+            "lig": 0,
+            "conflit_avec": null,
+            "note": "Placement en (col=0, lig=0) [d1=0, d2=3]",
+            "plateau": [
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 1,
+              "elagages": 0,
+              "retours": 0,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 2,
+            "action": "elaguer",
+            "col": 1,
+            "lig": 0,
+            "conflit_avec": {
+              "col": 0,
+              "lig": 0
+            },
+            "note": "Elagage (col=1, lig=0) : conflit ligne avec (0, 0)",
+            "plateau": [
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 2,
+              "elagages": 1,
+              "retours": 0,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 3,
+            "action": "elaguer",
+            "col": 1,
+            "lig": 1,
+            "conflit_avec": {
+              "col": 0,
+              "lig": 0
+            },
+            "note": "Elagage (col=1, lig=1) : conflit diag \\ avec (0, 0)",
+            "plateau": [
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 3,
+              "elagages": 2,
+              "retours": 0,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 4,
+            "action": "placer",
+            "col": 1,
+            "lig": 2,
+            "conflit_avec": null,
+            "note": "Placement en (col=1, lig=2) [d1=3, d2=4]",
+            "plateau": [
+              0,
+              2,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 4,
+              "elagages": 2,
+              "retours": 0,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 5,
+            "action": "elaguer",
+            "col": 2,
+            "lig": 0,
+            "conflit_avec": {
+              "col": 0,
+              "lig": 0
+            },
+            "note": "Elagage (col=2, lig=0) : conflit ligne avec (0, 0)",
+            "plateau": [
+              0,
+              2,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 5,
+              "elagages": 3,
+              "retours": 0,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 6,
+            "action": "elaguer",
+            "col": 2,
+            "lig": 1,
+            "conflit_avec": {
+              "col": 1,
+              "lig": 2
+            },
+            "note": "Elagage (col=2, lig=1) : conflit diag / avec (1, 2)",
+            "plateau": [
+              0,
+              2,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 6,
+              "elagages": 4,
+              "retours": 0,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 7,
+            "action": "elaguer",
+            "col": 2,
+            "lig": 2,
+            "conflit_avec": {
+              "col": 1,
+              "lig": 2
+            },
+            "note": "Elagage (col=2, lig=2) : conflit diag \\ + ligne avec (1, 2)",
+            "plateau": [
+              0,
+              2,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 7,
+              "elagages": 5,
+              "retours": 0,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 8,
+            "action": "elaguer",
+            "col": 2,
+            "lig": 3,
+            "conflit_avec": {
+              "col": 1,
+              "lig": 2
+            },
+            "note": "Elagage (col=2, lig=3) : conflit diag \\ avec (1, 2)",
+            "plateau": [
+              0,
+              2,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 8,
+              "elagages": 6,
+              "retours": 0,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 9,
+            "action": "retour_trace",
+            "col": 1,
+            "lig": 2,
+            "conflit_avec": null,
+            "note": "Backtrack : retrait de (col=1, lig=2) et restauration",
+            "plateau": [
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 8,
+              "elagages": 6,
+              "retours": 1,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 10,
+            "action": "placer",
+            "col": 1,
+            "lig": 3,
+            "conflit_avec": null,
+            "note": "Placement en (col=1, lig=3) [d1=4, d2=5]",
+            "plateau": [
+              0,
+              3,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 9,
+              "elagages": 6,
+              "retours": 1,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 11,
+            "action": "elaguer",
+            "col": 2,
+            "lig": 0,
+            "conflit_avec": {
+              "col": 0,
+              "lig": 0
+            },
+            "note": "Elagage (col=2, lig=0) : conflit ligne avec (0, 0)",
+            "plateau": [
+              0,
+              3,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 10,
+              "elagages": 7,
+              "retours": 1,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 12,
+            "action": "placer",
+            "col": 2,
+            "lig": 1,
+            "conflit_avec": null,
+            "note": "Placement en (col=2, lig=1) [d1=3, d2=2]",
+            "plateau": [
+              0,
+              3,
+              1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 11,
+              "elagages": 7,
+              "retours": 1,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 13,
+            "action": "elaguer",
+            "col": 3,
+            "lig": 0,
+            "conflit_avec": {
+              "col": 2,
+              "lig": 1
+            },
+            "note": "Elagage (col=3, lig=0) : conflit ligne + diag / avec (2, 1)",
+            "plateau": [
+              0,
+              3,
+              1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 12,
+              "elagages": 8,
+              "retours": 1,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 14,
+            "action": "elaguer",
+            "col": 3,
+            "lig": 1,
+            "conflit_avec": {
+              "col": 2,
+              "lig": 1
+            },
+            "note": "Elagage (col=3, lig=1) : conflit diag / + ligne avec (2, 1)",
+            "plateau": [
+              0,
+              3,
+              1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 13,
+              "elagages": 9,
+              "retours": 1,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 15,
+            "action": "elaguer",
+            "col": 3,
+            "lig": 2,
+            "conflit_avec": {
+              "col": 2,
+              "lig": 1
+            },
+            "note": "Elagage (col=3, lig=2) : conflit diag \\ avec (2, 1)",
+            "plateau": [
+              0,
+              3,
+              1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 14,
+              "elagages": 10,
+              "retours": 1,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 16,
+            "action": "elaguer",
+            "col": 3,
+            "lig": 3,
+            "conflit_avec": {
+              "col": 1,
+              "lig": 3
+            },
+            "note": "Elagage (col=3, lig=3) : conflit diag \\ + ligne avec (1, 3)",
+            "plateau": [
+              0,
+              3,
+              1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 15,
+              "elagages": 11,
+              "retours": 1,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 17,
+            "action": "retour_trace",
+            "col": 2,
+            "lig": 1,
+            "conflit_avec": null,
+            "note": "Backtrack : retrait de (col=2, lig=1) et restauration",
+            "plateau": [
+              0,
+              3,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 15,
+              "elagages": 11,
+              "retours": 2,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 18,
+            "action": "elaguer",
+            "col": 2,
+            "lig": 2,
+            "conflit_avec": {
+              "col": 1,
+              "lig": 3
+            },
+            "note": "Elagage (col=2, lig=2) : conflit diag \\ + diag / avec (1, 3)",
+            "plateau": [
+              0,
+              3,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 16,
+              "elagages": 12,
+              "retours": 2,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 19,
+            "action": "elaguer",
+            "col": 2,
+            "lig": 3,
+            "conflit_avec": {
+              "col": 1,
+              "lig": 3
+            },
+            "note": "Elagage (col=2, lig=3) : conflit ligne avec (1, 3)",
+            "plateau": [
+              0,
+              3,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 17,
+              "elagages": 13,
+              "retours": 2,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 20,
+            "action": "retour_trace",
+            "col": 1,
+            "lig": 3,
+            "conflit_avec": null,
+            "note": "Backtrack : retrait de (col=1, lig=3) et restauration",
+            "plateau": [
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 17,
+              "elagages": 13,
+              "retours": 3,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 21,
+            "action": "retour_trace",
+            "col": 0,
+            "lig": 0,
+            "conflit_avec": null,
+            "note": "Backtrack : retrait de (col=0, lig=0) et restauration",
+            "plateau": [
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 17,
+              "elagages": 13,
+              "retours": 4,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 22,
+            "action": "placer",
+            "col": 0,
+            "lig": 1,
+            "conflit_avec": null,
+            "note": "Placement en (col=0, lig=1) [d1=1, d2=4]",
+            "plateau": [
+              1,
+              -1,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 18,
+              "elagages": 13,
+              "retours": 4,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 23,
+            "action": "elaguer",
+            "col": 1,
+            "lig": 0,
+            "conflit_avec": {
+              "col": 0,
+              "lig": 1
+            },
+            "note": "Elagage (col=1, lig=0) : conflit diag / avec (0, 1)",
+            "plateau": [
+              1,
+              -1,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 19,
+              "elagages": 14,
+              "retours": 4,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 24,
+            "action": "elaguer",
+            "col": 1,
+            "lig": 1,
+            "conflit_avec": {
+              "col": 0,
+              "lig": 1
+            },
+            "note": "Elagage (col=1, lig=1) : conflit ligne avec (0, 1)",
+            "plateau": [
+              1,
+              -1,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 20,
+              "elagages": 15,
+              "retours": 4,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 25,
+            "action": "elaguer",
+            "col": 1,
+            "lig": 2,
+            "conflit_avec": {
+              "col": 0,
+              "lig": 1
+            },
+            "note": "Elagage (col=1, lig=2) : conflit diag \\ avec (0, 1)",
+            "plateau": [
+              1,
+              -1,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 21,
+              "elagages": 16,
+              "retours": 4,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 26,
+            "action": "placer",
+            "col": 1,
+            "lig": 3,
+            "conflit_avec": null,
+            "note": "Placement en (col=1, lig=3) [d1=4, d2=5]",
+            "plateau": [
+              1,
+              3,
+              -1,
+              -1
+            ],
+            "stats": {
+              "noeuds": 22,
+              "elagages": 16,
+              "retours": 4,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 27,
+            "action": "placer",
+            "col": 2,
+            "lig": 0,
+            "conflit_avec": null,
+            "note": "Placement en (col=2, lig=0) [d1=2, d2=1]",
+            "plateau": [
+              1,
+              3,
+              0,
+              -1
+            ],
+            "stats": {
+              "noeuds": 23,
+              "elagages": 16,
+              "retours": 4,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 28,
+            "action": "elaguer",
+            "col": 3,
+            "lig": 0,
+            "conflit_avec": {
+              "col": 2,
+              "lig": 0
+            },
+            "note": "Elagage (col=3, lig=0) : conflit ligne avec (2, 0)",
+            "plateau": [
+              1,
+              3,
+              0,
+              -1
+            ],
+            "stats": {
+              "noeuds": 24,
+              "elagages": 17,
+              "retours": 4,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 29,
+            "action": "elaguer",
+            "col": 3,
+            "lig": 1,
+            "conflit_avec": {
+              "col": 2,
+              "lig": 0
+            },
+            "note": "Elagage (col=3, lig=1) : conflit ligne + diag / + diag \\ avec (2, 0)",
+            "plateau": [
+              1,
+              3,
+              0,
+              -1
+            ],
+            "stats": {
+              "noeuds": 25,
+              "elagages": 18,
+              "retours": 4,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 30,
+            "action": "placer",
+            "col": 3,
+            "lig": 2,
+            "conflit_avec": null,
+            "note": "Placement en (col=3, lig=2) [d1=5, d2=2]",
+            "plateau": [
+              1,
+              3,
+              0,
+              2
+            ],
+            "stats": {
+              "noeuds": 26,
+              "elagages": 18,
+              "retours": 4,
+              "solutions": 0
+            }
+          },
+          {
+            "etape": 31,
+            "action": "solution",
+            "col": 3,
+            "lig": 2,
+            "conflit_avec": null,
+            "note": "Solution valide trouvee : [1, 3, 0, 2]",
+            "plateau": [
+              1,
+              3,
+              0,
+              2
+            ],
+            "stats": {
+              "noeuds": 26,
+              "elagages": 18,
+              "retours": 4,
+              "solutions": 1
+            }
+          }
+        ]
+      },
+      "blocs_de_code": [
+        {
+          "titre": "N-Reines optimise O(1) par test avec tableaux booleens (C)",
+          "langage": "c",
+          "complexite_temps": "O(n!) pire cas, test O(1) par noeud",
+          "complexite_espace": "O(n)",
+          "explication": "Execute et verifie : `N=8 -> 92 solutions`.",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\nvoid resoudre_reines(int n, int col, int pos[],\n                     bool lig[], bool diag1[], bool diag2[],\n                     long long *nb_sol) {\n    if (col == n) {\n        (*nb_sol)++;\n        return;\n    }\n    for (int l = 0; l < n; l++) {\n        int d1 = l + col;          /* diagonale montante (/) */\n        int d2 = l - col + n - 1;  /* diagonale descendante (\\) */\n        if (!lig[l] && !diag1[d1] && !diag2[d2]) {\n            pos[col] = l;\n            lig[l] = true;\n            diag1[d1] = true;\n            diag2[d2] = true;\n\n            resoudre_reines(n, col + 1, pos, lig, diag1, diag2, nb_sol);\n\n            /* Restauration symetrique */\n            lig[l] = false;\n            diag1[d1] = false;\n            diag2[d2] = false;\n        }\n    }\n}\n\nint main(void) {\n    int n = 8;\n    int *pos = calloc((size_t)n, sizeof(int));\n    bool *lig = calloc((size_t)n, sizeof(bool));\n    bool *diag1 = calloc((size_t)(2 * n - 1), sizeof(bool));\n    bool *diag2 = calloc((size_t)(2 * n - 1), sizeof(bool));\n    if (!pos || !lig || !diag1 || !diag2) {\n        free(pos); free(lig); free(diag1); free(diag2);\n        return 1;\n    }\n    long long nb_sol = 0;\n    resoudre_reines(n, 0, pos, lig, diag1, diag2, &nb_sol);\n    printf(\"N=%d -> %lld solutions\\n\", n, nb_sol); /* 92 */\n    free(pos); free(lig); free(diag1); free(diag2);\n    return 0;\n}"
+        },
+        {
+          "titre": "N-Reines ultra-rapide par masques de bits 64 bits (C)",
+          "langage": "c",
+          "complexite_temps": "O(n!) avec facteur constant minuscule (~50x plus rapide en pratique)",
+          "complexite_espace": "O(n) sur la pile, aucune restauration manuelle (passage par valeur)",
+          "explication": "Utilise `bit = avail & (~avail + 1)` pour extraire le bit de poids faible en O(1) sans comportement indefini sur `uint64_t`. Execute et verifie : `N=10 -> 724 solutions`.",
+          "code": "#include <stdio.h>\n#include <stdint.h>\n\n/* Ultra-rapide : N <= 63 avec masques 64 bits (aucun undo requis) */\nstatic long long nreines_mask_rec(uint64_t all_ones, uint64_t cols,\n                                  uint64_t d1, uint64_t d2) {\n    if (cols == all_ones) return 1;\n    uint64_t avail = all_ones & ~(cols | d1 | d2);\n    long long total = 0;\n    while (avail != 0) {\n        uint64_t bit = avail & (~avail + 1); /* bit de poids faible */\n        avail ^= bit;\n        total += nreines_mask_rec(all_ones,\n                                  cols | bit,\n                                  ((d1 | bit) << 1) & all_ones,\n                                  (d2 | bit) >> 1);\n    }\n    return total;\n}\n\nlong long nreines_bitmask(int n) {\n    uint64_t all_ones = (n == 64) ? ~UINT64_C(0) : ((UINT64_C(1) << n) - 1);\n    return nreines_mask_rec(all_ones, 0, 0, 0);\n}\n\nint main(void) {\n    printf(\"N=10 -> %lld solutions\\n\", nreines_bitmask(10)); /* 724 */\n    return 0;\n}"
+        },
+        {
+          "titre": "N-Reines fonctionnel pur (OCaml)",
+          "langage": "ocaml",
+          "complexite_temps": "Test en O(col) par noeud",
+          "complexite_espace": "O(n * nb_sol)",
+          "explication": "`placed` stocke les lignes des colonnes precedentes en ordre inverse : deux reines ecartees de `d` colonnes s'attaquent en diagonale ssi `abs (r - l) = d`.",
+          "code": "let est_compatible l placed =\n  let rec check d = function\n    | [] -> true\n    | r :: rs -> r <> l && abs (r - l) <> d && check (d + 1) rs\n  in\n  check 1 placed\n\nlet n_reines n =\n  let rec aux col placed =\n    if col = n then\n      [List.rev placed]\n    else\n      let rec essayer_ligne l acc =\n        if l = n then acc\n        else\n          let acc' =\n            if est_compatible l placed then\n              aux (col + 1) (l :: placed) @ acc\n            else acc\n          in\n          essayer_ligne (l + 1) acc'\n      in\n      essayer_ligne 0 []\n  in\n  aux 0 []"
+        },
+        {
+          "titre": "N-Reines imperatif avec tableaux booleens O(1) (OCaml)",
+          "langage": "ocaml",
+          "complexite_temps": "Test O(1) par noeud",
+          "complexite_espace": "O(n)",
+          "explication": "Pendant direct du code C optimise, pour les grandes valeurs de N en OCaml.",
+          "code": "let compter_n_reines n =\n  let lig = Array.make n false in\n  let d1 = Array.make (2 * n - 1) false in\n  let d2 = Array.make (2 * n - 1) false in\n  let nb = ref 0 in\n  let rec aux col =\n    if col = n then incr nb\n    else\n      for l = 0 to n - 1 do\n        let i1 = l + col in\n        let i2 = l - col + n - 1 in\n        if not lig.(l) && not d1.(i1) && not d2.(i2) then begin\n          lig.(l) <- true; d1.(i1) <- true; d2.(i2) <- true;\n          aux (col + 1);\n          lig.(l) <- false; d1.(i1) <- false; d2.(i2) <- false\n        end\n      done\n  in\n  aux 0;\n  !nb"
+        }
+      ]
+    },
+    {
+      "id": "mod_04_csp",
+      "titre": "4. Problemes de decision et CSP (Subset Sum, Coloration, Sudoku, DPLL)",
+      "resume": "Application du backtracking et des coupes de contraintes aux grands classiques de MP2I : somme de sous-ensemble, k-coloration, Sudoku MRV, chemins simples en grille et solveur SAT par DPLL.",
+      "illustrations_svg": {
+        "k_coloration_graphe": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 420 220\" font-family=\"monospace\">\n  <rect width=\"420\" height=\"220\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"210\" y=\"24\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">3-coloration du graphe exemple (5 sommets)</text>\n  <line x1=\"70\" y1=\"115\" x2=\"170\" y2=\"60\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"70\" y1=\"115\" x2=\"170\" y2=\"170\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"170\" y1=\"60\" x2=\"170\" y2=\"170\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"170\" y1=\"60\" x2=\"275\" y2=\"115\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"170\" y1=\"170\" x2=\"275\" y2=\"115\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"275\" y1=\"115\" x2=\"355\" y2=\"170\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"170\" y1=\"170\" x2=\"355\" y2=\"170\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <circle cx=\"70\" cy=\"115\" r=\"20\" fill=\"#ef4444\" stroke=\"#7f1d1d\" stroke-width=\"2\"/><text x=\"70\" y=\"120\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#fff\">0</text>\n  <circle cx=\"170\" cy=\"60\" r=\"20\" fill=\"#22c55e\" stroke=\"#14532d\" stroke-width=\"2\"/><text x=\"170\" y=\"65\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#fff\">1</text>\n  <circle cx=\"170\" cy=\"170\" r=\"20\" fill=\"#3b82f6\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"170\" y=\"175\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#fff\">2</text>\n  <circle cx=\"275\" cy=\"115\" r=\"20\" fill=\"#ef4444\" stroke=\"#7f1d1d\" stroke-width=\"2\"/><text x=\"275\" y=\"120\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#fff\">3</text>\n  <circle cx=\"355\" cy=\"170\" r=\"20\" fill=\"#22c55e\" stroke=\"#14532d\" stroke-width=\"2\"/><text x=\"355\" y=\"175\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#fff\">4</text>\n  <text x=\"210\" y=\"208\" text-anchor=\"middle\" font-size=\"11\" fill=\"#334155\">Couleur 1 = rouge | Couleur 2 = vert | Couleur 3 = bleu</text>\n</svg>",
+        "sudoku_blocs_3x3": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 220\" font-family=\"monospace\">\n  <rect width=\"360\" height=\"220\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"180\" y=\"24\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">Indexation des 9 blocs 3x3 : b = (r/3)*3 + (c/3)</text>\n  <g transform=\"translate(105,40)\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">\n    <rect x=\"0\" y=\"0\" width=\"50\" height=\"50\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"25\" y=\"30\" fill=\"#1e3a8a\">b=0</text>\n    <rect x=\"50\" y=\"0\" width=\"50\" height=\"50\" fill=\"#e0e7ff\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"75\" y=\"30\" fill=\"#1e3a8a\">b=1</text>\n    <rect x=\"100\" y=\"0\" width=\"50\" height=\"50\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"125\" y=\"30\" fill=\"#1e3a8a\">b=2</text>\n    <rect x=\"0\" y=\"50\" width=\"50\" height=\"50\" fill=\"#e0e7ff\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"25\" y=\"80\" fill=\"#1e3a8a\">b=3</text>\n    <rect x=\"50\" y=\"50\" width=\"50\" height=\"50\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"75\" y=\"80\" fill=\"#1e3a8a\">b=4</text>\n    <rect x=\"100\" y=\"50\" width=\"50\" height=\"50\" fill=\"#e0e7ff\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"125\" y=\"80\" fill=\"#1e3a8a\">b=5</text>\n    <rect x=\"0\" y=\"100\" width=\"50\" height=\"50\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"25\" y=\"130\" fill=\"#1e3a8a\">b=6</text>\n    <rect x=\"50\" y=\"100\" width=\"50\" height=\"50\" fill=\"#e0e7ff\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"75\" y=\"130\" fill=\"#1e3a8a\">b=7</text>\n    <rect x=\"100\" y=\"100\" width=\"50\" height=\"50\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"2\"/><text x=\"125\" y=\"130\" fill=\"#1e3a8a\">b=8</text>\n  </g>\n  <text x=\"180\" y=\"208\" text-anchor=\"middle\" font-size=\"10\" fill=\"#334155\">Ex: (r=4, c=7) -&gt; bloc (4/3)*3 + (7/3) = 5</text>\n</svg>"
+      },
+      "animation_traces": {
+        "subset_sum_impossible_double_coupe": {
+          "entree_triee": [
+            10,
+            7,
+            5,
+            3
+          ],
+          "suffix": [
+            25,
+            15,
+            8,
+            3,
+            0
+          ],
+          "cible": 11,
+          "trouve": false,
+          "frames": [
+            {
+              "etape": 1,
+              "i": 0,
+              "somme": 0,
+              "suffix_i": 25,
+              "choix": [],
+              "action": "prendre",
+              "note": "Inclure a[0] = 10 -> somme = 10"
+            },
+            {
+              "etape": 2,
+              "i": 1,
+              "somme": 10,
+              "suffix_i": 15,
+              "choix": [
+                10
+              ],
+              "action": "prendre",
+              "note": "Inclure a[1] = 7 -> somme = 17"
+            },
+            {
+              "etape": 3,
+              "i": 2,
+              "somme": 17,
+              "suffix_i": 8,
+              "choix": [
+                10,
+                7
+              ],
+              "action": "elaguer_depassement",
+              "note": "s (17) > cible (11) : coupe (entiers >= 0)."
+            },
+            {
+              "etape": 4,
+              "i": 1,
+              "somme": 10,
+              "suffix_i": 15,
+              "choix": [
+                10
+              ],
+              "action": "exclure",
+              "note": "Backtrack : exclure a[1] = 7 -> somme = 10"
+            },
+            {
+              "etape": 5,
+              "i": 2,
+              "somme": 10,
+              "suffix_i": 8,
+              "choix": [
+                10
+              ],
+              "action": "prendre",
+              "note": "Inclure a[2] = 5 -> somme = 15"
+            },
+            {
+              "etape": 6,
+              "i": 3,
+              "somme": 15,
+              "suffix_i": 3,
+              "choix": [
+                10,
+                5
+              ],
+              "action": "elaguer_depassement",
+              "note": "s (15) > cible (11) : coupe (entiers >= 0)."
+            },
+            {
+              "etape": 7,
+              "i": 2,
+              "somme": 10,
+              "suffix_i": 8,
+              "choix": [
+                10
+              ],
+              "action": "exclure",
+              "note": "Backtrack : exclure a[2] = 5 -> somme = 10"
+            },
+            {
+              "etape": 8,
+              "i": 3,
+              "somme": 10,
+              "suffix_i": 3,
+              "choix": [
+                10
+              ],
+              "action": "prendre",
+              "note": "Inclure a[3] = 3 -> somme = 13"
+            },
+            {
+              "etape": 9,
+              "i": 4,
+              "somme": 13,
+              "suffix_i": 0,
+              "choix": [
+                10,
+                3
+              ],
+              "action": "elaguer_fin",
+              "note": "Fin du tableau."
+            },
+            {
+              "etape": 10,
+              "i": 3,
+              "somme": 10,
+              "suffix_i": 3,
+              "choix": [
+                10
+              ],
+              "action": "exclure",
+              "note": "Backtrack : exclure a[3] = 3 -> somme = 10"
+            },
+            {
+              "etape": 11,
+              "i": 4,
+              "somme": 10,
+              "suffix_i": 0,
+              "choix": [
+                10
+              ],
+              "action": "elaguer_fin",
+              "note": "Fin du tableau."
+            },
+            {
+              "etape": 12,
+              "i": 0,
+              "somme": 0,
+              "suffix_i": 25,
+              "choix": [],
+              "action": "exclure",
+              "note": "Backtrack : exclure a[0] = 10 -> somme = 0"
+            },
+            {
+              "etape": 13,
+              "i": 1,
+              "somme": 0,
+              "suffix_i": 15,
+              "choix": [],
+              "action": "prendre",
+              "note": "Inclure a[1] = 7 -> somme = 7"
+            },
+            {
+              "etape": 14,
+              "i": 2,
+              "somme": 7,
+              "suffix_i": 8,
+              "choix": [
+                7
+              ],
+              "action": "prendre",
+              "note": "Inclure a[2] = 5 -> somme = 12"
+            },
+            {
+              "etape": 15,
+              "i": 3,
+              "somme": 12,
+              "suffix_i": 3,
+              "choix": [
+                7,
+                5
+              ],
+              "action": "elaguer_depassement",
+              "note": "s (12) > cible (11) : coupe (entiers >= 0)."
+            },
+            {
+              "etape": 16,
+              "i": 2,
+              "somme": 7,
+              "suffix_i": 8,
+              "choix": [
+                7
+              ],
+              "action": "exclure",
+              "note": "Backtrack : exclure a[2] = 5 -> somme = 7"
+            },
+            {
+              "etape": 17,
+              "i": 3,
+              "somme": 7,
+              "suffix_i": 3,
+              "choix": [
+                7
+              ],
+              "action": "elaguer_insuffisant",
+              "note": "s + suffix[3] (7 + 3 = 10) < cible (11) : coupe."
+            },
+            {
+              "etape": 18,
+              "i": 1,
+              "somme": 0,
+              "suffix_i": 15,
+              "choix": [],
+              "action": "exclure",
+              "note": "Backtrack : exclure a[1] = 7 -> somme = 0"
+            },
+            {
+              "etape": 19,
+              "i": 2,
+              "somme": 0,
+              "suffix_i": 8,
+              "choix": [],
+              "action": "elaguer_insuffisant",
+              "note": "s + suffix[2] (0 + 8 = 8) < cible (11) : coupe."
+            }
+          ]
+        },
+        "subset_sum_solution_trouvee": {
+          "entree_triee": [
+            12,
+            9,
+            6,
+            4
+          ],
+          "suffix": [
+            31,
+            19,
+            10,
+            4,
+            0
+          ],
+          "cible": 13,
+          "trouve": true,
+          "frames": [
+            {
+              "etape": 1,
+              "i": 0,
+              "somme": 0,
+              "suffix_i": 31,
+              "choix": [],
+              "action": "prendre",
+              "note": "Inclure a[0] = 12 -> somme = 12"
+            },
+            {
+              "etape": 2,
+              "i": 1,
+              "somme": 12,
+              "suffix_i": 19,
+              "choix": [
+                12
+              ],
+              "action": "prendre",
+              "note": "Inclure a[1] = 9 -> somme = 21"
+            },
+            {
+              "etape": 3,
+              "i": 2,
+              "somme": 21,
+              "suffix_i": 10,
+              "choix": [
+                12,
+                9
+              ],
+              "action": "elaguer_depassement",
+              "note": "s (21) > cible (13) : coupe (entiers >= 0)."
+            },
+            {
+              "etape": 4,
+              "i": 1,
+              "somme": 12,
+              "suffix_i": 19,
+              "choix": [
+                12
+              ],
+              "action": "exclure",
+              "note": "Backtrack : exclure a[1] = 9 -> somme = 12"
+            },
+            {
+              "etape": 5,
+              "i": 2,
+              "somme": 12,
+              "suffix_i": 10,
+              "choix": [
+                12
+              ],
+              "action": "prendre",
+              "note": "Inclure a[2] = 6 -> somme = 18"
+            },
+            {
+              "etape": 6,
+              "i": 3,
+              "somme": 18,
+              "suffix_i": 4,
+              "choix": [
+                12,
+                6
+              ],
+              "action": "elaguer_depassement",
+              "note": "s (18) > cible (13) : coupe (entiers >= 0)."
+            },
+            {
+              "etape": 7,
+              "i": 2,
+              "somme": 12,
+              "suffix_i": 10,
+              "choix": [
+                12
+              ],
+              "action": "exclure",
+              "note": "Backtrack : exclure a[2] = 6 -> somme = 12"
+            },
+            {
+              "etape": 8,
+              "i": 3,
+              "somme": 12,
+              "suffix_i": 4,
+              "choix": [
+                12
+              ],
+              "action": "prendre",
+              "note": "Inclure a[3] = 4 -> somme = 16"
+            },
+            {
+              "etape": 9,
+              "i": 4,
+              "somme": 16,
+              "suffix_i": 0,
+              "choix": [
+                12,
+                4
+              ],
+              "action": "elaguer_fin",
+              "note": "Fin du tableau."
+            },
+            {
+              "etape": 10,
+              "i": 3,
+              "somme": 12,
+              "suffix_i": 4,
+              "choix": [
+                12
+              ],
+              "action": "exclure",
+              "note": "Backtrack : exclure a[3] = 4 -> somme = 12"
+            },
+            {
+              "etape": 11,
+              "i": 4,
+              "somme": 12,
+              "suffix_i": 0,
+              "choix": [
+                12
+              ],
+              "action": "elaguer_fin",
+              "note": "Fin du tableau."
+            },
+            {
+              "etape": 12,
+              "i": 0,
+              "somme": 0,
+              "suffix_i": 31,
+              "choix": [],
+              "action": "exclure",
+              "note": "Backtrack : exclure a[0] = 12 -> somme = 0"
+            },
+            {
+              "etape": 13,
+              "i": 1,
+              "somme": 0,
+              "suffix_i": 19,
+              "choix": [],
+              "action": "prendre",
+              "note": "Inclure a[1] = 9 -> somme = 9"
+            },
+            {
+              "etape": 14,
+              "i": 2,
+              "somme": 9,
+              "suffix_i": 10,
+              "choix": [
+                9
+              ],
+              "action": "prendre",
+              "note": "Inclure a[2] = 6 -> somme = 15"
+            },
+            {
+              "etape": 15,
+              "i": 3,
+              "somme": 15,
+              "suffix_i": 4,
+              "choix": [
+                9,
+                6
+              ],
+              "action": "elaguer_depassement",
+              "note": "s (15) > cible (13) : coupe (entiers >= 0)."
+            },
+            {
+              "etape": 16,
+              "i": 2,
+              "somme": 9,
+              "suffix_i": 10,
+              "choix": [
+                9
+              ],
+              "action": "exclure",
+              "note": "Backtrack : exclure a[2] = 6 -> somme = 9"
+            },
+            {
+              "etape": 17,
+              "i": 3,
+              "somme": 9,
+              "suffix_i": 4,
+              "choix": [
+                9
+              ],
+              "action": "prendre",
+              "note": "Inclure a[3] = 4 -> somme = 13"
+            },
+            {
+              "etape": 18,
+              "i": 4,
+              "somme": 13,
+              "suffix_i": 0,
+              "choix": [
+                9,
+                4
+              ],
+              "action": "solution",
+              "note": "Somme exacte 13 atteinte !"
+            }
+          ]
+        },
+        "k_coloration_5_sommets": {
+          "nb_sommets": 5,
+          "k": 3,
+          "aretes": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          "frames": [
+            {
+              "etape": 1,
+              "action": "colorier",
+              "sommet": 0,
+              "couleur": 1,
+              "couleurs": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ],
+              "note": "Sommet 0 <- couleur 1"
+            },
+            {
+              "etape": 2,
+              "action": "conflit",
+              "sommet": 1,
+              "couleur": 1,
+              "conflit_avec": 0,
+              "couleurs": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ],
+              "note": "Conflit couleur 1 entre sommet 1 et voisin 0"
+            },
+            {
+              "etape": 3,
+              "action": "colorier",
+              "sommet": 1,
+              "couleur": 2,
+              "couleurs": [
+                1,
+                2,
+                0,
+                0,
+                0
+              ],
+              "note": "Sommet 1 <- couleur 2"
+            },
+            {
+              "etape": 4,
+              "action": "conflit",
+              "sommet": 2,
+              "couleur": 1,
+              "conflit_avec": 0,
+              "couleurs": [
+                1,
+                2,
+                0,
+                0,
+                0
+              ],
+              "note": "Conflit couleur 1 entre sommet 2 et voisin 0"
+            },
+            {
+              "etape": 5,
+              "action": "conflit",
+              "sommet": 2,
+              "couleur": 2,
+              "conflit_avec": 1,
+              "couleurs": [
+                1,
+                2,
+                0,
+                0,
+                0
+              ],
+              "note": "Conflit couleur 2 entre sommet 2 et voisin 1"
+            },
+            {
+              "etape": 6,
+              "action": "colorier",
+              "sommet": 2,
+              "couleur": 3,
+              "couleurs": [
+                1,
+                2,
+                3,
+                0,
+                0
+              ],
+              "note": "Sommet 2 <- couleur 3"
+            },
+            {
+              "etape": 7,
+              "action": "colorier",
+              "sommet": 3,
+              "couleur": 1,
+              "couleurs": [
+                1,
+                2,
+                3,
+                1,
+                0
+              ],
+              "note": "Sommet 3 <- couleur 1"
+            },
+            {
+              "etape": 8,
+              "action": "conflit",
+              "sommet": 4,
+              "couleur": 1,
+              "conflit_avec": 3,
+              "couleurs": [
+                1,
+                2,
+                3,
+                1,
+                0
+              ],
+              "note": "Conflit couleur 1 entre sommet 4 et voisin 3"
+            },
+            {
+              "etape": 9,
+              "action": "colorier",
+              "sommet": 4,
+              "couleur": 2,
+              "couleurs": [
+                1,
+                2,
+                3,
+                1,
+                2
+              ],
+              "note": "Sommet 4 <- couleur 2"
+            },
+            {
+              "etape": 10,
+              "action": "solution",
+              "sommet": null,
+              "couleurs": [
+                1,
+                2,
+                3,
+                1,
+                2
+              ],
+              "note": "Coloration valide : [1, 2, 3, 1, 2]"
+            }
+          ]
+        }
+      },
+      "blocs_de_code": [
+        {
+          "titre": "Subset Sum avec tri decroissant et somme suffixe (OCaml)",
+          "langage": "ocaml",
+          "complexite_temps": "O(2^n) pire cas, tres reduit en pratique",
+          "complexite_espace": "O(n)",
+          "explication": "Sous l'hypothese d'entiers >= 0 : double elagage `s > cible` et `s + suffix.(i) < cible`.",
+          "code": "let subset_sum t cible =\n  let n = Array.length t in\n  let a = Array.copy t in\n  Array.sort (fun x y -> compare y x) a;\n  let suffix = Array.make (n + 1) 0 in\n  for i = n - 1 downto 0 do\n    suffix.(i) <- suffix.(i + 1) + a.(i)\n  done;\n  let rec aux i s =\n    if s = cible then true\n    else if i = n || s > cible || s + suffix.(i) < cible then false\n    else aux (i + 1) (s + a.(i)) || aux (i + 1) s\n  in\n  aux 0 0"
+        },
+        {
+          "titre": "Subset Sum avec reconstruction de la solution (C)",
+          "langage": "c",
+          "complexite_temps": "O(2^n) pire cas",
+          "complexite_espace": "O(n)",
+          "explication": "Execute et verifie : `{4, 12, 6, 9}`, cible 13 -> `Solution : 9 4`.",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\nstatic int cmp_desc(const void *a, const void *b) {\n    int x = *(const int *)a;\n    int y = *(const int *)b;\n    return (y > x) - (y < x);\n}\n\nstatic bool subset_rec(const int a[], const int suffix[], int n,\n                       int i, int s, int cible, bool pris[]) {\n    if (s == cible) return true;\n    if (i == n || s > cible || s + suffix[i] < cible) return false;\n\n    pris[i] = true;\n    if (subset_rec(a, suffix, n, i + 1, s + a[i], cible, pris)) return true;\n\n    pris[i] = false;\n    return subset_rec(a, suffix, n, i + 1, s, cible, pris);\n}\n\nbool subset_sum(int a[], int n, int cible, bool pris[]) {\n    /* Hypothese : tous les a[j] >= 0 */\n    qsort(a, (size_t)n, sizeof(int), cmp_desc);\n    int *suffix = malloc((size_t)(n + 1) * sizeof(int));\n    if (!suffix) return false;\n    suffix[n] = 0;\n    for (int i = n - 1; i >= 0; i--) {\n        suffix[i] = suffix[i + 1] + a[i];\n        pris[i] = false;\n    }\n    bool ok = subset_rec(a, suffix, n, 0, 0, cible, pris);\n    free(suffix);\n    return ok;\n}\n\nint main(void) {\n    int a[] = {4, 12, 6, 9};\n    int n = 4;\n    bool pris[4] = {false};\n    if (subset_sum(a, n, 13, pris)) {\n        printf(\"Solution : \");\n        for (int i = 0; i < n; i++) if (pris[i]) printf(\"%d \", a[i]);\n        printf(\"\\n\"); /* Solution : 9 4 */\n    }\n    return 0;\n}"
+        },
+        {
+          "titre": "k-coloration d'un graphe non oriente (C)",
+          "langage": "c",
+          "complexite_temps": "O(n * k^n) pire cas",
+          "complexite_espace": "O(n)",
+          "explication": "Optimisation classique : fixer `col[0] = 1` et demarrer a `v = 1` divise l'arbre par k (casse de symetrie des couleurs).",
+          "code": "#include <stdbool.h>\n\n#define MAX_V 100\n\nbool est_couleur_sure(int v, int c, int n,\n                      const bool adj[MAX_V][MAX_V], const int col[]) {\n    for (int u = 0; u < n; u++) {\n        if (adj[v][u] && col[u] == c) return false;\n    }\n    return true;\n}\n\n/* Casse de symetrie possible : fixer col[0] = 1 avant d'appeler avec v = 1 */\nbool colorer_graphe(int v, int n, int k,\n                    const bool adj[MAX_V][MAX_V], int col[]) {\n    if (v == n) return true;\n    for (int c = 1; c <= k; c++) {\n        if (est_couleur_sure(v, c, n, adj, col)) {\n            col[v] = c;\n            if (colorer_graphe(v + 1, n, k, adj, col)) return true;\n            col[v] = 0; /* restauration */\n        }\n    }\n    return false;\n}"
+        },
+        {
+          "titre": "k-coloration sur listes d'adjacence (OCaml)",
+          "langage": "ocaml",
+          "complexite_temps": "O(n * k^n) pire cas",
+          "complexite_espace": "O(n)",
+          "explication": "`g` est un tableau de listes de voisins.",
+          "code": "let colorer_graphe g k =\n  let n = Array.length g in\n  let col = Array.make n 0 in\n  let est_sure v c =\n    List.for_all (fun u -> col.(u) <> c) g.(v)\n  in\n  let rec aux v =\n    if v = n then true\n    else\n      let rec essayer c =\n        if c > k then false\n        else if est_sure v c then begin\n          col.(v) <- c;\n          if aux (v + 1) then true\n          else begin col.(v) <- 0; essayer (c + 1) end\n        end else essayer (c + 1)\n      in\n      essayer 1\n  in\n  if aux 0 then Some col else None"
+        },
+        {
+          "titre": "Solveur Sudoku 9x9 optimise : Bitmasks + heuristique MRV (C)",
+          "langage": "c",
+          "complexite_temps": "O(9^m) pire cas, millisecondes sur grilles difficiles",
+          "complexite_espace": "O(m)",
+          "explication": "Choisit a chaque etape la case vide ayant le moins de candidats possibles (Minimum Remaining Values). Teste sur grille standard -> `row0=534678912`.",
+          "code": "#include <stdbool.h>\n\n/* Solveur Sudoku 9x9 optimise : masques de bits + heuristique MRV */\nstatic inline int bloc(int r, int c) { return (r / 3) * 3 + (c / 3); }\n\nstatic bool solve_mrv(int g[9][9], int row_m[9], int col_m[9], int box_m[9]) {\n    int best_r = -1, best_c = -1, best_avail = 0, best_cnt = 10;\n\n    for (int r = 0; r < 9; r++) {\n        for (int c = 0; c < 9; c++) {\n            if (g[r][c] == 0) {\n                int used = row_m[r] | col_m[c] | box_m[bloc(r, c)];\n                int avail = 0x3FE & ~used; /* bits 1..9 */\n                if (avail == 0) return false; /* echec immediat */\n                int cnt = 0;\n                for (int tmp = avail; tmp != 0; tmp &= tmp - 1) cnt++;\n                if (cnt < best_cnt) {\n                    best_cnt = cnt;\n                    best_r = r;\n                    best_c = c;\n                    best_avail = avail;\n                    if (cnt == 1) goto branch; /* choix force */\n                }\n            }\n        }\n    }\n    if (best_r == -1) return true; /* grille complete */\n\nbranch: {\n    int b = bloc(best_r, best_c);\n    for (int v = 1; v <= 9; v++) {\n        int bit = 1 << v;\n        if (best_avail & bit) {\n            g[best_r][best_c] = v;\n            row_m[best_r] |= bit;\n            col_m[best_c] |= bit;\n            box_m[b] |= bit;\n\n            if (solve_mrv(g, row_m, col_m, box_m)) return true;\n\n            g[best_r][best_c] = 0;\n            row_m[best_r] ^= bit;\n            col_m[best_c] ^= bit;\n            box_m[b] ^= bit;\n        }\n    }\n}\n    return false;\n}\n\nbool resoudre_sudoku_mrv(int g[9][9]) {\n    int row_m[9] = {0}, col_m[9] = {0}, box_m[9] = {0};\n    for (int r = 0; r < 9; r++) {\n        for (int c = 0; c < 9; c++) {\n            int v = g[r][c];\n            if (v != 0) {\n                int bit = 1 << v;\n                if ((row_m[r] | col_m[c] | box_m[bloc(r, c)]) & bit) return false;\n                row_m[r] |= bit;\n                col_m[c] |= bit;\n                box_m[bloc(r, c)] |= bit;\n            }\n        }\n    }\n    return solve_mrv(g, row_m, col_m, box_m);\n}"
+        },
+        {
+          "titre": "Solveur SAT par DPLL (OCaml) - Classique MP2I logique",
+          "langage": "ocaml",
+          "complexite_temps": "O(2^V * |F|) pire cas (V = variables, |F| = taille formule)",
+          "complexite_espace": "O(V * |F|)",
+          "explication": "Represente une formule FNC comme une liste de clauses (listes de litteraux entiers non nuls : `k` pour x_k, `-k` pour non x_k). Combine propagation unitaire et backtracking.",
+          "code": "(* FNC : int list list, litteraux entiers <> 0 *)\nlet simplifier lit fnc =\n  let neg = -lit in\n  List.filter_map (fun clause ->\n    if List.mem lit clause then None (* clause satisfaite *)\n    else Some (List.filter (fun l -> l <> neg) clause)\n  ) fnc\n\nlet rec trouver_unitaire = function\n  | [] -> None\n  | [l] :: _ -> Some l\n  | _ :: reste -> trouver_unitaire reste\n\nlet rec dpll fnc =\n  if fnc = [] then Some [] (* toutes les clauses sont satisfaites *)\n  else if List.exists (fun c -> c = []) fnc then None (* clause vide : conflit *)\n  else\n    match trouver_unitaire fnc with\n    | Some lit ->\n        (* Propagation unitaire : choix force *)\n        Option.map (fun valo -> lit :: valo) (dpll (simplifier lit fnc))\n    | None ->\n        let lit = List.hd (List.hd fnc) in\n        match dpll (simplifier lit fnc) with\n        | Some valo -> Some (lit :: valo)\n        | None ->\n            Option.map (fun valo -> (-lit) :: valo) (dpll (simplifier (-lit) fnc))"
+        },
+        {
+          "titre": "Plus court chemin simple dans un labyrinthe (C)",
+          "langage": "c",
+          "complexite_temps": "O(4^(n*m)) pire cas (elague par `dist >= *best`)",
+          "complexite_espace": "O(n * m)",
+          "explication": "Remarque concours : pour un plus court chemin non pondere en grille, BFS en O(n*m) est optimal ; le backtracking sert surtout si des contraintes globales sur le chemin sont imposees (passer par des checkpoints, pas de cycles, etc.).",
+          "code": "#include <stdbool.h>\n\n#define MAX_N 50\n\nstatic const int DR[4] = {-1, 1, 0, 0};\nstatic const int DC[4] = {0, 0, -1, 1};\n\n/* Chemin simple le plus court dans une grille (0 = libre, 1 = mur) */\nvoid plus_court_chemin(const int grille[MAX_N][MAX_N], bool vu[MAX_N][MAX_N],\n                       int n, int m, int r, int c, int er, int ec,\n                       int dist, int *best) {\n    if (dist >= *best) return; /* elagage par borne */\n    if (r == er && c == ec) {\n        *best = dist;\n        return;\n    }\n    vu[r][c] = true;\n    for (int d = 0; d < 4; d++) {\n        int nr = r + DR[d];\n        int nc = c + DC[d];\n        if (nr >= 0 && nr < n && nc >= 0 && nc < m &&\n            grille[nr][nc] == 0 && !vu[nr][nc]) {\n            plus_court_chemin(grille, vu, n, m, nr, nc, er, ec, dist + 1, best);\n        }\n    }\n    vu[r][c] = false; /* restauration */\n}"
+        }
+      ]
+    },
+    {
+      "id": "mod_05_branch_and_bound",
+      "titre": "5. Optimisation : Separation et Evaluation (Branch & Bound)",
+      "resume": "Pour optimiser une fonction objectif sur un arbre de decision, on maintient la meilleure solution realisable connue (`best`) et on evalue a chaque noeud une borne optimiste (`borne_sup` en maximisation, `borne_inf` en minimisation). Si cette borne ne peut pas ameliorer `best`, on coupe tout le sous-arbre.",
+      "principe_sac_a_dos": [
+        "1. Trier les objets par ratio valeur/poids decroissant (comparaison exacte par produit en croix en `long long` pour eviter les erreurs flottantes).",
+        "2. Borne superieure : relaxation fractionnaire gloutonne (on autorise de fractionner le premier objet qui depasse la capacite restante).",
+        "3. Heuristique d'ordre : explorer '+objet' avant '-objet' pour elever rapidement `best` et maximiser les coupes.",
+        "4. Precaution IEEE-754 : pour des valeurs entieres, couper si `borne_sup + 1e-9 < best + 1`."
+      ],
+      "illustration_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 330\" font-family=\"monospace\">\n  <rect width=\"660\" height=\"330\" fill=\"#f8fafc\" rx=\"10\"/>\n  <text x=\"330\" y=\"24\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">Branch &amp; Bound : Sac a dos 0/1 (cap=10) - A(4,40), B(7,42), C(5,25), D(3,12)</text>\n  <line x1=\"330\" y1=\"68\" x2=\"200\" y2=\"128\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <line x1=\"330\" y1=\"68\" x2=\"495\" y2=\"128\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"200\" y1=\"158\" x2=\"90\" y2=\"218\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"200\" y1=\"158\" x2=\"290\" y2=\"218\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <line x1=\"290\" y1=\"248\" x2=\"210\" y2=\"292\" stroke=\"#16a34a\" stroke-width=\"2.5\"/>\n  <line x1=\"290\" y1=\"248\" x2=\"385\" y2=\"292\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <text x=\"245\" y=\"92\" font-size=\"10\" fill=\"#1d4ed8\">+A</text><text x=\"425\" y=\"92\" font-size=\"10\" fill=\"#991b1b\">-A</text>\n  <text x=\"125\" y=\"182\" font-size=\"10\" fill=\"#991b1b\">+B</text><text x=\"258\" y=\"182\" font-size=\"10\" fill=\"#1d4ed8\">-B</text>\n  <text x=\"230\" y=\"270\" font-size=\"10\" fill=\"#15803d\">+C</text><text x=\"350\" y=\"270\" font-size=\"10\" fill=\"#991b1b\">-C</text>\n  <rect x=\"255\" y=\"42\" width=\"150\" height=\"36\" rx=\"6\" fill=\"#1e293b\"/><text x=\"330\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" fill=\"#fff\">p=0, v=0, ub=76</text>\n  <rect x=\"125\" y=\"128\" width=\"150\" height=\"36\" rx=\"6\" fill=\"#2563eb\"/><text x=\"200\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" fill=\"#fff\">p=4, v=40, ub=76</text>\n  <rect x=\"420\" y=\"128\" width=\"160\" height=\"36\" rx=\"6\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"500\" y=\"144\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#991b1b\">ELAGUE (ub=57)</text>\n  <text x=\"500\" y=\"157\" text-anchor=\"middle\" font-size=\"9\" fill=\"#991b1b\">&lt; best+1 (66)</text>\n  <rect x=\"18\" y=\"218\" width=\"144\" height=\"36\" rx=\"6\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"90\" y=\"240\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#991b1b\">p=11 &gt; 10 (COUPE)</text>\n  <rect x=\"215\" y=\"218\" width=\"150\" height=\"36\" rx=\"6\" fill=\"#2563eb\"/><text x=\"290\" y=\"240\" text-anchor=\"middle\" font-size=\"10\" fill=\"#fff\">p=4, v=40, ub=69</text>\n  <rect x=\"120\" y=\"284\" width=\"175\" height=\"36\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"2.5\"/>\n  <text x=\"207\" y=\"300\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#166534\">OPTIMAL: {A, C}</text>\n  <text x=\"207\" y=\"313\" text-anchor=\"middle\" font-size=\"9\" fill=\"#166534\">p=9, v=65 (best=65)</text>\n  <rect x=\"315\" y=\"284\" width=\"165\" height=\"36\" rx=\"6\" fill=\"#fecaca\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"397\" y=\"300\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#991b1b\">ELAGUE (ub=52)</text>\n  <text x=\"397\" y=\"313\" text-anchor=\"middle\" font-size=\"9\" fill=\"#991b1b\">&lt; best+1 (66)</text>\n</svg>",
+      "animation_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 330\" font-family=\"monospace\">\n  <rect width=\"660\" height=\"330\" fill=\"#0f172a\" rx=\"10\"/>\n  <text x=\"330\" y=\"24\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"bold\" fill=\"#f8fafc\">Animation Branch &amp; Bound : Ordre de visite et elagage par borne</text>\n  <line x1=\"330\" y1=\"60\" x2=\"200\" y2=\"146\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <line x1=\"330\" y1=\"60\" x2=\"500\" y2=\"146\" stroke=\"#ef4444\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"200\" y1=\"146\" x2=\"90\" y2=\"236\" stroke=\"#ef4444\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"200\" y1=\"146\" x2=\"290\" y2=\"236\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <line x1=\"290\" y1=\"236\" x2=\"207\" y2=\"302\" stroke=\"#22c55e\" stroke-width=\"2.5\"/>\n  <line x1=\"290\" y1=\"236\" x2=\"397\" y2=\"302\" stroke=\"#ef4444\" stroke-width=\"2\" stroke-dasharray=\"5,4\"/>\n  <rect x=\"255\" y=\"42\" width=\"150\" height=\"36\" rx=\"6\" fill=\"#1e293b\" stroke=\"#94a3b8\"/><text x=\"330\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" fill=\"#fff\">p=0, v=0, ub=76</text>\n  <rect x=\"125\" y=\"128\" width=\"150\" height=\"36\" rx=\"6\" fill=\"#1e3a8a\" stroke=\"#60a5fa\"/><text x=\"200\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" fill=\"#fff\">+A: p=4 v=40 ub=76</text>\n  <rect x=\"420\" y=\"128\" width=\"160\" height=\"36\" rx=\"6\" fill=\"#450a0a\" stroke=\"#ef4444\"/><text x=\"500\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" fill=\"#fca5a5\">-A: ub=57 &lt; 66 X</text>\n  <rect x=\"18\" y=\"218\" width=\"144\" height=\"36\" rx=\"6\" fill=\"#450a0a\" stroke=\"#ef4444\"/><text x=\"90\" y=\"240\" text-anchor=\"middle\" font-size=\"10\" fill=\"#fca5a5\">+B: p=11 &gt; 10 X</text>\n  <rect x=\"215\" y=\"218\" width=\"150\" height=\"36\" rx=\"6\" fill=\"#1e3a8a\" stroke=\"#60a5fa\"/><text x=\"290\" y=\"240\" text-anchor=\"middle\" font-size=\"10\" fill=\"#fff\">-B: p=4 v=40 ub=69</text>\n  <rect x=\"120\" y=\"284\" width=\"175\" height=\"36\" rx=\"6\" fill=\"#052e16\" stroke=\"#22c55e\" stroke-width=\"2\"/><text x=\"207\" y=\"306\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#86efac\">+C: BEST=65 {A,C}</text>\n  <rect x=\"315\" y=\"284\" width=\"165\" height=\"36\" rx=\"6\" fill=\"#450a0a\" stroke=\"#ef4444\"/><text x=\"397\" y=\"306\" text-anchor=\"middle\" font-size=\"10\" fill=\"#fca5a5\">-C: ub=52 &lt; 66 X</text>\n  <circle r=\"10\" fill=\"#facc15\" stroke=\"#fff\" stroke-width=\"2\">\n    <animateMotion dur=\"9s\" repeatCount=\"indefinite\"\n      path=\"M330,60 L200,146 L90,236 L200,146 L290,236 L207,302 L290,236 L397,302 L290,236 L200,146 L330,60 L500,146 L330,60\"/>\n  </circle>\n</svg>",
+      "animation_trace": {
+        "capacite": 10,
+        "objets_tries": [
+          {
+            "nom": "A",
+            "poids": 4,
+            "valeur": 40,
+            "ratio": 10.0
+          },
+          {
+            "nom": "B",
+            "poids": 7,
+            "valeur": 42,
+            "ratio": 6.0
+          },
+          {
+            "nom": "C",
+            "poids": 5,
+            "valeur": 25,
+            "ratio": 5.0
+          },
+          {
+            "nom": "D",
+            "poids": 3,
+            "valeur": 12,
+            "ratio": 4.0
+          }
+        ],
+        "valeur_optimale": 65,
+        "selection_optimale": [
+          "A",
+          "C"
+        ],
+        "frames": [
+          {
+            "noeud": 1,
+            "parent": null,
+            "branche": "racine",
+            "idx": 0,
+            "poids": 0,
+            "valeur": 0,
+            "borne_sup": 76.0,
+            "best": 0,
+            "selection": [],
+            "action": "explorer"
+          },
+          {
+            "noeud": 2,
+            "parent": 1,
+            "branche": "+A",
+            "idx": 1,
+            "poids": 4,
+            "valeur": 40,
+            "borne_sup": 76.0,
+            "best": 40,
+            "selection": [
+              "A"
+            ],
+            "action": "nouveau_best"
+          },
+          {
+            "noeud": 3,
+            "parent": 2,
+            "branche": "+B",
+            "idx": 2,
+            "poids": 11,
+            "valeur": 82,
+            "borne_sup": null,
+            "best": 40,
+            "selection": [
+              "A",
+              "B"
+            ],
+            "action": "elaguer_capacite"
+          },
+          {
+            "noeud": 4,
+            "parent": 2,
+            "branche": "-B",
+            "idx": 2,
+            "poids": 4,
+            "valeur": 40,
+            "borne_sup": 69.0,
+            "best": 40,
+            "selection": [
+              "A"
+            ],
+            "action": "explorer"
+          },
+          {
+            "noeud": 5,
+            "parent": 4,
+            "branche": "+C",
+            "idx": 3,
+            "poids": 9,
+            "valeur": 65,
+            "borne_sup": 69.0,
+            "best": 65,
+            "selection": [
+              "A",
+              "C"
+            ],
+            "action": "nouveau_best"
+          },
+          {
+            "noeud": 6,
+            "parent": 5,
+            "branche": "+D",
+            "idx": 4,
+            "poids": 12,
+            "valeur": 77,
+            "borne_sup": null,
+            "best": 65,
+            "selection": [
+              "A",
+              "C",
+              "D"
+            ],
+            "action": "elaguer_capacite"
+          },
+          {
+            "noeud": 7,
+            "parent": 5,
+            "branche": "-D",
+            "idx": 4,
+            "poids": 9,
+            "valeur": 65,
+            "borne_sup": 65.0,
+            "best": 65,
+            "selection": [
+              "A",
+              "C"
+            ],
+            "action": "feuille"
+          },
+          {
+            "noeud": 8,
+            "parent": 4,
+            "branche": "-C",
+            "idx": 3,
+            "poids": 4,
+            "valeur": 40,
+            "borne_sup": 52.0,
+            "best": 65,
+            "selection": [
+              "A"
+            ],
+            "action": "elaguer_borne"
+          },
+          {
+            "noeud": 9,
+            "parent": 1,
+            "branche": "-A",
+            "idx": 1,
+            "poids": 0,
+            "valeur": 0,
+            "borne_sup": 57.0,
+            "best": 65,
+            "selection": [],
+            "action": "elaguer_borne"
+          }
+        ]
+      },
+      "comparatif_paradigmes": [
+        {
+          "paradigme": "Backtracking pur",
+          "cas_ideal": "Decision / Enumeration / CSP (N-Reines, Sudoku, k-coloration)",
+          "garantie": "Exacte",
+          "point_faible": "Exponentiel sans elagage"
+        },
+        {
+          "paradigme": "Branch & Bound",
+          "cas_ideal": "Optimisation combinatoire avec bonne borne optimiste (Sac a dos grande capacite, TSP)",
+          "garantie": "Exacte",
+          "point_faible": "Depend fortement de la qualite de la borne"
+        },
+        {
+          "paradigme": "Algorithme glouton",
+          "cas_ideal": "Propriete de choix glouton prouvee (rendu canonique, Huffman, Kruskal, fractionnaire)",
+          "garantie": "Exacte si prouvee, sinon heuristique",
+          "point_faible": "Souvent sous-optimal (ex. sac a dos 0/1)"
+        },
+        {
+          "paradigme": "Programmation dynamique",
+          "cas_ideal": "Chevauchement massif de sous-problemes (sac a dos W modere, LCS, Floyd-Warshall)",
+          "garantie": "Exacte",
+          "point_faible": "Memoire parfois trop grande (ex. W = 10^9)"
+        },
+        {
+          "paradigme": "A* (Best-First)",
+          "cas_ideal": "Plus court chemin avec heuristique admissible et coherente",
+          "garantie": "Exacte",
+          "point_faible": "Consommation memoire (file de priorite)"
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "titre": "Sac a dos 0/1 par Branch & Bound avec selection optimale (C)",
+          "langage": "c",
+          "complexite_temps": "O(n * 2^n) pire cas, tres efficace en pratique",
+          "complexite_espace": "O(n)",
+          "explication": "Execute et verifie : `Optimal = 65 : A C` (cap=10).",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\ntypedef struct {\n    const char *nom;\n    int poids;\n    int valeur;\n    double ratio;\n} Objet;\n\nstatic int cmp_ratio_desc(const void *a, const void *b) {\n    const Objet *x = (const Objet *)a;\n    const Objet *y = (const Objet *)b;\n    /* Produit en croix exact : evite toute imprecision flottante dans le tri */\n    long long lhs = (long long)y->valeur * (long long)x->poids;\n    long long rhs = (long long)x->valeur * (long long)y->poids;\n    return (lhs > rhs) - (lhs < rhs);\n}\n\nstatic double borne_sup(const Objet obj[], int n, int idx, int p, int v, int cap) {\n    double b = (double)v;\n    int rem = cap - p;\n    for (int i = idx; i < n && rem > 0; i++) {\n        if (obj[i].poids <= rem) {\n            rem -= obj[i].poids;\n            b += (double)obj[i].valeur;\n        } else {\n            b += (double)rem * ((double)obj[i].valeur / (double)obj[i].poids);\n            rem = 0;\n        }\n    }\n    return b;\n}\n\nstatic void bnb_rec(const Objet obj[], int n, int idx, int p, int v, int cap,\n                    bool cur[], bool best_sel[], int *best_val) {\n    if (v > *best_val) {\n        *best_val = v;\n        for (int i = 0; i < n; i++) best_sel[i] = cur[i];\n    }\n    if (idx == n) return;\n    if (borne_sup(obj, n, idx, p, v, cap) + 1e-9 < (double)(*best_val + 1)) return;\n\n    if (p + obj[idx].poids <= cap) {\n        cur[idx] = true;\n        bnb_rec(obj, n, idx + 1, p + obj[idx].poids, v + obj[idx].valeur,\n                cap, cur, best_sel, best_val);\n        cur[idx] = false;\n    }\n    bnb_rec(obj, n, idx + 1, p, v, cap, cur, best_sel, best_val);\n}\n\nint main(void) {\n    Objet obj[4] = {\n        {\"A\", 4, 40, 10.0},\n        {\"B\", 7, 42, 6.0},\n        {\"C\", 5, 25, 5.0},\n        {\"D\", 3, 12, 4.0}\n    };\n    int n = 4, cap = 10, best_val = 0;\n    bool cur[4] = {false}, best_sel[4] = {false};\n\n    qsort(obj, (size_t)n, sizeof(Objet), cmp_ratio_desc);\n    bnb_rec(obj, n, 0, 0, 0, cap, cur, best_sel, &best_val);\n\n    printf(\"Optimal = %d : \", best_val);\n    for (int i = 0; i < n; i++) if (best_sel[i]) printf(\"%s \", obj[i].nom);\n    printf(\"\\n\"); /* Optimal = 65 : A C */\n    return 0;\n}"
+        },
+        {
+          "titre": "Sac a dos 0/1 par Branch & Bound (OCaml)",
+          "langage": "ocaml",
+          "complexite_temps": "O(n * 2^n) pire cas",
+          "complexite_espace": "O(n)",
+          "explication": "Trie automatiquement les objets par ratio exact decroissant et retourne `(meilleure_valeur, selection_indices)`.",
+          "code": "let sac_a_dos_bnb items cap =\n  let n = Array.length items in\n  let arr = Array.copy items in\n  Array.sort (fun (w1, v1) (w2, v2) -> compare (v2 * w1) (v1 * w2)) arr;\n  let best = ref 0 in\n  let best_sel = ref [] in\n  let borne_sup idx p v =\n    let rem = ref (cap - p) in\n    let b = ref (float_of_int v) in\n    let i = ref idx in\n    while !i < n && !rem > 0 do\n      let (wi, vi) = arr.(!i) in\n      if wi <= !rem then begin\n        rem := !rem - wi;\n        b := !b +. float_of_int vi\n      end else begin\n        b := !b +. float_of_int !rem *. (float_of_int vi /. float_of_int wi);\n        rem := 0\n      end;\n      incr i\n    done;\n    !b\n  in\n  let rec aux idx p v sel =\n    if v > !best then begin best := v; best_sel := List.rev sel end;\n    if idx < n && borne_sup idx p v +. 1e-9 >= float_of_int (!best + 1) then begin\n      let (wi, vi) = arr.(idx) in\n      if p + wi <= cap then aux (idx + 1) (p + wi) (v + vi) ((wi, vi) :: sel);\n      aux (idx + 1) p v sel\n    end\n  in\n  aux 0 0 0 [];\n  (!best, !best_sel)"
+        },
+        {
+          "titre": "Voyageur de commerce (TSP) exact par Branch & Bound (C)",
+          "langage": "c",
+          "complexite_temps": "O(n!) pire cas, elague par somme des aretes sortantes minimales",
+          "complexite_espace": "O(n)",
+          "explication": "Borne admissible prouvee : tout tour restant quitte `cur` et chacun des sommets non encore visites au moins une fois. Teste sur instance 4 villes -> `TSP opt=80 path=0->1->3->2->0`.",
+          "code": "#include <limits.h>\n#include <stdbool.h>\n\n#define MAX_TSP 20\n\n/* Precondition : dist >= 0, min_out[u] = min_{w != u} dist[u][w],\n * appel initial avec cur=0, nb_visites=1, cout_cur=0, vu[0]=true, chemin[0]=0 */\nstatic int borne_inf_tsp(int n, const bool vu[], const int min_out[],\n                         int cur, int cout_cur) {\n    int b = cout_cur + min_out[cur];\n    for (int v = 0; v < n; v++) {\n        if (!vu[v]) b += min_out[v];\n    }\n    return b;\n}\n\nvoid tsp_bnb(int n, const int dist[MAX_TSP][MAX_TSP], const int min_out[],\n             int cur, int nb_visites, int cout_cur, bool vu[],\n             int chemin[], int best_chemin[], int *best_cout) {\n    if (nb_visites == n) {\n        int total = cout_cur + dist[cur][0];\n        if (total < *best_cout) {\n            *best_cout = total;\n            for (int i = 0; i < n; i++) best_chemin[i] = chemin[i];\n        }\n        return;\n    }\n    if (borne_inf_tsp(n, vu, min_out, cur, cout_cur) >= *best_cout) return;\n\n    for (int next = 1; next < n; next++) {\n        if (!vu[next] && dist[cur][next] < INT_MAX / 4) {\n            vu[next] = true;\n            chemin[nb_visites] = next;\n            tsp_bnb(n, dist, min_out, next, nb_visites + 1,\n                    cout_cur + dist[cur][next], vu, chemin, best_chemin, best_cout);\n            vu[next] = false;\n        }\n    }\n}"
+        }
+      ]
+    },
+    {
+      "id": "mod_06_heuristiques_optimisations",
+      "titre": "6. Optimisations avancees, heuristiques et Meet-in-the-Middle",
+      "resume": "Transformer un algorithme exponentiel naif en un solveur rapide grace a la casse de symetries, l'ordonnancement intelligent (MRV / fail-first), le compactage binaire et la rencontre au milieu.",
+      "techniques_cles": [
+        {
+          "technique": "MRV (Minimum Remaining Values / fail-first)",
+          "effet": "Choisir d'abord la variable ayant le moins de valeurs legales -> detecte les impasses tres haut dans l'arbre (gain massif sur Sudoku, coloriage)."
+        },
+        {
+          "technique": "Casse de symetries",
+          "effet": "Imposer un ordre canonique (ex. partitions decroissantes, `col[0] = 1` en k-coloration, premiere reine dans `[0, n/2[` pour N-Reines paire)."
+        },
+        {
+          "technique": "Propagation de contraintes (Forward Checking / Unit Propagation)",
+          "effet": "Supprimer les valeurs incompatibles des voisins des qu'un choix est fait (ex. DPLL en SAT)."
+        },
+        {
+          "technique": "Meet-in-the-Middle",
+          "effet": "Couper l'ensemble de taille n en deux moities n/2 : enumere les deux moities en O(2^(n/2)) et combine en deux pointeurs -> ramene n=40 de 10^12 a 10^6."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "titre": "Meet-in-the-Middle pour Subset Sum (C) - gere les entiers negatifs",
+          "langage": "c",
+          "complexite_temps": "O(n * 2^(n/2))",
+          "complexite_espace": "O(2^(n/2))",
+          "explication": "Execute et verifie : `{3, 34, -4, 12, 5, 2, 19, -7}`, cible 20 -> `OUI` (19+5-4=20).",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n\nstatic int cmp_ll(const void *a, const void *b) {\n    long long x = *(const long long *)a;\n    long long y = *(const long long *)b;\n    return (x > y) - (x < y);\n}\n\nstatic void remplir_sommes(const long long a[], int debut, int len, long long out[]) {\n    int total = 1 << len;\n    for (int mask = 0; mask < total; mask++) {\n        long long s = 0;\n        for (int i = 0; i < len; i++) {\n            if ((mask >> i) & 1) s += a[debut + i];\n        }\n        out[mask] = s;\n    }\n}\n\n/* Subset Sum en O(n * 2^(n/2)) : fonctionne meme avec entiers negatifs */\nbool subset_sum_mitm(const long long a[], int n, long long cible) {\n    int n1 = n / 2;\n    int n2 = n - n1;\n    int sz1 = 1 << n1;\n    int sz2 = 1 << n2;\n    long long *s1 = malloc((size_t)sz1 * sizeof(long long));\n    long long *s2 = malloc((size_t)sz2 * sizeof(long long));\n    if (!s1 || !s2) { free(s1); free(s2); return false; }\n\n    remplir_sommes(a, 0, n1, s1);\n    remplir_sommes(a, n1, n2, s2);\n    qsort(s1, (size_t)sz1, sizeof(long long), cmp_ll);\n    qsort(s2, (size_t)sz2, sizeof(long long), cmp_ll);\n\n    int i = 0, j = sz2 - 1;\n    bool trouve = false;\n    while (i < sz1 && j >= 0) {\n        long long sum = s1[i] + s2[j];\n        if (sum == cible) { trouve = true; break; }\n        if (sum < cible) i++;\n        else j--;\n    }\n    free(s1);\n    free(s2);\n    return trouve;\n}\n\nint main(void) {\n    long long a[] = {3, 34, -4, 12, 5, 2, 19, -7};\n    printf(\"cible 20 -> %s\\n\", subset_sum_mitm(a, 8, 20) ? \"OUI\" : \"NON\");\n    return 0;\n}"
+        },
+        {
+          "titre": "Meet-in-the-Middle pour Subset Sum (OCaml)",
+          "langage": "ocaml",
+          "complexite_temps": "O(n * 2^(n/2))",
+          "complexite_espace": "O(2^(n/2))",
+          "explication": "Enumere toutes les sommes des deux moities, trie et applique la recherche a deux pointeurs.",
+          "code": "let toutes_sommes a debut len =\n  let total = 1 lsl len in\n  let out = Array.make total 0 in\n  for mask = 0 to total - 1 do\n    let s = ref 0 in\n    for i = 0 to len - 1 do\n      if (mask lsr i) land 1 = 1 then s := !s + a.(debut + i)\n    done;\n    out.(mask) <- !s\n  done;\n  out\n\nlet subset_sum_mitm a cible =\n  let n = Array.length a in\n  let n1 = n / 2 in\n  let n2 = n - n1 in\n  let s1 = toutes_sommes a 0 n1 in\n  let s2 = toutes_sommes a n1 n2 in\n  Array.sort compare s1;\n  Array.sort compare s2;\n  let i = ref 0 in\n  let j = ref (Array.length s2 - 1) in\n  let trouve = ref false in\n  while not !trouve && !i < Array.length s1 && !j >= 0 do\n    let sum = s1.(!i) + s2.(!j) in\n    if sum = cible then trouve := true\n    else if sum < cible then incr i\n    else decr j\n  done;\n  !trouve"
+        }
+      ]
+    },
+    {
+      "id": "mod_07_concours_pieges_exercices",
+      "titre": "7. Pieges classiques MP2I et exercices corriges complets",
+      "resume": "Repertoire des erreurs fatales aux ecrits/oraux et 5 problemes classiques integralement corriges avec code.",
+      "pieges_frequents": [
+        {
+          "piege": "Oublier `annuler` (undo) avant un `return` anticipe",
+          "symptome": "Etat corrompu lors d'un backtrack ulterieur.",
+          "fix": "Restaurer avant chaque sortie ou centraliser la restauration apres l'appel recursif."
+        },
+        {
+          "piege": "Aliasing de tableau mutable en OCaml",
+          "symptome": "Toutes les solutions stockees dans la liste deviennent identiques.",
+          "fix": "Toujours faire `Array.copy` lors de la capture d'une solution."
+        },
+        {
+          "piege": "Comparateur `qsort` naif `return *(int*)a - *(int*)b;`",
+          "symptome": "Debordement d'entier (UB en C) sur grandes valeurs.",
+          "fix": "Utiliser `(x > y) - (x < y)` ou un produit en croix en `long long`."
+        },
+        {
+          "piege": "Indice negatif sur diagonale descendante `l - col`",
+          "symptome": "Acces hors tableau (segfault).",
+          "fix": "Decaler de `+(n - 1)` pour obtenir `[0, 2n - 2]`."
+        },
+        {
+          "piege": "Elagage non valide sur entiers negatifs",
+          "symptome": "Reponse fausse sur Subset Sum (`s > cible` coupe alors qu'un nombre negatif suivait).",
+          "fix": "Verifier explicitement la positivite dans l'enonce, sinon utiliser Meet-in-the-Middle."
+        }
+      ],
+      "blocs_de_code": [
+        {
+          "titre": "Exercice 1 (Moyen) - Parcours du cavalier avec heuristique de Warnsdorff (C)",
+          "langage": "c",
+          "complexite_temps": "O(n^2) en pratique sur petits/moyens echiquiers (pire cas exponentiel)",
+          "complexite_espace": "O(n^2)",
+          "explication": "Priorise la case accessible ayant le moins de sorties futures. Execute et verifie : `Parcours 6x6 trouve ? OUI`.",
+          "code": "#include <stdio.h>\n#include <stdbool.h>\n\nstatic const int DX[8] = {2, 1, -1, -2, -2, -1, 1, 2};\nstatic const int DY[8] = {1, 2, 2, 1, -1, -2, -2, -1};\n\nstatic bool dans_grille(int n, int x, int y) {\n    return x >= 0 && x < n && y >= 0 && y < n;\n}\n\nstatic int degre_sortie(int n, int x, int y, const int board[8][8]) {\n    int cnt = 0;\n    for (int d = 0; d < 8; d++) {\n        int nx = x + DX[d], ny = y + DY[d];\n        if (dans_grille(n, nx, ny) && board[nx][ny] == -1) cnt++;\n    }\n    return cnt;\n}\n\n/* Precondition : 1 <= n <= 8 */\nbool cavalier_warnsdorff(int n, int x, int y, int step, int board[8][8]) {\n    if (step == n * n) return true;\n    int cand_x[8], cand_y[8], cand_deg[8], nb = 0;\n    for (int d = 0; d < 8; d++) {\n        int nx = x + DX[d], ny = y + DY[d];\n        if (dans_grille(n, nx, ny) && board[nx][ny] == -1) {\n            cand_x[nb] = nx;\n            cand_y[nb] = ny;\n            cand_deg[nb] = degre_sortie(n, nx, ny, board);\n            nb++;\n        }\n    }\n    for (int i = 0; i < nb; i++) {\n        for (int j = i + 1; j < nb; j++) {\n            if (cand_deg[j] < cand_deg[i]) {\n                int td = cand_deg[i]; cand_deg[i] = cand_deg[j]; cand_deg[j] = td;\n                int tx = cand_x[i]; cand_x[i] = cand_x[j]; cand_x[j] = tx;\n                int ty = cand_y[i]; cand_y[i] = cand_y[j]; cand_y[j] = ty;\n            }\n        }\n    }\n    for (int i = 0; i < nb; i++) {\n        board[cand_x[i]][cand_y[i]] = step;\n        if (cavalier_warnsdorff(n, cand_x[i], cand_y[i], step + 1, board)) return true;\n        board[cand_x[i]][cand_y[i]] = -1;\n    }\n    return false;\n}\n\nint main(void) {\n    int n = 6, board[8][8];\n    for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) board[i][j] = -1;\n    board[0][0] = 0;\n    printf(\"Parcours 6x6 trouve ? %s\\n\", cavalier_warnsdorff(n, 0, 0, 1, board) ? \"OUI\" : \"NON\");\n    return 0;\n}"
+        },
+        {
+          "titre": "Exercice 2 (Classique) - Decoupage en palindromes : DP + Backtracking (C)",
+          "langage": "c",
+          "complexite_temps": "O(n^2 + n * 2^n)",
+          "complexite_espace": "O(n^2)",
+          "explication": "Precalcul DP de `pal[i][j]` en O(n^2). Execute et verifie sur `\"aaba\"` -> `a | a | b | a`, `a | aba`, `aa | b | a`.",
+          "code": "#include <stdio.h>\n#include <string.h>\n#include <stdbool.h>\n\n#define MAX_LEN 64\n\nstatic void precalcul_pal(const char *s, int n, bool pal[MAX_LEN][MAX_LEN]) {\n    for (int len = 1; len <= n; len++) {\n        for (int i = 0; i + len - 1 < n; i++) {\n            int j = i + len - 1;\n            pal[i][j] = (s[i] == s[j]) && (len <= 2 || pal[i + 1][j - 1]);\n        }\n    }\n}\n\nvoid decouper_pal(const char *s, int n, int start,\n                  const bool pal[MAX_LEN][MAX_LEN],\n                  int coupes[], int nb_coupes) {\n    if (start == n) {\n        int prev = 0;\n        for (int k = 0; k < nb_coupes; k++) {\n            for (int i = prev; i <= coupes[k]; i++) putchar(s[i]);\n            if (k + 1 < nb_coupes) printf(\" | \");\n            prev = coupes[k] + 1;\n        }\n        putchar('\\n');\n        return;\n    }\n    for (int end = start; end < n; end++) {\n        if (pal[start][end]) {\n            coupes[nb_coupes] = end;\n            decouper_pal(s, n, end + 1, pal, coupes, nb_coupes + 1);\n        }\n    }\n}\n\nint main(void) {\n    const char *s = \"aaba\";\n    int n = (int)strlen(s);\n    bool pal[MAX_LEN][MAX_LEN] = {{false}};\n    int coupes[MAX_LEN];\n    precalcul_pal(s, n, pal);\n    decouper_pal(s, n, 0, pal, coupes, 0);\n    return 0;\n}"
+        },
+        {
+          "titre": "Exercice 3 (Moyen) - Recherche d'un mot dans une grille 8-connexe (Boggle, C)",
+          "langage": "c",
+          "complexite_temps": "O(H * W * 8^L) pire cas",
+          "complexite_espace": "O(H * W + L)",
+          "explication": "Chaque case ne peut etre utilisee qu'une fois dans un meme mot (marquage `vu[r][c]` + restauration).",
+          "code": "#include <stdbool.h>\n\n#define MAX_G 20\n\nstatic const int DR8[8] = {-1,-1,-1,0,0,1,1,1};\nstatic const int DC8[8] = {-1,0,1,-1,1,-1,0,1};\n\nstatic bool dfs_mot(const char g[MAX_G][MAX_G], bool vu[MAX_G][MAX_G],\n                    int h, int w, int r, int c, const char *mot, int idx) {\n    if (g[r][c] != mot[idx]) return false;\n    if (mot[idx + 1] == '\\0') return true;\n\n    vu[r][c] = true;\n    for (int d = 0; d < 8; d++) {\n        int nr = r + DR8[d], nc = c + DC8[d];\n        if (nr >= 0 && nr < h && nc >= 0 && nc < w && !vu[nr][nc]) {\n            if (dfs_mot(g, vu, h, w, nr, nc, mot, idx + 1)) {\n                vu[r][c] = false;\n                return true;\n            }\n        }\n    }\n    vu[r][c] = false;\n    return false;\n}\n\nbool mot_present(const char g[MAX_G][MAX_G], int h, int w, const char *mot) {\n    if (mot[0] == '\\0') return true;\n    bool vu[MAX_G][MAX_G] = {{false}};\n    for (int r = 0; r < h; r++) {\n        for (int c = 0; c < w; c++) {\n            if (dfs_mot(g, vu, h, w, r, c, mot, 0)) return true;\n        }\n    }\n    return false;\n}"
+        },
+        {
+          "titre": "Exercice 4 (Moyen) - Cryptarithme SEND + MORE = MONEY (C)",
+          "langage": "c",
+          "complexite_temps": "O(10! / 2!) reduit par contraintes de tete et retenue",
+          "complexite_espace": "O(1)",
+          "explication": "Execute et verifie : `9567 + 1085 = 10652`.",
+          "code": "#include <stdio.h>\n#include <stdbool.h>\n\n/* Resout SEND + MORE = MONEY (8 lettres : S,E,N,D,M,O,R,Y) */\nbool resoudre_send_more_money(int idx, int val[8], bool used[10]) {\n    if (idx == 8) {\n        int S=val[0], E=val[1], N=val[2], D=val[3];\n        int M=val[4], O=val[5], R=val[6], Y=val[7];\n        int send  = 1000*S + 100*E + 10*N + D;\n        int more  = 1000*M + 100*O + 10*R + E;\n        int money = 10000*M + 1000*O + 100*N + 10*E + Y;\n        if (send + more == money) {\n            printf(\"%d + %d = %d\\n\", send, more, money);\n            return true;\n        }\n        return false;\n    }\n    int start = (idx == 0 || idx == 4) ? 1 : 0;\n    for (int d = start; d <= 9; d++) {\n        if (!used[d]) {\n            if (idx == 4 && d != 1) continue; /* retenue max => M = 1 */\n            used[d] = true;\n            val[idx] = d;\n            if (resoudre_send_more_money(idx + 1, val, used)) return true;\n            used[d] = false;\n        }\n    }\n    return false;\n}\n\nint main(void) {\n    int val[8] = {0};\n    bool used[10] = {false};\n    resoudre_send_more_money(0, val, used); /* 9567 + 1085 = 10652 */\n    return 0;\n}"
+        },
+        {
+          "titre": "Exercice 5 (Difficile) - Partition en 2 sous-ensembles de difference minimale (OCaml)",
+          "langage": "ocaml",
+          "complexite_temps": "O(2^n) avec elagage des que `diff = 0` ou borne optimiste",
+          "complexite_espace": "O(n)",
+          "explication": "Tri decroissant + somme suffixe `rem`: si `abs (s1 - s2) - rem >= !best`, aucune repartition des elements restants ne peut battre `!best`.",
+          "code": "let min_diff_partition t =\n  let n = Array.length t in\n  let a = Array.copy t in\n  Array.sort (fun x y -> compare y x) a;\n  let suffix = Array.make (n + 1) 0 in\n  for i = n - 1 downto 0 do\n    suffix.(i) <- suffix.(i + 1) + a.(i)\n  done;\n  let best = ref max_int in\n  let rec aux i s1 s2 =\n    if !best = 0 then ()\n    else if i = n then\n      let d = abs (s1 - s2) in\n      if d < !best then best := d\n    else if abs (s1 - s2) - suffix.(i) < !best then begin\n      (* Casse de symetrie : au niveau 0 on place a.(0) uniquement dans s1 *)\n      aux (i + 1) (s1 + a.(i)) s2;\n      if i > 0 then aux (i + 1) s1 (s2 + a.(i))\n    end\n  in\n  aux 0 0 0;\n  !best"
+        }
+      ]
+    }
+  ]
+}

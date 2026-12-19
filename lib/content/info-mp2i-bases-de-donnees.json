@@ -1,0 +1,1336 @@
+{
+  "meta": {
+    "titre": "Bases de donnees relationnelles — Informatique MP2I",
+    "niveau": "CPGE MP2I (socle commun MP2I/MPI + complements concours/TP)",
+    "version": "1.0.0",
+    "date_verification": "2026-12-20",
+    "sgbd_reference": "SQLite 3.40.1 (syntaxe SQL standard compatible)",
+    "autonome": true,
+    "notes_format": {
+      "blocs_de_code": "Tableaux d'objets { titre, langage, role, code, sortie_attendue?, explication } prets a executer ou colorer.",
+      "illustrations": "8 chaines SVG autonomes uniques (illustration_svg, animation_svg avec animations SMIL integrees) + 2 diagrammes Mermaid. Aucune dependance externe."
+    }
+  },
+  "sommaire": [
+    {
+      "id": 1,
+      "titre": "Modele relationnel, contraintes d'integrite et DDL/DML"
+    },
+    {
+      "id": 2,
+      "titre": "Algebre relationnelle et correspondance directe avec SQL"
+    },
+    {
+      "id": 3,
+      "titre": "Requetes SQL fondamentales (DQL) et logique ternaire de NULL"
+    },
+    {
+      "id": 4,
+      "titre": "Jointures SQL (internes, externes, auto-jointure, anti-jointure)"
+    },
+    {
+      "id": 5,
+      "titre": "Agregation, GROUP BY, HAVING et ordre logique d'execution"
+    },
+    {
+      "id": 6,
+      "titre": "Ensemblistes, CTE, sous-requetes correlees et division relationnelle"
+    },
+    {
+      "id": 7,
+      "titre": "Modification des donnees, vues et transactions ACID"
+    },
+    {
+      "id": 8,
+      "titre": "Conception, dependances fonctionnelles et normalisation (complement)"
+    },
+    {
+      "id": 9,
+      "titre": "Indexation B-arbre, cout des requetes et requetes preparees (Python / C)"
+    }
+  ],
+  "base_fil_rouge": {
+    "nom": "prepa_mp2i",
+    "description": "Base de gestion d'une classe de MP2I (5 tables) utilisee dans tous les blocs de code ; toutes les sorties attendues ont ete executees et verifiees dans SQLite.",
+    "animation_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 260\" width=\"820\" height=\"260\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <defs>\n    <marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n  </defs>\n  <rect width=\"820\" height=\"260\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"20\" y=\"28\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Schema relationnel prepa_mp2i — Integrite referentielle (PK -&gt; FK)</text>\n  <rect x=\"595\" y=\"12\" width=\"205\" height=\"24\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\"/>\n  <text x=\"697\" y=\"28\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#166534\">PRAGMA foreign_keys = ON</text>\n  <rect x=\"20\" y=\"60\" width=\"145\" height=\"90\" rx=\"8\" fill=\"#ffffff\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n  <rect x=\"20\" y=\"60\" width=\"145\" height=\"26\" rx=\"8\" fill=\"#1e293b\"/>\n  <text x=\"92\" y=\"78\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#ffffff\">Professeur</text>\n  <text x=\"30\" y=\"106\" font-size=\"11\" font-weight=\"bold\" fill=\"#b45309\">PK id_prof</text>\n  <text x=\"30\" y=\"124\" font-size=\"11\" fill=\"#334155\">   nom</text>\n  <text x=\"30\" y=\"142\" font-size=\"11\" fill=\"#334155\">   bureau (UNIQUE)</text>\n  <rect x=\"215\" y=\"60\" width=\"155\" height=\"106\" rx=\"8\" fill=\"#ffffff\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n  <rect x=\"215\" y=\"60\" width=\"155\" height=\"26\" rx=\"8\" fill=\"#1e293b\"/>\n  <text x=\"292\" y=\"78\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#ffffff\">Matiere</text>\n  <text x=\"225\" y=\"106\" font-size=\"11\" font-weight=\"bold\" fill=\"#b45309\">PK code_mat</text>\n  <text x=\"225\" y=\"124\" font-size=\"11\" fill=\"#334155\">   libelle</text>\n  <text x=\"225\" y=\"142\" font-size=\"11\" fill=\"#334155\">   coef (&gt; 0)</text>\n  <text x=\"225\" y=\"158\" font-size=\"11\" fill=\"#2563eb\">FK id_prof (NULL ok)</text>\n  <rect x=\"420\" y=\"55\" width=\"165\" height=\"122\" rx=\"8\" fill=\"#ffffff\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n  <rect x=\"420\" y=\"55\" width=\"165\" height=\"26\" rx=\"8\" fill=\"#1e293b\"/>\n  <text x=\"502\" y=\"73\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#ffffff\">Evaluation</text>\n  <text x=\"430\" y=\"101\" font-size=\"11\" font-weight=\"bold\" fill=\"#b45309\">PK id_eval</text>\n  <text x=\"430\" y=\"119\" font-size=\"11\" fill=\"#2563eb\">FK code_mat</text>\n  <text x=\"430\" y=\"137\" font-size=\"11\" fill=\"#334155\">   type_eval</text>\n  <text x=\"430\" y=\"155\" font-size=\"11\" fill=\"#334155\">   date_eval</text>\n  <text x=\"430\" y=\"170\" font-size=\"11\" fill=\"#334155\">   coef_eval</text>\n  <rect x=\"635\" y=\"55\" width=\"165\" height=\"90\" rx=\"8\" fill=\"#ffffff\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n  <rect x=\"635\" y=\"55\" width=\"165\" height=\"26\" rx=\"8\" fill=\"#0f766e\"/>\n  <text x=\"717\" y=\"73\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#ffffff\">Note (association)</text>\n  <text x=\"645\" y=\"101\" font-size=\"11\" font-weight=\"bold\" fill=\"#2563eb\">PK,FK id_eleve</text>\n  <text x=\"645\" y=\"119\" font-size=\"11\" font-weight=\"bold\" fill=\"#2563eb\">PK,FK id_eval</text>\n  <text x=\"645\" y=\"137\" font-size=\"11\" fill=\"#334155\">      valeur [0..20]</text>\n  <rect x=\"420\" y=\"188\" width=\"165\" height=\"62\" rx=\"8\" fill=\"#ffffff\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n  <rect x=\"420\" y=\"188\" width=\"165\" height=\"22\" rx=\"8\" fill=\"#1e293b\"/>\n  <text x=\"502\" y=\"203\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#ffffff\">Eleve</text>\n  <text x=\"430\" y=\"226\" font-size=\"11\" font-weight=\"bold\" fill=\"#b45309\">PK id_eleve</text>\n  <text x=\"430\" y=\"242\" font-size=\"11\" fill=\"#334155\">   nom, prenom, groupe</text>\n  <path d=\"M 165 102 L 215 154\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n  <path d=\"M 370 102 L 420 115\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n  <path d=\"M 585 97 L 635 115\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n  <path d=\"M 585 222 C 618 222 610 97 635 97\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n  <circle r=\"4\" fill=\"#ef4444\"><animateMotion dur=\"2.2s\" repeatCount=\"indefinite\" path=\"M 165 102 L 215 154\"/></circle>\n  <circle r=\"4\" fill=\"#ef4444\"><animateMotion dur=\"2.2s\" begin=\"0.4s\" repeatCount=\"indefinite\" path=\"M 370 102 L 420 115\"/></circle>\n  <circle r=\"4\" fill=\"#ef4444\"><animateMotion dur=\"2.2s\" begin=\"0.8s\" repeatCount=\"indefinite\" path=\"M 585 97 L 635 115\"/></circle>\n  <circle r=\"4\" fill=\"#ef4444\"><animateMotion dur=\"2.6s\" begin=\"0.2s\" repeatCount=\"indefinite\" path=\"M 585 222 C 618 222 610 97 635 97\"/></circle>\n</svg>",
+    "illustration_mermaid": "erDiagram\n    PROFESSEUR ||--o{ MATIERE : enseigne\n    MATIERE ||--o{ EVALUATION : comporte\n    ELEVE ||--o{ NOTE : obtient\n    EVALUATION ||--o{ NOTE : donne\n\n    PROFESSEUR { int id_prof PK\n text nom\n text bureau }\n    MATIERE { text code_mat PK\n text libelle\n int coef\n int id_prof FK }\n    ELEVE { int id_eleve PK\n text nom\n text prenom\n text classe\n text groupe_colle }\n    EVALUATION { int id_eval PK\n text code_mat FK\n text type_eval\n text date_eval\n int coef_eval }\n    NOTE { int id_eleve PK,FK\n int id_eval PK,FK\n real valeur }",
+    "jeu_de_donnees": {
+      "Professeur": [
+        {
+          "id_prof": 10,
+          "nom": "Moreau",
+          "bureau": "B201"
+        },
+        {
+          "id_prof": 11,
+          "nom": "Girard",
+          "bureau": "B204"
+        },
+        {
+          "id_prof": 12,
+          "nom": "Petit",
+          "bureau": "A105"
+        }
+      ],
+      "Matiere": [
+        {
+          "code_mat": "INFO",
+          "libelle": "Informatique",
+          "coef": 4,
+          "id_prof": 10
+        },
+        {
+          "code_mat": "MATH",
+          "libelle": "Mathematiques",
+          "coef": 6,
+          "id_prof": 11
+        },
+        {
+          "code_mat": "PHYS",
+          "libelle": "Physique",
+          "coef": 4,
+          "id_prof": 12
+        },
+        {
+          "code_mat": "SI",
+          "libelle": "Sciences Ind.",
+          "coef": 2,
+          "id_prof": null
+        }
+      ],
+      "Eleve": [
+        {
+          "id_eleve": 1,
+          "nom": "Benali",
+          "prenom": "Yasmine",
+          "classe": "MP2I",
+          "groupe_colle": "G1"
+        },
+        {
+          "id_eleve": 2,
+          "nom": "Martin",
+          "prenom": "Lucas",
+          "classe": "MP2I",
+          "groupe_colle": "G1"
+        },
+        {
+          "id_eleve": 3,
+          "nom": "Lefevre",
+          "prenom": "Chloe",
+          "classe": "MP2I",
+          "groupe_colle": "G2"
+        },
+        {
+          "id_eleve": 4,
+          "nom": "Diallo",
+          "prenom": "Moussa",
+          "classe": "MP2I",
+          "groupe_colle": "G2"
+        },
+        {
+          "id_eleve": 5,
+          "nom": "Durand",
+          "prenom": "Emma",
+          "classe": "MP2I",
+          "groupe_colle": null
+        }
+      ],
+      "Evaluation": [
+        {
+          "id_eval": 101,
+          "code_mat": "INFO",
+          "type_eval": "DS",
+          "date_eval": "2026-10-12",
+          "coef_eval": 2
+        },
+        {
+          "id_eval": 102,
+          "code_mat": "INFO",
+          "type_eval": "DM",
+          "date_eval": "2026-11-05",
+          "coef_eval": 1
+        },
+        {
+          "id_eval": 103,
+          "code_mat": "MATH",
+          "type_eval": "DS",
+          "date_eval": "2026-10-20",
+          "coef_eval": 2
+        },
+        {
+          "id_eval": 104,
+          "code_mat": "PHYS",
+          "type_eval": "DS",
+          "date_eval": "2026-11-18",
+          "coef_eval": 2
+        }
+      ],
+      "Note": [
+        {
+          "id_eleve": 1,
+          "id_eval": 101,
+          "valeur": 17.5
+        },
+        {
+          "id_eleve": 1,
+          "id_eval": 102,
+          "valeur": 19.0
+        },
+        {
+          "id_eleve": 1,
+          "id_eval": 103,
+          "valeur": 16.0
+        },
+        {
+          "id_eleve": 1,
+          "id_eval": 104,
+          "valeur": 15.0
+        },
+        {
+          "id_eleve": 2,
+          "id_eval": 101,
+          "valeur": 14.0
+        },
+        {
+          "id_eleve": 2,
+          "id_eval": 102,
+          "valeur": 12.5
+        },
+        {
+          "id_eleve": 3,
+          "id_eval": 101,
+          "valeur": 18.0
+        },
+        {
+          "id_eleve": 3,
+          "id_eval": 103,
+          "valeur": 13.5
+        },
+        {
+          "id_eleve": 4,
+          "id_eval": 103,
+          "valeur": 11.0
+        },
+        {
+          "id_eleve": 5,
+          "id_eval": 104,
+          "valeur": null
+        }
+      ]
+    }
+  },
+  "modules": [
+    {
+      "id": 1,
+      "titre": "Modele relationnel, contraintes d'integrite et creation de base (DDL/DML)",
+      "programme": "socle_mp2i",
+      "notions_cles": [
+        "Relation (table), schema (nom + ensemble d'attributs types), n-uplet (ligne), attribut (colonne), domaine.",
+        "Cle candidate (sous-ensemble minimal identifiant uniquement un n-uplet), cle primaire (PK, non NULL, unique), cle etrangere (FK, reference une PK parente).",
+        "Contraintes d'integrite : de domaine (type, CHECK), d'entite (PK unique et NOT NULL), referentielle (FK existante ou NULL).",
+        "Difference theorique : une relation en algebre relationnelle est un ensemble (sans doublon ni ordre) ; une table SQL est un multi-ensemble (doublons autorises sans PK/UNIQUE/DISTINCT)."
+      ],
+      "illustration_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 190\" width=\"760\" height=\"190\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"760\" height=\"190\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"20\" y=\"28\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Validation des contraintes d'integrite lors d'un INSERT INTO Note</text>\n  <rect x=\"20\" y=\"48\" width=\"225\" height=\"122\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"132\" y=\"70\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#166534\">OK : (4, 101, 15.0)</text>\n  <text x=\"34\" y=\"96\" font-size=\"10.5\" fill=\"#14532d\">[OK] PK (4,101) unique</text>\n  <text x=\"34\" y=\"116\" font-size=\"10.5\" fill=\"#14532d\">[OK] FK id_eleve=4 existe</text>\n  <text x=\"34\" y=\"136\" font-size=\"10.5\" fill=\"#14532d\">[OK] FK id_eval=101 existe</text>\n  <text x=\"34\" y=\"156\" font-size=\"10.5\" fill=\"#14532d\">[OK] CHECK 0 &lt;= 15.0 &lt;= 20</text>\n  <rect x=\"267\" y=\"48\" width=\"225\" height=\"122\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#dc2626\" stroke-width=\"1.5\"/>\n  <text x=\"379\" y=\"70\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#991b1b\">REJET : (999, 101, 15.0)</text>\n  <text x=\"281\" y=\"102\" font-size=\"10.5\" fill=\"#7f1d1d\">[X] FOREIGN KEY failed</text>\n  <text x=\"281\" y=\"124\" font-size=\"10.5\" fill=\"#7f1d1d\">id_eleve=999 absent de</text>\n  <text x=\"281\" y=\"142\" font-size=\"10.5\" fill=\"#7f1d1d\">la table Eleve.</text>\n  <rect x=\"515\" y=\"48\" width=\"225\" height=\"122\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#dc2626\" stroke-width=\"1.5\"/>\n  <text x=\"627\" y=\"70\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#991b1b\">REJET : (4, 101, 22.0)</text>\n  <text x=\"529\" y=\"102\" font-size=\"10.5\" fill=\"#7f1d1d\">[X] CHECK constraint failed</text>\n  <text x=\"529\" y=\"124\" font-size=\"10.5\" fill=\"#7f1d1d\">22.0 hors de [0, 20].</text>\n  <text x=\"529\" y=\"148\" font-size=\"10\" fill=\"#991b1b\">(PK doublon (1,101) aussi rejete)</text>\n</svg>",
+      "blocs_de_code": [
+        {
+          "titre": "Schema relationnel en notation formelle",
+          "langage": "text",
+          "role": "schema",
+          "code": "Professeur(#id_prof: INT, nom: TEXT, bureau: TEXT)\nMatiere(#code_mat: TEXT, libelle: TEXT, coef: INT, id_prof*: INT -> Professeur.id_prof)\nEleve(#id_eleve: INT, nom: TEXT, prenom: TEXT, classe: TEXT, groupe_colle: TEXT)\nEvaluation(#id_eval: INT, code_mat*: TEXT -> Matiere.code_mat, type_eval: TEXT, date_eval: TEXT, coef_eval: INT)\nNote(#id_eleve*: INT -> Eleve.id_eleve, #id_eval*: INT -> Evaluation.id_eval, valeur: REAL)\n\n-- Convention : # cle primaire | * cle etrangere",
+          "explication": "En DS/colle, on souligne la cle primaire (ou prefixe #) et on indique les cles etrangeres avec * ou FK/->."
+        },
+        {
+          "titre": "Creation des tables avec contraintes d'integrite (DDL)",
+          "langage": "sql",
+          "role": "DDL",
+          "code": "-- IMPORTANT en SQLite : activer la verification des cles etrangeres a chaque connexion !\nPRAGMA foreign_keys = ON;\n\n-- Ordre de suppression inverse de la creation (enfants -> parents)\nDROP TABLE IF EXISTS Note;\nDROP TABLE IF EXISTS Evaluation;\nDROP TABLE IF EXISTS Eleve;\nDROP TABLE IF EXISTS Matiere;\nDROP TABLE IF EXISTS Professeur;\n\n-- Ordre de creation (parents -> enfants)\nCREATE TABLE Professeur (\n    id_prof INTEGER PRIMARY KEY,\n    nom     TEXT NOT NULL,\n    bureau  TEXT UNIQUE\n);\n\nCREATE TABLE Matiere (\n    code_mat TEXT PRIMARY KEY,\n    libelle  TEXT NOT NULL,\n    coef     INTEGER NOT NULL CHECK (coef > 0),\n    id_prof  INTEGER,\n    FOREIGN KEY (id_prof) REFERENCES Professeur(id_prof) ON DELETE SET NULL\n);\n\nCREATE TABLE Eleve (\n    id_eleve     INTEGER PRIMARY KEY,\n    nom          TEXT NOT NULL,\n    prenom       TEXT NOT NULL,\n    classe       TEXT NOT NULL DEFAULT 'MP2I',\n    groupe_colle TEXT\n);\n\nCREATE TABLE Evaluation (\n    id_eval   INTEGER PRIMARY KEY,\n    code_mat  TEXT NOT NULL,\n    type_eval TEXT NOT NULL CHECK (type_eval IN ('DS', 'DM', 'TP', 'KHOLLE')),\n    date_eval TEXT NOT NULL,\n    coef_eval INTEGER NOT NULL DEFAULT 1 CHECK (coef_eval > 0),\n    FOREIGN KEY (code_mat) REFERENCES Matiere(code_mat) ON DELETE CASCADE\n);\n\nCREATE TABLE Note (\n    id_eleve INTEGER NOT NULL,\n    id_eval  INTEGER NOT NULL,\n    valeur   REAL CHECK (valeur IS NULL OR (valeur >= 0 AND valeur <= 20)),\n    PRIMARY KEY (id_eleve, id_eval), -- cle primaire composite\n    FOREIGN KEY (id_eleve) REFERENCES Eleve(id_eleve) ON DELETE CASCADE,\n    FOREIGN KEY (id_eval)  REFERENCES Evaluation(id_eval) ON DELETE CASCADE\n);",
+          "explication": "En SQLite, les cles etrangeres sont desactivees par defaut : executer PRAGMA foreign_keys = ON a chaque ouverture de connexion."
+        },
+        {
+          "titre": "Insertion du jeu d'essai complet (DML)",
+          "langage": "sql",
+          "role": "DML",
+          "code": "INSERT INTO Professeur (id_prof, nom, bureau) VALUES\n    (10, 'Moreau', 'B201'),\n    (11, 'Girard', 'B204'),\n    (12, 'Petit',  'A105');\n\nINSERT INTO Matiere (code_mat, libelle, coef, id_prof) VALUES\n    ('INFO', 'Informatique',  4, 10),\n    ('MATH', 'Mathematiques', 6, 11),\n    ('PHYS', 'Physique',      4, 12),\n    ('SI',   'Sciences Ind.', 2, NULL);\n\nINSERT INTO Eleve (id_eleve, nom, prenom, classe, groupe_colle) VALUES\n    (1, 'Benali',  'Yasmine', 'MP2I', 'G1'),\n    (2, 'Martin',  'Lucas',   'MP2I', 'G1'),\n    (3, 'Lefevre', 'Chloe',   'MP2I', 'G2'),\n    (4, 'Diallo',  'Moussa',  'MP2I', 'G2'),\n    (5, 'Durand',  'Emma',    'MP2I', NULL);\n\nINSERT INTO Evaluation (id_eval, code_mat, type_eval, date_eval, coef_eval) VALUES\n    (101, 'INFO', 'DS', '2026-10-12', 2),\n    (102, 'INFO', 'DM', '2026-11-05', 1),\n    (103, 'MATH', 'DS', '2026-10-20', 2),\n    (104, 'PHYS', 'DS', '2026-11-18', 2);\n\nINSERT INTO Note (id_eleve, id_eval, valeur) VALUES\n    (1, 101, 17.5), (1, 102, 19.0), (1, 103, 16.0), (1, 104, 15.0),\n    (2, 101, 14.0), (2, 102, 12.5),\n    (3, 101, 18.0), (3, 103, 13.5),\n    (4, 103, 11.0),\n    (5, 104, NULL);",
+          "explication": "L'eleve 5 a une note NULL (absent) et la matiere SI n'a ni professeur ni evaluation : ideal pour tester les cas limites."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "titre": "Algebre relationnelle et correspondance directe avec SQL",
+      "programme": "socle_mp2i",
+      "notions_cles": [
+        "Operateurs unaires : selection sigma_cond(R), projection pi_{A1,...}(R) (sans doublons), renommage rho_{nouveau}(R).",
+        "Operateurs ensemblistes binaires (schemas compatibles requis) : union R ∪ S, intersection R ∩ S, difference R \\ S.",
+        "Produit cartesien R × S (cardinal |R| × |S|), theta-jointure R ⋈_theta S = sigma_theta(R × S), jointure naturelle R ⋈ S.",
+        "Division R ÷ S : x tel que pour tout y ∈ S, (x, y) ∈ R ; reductible en pi_X(R) \\ pi_X((pi_X(R) × S) \\ R)."
+      ],
+      "illustration_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 250\" width=\"760\" height=\"250\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"760\" height=\"250\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"20\" y=\"28\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Optimisation algebrique : pousser les selections (sigma) avant les jointures</text>\n  <rect x=\"20\" y=\"46\" width=\"330\" height=\"186\" rx=\"10\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n  <text x=\"185\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#991b1b\">Plan naif (grosse table intermediaire)</text>\n  <rect x=\"115\" y=\"84\" width=\"140\" height=\"28\" rx=\"6\" fill=\"#ffffff\" stroke=\"#ef4444\"/>\n  <text x=\"185\" y=\"102\" text-anchor=\"middle\" font-size=\"11\" fill=\"#7f1d1d\">pi_{nom}</text>\n  <line x1=\"185\" y1=\"128\" x2=\"185\" y2=\"112\" stroke=\"#991b1b\" stroke-width=\"1.5\"/>\n  <rect x=\"85\" y=\"128\" width=\"200\" height=\"28\" rx=\"6\" fill=\"#ffffff\" stroke=\"#ef4444\"/>\n  <text x=\"185\" y=\"146\" text-anchor=\"middle\" font-size=\"11\" fill=\"#7f1d1d\">sigma_{INFO et val &gt;= 16}</text>\n  <line x1=\"185\" y1=\"172\" x2=\"185\" y2=\"156\" stroke=\"#991b1b\" stroke-width=\"1.5\"/>\n  <rect x=\"55\" y=\"172\" width=\"260\" height=\"32\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n  <text x=\"185\" y=\"192\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#7f1d1d\">(Eleve join Note) join Evaluation</text>\n  <text x=\"185\" y=\"220\" text-anchor=\"middle\" font-size=\"10\" fill=\"#991b1b\">Toutes les lignes jointes avant filtrage</text>\n  <text x=\"380\" y=\"145\" text-anchor=\"middle\" font-size=\"24\" font-weight=\"bold\" fill=\"#16a34a\">-&gt;</text>\n  <rect x=\"410\" y=\"46\" width=\"330\" height=\"186\" rx=\"10\" fill=\"#f0fdf4\" stroke=\"#86efac\"/>\n  <text x=\"575\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#166534\">Plan optimise (filtrage au plus tot)</text>\n  <rect x=\"505\" y=\"84\" width=\"140\" height=\"28\" rx=\"6\" fill=\"#ffffff\" stroke=\"#16a34a\"/>\n  <text x=\"575\" y=\"102\" text-anchor=\"middle\" font-size=\"11\" fill=\"#14532d\">pi_{nom}</text>\n  <line x1=\"575\" y1=\"128\" x2=\"575\" y2=\"112\" stroke=\"#166534\" stroke-width=\"1.5\"/>\n  <rect x=\"495\" y=\"128\" width=\"160\" height=\"28\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\"/>\n  <text x=\"575\" y=\"146\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#14532d\">Eleve join (sigma &amp; join)</text>\n  <line x1=\"505\" y1=\"176\" x2=\"545\" y2=\"156\" stroke=\"#166534\" stroke-width=\"1.5\"/>\n  <line x1=\"645\" y1=\"176\" x2=\"605\" y2=\"156\" stroke=\"#166534\" stroke-width=\"1.5\"/>\n  <rect x=\"430\" y=\"176\" width=\"140\" height=\"28\" rx=\"6\" fill=\"#ffffff\" stroke=\"#16a34a\"/>\n  <text x=\"500\" y=\"194\" text-anchor=\"middle\" font-size=\"10\" fill=\"#14532d\">sigma_{val&gt;=16}(Note)</text>\n  <rect x=\"582\" y=\"176\" width=\"144\" height=\"28\" rx=\"6\" fill=\"#ffffff\" stroke=\"#16a34a\"/>\n  <text x=\"654\" y=\"194\" text-anchor=\"middle\" font-size=\"10\" fill=\"#14532d\">sigma_{INFO}(Eval)</text>\n  <text x=\"575\" y=\"220\" text-anchor=\"middle\" font-size=\"10\" fill=\"#166534\">Seules les lignes utiles traversent join</text>\n</svg>",
+      "blocs_de_code": [
+        {
+          "titre": "Dictionnaire Algebre relationnelle <-> SQL",
+          "langage": "text",
+          "role": "algebre_relationnelle",
+          "code": "-- Selection (filtrer les lignes)\nσ_{valeur >= 16}(Note)\n  <=>  SELECT * FROM Note WHERE valeur >= 16;\n\n-- Projection (garder certaines colonnes, SANS doublons)\nπ_{groupe_colle}(Eleve)\n  <=>  SELECT DISTINCT groupe_colle FROM Eleve;\n\n-- Renommage\nρ_{e1}(Eleve)  /  π_{nom -> eleve_nom}(Eleve)\n  <=>  SELECT nom AS eleve_nom FROM Eleve AS e1;\n\n-- Produit cartesien\nEleve × Matiere\n  <=>  SELECT * FROM Eleve CROSS JOIN Matiere;\n\n-- Equi-jointure / Theta-jointure\nEleve ⋈_{Eleve.id_eleve = Note.id_eleve} Note\n  <=>  SELECT * FROM Eleve JOIN Note ON Eleve.id_eleve = Note.id_eleve;\n\n-- Jointure naturelle (a eviter si deux colonnes homonymes non liees)\nEleve ⋈ Note\n  <=>  SELECT * FROM Eleve NATURAL JOIN Note;\n\n-- Ensemblistes (schemas compatibles)\nR ∪ S   <=>  R UNION S\nR ∩ S   <=>  R INTERSECT S\nR \\ S   <=>  R EXCEPT S",
+          "explication": "L'algebre relationnelle manipule des ensembles : penser a DISTINCT en SQL pour traduire fidelement une projection π."
+        },
+        {
+          "titre": "Requete composee et optimisation (pousser sigma et pi)",
+          "langage": "text",
+          "role": "algebre_relationnelle",
+          "code": "-- Forme naive (jointures puis selection)\nπ_{nom}( σ_{code_mat = 'INFO' ∧ valeur >= 16}( Eleve ⋈ Note ⋈ Evaluation ) )\n\n-- Forme optimisee (pousser σ au plus tot avant ⋈)\nE_info  ← π_{id_eval}( σ_{code_mat = 'INFO'}(Evaluation) )\nN_fort  ← π_{id_eleve}( σ_{valeur >= 16}(Note) ⋈ E_info )\nResult  ← π_{nom}( Eleve ⋈ N_fort )\n\n-- Sortie attendue : { ('Benali'), ('Lefevre') }",
+          "explication": "Reduire la taille des relations intermediaires avant les jointures est le principe central des optimiseurs SQL."
+        },
+        {
+          "titre": "Division relationnelle en algebre de base",
+          "langage": "text",
+          "role": "algebre_relationnelle",
+          "code": "-- id_eleve ayant une note non NULL a TOUTES les evaluations d'INFO\nR ← π_{id_eleve, id_eval}( σ_{valeur ≠ NULL}(Note) )\nS ← π_{id_eval}( σ_{code_mat = 'INFO'}(Evaluation) )\n\nTous   ← π_{id_eleve}(R)\nManque ← π_{id_eleve}( (Tous × S) \\ R )\nRes    ← Tous \\ Manque\n\n-- Verification : S = {101, 102}, Manque = {3, 4}, Res = {1, 2} (Benali, Martin)",
+          "explication": "Si S peut etre vide et qu'on veut retourner tous les eleves (vacuite logique), definir Tous ← π_{id_eleve}(Eleve)."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "titre": "Requetes SQL fondamentales (DQL) et logique ternaire de NULL",
+      "programme": "socle_mp2i",
+      "notions_cles": [
+        "Clauses : SELECT [DISTINCT], FROM, WHERE, ORDER BY [ASC|DESC], LIMIT / OFFSET.",
+        "Logique ternaire : toute comparaison =, <>, <, > avec NULL vaut UNKNOWN. WHERE ne retient que TRUE.",
+        "Tester NULL uniquement via IS NULL / IS NOT NULL ; COALESCE(expr, defaut) remplace un NULL.",
+        "Motifs texte : LIKE avec % (0 a n caracteres) et _ (1 caractere exactement)."
+      ],
+      "illustration_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 220\" width=\"700\" height=\"220\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"700\" height=\"220\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"20\" y=\"28\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Logique ternaire SQL et filtre WHERE (NULL -&gt; UNKNOWN)</text>\n  <rect x=\"20\" y=\"48\" width=\"380\" height=\"152\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <rect x=\"20\" y=\"48\" width=\"380\" height=\"28\" rx=\"8\" fill=\"#1e293b\"/>\n  <text x=\"210\" y=\"67\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#ffffff\">Expression avec NULL (U = UNKNOWN)</text>\n  <text x=\"34\" y=\"98\" font-size=\"11\" fill=\"#0f172a\">NULL = NULL           -&gt;  UNKNOWN (pas TRUE !)</text>\n  <text x=\"34\" y=\"118\" font-size=\"11\" fill=\"#0f172a\">NULL &lt;&gt; 'G1'          -&gt;  UNKNOWN (ligne exclue !)</text>\n  <text x=\"34\" y=\"138\" font-size=\"11\" fill=\"#15803d\" font-weight=\"bold\">NULL IS NULL          -&gt;  TRUE</text>\n  <text x=\"34\" y=\"158\" font-size=\"11\" fill=\"#0f172a\">TRUE  AND UNKNOWN     -&gt;  UNKNOWN | FALSE AND U -&gt; FALSE</text>\n  <text x=\"34\" y=\"178\" font-size=\"11\" fill=\"#0f172a\">TRUE  OR  UNKNOWN     -&gt;  TRUE    | FALSE OR  U -&gt; UNKNOWN</text>\n  <rect x=\"428\" y=\"48\" width=\"252\" height=\"152\" rx=\"8\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <text x=\"554\" y=\"70\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">Filtre WHERE</text>\n  <rect x=\"448\" y=\"86\" width=\"110\" height=\"28\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#16a34a\"/>\n  <text x=\"503\" y=\"104\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#166534\">TRUE</text>\n  <text x=\"615\" y=\"104\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#166534\">-&gt; GARDE</text>\n  <rect x=\"448\" y=\"124\" width=\"110\" height=\"28\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n  <text x=\"503\" y=\"142\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#991b1b\">FALSE</text>\n  <text x=\"615\" y=\"142\" text-anchor=\"middle\" font-size=\"11\" fill=\"#991b1b\">-&gt; REJETE</text>\n  <rect x=\"448\" y=\"162\" width=\"110\" height=\"28\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\"/>\n  <text x=\"503\" y=\"180\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#92400e\">UNKNOWN</text>\n  <text x=\"615\" y=\"180\" text-anchor=\"middle\" font-size=\"11\" fill=\"#92400e\">-&gt; REJETE</text>\n</svg>",
+      "blocs_de_code": [
+        {
+          "titre": "DISTINCT, IS NOT NULL et ORDER BY",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT DISTINCT groupe_colle\nFROM Eleve\nWHERE groupe_colle IS NOT NULL\nORDER BY groupe_colle ASC;",
+          "sortie_attendue": {
+            "colonnes": [
+              "groupe_colle"
+            ],
+            "lignes": [
+              [
+                "G1"
+              ],
+              [
+                "G2"
+              ]
+            ]
+          },
+          "explication": "DISTINCT porte sur le n-uplet complet des colonnes du SELECT."
+        },
+        {
+          "titre": "BETWEEN, tri decroissant et LIMIT / OFFSET",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT id_eleve, valeur\nFROM Note\nWHERE id_eval = 101 AND valeur BETWEEN 14 AND 20\nORDER BY valeur DESC\nLIMIT 2 OFFSET 0;",
+          "sortie_attendue": {
+            "colonnes": [
+              "id_eleve",
+              "valeur"
+            ],
+            "lignes": [
+              [
+                3,
+                18.0
+              ],
+              [
+                1,
+                17.5
+              ]
+            ]
+          },
+          "explication": "BETWEEN a AND b est inclusif (equivaut a >= a AND <= b)."
+        },
+        {
+          "titre": "Recherche textuelle avec LIKE",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT nom, prenom\nFROM Eleve\nWHERE nom LIKE 'L%' OR nom LIKE '%e%'\nORDER BY nom ASC;",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom",
+              "prenom"
+            ],
+            "lignes": [
+              [
+                "Benali",
+                "Yasmine"
+              ],
+              [
+                "Lefevre",
+                "Chloe"
+              ]
+            ]
+          },
+          "explication": "En SQLite, LIKE est insensible a la casse pour l'ASCII (utiliser GLOB pour une sensibilite stricte)."
+        },
+        {
+          "titre": "Piege NULL : = NULL renvoie 0 ligne",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT nom FROM Eleve WHERE groupe_colle = NULL;",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom"
+            ],
+            "lignes": []
+          },
+          "explication": "NULL = NULL s'evalue a UNKNOWN, jamais a TRUE."
+        },
+        {
+          "titre": "Piege NULL : <> 'G1' perd Durand (NULL)",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT nom FROM Eleve WHERE groupe_colle <> 'G1';",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom"
+            ],
+            "lignes": [
+              [
+                "Lefevre"
+              ],
+              [
+                "Diallo"
+              ]
+            ]
+          },
+          "explication": "NULL <> 'G1' vaut UNKNOWN, donc la ligne de Durand est ecartee silencieusement."
+        },
+        {
+          "titre": "Version sure : IS NULL OR <> 'G1'",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT nom FROM Eleve\nWHERE groupe_colle IS NULL OR groupe_colle <> 'G1'\nORDER BY id_eleve;",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom"
+            ],
+            "lignes": [
+              [
+                "Lefevre"
+              ],
+              [
+                "Diallo"
+              ],
+              [
+                "Durand"
+              ]
+            ]
+          },
+          "explication": "Toujours traiter explicitement le cas NULL lors d'une negation."
+        },
+        {
+          "titre": "Remplacer NULL a l'affichage avec COALESCE",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT nom, COALESCE(groupe_colle, 'Non affecte') AS groupe\nFROM Eleve\nORDER BY id_eleve;",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom",
+              "groupe"
+            ],
+            "lignes": [
+              [
+                "Benali",
+                "G1"
+              ],
+              [
+                "Martin",
+                "G1"
+              ],
+              [
+                "Lefevre",
+                "G2"
+              ],
+              [
+                "Diallo",
+                "G2"
+              ],
+              [
+                "Durand",
+                "Non affecte"
+              ]
+            ]
+          },
+          "explication": "COALESCE(a, b, c) renvoie le premier argument non NULL."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "titre": "Jointures SQL (internes, externes, auto-jointure, anti-jointure)",
+      "programme": "socle_mp2i",
+      "notions_cles": [
+        "INNER JOIN : uniquement les paires verifiant la condition ON.",
+        "LEFT JOIN : conserve toute la table gauche et complete par NULL a droite si aucun match.",
+        "RIGHT JOIN et FULL OUTER JOIN : supportes nativement depuis SQLite 3.39.0 (sinon LEFT JOIN UNION LEFT JOIN).",
+        "Piege majeur : filtrer la table de droite dans WHERE apres un LEFT JOIN detruit les NULL et ramene a un INNER JOIN."
+      ],
+      "illustration_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 185\" width=\"800\" height=\"185\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <defs><clipPath id=\"clipL1\"><circle cx=\"80\" cy=\"86\" r=\"42\"/></clipPath></defs>\n  <rect width=\"800\" height=\"185\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"20\" y=\"26\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Jointures SQL (table gauche A = Eleve, table droite B = Note)</text>\n  <g>\n    <circle cx=\"80\" cy=\"86\" r=\"42\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"1.5\"/>\n    <circle cx=\"122\" cy=\"86\" r=\"42\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"1.5\"/>\n    <circle cx=\"122\" cy=\"86\" r=\"42\" fill=\"#2563eb\" fill-opacity=\"0.78\" clip-path=\"url(#clipL1)\"/>\n    <circle cx=\"80\" cy=\"86\" r=\"42\" fill=\"none\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <circle cx=\"122\" cy=\"86\" r=\"42\" fill=\"none\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <text x=\"101\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">INNER JOIN</text>\n    <text x=\"101\" y=\"166\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">A inter B</text>\n  </g>\n  <g>\n    <circle cx=\"280\" cy=\"86\" r=\"42\" fill=\"#2563eb\" fill-opacity=\"0.78\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <circle cx=\"322\" cy=\"86\" r=\"42\" fill=\"#e2e8f0\" fill-opacity=\"0.45\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <text x=\"301\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">LEFT JOIN</text>\n    <text x=\"301\" y=\"166\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">tout A (+ NULL a droite)</text>\n  </g>\n  <g>\n    <circle cx=\"480\" cy=\"86\" r=\"42\" fill=\"#ea580c\" fill-opacity=\"0.78\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <circle cx=\"522\" cy=\"86\" r=\"42\" fill=\"#f8fafc\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <text x=\"501\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">ANTI-JOINTURE</text>\n    <text x=\"501\" y=\"166\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">LEFT ... WHERE B.pk IS NULL</text>\n  </g>\n  <g>\n    <circle cx=\"680\" cy=\"86\" r=\"42\" fill=\"#0d9488\" fill-opacity=\"0.72\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <circle cx=\"722\" cy=\"86\" r=\"42\" fill=\"#0d9488\" fill-opacity=\"0.72\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n    <text x=\"701\" y=\"150\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">FULL OUTER JOIN</text>\n    <text x=\"701\" y=\"166\" text-anchor=\"middle\" font-size=\"10\" fill=\"#475569\">A union B (+ NULL)</text>\n  </g>\n</svg>",
+      "animation_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 255\" width=\"800\" height=\"255\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"800\" height=\"255\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"20\" y=\"26\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">Animation LEFT JOIN : Eleve LEFT JOIN Note ON e.id_eleve = n.id_eleve AND n.id_eval = 101</text>\n  <rect x=\"20\" y=\"42\" width=\"185\" height=\"24\" rx=\"4\" fill=\"#1e293b\"/>\n  <text x=\"112\" y=\"58\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#ffffff\">Eleve (gauche)</text>\n  <rect x=\"275\" y=\"42\" width=\"185\" height=\"24\" rx=\"4\" fill=\"#0f766e\"/>\n  <text x=\"367\" y=\"58\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#ffffff\">Note (id_eval = 101)</text>\n  <rect x=\"530\" y=\"42\" width=\"250\" height=\"24\" rx=\"4\" fill=\"#1d4ed8\"/>\n  <text x=\"655\" y=\"58\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#ffffff\">Resultat LEFT JOIN</text>\n  <rect x=\"20\" y=\"72\" width=\"185\" height=\"28\" rx=\"4\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/><text x=\"30\" y=\"90\" font-size=\"11\" fill=\"#0f172a\">1 | Benali</text>\n  <rect x=\"20\" y=\"106\" width=\"185\" height=\"28\" rx=\"4\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/><text x=\"30\" y=\"124\" font-size=\"11\" fill=\"#0f172a\">2 | Martin</text>\n  <rect x=\"20\" y=\"140\" width=\"185\" height=\"28\" rx=\"4\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/><text x=\"30\" y=\"158\" font-size=\"11\" fill=\"#0f172a\">3 | Lefevre</text>\n  <rect x=\"20\" y=\"174\" width=\"185\" height=\"28\" rx=\"4\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/><text x=\"30\" y=\"192\" font-size=\"11\" fill=\"#0f172a\">4 | Diallo</text>\n  <rect x=\"20\" y=\"208\" width=\"185\" height=\"28\" rx=\"4\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/><text x=\"30\" y=\"226\" font-size=\"11\" fill=\"#0f172a\">5 | Durand</text>\n  <rect x=\"275\" y=\"72\" width=\"185\" height=\"28\" rx=\"4\" fill=\"#f0fdfa\" stroke=\"#99f6e4\"/><text x=\"285\" y=\"90\" font-size=\"11\" fill=\"#115e59\">1 | 101 | 17.5</text>\n  <rect x=\"275\" y=\"106\" width=\"185\" height=\"28\" rx=\"4\" fill=\"#f0fdfa\" stroke=\"#99f6e4\"/><text x=\"285\" y=\"124\" font-size=\"11\" fill=\"#115e59\">2 | 101 | 14.0</text>\n  <rect x=\"275\" y=\"140\" width=\"185\" height=\"28\" rx=\"4\" fill=\"#f0fdfa\" stroke=\"#99f6e4\"/><text x=\"285\" y=\"158\" font-size=\"11\" fill=\"#115e59\">3 | 101 | 18.0</text>\n  <rect x=\"275\" y=\"174\" width=\"185\" height=\"62\" rx=\"4\" fill=\"#fef2f2\" stroke=\"#fecaca\" stroke-dasharray=\"4 3\"/>\n  <text x=\"367\" y=\"209\" text-anchor=\"middle\" font-size=\"10\" fill=\"#991b1b\">(aucune ligne 4 ni 5)</text>\n  <g opacity=\"0\">\n    <line x1=\"205\" y1=\"86\" x2=\"275\" y2=\"86\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n    <line x1=\"460\" y1=\"86\" x2=\"530\" y2=\"86\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n    <rect x=\"530\" y=\"72\" width=\"250\" height=\"28\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\"/>\n    <text x=\"542\" y=\"90\" font-size=\"11\" fill=\"#166534\">Benali  | 17.5  (MATCH)</text>\n    <animate attributeName=\"opacity\" values=\"0;1;1;0\" keyTimes=\"0;0.1;0.9;1\" dur=\"7.5s\" repeatCount=\"indefinite\"/>\n  </g>\n  <g opacity=\"0\">\n    <line x1=\"205\" y1=\"120\" x2=\"275\" y2=\"120\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n    <line x1=\"460\" y1=\"120\" x2=\"530\" y2=\"120\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n    <rect x=\"530\" y=\"106\" width=\"250\" height=\"28\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\"/>\n    <text x=\"542\" y=\"124\" font-size=\"11\" fill=\"#166534\">Martin  | 14.0  (MATCH)</text>\n    <animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.16;0.24;0.9;1\" dur=\"7.5s\" repeatCount=\"indefinite\"/>\n  </g>\n  <g opacity=\"0\">\n    <line x1=\"205\" y1=\"154\" x2=\"275\" y2=\"154\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n    <line x1=\"460\" y1=\"154\" x2=\"530\" y2=\"154\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n    <rect x=\"530\" y=\"140\" width=\"250\" height=\"28\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\"/>\n    <text x=\"542\" y=\"158\" font-size=\"11\" fill=\"#166534\">Lefevre | 18.0  (MATCH)</text>\n    <animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.32;0.40;0.9;1\" dur=\"7.5s\" repeatCount=\"indefinite\"/>\n  </g>\n  <g opacity=\"0\">\n    <line x1=\"205\" y1=\"188\" x2=\"530\" y2=\"188\" stroke=\"#d97706\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/>\n    <rect x=\"530\" y=\"174\" width=\"250\" height=\"28\" rx=\"4\" fill=\"#fef3c7\" stroke=\"#d97706\"/>\n    <text x=\"542\" y=\"192\" font-size=\"11\" fill=\"#92400e\">Diallo  | NULL  (CONSERVE)</text>\n    <animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.48;0.56;0.9;1\" dur=\"7.5s\" repeatCount=\"indefinite\"/>\n  </g>\n  <g opacity=\"0\">\n    <line x1=\"205\" y1=\"222\" x2=\"530\" y2=\"222\" stroke=\"#d97706\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/>\n    <rect x=\"530\" y=\"208\" width=\"250\" height=\"28\" rx=\"4\" fill=\"#fef3c7\" stroke=\"#d97706\"/>\n    <text x=\"542\" y=\"226\" font-size=\"11\" fill=\"#92400e\">Durand  | NULL  (CONSERVE)</text>\n    <animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.64;0.72;0.9;1\" dur=\"7.5s\" repeatCount=\"indefinite\"/>\n  </g>\n</svg>",
+      "blocs_de_code": [
+        {
+          "titre": "INNER JOIN",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT e.nom, n.valeur\nFROM Eleve AS e\nINNER JOIN Note AS n ON e.id_eleve = n.id_eleve\nWHERE n.id_eval = 101\nORDER BY e.id_eleve;",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom",
+              "valeur"
+            ],
+            "lignes": [
+              [
+                "Benali",
+                17.5
+              ],
+              [
+                "Martin",
+                14.0
+              ],
+              [
+                "Lefevre",
+                18.0
+              ]
+            ]
+          },
+          "explication": "Diallo et Durand disparaissent car ils n'ont pas de note pour le DS 101."
+        },
+        {
+          "titre": "BON LEFT JOIN : filtre optionnel place dans ON",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT e.nom, n.valeur\nFROM Eleve AS e\nLEFT JOIN Note AS n\n       ON e.id_eleve = n.id_eleve AND n.id_eval = 101\nORDER BY e.id_eleve;",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom",
+              "valeur"
+            ],
+            "lignes": [
+              [
+                "Benali",
+                17.5
+              ],
+              [
+                "Martin",
+                14.0
+              ],
+              [
+                "Lefevre",
+                18.0
+              ],
+              [
+                "Diallo",
+                null
+              ],
+              [
+                "Durand",
+                null
+              ]
+            ]
+          },
+          "explication": "Tous les eleves sont conserves ; les absents recoivent NULL."
+        },
+        {
+          "titre": "PIEGE LEFT JOIN : filtre place dans WHERE",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT e.nom, n.valeur\nFROM Eleve AS e\nLEFT JOIN Note AS n ON e.id_eleve = n.id_eleve\nWHERE n.id_eval = 101\nORDER BY e.id_eleve;",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom",
+              "valeur"
+            ],
+            "lignes": [
+              [
+                "Benali",
+                17.5
+              ],
+              [
+                "Martin",
+                14.0
+              ],
+              [
+                "Lefevre",
+                18.0
+              ]
+            ]
+          },
+          "explication": "Pour les lignes completees par NULL, NULL = 101 vaut UNKNOWN : le WHERE les elimine !"
+        },
+        {
+          "titre": "Anti-jointure : matieres sans aucune evaluation",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT m.code_mat, m.libelle\nFROM Matiere AS m\nLEFT JOIN Evaluation AS ev ON m.code_mat = ev.code_mat\nWHERE ev.id_eval IS NULL;",
+          "sortie_attendue": {
+            "colonnes": [
+              "code_mat",
+              "libelle"
+            ],
+            "lignes": [
+              [
+                "SI",
+                "Sciences Ind."
+              ]
+            ]
+          },
+          "explication": "Tester une colonne NOT NULL de la table droite (typiquement sa cle primaire) a IS NULL."
+        },
+        {
+          "titre": "Auto-jointure : binomes du meme groupe sans miroir ni (x, x)",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT e1.nom AS eleve_1, e2.nom AS eleve_2, e1.groupe_colle\nFROM Eleve AS e1\nJOIN Eleve AS e2\n  ON e1.groupe_colle = e2.groupe_colle\n AND e1.id_eleve < e2.id_eleve\nORDER BY e1.groupe_colle, e1.id_eleve;",
+          "sortie_attendue": {
+            "colonnes": [
+              "eleve_1",
+              "eleve_2",
+              "groupe_colle"
+            ],
+            "lignes": [
+              [
+                "Benali",
+                "Martin",
+                "G1"
+              ],
+              [
+                "Lefevre",
+                "Diallo",
+                "G2"
+              ]
+            ]
+          },
+          "explication": "L'inegalite stricte e1.id_eleve < e2.id_eleve elimine (x, x) et les doublons symetriques (y, x)."
+        },
+        {
+          "titre": "FULL OUTER JOIN portable (et variante native SQLite >= 3.39)",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "-- Portable (toutes versions de SQLite) :\nSELECT m.code_mat AS code_mat, ev.id_eval AS id_eval\nFROM Matiere AS m LEFT JOIN Evaluation AS ev ON m.code_mat = ev.code_mat\nUNION\nSELECT m.code_mat AS code_mat, ev.id_eval AS id_eval\nFROM Evaluation AS ev LEFT JOIN Matiere AS m ON m.code_mat = ev.code_mat\nORDER BY code_mat, id_eval;\n\n-- Natif (SQLite >= 3.39.0 / PostgreSQL) :\n-- SELECT m.code_mat, ev.id_eval\n-- FROM Matiere AS m FULL OUTER JOIN Evaluation AS ev ON m.code_mat = ev.code_mat;",
+          "sortie_attendue": {
+            "colonnes": [
+              "code_mat",
+              "id_eval"
+            ],
+            "lignes": [
+              [
+                "INFO",
+                101
+              ],
+              [
+                "INFO",
+                102
+              ],
+              [
+                "MATH",
+                103
+              ],
+              [
+                "PHYS",
+                104
+              ],
+              [
+                "SI",
+                null
+              ]
+            ]
+          },
+          "explication": "Les alias explicites AS code_mat, AS id_eval garantissent que ORDER BY fonctionne apres UNION."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "titre": "Agregation, GROUP BY, HAVING et ordre logique d'execution",
+      "programme": "socle_mp2i",
+      "notions_cles": [
+        "Fonctions d'agregat : COUNT(*), COUNT(col), COUNT(DISTINCT col), SUM, AVG, MIN, MAX.",
+        "COUNT(*) compte toutes les lignes ; COUNT(col), SUM, AVG, MIN, MAX ignorent les NULL.",
+        "Toute colonne du SELECT hors agregat doit figurer dans GROUP BY (bonne pratique standard stricte).",
+        "WHERE filtre AVANT regroupement (pas d'agregat) ; HAVING filtre les groupes APRES regroupement."
+      ],
+      "animation_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 820 130\" width=\"820\" height=\"130\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"820\" height=\"130\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"20\" y=\"26\" font-size=\"13\" font-weight=\"bold\" fill=\"#0f172a\">Ordre logique d'execution SQL (et non l'ordre d'ecriture !)</text>\n  <g font-size=\"9.5\" text-anchor=\"middle\" font-weight=\"bold\">\n    <rect x=\"16\" y=\"48\" width=\"76\" height=\"44\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"><animate attributeName=\"fill\" values=\"#2563eb;#e2e8f0;#e2e8f0\" keyTimes=\"0;0.11;1\" dur=\"9s\" repeatCount=\"indefinite\"/></rect>\n    <text x=\"54\" y=\"66\" fill=\"#0f172a\">1. FROM</text><text x=\"54\" y=\"80\" fill=\"#0f172a\">/ JOIN</text>\n    <rect x=\"104\" y=\"48\" width=\"76\" height=\"44\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"><animate attributeName=\"fill\" values=\"#e2e8f0;#2563eb;#e2e8f0;#e2e8f0\" keyTimes=\"0;0.11;0.22;1\" dur=\"9s\" repeatCount=\"indefinite\"/></rect>\n    <text x=\"142\" y=\"74\" fill=\"#0f172a\">2. WHERE</text>\n    <rect x=\"192\" y=\"48\" width=\"76\" height=\"44\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"><animate attributeName=\"fill\" values=\"#e2e8f0;#2563eb;#e2e8f0;#e2e8f0\" keyTimes=\"0;0.22;0.33;1\" dur=\"9s\" repeatCount=\"indefinite\"/></rect>\n    <text x=\"230\" y=\"66\" fill=\"#0f172a\">3. GROUP</text><text x=\"230\" y=\"80\" fill=\"#0f172a\">BY</text>\n    <rect x=\"280\" y=\"48\" width=\"76\" height=\"44\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"><animate attributeName=\"fill\" values=\"#e2e8f0;#2563eb;#e2e8f0;#e2e8f0\" keyTimes=\"0;0.33;0.44;1\" dur=\"9s\" repeatCount=\"indefinite\"/></rect>\n    <text x=\"318\" y=\"74\" fill=\"#0f172a\">4. HAVING</text>\n    <rect x=\"368\" y=\"48\" width=\"76\" height=\"44\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"><animate attributeName=\"fill\" values=\"#e2e8f0;#2563eb;#e2e8f0;#e2e8f0\" keyTimes=\"0;0.44;0.55;1\" dur=\"9s\" repeatCount=\"indefinite\"/></rect>\n    <text x=\"406\" y=\"66\" fill=\"#0f172a\">5. SELECT</text><text x=\"406\" y=\"80\" fill=\"#0f172a\">+ agreg.</text>\n    <rect x=\"456\" y=\"48\" width=\"76\" height=\"44\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"><animate attributeName=\"fill\" values=\"#e2e8f0;#2563eb;#e2e8f0;#e2e8f0\" keyTimes=\"0;0.55;0.66;1\" dur=\"9s\" repeatCount=\"indefinite\"/></rect>\n    <text x=\"494\" y=\"74\" fill=\"#0f172a\">6. DISTINCT</text>\n    <rect x=\"544\" y=\"48\" width=\"76\" height=\"44\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"><animate attributeName=\"fill\" values=\"#e2e8f0;#2563eb;#e2e8f0;#e2e8f0\" keyTimes=\"0;0.66;0.77;1\" dur=\"9s\" repeatCount=\"indefinite\"/></rect>\n    <text x=\"582\" y=\"66\" fill=\"#0f172a\">7. UNION</text><text x=\"582\" y=\"80\" fill=\"#0f172a\">/ EXCEPT</text>\n    <rect x=\"632\" y=\"48\" width=\"76\" height=\"44\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"><animate attributeName=\"fill\" values=\"#e2e8f0;#2563eb;#e2e8f0;#e2e8f0\" keyTimes=\"0;0.77;0.88;1\" dur=\"9s\" repeatCount=\"indefinite\"/></rect>\n    <text x=\"670\" y=\"66\" fill=\"#0f172a\">8. ORDER</text><text x=\"670\" y=\"80\" fill=\"#0f172a\">BY</text>\n    <rect x=\"720\" y=\"48\" width=\"84\" height=\"44\" rx=\"6\" fill=\"#e2e8f0\" stroke=\"#475569\"><animate attributeName=\"fill\" values=\"#e2e8f0;#2563eb;#e2e8f0\" keyTimes=\"0;0.88;1\" dur=\"9s\" repeatCount=\"indefinite\"/></rect>\n    <text x=\"762\" y=\"66\" fill=\"#0f172a\">9. LIMIT</text><text x=\"762\" y=\"80\" fill=\"#0f172a\">/ OFFSET</text>\n  </g>\n  <text x=\"410\" y=\"114\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#475569\">C'est pourquoi un alias cree dans SELECT n'est pas utilisable dans WHERE, mais l'est dans ORDER BY.</text>\n</svg>",
+      "illustration_mermaid": "flowchart LR\n    A[1. FROM / JOIN] --> B[2. WHERE]\n    B --> C[3. GROUP BY]\n    C --> D[4. HAVING]\n    D --> E[5. SELECT + agregats]\n    E --> F[6. DISTINCT]\n    F --> G[7. UNION / INTERSECT / EXCEPT]\n    G --> H[8. ORDER BY]\n    H --> I[9. LIMIT / OFFSET]",
+      "blocs_de_code": [
+        {
+          "titre": "GROUP BY : COUNT(id_eval) vs COUNT(valeur) et NULL",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT e.nom,\n       COUNT(n.id_eval) AS nb_lignes_note,\n       COUNT(n.valeur)  AS nb_notes_non_null,\n       AVG(n.valeur)    AS moyenne_brute\nFROM Eleve AS e\nLEFT JOIN Note AS n ON e.id_eleve = n.id_eleve\nGROUP BY e.id_eleve, e.nom\nORDER BY e.id_eleve;",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom",
+              "nb_lignes_note",
+              "nb_notes_non_null",
+              "moyenne_brute"
+            ],
+            "lignes": [
+              [
+                "Benali",
+                4,
+                4,
+                16.875
+              ],
+              [
+                "Martin",
+                2,
+                2,
+                13.25
+              ],
+              [
+                "Lefevre",
+                2,
+                2,
+                15.75
+              ],
+              [
+                "Diallo",
+                1,
+                1,
+                11.0
+              ],
+              [
+                "Durand",
+                1,
+                0,
+                null
+              ]
+            ]
+          },
+          "explication": "Grouper par (e.id_eleve, e.nom) evite de fusionner deux homonymes. Durand a 1 ligne (5,104,NULL) mais 0 note non NULL."
+        },
+        {
+          "titre": "Filtrer les groupes avec HAVING",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT e.nom, COUNT(n.valeur) AS nb_notes, AVG(n.valeur) AS moy\nFROM Eleve AS e\nJOIN Note AS n ON e.id_eleve = n.id_eleve\nGROUP BY e.id_eleve, e.nom\nHAVING COUNT(n.valeur) >= 2 AND AVG(n.valeur) >= 15\nORDER BY moy DESC;",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom",
+              "nb_notes",
+              "moy"
+            ],
+            "lignes": [
+              [
+                "Benali",
+                4,
+                16.875
+              ],
+              [
+                "Lefevre",
+                2,
+                15.75
+              ]
+            ]
+          },
+          "explication": "WHERE COUNT(...) >= 2 est interdit en SQL car WHERE s'execute avant GROUP BY."
+        },
+        {
+          "titre": "Moyenne ponderee (division flottante * 1.0)",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT e.nom,\n       ROUND(\n           SUM(n.valeur * ev.coef_eval * m.coef) * 1.0\n           / SUM(ev.coef_eval * m.coef),\n           2\n       ) AS moyenne_ponderee\nFROM Eleve AS e\nJOIN Note AS n        ON e.id_eleve = n.id_eleve\nJOIN Evaluation AS ev ON ev.id_eval = n.id_eval\nJOIN Matiere AS m     ON m.code_mat = ev.code_mat\nWHERE n.valeur IS NOT NULL\nGROUP BY e.id_eleve, e.nom\nORDER BY moyenne_ponderee DESC;",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom",
+              "moyenne_ponderee"
+            ],
+            "lignes": [
+              [
+                "Benali",
+                16.5
+              ],
+              [
+                "Lefevre",
+                15.3
+              ],
+              [
+                "Martin",
+                13.5
+              ],
+              [
+                "Diallo",
+                11.0
+              ]
+            ]
+          },
+          "explication": "Le * 1.0 evite la division entiere en SQLite/PostgreSQL. WHERE n.valeur IS NOT NULL evite de compter le coefficient d'une absence au denominateur."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "titre": "Ensemblistes, CTE, sous-requetes correlees et division relationnelle",
+      "programme": "socle_mp2i",
+      "notions_cles": [
+        "UNION (elimine doublons), UNION ALL (conserve doublons, plus rapide), INTERSECT, EXCEPT.",
+        "Piege fatal : x NOT IN (sous_requete) retourne 0 ligne des qu'un NULL apparait dans la sous-requete. Preferer NOT EXISTS.",
+        "Division relationnelle ('pour tout y de S') : double negation NOT EXISTS (... NOT EXISTS ...) ou comptage HAVING COUNT(DISTINCT ...).",
+        "CTE (WITH nom AS (...)) : rend les requetes imbriquees tres lisibles en DS et en TP."
+      ],
+      "blocs_de_code": [
+        {
+          "titre": "INTERSECT, EXCEPT, UNION et UNION ALL",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "-- INTERSECT (DS 101 ET DS 103)\nSELECT id_eleve FROM Note WHERE id_eval = 101\nINTERSECT\nSELECT id_eleve FROM Note WHERE id_eval = 103\nORDER BY id_eleve;\n\n-- EXCEPT (DS 101 MAIS PAS DS 103)\nSELECT id_eleve FROM Note WHERE id_eval = 101\nEXCEPT\nSELECT id_eleve FROM Note WHERE id_eval = 103\nORDER BY id_eleve;\n\n-- UNION (sans doublons) / UNION ALL (avec doublons)",
+          "sortie_attendue": {
+            "INTERSECT": {
+              "colonnes": [
+                "id_eleve"
+              ],
+              "lignes": [
+                [
+                  1
+                ],
+                [
+                  3
+                ]
+              ]
+            },
+            "EXCEPT": {
+              "colonnes": [
+                "id_eleve"
+              ],
+              "lignes": [
+                [
+                  2
+                ]
+              ]
+            },
+            "UNION": {
+              "colonnes": [
+                "id_eleve"
+              ],
+              "lignes": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  4
+                ]
+              ]
+            },
+            "UNION_ALL": {
+              "colonnes": [
+                "id_eleve"
+              ],
+              "lignes": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  3
+                ],
+                [
+                  4
+                ]
+              ]
+            }
+          },
+          "explication": "ORDER BY s'ecrit une seule fois a la fin de l'expression ensembliste."
+        },
+        {
+          "titre": "Piege fatal : NOT IN avec un NULL",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT nom FROM Eleve\nWHERE groupe_colle NOT IN (\n    SELECT groupe_colle FROM Eleve WHERE nom IN ('Durand', 'Benali')\n);",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom"
+            ],
+            "lignes": []
+          },
+          "explication": "'G2' NOT IN (NULL, 'G1') equivaut a ('G2' <> NULL) AND ('G2' <> 'G1') = UNKNOWN AND TRUE = UNKNOWN !"
+        },
+        {
+          "titre": "Alternative sure : NOT EXISTS",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT e1.nom FROM Eleve AS e1\nWHERE e1.groupe_colle IS NOT NULL\n  AND NOT EXISTS (\n      SELECT 1 FROM Eleve AS e2\n      WHERE e2.nom IN ('Durand', 'Benali')\n        AND e2.groupe_colle = e1.groupe_colle\n  )\nORDER BY e1.id_eleve;",
+          "sortie_attendue": {
+            "colonnes": [
+              "nom"
+            ],
+            "lignes": [
+              [
+                "Lefevre"
+              ],
+              [
+                "Diallo"
+              ]
+            ]
+          },
+          "explication": "NOT EXISTS est insensible aux NULL et souvent plus performant."
+        },
+        {
+          "titre": "Division relationnelle — methode 1 (double negation canonique)",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT e.id_eleve, e.nom\nFROM Eleve AS e\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM Evaluation AS ev\n    WHERE ev.code_mat = 'INFO'\n      AND NOT EXISTS (\n          SELECT 1\n          FROM Note AS n\n          WHERE n.id_eleve = e.id_eleve\n            AND n.id_eval = ev.id_eval\n            AND n.valeur IS NOT NULL\n      )\n)\nORDER BY e.id_eleve;",
+          "sortie_attendue": {
+            "colonnes": [
+              "id_eleve",
+              "nom"
+            ],
+            "lignes": [
+              [
+                1,
+                "Benali"
+              ],
+              [
+                2,
+                "Martin"
+              ]
+            ]
+          },
+          "explication": "Traduit exactement : 'il n'existe aucune eval d'INFO sans note non NULL pour cet eleve'. Gere aussi le cas ou INFO n'a aucune evaluation."
+        },
+        {
+          "titre": "Division relationnelle — methode 2 (comptage)",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT e.id_eleve, e.nom\nFROM Eleve AS e\nJOIN Note AS n        ON n.id_eleve = e.id_eleve\nJOIN Evaluation AS ev ON ev.id_eval = n.id_eval\nWHERE ev.code_mat = 'INFO' AND n.valeur IS NOT NULL\nGROUP BY e.id_eleve, e.nom\nHAVING COUNT(DISTINCT ev.id_eval) = (\n    SELECT COUNT(*) FROM Evaluation WHERE code_mat = 'INFO'\n)\nORDER BY e.id_eleve;",
+          "sortie_attendue": {
+            "colonnes": [
+              "id_eleve",
+              "nom"
+            ],
+            "lignes": [
+              [
+                1,
+                "Benali"
+              ],
+              [
+                2,
+                "Martin"
+              ]
+            ]
+          },
+          "explication": "Plus concise, mais renvoie 0 ligne si l'ensemble diviseur est vide."
+        },
+        {
+          "titre": "Sous-requete correlee : notes > moyenne de leur evaluation",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "SELECT n1.id_eval, n1.id_eleve, n1.valeur\nFROM Note AS n1\nWHERE n1.valeur > (\n    SELECT AVG(n2.valeur) FROM Note AS n2 WHERE n2.id_eval = n1.id_eval\n)\nORDER BY n1.id_eval, n1.valeur DESC;",
+          "sortie_attendue": {
+            "colonnes": [
+              "id_eval",
+              "id_eleve",
+              "valeur"
+            ],
+            "lignes": [
+              [
+                101,
+                3,
+                18.0
+              ],
+              [
+                101,
+                1,
+                17.5
+              ],
+              [
+                102,
+                1,
+                19.0
+              ],
+              [
+                103,
+                1,
+                16.0
+              ]
+            ]
+          },
+          "explication": "Deux alias distincts (n1, n2) sont indispensables pour lier la ligne courante externe a la sous-requete."
+        },
+        {
+          "titre": "Version lisible avec CTE (WITH)",
+          "langage": "sql",
+          "role": "DQL",
+          "code": "WITH MoyEval AS (\n    SELECT id_eval, AVG(valeur) AS moy_eval\n    FROM Note\n    WHERE valeur IS NOT NULL\n    GROUP BY id_eval\n)\nSELECT n.id_eval, e.nom, n.valeur, ROUND(me.moy_eval, 2) AS moy_eval\nFROM Note AS n\nJOIN Eleve AS e    ON e.id_eleve = n.id_eleve\nJOIN MoyEval AS me ON me.id_eval = n.id_eval\nWHERE n.valeur > me.moy_eval\nORDER BY n.id_eval, n.valeur DESC;",
+          "sortie_attendue": {
+            "colonnes": [
+              "id_eval",
+              "nom",
+              "valeur",
+              "moy_eval"
+            ],
+            "lignes": [
+              [
+                101,
+                "Lefevre",
+                18.0,
+                16.5
+              ],
+              [
+                101,
+                "Benali",
+                17.5,
+                16.5
+              ],
+              [
+                102,
+                "Benali",
+                19.0,
+                15.75
+              ],
+              [
+                103,
+                "Benali",
+                16.0,
+                13.5
+              ]
+            ]
+          },
+          "explication": "Une CTE factorise un calcul intermediaire sans creer de table persistante."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "titre": "Modification des donnees, vues et transactions ACID",
+      "programme": "socle_et_complement",
+      "notions_cles": [
+        "INSERT INTO, UPDATE ... SET ... WHERE, DELETE FROM ... WHERE (ne jamais oublier WHERE).",
+        "Vue (VIEW) : requete nommee virtuelle evitant la duplication de donnees.",
+        "ACID : Atomicite (tout ou rien), Coherence (contraintes), Isolation (concurrence serialisable), Durabilite (persistance apres COMMIT)."
+      ],
+      "blocs_de_code": [
+        {
+          "titre": "Transaction avec SAVEPOINT, ROLLBACK TO et creation de VIEW",
+          "langage": "sql",
+          "role": "DML",
+          "code": "BEGIN TRANSACTION;\n\nUPDATE Note\nSET valeur = 12.0\nWHERE id_eleve = 5 AND id_eval = 104;\n\nSAVEPOINT avant_bonus;\n\nUPDATE Note\nSET valeur = MIN(20.0, valeur + 1.0)\nWHERE id_eval = 103 AND valeur IS NOT NULL;\n\n-- Annule uniquement le bonus sur l'eval 103\nROLLBACK TO SAVEPOINT avant_bonus;\n\nCOMMIT;\n\nCREATE VIEW IF NOT EXISTS Vue_Notes_Completes AS\nSELECT e.nom, m.code_mat, ev.type_eval, n.valeur\nFROM Eleve AS e\nJOIN Note AS n        ON e.id_eleve = n.id_eleve\nJOIN Evaluation AS ev ON ev.id_eval = n.id_eval\nJOIN Matiere AS m     ON m.code_mat = ev.code_mat;\n\nSELECT * FROM Vue_Notes_Completes WHERE code_mat = 'INFO' ORDER BY nom, type_eval;",
+          "sortie_attendue": {
+            "etat_note_apres_commit": {
+              "colonnes": [
+                "id_eleve",
+                "id_eval",
+                "valeur"
+              ],
+              "lignes": [
+                [
+                  1,
+                  103,
+                  16.0
+                ],
+                [
+                  3,
+                  103,
+                  13.5
+                ],
+                [
+                  4,
+                  103,
+                  11.0
+                ],
+                [
+                  5,
+                  104,
+                  12.0
+                ]
+              ]
+            },
+            "vue_info": {
+              "colonnes": [
+                "nom",
+                "code_mat",
+                "type_eval",
+                "valeur"
+              ],
+              "lignes": [
+                [
+                  "Benali",
+                  "INFO",
+                  "DM",
+                  19.0
+                ],
+                [
+                  "Benali",
+                  "INFO",
+                  "DS",
+                  17.5
+                ],
+                [
+                  "Lefevre",
+                  "INFO",
+                  "DS",
+                  18.0
+                ],
+                [
+                  "Martin",
+                  "INFO",
+                  "DM",
+                  12.5
+                ],
+                [
+                  "Martin",
+                  "INFO",
+                  "DS",
+                  14.0
+                ]
+              ]
+            }
+          },
+          "explication": "La note de Durand est passee a 12.0 tandis que celles du DS 103 sont restees inchangees (16.0, 13.5, 11.0)."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "titre": "Conception, dependances fonctionnelles et normalisation (complement)",
+      "programme": "complement_concours",
+      "notions_cles": [
+        "Dependance fonctionnelle (DF) X -> Y : meme valeur de X implique meme valeur de Y.",
+        "Anomalies d'un mauvais schema : redondance, anomalies de mise a jour, d'insertion, de suppression.",
+        "1NF (atomique) -> 2NF (pas de DF partielle depuis une partie de cle) -> 3NF (pas de DF transitive non-cle -> non-cle) -> BCNF (toute DF non triviale a une super-cle a gauche)."
+      ],
+      "blocs_de_code": [
+        {
+          "titre": "Decomposition sans perte vers 3NF / BCNF",
+          "langage": "sql",
+          "role": "DDL",
+          "code": "-- MAUVAISE TABLE (viole 2NF : redondance de nom_eleve et libelle_mat)\n-- Bulletin_Mauvais(id_eleve, nom_eleve, code_mat, libelle_mat, valeur)\n-- DFs : id_eleve -> nom_eleve | code_mat -> libelle_mat | (id_eleve, code_mat) -> valeur\n\nCREATE TABLE Eleve_Norm (\n    id_eleve  INTEGER PRIMARY KEY,\n    nom_eleve TEXT NOT NULL\n);\n\nCREATE TABLE Matiere_Norm (\n    code_mat    TEXT PRIMARY KEY,\n    libelle_mat TEXT NOT NULL\n);\n\nCREATE TABLE Note_Norm (\n    id_eleve INTEGER NOT NULL,\n    code_mat TEXT NOT NULL,\n    valeur   REAL,\n    PRIMARY KEY (id_eleve, code_mat),\n    FOREIGN KEY (id_eleve) REFERENCES Eleve_Norm(id_eleve),\n    FOREIGN KEY (code_mat) REFERENCES Matiere_Norm(code_mat)\n);",
+          "explication": "Chaque table decomposee n'a plus que des DFs issues de sa cle primaire : 3NF et BCNF verifiees."
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "titre": "Indexation B-arbre, cout des requetes et requetes preparees (Python / C)",
+      "programme": "complement_tp_et_concours",
+      "notions_cles": [
+        "Sans index : parcours sequentiel SCAN O(n). Avec index B-arbre : SEARCH O(log n), mais leger surcout a l'ecriture.",
+        "PRIMARY KEY et UNIQUE creent automatiquement un index ; un index composite (a, b) accelere les recherches sur a seul ou (a, b), pas sur b seul.",
+        "Toujours utiliser des requetes preparees (?) contre l'injection SQL."
+      ],
+      "illustration_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 220\" width=\"760\" height=\"220\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\">\n  <rect width=\"760\" height=\"220\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n  <text x=\"20\" y=\"26\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">Indexation B-arbre : SCAN sequentiel O(n) vs SEARCH indexe O(log n)</text>\n  <rect x=\"20\" y=\"46\" width=\"335\" height=\"156\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#fca5a5\"/>\n  <text x=\"187\" y=\"66\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#991b1b\">Sans index : SCAN Note — O(n)</text>\n  <g transform=\"translate(36, 92)\">\n    <rect x=\"0\" y=\"0\" width=\"44\" height=\"32\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n    <rect x=\"52\" y=\"0\" width=\"44\" height=\"32\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n    <rect x=\"104\" y=\"0\" width=\"44\" height=\"32\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n    <rect x=\"156\" y=\"0\" width=\"44\" height=\"32\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n    <rect x=\"208\" y=\"0\" width=\"44\" height=\"32\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n    <rect x=\"260\" y=\"0\" width=\"44\" height=\"32\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\"/>\n    <text x=\"22\" y=\"20\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">101</text>\n    <text x=\"74\" y=\"20\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">102</text>\n    <text x=\"126\" y=\"20\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">103</text>\n    <text x=\"178\" y=\"20\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">104</text>\n    <text x=\"230\" y=\"20\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">101</text>\n    <text x=\"282\" y=\"20\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">103</text>\n    <rect x=\"0\" y=\"-4\" width=\"44\" height=\"40\" rx=\"5\" fill=\"none\" stroke=\"#b91c1c\" stroke-width=\"3\">\n      <animate attributeName=\"x\" values=\"0;52;104;156;208;260;0\" dur=\"3.6s\" repeatCount=\"indefinite\"/>\n    </rect>\n  </g>\n  <text x=\"187\" y=\"160\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#991b1b\">Parcourt toutes les lignes de la table</text>\n  <text x=\"187\" y=\"178\" text-anchor=\"middle\" font-size=\"10\" fill=\"#7f1d1d\">EXPLAIN: SCAN Note</text>\n  <rect x=\"385\" y=\"46\" width=\"355\" height=\"156\" rx=\"8\" fill=\"#f0fdf4\" stroke=\"#86efac\"/>\n  <text x=\"562\" y=\"66\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#166534\">Avec idx_note_eval : B-arbre — O(log n)</text>\n  <rect x=\"520\" y=\"78\" width=\"84\" height=\"24\" rx=\"4\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"562\" y=\"94\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#14532d\">102 | 104</text>\n  <line x1=\"538\" y1=\"102\" x2=\"462\" y2=\"128\" stroke=\"#16a34a\" stroke-width=\"2\"/>\n  <line x1=\"562\" y1=\"102\" x2=\"562\" y2=\"128\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/>\n  <line x1=\"586\" y1=\"102\" x2=\"662\" y2=\"128\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/>\n  <rect x=\"415\" y=\"128\" width=\"94\" height=\"24\" rx=\"4\" fill=\"#16a34a\"/>\n  <text x=\"462\" y=\"144\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#ffffff\">101 -&gt; ptr</text>\n  <rect x=\"520\" y=\"128\" width=\"84\" height=\"24\" rx=\"4\" fill=\"#ffffff\" stroke=\"#86efac\"/>\n  <text x=\"562\" y=\"144\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#475569\">102..103</text>\n  <rect x=\"615\" y=\"128\" width=\"94\" height=\"24\" rx=\"4\" fill=\"#ffffff\" stroke=\"#86efac\"/>\n  <text x=\"662\" y=\"144\" text-anchor=\"middle\" font-size=\"10.5\" fill=\"#475569\">104..+</text>\n  <text x=\"562\" y=\"178\" text-anchor=\"middle\" font-size=\"10\" fill=\"#166534\">EXPLAIN: SEARCH Note USING INDEX idx_note_eval</text>\n</svg>",
+      "blocs_de_code": [
+        {
+          "titre": "Creation d'index et comparaison EXPLAIN QUERY PLAN",
+          "langage": "sql",
+          "role": "optimisation",
+          "code": "EXPLAIN QUERY PLAN SELECT id_eleve, valeur FROM Note WHERE id_eval = 101;\n\nCREATE INDEX idx_note_eval ON Note(id_eval);\n\nEXPLAIN QUERY PLAN SELECT id_eleve, valeur FROM Note WHERE id_eval = 101;",
+          "sortie_attendue": {
+            "avant_index": {
+              "colonnes": [
+                "id",
+                "parent",
+                "notused",
+                "detail"
+              ],
+              "lignes": [
+                [
+                  2,
+                  0,
+                  0,
+                  "SCAN Note"
+                ]
+              ]
+            },
+            "apres_index": {
+              "colonnes": [
+                "id",
+                "parent",
+                "notused",
+                "detail"
+              ],
+              "lignes": [
+                [
+                  3,
+                  0,
+                  0,
+                  "SEARCH Note USING INDEX idx_note_eval (id_eval=?)"
+                ]
+              ]
+            }
+          },
+          "explication": "La cle primaire composite (id_eleve, id_eval) ne couvre que le prefixe id_eleve : un index dedie sur id_eval transforme SCAN en SEARCH."
+        },
+        {
+          "titre": "Python + sqlite3 : requete preparee anti-injection SQL",
+          "langage": "python",
+          "role": "python_sqlite",
+          "code": "import sqlite3\n\nconn = sqlite3.connect('prepa_mp2i.db')\ntry:\n    # 'with conn' gere COMMIT (succes) ou ROLLBACK (exception), mais pas close()\n    with conn:\n        conn.execute('PRAGMA foreign_keys = ON;')\n        cur = conn.cursor()\n\n        # DANGER (INJECTION SQL si nom_saisi = \"' OR '1'='1\") :\n        # cur.execute(f\"SELECT * FROM Eleve WHERE nom = '{nom_saisi}';\")\n\n        # BON : requete preparee parametree (?)\n        nom_saisi = 'Benali'\n        cur.execute('''\n            SELECT ev.code_mat, ev.type_eval, n.valeur\n            FROM Eleve AS e\n            JOIN Note AS n        ON e.id_eleve = n.id_eleve\n            JOIN Evaluation AS ev ON ev.id_eval = n.id_eval\n            WHERE e.nom = ? AND n.valeur IS NOT NULL\n            ORDER BY n.valeur DESC;\n        ''', (nom_saisi,))  # virgule obligatoire pour un tuple a 1 element !\n\n        for matiere, type_eval, valeur in cur.fetchall():\n            print(f'{matiere} ({type_eval}) : {valeur:.2f}/20')\nfinally:\n    conn.close()",
+          "sortie_attendue": [
+            "INFO (DM) : 19.00/20",
+            "INFO (DS) : 17.50/20",
+            "MATH (DS) : 16.00/20",
+            "PHYS (DS) : 15.00/20"
+          ],
+          "explication": "Le ? separe la structure SQL de la donnee utilisateur : impossible d'injecter du SQL."
+        },
+        {
+          "titre": "C + sqlite3.h : programme complet avec requete preparee",
+          "langage": "c",
+          "role": "c_sqlite3",
+          "code": "/* Compilation : gcc main.c -Wall -Wextra -lsqlite3 -o demo_bdd */\n#include <stdio.h>\n#include <sqlite3.h>\n\nint afficher_notes(sqlite3 *db, const char *nom_eleve) {\n    const char *sql =\n        \"SELECT ev.code_mat, ev.type_eval, n.valeur \"\n        \"FROM Eleve AS e \"\n        \"JOIN Note AS n ON e.id_eleve = n.id_eleve \"\n        \"JOIN Evaluation AS ev ON ev.id_eval = n.id_eval \"\n        \"WHERE e.nom = ? AND n.valeur IS NOT NULL \"\n        \"ORDER BY n.valeur DESC;\";\n\n    sqlite3_stmt *stmt = NULL;\n    if (sqlite3_prepare_v2(db, sql, -1, &stmt, NULL) != SQLITE_OK) {\n        fprintf(stderr, \"Erreur prepare : %s\\n\", sqlite3_errmsg(db));\n        return 1;\n    }\n\n    /* Les parametres '?' sont indexes a partir de 1 */\n    if (sqlite3_bind_text(stmt, 1, nom_eleve, -1, SQLITE_STATIC) != SQLITE_OK) {\n        fprintf(stderr, \"Erreur bind : %s\\n\", sqlite3_errmsg(db));\n        sqlite3_finalize(stmt);\n        return 1;\n    }\n\n    int rc;\n    /* Les colonnes du SELECT sont indexees a partir de 0 */\n    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {\n        const unsigned char *mat  = sqlite3_column_text(stmt, 0);\n        const unsigned char *type = sqlite3_column_text(stmt, 1);\n        double val = sqlite3_column_double(stmt, 2);\n        printf(\"%s (%s) : %.2f/20\\n\",\n               mat  ? (const char *)mat  : \"?\",\n               type ? (const char *)type : \"?\",\n               val);\n    }\n\n    int err = (rc != SQLITE_DONE);\n    if (err) {\n        fprintf(stderr, \"Erreur step : %s\\n\", sqlite3_errmsg(db));\n    }\n    sqlite3_finalize(stmt); /* libere la requete preparee */\n    return err;\n}\n\nint main(void) {\n    sqlite3 *db = NULL;\n    if (sqlite3_open(\"prepa_mp2i.db\", &db) != SQLITE_OK) {\n        fprintf(stderr, \"Erreur open : %s\\n\", sqlite3_errmsg(db));\n        sqlite3_close(db);\n        return 1;\n    }\n    sqlite3_exec(db, \"PRAGMA foreign_keys = ON;\", NULL, NULL, NULL);\n\n    int status = afficher_notes(db, \"Benali\");\n    sqlite3_close(db);\n    return status;\n}",
+          "sortie_attendue": [
+            "INFO (DM) : 19.00/20",
+            "INFO (DS) : 17.50/20",
+            "MATH (DS) : 16.00/20",
+            "PHYS (DS) : 15.00/20"
+          ],
+          "explication": "Attention au decalage d'indexation de l'API C : sqlite3_bind_* commence a 1, sqlite3_column_* commence a 0."
+        }
+      ]
+    }
+  ],
+  "exercices_style_ds_colle": [
+    {
+      "numero": 1,
+      "enonce": "Donner les noms des eleves ayant obtenu la meilleure note au DS d'INFO (id_eval = 101), sans LIMIT (gestion des ex aequo).",
+      "solution_sql": "SELECT e.nom, n.valeur\nFROM Eleve AS e\nJOIN Note AS n ON e.id_eleve = n.id_eleve\nWHERE n.id_eval = 101\n  AND n.valeur = (SELECT MAX(valeur) FROM Note WHERE id_eval = 101);",
+      "sortie_attendue": {
+        "colonnes": [
+          "nom",
+          "valeur"
+        ],
+        "lignes": [
+          [
+            "Lefevre",
+            18.0
+          ]
+        ]
+      },
+      "remarque": "ORDER BY ... LIMIT 1 rate les ex aequo : preferer une sous-requete avec MAX."
+    },
+    {
+      "numero": 2,
+      "enonce": "Donner les noms des professeurs dont la matiere comporte au moins une note strictement superieure a 17.",
+      "solution_sql": "SELECT DISTINCT p.nom\nFROM Professeur AS p\nJOIN Matiere AS m     ON m.id_prof = p.id_prof\nJOIN Evaluation AS ev ON ev.code_mat = m.code_mat\nJOIN Note AS n        ON n.id_eval = ev.id_eval\nWHERE n.valeur > 17;",
+      "sortie_attendue": {
+        "colonnes": [
+          "nom"
+        ],
+        "lignes": [
+          [
+            "Moreau"
+          ]
+        ]
+      },
+      "sortie_sans_distinct": {
+        "colonnes": [
+          "nom"
+        ],
+        "lignes": [
+          [
+            "Moreau"
+          ],
+          [
+            "Moreau"
+          ],
+          [
+            "Moreau"
+          ]
+        ]
+      },
+      "remarque": "Sans DISTINCT, 'Moreau' apparait 3 fois (notes 17.5 et 19.0 de Benali, et 18.0 de Lefevre)."
+    },
+    {
+      "numero": 3,
+      "enonce": "Traduire en algebre relationnelle puis en SQL : couples (e1, e2) d'eleves distincts ayant tous les deux une note non NULL a une meme evaluation.",
+      "solution_algebre": "N_ok ← π_{id_eleve, id_eval}( σ_{valeur ≠ NULL}(Note) )\nπ_{e1.id_eleve, e2.id_eleve}( σ_{e1.id_eleve < e2.id_eleve ∧ e1.id_eval = e2.id_eval}( ρ_{e1}(N_ok) × ρ_{e2}(N_ok) ) )",
+      "solution_sql": "SELECT DISTINCT n1.id_eleve AS e1, n2.id_eleve AS e2\nFROM Note AS n1\nJOIN Note AS n2 ON n1.id_eval = n2.id_eval\n               AND n1.id_eleve < n2.id_eleve\nWHERE n1.valeur IS NOT NULL\n  AND n2.valeur IS NOT NULL\nORDER BY e1, e2;",
+      "sortie_attendue": {
+        "colonnes": [
+          "e1",
+          "e2"
+        ],
+        "lignes": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "numero": 4,
+      "enonce": "Trouver les eleves qui ont progresse entre le DS d'INFO (101) et le DM d'INFO (102).",
+      "solution_sql": "SELECT e.nom, n1.valeur AS note_ds, n2.valeur AS note_dm\nFROM Eleve AS e\nJOIN Note AS n1 ON e.id_eleve = n1.id_eleve AND n1.id_eval = 101\nJOIN Note AS n2 ON e.id_eleve = n2.id_eleve AND n2.id_eval = 102\nWHERE n1.valeur IS NOT NULL\n  AND n2.valeur IS NOT NULL\n  AND n2.valeur > n1.valeur;",
+      "sortie_attendue": {
+        "colonnes": [
+          "nom",
+          "note_ds",
+          "note_dm"
+        ],
+        "lignes": [
+          [
+            "Benali",
+            17.5,
+            19.0
+          ]
+        ]
+      }
+    },
+    {
+      "numero": 5,
+      "enonce": "Donner la ou les matieres ayant la meilleure moyenne generale (non ponderee, ex aequo geres).",
+      "solution_sql": "SELECT m.code_mat, ROUND(AVG(n.valeur), 2) AS moyenne_matiere\nFROM Matiere AS m\nJOIN Evaluation AS ev ON ev.code_mat = m.code_mat\nJOIN Note AS n        ON n.id_eval = ev.id_eval\nWHERE n.valeur IS NOT NULL\nGROUP BY m.code_mat\nHAVING AVG(n.valeur) = (\n    SELECT MAX(moy)\n    FROM (\n        SELECT AVG(n2.valeur) AS moy\n        FROM Evaluation AS ev2\n        JOIN Note AS n2 ON n2.id_eval = ev2.id_eval\n        WHERE n2.valeur IS NOT NULL\n        GROUP BY ev2.code_mat\n    )\n);",
+      "sortie_attendue": {
+        "colonnes": [
+          "code_mat",
+          "moyenne_matiere"
+        ],
+        "lignes": [
+          [
+            "INFO",
+            16.2
+          ]
+        ]
+      },
+      "remarque": "SQL interdit MAX(AVG(...)) directement : il faut passer par une sous-requete (ou CTE)."
+    }
+  ],
+  "pieges_classiques_revision": [
+    "Oublier PRAGMA foreign_keys = ON en SQLite.",
+    "Ecrire = NULL ou <> 'valeur' au lieu de IS NULL / (IS NULL OR <> 'valeur').",
+    "Filtrer une table de droite dans WHERE apres un LEFT JOIN (detruit les NULL).",
+    "Utiliser NOT IN sur une sous-requete pouvant renvoyer NULL (preferez NOT EXISTS).",
+    "Oublier * 1.0 lors d'une division d'entiers en SQLite / PostgreSQL.",
+    "Oublier DISTINCT lors d'une traduction de projection algebrique ou apres jointure 1-N.",
+    "Oublier la virgule dans le tuple Python a 1 element : (nom_saisi,).",
+    "Confondre indexation 1-based (sqlite3_bind_*) et 0-based (sqlite3_column_*) en C.",
+    "Concatener une entree utilisateur dans une requete SQL (faille d'injection SQL)."
+  ]
+}
