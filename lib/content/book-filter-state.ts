@@ -1,15 +1,22 @@
-import { COURSE_LEVELS, type CourseLevel } from "./course-filter-state";
-import { SUBJECTS, type Subject } from "./taxonomy";
-
 /**
  * État des filtres de la bibliothèque de livres (`/bibliotheque`).
  *
  * Trois facettes : le type d’ouvrage, la matière et la filière. Les valeurs
  * d’une même facette sont combinées avec un OU, les facettes avec un ET.
  * Les classes étoile sont repliées sur leur filière parente.
+ *
+ * Cette taxonomie est propre aux livres : elle couvre toutes les filières
+ * CPGE présentes dans la bibliothèque (scientifiques, économiques, TSI…),
+ * pas seulement les filières des cours en ligne.
  */
 
-export const BOOK_KIND_IDS = ["cours", "exercices", "oraux"] as const;
+export const BOOK_KIND_IDS = [
+  "cours",
+  "exercices",
+  "oraux",
+  "fiches",
+  "guides",
+] as const;
 export type BookKind = (typeof BOOK_KIND_IDS)[number];
 
 export type BookKindMeta = {
@@ -22,17 +29,47 @@ export const BOOK_KINDS: readonly BookKindMeta[] = [
   { id: "cours", label: "Cours & tout-en-un", shortLabel: "Cours" },
   { id: "exercices", label: "Exercices & méthodes", shortLabel: "Exercices" },
   { id: "oraux", label: "Oraux & concours", shortLabel: "Oraux" },
+  { id: "fiches", label: "Fiches & mémentos", shortLabel: "Fiches" },
+  { id: "guides", label: "Guides & orientation", shortLabel: "Guides" },
 ];
 
 export function getBookKind(id: BookKind) {
   return BOOK_KINDS.find((kind) => kind.id === id) ?? null;
 }
 
-export const BOOK_SUBJECTS = SUBJECTS;
-export type BookSubject = Subject;
+export const BOOK_SUBJECTS = [
+  "Maths",
+  "Physique",
+  "Chimie",
+  "Informatique",
+  "Sciences de l'ingénieur",
+  "Anglais",
+  "Sciences humaines et culture",
+  "Méthodes et orientation",
+] as const;
+export type BookSubject = (typeof BOOK_SUBJECTS)[number];
 
-export const BOOK_LEVELS = COURSE_LEVELS;
-export type BookLevel = CourseLevel;
+/**
+ * Filières couvertes par la bibliothèque, sans les classes étoile : les
+ * programmes des classes étoile sont ceux de leur filière parente.
+ */
+export const BOOK_LEVELS = [
+  "MPSI",
+  "MP2I",
+  "PCSI",
+  "PTSI",
+  "BCPST",
+  "ECS",
+  "ECE",
+  "ECG",
+  "TSI",
+  "MP",
+  "MPI",
+  "PC",
+  "PSI",
+  "PT",
+] as const;
+export type BookLevel = (typeof BOOK_LEVELS)[number];
 
 export type BookFilterItem = {
   kind: BookKind;
@@ -171,6 +208,6 @@ export function computeBookFacetCounts(
 
 export function formatBookLevels(levels: readonly BookLevel[]) {
   if (levels.length === BOOK_LEVELS.length) return "Toutes filières";
-  if (levels.length === 0) return "Aucune filière";
+  if (levels.length === 0) return "Filière non précisée";
   return levels.join(" · ");
 }

@@ -1,7 +1,11 @@
 import type { R2Bucket } from "@cloudflare/workers-types";
 import { getFilesBucket } from "@/lib/db";
 import { getEnvVar } from "@/lib/env";
-import { getBookBySlug, type Book } from "@/lib/content/book-library";
+import {
+  getLocalBookBySlug,
+  type BookFormat,
+  type LocalBook,
+} from "@/lib/content/book-library";
 import { parseByteRange } from "@/lib/books/byte-range";
 
 /**
@@ -26,7 +30,7 @@ export const dynamic = "force-dynamic";
 
 const BOOKS_PREFIX = "books/";
 
-const CONTENT_TYPES: Record<Book["format"], string> = {
+const CONTENT_TYPES: Record<BookFormat, string> = {
   pdf: "application/pdf",
   djvu: "image/vnd.djvu",
 };
@@ -61,14 +65,14 @@ function encodeRfc5987(value: string) {
   );
 }
 
-function contentDisposition(book: Book, download: boolean) {
+function contentDisposition(book: LocalBook, download: boolean) {
   const extension = book.format === "djvu" ? "djvu" : "pdf";
   const filename = `${book.slug}.${extension}`;
   const asciiFallback = filename.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
   return `${download ? "attachment" : "inline"}; filename="${asciiFallback}"; filename*=UTF-8''${encodeRfc5987(filename)}`;
 }
 
-function baseHeaders(book: Book, download: boolean) {
+function baseHeaders(book: LocalBook, download: boolean) {
   const headers = new Headers();
   headers.set("Content-Type", CONTENT_TYPES[book.format]);
   headers.set("Accept-Ranges", "bytes");
@@ -92,7 +96,7 @@ function rangeNotSatisfiable(totalSize: number) {
 async function serveFromBucket(
   request: Request,
   bucket: R2Bucket,
-  book: Book,
+  book: LocalBook,
   download: boolean,
 ) {
   const key = `${BOOKS_PREFIX}${book.filename}`;
@@ -134,7 +138,7 @@ async function serveFromBucket(
 
 async function serveFromDisk(
   request: Request,
-  book: Book,
+  book: LocalBook,
   download: boolean,
 ) {
   // Imports dynamiques : ce chemin n’est exécuté qu’en développement, hors du
@@ -187,7 +191,7 @@ async function serveFromDisk(
   return new Response(stream, { status: 206, headers });
 }
 
-function publicUrlRedirect(book: Book, publicBaseUrl: string) {
+function publicUrlRedirect(book: LocalBook, publicBaseUrl: string) {
   const base = publicBaseUrl.replace(/\/+$/, "");
   const filename = encodeURIComponent(book.filename);
   const target = `${base}/${BOOKS_PREFIX}${filename}`;
@@ -219,7 +223,7 @@ async function handleBookRequest(
   paramsPromise: Promise<{ slug: string }>,
 ) {
   const { slug } = await paramsPromise;
-  const book = getBookBySlug(slug);
+  const book = getLocalBookBySlug(slug);
   if (!book) return notFound();
 
   const url = new URL(request.url);
