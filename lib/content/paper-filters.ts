@@ -161,6 +161,68 @@ export function filterPaperItems(items: PaperFilterItem[], filters: PaperFilterS
   return items.filter((item) => matchesPaperFilters(item, filters));
 }
 
+export type PaperFacetKey = "schools" | "subjects" | "tracks" | "years";
+
+export type PaperFacetCount = {
+  /** Nombre de résultats par valeur de la facette (clé = valeur en texte). */
+  counts: Record<string, number>;
+  /** Nombre de résultats si cette facette n’était pas filtrée. */
+  total: number;
+};
+
+export type PaperFacetCounts = Record<PaperFacetKey, PaperFacetCount>;
+
+function withoutPaperFacet(filters: PaperFilterState, facet: PaperFacetKey): PaperFilterState {
+  switch (facet) {
+    case "schools":
+      return { ...filters, schools: [] };
+    case "subjects":
+      return { ...filters, subjects: [] };
+    case "tracks":
+      return { ...filters, tracks: [] };
+    case "years":
+      return { ...filters, years: [] };
+  }
+}
+
+/**
+ * Compte les valeurs de chaque facette en ignorant le filtre de la facette
+ * elle-même (mais en conservant les autres), comme dans le panneau de filtres.
+ * Les valeurs absentes (filière nulle) ne sont pas comptées, mais restent dans
+ * le total de la facette.
+ */
+export function computePaperFacetCounts(
+  items: PaperFilterItem[],
+  filters: PaperFilterState,
+): PaperFacetCounts {
+  const countFacet = <Value extends string | number>(
+    facet: PaperFacetKey,
+    pick: (item: PaperFilterItem) => Value | null,
+  ): PaperFacetCount => {
+    const base = withoutPaperFacet(filters, facet);
+    const counts: Record<string, number> = {};
+    let total = 0;
+
+    for (const item of items) {
+      if (!matchesPaperFilters(item, base)) continue;
+      total += 1;
+      const value = pick(item);
+      if (value === null) continue;
+      const key = String(value);
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+
+    return { counts, total };
+  };
+
+  return {
+    schools: countFacet("schools", (item) => item.school),
+    subjects: countFacet("subjects", (item) => item.subject),
+    tracks: countFacet("tracks", (item) => item.track),
+    years: countFacet("years", (item) => item.year),
+  };
+}
+
 /** Nombre de valeurs actives, utilisé pour la pastille du bouton « Filtres ». */
 export function countActivePaperFilters(filters: PaperFilterState) {
   return (

@@ -155,7 +155,17 @@ export type ForumReply = {
   updatedAt: string;
 };
 
-export type SearchResultType = "course" | "exercise" | "paper" | "thread";
+export type SearchResultType =
+  | "course"
+  | "chapter"
+  | "exercise"
+  | "problem"
+  | "paper"
+  | "concours"
+  | "ecole"
+  | "book"
+  | "resource"
+  | "thread";
 
 export type SearchResult = {
   type: SearchResultType;

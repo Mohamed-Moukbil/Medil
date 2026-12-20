@@ -1,20 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { SearchResult } from "@/lib/content/types";
 import { Icon } from "@/components/icons";
 import { searchAction, getSearchMeta } from "@/lib/search/actions";
+import {
+  POPULAR_SEARCH_QUERIES,
+  groupSearchResults,
+  searchResultHref,
+} from "@/lib/search/result-meta";
 
-const POPULAR = ["MP2I", "PCSI", "MPI", "nilpotente", "CCINP 2025", "réduction"];
+type SearchMeta = Awaited<ReturnType<typeof getSearchMeta>>;
 
-const TYPE_HREF: Record<SearchResult["type"], (id: string) => string> = {
-  course: (id) => `/cours/${id}`,
-  exercise: (id) => `/exercices/${id}`,
-  paper: (id) => `/concours/${id}`,
-  thread: (id) => `/forum/${id}`,
-};
+const PREVIEW_PER_GROUP = 4;
 
 function normalize(value: string) {
   return String(value)
@@ -53,17 +53,32 @@ export function SearchModal() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
-  const [meta, setMeta] = useState<{ courses: number; exercises: number; papers: number; threads: number } | null>(null);
+  const [meta, setMeta] = useState<SearchMeta | null>(null);
   const [loading, setLoading] = useState(false);
+  const [focusedIndex, setFocusedIndex] = useState(-1);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const openModal = useCallback(() => {
     setOpen(true);
     setQuery("");
     setResults([]);
+    setFocusedIndex(-1);
+    setLoading(false);
   }, []);
 
   const closeModal = useCallback(() => {
     setOpen(false);
+  }, []);
+
+  const updateQuery = useCallback((value: string) => {
+    setQuery(value);
+    setFocusedIndex(-1);
+    if (value.trim().length < 2) {
+      setResults([]);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -99,26 +114,87 @@ export function SearchModal() {
     if (!open) return;
     const trimmed = query.trim();
     if (trimmed.length < 2) return;
+
+    let cancelled = false;
     const timeout = setTimeout(() => {
       searchAction(trimmed)
-        .then((rows) => setResults(rows))
-        .catch(() => setResults([]))
-        .finally(() => setLoading(false));
+        .then((rows) => {
+          if (cancelled) return;
+          setResults(rows);
+          setFocusedIndex(-1);
+        })
+        .catch(() => {
+          if (!cancelled) setResults([]);
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
     }, 180);
-    return () => clearTimeout(timeout);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, [query, open]);
 
-  const groups = {
-    course: results.filter((r) => r.type === "course"),
-    exercise: results.filter((r) => r.type === "exercise"),
-    paper: results.filter((r) => r.type === "paper"),
-    thread: results.filter((r) => r.type === "thread"),
-  };
+  useEffect(() => {
+    if (!open || focusedIndex < 0) return;
+    const node = contentRef.current?.querySelector<HTMLElement>(
+      `[data-search-index="${focusedIndex}"]`,
+    );
+    node?.scrollIntoView({ block: "nearest" });
+  }, [focusedIndex, open]);
+
+  const groupedResults = groupSearchResults(results);
+  const previewGroups = groupedResults.map((group, groupIndex) => {
+    const visible = group.results.slice(0, PREVIEW_PER_GROUP);
+    const startIndex = groupedResults
+      .slice(0, groupIndex)
+      .reduce(
+        (total, previous) => total + Math.min(previous.results.length, PREVIEW_PER_GROUP),
+        0,
+      );
+    return { ...group, visible, total: group.results.length, startIndex };
+  });
+  const visibleResults = previewGroups.flatMap((group) => group.visible);
   const total = results.length;
+
+  const goTo = useCallback(
+    (result: SearchResult) => {
+      closeModal();
+      router.push(searchResultHref(result.type, result.id));
+    },
+    [closeModal, router],
+  );
+
+  const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "ArrowDown") {
+      if (visibleResults.length === 0) return;
+      event.preventDefault();
+      setFocusedIndex((index) => (index < visibleResults.length - 1 ? index + 1 : 0));
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      if (visibleResults.length === 0) return;
+      event.preventDefault();
+      setFocusedIndex((index) => (index > 0 ? index - 1 : visibleResults.length - 1));
+      return;
+    }
+
+    if (event.key === "Enter") {
+      const target = visibleResults[focusedIndex] ?? visibleResults[0];
+      if (!target) return;
+      event.preventDefault();
+      goTo(target);
+    }
+  };
 
   if (!open) {
     return <div className="search-overlay" hidden />;
   }
+
+  const trimmedQuery = query.trim();
 
   return (
     <div className="search-overlay is-open">
@@ -131,20 +207,19 @@ export function SearchModal() {
           <input
             id="search-input"
             type="search"
-            placeholder="Chercher un cours, un exo, un sujet…"
+            placeholder="Cours, exercice, sujet, livre, problème…"
             autoComplete="off"
-            aria-label="Rechercher"
+            aria-label="Rechercher dans tout MEDIL"
+            role="combobox"
+            aria-expanded={total > 0}
+            aria-controls="search-results"
+            aria-autocomplete="list"
+            aria-activedescendant={
+              focusedIndex >= 0 ? `search-result-${focusedIndex}` : undefined
+            }
             value={query}
-            onChange={(event) => {
-              const value = event.target.value;
-              setQuery(value);
-              if (value.trim().length < 2) {
-                setResults([]);
-                setLoading(false);
-              } else {
-                setLoading(true);
-              }
-            }}
+            onChange={(event) => updateQuery(event.target.value)}
+            onKeyDown={handleInputKeyDown}
             autoFocus
           />
           <kbd>ESC</kbd>
@@ -153,13 +228,17 @@ export function SearchModal() {
           </button>
         </div>
 
-        <div className="search-content" id="search-content">
+        <div
+          className="search-content"
+          id="search-content"
+          ref={contentRef}
+        >
           {query.trim().length < 2 ? (
             <div className="search-suggestions">
               <p className="search-section-label">Recherches populaires</p>
               <div className="search-chips">
-                {POPULAR.map((term) => (
-                  <button key={term} type="button" onClick={() => setQuery(term)}>
+                {POPULAR_SEARCH_QUERIES.map((term) => (
+                  <button key={term} type="button" onClick={() => updateQuery(term)}>
                     <Icon name="search" /> {term}
                   </button>
                 ))}
@@ -170,7 +249,9 @@ export function SearchModal() {
                   <Icon name="book" />
                   <span>
                     <strong>Les cours</strong>
-                    <small>{meta?.courses ?? "…"} cours complets</small>
+                    <small>
+                      {meta ? `${meta.courses} cours · ${meta.chapters} chapitres` : "…"}
+                    </small>
                   </span>
                   <Icon name="arrowRight" />
                 </Link>
@@ -178,7 +259,15 @@ export function SearchModal() {
                   <Icon name="target" />
                   <span>
                     <strong>Les exercices</strong>
-                    <small>Corrigés pas à pas</small>
+                    <small>{meta ? `${meta.exercises} exercices corrigés` : "…"}</small>
+                  </span>
+                  <Icon name="arrowRight" />
+                </Link>
+                <Link href="/problemes" onClick={closeModal}>
+                  <Icon name="lightbulb" />
+                  <span>
+                    <strong>Les problèmes</strong>
+                    <small>{meta ? `${meta.problems} problèmes Troesch` : "…"}</small>
                   </span>
                   <Icon name="arrowRight" />
                 </Link>
@@ -186,7 +275,7 @@ export function SearchModal() {
                   <Icon name="file" />
                   <span>
                     <strong>La banque de concours</strong>
-                    <small>{meta?.papers ?? "…"} sujets</small>
+                    <small>{meta ? `${meta.papers} sujets · ${meta.concours} concours` : "…"}</small>
                   </span>
                   <Icon name="arrowRight" />
                 </Link>
@@ -194,7 +283,23 @@ export function SearchModal() {
                   <Icon name="book" />
                   <span>
                     <strong>La bibliothèque</strong>
-                    <small>Livres à lire et télécharger</small>
+                    <small>{meta ? `${meta.books} livres à lire` : "…"}</small>
+                  </span>
+                  <Icon name="arrowRight" />
+                </Link>
+                <Link href="/ressources" onClick={closeModal}>
+                  <Icon name="link" />
+                  <span>
+                    <strong>Les ressources</strong>
+                    <small>{meta ? `${meta.resources} liens vérifiés` : "…"}</small>
+                  </span>
+                  <Icon name="arrowRight" />
+                </Link>
+                <Link href="/ecoles" onClick={closeModal}>
+                  <Icon name="building" />
+                  <span>
+                    <strong>Les écoles</strong>
+                    <small>{meta ? `${meta.ecoles} écoles et concours` : "…"}</small>
                   </span>
                   <Icon name="arrowRight" />
                 </Link>
@@ -202,7 +307,7 @@ export function SearchModal() {
                   <Icon name="forum" />
                   <span>
                     <strong>Le forum</strong>
-                    <small>{meta?.threads ?? "…"} discussions</small>
+                    <small>{meta ? `${meta.threads} discussions` : "…"}</small>
                   </span>
                   <Icon name="arrowRight" />
                 </Link>
@@ -220,132 +325,93 @@ export function SearchModal() {
               <span>
                 <Icon name="search" />
               </span>
-              <h3>Aucun résultat pour « {query.trim()} ».</h3>
-              <p>Essaie un mot-clé plus court, ou navigue directement dans la bibliothèque.</p>
-              <Link className="btn btn--outline" href="/cours" onClick={closeModal}>
-                Voir tous les cours <Icon name="arrowRight" />
+              <h3>Aucun résultat pour « {trimmedQuery} ».</h3>
+              <p>
+                Essaie un mot-clé plus court, ou explore directement les cours, la
+                bibliothèque et les problèmes.
+              </p>
+              <Link className="btn btn--outline" href="/recherche" onClick={closeModal}>
+                Ouvrir la recherche complète <Icon name="arrowRight" />
               </Link>
             </div>
           ) : (
             <>
-              {groups.course.length > 0 && (
-                <div className="search-group">
-                  <p className="search-section-label">
-                    Cours <span>{groups.course.length}</span>
-                  </p>
-                  {groups.course.map((result) => (
-                    <button
-                      key={`course-${result.id}`}
-                      className="search-result"
-                      type="button"
-                      onClick={() => {
-                        closeModal();
-                        router.push(TYPE_HREF.course(result.id));
-                      }}
+              <div
+                id="search-results"
+                role="listbox"
+                aria-label="Résultats de recherche"
+              >
+                {previewGroups.map((group) => (
+                  <div
+                    className="search-group"
+                    key={group.type}
+                    role="group"
+                    aria-labelledby={`search-group-label-${group.type}`}
+                  >
+                    <p
+                      className="search-section-label"
+                      id={`search-group-label-${group.type}`}
                     >
-                      <span className="search-result-icon search-result-icon--course">
-                        <Icon name="book" />
-                      </span>
-                      <span className="search-result-copy">
-                        <strong dangerouslySetInnerHTML={{ __html: highlightMatch(result.title, query) }} />
-                        <span>{result.meta}</span>
-                      </span>
-                      <span className="search-result-arrow">
-                        <Icon name="arrowUpRight" />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {groups.exercise.length > 0 && (
-                <div className="search-group">
-                  <p className="search-section-label">
-                    Exercices <span>{groups.exercise.length}</span>
-                  </p>
-                  {groups.exercise.map((result) => (
-                    <button
-                      key={`exercise-${result.id}`}
-                      className="search-result"
-                      type="button"
-                      onClick={() => {
-                        closeModal();
-                        router.push(TYPE_HREF.exercise(result.id));
-                      }}
-                    >
-                      <span className="search-result-icon search-result-icon--exercise">
-                        <Icon name="target" />
-                      </span>
-                      <span className="search-result-copy">
-                        <strong dangerouslySetInnerHTML={{ __html: highlightMatch(result.title, query) }} />
-                        <span>{result.meta}</span>
-                      </span>
-                      <span className="search-result-arrow">
-                        <Icon name="arrowUpRight" />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {groups.paper.length > 0 && (
-                <div className="search-group">
-                  <p className="search-section-label">
-                    Concours <span>{groups.paper.length}</span>
-                  </p>
-                  {groups.paper.map((result) => (
-                    <button
-                      key={`paper-${result.id}`}
-                      className="search-result"
-                      type="button"
-                      onClick={() => {
-                        closeModal();
-                        router.push(TYPE_HREF.paper(result.id));
-                      }}
-                    >
-                      <span className="search-result-icon search-result-icon--paper">
-                        <Icon name="file" />
-                      </span>
-                      <span className="search-result-copy">
-                        <strong dangerouslySetInnerHTML={{ __html: highlightMatch(result.title, query) }} />
-                        <span>{result.meta}</span>
-                      </span>
-                      <span className="search-result-arrow">
-                        <Icon name="arrowUpRight" />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {groups.thread.length > 0 && (
-                <div className="search-group">
-                  <p className="search-section-label">
-                    Forum <span>{groups.thread.length}</span>
-                  </p>
-                  {groups.thread.map((result) => (
-                    <button
-                      key={`thread-${result.id}`}
-                      className="search-result"
-                      type="button"
-                      onClick={() => {
-                        closeModal();
-                        router.push(TYPE_HREF.thread(result.id));
-                      }}
-                    >
-                      <span className="search-result-icon search-result-icon--thread">
-                        <Icon name="forum" />
-                      </span>
-                      <span className="search-result-copy">
-                        <strong dangerouslySetInnerHTML={{ __html: highlightMatch(result.title, query) }} />
-                        <span>{result.meta}</span>
-                      </span>
-                      <span className="search-result-arrow">
-                        <Icon name="arrowUpRight" />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
+                      {group.meta.label} <span>{group.total}</span>
+                    </p>
+                    {group.visible.map((result, offset) => {
+                      const index = group.startIndex + offset;
+                      const focused = focusedIndex === index;
+                      return (
+                        <button
+                          key={`${result.type}-${result.id}`}
+                          id={`search-result-${index}`}
+                          data-search-index={index}
+                          className={`search-result${focused ? " is-focused" : ""}`}
+                          type="button"
+                          role="option"
+                          aria-selected={focused}
+                          tabIndex={-1}
+                          onMouseEnter={() => setFocusedIndex(index)}
+                          onClick={() => goTo(result)}
+                        >
+                          <span
+                            className={`search-result-icon search-result-icon--${result.type}`}
+                          >
+                            <Icon name={group.meta.icon} />
+                          </span>
+                          <span className="search-result-copy">
+                            <strong
+                              dangerouslySetInnerHTML={{
+                                __html: highlightMatch(result.title, query),
+                              }}
+                            />
+                            <span>{result.meta}</span>
+                          </span>
+                          <span className="search-result-arrow">
+                            <Icon name="arrowUpRight" />
+                          </span>
+                        </button>
+                      );
+                    })}
+                    {group.total > group.visible.length ? (
+                      <Link
+                        className="search-group-more"
+                        href={`/recherche?q=${encodeURIComponent(trimmedQuery)}&type=${group.type}`}
+                        onClick={closeModal}
+                      >
+                        Voir les {group.total} résultats « {group.meta.label} »{" "}
+                        <Icon name="arrowRight" />
+                      </Link>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+              <Link
+                className="search-see-all"
+                href={`/recherche?q=${encodeURIComponent(trimmedQuery)}`}
+                onClick={closeModal}
+              >
+                Voir tous les {total} résultats dans la recherche complète{" "}
+                <Icon name="arrowRight" />
+              </Link>
               <p className="search-total">
-                {total} résultat{total > 1 ? "s" : ""} pour « {query.trim()} »
+                {total} résultat{total > 1 ? "s" : ""} pour « {trimmedQuery} »
               </p>
             </>
           )}

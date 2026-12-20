@@ -19,6 +19,11 @@ export const searchContent = sqliteView("search_content", {
 }).existing();
 
 export type SearchContentRow = {
+  /**
+   * Only DB-backed editorial content is indexed here. Static collections
+   * (books, resources, problems, concours/écoles pages, course chapters) are
+   * merged into the same result list by `lib/content/public.ts`.
+   */
   resultType: "course" | "exercise" | "paper" | "thread";
   resultId: string;
   title: string;

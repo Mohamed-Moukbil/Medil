@@ -32,6 +32,7 @@ export function ResourceCard({ resource }: { resource: Resource }) {
 
   return (
     <article
+      id={`resource-${resource.id}`}
       className={`resource-card reveal resource-card--${category.tone}`}
       data-resource-id={resource.id}
       data-category={resource.category}

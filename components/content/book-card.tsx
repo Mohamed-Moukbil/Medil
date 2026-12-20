@@ -33,8 +33,12 @@ export function BookCard({ book }: { book: Book }) {
     : { target: "_blank", rel: "noopener noreferrer" };
 
   return (
-    <article className={`book-card book-card--${book.provider}`} data-book-slug={book.slug}>
-      <div className={`book-cover book-cover--${book.tone}`}>
+    <article
+      id={`book-${book.slug}`}
+      className={`book-card book-card--${book.provider}`}
+      data-book-slug={book.slug}
+    >
+      <div className="book-cover">
         {/* eslint-disable-next-line @next/next/no-img-element -- couvertures WebP statiques de public/ */}
         <img src={book.coverSrc} alt="" loading="lazy" decoding="async" />
       </div>

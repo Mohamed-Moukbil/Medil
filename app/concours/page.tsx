@@ -4,7 +4,9 @@ import { getPapers } from "@/lib/content/public";
 import { Icon } from "@/components/icons";
 import { PaperCard } from "@/components/content/paper-card";
 import { PaperFilterDialog } from "@/components/content/paper-filter-dialog";
+import { PaperQuickFilters } from "@/components/content/paper-quick-filters";
 import { PAPER_SCHOOLS } from "@/lib/content/schools";
+import { CONCOURS_PAGES } from "@/lib/content/concours-pages";
 import { PAPER_TRACKS, SUBJECTS } from "@/lib/content/taxonomy";
 import { PAPER_PAGE_SIZE, clampPage, pageCount, paginationRange } from "@/lib/content/pagination";
 import {
@@ -14,6 +16,7 @@ import {
   paperFilterHref,
   parsePaperFilters,
   toPaperFilterItem,
+  type PaperFilterState,
 } from "@/lib/content/paper-filters";
 import { buildMetadata } from "@/lib/seo";
 
@@ -21,6 +24,32 @@ type PageSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 function firstValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
+}
+
+function FilterHiddenInputs({ filters }: { filters: PaperFilterState }) {
+  return (
+    <>
+      {filters.schools.length > 0 ? (
+        <input type="hidden" name="school" value={filters.schools.join(",")} />
+      ) : null}
+      {filters.subjects.length > 0 ? (
+        <input type="hidden" name="subject" value={filters.subjects.join(",")} />
+      ) : null}
+      {filters.tracks.length > 0 ? (
+        <input type="hidden" name="track" value={filters.tracks.join(",")} />
+      ) : null}
+      {filters.years.length > 0 ? (
+        <input type="hidden" name="year" value={filters.years.join(",")} />
+      ) : null}
+      {filters.corrected ? <input type="hidden" name="corrected" value="1" /> : null}
+    </>
+  );
+}
+
+function yearRangeLabel(years: number[]) {
+  if (years.length === 0) return "toutes sessions";
+  if (years.length === 1) return String(years[0]);
+  return `${Math.min(...years)} — ${Math.max(...years)}`;
 }
 
 export async function generateMetadata({
@@ -50,10 +79,11 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
   const params = await searchParams;
 
   // Toute la banque est chargée une fois : elle sert au rendu, aux compteurs
-  // du panneau de filtres et à la liste des années disponibles.
+  // du panneau de filtres, à l’accès rapide et à la liste des années.
   const allPapers = await getPapers();
   const allItems = allPapers.map(toPaperFilterItem);
   const availableYears = [...new Set(allItems.map((item) => item.year))].sort((a, b) => b - a);
+  const allCorrectionCount = allItems.filter((item) => item.correction).length;
 
   const filters = parsePaperFilters(params, {
     schools: PAPER_SCHOOLS,
@@ -70,14 +100,8 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
   const activeFilterCount = countActivePaperFilters(filters);
   const hasFilters = activeFilterCount > 0;
 
-  const yearRange =
-    filters.years.length > 0
-      ? filters.years.length === 1
-        ? String(filters.years[0])
-        : `${Math.min(...filters.years)} — ${Math.max(...filters.years)}`
-      : availableYears.length > 0
-        ? `${availableYears[availableYears.length - 1]} — ${availableYears[0]}`
-        : "toutes sessions";
+  const filteredYearRange = yearRangeLabel(filters.years);
+  const allYearRange = yearRangeLabel(availableYears);
 
   const totalPages = pageCount(filteredPapers.length, PAPER_PAGE_SIZE);
   const currentPage = clampPage(firstValue(params.page), totalPages);
@@ -141,44 +165,48 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
               <span className="serif-italic">Sans perdre le fil.</span>
             </h1>
             <p className="page-hero-description">
-              Les annales officielles des concours MP, MPI, PC et PSI. Filtre par école, matière, filière et session,
-              puis ouvre le sujet corrigé.
+              Les annales officielles des concours MP, MPI, PC et PSI. Cherche un titre,
+              un concours, une matière ou une session, puis ouvre le sujet et son corrigé.
             </p>
             <div className="page-hero-meta">
               <span className="hero-meta-pill">
-                <Icon name="file" /> {filteredPapers.length} sujets
+                <Icon name="file" /> {allPapers.length} sujets
               </span>
               <span className="hero-meta-pill">
-                <Icon name="checkCircle" /> {correctionCount} corrigés
+                <Icon name="checkCircle" /> {allCorrectionCount} corrigés
               </span>
               <span className="hero-meta-pill">
-                <Icon name="calendar" /> Sessions {yearRange}
+                <Icon name="calendar" /> Sessions {allYearRange}
+              </span>
+              <span className="hero-meta-pill">
+                <Icon name="trophy" /> {PAPER_SCHOOLS.length} concours
               </span>
             </div>
-            <form className="page-hero-search" action="/concours#sujets" method="get" role="search">
-              {filters.schools.length > 0 ? (
-                <input type="hidden" name="school" value={filters.schools.join(",")} />
-              ) : null}
-              {filters.subjects.length > 0 ? (
-                <input type="hidden" name="subject" value={filters.subjects.join(",")} />
-              ) : null}
-              {filters.tracks.length > 0 ? (
-                <input type="hidden" name="track" value={filters.tracks.join(",")} />
-              ) : null}
-              {filters.years.length > 0 ? (
-                <input type="hidden" name="year" value={filters.years.join(",")} />
-              ) : null}
-              {filters.corrected ? <input type="hidden" name="corrected" value="1" /> : null}
-              <span>
+            <form
+              className="page-hero-search"
+              action="/concours#sujets"
+              method="get"
+              role="search"
+              aria-label="Rechercher dans la banque de concours"
+            >
+              <FilterHiddenInputs filters={filters} />
+              <span aria-hidden="true">
                 <Icon name="search" />
               </span>
+              <label className="sr-only" htmlFor="concours-hero-search">
+                Rechercher un sujet de concours
+              </label>
               <input
+                id="concours-hero-search"
                 type="search"
                 name="q"
-                placeholder="Chercher un concours, une épreuve, une année…"
+                placeholder="École, matière, année, titre…"
                 defaultValue={filters.q}
-                aria-label="Rechercher dans la banque de concours"
+                autoComplete="off"
               />
+              <button className="page-hero-search-submit" type="submit">
+                Chercher <Icon name="arrowRight" />
+              </button>
             </form>
             <div className="page-hero-deco page-hero-deco--exam" aria-hidden="true">
               <span>X</span>
@@ -191,6 +219,15 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
 
       <section className="section papers-section" id="sujets">
         <div className="container">
+          <PaperQuickFilters
+            items={allItems}
+            filters={filters}
+            schools={PAPER_SCHOOLS}
+            subjects={SUBJECTS}
+            tracks={PAPER_TRACKS}
+            years={availableYears}
+          />
+
           <div className="paper-toolbar-wrap sticky-toolbar">
             <div className="paper-toolbar paper-toolbar--concours">
               <div className="paper-toolbar-main">
@@ -202,9 +239,54 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
                   initialFilters={filters}
                 />
 
+                <form
+                  className="paper-toolbar-search"
+                  action="/concours#sujets"
+                  method="get"
+                  role="search"
+                  aria-label="Rechercher un sujet dans la liste"
+                >
+                  <FilterHiddenInputs filters={filters} />
+                  <Icon name="search" />
+                  <label className="sr-only" htmlFor="concours-toolbar-search">
+                    Rechercher un sujet
+                  </label>
+                  <input
+                    id="concours-toolbar-search"
+                    type="search"
+                    name="q"
+                    defaultValue={filters.q}
+                    placeholder="Filtrer par titre, école, année…"
+                    autoComplete="off"
+                  />
+                  {filters.q ? (
+                    <Link
+                      className="paper-toolbar-search-clear"
+                      href={paperFilterHref({ ...filters, q: "" })}
+                      aria-label={`Effacer la recherche « ${filters.q} »`}
+                    >
+                      <Icon name="close" />
+                    </Link>
+                  ) : null}
+                  <button
+                    className="paper-toolbar-search-submit"
+                    type="submit"
+                    aria-label="Lancer la recherche"
+                  >
+                    <Icon name="arrowRight" />
+                  </button>
+                </form>
+
+                <span className="library-count" aria-live="polite">
+                  <strong>{filteredPapers.length}</strong> sujet
+                  {filteredPapers.length === 1 ? "" : "s"}
+                </span>
+              </div>
+
+              <div className="paper-toolbar-sub">
                 <div className="paper-active-filters" role="group" aria-label="Filtres actifs">
                   {chips.length === 0 ? (
-                    <span className="paper-toolbar-hint">Toutes les sessions</span>
+                    <span className="paper-toolbar-hint">Aucun filtre actif</span>
                   ) : (
                     chips.map((chip) => (
                       <Link
@@ -225,12 +307,25 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
                     Tout effacer
                   </Link>
                 ) : null}
-
-                <span className="library-count">
-                  <strong>{filteredPapers.length}</strong> sujets
-                </span>
               </div>
             </div>
+          </div>
+
+          <div className="paper-results-head">
+            <div>
+              <p className="eyebrow">
+                <span className="eyebrow-dot" />
+                {hasFilters ? "Résultats filtrés" : "Toute la banque"}
+              </p>
+              <h2 id="paper-results-title">
+                {hasFilters ? "Les sujets qui correspondent." : "Les sujets de concours."}
+              </h2>
+            </div>
+            <p className="paper-results-meta">
+              <strong>{filteredPapers.length}</strong> sujet
+              {filteredPapers.length === 1 ? "" : "s"} · {correctionCount} corrigé
+              {correctionCount === 1 ? "" : "s"} · {filteredYearRange}
+            </p>
           </div>
 
           {filteredPapers.length === 0 ? (
@@ -246,7 +341,7 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
             </div>
           ) : (
             <>
-              <div className="paper-grid">
+              <div className="paper-grid" aria-labelledby="paper-results-title">
                 {pagePapers.map((paper) => (
                   <PaperCard key={paper.id} paper={paper} />
                 ))}
@@ -310,13 +405,51 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
             </>
           )}
 
+          <nav className="concours-guides" aria-labelledby="concours-guides-title">
+            <div className="concours-guides-head">
+              <div>
+                <p className="eyebrow">
+                  <span className="eyebrow-dot" /> Comprendre les concours
+                </p>
+                <h2 id="concours-guides-title">Le bon concours, les bonnes épreuves.</h2>
+              </div>
+              <p>
+                Un aperçu du style de chaque concours, des écoles qui recrutent et des
+                épreuves à préparer.
+              </p>
+            </div>
+            <div className="concours-guides-grid">
+              {CONCOURS_PAGES.map((concours) => {
+                const count = allPapers.filter(
+                  (paper) => paper.school === concours.school,
+                ).length;
+                return (
+                  <Link
+                    className="concours-guide-card"
+                    href={`/concours/${concours.slug}`}
+                    key={concours.slug}
+                  >
+                    <span className="concours-guide-short">{concours.shortName}</span>
+                    <strong>{concours.tagline}</strong>
+                    <span className="concours-guide-meta">
+                      {count} sujet{count === 1 ? "" : "s"} <Icon name="arrowUpRight" />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+
           <div className="papers-aside reveal">
             <div className="papers-aside-art">
               <Icon name="file" />
             </div>
             <div>
               <h3>Une correction à signaler ?</h3>
-              <p>Nos corrigés sont relus, mais une coquille reste toujours possible. Signale-la sur le forum : on corrige vite.</p>
+              <p>
+                Nos corrigés sont relus, mais une coquille reste toujours possible.
+                Signale-la sur le forum : on corrige vite.
+              </p>
             </div>
             <Link className="btn btn--outline" href="/forum">
               Signaler une coquille <Icon name="arrowUpRight" />

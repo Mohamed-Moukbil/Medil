@@ -32,6 +32,7 @@ import {
 } from "@/lib/content/physique-chimie-mp2i";
 import { CONCOURS_PAGES } from "@/lib/content/concours-pages";
 import { ECOLE_PAGES } from "@/lib/content/ecoles";
+import { TROESCH_PROBLEMS } from "@/lib/content/troesch-problems";
 import { getSiteUrl } from "@/lib/site-url";
 
 /**
@@ -291,6 +292,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: parseDate(paper.publishedAt) ?? undefined,
         changeFrequency: "monthly",
         priority: 0.6,
+      }),
+    );
+  }
+
+  for (const problem of TROESCH_PROBLEMS) {
+    entries.push(
+      page(`${baseUrl}/problemes/${encodeURIComponent(problem.id)}`, {
+        changeFrequency: "yearly",
+        priority: 0.5,
       }),
     );
   }

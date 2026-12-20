@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_PAPER_FILTERS,
+  computePaperFacetCounts,
   countActivePaperFilters,
   filterPaperItems,
   matchesPaperFilters,
@@ -176,5 +177,28 @@ describe("paper filters", () => {
     expect(paperFilterHref(filters, { page: 1 })).toContain("school=X%2FENS%2CCCINP");
     expect(paperFilterHref(filters, { page: 3 })).toContain("page=3");
     expect(paperFilterHref(EMPTY_PAPER_FILTERS)).toBe("/concours#sujets");
+  });
+
+  it("counts every facet while ignoring only its own filter", () => {
+    const empty = computePaperFacetCounts(ITEMS, EMPTY_PAPER_FILTERS);
+    expect(empty.schools.total).toBe(4);
+    expect(empty.schools.counts).toEqual({ CCINP: 2, "X/ENS": 1, "Mines-Ponts": 1 });
+    expect(empty.subjects.counts).toEqual({ Maths: 2, Physique: 1, Informatique: 1 });
+    expect(empty.tracks.counts).toEqual({ MP: 2, MPI: 1, PSI: 1 });
+    expect(empty.years.counts).toEqual({ 2026: 2, 2025: 1, 2024: 1 });
+
+    const filters = { ...EMPTY_PAPER_FILTERS, schools: ["CCINP"], years: [2026] };
+    const counts = computePaperFacetCounts(ITEMS, filters);
+
+    // Sans le filtre concours, mais avec l’année 2026 : X/ENS et CCINP.
+    expect(counts.schools.total).toBe(2);
+    expect(counts.schools.counts).toEqual({ CCINP: 1, "X/ENS": 1 });
+    // Sans l’année, mais avec CCINP : 2026 et 2025.
+    expect(counts.years.total).toBe(2);
+    expect(counts.years.counts).toEqual({ 2026: 1, 2025: 1 });
+    // Les autres facettes conservent tous les filtres actifs.
+    expect(counts.subjects.total).toBe(1);
+    expect(counts.subjects.counts).toEqual({ Maths: 1 });
+    expect(counts.tracks.counts).toEqual({ MP: 1 });
   });
 });

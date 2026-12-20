@@ -82,6 +82,35 @@ describe("catalogue de ressources", () => {
     expect(groups.map((group) => group.category.id)).toEqual([...RESOURCE_CATEGORY_IDS]);
     expect(groups.flatMap((group) => group.resources)).toHaveLength(RESOURCE_COUNT);
   });
+
+  it("référence les principales pages vérifiées de CPGE Paradise", () => {
+    const paradise = RESOURCES.filter((resource) => resource.domain === "cpge-paradise.com");
+    const ids = new Set(paradise.map((resource) => resource.id));
+
+    for (const id of [
+      "cpge-paradise",
+      "cpge-paradise-mpsi2",
+      "cpge-paradise-mp4-maths",
+      "cpge-paradise-mp4-physique",
+      "cpge-paradise-maths-book",
+      "cpge-paradise-physique-hx2",
+      "cpge-paradise-info-specialite",
+      "cpge-paradise-ipt",
+      "cpge-paradise-resumes",
+      "cpge-paradise-omar-bennouna",
+      "cpge-paradise-conseils",
+      "cpge-paradise-tipe",
+      "cpge-paradise-tipe-exemples",
+      "cpge-paradise-concours",
+    ]) {
+      expect(ids.has(id), `ressource CPGE Paradise manquante : ${id}`).toBe(true);
+    }
+
+    expect(new Set(paradise.map((resource) => resource.url)).size).toBe(paradise.length);
+    expect(paradise.every((resource) => resource.url.startsWith("https://cpge-paradise.com/"))).toBe(
+      true,
+    );
+  });
 });
 
 describe("filtres de ressources", () => {

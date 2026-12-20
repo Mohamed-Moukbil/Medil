@@ -38,16 +38,16 @@ const EXTERNAL_BOOKS = BOOKS.filter(
 );
 
 describe("catalogue de la bibliothèque", () => {
-  it("expose 10 livres locaux et 107 livres CPGEistes, sans entrée factice", () => {
-    expect(BOOKS).toHaveLength(117);
-    expect(BOOK_COUNT).toBe(117);
+  it("expose 10 livres locaux et 86 livres CPGEistes, sans entrée factice", () => {
+    expect(BOOKS).toHaveLength(96);
+    expect(BOOK_COUNT).toBe(96);
     expect(LOCAL_BOOKS).toHaveLength(10);
-    expect(EXTERNAL_BOOKS).toHaveLength(107);
+    expect(EXTERNAL_BOOKS).toHaveLength(86);
 
     const totals = getBookTotals();
-    expect(totals.books).toBe(117);
+    expect(totals.books).toBe(96);
     expect(totals.local).toBe(10);
-    expect(totals.external).toBe(107);
+    expect(totals.external).toBe(86);
     expect(totals.pdf).toBe(9);
     expect(totals.djvu).toBe(1);
     expect(totals.pages).toBe(
@@ -60,9 +60,9 @@ describe("catalogue de la bibliothèque", () => {
     // Les livres externes n’ont ni taille, ni pages, ni format inventés.
     const externalTotals = getBookTotals(EXTERNAL_BOOKS);
     expect(externalTotals).toMatchObject({
-      books: 107,
+      books: 86,
       local: 0,
-      external: 107,
+      external: 86,
       pdf: 0,
       djvu: 0,
       pages: 0,
@@ -116,7 +116,7 @@ describe("catalogue de la bibliothèque", () => {
       expect(stats.isFile(), book.coverSrc).toBe(true);
       expect(stats.size, `couverture vide : ${book.coverSrc}`).toBeGreaterThan(1000);
     }
-    expect(coverPaths.size).toBe(117);
+    expect(coverPaths.size).toBe(96);
   });
 
   it("ne contient que des slugs uniques et des métadonnées valides", () => {
@@ -177,8 +177,8 @@ describe("catalogue de la bibliothèque", () => {
       }
     }
 
-    expect(slugs.size).toBe(117);
-    expect(driveIds.size).toBe(107);
+    expect(slugs.size).toBe(96);
+    expect(driveIds.size).toBe(86);
     // Seule une poignée d’ouvrages hors filière précise n’a pas de niveau.
     expect(booksWithoutLevel).toBeGreaterThan(0);
     expect(booksWithoutLevel).toBeLessThan(10);
@@ -215,7 +215,7 @@ describe("filtres de la bibliothèque", () => {
   });
 
   it("filtre les livres par type, matière et filière", () => {
-    expect(getFilteredBooks(EMPTY_BOOK_FILTERS)).toHaveLength(117);
+    expect(getFilteredBooks(EMPTY_BOOK_FILTERS)).toHaveLength(96);
 
     const coursMaths = getFilteredBooks({
       kinds: ["cours"],

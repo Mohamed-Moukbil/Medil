@@ -4,7 +4,7 @@ import type { Book, BookFormat } from "./book-library";
  * Petites fonctions d’affichage et liens des livres, sans catalogue de données.
  *
  * Ce module peut être importé par les composants clients sans embarquer les
- * 117 entrées de la bibliothèque dans le bundle navigateur.
+ * 96 entrées de la bibliothèque dans le bundle navigateur.
  */
 
 export const CPGEISTES_LIBRARY_URL = "https://www.cpgeistes.com/korrid/librairie";

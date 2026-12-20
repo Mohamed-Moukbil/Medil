@@ -8,6 +8,7 @@ import type { Subject } from "@/lib/content/taxonomy";
 import { getPaperSchoolLogo } from "@/lib/content/schools";
 import {
   EMPTY_PAPER_FILTERS,
+  computePaperFacetCounts,
   countActivePaperFilters,
   matchesPaperFilters,
   normalizeFilterText,
@@ -30,8 +31,6 @@ type Choice = {
   count: number;
   logo?: string;
 };
-
-type Facet = "schools" | "subjects" | "tracks" | "years";
 
 function toggleValue<T extends string | number>(values: T[], value: T, order: readonly T[]) {
   const next = new Set(values);
@@ -141,45 +140,10 @@ export function PaperFilterDialog({
     [items, draft],
   );
 
-  const facetCounts = useMemo(() => {
-    const without = (facet: Facet): PaperFilterState => {
-      switch (facet) {
-        case "schools":
-          return { ...draft, schools: [] };
-        case "subjects":
-          return { ...draft, subjects: [] };
-        case "tracks":
-          return { ...draft, tracks: [] };
-        case "years":
-          return { ...draft, years: [] };
-      }
-    };
-
-    function countFacet<T extends string | number>(
-      base: PaperFilterState,
-      pick: (item: PaperFilterItem) => T | null,
-    ) {
-      const counts = new Map<T, number>();
-      let total = 0;
-
-      for (const item of items) {
-        if (!matchesPaperFilters(item, base)) continue;
-        total += 1;
-        const value = pick(item);
-        if (value === null) continue;
-        counts.set(value, (counts.get(value) ?? 0) + 1);
-      }
-
-      return { counts, total };
-    }
-
-    return {
-      schools: countFacet(without("schools"), (item) => item.school),
-      subjects: countFacet(without("subjects"), (item) => item.subject),
-      tracks: countFacet(without("tracks"), (item) => item.track),
-      years: countFacet(without("years"), (item) => item.year),
-    };
-  }, [items, draft]);
+  const facetCounts = useMemo(
+    () => computePaperFacetCounts(items, draft),
+    [items, draft],
+  );
 
   const normalizedQuery = normalizeFilterText(filterQuery);
 
@@ -195,26 +159,26 @@ export function PaperFilterDialog({
   const schoolChoices: Choice[] = schools.map((school) => ({
     value: school,
     label: school,
-    count: facetCounts.schools.counts.get(school) ?? 0,
+    count: facetCounts.schools.counts[school] ?? 0,
     logo: getPaperSchoolLogo(school) ?? undefined,
   }));
 
   const subjectChoices: Choice[] = subjects.map((subject) => ({
     value: subject,
     label: subject,
-    count: facetCounts.subjects.counts.get(subject) ?? 0,
+    count: facetCounts.subjects.counts[subject] ?? 0,
   }));
 
   const trackChoices: Choice[] = tracks.map((track) => ({
     value: track,
     label: track,
-    count: facetCounts.tracks.counts.get(track) ?? 0,
+    count: facetCounts.tracks.counts[track] ?? 0,
   }));
 
   const yearChoices: Choice[] = years.map((year) => ({
     value: String(year),
     label: String(year),
-    count: facetCounts.years.counts.get(year) ?? 0,
+    count: facetCounts.years.counts[String(year)] ?? 0,
   }));
 
   const visibleSchools = visibleChoices("Concours", schoolChoices);

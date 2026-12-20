@@ -22,8 +22,10 @@ import {
   papers as papersTable,
 } from "@/db/schema";
 import { getDb } from "@/lib/db";
-import { normalizeSearch, toFts5Query } from "@/lib/search/normalize";
+import { scoreSearchMatch } from "@/lib/search/match";
+import { toFts5Query } from "@/lib/search/normalize";
 import { getLocalEditorial } from "./local";
+import { searchStaticContent } from "./search-index";
 import {
   mapCourseRow,
   mapDailyRow,
@@ -548,87 +550,168 @@ export const getReplies = unstable_cache(fetchReplies, ["forum-replies"], {
 /* Search                                                                     */
 /* -------------------------------------------------------------------------- */
 
+const SEARCH_LIMIT = 60;
+
+type EditorialSearchRowType = "course" | "exercise" | "paper" | "thread";
+
 type SearchRow = {
-  result_type: SearchResult["type"];
+  result_type: EditorialSearchRowType;
   result_id: string;
   title: string;
   meta: string | null;
+  body: string | null;
   rank: number;
 };
+
+function mergeSearchResults(results: SearchResult[]): SearchResult[] {
+  const best = new Map<string, SearchResult>();
+
+  for (const result of results) {
+    const key = `${result.type}:${result.id}`;
+    const existing = best.get(key);
+    if (!existing || result.score > existing.score) best.set(key, result);
+  }
+
+  return [...best.values()]
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.title.localeCompare(b.title, "fr") ||
+        a.type.localeCompare(b.type),
+    )
+    .slice(0, SEARCH_LIMIT);
+}
 
 async function fetchSearchResults(query: string): Promise<SearchResult[]> {
   const trimmed = query.trim();
   if (trimmed.length < 2) return [];
 
+  const staticResults = searchStaticContent(trimmed);
   const local = await getLocalEditorial();
   if (local) {
-    const needle = normalizeSearch(trimmed);
-    const results: SearchResult[] = [];
+    const results: SearchResult[] = [...staticResults];
 
     for (const course of local.courses.map(mapLocalCourse)) {
-      const haystack = normalizeSearch(
-        [course.title, course.description, course.tag, course.subject, course.level].join(" "),
+      const meta = [course.subject, course.level, course.tag].filter(Boolean).join(" · ");
+      const score = scoreSearchMatch(
+        {
+          title: course.title,
+          meta,
+          body: [
+            course.description,
+            course.formula,
+            course.objectives.join(" "),
+            course.toc.join(" "),
+            course.sections.map((section) => section.title).join(" "),
+          ].join(" "),
+        },
+        trimmed,
       );
-      if (!haystack.includes(needle)) continue;
+      if (score === null) continue;
       results.push({
         type: "course",
         id: course.id,
         title: course.title,
-        meta: [course.subject, course.level, course.tag].filter(Boolean).join(" · "),
-        score: normalizeSearch(course.title).includes(needle) ? 1 : 0.5,
+        meta,
+        score,
       });
     }
 
     for (const exercise of local.exercises.map(mapLocalExercise)) {
-      const haystack = normalizeSearch(
-        [exercise.title, exercise.teaser, exercise.tag, exercise.source, exercise.subject].join(" "),
+      const meta = [exercise.subject, exercise.level, exercise.tag]
+        .filter(Boolean)
+        .join(" · ");
+      const score = scoreSearchMatch(
+        {
+          title: exercise.title,
+          meta,
+          body: [
+            exercise.teaser,
+            exercise.statement,
+            exercise.hint,
+            exercise.answer,
+            exercise.source,
+            exercise.subject,
+            exercise.level,
+            exercise.tag,
+          ].join(" "),
+        },
+        trimmed,
       );
-      if (!haystack.includes(needle)) continue;
+      if (score === null) continue;
       results.push({
         type: "exercise",
         id: exercise.id,
         title: exercise.title,
-        meta: [exercise.subject, exercise.level, exercise.tag].filter(Boolean).join(" · "),
-        score: normalizeSearch(exercise.title).includes(needle) ? 1 : 0.5,
+        meta,
+        score,
       });
     }
 
     for (const paper of local.papers.map(mapLocalPaper)) {
-      const haystack = normalizeSearch(
-        [paper.title, paper.school, paper.subject, paper.track, paper.year].join(" "),
+      const meta = [paper.school, paper.subject, paper.track, paper.year]
+        .filter(Boolean)
+        .join(" · ");
+      const score = scoreSearchMatch(
+        {
+          title: paper.title,
+          meta,
+          body: [
+            paper.school,
+            paper.short,
+            paper.subject,
+            paper.track,
+            paper.parts,
+            paper.year,
+            paper.correction ? "corrigé" : "",
+          ].join(" "),
+        },
+        trimmed,
       );
-      if (!haystack.includes(needle)) continue;
+      if (score === null) continue;
       results.push({
         type: "paper",
         id: paper.id,
         title: paper.title,
-        meta: [paper.school, paper.subject, paper.year].filter(Boolean).join(" · "),
-        score: normalizeSearch(paper.title).includes(needle) ? 1 : 0.5,
+        meta,
+        score,
       });
     }
 
     for (const thread of local.threads.map(mapLocalThread)) {
-      const haystack = normalizeSearch(
-        [thread.title, thread.excerpt, thread.body, thread.category, thread.tags.join(" ")].join(" "),
+      const meta = [thread.category, thread.authorName].filter(Boolean).join(" · ");
+      const score = scoreSearchMatch(
+        {
+          title: thread.title,
+          meta,
+          body: [
+            thread.excerpt,
+            thread.body,
+            thread.category,
+            thread.tags.join(" "),
+            thread.authorName,
+          ].join(" "),
+        },
+        trimmed,
       );
-      if (!haystack.includes(needle)) continue;
+      if (score === null) continue;
       results.push({
         type: "thread",
         id: thread.id,
         title: thread.title,
-        meta: [thread.category, thread.authorName].filter(Boolean).join(" · "),
-        score: normalizeSearch(thread.title).includes(needle) ? 1 : 0.5,
+        meta,
+        score,
       });
     }
 
-    return results.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title, "fr")).slice(0, 30);
+    return mergeSearchResults(results);
   }
 
   const db = await getDb();
-  if (!db) return [];
+  if (!db) return mergeSearchResults(staticResults);
 
   const ftsQuery = toFts5Query(trimmed);
-  if (!ftsQuery) return [];
+  if (!ftsQuery) return mergeSearchResults(staticResults);
 
   try {
     const rows = await db.all<SearchRow>(sql`
@@ -637,23 +720,35 @@ async function fetchSearchResults(query: string): Promise<SearchResult[]> {
         result_id,
         title,
         coalesce(meta, '') AS meta,
+        coalesce(body, '') AS body,
         bm25(search_content, 0, 0, 5.0, 0, 1.0) AS rank
       FROM search_content
       WHERE search_content MATCH ${ftsQuery}
       ORDER BY rank ASC
-      LIMIT 30
+      LIMIT 80
     `);
 
-    return rows.map((row) => ({
-      type: row.result_type,
-      id: row.result_id,
-      title: row.title,
-      meta: row.meta ?? "",
-      score: -row.rank,
-    }));
+    const results: SearchResult[] = rows.map((row) => {
+      const meta = row.meta ?? "";
+      const score = scoreSearchMatch(
+        { title: row.title, meta, body: row.body ?? "" },
+        trimmed,
+      );
+
+      return {
+        type: row.result_type,
+        id: row.result_id,
+        title: row.title,
+        meta,
+        score: score ?? 0.4,
+      };
+    });
+
+    results.push(...staticResults);
+    return mergeSearchResults(results);
   } catch (error) {
     logQueryError("search", error);
-    return [];
+    return mergeSearchResults(staticResults);
   }
 }
 

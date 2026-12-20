@@ -264,6 +264,114 @@ export const RESOURCES: readonly Resource[] = [
     domain: "mathprepa.fr",
     tags: ["Python", "NumPy", "Project Euler"],
   },
+  {
+    id: "cpge-paradise-mpsi2",
+    title: "Fichiers MPSI2 — Louis-le-Grand",
+    description:
+      "Cours, TD, DM et DS de MPSI2 du lycée Louis-le-Grand : mathématiques, physique-chimie, informatique et sciences de l’ingénieur.",
+    category: "fiches",
+    subjects: ["Maths", "Physique", "Informatique"],
+    levels: ["MPSI"],
+    url: "https://cpge-paradise.com/MPSI2.php",
+    domain: "cpge-paradise.com",
+    tags: ["Louis-le-Grand", "MPSI2", "Cours", "TD", "DM"],
+  },
+  {
+    id: "cpge-paradise-mp4-maths",
+    title: "Mathématiques MP*4 — cours et TD",
+    description:
+      "Cours, fiches, TD et corrigés, DM et DS de mathématiques de la MP*4 du lycée Louis-le-Grand, avec des exercices de niveau X-ENS et Centrale.",
+    category: "fiches",
+    subjects: ["Maths"],
+    levels: ["MP"],
+    url: "https://cpge-paradise.com/MP4Math.php",
+    domain: "cpge-paradise.com",
+    tags: ["Louis-le-Grand", "MP*4", "Cours", "TD", "Corrigés"],
+  },
+  {
+    id: "cpge-paradise-mp4-physique",
+    title: "Physique-chimie MP*4 — cours et TD",
+    description:
+      "Cours, documents de cours, TP, TD, DM et DS de physique-chimie de la MP*4 du lycée Louis-le-Grand, avec corrigés et préparation aux oraux.",
+    category: "fiches",
+    subjects: ["Physique"],
+    levels: ["MP"],
+    url: "https://cpge-paradise.com/MP4Phys.php",
+    domain: "cpge-paradise.com",
+    tags: ["Louis-le-Grand", "MP*4", "Physique-chimie", "TP", "TD"],
+  },
+  {
+    id: "cpge-paradise-maths-book",
+    title: "Livre — Mathématiques en MP*4",
+    description:
+      "Livre de mathématiques de MP* inspiré des notes de cours de MP*4 du lycée Louis-le-Grand, mis à jour le 31 décembre 2023.",
+    category: "fiches",
+    subjects: ["Maths"],
+    levels: ["MP"],
+    url: "https://cpge-paradise.com/MP4MathBook.php",
+    domain: "cpge-paradise.com",
+    tags: ["Livre", "Mathématiques", "MP*4", "Louis-le-Grand"],
+  },
+  {
+    id: "cpge-paradise-physique-hx2",
+    title: "Sciences physiques MPSI2 — LLG 2017-2018",
+    description:
+      "Cours, TD, TP, DM et DS de sciences physiques de la MPSI2 du lycée Louis-le-Grand pour l’année 2017-2018, d’après le site de Julien Cubizolles.",
+    category: "fiches",
+    subjects: ["Physique"],
+    levels: ["MPSI"],
+    url: "https://cpge-paradise.com/Physique_HX2.php",
+    domain: "cpge-paradise.com",
+    tags: ["Louis-le-Grand", "MPSI2", "Physique-chimie", "Cours", "TD"],
+  },
+  {
+    id: "cpge-paradise-info-specialite",
+    title: "Info spécialité MPSI2 — cours et TP",
+    description:
+      "Cours, devoirs, exercices et TP d’info spécialité en sup : OCaml, impératif, listes, récursivité, arbres et diviser pour régner.",
+    category: "fiches",
+    subjects: ["Informatique"],
+    levels: ["MPSI"],
+    url: "https://cpge-paradise.com/Docs_info.php",
+    domain: "cpge-paradise.com",
+    tags: ["OCaml", "Info spécialité", "Cours", "TP", "Exercices"],
+  },
+  {
+    id: "cpge-paradise-ipt",
+    title: "IPT MPSI2 — cours et TP",
+    description:
+      "Cours, TP, DS et fiches mémo d’informatique pour tous en sup : Python, algorithmique, tableaux, chaînes, bases de données et SQL.",
+    category: "fiches",
+    subjects: ["Informatique"],
+    levels: ["MPSI"],
+    url: "https://cpge-paradise.com/IPT.php",
+    domain: "cpge-paradise.com",
+    tags: ["Python", "IPT", "SQL", "TP"],
+  },
+  {
+    id: "cpge-paradise-resumes",
+    title: "Résumés de cours de prépa",
+    description:
+      "Résumés et fiches de cours de mathématiques, physique, informatique et français rédigés par d’anciens élèves de prépa.",
+    category: "fiches",
+    subjects: ["Maths", "Physique", "Informatique"],
+    levels: ["MPSI", "MP"],
+    url: "https://cpge-paradise.com/Resumes.php",
+    domain: "cpge-paradise.com",
+    tags: ["Résumés", "Fiches", "Maths", "Physique"],
+  },
+  {
+    id: "cpge-paradise-omar-bennouna",
+    title: "Fiches de maths MP — Omar Bennouna",
+    description:
+      "Fiches de mathématiques de MP d’Omar Bennouna : groupes, topologie, réduction, probabilités, séries et intégrales.",
+    category: "fiches",
+    subjects: ["Maths"],
+    levels: ["MP"],
+    url: "https://cpge-paradise.com/OmarBennouna.php",
+    domain: "cpge-paradise.com",
+    tags: ["Fiches", "Mathématiques", "MP", "Révisions"],
+  },
 
   // ---------------------------------------------------------------------------
   // Formulaires
@@ -394,6 +502,42 @@ export const RESOURCES: readonly Resource[] = [
     url: "https://open.kattis.com/",
     domain: "open.kattis.com",
     tags: ["Problèmes", "Programmation", "Entraînement"],
+  },
+  {
+    id: "cpge-paradise-conseils",
+    title: "Conseils et rapports d’oraux",
+    description:
+      "Conseils et témoignages d’anciens élèves de prépa, rapports des oraux X-ENS, Mines-Ponts et Centrale-Supélec, et retours d’expérience sur la 5/2.",
+    category: "methodes",
+    subjects: ["Maths", "Physique"],
+    levels: SPE_SCIENCES,
+    url: "https://cpge-paradise.com/Conseils.php",
+    domain: "cpge-paradise.com",
+    tags: ["Conseils", "Oraux", "X-ENS", "Mines-Ponts", "5/2"],
+  },
+  {
+    id: "cpge-paradise-tipe",
+    title: "TIPE et ADS — conseils et ressources",
+    description:
+      "Conseils et témoignages pour l’ADS et le TIPE, idées de sujets et bibliographie en physique et en mathématiques, listes d’exemples.",
+    category: "methodes",
+    subjects: ALL_SUBJECTS,
+    levels: SPE_SCIENCES,
+    url: "https://cpge-paradise.com/TIPE.php",
+    domain: "cpge-paradise.com",
+    tags: ["TIPE", "ADS", "Méthodologie", "Bibliographie"],
+  },
+  {
+    id: "cpge-paradise-tipe-exemples",
+    title: "Exemples de TIPE",
+    description:
+      "Près de 100 exemples de TIPE en maths, physique, informatique, chimie et sciences de l’ingénieur, avec présentations, MCOT et rapports ENS.",
+    category: "methodes",
+    subjects: ALL_SUBJECTS,
+    levels: SPE_SCIENCES,
+    url: "https://cpge-paradise.com/TIPEex.php",
+    domain: "cpge-paradise.com",
+    tags: ["TIPE", "Exemples", "MCOT", "Rapport ENS"],
   },
 
   // ---------------------------------------------------------------------------
@@ -681,6 +825,18 @@ export const RESOURCES: readonly Resource[] = [
     url: "https://cpge-paradise.com/sites.php",
     domain: "cpge-paradise.com",
     tags: ["Documents", "Sites", "Entraide"],
+  },
+  {
+    id: "cpge-paradise-concours",
+    title: "Sujets de concours — CPGE Paradise",
+    description:
+      "Sujets des concours d’écoles d’ingénieurs françaises de 2019 à 2026, toutes filières scientifiques, et sujets des concours CNC.",
+    category: "liens",
+    subjects: ALL_SUBJECTS,
+    levels: SPE_SCIENCES,
+    url: "https://cpge-paradise.com/Concours2020.php",
+    domain: "cpge-paradise.com",
+    tags: ["Annales", "Concours", "Sujets", "CNC"],
   },
   {
     id: "doc-solus",
