@@ -190,6 +190,14 @@ export function SearchModal() {
                   </span>
                   <Icon name="arrowRight" />
                 </Link>
+                <Link href="/bibliotheque" onClick={closeModal}>
+                  <Icon name="book" />
+                  <span>
+                    <strong>La bibliothèque</strong>
+                    <small>Livres à lire et télécharger</small>
+                  </span>
+                  <Icon name="arrowRight" />
+                </Link>
                 <Link href="/forum" onClick={closeModal}>
                   <Icon name="forum" />
                   <span>

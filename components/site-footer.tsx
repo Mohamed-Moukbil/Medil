@@ -10,6 +10,7 @@ const RESOURCE_LINKS = [
   { href: "/problemes", label: "Problèmes" },
   { href: "/concours", label: "Banque de concours" },
   { href: "/ressources", label: "Ressources" },
+  { href: "/bibliotheque", label: "Bibliothèque de livres" },
   { href: "/ecoles", label: "Écoles d’ingénieurs" },
 ];
 

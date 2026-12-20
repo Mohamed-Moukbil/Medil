@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: "/problemes", label: "Problèmes", match: "/problemes" },
   { href: "/concours", label: "Concours", match: "/concours", badge: "new" },
   { href: "/ressources", label: "Ressources", match: "/ressources" },
+  { href: "/bibliotheque", label: "Bibliothèque", match: "/bibliotheque" },
   { href: "/forum", label: "Forum", match: "/forum" },
 ];
 

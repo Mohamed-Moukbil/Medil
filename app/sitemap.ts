@@ -241,8 +241,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }),
     page(`${baseUrl}/ressources`, {
+      lastModified: new Date("2026-12-20"),
       changeFrequency: "monthly",
-      priority: 0.6,
+      priority: 0.7,
+    }),
+    page(`${baseUrl}/bibliotheque`, {
+      lastModified: new Date("2026-12-20"),
+      changeFrequency: "monthly",
+      priority: 0.7,
     }),
     page(`${baseUrl}/forum`, {
       lastModified: newestDate(threadDates),
