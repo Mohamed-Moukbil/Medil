@@ -1,7 +1,6 @@
 import { Icon } from "@/components/icons";
 import {
   BOOK_FORMAT_LABELS,
-  CPGEISTES_LIBRARY_URL,
   formatBookPages,
   formatBookSize,
   getBookDownloadHref,
@@ -91,14 +90,9 @@ export function BookCard({ book }: { book: Book }) {
               ) : null}
             </>
           ) : (
-            <>
-              <span>
-                <Icon name="link" /> Google Drive
-              </span>
-              <span>
-                <Icon name="book" /> CPGEistes
-              </span>
-            </>
+            <span>
+              <Icon name="link" /> Google Drive
+            </span>
           )}
         </div>
 
@@ -124,19 +118,6 @@ export function BookCard({ book }: { book: Book }) {
                 SumatraPDF
               </a>
               .
-            </span>
-          </p>
-        ) : null}
-
-        {!isLocal ? (
-          <p className="book-source-note">
-            <Icon name="link" />
-            <span>
-              Référencé sur{" "}
-              <a href={CPGEISTES_LIBRARY_URL} target="_blank" rel="noopener noreferrer">
-                CPGEistes
-              </a>{" "}
-              · hébergé sur Google Drive.
             </span>
           </p>
         ) : null}
