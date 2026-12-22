@@ -22,13 +22,13 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
     level: "MPSI",
     tagline: "maths, physique et informatique",
     heroDescription:
-      "Les polycopiés de maths d’Henri-IV et le programme officiel complet, pour construire des fondations solides dès le premier semestre.",
+      "Le cours Medil de maths MPSI / MP2I et le programme officiel complet, pour construire des fondations solides dès le premier semestre.",
     metaTitle: "Cours MPSI : maths, physique et programme officiel",
     metaDescription:
-      "Les 30 chapitres de maths MPSI d’Henri-IV et le programme officiel MPSI : maths, physique-chimie, informatique et sciences de l’ingénieur.",
+      "Le cours Medil de maths MPSI / MP2I (20 chapitres) et le programme officiel MPSI : maths, physique-chimie, informatique et sciences de l’ingénieur.",
     intro: [
       "La MPSI est la voie historique des prépas scientifiques. On y approfondit les mathématiques, la physique-chimie et l’informatique, avec une option informatique ou sciences de l’ingénieur. Le rythme est dense dès septembre : le programme officiel sert de boussole, mais ce sont les exercices et les preuves qui font la différence.",
-      "Cette page rassemble les 30 chapitres de mathématiques de Christophe Bertault, professeur au lycée Henri-IV, et les textes officiels de la filière. Tu peux travailler un chapitre isolé, vérifier le programme avant un DS, ou préparer le passage vers MP, MP* ou PSI.",
+      "Cette page rassemble les 20 chapitres du cours Medil de mathématiques MPSI / MP2I et les textes officiels de la filière. Tu peux travailler un chapitre isolé, vérifier le programme avant un DS, ou préparer le passage vers MP, MP* ou PSI.",
     ],
     focus: [
       {
@@ -37,7 +37,7 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
       },
       {
         title: "Les cours disponibles",
-        text: "30 chapitres de maths rédigés par Christophe Bertault (Henri-IV), téléchargeables en PDF et classés dans l’ordre du programme.",
+        text: "20 chapitres de maths Medil pour le programme commun MPSI / MP2I, à travailler en ligne chapitre par chapitre.",
       },
       {
         title: "La suite",
@@ -52,13 +52,13 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
     level: "MP2I",
     tagline: "maths, informatique et algorithmique",
     heroDescription:
-      "Les cours de maths d’Henri-IV et de Louis-le-Grand, et le programme officiel, pour maîtriser les maths et l’informatique de la voie MP2I.",
+      "Le cours Medil de maths MPSI / MP2I et les programmes officiels, pour maîtriser les maths et l’informatique de la voie MP2I.",
     metaTitle: "Cours MP2I : maths, informatique et programme officiel",
     metaDescription:
-      "Les cours de maths MP2I d’Henri-IV et de Louis-le-Grand, et le programme officiel MP2I : maths, physique, informatique, algorithmique et sciences de l’ingénieur.",
+      "Le cours Medil de maths MPSI / MP2I (20 chapitres) et le programme officiel MP2I : maths, physique, informatique, algorithmique et sciences de l’ingénieur.",
     intro: [
       "La MP2I est la voie informatique des prépas. Les mathématiques restent centrales, mais l’algorithmique, la programmation en C et l’architecture machine prennent une place importante. C’est une filière exigeante, qui demande de savoir passer d’un raisonnement abstrait à un code correct.",
-      "Cette page réunit le cours de mathématiques MP2I d’Alain Troesch, professeur au lycée Louis-le-Grand, les trente chapitres communs MPSI / MP2I de Christophe Bertault (Henri-IV), et le programme officiel détaillé. Elle sert aussi de point de départ pour préparer MPI ou MP.",
+      "Cette page réunit le cours Medil de mathématiques MPSI / MP2I (20 chapitres), les programmes officiels détaillés et les ressources disponibles. Elle sert aussi de point de départ pour préparer MPI ou MP.",
     ],
     focus: [
       {
@@ -67,7 +67,7 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
       },
       {
         title: "Les cours disponibles",
-        text: "Le cours de maths d’Alain Troesch (Louis-le-Grand), en cinq parties, et les trente chapitres du cours commun MPSI / MP2I d’Henri-IV.",
+        text: "20 chapitres de maths Medil pour le programme commun MPSI / MP2I, à travailler en ligne chapitre par chapitre.",
       },
       {
         title: "La suite",

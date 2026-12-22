@@ -6,10 +6,6 @@ import {
 import { BOOKS } from "./book-library";
 import { formatBookLevels, getBookKind } from "./book-filter-state";
 import { CONCOURS_PAGES } from "./concours-pages";
-import {
-  COURSE_SOURCES,
-  type CourseChapter,
-} from "./course-library";
 import { ECOLE_PAGES } from "./ecoles";
 import { INFORMATIQUE_MP2I_CHAPTERS, INFORMATIQUE_MP2I_COURSE } from "./informatique-mp2i";
 import {
@@ -339,37 +335,6 @@ function collectChapters(entries: RawStaticSearchEntry[]) {
   );
 }
 
-const SOURCE_COURSE_PAGE_IDS = new Set(["louis-le-grand", "henri-iv"]);
-
-function collectSourceCourses(entries: RawStaticSearchEntry[]) {
-  function chapterText(chapters: readonly CourseChapter[]) {
-    return chapters
-      .map(
-        (chapter) =>
-          `${chapter.eyebrow} ${chapter.title} ${chapter.documents.map((doc) => doc.label).join(" ")}`,
-      )
-      .join(" ");
-  }
-
-  for (const source of COURSE_SOURCES) {
-    if (!SOURCE_COURSE_PAGE_IDS.has(source.id)) continue;
-    const mainCollection = source.collections[0];
-    const chapters = source.collections.flatMap((collection) => collection.chapters);
-
-    entries.push({
-      type: "course",
-      id: source.id,
-      title: `${mainCollection?.title ?? source.name} — ${source.school}`,
-      meta: joinMeta(source.school, source.teacher, source.levelLabel),
-      body: joinText(
-        source.description,
-        source.sourceLabel,
-        chapterText(chapters),
-      ),
-    });
-  }
-}
-
 function buildStaticEntries(): StaticSearchEntry[] {
   const entries: RawStaticSearchEntry[] = [];
   collectBooks(entries);
@@ -378,7 +343,6 @@ function buildStaticEntries(): StaticSearchEntry[] {
   collectConcoursPages(entries);
   collectEcolePages(entries);
   collectChapters(entries);
-  collectSourceCourses(entries);
 
   return entries.map((entry) => ({
     ...entry,

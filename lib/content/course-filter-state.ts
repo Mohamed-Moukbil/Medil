@@ -12,7 +12,7 @@ import type { Level } from "./taxonomy";
  * conservés dans l’ordre des options pour que les URLs restent stables.
  */
 
-export const COURSE_SOURCE_IDS = ["medil", "louis-le-grand", "henri-iv"] as const;
+export const COURSE_SOURCE_IDS = ["medil"] as const;
 export type CourseSourceId = (typeof COURSE_SOURCE_IDS)[number];
 
 /** Matières ouvertes dans la bibliothèque de cours du sup. */

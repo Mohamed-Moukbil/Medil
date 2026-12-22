@@ -1,9 +1,5 @@
-import type { Metadata } from "next";
-import { SourceCoursePage } from "@/components/content/source-course-page";
-import { getCourseSourceMetadata } from "@/lib/content/course-library";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = getCourseSourceMetadata("louis-le-grand");
-
-export default function Page() {
-  return <SourceCoursePage sourceId="louis-le-grand" />;
+export default function Page(): never {
+  permanentRedirect("/ressources#resource-louis-le-grand-cours");
 }

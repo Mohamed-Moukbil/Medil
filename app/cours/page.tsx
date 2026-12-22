@@ -30,7 +30,7 @@ export async function generateMetadata({
   return buildMetadata({
     title: "Cours de prépa : maths, physique et informatique",
     description:
-      "Le cours Medil de maths MPSI / MP2I et PCSI, de physique-chimie MPSI, MP2I et PCSI, les polycopiés de Louis-le-Grand et Henri-IV, et les programmes officiels de toutes les filières scientifiques.",
+      "Le cours Medil de maths MPSI / MP2I et PCSI, de physique-chimie MPSI, MP2I et PCSI, d’informatique MPSI / PCSI et MP2I, et les programmes officiels de toutes les filières scientifiques.",
     path: "/cours",
     noindex,
   });
@@ -38,7 +38,7 @@ export async function generateMetadata({
 
 const EMPTY_COURSE_STATE = {
   title: "Aucun cours ne correspond.",
-  text: "Change de source, de matière ou de niveau pour retrouver les polycopiés et les programmes officiels.",
+  text: "Change de matière ou de niveau pour retrouver les cours et les programmes officiels.",
   action: { label: "Réinitialiser les filtres", href: "/cours" },
 } as const;
 
@@ -71,9 +71,9 @@ export default async function CoursesPage({
             </h1>
             <p className="page-hero-description">
               Les cours Medil de maths MPSI / MP2I et PCSI, de physique-chimie MPSI, MP2I et PCSI,
-              d’informatique MPSI / PCSI et MP2I, les polycopiés de Louis-le-Grand et Henri-IV, et
-              les programmes officiels de toutes les filières scientifiques, du sup à la spé. Des
-              documents complets, sans résumé qui passe à côté de l’essentiel.
+              d’informatique MPSI / PCSI et MP2I, et les programmes officiels de toutes les
+              filières scientifiques, du sup à la spé. Des documents complets, sans résumé qui
+              passe à côté de l’essentiel.
             </p>
             <div className="page-hero-meta">
               <span className="hero-meta-pill">
@@ -83,7 +83,8 @@ export default async function CoursesPage({
                 <Icon name="file" /> {COURSE_TOTAL_DOCUMENTS} documents
               </span>
               <span className="hero-meta-pill">
-                <Icon name="users" /> {COURSE_PUBLISHED_SOURCES.length} sources
+                <Icon name="users" /> {COURSE_PUBLISHED_SOURCES.length} source
+                {COURSE_PUBLISHED_SOURCES.length === 1 ? "" : "s"}
               </span>
               <span className="hero-meta-pill">
                 <Icon name="layers" /> Sup → Spé
@@ -110,8 +111,9 @@ export default async function CoursesPage({
               <h2>Choisis ton cours.</h2>
             </div>
             <p>
-              Trois bibliothèques, un même niveau d’exigence. Clique sur une source pour la filtrer,
-              ou combine les filtres dans le panneau.
+              Les cours Medil et les programmes officiels, réunis dans une même bibliothèque.
+              Clique sur la carte pour filtrer par matière et par filière, ou combine les filtres
+              dans le panneau.
             </p>
           </div>
           <div className="course-source-grid">

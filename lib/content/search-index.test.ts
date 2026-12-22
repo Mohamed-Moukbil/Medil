@@ -17,7 +17,7 @@ describe("static search index", () => {
     expect(STATIC_SEARCH_COUNTS.problem).toBe(TROESCH_PROBLEM_COUNT);
     expect(STATIC_SEARCH_COUNTS.concours).toBe(CONCOURS_PAGES.length);
     expect(STATIC_SEARCH_COUNTS.ecole).toBe(ECOLE_PAGES.length);
-    expect(STATIC_SEARCH_COUNTS.course).toBe(2);
+    expect(STATIC_SEARCH_COUNTS.course).toBe(0);
     expect(STATIC_SEARCH_COUNTS.chapter).toBeGreaterThan(100);
 
     const keys = STATIC_SEARCH_ENTRIES.map((entry) => `${entry.type}:${entry.id}`);
@@ -94,14 +94,23 @@ describe("static search index", () => {
     ).toBe(true);
   });
 
-  it("finds local course chapters and source course pages", () => {
+  it("finds local course chapters and school course resources", () => {
     const chapterResults = searchStaticContent("nombres complexes");
     const chapter = chapterResults.find((result) => result.type === "chapter");
     expect(chapter?.id).toMatch(/^maths-(mpsi-mp2i|pcsi)\/nombres-complexes$/);
 
-    const sourcePages = searchStaticContent("Bertault");
+    const troesch = searchStaticContent("Troesch");
     expect(
-      sourcePages.some((result) => result.type === "course" && result.id === "henri-iv"),
+      troesch.some(
+        (result) => result.type === "resource" && result.id === "louis-le-grand-cours",
+      ),
+    ).toBe(true);
+
+    const bertaul = searchStaticContent("Bertault");
+    expect(
+      bertaul.some(
+        (result) => result.type === "resource" && result.id === "henri-iv-cours",
+      ),
     ).toBe(true);
   });
 

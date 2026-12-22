@@ -1,4 +1,3 @@
-import bertaulData from "./bertault-courses.json";
 import { INFORMATIQUE_MP2I_CHAPTERS, INFORMATIQUE_MP2I_COURSE } from "./informatique-mp2i";
 import { INFORMATIQUE_MPSI_PCSI_CHAPTERS, INFORMATIQUE_MPSI_PCSI_COURSE } from "./informatique-mpsi-pcsi";
 import { MATHS_LIBRARY_CHAPTERS } from "./maths-commun-library";
@@ -15,8 +14,6 @@ import {
   PHYSIQUE_CHIMIE_PCSI_CHAPTERS,
   PHYSIQUE_CHIMIE_PCSI_COURSE,
 } from "./physique-chimie-pcsi";
-import { buildMetadata } from "@/lib/seo";
-import type { Metadata } from "next";
 import {
   COURSE_LEVELS,
   COURSE_SUBJECTS,
@@ -33,17 +30,12 @@ import {
 /**
  * Bibliothèque de cours du sup.
  *
- * La page agrège trois sources complémentaires :
+ * La page rassemble les cours Medil et les programmes officiels de toutes les
+ * filières scientifiques, du sup à la spé. Les polycopiés de Louis-le-Grand et
+ * d’Henri-IV sont référencés dans la bibliothèque de ressources.
  *
- * - Medil, qui rassemble les programmes officiels de toutes les filières
- *   scientifiques, du sup à la spé ;
- * - Alain Troesch (Louis-le-Grand, MP2I), en cinq grandes parties ;
- * - Christophe Bertault (Henri-IV, MPSI / MP2I — même programme de maths),
- *   chapitre par chapitre.
- *
- * Les PDF restent hébergés par leurs auteurs ou par prepas.org : on ne
- * conserve ici que les sommaires, les liens et les métadonnées utiles à
- * l’affichage.
+ * Les PDF officiels restent hébergés par prepas.org : on ne conserve ici que
+ * les sommaires, les liens et les métadonnées utiles à l’affichage.
  */
 
 export {
@@ -125,93 +117,10 @@ export type CourseSource = {
   collections: CourseCollection[];
 };
 
-type BertaulData = {
-  version: number;
-  generatedAt: string;
-  sourceUrl: string;
-  chapters: CourseChapter[];
-};
-
-const bertaul = bertaulData as unknown as BertaulData;
-
-const TROESCH_SOURCE_URL = "http://alain.troesch.free.fr/2023/";
 const MINISTRY_PROGRAMMES_URL = "https://www.education.gouv.fr/pid285/bulletin_officiel.html?pid_bo=40147";
 const PREPAS_PROGRAMMES_URL = "https://prepas.org/ups.php?rubrique=53";
 
 const programmeUrl = (documentId: number) => `https://prepas.org/ups.php?document=${documentId}`;
-
-const TROESCH_CHAPTERS: CourseChapter[] = [
-  {
-    id: "fondements",
-    number: 1,
-    eyebrow: "Partie 1",
-    title: "Fondements",
-    documents: [
-      {
-        kind: "course",
-        label: "Cours",
-        url: "http://alain.troesch.free.fr/2023/Fichiers/coursMP2I-fondements.pdf",
-        pages: 131,
-      },
-    ],
-  },
-  {
-    id: "analyse",
-    number: 2,
-    eyebrow: "Partie 2",
-    title: "Analyse",
-    documents: [
-      {
-        kind: "course",
-        label: "Cours",
-        url: "http://alain.troesch.free.fr/2023/Fichiers/coursMP2I-analyse.pdf",
-        pages: 181,
-      },
-    ],
-  },
-  {
-    id: "algebre",
-    number: 3,
-    eyebrow: "Partie 3",
-    title: "Algèbre",
-    documents: [
-      {
-        kind: "course",
-        label: "Cours",
-        url: "http://alain.troesch.free.fr/2023/Fichiers/coursMP2I-algebre.pdf",
-        pages: 116,
-      },
-    ],
-  },
-  {
-    id: "algebre-2",
-    number: 4,
-    eyebrow: "Partie 4",
-    title: "Algèbre 2",
-    documents: [
-      {
-        kind: "course",
-        label: "Cours",
-        url: "http://alain.troesch.free.fr/2023/Fichiers/coursMP2I-algebre2.pdf",
-        pages: 107,
-      },
-    ],
-  },
-  {
-    id: "probabilites",
-    number: 5,
-    eyebrow: "Partie 5",
-    title: "Probabilités",
-    documents: [
-      {
-        kind: "course",
-        label: "Cours",
-        url: "http://alain.troesch.free.fr/2023/Fichiers/coursMP2I-proba.pdf",
-        pages: 52,
-      },
-    ],
-  },
-];
 
 const MEDIL_PROGRAMME_CHAPTERS: CourseChapter[] = [
   {
@@ -684,71 +593,6 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
       },
     ],
   },
-  {
-    id: "louis-le-grand",
-    name: "Louis-le-Grand",
-    school: "Lycée Louis-le-Grand",
-    teacher: "Alain Troesch",
-    mark: "LLG",
-    tone: "sky",
-    logo: "/logos/louis-le-grand.png",
-    levelLabel: "MP2I",
-    subjects: ["Maths"],
-    levels: ["MP2I"],
-    description: "Le cours de mathématiques MP2I, découpé en cinq grandes parties.",
-    sourceUrl: TROESCH_SOURCE_URL,
-    sourceLabel: "alain.troesch.free.fr",
-    attribution: {
-      prefix: "Les cinq parties du cours MP2I sont rédigées et mises en ligne par",
-      name: "Alain Troesch",
-      url: TROESCH_SOURCE_URL,
-      suffix:
-        ", professeur de mathématiques au lycée Louis-le-Grand. Son site rassemble les polycopiés.",
-      siteLabel: "alain.troesch.free.fr",
-    },
-    status: "published",
-    collections: [
-      {
-        id: "mp2i",
-        title: "Cours MP2I",
-        href: "/cours/louis-le-grand",
-        chapters: TROESCH_CHAPTERS,
-      },
-    ],
-  },
-  {
-    id: "henri-iv",
-    name: "Henri-IV",
-    school: "Lycée Henri-IV",
-    teacher: "Christophe Bertault",
-    mark: "H4",
-    tone: "peach",
-    logo: "/logos/henri-iv.png",
-    levelLabel: "MPSI / MP2I",
-    subjects: ["Maths"],
-    levels: ["MPSI", "MP2I"],
-    description:
-      "Les trente chapitres du cours de mathématiques commun MPSI / MP2I, chapitre par chapitre.",
-    sourceUrl: bertaul.sourceUrl,
-    sourceLabel: "christophebertault.fr",
-    attribution: {
-      prefix: "Les trente chapitres MPSI / MP2I sont rédigés et mis en ligne par",
-      name: "Christophe Bertault",
-      url: bertaul.sourceUrl,
-      suffix:
-        ", professeur de mathématiques au lycée Henri-IV. Tous ses polycopiés sont disponibles sur son site.",
-      siteLabel: "christophebertault.fr",
-    },
-    status: "published",
-    collections: [
-      {
-        id: "mpsi-mp2i",
-        title: "Cours MPSI / MP2I",
-        href: "/cours/henri-iv",
-        chapters: bertaul.chapters,
-      },
-    ],
-  },
 ];
 
 /** Nombre de chapitres et de documents d’une source. */
@@ -785,32 +629,11 @@ export function getCourseSource(id: CourseSourceId) {
 /**
  * Chemin de la page de cours dédiée à une source.
  *
- * Le cours Medil de maths MPSI / MP2I vit sur sa propre page riche (`/cours/maths-mpsi-mp2i`) ;
- * les sources de professeurs (Louis-le-Grand, Henri-IV) ont leur propre page dédiée.
+ * Le cours Medil de maths MPSI / MP2I vit sur sa propre page riche (`/cours/maths-mpsi-mp2i`).
  */
 export function getCourseSourceCoursePath(sourceId: CourseSourceId) {
   if (sourceId === "medil") return "/cours/maths-mpsi-mp2i";
   return `/cours/${sourceId}`;
-}
-
-/** Métadonnées de la page de cours unique d’une source de la bibliothèque. */
-export function getCourseSourceMetadata(sourceId: CourseSourceId): Metadata {
-  const source = getCourseSource(sourceId);
-  if (!source) return {};
-
-  const path = getCourseSourceCoursePath(sourceId);
-  const isMedilMaths = sourceId === "medil";
-
-  return buildMetadata({
-    title: isMedilMaths
-      ? "Maths MPSI / MP2I — programme commun"
-      : `Cours de maths ${source.levelLabel} ${source.name}`,
-    description: isMedilMaths
-      ? "Vingt chapitres de mathématiques pour le programme commun MPSI / MP2I : socle, théorèmes, démonstrations, figures et méthodes."
-      : source.description,
-    path,
-    type: "article",
-  });
 }
 
 function chapterFilterItem(source: CourseSource, chapter: CourseChapter): CourseFilterItem {

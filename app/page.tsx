@@ -11,7 +11,6 @@ import {
   COURSE_SOURCES,
   COURSE_TOTAL_CHAPTERS,
   EMPTY_COURSE_FILTERS,
-  countSourceContent,
   getCourseFilterItems,
   getCourseFilterSources,
   getCourseSource,
@@ -42,8 +41,12 @@ export default async function HomePage() {
     getDailyChallenge(),
   ]);
 
-  const heroSource = getCourseSource("henri-iv");
-  const heroSourceCounts = heroSource ? countSourceContent(heroSource) : { chapters: 0, documents: 0 };
+  const medilMaths = getCourseSource("medil")?.collections.find(
+    (collection) => collection.id === "maths-mpsi-mp2i",
+  );
+  const heroChapters = medilMaths?.chapters.length ?? 0;
+  const heroDocuments =
+    medilMaths?.chapters.reduce((total, chapter) => total + chapter.documents.length, 0) ?? 0;
   const filterItems = getCourseFilterItems();
   const filterSources = getCourseFilterSources();
   // Sujet mis en avant : une annale X/ENS complète (PDF + corrigé), jamais un
@@ -171,15 +174,15 @@ export default async function HomePage() {
                 </span>
               </div>
               <div className="study-card-heading">
-                <span className="study-kicker">Henri-IV · MPSI / MP2I · Maths</span>
+                <span className="study-kicker">Medil · MPSI / MP2I · Maths</span>
                 <h2>Le cours de maths, chapitre par chapitre.</h2>
               </div>
               <div className="study-equation">
                 <Tex expression="\int_0^{+\infty}\frac{\sin t}{t}\,dt=\frac{\pi}{2}" display />
               </div>
               <div className="study-progress-head">
-                <span>{heroSourceCounts.chapters} chapitres disponibles</span>
-                <strong>{heroSourceCounts.documents} PDF</strong>
+                <span>{heroChapters} chapitres disponibles</span>
+                <strong>{heroDocuments} documents</strong>
               </div>
               <div className="progress-track">
                 <span style={{ width: "100%" }} />
@@ -188,7 +191,7 @@ export default async function HomePage() {
                 <span>
                   <Icon name="book" /> Cours MPSI / MP2I, chapitre par chapitre
                 </span>
-                <Link href="/cours?source=henri-iv">
+                <Link href="/cours/maths-mpsi-mp2i">
                   Ouvrir <Icon name="arrowRight" />
                 </Link>
               </div>
@@ -413,7 +416,7 @@ export default async function HomePage() {
             </div>
             <div className="section-heading-side">
               <p className="section-intro">
-                Louis-le-Grand, Henri-IV et le cours Medil de maths MPSI / MP2I. Les polycopiés des professeurs, un cours complet et les textes officiels, chapitre par chapitre.
+                Le cours Medil de maths MPSI / MP2I, les cours de physique-chimie et d’informatique et les programmes officiels, chapitre par chapitre.
               </p>
               <Link className="text-link" href="/cours">
                 Voir les {COURSE_TOTAL_CHAPTERS} chapitres <Icon name="arrowUpRight" />
@@ -438,7 +441,7 @@ export default async function HomePage() {
                   <Icon name="book" /> Cours Medil
                 </span>
                 <h3>Les maths MPSI / MP2I, vingt chapitres détaillés.</h3>
-                <p>Définitions, preuves, figures et méthodes. Les polycopiés des professeurs restent disponibles en complément.</p>
+                <p>Définitions, preuves, figures et méthodes. Les polycopiés des professeurs sont dans la bibliothèque de ressources.</p>
                 <span className="text-link text-link--dark">
                   Ouvrir le cours <Icon name="arrowUpRight" />
                 </span>

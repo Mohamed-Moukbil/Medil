@@ -69,7 +69,7 @@ export function CourseFiltersBar({ filters, chapterCount }: CourseFiltersProps) 
 
           <div className="paper-active-filters" role="group" aria-label="Filtres actifs">
             {chips.length === 0 ? (
-              <span className="paper-toolbar-hint">Toutes les sources</span>
+              <span className="paper-toolbar-hint">Tous les cours</span>
             ) : (
               chips.map((chip) => (
                 <Link

@@ -191,16 +191,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.7,
       }),
     ),
-    page(`${baseUrl}/cours/louis-le-grand`, {
-      lastModified: new Date("2026-12-08"),
-      changeFrequency: "monthly",
-      priority: 0.85,
-    }),
-    page(`${baseUrl}/cours/henri-iv`, {
-      lastModified: new Date("2026-12-08"),
-      changeFrequency: "monthly",
-      priority: 0.85,
-    }),
     ...COURSE_FILIERES.map((filiere) =>
       page(`${baseUrl}/cours/${filiere.slug}`, {
         lastModified: newestDate(courseDates),
@@ -242,7 +232,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }),
     page(`${baseUrl}/ressources`, {
-      lastModified: new Date("2026-12-20"),
+      lastModified: new Date("2026-12-22"),
       changeFrequency: "monthly",
       priority: 0.7,
     }),

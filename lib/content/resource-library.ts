@@ -45,6 +45,32 @@ export const RESOURCES: readonly Resource[] = [
   // Fiches & cours
   // ---------------------------------------------------------------------------
   {
+    id: "louis-le-grand-cours",
+    title: "Louis-le-Grand — Cours de maths MP2I",
+    description:
+      "Le cours de mathématiques MP2I d’Alain Troesch, professeur au lycée Louis-le-Grand, découpé en cinq grandes parties : fondements, analyse, algèbre, algèbre 2 et probabilités.",
+    category: "fiches",
+    subjects: ["Maths"],
+    levels: ["MP2I"],
+    url: "http://alain.troesch.free.fr/2023/",
+    domain: "alain.troesch.free.fr",
+    tags: ["Louis-le-Grand", "MP2I", "Cours", "Polycopiés"],
+    featured: true,
+  },
+  {
+    id: "henri-iv-cours",
+    title: "Henri-IV — Cours de maths MPSI / MP2I",
+    description:
+      "Les trente chapitres du cours de mathématiques commun MPSI / MP2I de Christophe Bertault, professeur au lycée Henri-IV, chapitre par chapitre.",
+    category: "fiches",
+    subjects: ["Maths"],
+    levels: ["MPSI", "MP2I"],
+    url: "https://christophebertault.fr/cours-et-exercices/",
+    domain: "christophebertault.fr",
+    tags: ["Henri-IV", "MPSI / MP2I", "Cours", "Polycopiés"],
+    featured: true,
+  },
+  {
     id: "bibmath-cours",
     title: "Bibliothèque de mathématiques",
     description:

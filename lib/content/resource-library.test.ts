@@ -83,6 +83,26 @@ describe("catalogue de ressources", () => {
     expect(groups.flatMap((group) => group.resources)).toHaveLength(RESOURCE_COUNT);
   });
 
+  it("range les cours de Louis-le-Grand et d’Henri-IV dans les fiches", () => {
+    const llg = RESOURCES.find((resource) => resource.id === "louis-le-grand-cours");
+    const h4 = RESOURCES.find((resource) => resource.id === "henri-iv-cours");
+
+    expect(llg).toMatchObject({
+      category: "fiches",
+      subjects: ["Maths"],
+      levels: ["MP2I"],
+      url: "http://alain.troesch.free.fr/2023/",
+      domain: "alain.troesch.free.fr",
+    });
+    expect(h4).toMatchObject({
+      category: "fiches",
+      subjects: ["Maths"],
+      levels: ["MPSI", "MP2I"],
+      url: "https://christophebertault.fr/cours-et-exercices/",
+      domain: "christophebertault.fr",
+    });
+  });
+
   it("référence les principales pages vérifiées de CPGE Paradise", () => {
     const paradise = RESOURCES.filter((resource) => resource.domain === "cpge-paradise.com");
     const ids = new Set(paradise.map((resource) => resource.id));
