@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { initials } from "@/lib/format";
 import { Icon } from "@/components/icons";
@@ -29,7 +28,9 @@ export function AuthNav({ mobile = false }: { mobile?: boolean }) {
     const firstName = name.split(" ")[0];
 
     return (
-      <Link className="profile-chip" href="/profil" aria-label="Ouvrir mon espace">
+      // Plain anchor: a full navigation always hits the server session check
+      // instead of a stale client-side prefetch/router-cache redirect.
+      <a className="profile-chip" href="/profil" aria-label="Ouvrir mon espace">
         {avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img className="user-avatar user-avatar--photo" src={avatarUrl} alt="" referrerPolicy="no-referrer" />
@@ -38,7 +39,7 @@ export function AuthNav({ mobile = false }: { mobile?: boolean }) {
         )}
         <span>{firstName}</span>
         <Icon name="chevronDown" />
-      </Link>
+      </a>
     );
   }
 

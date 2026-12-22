@@ -7,6 +7,8 @@ import {
   changePassword,
   updateProfile,
 } from "@/lib/profile/actions";
+import { Icon } from "@/components/icons";
+import { initials } from "@/lib/format";
 
 type ProfileSettingsProps = {
   initialName: string;
@@ -14,6 +16,8 @@ type ProfileSettingsProps = {
   initialAvatarUrl: string;
   initialEmail: string;
 };
+
+type Feedback = { kind: "success" | "error"; text: string } | null;
 
 async function compressImage(file: File): Promise<string> {
   try {
@@ -40,6 +44,19 @@ async function compressImage(file: File): Promise<string> {
   }
 }
 
+function FeedbackMessage({ feedback }: { feedback: Feedback }) {
+  if (!feedback) return null;
+  return (
+    <p
+      className={`settings-feedback settings-feedback--${feedback.kind}`}
+      role={feedback.kind === "error" ? "alert" : "status"}
+    >
+      <span className="settings-feedback-dot" aria-hidden="true" />
+      {feedback.text}
+    </p>
+  );
+}
+
 export function ProfileSettings({
   initialName,
   initialGrade,
@@ -51,56 +68,61 @@ export function ProfileSettings({
   const [name, setName] = useState(initialName);
   const [grade, setGrade] = useState(initialGrade);
   const [avatarUrl, setAvatarUrl] = useState(initialAvatarUrl);
-  const [avatarPreview, setAvatarPreview] = useState(initialAvatarUrl);
-  const [profileMessage, setProfileMessage] = useState<string | null>(null);
+  const [profileFeedback, setProfileFeedback] = useState<Feedback>(null);
   const [profilePending, startProfileTransition] = useTransition();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
+  const [passwordFeedback, setPasswordFeedback] = useState<Feedback>(null);
   const [passwordPending, startPasswordTransition] = useTransition();
 
   const [newEmail, setNewEmail] = useState("");
-  const [emailMessage, setEmailMessage] = useState<string | null>(null);
+  const [emailFeedback, setEmailFeedback] = useState<Feedback>(null);
   const [emailPending, startEmailTransition] = useTransition();
 
   const onAvatarFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
+
     if (!file.type.startsWith("image/")) {
-      setProfileMessage("Fichier image requis.");
+      setProfileFeedback({ kind: "error", text: "Fichier image requis." });
+      input.value = "";
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setProfileMessage("Image trop volumineuse (max 5 Mo).");
+      setProfileFeedback({ kind: "error", text: "Image trop volumineuse (max 5 Mo)." });
+      input.value = "";
       return;
     }
+
     try {
       const dataUrl = await compressImage(file);
       setAvatarUrl(dataUrl);
-      setAvatarPreview(dataUrl);
-      setProfileMessage(null);
+      setProfileFeedback(null);
     } catch {
-      setProfileMessage("Impossible de lire l’image.");
+      setProfileFeedback({ kind: "error", text: "Impossible de lire l’image." });
+    } finally {
+      input.value = "";
     }
   };
 
   const saveProfile = () => {
-    setProfileMessage(null);
+    setProfileFeedback(null);
     startProfileTransition(async () => {
       const result = await updateProfile({ name, grade, avatarUrl });
       if (result.ok) {
-        setProfileMessage("Profil mis à jour.");
+        setProfileFeedback({ kind: "success", text: "Profil mis à jour." });
         router.refresh();
       } else {
-        setProfileMessage(result.message);
+        setProfileFeedback({ kind: "error", text: result.message });
       }
     });
   };
 
   const savePassword = () => {
-    setPasswordMessage(null);
+    setPasswordFeedback(null);
     startPasswordTransition(async () => {
       const result = await changePassword({
         currentPassword,
@@ -108,79 +130,110 @@ export function ProfileSettings({
         confirmPassword,
       });
       if (result.ok) {
-        setPasswordMessage("Mot de passe mis à jour.");
+        setPasswordFeedback({ kind: "success", text: "Mot de passe mis à jour." });
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
       } else {
-        setPasswordMessage(result.message);
+        setPasswordFeedback({ kind: "error", text: result.message });
       }
     });
   };
 
   const saveEmail = () => {
-    setEmailMessage(null);
+    setEmailFeedback(null);
     startEmailTransition(async () => {
       const result = await changeEmail({ newEmail });
       if (result.ok) {
-        setEmailMessage("Un e-mail de confirmation a été envoyé à la nouvelle adresse.");
+        setEmailFeedback({
+          kind: "success",
+          text: "Un e-mail de confirmation a été envoyé à la nouvelle adresse.",
+        });
         setNewEmail("");
       } else {
-        setEmailMessage(result.message);
+        setEmailFeedback({ kind: "error", text: result.message });
       }
     });
   };
 
   return (
-    <div className="profile-settings" style={{ marginTop: 24, display: "grid", gap: 20 }}>
-      <div>
-        <p className="eyebrow" style={{ marginBottom: 10 }}>
-          <span className="eyebrow-dot" />
-          Paramètres du profil
-        </p>
+    <div className="profile-settings">
+      <header className="profile-panel-head profile-panel-head--settings">
+        <div>
+          <p className="eyebrow">
+            <span className="eyebrow-dot" />
+            Paramètres du compte
+          </p>
+          <h2>Gérer mon profil</h2>
+          <p className="profile-panel-sub">
+            Mets à jour ton identité, ton mot de passe et ton adresse e-mail.
+          </p>
+        </div>
+      </header>
 
-        <div style={{ display: "grid", gap: 12 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            {avatarPreview ? (
+      <form
+        className="settings-card"
+        onSubmit={(event) => {
+          event.preventDefault();
+          saveProfile();
+        }}
+      >
+        <div className="settings-card-head">
+          <span className="settings-card-icon">
+            <Icon name="user" />
+          </span>
+          <div>
+            <h3>Profil public</h3>
+            <p>Ton nom et ton niveau sont visibles sur le forum.</p>
+          </div>
+        </div>
+
+        <div className="settings-avatar-row">
+          <div className="settings-avatar-preview">
+            {avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
-                className="profile-avatar profile-avatar--photo"
-                src={avatarPreview}
-                alt=""
-                referrerPolicy="no-referrer"
-                style={{ width: 62, height: 62 }}
-              />
+              <img src={avatarUrl} alt="Aperçu de la photo de profil" referrerPolicy="no-referrer" />
             ) : (
-              <span className="profile-avatar">{(name || "ME").slice(0, 2).toUpperCase()}</span>
+              <span>{initials(name || "ME")}</span>
             )}
-            <div style={{ display: "grid", gap: 6 }}>
-              <label className="field-label" htmlFor="avatar-file">
+          </div>
+          <div className="settings-avatar-fields">
+            <div>
+              <label className="field-label" htmlFor="profile-avatar-file">
                 Photo de profil
               </label>
               <input
-                id="avatar-file"
+                id="profile-avatar-file"
+                className="input settings-file-input"
                 type="file"
                 accept="image/*"
                 onChange={onAvatarFile}
-                style={{ fontSize: 12 }}
               />
+              <span className="settings-help">
+                JPG, PNG ou WebP (5 Mo max). Redimensionnée automatiquement.
+              </span>
+            </div>
+            <div>
+              <label className="field-label" htmlFor="profile-avatar-url">
+                Ou une URL d’image
+              </label>
               <input
+                id="profile-avatar-url"
                 className="input"
                 type="url"
-                placeholder="ou une URL d’image"
+                placeholder="https://…"
                 value={avatarUrl.startsWith("data:") ? "" : avatarUrl}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  setAvatarUrl(value);
-                  setAvatarPreview(value || initialAvatarUrl);
-                }}
+                onChange={(event) => setAvatarUrl(event.target.value)}
               />
+              <span className="settings-help">Laisse vide pour retirer la photo.</span>
             </div>
           </div>
+        </div>
 
+        <div className="form-row settings-fields-row">
           <div>
             <label className="field-label" htmlFor="profile-name">
-              Nom
+              Nom affiché
             </label>
             <input
               id="profile-name"
@@ -189,9 +242,11 @@ export function ProfileSettings({
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="Prénom et nom"
+              autoComplete="name"
+              maxLength={120}
+              required
             />
           </div>
-
           <div>
             <label className="field-label" htmlFor="profile-grade">
               Niveau / classe
@@ -202,99 +257,147 @@ export function ProfileSettings({
               type="text"
               value={grade}
               onChange={(event) => setGrade(event.target.value)}
-              placeholder="Ex. MP2I à Hoche, PC* à Ginette"
+              placeholder="Ex. MP2I à Hoche"
+              maxLength={80}
             />
+            <span className="settings-help">Laisse vide pour afficher « Membre MEDIL ».</span>
+          </div>
+        </div>
+
+        <div className="settings-actions">
+          <button className="btn btn--lime" type="submit" disabled={profilePending}>
+            {profilePending ? "Enregistrement…" : "Enregistrer le profil"}
+            {!profilePending && <Icon name="checkCircle" />}
+          </button>
+          <FeedbackMessage feedback={profileFeedback} />
+        </div>
+      </form>
+
+      <div className="settings-grid">
+        <form
+          className="settings-card"
+          onSubmit={(event) => {
+            event.preventDefault();
+            savePassword();
+          }}
+        >
+          <div className="settings-card-head">
+            <span className="settings-card-icon settings-card-icon--sky">
+              <Icon name="lock" />
+            </span>
+            <div>
+              <h3>Mot de passe</h3>
+              <p>8 caractères minimum. Les autres sessions seront déconnectées.</p>
+            </div>
           </div>
 
-          <button
-            className="btn btn--lime"
-            type="button"
-            onClick={saveProfile}
-            disabled={profilePending}
-            style={{ justifySelf: "start" }}
-          >
-            {profilePending ? "Enregistrement…" : "Enregistrer le profil"}
-          </button>
-          {profileMessage ? (
-            <p style={{ fontSize: 12, color: "var(--ink-muted)" }}>{profileMessage}</p>
-          ) : null}
-        </div>
-      </div>
+          <div className="settings-stack">
+            <div>
+              <label className="field-label" htmlFor="profile-current-password">
+                Mot de passe actuel
+              </label>
+              <input
+                id="profile-current-password"
+                className="input"
+                type="password"
+                value={currentPassword}
+                onChange={(event) => setCurrentPassword(event.target.value)}
+                autoComplete="current-password"
+                required
+              />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="profile-new-password">
+                Nouveau mot de passe
+              </label>
+              <input
+                id="profile-new-password"
+                className="input"
+                type="password"
+                placeholder="8 caractères minimum"
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+            </div>
+            <div>
+              <label className="field-label" htmlFor="profile-confirm-password">
+                Confirmer le nouveau mot de passe
+              </label>
+              <input
+                id="profile-confirm-password"
+                className="input"
+                type="password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+            </div>
+          </div>
 
-      <div>
-        <p className="eyebrow" style={{ marginBottom: 10 }}>
-          <span className="eyebrow-dot" />
-          Mot de passe
-        </p>
-        <div style={{ display: "grid", gap: 10, maxWidth: 420 }}>
-          <input
-            className="input"
-            type="password"
-            placeholder="Mot de passe actuel"
-            value={currentPassword}
-            onChange={(event) => setCurrentPassword(event.target.value)}
-            autoComplete="current-password"
-          />
-          <input
-            className="input"
-            type="password"
-            placeholder="Nouveau mot de passe (8 caractères min.)"
-            value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
-            autoComplete="new-password"
-          />
-          <input
-            className="input"
-            type="password"
-            placeholder="Confirmer le nouveau mot de passe"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            autoComplete="new-password"
-          />
-          <button
-            className="btn btn--outline"
-            type="button"
-            onClick={savePassword}
-            disabled={passwordPending}
-            style={{ justifySelf: "start" }}
-          >
-            {passwordPending ? "Mise à jour…" : "Changer le mot de passe"}
-          </button>
-          {passwordMessage ? (
-            <p style={{ fontSize: 12, color: "var(--ink-muted)" }}>{passwordMessage}</p>
-          ) : null}
-        </div>
-      </div>
+          <div className="settings-actions">
+            <button className="btn btn--outline" type="submit" disabled={passwordPending}>
+              {passwordPending ? "Mise à jour…" : "Changer le mot de passe"}
+            </button>
+            <FeedbackMessage feedback={passwordFeedback} />
+          </div>
+        </form>
 
-      <div>
-        <p className="eyebrow" style={{ marginBottom: 10 }}>
-          <span className="eyebrow-dot" />
-          Adresse e-mail
-        </p>
-        <p style={{ fontSize: 12, color: "var(--ink-muted)", marginBottom: 8 }}>
-          Actuelle : {initialEmail}
-        </p>
-        <div style={{ display: "flex", gap: 8, maxWidth: 420, flexWrap: "wrap" }}>
-          <input
-            className="input"
-            type="email"
-            placeholder="Nouvelle adresse e-mail"
-            value={newEmail}
-            onChange={(event) => setNewEmail(event.target.value)}
-            style={{ flex: 1, minWidth: 200 }}
-          />
-          <button
-            className="btn btn--outline"
-            type="button"
-            onClick={saveEmail}
-            disabled={emailPending || !newEmail.trim()}
-          >
-            {emailPending ? "Envoi…" : "Changer l’e-mail"}
-          </button>
-        </div>
-        {emailMessage ? (
-          <p style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 6 }}>{emailMessage}</p>
-        ) : null}
+        <form
+          className="settings-card"
+          onSubmit={(event) => {
+            event.preventDefault();
+            saveEmail();
+          }}
+        >
+          <div className="settings-card-head">
+            <span className="settings-card-icon settings-card-icon--peach">
+              <Icon name="mail" />
+            </span>
+            <div>
+              <h3>Adresse e-mail</h3>
+              <p>Un e-mail de confirmation sera envoyé à la nouvelle adresse.</p>
+            </div>
+          </div>
+
+          <div className="settings-current-email">
+            <span>Adresse actuelle</span>
+            <strong>{initialEmail}</strong>
+          </div>
+
+          <div className="settings-stack">
+            <div>
+              <label className="field-label" htmlFor="profile-new-email">
+                Nouvelle adresse e-mail
+              </label>
+              <input
+                id="profile-new-email"
+                className="input"
+                type="email"
+                placeholder="toi@exemple.fr"
+                value={newEmail}
+                onChange={(event) => setNewEmail(event.target.value)}
+                autoComplete="email"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="settings-actions">
+            <button
+              className="btn btn--outline"
+              type="submit"
+              disabled={emailPending || !newEmail.trim()}
+            >
+              {emailPending ? "Envoi…" : "Changer l’e-mail"}
+            </button>
+            <FeedbackMessage feedback={emailFeedback} />
+          </div>
+        </form>
       </div>
     </div>
   );

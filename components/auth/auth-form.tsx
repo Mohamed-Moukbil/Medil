@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { safeNextPath } from "@/lib/auth/next";
 import { GoogleIcon, GithubIcon } from "@/components/icons";
 import { Icon } from "@/components/icons";
 
@@ -23,14 +24,6 @@ function useSearchParam(name: string): string | null {
     () => new URLSearchParams(window.location.search).get(name),
     () => null,
   );
-}
-
-/** Keep post-auth redirects on this origin. */
-function safeNext(value: string | null, fallback = "/profil"): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
-    return fallback;
-  }
-  return value;
 }
 
 function authErrorMessage(message: string | undefined, fallback: string): string {
@@ -74,7 +67,7 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
     const email = String(formData.get("email") ?? "").trim();
     const password = String(formData.get("password") ?? "");
     const name = String(formData.get("name") ?? "").trim();
-    const next = safeNext(nextParam);
+    const next = safeNextPath(nextParam);
     const callbackURL = `${window.location.origin}${next}`;
 
     try {
@@ -97,12 +90,15 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
 
       if (onSuccess) {
         onSuccess();
-      } else if (isLogin) {
-        router.push(next);
+        router.refresh();
       } else {
-        router.push(`/connexion?registered=1&next=${encodeURIComponent(next)}`);
+        // Full navigation after auth drops any stale unauthenticated RSC
+        // payload/prefetch for protected routes.
+        const destination = isLogin
+          ? next
+          : `/connexion?registered=1&next=${encodeURIComponent(next)}`;
+        window.location.assign(destination);
       }
-      router.refresh();
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "La connexion a échoué.";
       setError(authErrorMessage(message, "La connexion a échoué."));
@@ -113,7 +109,7 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
 
   async function handleSocial(provider: "google" | "github") {
     setError(null);
-    const next = safeNext(nextParam);
+    const next = safeNextPath(nextParam);
     const { error: oauthError } = await authClient.signIn.social({
       provider,
       callbackURL: `${window.location.origin}${next}`,
