@@ -1,5 +1,7 @@
 import { INFORMATIQUE_MP2I_CHAPTERS, INFORMATIQUE_MP2I_COURSE } from "./informatique-mp2i";
 import { INFORMATIQUE_MPSI_PCSI_CHAPTERS, INFORMATIQUE_MPSI_PCSI_COURSE } from "./informatique-mpsi-pcsi";
+import { INFORMATIQUE_MP_CHAPTERS } from "./informatique-mp";
+import { INFORMATIQUE_PSI_CHAPTERS } from "./informatique-psi";
 import { MATHS_LIBRARY_CHAPTERS } from "./maths-commun-library";
 import { MATHS_MP_COURSE_PATH, MATHS_MP_LIBRARY_CHAPTERS } from "./maths-mp-library";
 import { MATHS_PCSI_COURSE_PATH, MATHS_PCSI_LIBRARY_CHAPTERS } from "./maths-pcsi-library";
@@ -570,6 +572,44 @@ const MEDIL_INFORMATIQUE_CHAPTERS: CourseChapter[] = INFORMATIQUE_MPSI_PCSI_CHAP
   }),
 );
 
+const MEDIL_INFORMATIQUE_MP_CHAPTERS: CourseChapter[] = INFORMATIQUE_MP_CHAPTERS.map(
+  (chapter, index) => ({
+    id: `informatique-mp-${chapter.id}`,
+    number: index + 1,
+    eyebrow: `Semestre ${chapter.semester} · Thème ${chapter.theme}`,
+    title: chapter.title,
+    subtitle: `Chapitre ${chapter.number} · ${chapter.themeTitle}`,
+    levels: ["MP"],
+    subjects: ["Informatique"],
+    documents: [
+      {
+        kind: "course",
+        label: "Cours Medil",
+        url: `/cours/informatique-mp/${chapter.id}`,
+      },
+    ],
+  }),
+);
+
+const MEDIL_INFORMATIQUE_PSI_CHAPTERS: CourseChapter[] = INFORMATIQUE_PSI_CHAPTERS.map(
+  (chapter, index) => ({
+    id: `informatique-psi-${chapter.id}`,
+    number: index + 1,
+    eyebrow: `Semestre ${chapter.semester} · Thème ${chapter.theme}`,
+    title: chapter.title,
+    subtitle: `Chapitre ${chapter.number} · ${chapter.themeTitle}`,
+    levels: ["PSI"],
+    subjects: ["Informatique"],
+    documents: [
+      {
+        kind: "course",
+        label: "Cours Medil",
+        url: `/cours/informatique-psi/${chapter.id}`,
+      },
+    ],
+  }),
+);
+
 const MEDIL_INFORMATIQUE_MP2I_CHAPTERS: CourseChapter[] = INFORMATIQUE_MP2I_CHAPTERS.map(
   (chapter, index) => ({
     id: `informatique-mp2i-${chapter.id}`,
@@ -602,7 +642,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
     subjects: COURSE_SUBJECTS,
     levels: COURSE_LEVELS,
     description:
-      "Les cours Medil de maths MPSI / MP2I, PCSI, MP et PSI, de physique-chimie MPSI, PCSI et MP2I, de physique MP et PSI et d’informatique MPSI / PCSI et MP2I, avec les programmes officiels des filières scientifiques, du sup à la spé.",
+      "Les cours Medil de maths MPSI / MP2I, PCSI, MP et PSI, de physique-chimie MPSI, PCSI et MP2I, de physique MP et PSI et d’informatique MPSI / PCSI, MP2I, MP et PSI, avec les programmes officiels des filières scientifiques, du sup à la spé.",
     sourceUrl: PREPAS_PROGRAMMES_URL,
     sourceLabel: "prepas.org",
     attribution: {
@@ -610,7 +650,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
       name: "ministère de l’Enseignement supérieur et de la Recherche",
       url: MINISTRY_PROGRAMMES_URL,
       suffix:
-        ", puis rassemblés par prepas.org. Les cours de maths MPSI / MP2I, PCSI, MP et PSI, de physique-chimie MPSI, MP2I et PCSI, de physique MP et PSI et d’informatique MPSI / PCSI et MP2I sont des rédactions Medil. Les versions en vigueur des programmes restent celles du ministère.",
+        ", puis rassemblés par prepas.org. Les cours de maths MPSI / MP2I, PCSI, MP et PSI, de physique-chimie MPSI, MP2I et PCSI, de physique MP et PSI et d’informatique MPSI / PCSI, MP2I, MP et PSI sont des rédactions Medil. Les versions en vigueur des programmes restent celles du ministère.",
       siteLabel: "education.gouv.fr",
     },
     status: "published",
@@ -690,6 +730,18 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
         title: "Informatique · programme MP2I",
         href: "/cours/informatique-mp2i",
         chapters: MEDIL_INFORMATIQUE_MP2I_CHAPTERS,
+      },
+      {
+        id: "informatique-mp",
+        title: "Informatique · programme MP",
+        href: "/cours/informatique-mp",
+        chapters: MEDIL_INFORMATIQUE_MP_CHAPTERS,
+      },
+      {
+        id: "informatique-psi",
+        title: "Informatique · programme PSI",
+        href: "/cours/informatique-psi",
+        chapters: MEDIL_INFORMATIQUE_PSI_CHAPTERS,
       },
     ],
   },

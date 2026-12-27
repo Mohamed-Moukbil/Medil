@@ -1,0 +1,569 @@
+{
+  "introduction": "Ce chapitre introduit la théorie de la complexité : problèmes de décision, temps polynomial, classes P et NP, certificats, réductions polynomiales, NP-complétude et exemples de problèmes NP-complets.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Problèmes de décision et modèles de calcul",
+      "intro": "La théorie de la complexité classe les problèmes selon les ressources nécessaires pour les résoudre. On se concentre sur les problèmes de décision et sur le temps de calcul en fonction de la taille de l'entrée.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Problème de décision",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Problème de décision",
+              "content": "Un **problème de décision** est un problème dont la réponse est « oui » ou « non ». Il est représenté par un ensemble d'instances positives et un ensemble d'instances négatives."
+            },
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Taille de l'entrée",
+              "content": "La taille d'une instance est le nombre de bits nécessaires pour la représenter. Pour un graphe à $n$ sommets et $m$ arêtes, la taille est de l'ordre de $n^2$ bits en représentation matricielle ou $(n+m)\\log n$ en représentation par listes."
+            },
+            {
+              "type": "example",
+              "title": "Problème de décision",
+              "statement": "Le problème « existe-t-il un chemin de $s$ à $t$ de longueur inférieure à $k$ ? » est-il un problème de décision ?",
+              "solution": "Oui : la réponse est « oui » s'il existe un tel chemin et « non » sinon. La recherche d'un chemin de coût minimal est un problème d'optimisation, mais on peut le ramener à une suite de problèmes de décision."
+            },
+            {
+              "type": "remark",
+              "title": "Optimisation et décision",
+              "content": "Un problème d'optimisation peut souvent être ramené à un problème de décision en fixant un seuil. Les classes de complexité sont généralement définies pour les problèmes de décision, ce qui simplifie l'analyse."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Temps polynomial",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Temps polynomial",
+              "content": "Un algorithme est dit **polynomial** s'il existe un polynôme $P$ tel que son nombre d'opérations élémentaires soit majoré par $P(n)$ pour toute entrée de taille $n$. On note $O(n^k)$ la classe des algorithmes majorés par un polynôme de degré $k$."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Stabilité par composition",
+              "content": "La composition de deux algorithmes polynomiaux est polynomiale. Si un algorithme fait $O(n^a)$ appels à un algorithme en $O(n^b)$, le coût total est $O(n^{a+b})$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Si la taille d'une sous-instance est au plus $n$, chaque appel coûte $O(n^b)$ et il y a $O(n^a)$ appels, d'où $O(n^{a+b})$. Ce nombre est polynomial en $n$."
+            },
+            {
+              "type": "example",
+              "title": "Polynôme ou exponentiel",
+              "statement": "Comparer $n^3$ et $2^n$ pour $n=10$, $n=20$ et $n=100$.",
+              "solution": "Pour $n=10$, $n^3=1000$ et $2^{10}=1024$. Pour $n=20$, $n^3=8000$ et $2^{20}\\approx10^6$. Pour $n=100$, $n^3=10^6$ et $2^{100}\\approx10^{30}$ : l'exponentiel devient vite incontrôlable."
+            },
+            {
+              "type": "illustration",
+              "title": "Croissance polynomiale et exponentielle",
+              "caption": "Une fonction exponentielle dépasse toute fonction polynomiale pour n suffisamment grand.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Croissance polynomiale et exponentielle</text>\n  <line x1=\"90\" y1=\"290\" x2=\"560\" y2=\"290\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"120\" y1=\"80\" x2=\"120\" y2=\"310\" stroke=\"#64748b\" stroke-width=\"2\"/><path d=\"M130 280 C220 260 320 200 520 90\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/><path d=\"M130 285 C200 280 260 250 320 180 C380 110 420 95 450 90\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.5\"/><text x=\"470\" y=\"105\" font-size=\"14\" fill=\"#1d4ed8\">n³</text><text x=\"390\" y=\"120\" font-size=\"14\" fill=\"#dc2626\">2ⁿ</text><text x=\"110\" y=\"75\" font-size=\"14\" fill=\"#475569\">temps</text><text x=\"550\" y=\"305\" font-size=\"14\" fill=\"#475569\">n</text>\n</svg>",
+              "description": "Une fonction exponentielle dépasse toute fonction polynomiale pour n suffisamment grand."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Classe P",
+      "intro": "La classe P regroupe les problèmes de décision solubles en temps polynomial par un algorithme déterministe. Ce sont les problèmes considérés comme « efficaces » en théorie de la complexité.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Définition et exemples",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Classe P",
+              "content": "La classe $\\mathbf{P}$ est l'ensemble des problèmes de décision pour lesquels il existe un algorithme déterministe qui termine en temps polynomial en la taille de l'entrée et qui répond correctement."
+            },
+            {
+              "type": "example",
+              "title": "Problèmes dans P",
+              "statement": "Citer des problèmes de décision appartenant à P.",
+              "solution": "La recherche d'un élément dans un tableau trié ($O(\\log n)$), le tri, la recherche d'un chemin dans un graphe ($O(n+m)$), la connexité, la recherche d'un cycle eulérien, ou la satisfiabilité d'une formule 2-SAT."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Clôture de P",
+              "content": "La classe P est stable par composition d'algorithmes, par négation et par conjonction de problèmes. Si $A$ et $B$ sont dans P, alors le problème qui consiste à résoudre $A$ puis $B$ est dans P."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Si $A$ est résolu en $O(n^a)$ et $B$ en $O(n^b)$, exécuter $A$ puis $B$ coûte $O(n^a+n^b)$, qui est polynomial. La négation et la conjonction se font en temps constant à partir des réponses."
+            },
+            {
+              "type": "method",
+              "title": "Montrer qu'un problème est dans P",
+              "content": "Il suffit d'exhiber un algorithme déterministe polynomial et de justifier sa correction et sa terminaison. On donne souvent une borne $O(n^k)$ explicite."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Algorithmes polynomiaux typiques",
+          "blocks": [
+            {
+              "type": "code",
+              "title": "Recherche dichotomique",
+              "code": "def contient(tab, x):\n    g, d = 0, len(tab) - 1\n    while g <= d:\n        m = (g + d) // 2\n        if tab[m] == x:\n            return True\n        if tab[m] < x:\n            g = m + 1\n        else:\n            d = m - 1\n    return False\n",
+              "language": "python"
+            },
+            {
+              "type": "code",
+              "title": "Parcours en profondeur",
+              "code": "def a_un_chemin(graphe, s, t):\n    vus = set()\n    pile = [s]\n    while pile:\n        u = pile.pop()\n        if u == t:\n            return True\n        if u in vus:\n            continue\n        vus.add(u)\n        pile.extend(graphe[u])\n    return False\n",
+              "language": "python"
+            },
+            {
+              "type": "example",
+              "title": "Problème 2-SAT",
+              "statement": "Pourquoi 2-SAT est-il dans P ?",
+              "solution": "On peut résoudre 2-SAT par implication : chaque clause $(a\\lor b)$ donne deux implications $\\neg a\\to b$ et $\\neg b\\to a$. Le problème est satisfiable si et seulement si aucune variable et sa négation ne sont dans la même composante fortement connexe. Le calcul des composantes est linéaire."
+            },
+            {
+              "type": "remark",
+              "title": "Limites de P",
+              "content": "P contient les problèmes que l'on sait résoudre efficacement. Certains problèmes comme SAT ne sont pas connus pour être dans P, et on conjecture qu'ils ne le sont pas."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Classe NP",
+      "intro": "La classe NP regroupe les problèmes dont une solution proposée peut être vérifiée en temps polynomial. Cette classe contient P et de nombreux problèmes combinatoires importants.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Certificat et vérification",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Certificat",
+              "content": "Un **certificat** pour une instance positive d'un problème de décision est une donnée supplémentaire qui permet de vérifier en temps polynomial que l'instance est bien positive."
+            },
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Vérificateur polynomial",
+              "content": "Un vérificateur polynomial pour un problème $L$ est un algorithme $V$ qui, étant donnés une instance $x$ et un certificat $w$, vérifie en temps polynomial en $|x|+|w|$ si $w$ est un certificat valide. On exige que pour toute instance positive il existe un certificat de taille polynomiale."
+            },
+            {
+              "type": "example",
+              "title": "Certificat pour le voyageur",
+              "statement": "Quel certificat peut-on fournir pour le problème du voyageur de commerce avec une limite de longueur $B$ ?",
+              "solution": "On fournit l'ordre des villes à visiter. Il suffit de vérifier que c'est une permutation de toutes les villes, que chaque étape correspond à une arête et que la longueur totale est inférieure ou égale à $B$. La vérification est polynomiale."
+            },
+            {
+              "type": "illustration",
+              "title": "Vérificateur NP",
+              "caption": "Un vérificateur NP reçoit l'instance et un certificat, puis vérifie la réponse en temps polynomial.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Vérificateur NP</text>\n  <rect x=\"70\" y=\"120\" width=\"150\" height=\"70\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"145\" y=\"162\" text-anchor=\"middle\" font-size=\"15\">instance x</text><rect x=\"70\" y=\"210\" width=\"150\" height=\"70\" rx=\"10\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"145\" y=\"252\" text-anchor=\"middle\" font-size=\"15\">certificat w</text><rect x=\"330\" y=\"160\" width=\"160\" height=\"90\" rx=\"10\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"410\" y=\"212\" text-anchor=\"middle\" font-size=\"15\">V(x, w)</text><path d=\"M230 155 H320\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#n1)\"/><path d=\"M230 245 H320\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#n1)\"/><defs><marker id=\"n1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#475569\"/></marker></defs><text x=\"510\" y=\"210\" font-size=\"16\" fill=\"#15803d\">oui / non</text>\n</svg>",
+              "description": "Un vérificateur NP reçoit l'instance et un certificat, puis vérifie la réponse en temps polynomial."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Définition de NP",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Classe NP",
+              "content": "La classe $\\mathbf{NP}$ est l'ensemble des problèmes de décision pour lesquels il existe un vérificateur polynomial $V$ tel que : $x$ est une instance positive si et seulement s'il existe un certificat $w$ de taille polynomiale tel que $V(x,w)$ accepte."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "P est inclus dans NP",
+              "content": "Tout problème de P appartient à NP : il suffit de prendre un certificat vide et d'exécuter l'algorithme polynomial qui résout le problème."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "Si $L\\in P$, il existe un algorithme polynomial $A$ qui décide $L$. On définit le vérificateur $V(x,w)$ qui ignore $w$ et exécute $A(x)$. Il accepte exactement les instances positives, en temps polynomial."
+            },
+            {
+              "type": "example",
+              "title": "SAT dans NP",
+              "statement": "Montrer que le problème SAT est dans NP.",
+              "solution": "Une instance est une formule propositionnelle en forme normale conjonctive. Un certificat est une affectation des variables. Le vérificateur évalue la formule sur cette affectation en temps polynomial et accepte si elle est vraie."
+            },
+            {
+              "type": "warning",
+              "title": "NP ne signifie pas non polynomial",
+              "content": "NP signifie « non déterministe polynomial », pas « non polynomial ». Le fait que P soit strictement inclus dans NP est une conjecture non démontrée."
+            },
+            {
+              "type": "code",
+              "title": "Vérificateur SAT",
+              "language": "python",
+              "code": "def verifie_sat(clauses, affectation):\n    for clause in clauses:\n        if not any(lit(affectation, x) for x in clause):\n            return False\n    return True\n\ndef lit(affectation, x):\n    return affectation[abs(x)] if x > 0 else not affectation[abs(x)]\n"
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Problèmes NP classiques",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 8,
+              "title": "SAT et 3-SAT",
+              "content": "Le problème SAT demande si une formule booléenne en forme normale conjonctive est satisfiable. Le problème 3-SAT restreint chaque clause à exactement trois littéraux."
+            },
+            {
+              "type": "definition",
+              "number": 9,
+              "title": "Clique",
+              "content": "Étant donné un graphe $G$ et un entier $k$, le problème CLIQUE demande s'il existe un sous-ensemble de $k$ sommets deux à deux adjacents."
+            },
+            {
+              "type": "example",
+              "title": "Réductions entre problèmes",
+              "statement": "Comment réduire CLIQUE au problème de couverture par sommets ?",
+              "solution": "Un ensemble de $k$ sommets forme une clique dans $G$ si et seulement si son complémentaire dans $\\bar G$ est une couverture par sommets de taille $n-k$. On transforme donc l'instance en le graphe complémentaire."
+            },
+            {
+              "type": "remark",
+              "title": "Vérification vs recherche",
+              "content": "Pour ces problèmes, trouver une solution semble difficile, mais vérifier une solution proposée est facile. C'est la caractéristique essentielle de NP."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Réductions polynomiales",
+      "intro": "Une réduction polynomiale transforme une instance d'un problème en une instance d'un autre problème en temps polynomial, tout en préservant la réponse. Elle permet de comparer la difficulté des problèmes.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Définition et propriétés",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 10,
+              "title": "Réduction polynomiale",
+              "content": "Soient $A$ et $B$ deux problèmes de décision. On dit que $A$ se réduit polynomialement à $B$, noté $A\\le_P B$, s'il existe une fonction $f$ calculable en temps polynomial telle que pour toute instance $x$, $x\\in A$ si et seulement si $f(x)\\in B$."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Transitivité",
+              "content": "La réduction polynomiale est transitive : si $A\\le_P B$ et $B\\le_P C$, alors $A\\le_P C$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Si $f$ réduit $A$ à $B$ et $g$ réduit $B$ à $C$, la composée $g\\circ f$ est calculable en temps polynomial par composition d'algorithmes polynomiaux. Elle vérifie $x\\in A\\Leftrightarrow g(f(x))\\in C$."
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Réduction et appartenance",
+              "content": "Si $A\\le_P B$ et $B\\in P$, alors $A\\in P$. De même, si $A\\le_P B$ et $B\\in NP$, alors $A\\in NP$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "Pour décider $A$ sur $x$, on calcule $f(x)$ en temps polynomial puis on décide $B$ sur $f(x)$. Si $B$ est dans P, le coût total est polynomial. Pour NP, on vérifie le certificat de $f(x)$ dans $B$ et on utilise $f$ pour reconstruire la réduction."
+            },
+            {
+              "type": "example",
+              "title": "Réduction simple",
+              "statement": "Comment réduire le problème de recherche d'un élément dans un tableau non trié au problème de recherche dans un tableau trié ?",
+              "solution": "On trie le tableau en $O(n\\log n)$ puis on effectue une recherche dichotomique en $O(\\log n)$. La transformation est polynomiale et préserve l'appartenance."
+            },
+            {
+              "type": "warning",
+              "title": "Sens de la réduction",
+              "content": "Attention au sens : $A\\le_P B$ signifie que $A$ est au plus aussi difficile que $B$. Pour montrer que $B$ est difficile, on réduit un problème difficile connu $A$ à $B$."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Réductions classiques",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Réduire 3-SAT à CLIQUE",
+              "content": "Pour chaque clause $(l_1\\lor l_2\\lor l_3)$, on crée trois sommets étiquetés par les littéraux. On relie deux sommets de clauses différentes s'ils ne sont pas complémentaires. Une clique de taille égale au nombre de clauses correspond à une affectation satisfaisante."
+            },
+            {
+              "type": "proof",
+              "target": "Réduction 3-SAT vers CLIQUE",
+              "content": "Si la formule est satisfiable, on choisit dans chaque clause un littéral vrai ; ces littéraux ne peuvent pas être complémentaires, ils forment donc une clique. Réciproquement, une clique de taille $k$ (nombre de clauses) sélectionne un littéral par clause, sans contradiction, ce qui donne une affectation satisfaisante."
+            },
+            {
+              "type": "example",
+              "title": "Exemple de réduction",
+              "statement": "Pour la clause $(x\\lor\\neg y\\lor z)$, quels sommets sont créés ?",
+              "solution": "On crée trois sommets étiquetés $x$, $\\neg y$ et $z$ dans le groupe de cette clause. On les relie aux sommets des autres groupes dont les étiquettes ne sont pas complémentaires."
+            },
+            {
+              "type": "code",
+              "title": "Vérification d'une clique",
+              "code": "def est_clique(graphe, sommets):\n    S = set(sommets)\n    for u in S:\n        for v in S:\n            if u != v and v not in graphe[u]:\n                return False\n    return True\n",
+              "language": "python"
+            },
+            {
+              "type": "remark",
+              "title": "Autres réductions",
+              "content": "On réduit également 3-SAT à INDEPENDENT SET, VERTEX COVER, HAMILTONIAN PATH, ou SUBSET SUM. Chaque réduction met en évidence la structure combinatoire commune de ces problèmes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "NP-complétude",
+      "intro": "Un problème est NP-complet s'il est dans NP et si tout problème de NP s'y réduit polynomialement. Les problèmes NP-complets sont les plus difficiles de NP.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Définition et théorème de Cook-Levin",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 11,
+              "title": "NP-complet",
+              "content": "Un problème $B$ est **NP-complet** si $B\\in NP$ et si pour tout problème $A\\in NP$, on a $A\\le_P B$."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Théorème de Cook-Levin",
+              "content": "Le problème SAT est NP-complet."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème de Cook-Levin",
+              "content": "SAT est dans NP car une affectation est un certificat polynomial. Pour la complétude, on encode le fonctionnement d'une machine non déterministe polynomiale par une formule booléenne dont la satisfiabilité équivaut à l'existence d'un calcul acceptant. La formule est de taille polynomiale."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "P = NP si un NP-complet est dans P",
+              "content": "Si un problème NP-complet appartient à P, alors P = NP."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "Soit $B$ NP-complet et $B\\in P$. Pour tout $A\\in NP$, on a $A\\le_P B$. La proposition 5 donne alors $A\\in P$. Donc $NP\\subseteq P$, et comme $P\\subseteq NP$, on obtient $P=NP$."
+            },
+            {
+              "type": "example",
+              "title": "Conséquence pratique",
+              "statement": "Que signifie trouver un algorithme polynomial pour SAT ?",
+              "solution": "Cela prouverait $P=NP$ et donnerait des algorithmes polynomiaux pour tous les problèmes de NP, ce qui révolutionnerait de nombreux domaines (optimisation, cryptographie, vérification)."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Problèmes NP-complets usuels",
+          "blocks": [
+            {
+              "type": "truth_table",
+              "headers": [
+                "Problème",
+                "Entrée",
+                "Question"
+              ],
+              "rows": [
+                [
+                  "3-SAT",
+                  "Formule CNF à 3 littéraux",
+                  "Satisfiable ?"
+                ],
+                [
+                  "CLIQUE",
+                  "Graphe $G$, entier $k$",
+                  "Clique de taille $k$ ?"
+                ],
+                [
+                  "VERTEX COVER",
+                  "Graphe $G$, entier $k$",
+                  "Couverture de taille $k$ ?"
+                ],
+                [
+                  "HAMILTONIEN",
+                  "Graphe $G$",
+                  "Cycle hamiltonien ?"
+                ],
+                [
+                  "SUBSET SUM",
+                  "Entiers, cible $S$",
+                  "Sous-ensemble de somme $S$ ?"
+                ]
+              ],
+              "caption": "Quelques problèmes NP-complets classiques"
+            },
+            {
+              "type": "method",
+              "title": "Montrer qu'un problème est NP-complet",
+              "content": "On procède en deux étapes : montrer que le problème est dans NP en exhibant un certificat vérifiable polynomialement ; puis réduire un problème NP-complet connu (souvent 3-SAT) à ce problème."
+            },
+            {
+              "type": "example",
+              "title": "Clique est NP-complet",
+              "statement": "Comment déduire que CLIQUE est NP-complet ?",
+              "solution": "CLIQUE est dans NP (un ensemble de $k$ sommets est un certificat). La réduction de 3-SAT à CLIQUE montrée précédemment est polynomiale, donc CLIQUE est NP-complet."
+            },
+            {
+              "type": "warning",
+              "title": "NP-complet n'interdit pas les heuristiques",
+              "content": "Un problème NP-complet peut être résolu efficacement en pratique sur des instances particulières grâce à des heuristiques, des algorithmes d'approximation ou des solveurs SAT. La NP-complétude concerne le pire cas asymptotique."
+            }
+          ]
+        },
+        {
+          "id": "V.3",
+          "title": "Algorithmes approchés et paramétrés",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 12,
+              "title": "Algorithme d'approximation",
+              "content": "Un algorithme d'approximation pour un problème d'optimisation retourne une solution dont le coût est à un facteur multiplicatif $\\rho$ de l'optimum. On dit alors que l'algorithme est $\\rho$-approché."
+            },
+            {
+              "type": "example",
+              "title": "Couverture par sommets approchée",
+              "statement": "Donner une approximation à facteur $2$ pour VERTEX COVER.",
+              "solution": "On prend une arête non couverte, on ajoute ses deux extrémités à la couverture, puis on retire toutes les arêtes couvertes. Chaque arête choisie est disjointes des précédentes, donc l'optimum contient au moins un sommet par arête, et l'algorithme en utilise deux : le facteur est $2$."
+            },
+            {
+              "type": "definition",
+              "number": 13,
+              "title": "Problème paramétré",
+              "content": "Un problème est **FPT** (fixed-parameter tractable) pour un paramètre $k$ s'il existe un algorithme en $O(f(k)\\cdot n^c)$ où $f$ est une fonction quelconque et $c$ une constante."
+            },
+            {
+              "type": "example",
+              "title": "Vertex Cover paramétré",
+              "statement": "Pourquoi VERTEX COVER est-il FPT avec le paramètre $k$ ?",
+              "solution": "On choisit une arête $(u,v)$. Toute couverture de taille $k$ doit contenir $u$ ou $v$. On branche donc sur deux cas en diminuant $k$ de $1$ à chaque fois. L'arbre de recherche a au plus $2^k$ feuilles et chaque étape est polynomiale."
+            },
+            {
+              "type": "animation",
+              "title": "Arbre de recherche paramétré",
+              "caption": "L'algorithme branche sur les extrémités d'une arête non couverte ; la profondeur est bornée par k.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Arbre de recherche paramétré</text>\n  <circle cx=\"320\" cy=\"80\" r=\"24\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><circle cx=\"220\" cy=\"180\" r=\"24\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><circle cx=\"420\" cy=\"180\" r=\"24\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><line x1=\"300\" y1=\"100\" x2=\"240\" y2=\"158\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"340\" y1=\"100\" x2=\"400\" y2=\"158\" stroke=\"#475569\" stroke-width=\"2\"/><text x=\"210\" y=\"186\" text-anchor=\"middle\" font-size=\"14\">u</text><text x=\"430\" y=\"186\" text-anchor=\"middle\" font-size=\"14\">v</text><circle cx=\"220\" cy=\"180\" r=\"10\" fill=\"#15803d\" opacity=\"0.25\"><animate attributeName=\"r\" values=\"10;32;10\" dur=\"2s\" repeatCount=\"indefinite\"/></circle>\n</svg>",
+              "description": "L'algorithme branche sur les extrémités d'une arête non couverte ; la profondeur est bornée par k.",
+              "items": [
+                "étape 1",
+                "étape 2"
+              ]
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Théorème de l'approximation de la couverture",
+              "content": "L'algorithme glouton qui choisit les deux extrémités d'une arête non couverte fournit une approximation à facteur $2$ du problème de couverture par sommets."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Les arêtes choisies par l'algorithme sont deux à deux disjointes : après avoir choisi une arête, toutes les arêtes incidentes à ses extrémités sont retirées. Toute couverture optimale doit contenir au moins un sommet de chaque arête choisie, donc au moins $k$ sommets si $k$ arêtes sont choisies. L'algorithme en sélectionne $2k$, d'où un rapport au plus $2$."
+            },
+            {
+              "type": "code",
+              "title": "Approximation à facteur 2 pour Vertex Cover",
+              "language": "python",
+              "code": "def couverture_approx(graphe):\n    couverture = set()\n    aretes = [(u, v) for u in graphe for v in graphe[u] if u < v]\n    for u, v in aretes:\n        if u not in couverture and v not in couverture:\n            couverture.add(u)\n            couverture.add(v)\n    return couverture\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Méthodes et exercices",
+      "intro": "On rassemble les méthodes de réduction, les pièges et des exercices corrigés sur la complexité et la NP-complétude.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Méthodes et pièges",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Réduire un problème",
+              "content": "Pour réduire $A$ à $B$, construisez une transformation polynomiale des instances de $A$ en instances de $B$. Montrez les deux sens : si $x$ est positive pour $A$, alors $f(x)$ est positive pour $B$, et réciproquement."
+            },
+            {
+              "type": "warning",
+              "title": "Erreurs fréquentes",
+              "content": "Ne pas confondre réduction et algorithme. Une réduction doit être calculable en temps polynomial et préserver exactement la réponse oui/non. Vérifiez la taille de l'instance produite."
+            },
+            {
+              "type": "writing_tip",
+              "title": "Rédaction",
+              "content": "Pour montrer qu'un problème est dans NP, décrivez clairement le certificat et le vérificateur polynomial. Pour montrer la NP-complétude, donnez la réduction depuis un problème NP-complet connu et prouvez sa correction."
+            },
+            {
+              "type": "method",
+              "title": "Choisir le problème source",
+              "content": "3-SAT est souvent le meilleur point de départ car il est simple à manipuler. Pour les problèmes de graphes, on réduit volontiers depuis CLIQUE ou INDEPENDENT SET ; pour les problèmes numériques, depuis SUBSET SUM."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "number": 1,
+              "title": "P et NP",
+              "statement": "Expliquer pourquoi tout problème de P est dans NP.",
+              "solution": "Si un problème est dans P, il existe un algorithme polynomial qui le décide. On peut prendre un certificat vide et exécuter cet algorithme comme vérificateur : il accepte exactement les instances positives en temps polynomial."
+            },
+            {
+              "type": "exercise",
+              "number": 2,
+              "title": "Certificat",
+              "statement": "Donner un certificat polynomial pour le problème du cycle hamiltonien et expliquer la vérification.",
+              "solution": "Le certificat est la liste ordonnée des $n$ sommets du cycle. On vérifie que chaque sommet apparaît une fois, que chaque paire consécutive est une arête et que le dernier est relié au premier. La vérification est en $O(n^2)$ ou $O(n+m)$."
+            },
+            {
+              "type": "exercise",
+              "number": 3,
+              "title": "Réduction",
+              "statement": "Montrer que le problème INDEPENDENT SET se réduit polynomialement à CLIQUE.",
+              "solution": "Un ensemble de sommets est indépendant dans $G$ si et seulement s'il forme une clique dans le graphe complémentaire $\\bar G$. On transforme donc $G$ en $\\bar G$ en temps $O(n^2)$ et on demande une clique de même taille."
+            },
+            {
+              "type": "exercise",
+              "number": 4,
+              "title": "NP-complétude",
+              "statement": "Pourquoi le problème 3-SAT est-il NP-complet ?",
+              "solution": "3-SAT est dans NP car une affectation des variables est un certificat vérifiable en temps polynomial. SAT est NP-complet (Cook-Levin) et se réduit polynomialement à 3-SAT en introduisant des variables auxiliaires pour les clauses de taille supérieure à trois. Donc 3-SAT est NP-complet."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,589 @@
+{
+  "introduction": "Ce chapitre présente l'arithmétique modulaire et ses applications cryptographiques : PGCD et Bézout, inverses modulaires, exponentiation rapide, tests de primalité, RSA, échange de clés Diffie-Hellman et bonnes pratiques de sécurité.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Arithmétique dans Z/nZ",
+      "intro": "La cryptographie moderne repose sur l'arithmétique modulaire. On rappelle la division euclidienne, le PGCD, l'algorithme d'Euclide étendu et le calcul d'inverses modulaires.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Division euclidienne et PGCD",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Division euclidienne",
+              "content": "Pour $a\\in\\mathbb{Z}$ et $b\\in\\mathbb{N}^*$, il existe un unique couple $(q,r)$ tel que $a=bq+r$ avec $0\\le r<b$. Le reste $r$ est noté $a\\bmod b$."
+            },
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "PGCD et Bézout",
+              "content": "Le PGCD de deux entiers $a$ et $b$ est le plus grand entier positif qui divise à la fois $a$ et $b$. Il existe des entiers $u,v$ tels que $au+bv=\\gcd(a,b)$ : c'est la relation de Bézout."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Algorithme d'Euclide",
+              "content": "L'algorithme d'Euclide calcule le PGCD de $a$ et $b$ par divisions euclidiennes successives : $\\gcd(a,b)=\\gcd(b,a\\bmod b)$. Il s'arrête lorsque le reste est nul."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Si $a=bq+r$, alors tout diviseur commun de $a$ et $b$ divise $r=a-bq$, et réciproquement tout diviseur commun de $b$ et $r$ divise $a$. Les deux paires ont donc le même ensemble de diviseurs communs, donc le même PGCD."
+            },
+            {
+              "type": "code",
+              "title": "PGCD et Bézout en Python",
+              "code": "def pgcd(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a\n\ndef bezout(a, b):\n    if b == 0:\n        return (a, 1, 0)\n    g, u1, v1 = bezout(b, a % b)\n    return (g, v1, u1 - (a // b) * v1)\n",
+              "language": "python"
+            },
+            {
+              "type": "example",
+              "title": "Calcul de PGCD",
+              "statement": "Calculer $\\gcd(48,18)$ par l'algorithme d'Euclide.",
+              "solution": "$48=2\\times18+12$, $18=1\\times12+6$, $12=2\\times6+0$. Le dernier reste non nul est $6$, donc $\\gcd(48,18)=6$."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Inverses modulaires",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Inverse modulaire",
+              "content": "Un entier $a$ est inversible modulo $n$ s'il existe $u\\in\\mathbb{Z}$ tel que $au\\equiv1\\pmod n$. On note $u=a^{-1}\\bmod n$."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Critère d'inversibilité",
+              "content": "$a$ est inversible modulo $n$ si et seulement si $\\gcd(a,n)=1$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Si $au\\equiv1\\pmod n$, alors $au-nv=1$ pour un certain $v$, donc tout diviseur commun de $a$ et $n$ divise $1$ : $\\gcd(a,n)=1$. Réciproquement, si $\\gcd(a,n)=1$, la relation de Bézout donne $au+nv=1$, donc $au\\equiv1\\pmod n$."
+            },
+            {
+              "type": "code",
+              "title": "Inverse modulaire",
+              "code": "def inverse_modulaire(a, n):\n    g, u, _ = bezout(a, n)\n    if g != 1:\n        raise ValueError(\"pas d'inverse\")\n    return u % n\n",
+              "language": "python"
+            },
+            {
+              "type": "example",
+              "title": "Inverse de 3 modulo 7",
+              "statement": "Trouver l'inverse de $3$ modulo $7$.",
+              "solution": "On a $3\\times5=15\\equiv1\\pmod7$, donc $3^{-1}\\equiv5\\pmod7$. On peut aussi utiliser Bézout : $1=7-2\\times3$, donc $3\\times(-2)\\equiv1$, et $-2\\equiv5$."
+            },
+            {
+              "type": "illustration",
+              "title": "Anneau Z/nZ",
+              "caption": "Dans Z/nZ, les éléments inversibles sont ceux qui sont premiers avec n ; ils forment le groupe des unités.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Anneau Z/nZ</text>\n  <circle cx=\"320\" cy=\"180\" r=\"110\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"320\" y=\"185\" text-anchor=\"middle\" font-size=\"20\" fill=\"#1e3a8a\">(Z/nZ)*</text><text x=\"320\" y=\"320\" text-anchor=\"middle\" font-size=\"15\" fill=\"#475569\">a inversible ⇔ gcd(a, n) = 1</text>\n</svg>",
+              "description": "Dans Z/nZ, les éléments inversibles sont ceux qui sont premiers avec n ; ils forment le groupe des unités."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Exponentiation modulaire et primalité",
+      "intro": "L'exponentiation rapide permet de calculer $a^e\\bmod n$ en temps logarithmique. Les petits théorèmes de Fermat et d'Euler fournissent des outils pour les tests de primalité et le chiffrement.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Exponentiation rapide",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Algorithme d'exponentiation rapide",
+              "content": "Pour calculer $a^e\\bmod n$, on écrit $e$ en base $2$ et on élève successivement au carré. On effectue $O(\\log e)$ multiplications modulaires."
+            },
+            {
+              "type": "code",
+              "title": "Exponentiation modulaire",
+              "code": "def exp_mod(a, e, n):\n    resultat = 1\n    base = a % n\n    while e > 0:\n        if e % 2 == 1:\n            resultat = (resultat * base) % n\n        base = (base * base) % n\n        e //= 2\n    return resultat\n",
+              "language": "python"
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Complexité",
+              "content": "L'exponentiation rapide calcule $a^e\\bmod n$ en $O(\\log e)$ multiplications modulaires, donc en temps polynomial en la taille binaire de $e$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "À chaque itération, on divise $e$ par $2$. Le nombre d'itérations est donc le nombre de bits de $e$, soit $\\lfloor\\log_2 e\\rfloor+1$. Chaque itération effectue au plus deux multiplications modulaires."
+            },
+            {
+              "type": "example",
+              "title": "Calcul de puissance",
+              "statement": "Calculer $3^{10}\\bmod 7$.",
+              "solution": "$3^2=9\\equiv2$, $3^4\\equiv4$, $3^8\\equiv16\\equiv2$. Alors $3^{10}=3^8\\cdot3^2\\equiv2\\cdot2=4\\pmod7$."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Théorèmes de Fermat et Euler",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Petit théorème de Fermat",
+              "content": "Si $p$ est premier et si $p\\nmid a$, alors\n$$a^{p-1}\\equiv1\\pmod p.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Les éléments $a,2a,\\dots,(p-1)a$ sont deux à deux distincts modulo $p$ et non nuls, car $a$ est inversible modulo $p$. Ils forment donc une permutation de $\\{1,\\dots,p-1\\}$. En multipliant ces congruences, on obtient $a^{p-1}(p-1)!\\equiv(p-1)!\\pmod p$, et on simplifie par $(p-1)!$ inversible."
+            },
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Théorème d'Euler",
+              "content": "Si $\\gcd(a,n)=1$, alors\n$$a^{\\varphi(n)}\\equiv1\\pmod n,$$\noù $\\varphi(n)$ est l'indicatrice d'Euler, le nombre d'entiers entre $1$ et $n$ premiers avec $n$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "Les éléments de $(\\mathbb{Z}/n\\mathbb{Z})^*$ sont au nombre de $\\varphi(n)$. La multiplication par $a$ est une permutation de ce groupe. Le produit de tous les éléments est donc inchangé, et on obtient $a^{\\varphi(n)}\\equiv1\\pmod n$."
+            },
+            {
+              "type": "example",
+              "title": "Application d'Euler",
+              "statement": "Calculer $2^{100}\\bmod 15$.",
+              "solution": "$\\varphi(15)=8$ et $\\gcd(2,15)=1$, donc $2^8\\equiv1\\pmod{15}$. Or $100=12\\times8+4$, donc $2^{100}\\equiv2^4=16\\equiv1\\pmod{15}$."
+            },
+            {
+              "type": "warning",
+              "title": "Réciproque fausse de Fermat",
+              "content": "Si $a^{n-1}\\equiv1\\pmod n$ pour tout $a$ premier avec $n$, cela ne garantit pas que $n$ soit premier : les nombres de Carmichael sont des contre-exemples. On utilise des tests probabilistes plus robustes comme Miller-Rabin."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Tests de primalité",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Test de Miller-Rabin",
+              "content": "On écrit $n-1=2^s d$ avec $d$ impair. Pour une base $a$, on calcule $x=a^d\\bmod n$. Si $x=1$ ou $x=-1$, le test est concluant ; sinon on élève au carré au plus $s-1$ fois. Si l'on n'atteint jamais $-1$, $n$ est composé."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Fiabilité de Miller-Rabin",
+              "content": "Pour un entier composé impair, au moins $3/4$ des bases $a$ détectent la composition. En répétant le test $k$ fois avec des bases aléatoires, la probabilité d'erreur est au plus $(1/4)^k$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "On montre que les bases qui ne détectent pas la composition forment un sous-groupe propre du groupe des unités modulo $n$. Un théorème de théorie des groupes garantit que ce sous-groupe est d'indice au moins $4$, d'où la proportion d'au plus $1/4$."
+            },
+            {
+              "type": "code",
+              "title": "Miller-Rabin en Python",
+              "code": "import random\n\ndef miller_rabin(n, k=20):\n    if n < 2:\n        return False\n    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):\n        if n % p == 0:\n            return n == p\n    d = n - 1\n    s = 0\n    while d % 2 == 0:\n        d //= 2\n        s += 1\n    for _ in range(k):\n        a = random.randrange(2, n - 1)\n        x = exp_mod(a, d, n)\n        if x in (1, n - 1):\n            continue\n        for _ in range(s - 1):\n            x = (x * x) % n\n            if x == n - 1:\n                break\n        else:\n            return False\n    return True\n",
+              "language": "python"
+            },
+            {
+              "type": "example",
+              "title": "Détection d'un composé",
+              "statement": "Que fait Miller-Rabin sur $n=15$ avec la base $a=2$ ?",
+              "solution": "$n-1=14=2\\times7$, donc $s=1$, $d=7$. On calcule $2^7=128\\equiv8\\pmod{15}$. Ni $1$ ni $-1$, et comme $s=1$ il n'y a pas de carré supplémentaire : $15$ est déclaré composé."
+            },
+            {
+              "type": "remark",
+              "title": "Primalité déterministe",
+              "content": "Pour les besoins courants, Miller-Rabin probabiliste avec suffisamment de bases est considéré comme fiable. Pour un test déterministe sur des entiers de taille bornée, on peut utiliser des ensembles de bases spécifiques ou le test AKS théorique."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Chiffrement RSA",
+      "intro": "Le cryptosystème RSA utilise la difficulté de factoriser un grand entier en produit de deux nombres premiers. Il combine l'arithmétique modulaire et le théorème d'Euler.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Génération des clés",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Protocole de génération",
+              "content": "On choisit deux grands nombres premiers distincts $p$ et $q$, on pose $n=pq$ et $\\varphi(n)=(p-1)(q-1)$. On choisit un exposant public $e$ premier avec $\\varphi(n)$, puis on calcule $d=e^{-1}\\bmod\\varphi(n)$. La clé publique est $(n,e)$ et la clé privée est $d$."
+            },
+            {
+              "type": "example",
+              "title": "Petit exemple RSA",
+              "statement": "Avec $p=5$, $q=11$ et $e=3$, calculer $n$, $\\varphi(n)$ et $d$.",
+              "solution": "$n=55$ et $\\varphi(n)=4\\times10=40$. On cherche $d$ tel que $3d\\equiv1\\pmod{40}$. Comme $3\\times27=81\\equiv1$, on prend $d=27$."
+            },
+            {
+              "type": "code",
+              "title": "Génération de clés RSA",
+              "code": "def generer_cles(p, q, e=65537):\n    n = p * q\n    phi = (p - 1) * (q - 1)\n    g, d, _ = bezout(e, phi)\n    if g != 1:\n        raise ValueError(\"e n'est pas inversible modulo phi(n)\")\n    return (n, e), d % phi\n",
+              "language": "python"
+            },
+            {
+              "type": "warning",
+              "title": "Ne pas utiliser de petits nombres",
+              "content": "Le RSA réel utilise des nombres de $2048$ bits ou plus. Les exemples avec de petits nombres premiers ne servent qu'à illustrer le fonctionnement et sont cassables immédiatement."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Chiffrement et déchiffrement",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Chiffrement RSA",
+              "content": "Pour envoyer un message $m$ avec $0\\le m<n$, on calcule le chiffré $c=m^e\\bmod n$. Le destinataire déchiffre en calculant $c^d\\bmod n$."
+            },
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Correction de RSA",
+              "content": "Pour tout message $m$ avec $0\\le m<n$, on a $(m^e)^d\\equiv m\\pmod n$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "On a $ed\\equiv1\\pmod{\\varphi(n)}$, donc $ed=1+k\\varphi(n)$. Si $\\gcd(m,n)=1$, le théorème d'Euler donne $m^{\\varphi(n)}\\equiv1\\pmod n$, d'où $m^{ed}\\equiv m\\pmod n$. Si $\\gcd(m,n)\\neq1$, comme $n=pq$ avec $p,q$ premiers, on vérifie séparément modulo $p$ et modulo $q$ (le cas où $p\\mid m$ donne $m^{ed}\\equiv0\\equiv m\\pmod p$), puis on conclut par le théorème chinois."
+            },
+            {
+              "type": "example",
+              "title": "Chiffrement et déchiffrement",
+              "statement": "Avec $n=55$, $e=3$, $d=27$, chiffrer $m=7$ puis déchiffrer.",
+              "solution": "$c=7^3=343\\equiv13\\pmod{55}$. Le déchiffrement donne $13^{27}\\bmod55$. Par le théorème, on retrouve $7$."
+            },
+            {
+              "type": "code",
+              "title": "Chiffrement et déchiffrement RSA",
+              "code": "def chiffrer(m, cle_publique):\n    n, e = cle_publique\n    return exp_mod(m, e, n)\n\ndef dechiffrer(c, n, d):\n    return exp_mod(c, d, n)\n",
+              "language": "python"
+            },
+            {
+              "type": "animation",
+              "title": "Chiffrement RSA",
+              "caption": "Le message est élevé à la puissance e modulo n pour le chiffrement, puis à la puissance d modulo n pour le déchiffrement.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Chiffrement RSA</text>\n  <rect x=\"70\" y=\"120\" width=\"120\" height=\"70\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"130\" y=\"162\" text-anchor=\"middle\" font-size=\"16\">m</text><rect x=\"260\" y=\"120\" width=\"160\" height=\"70\" rx=\"10\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"340\" y=\"162\" text-anchor=\"middle\" font-size=\"16\">c = m^e mod n</text><rect x=\"490\" y=\"120\" width=\"100\" height=\"70\" rx=\"10\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"540\" y=\"162\" text-anchor=\"middle\" font-size=\"16\">m</text><path d=\"M195 155 H250\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#r1)\"/><path d=\"M425 155 H480\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#r1)\"/><defs><marker id=\"r1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#475569\"/></marker></defs><circle cx=\"340\" cy=\"240\" r=\"8\" fill=\"#b45309\" opacity=\"0.35\"><animate attributeName=\"cx\" values=\"270;410;270\" dur=\"3s\" repeatCount=\"indefinite\"/></circle>\n</svg>",
+              "description": "Le message est élevé à la puissance e modulo n pour le chiffrement, puis à la puissance d modulo n pour le déchiffrement.",
+              "items": [
+                "étape 1",
+                "étape 2"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Sécurité de RSA",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Hypothèse RSA",
+              "content": "L'hypothèse RSA stipule qu'il est computationnellement difficile de retrouver $m$ à partir de $(n,e,c=m^e\\bmod n)$ sans connaître la factorisation de $n$. Cette hypothèse n'a pas été démontrée mais résiste aux attaques connues."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Factorisation et cassure de RSA",
+              "content": "Si un attaquant factorise $n=pq$, il peut calculer $\\varphi(n)$ puis $d=e^{-1}\\bmod\\varphi(n)$ et déchiffrer tous les messages. Inversement, connaître $d$ permet généralement de factoriser $n$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Connaître $p$ et $q$ donne immédiatement $\\varphi(n)=(p-1)(q-1)$ et donc $d$ par l'algorithme d'Euclide étendu. Réciproquement, avec $ed-1=k\\varphi(n)$, on peut retrouver un carré non trivial de $1$ modulo $n$ en élevant un élément aléatoire à la puissance $(ed-1)/2^s$, ce qui permet de factoriser $n$ avec probabilité élevée."
+            },
+            {
+              "type": "warning",
+              "title": "Mauvais usages de RSA",
+              "content": "RSA sans bourrage (padding OAEP) est vulnérable aux attaques par texte clair choisi et aux messages identiques. Il ne faut jamais utiliser RSA brut en production. De plus, un exposant $e$ trop petit avec un petit message peut être cassé par racine cubique entière."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Diffie-Hellman et cryptographie asymétrique",
+      "intro": "L'échange de clés Diffie-Hellman permet à deux interlocuteurs de construire un secret commun sur un canal public. Sa sécurité repose sur la difficulté du problème du logarithme discret.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Logarithme discret",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Logarithme discret",
+              "content": "Dans un groupe cyclique $G$ engendré par $g$, le problème du logarithme discret consiste à trouver $x$ tel que $g^x=h$ connaissant $g$ et $h$."
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Complexité du logarithme discret",
+              "content": "Le meilleur algorithme générique pour le logarithme discret dans un groupe de taille $N$ est l'algorithme pas de bébé-pas de géant, de complexité $O(\\sqrt N)$ en temps et en mémoire."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "On écrit $x=i\\,m+j$ avec $m\\approx\\sqrt N$. On calcule les $m$ valeurs $g^j$ et les $m$ valeurs $h\\cdot g^{-im}$. Par le principe des tiroirs, une égalité apparaît pour un couple $(i,j)$, donnant $x$. Le coût est $O(\\sqrt N)$."
+            },
+            {
+              "type": "example",
+              "title": "Logarithme discret modulo 11",
+              "statement": "Dans $(\\mathbb{Z}/11\\mathbb{Z})^*$, $g=2$ engendre le groupe. Trouver $x$ tel que $2^x\\equiv8\\pmod{11}$.",
+              "solution": "On calcule $2^1=2$, $2^2=4$, $2^3=8$. Donc $x=3$."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Protocole Diffie-Hellman",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Échange de clés",
+              "content": "Alice et Bob choisissent publiquement un nombre premier $p$ et un générateur $g$. Alice tire un secret $a$ et envoie $A=g^a\\bmod p$. Bob tire $b$ et envoie $B=g^b\\bmod p$. Alice calcule $K=B^a\\bmod p$, Bob calcule $K=A^b\\bmod p$. Les deux obtenus sont égaux à $g^{ab}\\bmod p$."
+            },
+            {
+              "type": "proof",
+              "target": "Correction de Diffie-Hellman",
+              "content": "On a $B^a=(g^b)^a=g^{ab}\\pmod p$ et $A^b=(g^a)^b=g^{ab}\\pmod p$. L'égalité des deux valeurs suit de la commutativité de l'exponentiation."
+            },
+            {
+              "type": "code",
+              "title": "Diffie-Hellman en Python",
+              "code": "def echange_dh(p, g, a, b):\n    A = exp_mod(g, a, p)\n    B = exp_mod(g, b, p)\n    K_alice = exp_mod(B, a, p)\n    K_bob = exp_mod(A, b, p)\n    return A, B, K_alice, K_bob\n",
+              "language": "python"
+            },
+            {
+              "type": "warning",
+              "title": "Attaque de l'homme du milieu",
+              "content": "Diffie-Hellman seul n'authentifie pas les participants : un attaquant actif peut intercepter les échanges et se placer entre Alice et Bob. On combine donc l'échange avec une signature ou un certificat."
+            },
+            {
+              "type": "illustration",
+              "title": "Échange de clés Diffie-Hellman",
+              "caption": "Alice et Bob échangent des valeurs publiques et calculent séparément le même secret partagé.",
+              "description": "Schéma de l'échange Diffie-Hellman entre Alice et Bob.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Échange de clés Diffie-Hellman</text>\n  <rect x=\"70\" y=\"120\" width=\"140\" height=\"70\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"140\" y=\"162\" text-anchor=\"middle\" font-size=\"15\">Alice : a</text><rect x=\"430\" y=\"120\" width=\"140\" height=\"70\" rx=\"10\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"500\" y=\"162\" text-anchor=\"middle\" font-size=\"15\">Bob : b</text><path d=\"M215 145 H425\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#dh1)\"/><path d=\"M425 175 H215\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#dh2)\"/><defs><marker id=\"dh1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#475569\"/></marker><marker id=\"dh2\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#475569\"/></marker></defs><text x=\"320\" y=\"135\" text-anchor=\"middle\" font-size=\"13\" fill=\"#334155\">A = g^a mod p</text><text x=\"320\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#334155\">B = g^b mod p</text><text x=\"320\" y=\"265\" text-anchor=\"middle\" font-size=\"15\" fill=\"#0f172a\">secret commun K = g^(ab) mod p</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Courbes elliptiques et hachage cryptographique",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Courbe elliptique",
+              "content": "Une courbe elliptique sur un corps fini est l'ensemble des points $(x,y)$ satisfaisant une équation du type $y^2=x^3+ax+b$, muni d'une loi de groupe. La multiplication scalaire $P\\mapsto kP$ joue le rôle de l'exponentiation."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Intérêt des courbes elliptiques",
+              "content": "Avec des courbes elliptiques, on atteint un niveau de sécurité comparable à RSA avec des clés beaucoup plus courtes (environ $256$ bits au lieu de $2048$ bits), ce qui réduit les coûts de calcul et de stockage."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "Le meilleur algorithme connu pour le logarithme discret sur une courbe elliptique est en $O(\\sqrt N)$ où $N$ est l'ordre du groupe, contrairement à RSA où le crible sur les corps de nombres a une complexité sous-exponentielle. Pour un même niveau de sécurité, on peut donc choisir un groupe plus petit."
+            },
+            {
+              "type": "definition",
+              "number": 8,
+              "title": "Hachage cryptographique",
+              "content": "Une fonction de hachage cryptographique $H$ transforme un message en une empreinte de taille fixe. Elle doit être résistante aux préimages, aux secondes préimages et aux collisions."
+            },
+            {
+              "type": "example",
+              "title": "Signature et intégrité",
+              "statement": "Comment un hachage permet-il de vérifier l'intégrité d'un message ?",
+              "solution": "On calcule l'empreinte $H(m)$ du message et on la compare à l'empreinte attendue. Toute modification du message change l'empreinte avec une très grande probabilité."
+            },
+            {
+              "type": "truth_table",
+              "headers": [
+                "Usage",
+                "Outil",
+                "Sécurité reposant sur"
+              ],
+              "rows": [
+                [
+                  "Chiffrement",
+                  "RSA",
+                  "Factorisation"
+                ],
+                [
+                  "Échange de clés",
+                  "Diffie-Hellman",
+                  "Logarithme discret"
+                ],
+                [
+                  "Chiffrement moderne",
+                  "Courbes elliptiques",
+                  "Logarithme discret sur courbe"
+                ],
+                [
+                  "Intégrité",
+                  "SHA-256",
+                  "Résistance aux collisions"
+                ]
+              ],
+              "caption": "Primitives cryptographiques et hypothèses"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Mise en œuvre et sécurité",
+      "intro": "La sécurité cryptographique ne dépend pas seulement des primitives mathématiques mais aussi de leur utilisation correcte : génération aléatoire, padding, gestion des clés et protocoles.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Génération aléatoire et clés",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 9,
+              "title": "Générateur aléatoire cryptographique",
+              "content": "Un générateur aléatoire cryptographique produit des bits imprévisibles à partir d'une source d'entropie. Il ne doit pas être confondu avec un générateur pseudo-aléatoire déterministe utilisé pour les simulations."
+            },
+            {
+              "type": "warning",
+              "title": "Ne pas utiliser random pour la cryptographie",
+              "content": "Le module `random` de Python est déterministe et prévisible à partir de sa graine. Pour la cryptographie, on utilise `secrets` ou `os.urandom`, qui s'appuient sur une source aléatoire du système."
+            },
+            {
+              "type": "code",
+              "title": "Génération de clés aléatoires",
+              "code": "import secrets\n\ndef cle_aleatoire(nbits=256):\n    return secrets.token_bytes(nbits // 8)\n\ndef nombre_premier_probable(nbits=1024):\n    while True:\n        candidat = int.from_bytes(cle_aleatoire(nbits), \"big\") | 1\n        if miller_rabin(candidat):\n            return candidat\n",
+              "language": "python"
+            },
+            {
+              "type": "example",
+              "title": "Graine prévisible",
+              "statement": "Pourquoi une graine de générateur pseudo-aléatoire fixe est-elle dangereuse en cryptographie ?",
+              "solution": "Si la graine est connue ou devinable, toute la suite de bits peut être recalculée par un attaquant, qui peut alors prédire les clés ou les valeurs aléatoires utilisées."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Bonnes pratiques",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Utiliser des bibliothèques éprouvées",
+              "content": "Ne pas réimplémenter RSA, AES ou TLS soi-même en production. Utiliser des bibliothèques auditées et des protocoles standardisés, avec des paramètres à jour."
+            },
+            {
+              "type": "warning",
+              "title": "Padding et modes d'opération",
+              "content": "RSA doit être utilisé avec un bourrage OAEP. Les chiffrements par blocs comme AES doivent utiliser un mode d'opération sûr (GCM, CBC avec MAC) et un vecteur d'initialisation aléatoire."
+            },
+            {
+              "type": "example",
+              "title": "Stockage des mots de passe",
+              "statement": "Comment stocker les mots de passe des utilisateurs ?",
+              "solution": "On utilise une fonction de dérivation lente (Argon2, bcrypt, scrypt) avec un sel aléatoire par utilisateur. On ne stocke jamais le mot de passe en clair ni un simple hachage rapide non salé."
+            },
+            {
+              "type": "remark",
+              "title": "Cryptographie et complexité",
+              "content": "La sécurité computationnelle repose sur des hypothèses non démontrées (factorisation difficile, logarithme discret difficile). La cryptographie post-quantique prépare des primitives résistantes aux ordinateurs quantiques."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Méthodes et exercices",
+      "intro": "Méthodes de calcul, pièges et exercices corrigés pour consolider l'arithmétique modulaire et la cryptographie.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Méthodes et pièges",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Calculer modulo n",
+              "content": "On réduit à chaque étape des calculs pour éviter les grands entiers. Pour une puissance, on utilise l'exponentiation rapide ; pour un inverse, on utilise l'algorithme d'Euclide étendu et on vérifie que le PGCD vaut $1$."
+            },
+            {
+              "type": "warning",
+              "title": "Erreurs fréquentes",
+              "content": "Oublier de vérifier $\\gcd(a,n)=1$ avant de calculer un inverse, confondre $\\varphi(n)$ et $n$, ou utiliser un exposant non inversible modulo $\\varphi(n)$. Vérifiez toujours le résultat par un calcul modulaire simple."
+            },
+            {
+              "type": "writing_tip",
+              "title": "Rédaction",
+              "content": "Justifiez chaque étape arithmétique : division euclidienne, Bézout, théorème d'Euler. Pour un protocole, écrivez clairement les clés publiques, les clés privées et les vérifications de correction."
+            },
+            {
+              "type": "method",
+              "title": "Vérifier une signature RSA",
+              "content": "Une signature RSA sur un message $m$ est $s=m^d\\bmod n$. Le vérificateur calcule $s^e\\bmod n$ et vérifie qu'il obtient bien $m$ (ou l'empreinte du message)."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "number": 1,
+              "title": "Inverse modulaire",
+              "statement": "Calculer l'inverse de $7$ modulo $15$.",
+              "solution": "On cherche $u$ tel que $7u\\equiv1\\pmod{15}$. On a $7\\times13=91=6\\times15+1$, donc $u=13$. On vérifie que $\\gcd(7,15)=1$."
+            },
+            {
+              "type": "exercise",
+              "number": 2,
+              "title": "Exponentiation modulaire",
+              "statement": "Calculer $5^{13}\\bmod 17$.",
+              "solution": "$5^2=25\\equiv8$, $5^4\\equiv64\\equiv13$, $5^8\\equiv169\\equiv16\\equiv-1$. Alors $5^{13}=5^8\\cdot5^4\\cdot5\\equiv(-1)\\cdot13\\cdot5=-65\\equiv3\\pmod{17}$."
+            },
+            {
+              "type": "exercise",
+              "number": 3,
+              "title": "RSA",
+              "statement": "Avec $p=7$, $q=11$, $e=13$, calculer $n$, $\\varphi(n)$ et $d$, puis chiffrer $m=5$.",
+              "solution": "$n=77$, $\\varphi(n)=6\\times10=60$. On cherche $d$ tel que $13d\\equiv1\\pmod{60}$. Comme $13\\times37=481=8\\times60+1$, on a $d=37$. Le chiffré est $c=5^{13}\\bmod77$."
+            },
+            {
+              "type": "exercise",
+              "number": 4,
+              "title": "Diffie-Hellman",
+              "statement": "Avec $p=23$, $g=5$, $a=6$ et $b=15$, calculer les clés publiques et le secret partagé.",
+              "solution": "$A=5^6\\bmod23=15625\\bmod23=8$. $B=5^{15}\\bmod23$. Le secret est $K=B^6\\bmod23=A^{15}\\bmod23$. Les deux calculs donnent le même entier modulo $23$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,568 @@
+{
+  "introduction": "Les tables de hachage permettent de stocker et retrouver des couples clé-valeur en temps moyen constant. Ce chapitre étudie les fonctions de hachage, le chaînage séparé, l'adressage ouvert, l'analyse de complexité, les implémentations et le hachage cryptographique.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Fonction de hachage et table de hachage",
+      "intro": "Une table de hachage associe une clé à une position dans un tableau à l'aide d'une fonction de hachage. Elle permet des recherches, insertions et suppressions en temps moyen constant.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Principe et définitions",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Table de hachage",
+              "content": "Une **table de hachage** est une structure de données qui stocke des couples (clé, valeur) dans un tableau de taille $m$. Une fonction de hachage $h$ associe à chaque clé un entier $h(k)\\in\\{0,\\dots,m-1\\}$ appelé indice ou seau."
+            },
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Fonction de hachage",
+              "content": "Une fonction de hachage $h:\\mathcal{U}\\to\\{0,\\dots,m-1\\}$ doit être rapide à calculer, déterministe et répartir les clés aussi uniformément que possible. Deux clés distinctes peuvent avoir le même indice : on parle alors de **collision**."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Coût d'accès idéal",
+              "content": "Si la fonction de hachage est parfaite et sans collision, une recherche, une insertion ou une suppression se fait en temps $O(1)$ indépendant du nombre $n$ d'éléments stockés."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "On calcule l'indice $h(k)$ en temps constant, puis on accède directement à la case du tableau. Comme il n'y a pas de collision, la clé recherchée est soit présente à cet indice, soit absente de la table."
+            },
+            {
+              "type": "example",
+              "title": "Hachage modulo",
+              "statement": "On stocke les entiers $12$, $25$, $37$ dans une table de taille $m=10$ avec $h(k)=k\\bmod 10$. Quelles sont les positions obtenues ?",
+              "solution": "On obtient $h(12)=2$, $h(25)=5$ et $h(37)=7$. Il n'y a pas de collision dans cet exemple."
+            },
+            {
+              "type": "illustration",
+              "title": "Principe d'une table de hachage",
+              "caption": "La fonction de hachage transforme une clé en indice de tableau ; les collisions sont gérées par une structure secondaire.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Principe d'une table de hachage</text>\n  <rect x=\"80\" y=\"120\" width=\"160\" height=\"80\" rx=\"12\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"160\" y=\"168\" text-anchor=\"middle\" font-size=\"17\" fill=\"#1e3a8a\">clé k</text><path d=\"M250 160 H350\" stroke=\"#475569\" stroke-width=\"2.5\" marker-end=\"url(#h1)\"/><rect x=\"360\" y=\"120\" width=\"180\" height=\"80\" rx=\"12\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"450\" y=\"168\" text-anchor=\"middle\" font-size=\"17\" fill=\"#14532d\">h(k) = i</text><defs><marker id=\"h1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#475569\"/></marker></defs><rect x=\"190\" y=\"240\" width=\"260\" height=\"60\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"2\"/><text x=\"320\" y=\"277\" text-anchor=\"middle\" font-size=\"16\" fill=\"#334155\">table T[0 … m−1]</text>\n</svg>",
+              "description": "La fonction de hachage transforme une clé en indice de tableau ; les collisions sont gérées par une structure secondaire."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Bonnes fonctions de hachage",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Méthode de la division",
+              "content": "La méthode la plus simple consiste à poser $h(k)=k\\bmod m$. Pour limiter les collisions, on choisit souvent $m$ premier, éloigné d'une puissance de $2$."
+            },
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Méthode multiplicative",
+              "content": "On choisit une constante réelle $A\\in]0,1[$, par exemple le nombre d'or $A=(\\sqrt5-1)/2$, et on pose $h(k)=\\lfloor m\\{kA\\}\\rfloor$, où $\\{x\\}$ désigne la partie fractionnaire de $x$."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Choix de la taille de table",
+              "content": "Pour une méthode de division avec des clés entières, prendre $m$ premier réduit le risque de collisions systématiques lorsque les clés partagent un facteur commun avec $m$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Si $m$ est composé, par exemple $m=2^p$, alors $h(k)$ ne dépend que des $p$ bits de poids faible de $k$. Deux clés multiples de $2^p$ ont la même image. Avec $m$ premier, le nombre de classes est maximal et les motifs périodiques sont moins fréquents."
+            },
+            {
+              "type": "example",
+              "title": "Mauvaise table de taille puissance de deux",
+              "statement": "Que se passe-t-il si $m=16$ et si toutes les clés sont des multiples de $16$ ?",
+              "solution": "Toutes les clés ont un hachage nul : elles tombent toutes dans le seau $0$. La table dégénère en liste et les opérations deviennent linéaires."
+            },
+            {
+              "type": "warning",
+              "title": "Fonction de hachage et clés structurées",
+              "content": "Pour des chaînes de caractères ou des objets, il faut combiner les composantes de la clé sans perdre d'information. Une fonction trop simple, comme la somme des codes ASCII, produit de nombreuses collisions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Résolution des collisions",
+      "intro": "Lorsque deux clés ont le même indice, il faut une stratégie pour les stocker et les retrouver. Les deux grandes familles sont le chaînage séparé et l'adressage ouvert.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Chaînage séparé",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Chaînage séparé",
+              "content": "Dans le chaînage séparé, chaque case du tableau pointe vers une liste chaînée contenant tous les couples dont la clé a cet indice. La recherche parcourt la liste du seau $h(k)$."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Complexité avec chaînage",
+              "content": "Avec $n$ clés réparties dans $m$ seaux, le coût moyen d'une recherche réussie est $O(1+\\alpha)$ où $\\alpha=n/m$ est le facteur de charge. Une recherche infructueuse coûte $O(1+\\alpha)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "La recherche dans le seau $h(k)$ parcourt une liste dont la longueur moyenne vaut $\\alpha=n/m$ si le hachage est uniforme. Le coût de calcul du hachage et d'accès au seau est $O(1)$, d'où le coût total $O(1+\\alpha)$."
+            },
+            {
+              "type": "code",
+              "title": "Insertion et recherche par chaînage en Python",
+              "code": "class Noeud:\n    def __init__(self, cle, valeur):\n        self.cle = cle\n        self.valeur = valeur\n        self.suivant = None\n\nclass TableHachage:\n    def __init__(self, taille=16):\n        self.taille = taille\n        self.seaux = [None] * taille\n\n    def indice(self, cle):\n        return hash(cle) % self.taille\n\n    def inserer(self, cle, valeur):\n        i = self.indice(cle)\n        courant = self.seaux[i]\n        while courant is not None:\n            if courant.cle == cle:\n                courant.valeur = valeur\n                return\n            courant = courant.suivant\n        nouveau = Noeud(cle, valeur)\n        nouveau.suivant = self.seaux[i]\n        self.seaux[i] = nouveau\n\n    def rechercher(self, cle):\n        courant = self.seaux[self.indice(cle)]\n        while courant is not None:\n            if courant.cle == cle:\n                return courant.valeur\n            courant = courant.suivant\n        return None\n",
+              "language": "python"
+            },
+            {
+              "type": "example",
+              "title": "Collision dans un seau",
+              "statement": "Avec $m=5$, $h(k)=k\\bmod5$, on insère $2$, $7$ et $12$. Que contient le seau $2$ ?",
+              "solution": "Les trois clés vérifient $k\\bmod5=2$. Le seau $2$ contient donc les trois clés $12$, $7$, $2$ dans l'ordre d'insertion en tête de liste."
+            },
+            {
+              "type": "animation",
+              "title": "Insertion par chaînage",
+              "caption": "L'insertion parcourt la liste du seau, met à jour la valeur si la clé existe, sinon ajoute un nœud en tête.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Insertion par chaînage</text>\n  <rect x=\"100\" y=\"120\" width=\"90\" height=\"60\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"145\" y=\"157\" text-anchor=\"middle\" font-size=\"15\">T[2]</text><circle cx=\"270\" cy=\"150\" r=\"30\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"270\" y=\"157\" text-anchor=\"middle\" font-size=\"15\">7</text><circle cx=\"410\" cy=\"150\" r=\"30\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"410\" y=\"157\" text-anchor=\"middle\" font-size=\"15\">2</text><line x1=\"190\" y1=\"150\" x2=\"238\" y2=\"150\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"300\" y1=\"150\" x2=\"378\" y2=\"150\" stroke=\"#475569\" stroke-width=\"2\"/><circle cx=\"270\" cy=\"150\" r=\"10\" fill=\"#15803d\" opacity=\"0.25\"><animate attributeName=\"r\" values=\"10;38;10\" dur=\"2s\" repeatCount=\"indefinite\"/></circle>\n</svg>",
+              "description": "L'insertion parcourt la liste du seau, met à jour la valeur si la clé existe, sinon ajoute un nœud en tête.",
+              "items": [
+                "étape 1",
+                "étape 2"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Adressage ouvert et sondage linéaire",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Adressage ouvert",
+              "content": "En adressage ouvert, tous les couples sont stockés directement dans le tableau de taille $m$. En cas de collision, on cherche une autre case selon une séquence de sondage."
+            },
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Sondage linéaire",
+              "content": "Le sondage linéaire examine successivement les cases $h(k), h(k)+1, \\dots, h(k)+m-1$ modulo $m$ jusqu'à trouver une case vide ou la clé recherchée."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Phénomène d'amas",
+              "content": "Avec un sondage linéaire, les clés qui ont le même indice forment des blocs contigus. Ces amas augmentent le coût moyen des recherches, surtout quand le facteur de charge $\\alpha$ approche $1$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Deux clés qui collisionnent occupent des cases voisines. Une nouvelle clé hachant dans le même voisinage doit parcourir tout l'amas avant de trouver une case libre. La longueur moyenne des amas croît rapidement avec $\\alpha$."
+            },
+            {
+              "type": "code",
+              "title": "Recherche avec sondage linéaire en Python",
+              "code": "def rechercher_lin(T, cle):\n    m = len(T)\n    i = hash(cle) % m\n    for _ in range(m):\n        if T[i] is None:\n            return None\n        if T[i][0] == cle:\n            return T[i][1]\n        i = (i + 1) % m\n    return None\n",
+              "language": "python"
+            },
+            {
+              "type": "warning",
+              "title": "Suppression en adressage ouvert",
+              "content": "Supprimer une case en la vidant peut casser les chaînes de sondage. On utilise une marque spéciale « supprimé » pour distinguer une case jamais utilisée d'une case libérée."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Sondage quadratique et double hachage",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 8,
+              "title": "Sondage quadratique",
+              "content": "Le sondage quadratique explore les cases $h(k)+c_1i+c_2i^2\\bmod m$ pour $i=0,1,\\dots$. Il réduit les amas primaires par rapport au sondage linéaire."
+            },
+            {
+              "type": "definition",
+              "number": 9,
+              "title": "Double hachage",
+              "content": "Le double hachage utilise une seconde fonction $h_2(k)$ pour définir le pas de sondage : on explore $h(k)+i\\,h_2(k)\\bmod m$. Si $m$ est premier et $h_2(k)\\not\\equiv0\\pmod m$, la séquence parcourt toutes les cases."
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Uniformité du double hachage",
+              "content": "Avec un double hachage et une table de taille $m$ première, la séquence de sondage est une permutation des indices si $h_2(k)$ n'est pas nul modulo $m$. Le hachage uniforme reste la meilleure protection contre les collisions."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "L'application $i\\mapsto h(k)+i\\,h_2(k)\\bmod m$ est affine de pente $h_2(k)$. Si $m$ est premier et $h_2(k)\\not\\equiv0\\pmod m$, cette pente est inversible, donc l'application est bijective sur $\\mathbb{Z}/m\\mathbb{Z}$."
+            },
+            {
+              "type": "example",
+              "title": "Séquence de double hachage",
+              "statement": "Avec $m=11$, $h(k)=3$ et $h_2(k)=4$, quelles cases sont visitées ?",
+              "solution": "On explore $3$, puis $3+4=7$, puis $3+8=0$, puis $3+12=4$, etc. Comme $11$ est premier et $4\\neq0$, les $11$ cases seront visitées."
+            },
+            {
+              "type": "remark",
+              "title": "Choix de la méthode",
+              "content": "Le chaînage séparé est simple et tolère des facteurs de charge supérieurs à $1$. L'adressage ouvert économise la mémoire des pointeurs mais devient lent lorsque la table se remplit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Analyse et performances",
+      "intro": "Les performances d'une table de hachage dépendent de la qualité de la fonction de hachage, du facteur de charge et de la méthode de résolution des collisions.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Hypothèse de hachage uniforme",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 10,
+              "title": "Hachage uniforme",
+              "content": "On dit qu'une fonction de hachage est uniforme si chaque clé a la même probabilité d'être envoyée sur chacun des $m$ indices, indépendamment des autres clés."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Coût moyen sous hachage uniforme",
+              "content": "Sous l'hypothèse de hachage uniforme et avec chaînage séparé, une recherche infructueuse parcourt en moyenne $\\alpha$ éléments et une recherche réussie environ $1+\\alpha/2$ éléments, où $\\alpha=n/m$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Pour une recherche infructueuse, la longueur moyenne d'un seau vaut $\\alpha$. Pour une recherche réussie, la clé cherchée est également répartie dans son seau ; la position moyenne dans une liste de longueur $L$ est $L/2$, et la moyenne de $L$ vaut $\\alpha+1$, d'où le résultat."
+            },
+            {
+              "type": "truth_table",
+              "headers": [
+                "Opération",
+                "Chaînage (moyen)",
+                "Adressage ouvert (moyen)"
+              ],
+              "rows": [
+                [
+                  "Recherche",
+                  "$O(1+\\alpha)$",
+                  "$O(1/(1-\\alpha))$"
+                ],
+                [
+                  "Insertion",
+                  "$O(1)$",
+                  "$O(1/(1-\\alpha))$"
+                ],
+                [
+                  "Suppression",
+                  "$O(1+\\alpha)$",
+                  "$O(1/(1-\\alpha))$"
+                ]
+              ],
+              "caption": "Complexités moyennes avec hachage uniforme"
+            },
+            {
+              "type": "remark",
+              "title": "Pire cas",
+              "content": "Dans le pire cas, toutes les clés collisionnent et les opérations deviennent linéaires en $n$. Le hachage donne des performances moyennes excellentes mais ne garantit pas un pire cas constant."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Théorème de la longueur moyenne d'un seau",
+              "content": "Sous l'hypothèse de hachage uniforme, la longueur moyenne d'un seau d'une table de hachage par chaînage contenant $n$ clés réparties dans $m$ seaux vaut exactement $\\alpha=n/m$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Chaque clé a une probabilité $1/m$ d'être envoyée dans un seau donné, par hypothèse d'uniformité. Par linéarité de l'espérance, le nombre moyen de clés dans un seau vaut $n/m=\\alpha$. La somme des longueurs des seaux vaut $n$, donc la moyenne sur les $m$ seaux est bien $\\alpha$."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Facteur de charge et rehachage",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 11,
+              "title": "Facteur de charge",
+              "content": "Le facteur de charge d'une table est $\\alpha=n/m$, où $n$ est le nombre d'éléments et $m$ la taille du tableau. Pour un adressage ouvert, on impose généralement $\\alpha\\le0{,}7$."
+            },
+            {
+              "type": "method",
+              "title": "Rehachage dynamique",
+              "content": "Lorsque $\\alpha$ dépasse un seuil, on double la taille de la table et on réinsère tous les éléments avec la nouvelle taille. Le coût amorti d'une insertion reste $O(1)$."
+            },
+            {
+              "type": "proof",
+              "target": "Coût amorti du rehachage",
+              "content": "Un rehachage de $n$ éléments coûte $O(n)$. Entre deux rehachages, la taille double, donc le nombre d'insertions depuis le dernier rehachage est au moins $n/2$. Le coût amorti par insertion est donc $O(n)/(n/2)=O(1)$."
+            },
+            {
+              "type": "example",
+              "title": "Rehachage",
+              "statement": "Une table de taille $8$ contient $6$ éléments. Que fait-on si le seuil est $\\alpha=0{,}75$ ?",
+              "solution": "On a $\\alpha=6/8=0{,}75$. Avant la prochaine insertion, on double la taille à $16$ et on réinsère les $6$ éléments, ramenant $\\alpha$ à $6/16=0{,}375$."
+            },
+            {
+              "type": "warning",
+              "title": "Ne pas modifier la taille sans rehacher",
+              "content": "Changer la taille du tableau sans recalculer les indices rend la table incohérente : les clés ne sont plus à l'indice $h(k)$ dans la nouvelle table."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Implémentations et applications",
+      "intro": "On met en œuvre une table de hachage en Python et en C, puis on étudie des applications classiques : dédoublonnage, comptage et cache.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Implémentation en Python",
+          "blocks": [
+            {
+              "type": "code",
+              "title": "Table de hachage avec chaînage complète",
+              "code": "class TableHachage:\n    def __init__(self, taille=8):\n        self.taille = taille\n        self.seaux = [[] for _ in range(taille)]\n\n    def _indice(self, cle):\n        return hash(cle) % self.taille\n\n    def ajouter(self, cle, valeur):\n        seau = self.seaux[self._indice(cle)]\n        for i, (k, _) in enumerate(seau):\n            if k == cle:\n                seau[i] = (cle, valeur)\n                return\n        seau.append((cle, valeur))\n\n    def obtenir(self, cle):\n        for k, v in self.seaux[self._indice(cle)]:\n            if k == cle:\n                return v\n        return None\n\n    def supprimer(self, cle):\n        seau = self.seaux[self._indice(cle)]\n        for i, (k, _) in enumerate(seau):\n            if k == cle:\n                del seau[i]\n                return True\n        return False\n",
+              "language": "python"
+            },
+            {
+              "type": "example",
+              "title": "Comptage de mots",
+              "statement": "Écrire un algorithme qui compte les occurrences des mots d'un texte à l'aide d'un dictionnaire.",
+              "solution": "On parcourt les mots et on incrémente `compteur[mot] = compteur.get(mot, 0) + 1`. Le coût moyen est linéaire en nombre de mots."
+            },
+            {
+              "type": "code",
+              "title": "Comptage de mots",
+              "code": "def compter_mots(texte):\n    compteur = {}\n    for mot in texte.split():\n        compteur[mot] = compteur.get(mot, 0) + 1\n    return compteur\n",
+              "language": "python"
+            },
+            {
+              "type": "method",
+              "title": "Choisir une clé hachable",
+              "content": "En Python, une clé de dictionnaire doit être immuable et hachable. Les chaînes, les entiers et les tuples de valeurs hachables conviennent ; les listes et les dictionnaires ne peuvent pas servir de clés."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Implémentation en C",
+          "blocks": [
+            {
+              "type": "code",
+              "title": "Table de hachage en C par chaînage",
+              "code": "#include <stdlib.h>\n#include <string.h>\n\ntypedef struct Noeud {\n    char *cle;\n    int valeur;\n    struct Noeud *suivant;\n} Noeud;\n\n#define TAILLE 101\n\nunsigned int hacher(const char *s) {\n    unsigned int h = 5381;\n    while (*s) {\n        h = h * 33u + (unsigned char)*s;\n        s++;\n    }\n    return h % TAILLE;\n}\n\nvoid inserer(Noeud **table, const char *cle, int valeur) {\n    unsigned int i = hacher(cle);\n    Noeud *n = malloc(sizeof(Noeud));\n    n->cle = strdup(cle);\n    n->valeur = valeur;\n    n->suivant = table[i];\n    table[i] = n;\n}\n",
+              "language": "c"
+            },
+            {
+              "type": "warning",
+              "title": "Gestion mémoire en C",
+              "content": "Chaque nœud alloué dynamiquement doit être libéré lors de la suppression ou à la destruction de la table. Une fuite mémoire dans une table de hachage peut devenir importante si la table est utilisée longtemps."
+            },
+            {
+              "type": "example",
+              "title": "Fonction de hachage DJB2",
+              "statement": "Pourquoi la fonction `h = h * 33 + c` est-elle efficace pour les chaînes ?",
+              "solution": "La multiplication par $33$ (soit $32+1$) mélange les bits et donne un poids différent à chaque position de la chaîne. Le décalage et l'addition sont rapides et produisent une bonne dispersion."
+            },
+            {
+              "type": "remark",
+              "title": "Sécurité des entrées",
+              "content": "Une fonction de hachage déterministe peut être attaquée par collision si un adversaire connaît la fonction. Certains langages ajoutent une graine aléatoire au hachage des chaînes pour limiter ce risque."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Cache et dédoublonnage",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Dédoublonner une séquence",
+              "content": "Pour supprimer les doublons d'une liste tout en conservant l'ordre, on parcourt la liste et on insère chaque élément dans un ensemble. Si l'élément n'était pas présent, on l'ajoute au résultat."
+            },
+            {
+              "type": "code",
+              "title": "Dédoublonnage en Python",
+              "code": "def sans_doublons(liste):\n    vus = set()\n    resultat = []\n    for x in liste:\n        if x not in vus:\n            vus.add(x)\n            resultat.append(x)\n    return resultat\n",
+              "language": "python"
+            },
+            {
+              "type": "example",
+              "title": "Cache de fonctions",
+              "statement": "Comment utiliser un dictionnaire pour mémoriser les résultats d'une fonction coûteuse ?",
+              "solution": "On associe à chaque argument le résultat déjà calculé. Avant d'appeler la fonction, on vérifie si l'argument est dans le cache ; sinon on calcule et on stocke le résultat."
+            },
+            {
+              "type": "code",
+              "title": "Mémoïsation simple",
+              "code": "def memoise(f):\n    cache = {}\n    def enveloppe(*args):\n        if args not in cache:\n            cache[args] = f(*args)\n        return cache[args]\n    return enveloppe\n",
+              "language": "python"
+            },
+            {
+              "type": "illustration",
+              "title": "Cache et table de hachage",
+              "caption": "Un cache associe une clé d'entrée à un résultat déjà calculé ; la table de hachage permet de retrouver ce résultat en temps moyen constant.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Cache et table de hachage</text>\n  <rect x=\"100\" y=\"100\" width=\"140\" height=\"70\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"170\" y=\"143\" text-anchor=\"middle\" font-size=\"16\">entrée</text><rect x=\"350\" y=\"100\" width=\"180\" height=\"70\" rx=\"10\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"440\" y=\"143\" text-anchor=\"middle\" font-size=\"16\">cache</text><path d=\"M250 135 H340\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#c1)\"/><path d=\"M350 200 H250\" stroke=\"#b45309\" stroke-width=\"2\" marker-end=\"url(#c2)\"/><defs><marker id=\"c1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#475569\"/></marker><marker id=\"c2\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#b45309\"/></marker></defs><text x=\"320\" y=\"250\" text-anchor=\"middle\" font-size=\"15\" fill=\"#475569\">O(1) en moyenne</text>\n</svg>",
+              "description": "Un cache associe une clé d'entrée à un résultat déjà calculé ; la table de hachage permet de retrouver ce résultat en temps moyen constant."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Hachage cryptographique",
+      "intro": "Le hachage cryptographique partage le principe de la fonction de hachage mais vise des propriétés de sécurité : résistance aux collisions, à la préimage et à la seconde préimage.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Propriétés et différence avec une table de hachage",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 12,
+              "title": "Fonction de hachage cryptographique",
+              "content": "Une fonction de hachage cryptographique $H$ produit une empreinte de taille fixe à partir d'un message de taille quelconque. Elle doit être rapide à calculer, résistante à la préimage, à la seconde préimage et aux collisions."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Résistance aux collisions",
+              "content": "Pour une empreinte de $n$ bits, une attaque par force brute trouve une collision en environ $2^{n/2}$ évaluations (paradoxe des anniversaires). On recommande donc $n\\ge256$ bits pour les applications modernes."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "Si l'on calcule $H$ sur $q$ messages choisis au hasard, la probabilité d'avoir deux empreintes égales est proche de $1-e^{-q(q-1)/(2\\cdot2^n)}$. Elle devient significative lorsque $q\\approx2^{n/2}$."
+            },
+            {
+              "type": "warning",
+              "title": "Ne pas confondre les usages",
+              "content": "Une table de hachage cherche la vitesse et accepte les collisions. Une fonction de hachage cryptographique doit être difficile à inverser et résistante aux collisions ; on ne peut pas utiliser la même construction pour les deux objectifs."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Applications et bonnes pratiques",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Vérification d'intégrité",
+              "statement": "Comment vérifier qu'un fichier téléchargé n'a pas été modifié ?",
+              "solution": "On compare l'empreinte SHA-256 du fichier téléchargé à l'empreinte publiée par la source. Si les deux empreintes coïncident, le fichier est identique à celui attendu (aux collisions près)."
+            },
+            {
+              "type": "example",
+              "title": "Stockage de mots de passe",
+              "statement": "Pourquoi ne faut-il pas stocker directement l'empreinte d'un mot de passe ?",
+              "solution": "Un attaquant qui obtient la base peut tester des dictionnaires de mots de passe. On ajoute donc un sel aléatoire propre à chaque utilisateur et on utilise une fonction lente de dérivation de clé."
+            },
+            {
+              "type": "method",
+              "title": "Utiliser une fonction de dérivation",
+              "content": "Pour les mots de passe, on préfère des fonctions lentes et paramétrables comme bcrypt, scrypt ou Argon2, avec un sel aléatoire et un coût ajusté au matériel."
+            },
+            {
+              "type": "animation",
+              "title": "Empreinte d'un message",
+              "caption": "Une fonction de hachage cryptographique transforme un message de taille quelconque en une empreinte de taille fixe.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Empreinte d'un message</text>\n  <rect x=\"80\" y=\"130\" width=\"180\" height=\"80\" rx=\"12\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"170\" y=\"178\" text-anchor=\"middle\" font-size=\"16\">message</text><rect x=\"360\" y=\"130\" width=\"200\" height=\"80\" rx=\"12\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"460\" y=\"178\" text-anchor=\"middle\" font-size=\"16\">empreinte 256 bits</text><path d=\"M270 170 H350\" stroke=\"#475569\" stroke-width=\"2.5\" marker-end=\"url(#e1)\"/><defs><marker id=\"e1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#475569\"/></marker></defs><circle cx=\"315\" cy=\"170\" r=\"10\" fill=\"#b45309\" opacity=\"0.3\"><animate attributeName=\"cx\" values=\"280;340;280\" dur=\"2s\" repeatCount=\"indefinite\"/></circle>\n</svg>",
+              "description": "Une fonction de hachage cryptographique transforme un message de taille quelconque en une empreinte de taille fixe.",
+              "items": [
+                "étape 1",
+                "étape 2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Méthodes et exercices",
+      "intro": "On rassemble les méthodes de conception, les pièges classiques et des exercices corrigés pour maîtriser les tables de hachage.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Méthodes et pièges",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Concevoir une table de hachage",
+              "content": "On choisit une fonction de hachage adaptée au type de clé, une taille de table première ou de grande période, et une méthode de résolution des collisions. On maintient un facteur de charge raisonnable par rehachage."
+            },
+            {
+              "type": "warning",
+              "title": "Erreurs fréquentes",
+              "content": "Ne pas oublier de gérer les collisions, ne pas supprimer une case d'adressage ouvert sans marqueur, et ne pas utiliser une fonction de hachage qui dépend uniquement d'une partie de la clé."
+            },
+            {
+              "type": "writing_tip",
+              "title": "Rédaction",
+              "content": "Pour analyser une opération, précisez l'hypothèse de hachage uniforme et le facteur de charge. Pour un exercice de programmation, donnez la complexité moyenne et le pire cas."
+            },
+            {
+              "type": "method",
+              "title": "Calculer un facteur de charge",
+              "content": "On calcule $\\alpha=n/m$. Si $\\alpha>1$ avec chaînage, les seaux contiennent plusieurs éléments en moyenne. En adressage ouvert, il faut impérativement $\\alpha<1$ pour trouver une case libre."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "number": 1,
+              "title": "Collisions avec hachage modulo",
+              "statement": "On insère les clés $5, 15, 25, 35$ dans une table de taille $m=10$ avec $h(k)=k\\bmod10$ et chaînage séparé. Quelle est la longueur du seau $5$ ?",
+              "solution": "Les quatre clés ont pour indice $5$. Le seau $5$ contient donc une liste de longueur $4$. Une recherche dans ce seau coûte jusqu'à $4$ comparaisons."
+            },
+            {
+              "type": "exercise",
+              "number": 2,
+              "title": "Sondage linéaire",
+              "statement": "Dans une table de taille $m=7$ initialement vide, on insère $10$, $17$, $24$ avec $h(k)=k\\bmod7$ et sondage linéaire. Où sont stockées les clés ?",
+              "solution": "$10\\bmod7=3$, donc $10$ en case $3$. $17\\bmod7=3$, la case $3$ est occupée, on place $17$ en case $4$. $24\\bmod7=3$, cases $3$ et $4$ occupées, on place $24$ en case $5$."
+            },
+            {
+              "type": "exercise",
+              "number": 3,
+              "title": "Dédoublonnage",
+              "statement": "Donner la complexité moyenne d'un algorithme de dédoublonnage d'une liste de $n$ éléments utilisant un ensemble.",
+              "solution": "Le parcours de la liste est linéaire et chaque appartenance ou insertion dans l'ensemble est en temps moyen $O(1)$. La complexité moyenne totale est donc $O(n)$, pour une mémoire $O(n)$."
+            },
+            {
+              "type": "exercise",
+              "number": 4,
+              "title": "Collision cryptographique",
+              "statement": "Pourquoi une empreinte de $128$ bits est-elle considérée comme insuffisante face aux collisions ?",
+              "solution": "Le paradoxe des anniversaires permet de trouver une collision en environ $2^{64}$ évaluations. Ce coût est accessible à des moyens de calcul importants, d'où le passage à des empreintes de $256$ bits."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

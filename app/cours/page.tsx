@@ -30,7 +30,7 @@ export async function generateMetadata({
   return buildMetadata({
     title: "Cours de prépa : maths, physique et informatique",
     description:
-      "Le cours Medil de maths MPSI / MP2I, PCSI, MP et PSI, de physique-chimie MPSI, PCSI et MP2I, de physique MP et PSI, d’informatique MPSI / PCSI et MP2I, et les programmes officiels de toutes les filières scientifiques.",
+      "Le cours Medil de maths MPSI / MP2I, PCSI, MP et PSI, de physique-chimie MPSI, PCSI et MP2I, de physique MP et PSI, d’informatique MPSI / PCSI, MP2I, MP et PSI, et les programmes officiels de toutes les filières scientifiques.",
     path: "/cours",
     noindex,
   });
@@ -71,9 +71,9 @@ export default async function CoursesPage({
             </h1>
             <p className="page-hero-description">
               Les cours Medil de maths MPSI / MP2I, PCSI, MP et PSI, de physique-chimie MPSI, PCSI
-              et MP2I, de physique MP et PSI, d’informatique MPSI / PCSI et MP2I, et les programmes
-              officiels de toutes les filières scientifiques, du sup à la spé. Des documents
-              complets, sans résumé qui passe à côté de l’essentiel.
+              et MP2I, de physique MP et PSI, d’informatique MPSI / PCSI, MP2I, MP et PSI, et les
+              programmes officiels de toutes les filières scientifiques, du sup à la spé. Des
+              documents complets, sans résumé qui passe à côté de l’essentiel.
             </p>
             <div className="page-hero-meta">
               <span className="hero-meta-pill">

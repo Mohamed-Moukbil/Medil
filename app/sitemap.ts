@@ -11,6 +11,16 @@ import {
   INFORMATIQUE_MPSI_PCSI_COURSE,
   informatiqueChapterPath,
 } from "@/lib/content/informatique-mpsi-pcsi";
+import {
+  INFORMATIQUE_MP_CHAPTERS,
+  INFORMATIQUE_MP_COURSE,
+  informatiqueMPChapterPath,
+} from "@/lib/content/informatique-mp";
+import {
+  INFORMATIQUE_PSI_CHAPTERS,
+  INFORMATIQUE_PSI_COURSE,
+  informatiquePSIChapterPath,
+} from "@/lib/content/informatique-psi";
 import { MATHS_LIBRARY_CHAPTERS } from "@/lib/content/maths-commun-library";
 import {
   MATHS_MP_COURSE_PATH,
@@ -253,6 +263,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...INFORMATIQUE_MP2I_CHAPTERS.map((chapter) =>
       page(`${baseUrl}${informatiqueMp2iChapterPath(chapter)}`, {
         lastModified: new Date("2026-12-09"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${INFORMATIQUE_MP_COURSE.path}`, {
+      lastModified: new Date("2026-12-27"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...INFORMATIQUE_MP_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${informatiqueMPChapterPath(chapter)}`, {
+        lastModified: new Date("2026-12-27"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${INFORMATIQUE_PSI_COURSE.path}`, {
+      lastModified: new Date("2026-12-27"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...INFORMATIQUE_PSI_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${informatiquePSIChapterPath(chapter)}`, {
+        lastModified: new Date("2026-12-27"),
         changeFrequency: "monthly",
         priority: 0.7,
       }),

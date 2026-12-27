@@ -12,6 +12,8 @@ import {
   INFORMATIQUE_MPSI_PCSI_CHAPTERS,
   INFORMATIQUE_MPSI_PCSI_COURSE,
 } from "./informatique-mpsi-pcsi";
+import { INFORMATIQUE_MP_CHAPTERS } from "./informatique-mp";
+import { INFORMATIQUE_PSI_CHAPTERS } from "./informatique-psi";
 import { MATHS_LIBRARY_CHAPTERS } from "./maths-commun-library";
 import {
   MATHS_MP_COURSE_PATH,
@@ -369,6 +371,13 @@ function collectChapters(entries: RawStaticSearchEntry[]) {
     INFORMATIQUE_MP2I_CHAPTERS,
     INFORMATIQUE_MP2I_COURSE.path,
     "Informatique MP2I",
+  );
+  addInfoChapters(entries, INFORMATIQUE_MP_CHAPTERS, "/cours/informatique-mp", "Informatique MP");
+  addInfoChapters(
+    entries,
+    INFORMATIQUE_PSI_CHAPTERS,
+    "/cours/informatique-psi",
+    "Informatique PSI",
   );
 }
 

@@ -1,0 +1,610 @@
+{
+  "introduction": "Une file de priorité stocke des éléments munis d'une priorité et permet d'extraire rapidement le minimum ou le maximum. Ce chapitre étudie les tas binaires, leur représentation en tableau, l'insertion, l'extraction, la construction linéaire, le tri par tas et leurs applications aux graphes.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Files de priorité",
+      "intro": "Une file de priorité est une structure abstraite qui stocke des éléments munis d'une priorité et permet d'extraire rapidement l'élément de plus grande ou de plus petite priorité.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Définition et opérations",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "File de priorité",
+              "content": "Une **file de priorité** est un type abstrait supportant au moins trois opérations : insérer un élément avec une clé de priorité, lire l'élément de priorité minimale (ou maximale), et extraire cet élément. On peut aussi demander sa taille ou tester si elle est vide."
+            },
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "File de priorité min",
+              "content": "Dans une file de priorité min, la clé minimale est toujours accessible en tête. L'extraction supprime cet élément et réorganise la structure pour que le nouveau minimum soit accessible."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Spécification",
+              "content": "Les opérations doivent respecter la spécification : `inserer(x, p)` ajoute un élément de clé $p$, `minimum()` renvoie l'élément de clé minimale sans le retirer, et `extraire_min()` le retire et le renvoie."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "La spécification se vérifie par induction sur la séquence d'opérations : après chaque opération, l'ensemble des éléments stockés est exactement celui attendu et l'ordre des priorités est préservé. Les opérations de lecture ne modifient pas l'ensemble."
+            },
+            {
+              "type": "example",
+              "title": "Ordonnancement de tâches",
+              "statement": "On dispose de tâches de priorités $5$, $2$, $8$, $1$. Dans quel ordre sont-elles extraites d'une file de priorité min ?",
+              "solution": "Les extractions donnent $1$, puis $2$, puis $5$, puis $8$ : les tâches sont traitées par priorité croissante."
+            },
+            {
+              "type": "illustration",
+              "title": "File de priorité",
+              "caption": "Les éléments arrivent dans un ordre quelconque et sortent par ordre de priorité ; la structure interne maintient le minimum accessible.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">File de priorité</text>\n  <rect x=\"80\" y=\"110\" width=\"120\" height=\"130\" rx=\"12\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"140\" y=\"180\" text-anchor=\"middle\" font-size=\"16\">entrées</text><rect x=\"300\" y=\"110\" width=\"160\" height=\"130\" rx=\"12\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"380\" y=\"180\" text-anchor=\"middle\" font-size=\"16\">file de priorité</text><rect x=\"520\" y=\"110\" width=\"80\" height=\"130\" rx=\"12\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"560\" y=\"180\" text-anchor=\"middle\" font-size=\"16\">min</text><path d=\"M210 175 H290\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#q1)\"/><path d=\"M470 175 H510\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#q1)\"/><defs><marker id=\"q1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#475569\"/></marker></defs>\n</svg>",
+              "description": "Les éléments arrivent dans un ordre quelconque et sortent par ordre de priorité ; la structure interne maintient le minimum accessible."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Applications classiques",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Ordonnancement",
+              "content": "En ordonnancement, chaque tâche possède une priorité ou une date d'échéance. Une file de priorité permet de toujours traiter la tâche la plus urgente sans trier tout l'ensemble à chaque étape."
+            },
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Algorithme de Dijkstra",
+              "content": "L'algorithme de Dijkstra maintient une file de priorité des sommets à explorer, indexée par leur distance provisoire depuis la source. À chaque étape, on extrait le sommet de distance minimale."
+            },
+            {
+              "type": "example",
+              "title": "Fusion de listes triées",
+              "statement": "Comment fusionner $k$ listes triées de tailles totales $n$ avec une file de priorité ?",
+              "solution": "On place le premier élément de chaque liste dans une file de priorité min. On extrait le minimum, on l'ajoute au résultat, puis on insère l'élément suivant de la même liste s'il existe. La complexité est $O(n\\log k)$."
+            },
+            {
+              "type": "method",
+              "title": "Choisir une implémentation",
+              "content": "Un tableau non trié donne une insertion en $O(1)$ mais une extraction en $O(n)$. Un tableau trié donne une extraction en $O(1)$ mais une insertion en $O(n)$. Un tas binaire offre les deux en $O(\\log n)$."
+            },
+            {
+              "type": "remark",
+              "title": "Priorités modifiables",
+              "content": "Dans Dijkstra, la distance d'un sommet peut diminuer après son insertion. On peut soit insérer plusieurs entrées et ignorer les entrées périmées, soit utiliser une file avec diminution de clé."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Tas binaire",
+      "intro": "Un tas binaire est un arbre binaire presque complet satisfaisant la propriété de tas : chaque nœud est inférieur ou égal à ses fils. Il se représente efficacement dans un tableau.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Définition et propriétés",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Tas binaire min",
+              "content": "Un **tas binaire min** est un arbre binaire presque complet tel que, pour tout nœud $i$ différent de la racine, la clé du père de $i$ est inférieure ou égale à la clé de $i$. La racine contient donc le minimum."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Hauteur d'un tas",
+              "content": "Un tas binaire contenant $n$ nœuds a une hauteur égale à $\\lfloor\\log_2 n\\rfloor$. Toutes les opérations qui suivent un chemin racine-feuille ont donc un coût $O(\\log n)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Un arbre binaire de hauteur $h$ contient au plus $2^{h+1}-1$ nœuds. Si $n$ nœuds sont présents, on a $2^h\\le n$, donc $h\\le\\lfloor\\log_2 n\\rfloor$. Un tas presque complet atteint cette borne."
+            },
+            {
+              "type": "illustration",
+              "title": "Tas binaire min",
+              "caption": "Dans un tas min, chaque père est plus petit que ses fils ; la racine est le minimum global.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Tas binaire min</text>\n  <circle cx=\"320\" cy=\"80\" r=\"26\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"320\" y=\"87\" text-anchor=\"middle\" font-size=\"16\">1</text><circle cx=\"220\" cy=\"170\" r=\"26\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"220\" y=\"177\" text-anchor=\"middle\" font-size=\"16\">3</text><circle cx=\"420\" cy=\"170\" r=\"26\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"420\" y=\"177\" text-anchor=\"middle\" font-size=\"16\">5</text><circle cx=\"160\" cy=\"260\" r=\"26\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"160\" y=\"267\" text-anchor=\"middle\" font-size=\"16\">7</text><circle cx=\"280\" cy=\"260\" r=\"26\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"280\" y=\"267\" text-anchor=\"middle\" font-size=\"16\">4</text><line x1=\"300\" y1=\"102\" x2=\"238\" y2=\"148\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"340\" y1=\"102\" x2=\"402\" y2=\"148\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"205\" y1=\"192\" x2=\"175\" y2=\"238\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"235\" y1=\"192\" x2=\"270\" y2=\"238\" stroke=\"#475569\" stroke-width=\"2\"/>\n</svg>",
+              "description": "Dans un tas min, chaque père est plus petit que ses fils ; la racine est le minimum global."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Représentation dans un tableau",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Représentation tableau",
+              "content": "Un tas de taille $n$ est stocké dans un tableau $T$ indexé de $1$ à $n$. Pour un nœud d'indice $i$, le fils gauche est en $2i$, le fils droit en $2i+1$ et le père en $\\lfloor i/2\\rfloor$."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Avantages de la représentation",
+              "content": "La représentation en tableau évite les pointeurs et garantit une utilisation mémoire compacte. Le parcours des niveaux correspond à l'ordre du tableau, ce qui facilite la construction et les parcours."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "Dans un arbre binaire complet indexé niveau par niveau, les enfants d'un nœud $i$ occupent les positions $2i$ et $2i+1$. Les indices sont donc calculés directement sans structure de liens."
+            },
+            {
+              "type": "example",
+              "title": "Indices d'un tas",
+              "statement": "Dans un tas dont le tableau est $[1,3,5,7,4,8,9]$, quels sont les fils du nœud d'indice $2$ ?",
+              "solution": "Le nœud d'indice $2$ a pour valeur $3$. Ses fils sont aux indices $4$ et $5$, de valeurs $7$ et $4$."
+            },
+            {
+              "type": "warning",
+              "title": "Indexation à partir de 1",
+              "content": "Les formules $2i$ et $2i+1$ supposent une indexation commençant à $1$. Avec un tableau indexé à partir de $0$ en Python, les fils sont en $2i+1$ et $2i+2$ et le père en $(i-1)//2$."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Insertion et percolation vers le haut",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Insérer dans un tas",
+              "content": "On place le nouvel élément à la fin du tableau, puis on le fait remonter tant que sa clé est plus petite que celle de son père. Cette opération s'appelle percolation vers le haut ou remontée."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Complexité de l'insertion",
+              "content": "L'insertion dans un tas binaire se fait en $O(\\log n)$ dans le pire cas, et en $O(1)$ en moyenne si les clés sont insérées dans un ordre aléatoire."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "La remontée suit un chemin de la nouvelle feuille jusqu'à la racine, de longueur au plus la hauteur du tas, soit $O(\\log n)$. En moyenne, un élément remonte d'un nombre constant de niveaux sous hypothèse de clés aléatoires."
+            },
+            {
+              "type": "code",
+              "title": "Insertion dans un tas min",
+              "code": "def inserer(tas, valeur):\n    tas.append(valeur)\n    i = len(tas) - 1\n    while i > 0:\n        pere = (i - 1) // 2\n        if tas[pere] <= tas[i]:\n            break\n        tas[pere], tas[i] = tas[i], tas[pere]\n        i = pere\n",
+              "language": "python"
+            },
+            {
+              "type": "animation",
+              "title": "Remontée dans un tas",
+              "caption": "Le nouvel élément remonte échange après échange jusqu'à retrouver la propriété de tas.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Remontée dans un tas</text>\n  <circle cx=\"320\" cy=\"80\" r=\"24\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><circle cx=\"220\" cy=\"180\" r=\"24\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><circle cx=\"420\" cy=\"180\" r=\"24\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><circle cx=\"160\" cy=\"280\" r=\"24\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><circle cx=\"280\" cy=\"280\" r=\"24\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><line x1=\"300\" y1=\"100\" x2=\"238\" y2=\"158\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"340\" y1=\"100\" x2=\"402\" y2=\"158\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"205\" y1=\"200\" x2=\"175\" y2=\"256\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"235\" y1=\"200\" x2=\"270\" y2=\"256\" stroke=\"#475569\" stroke-width=\"2\"/><circle cx=\"280\" cy=\"280\" r=\"18\" fill=\"#dc2626\" opacity=\"0.25\"><animate attributeName=\"cy\" values=\"280;180;80;180;280\" dur=\"3s\" repeatCount=\"indefinite\"/></circle>\n</svg>",
+              "description": "Le nouvel élément remonte échange après échange jusqu'à retrouver la propriété de tas.",
+              "items": [
+                "étape 1",
+                "étape 2"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "II.4",
+          "title": "Extraction du minimum",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Extraire le minimum",
+              "content": "On remplace la racine par le dernier élément du tableau, on diminue la taille, puis on fait descendre cet élément tant qu'il est plus grand qu'un de ses fils. On échange avec le plus petit des deux fils."
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Complexité de l'extraction",
+              "content": "L'extraction du minimum s'effectue en $O(\\log n)$ : la descente suit un chemin de la racine à une feuille, de longueur au plus la hauteur du tas."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "À chaque étape, l'élément descend d'un niveau. Le nombre de niveaux est borné par la hauteur $\\lfloor\\log_2n\\rfloor$. Les échanges et comparaisons se font en temps constant, d'où $O(\\log n)$."
+            },
+            {
+              "type": "code",
+              "title": "Extraction du minimum",
+              "code": "def extraire_min(tas):\n    if not tas:\n        raise IndexError(\"tas vide\")\n    minimum = tas[0]\n    dernier = tas.pop()\n    if tas:\n        tas[0] = dernier\n        i = 0\n        n = len(tas)\n        while True:\n            g, d = 2 * i + 1, 2 * i + 2\n            petit = i\n            if g < n and tas[g] < tas[petit]:\n                petit = g\n            if d < n and tas[d] < tas[petit]:\n                petit = d\n            if petit == i:\n                break\n            tas[i], tas[petit] = tas[petit], tas[i]\n            i = petit\n    return minimum\n",
+              "language": "python"
+            },
+            {
+              "type": "example",
+              "title": "Extraction",
+              "statement": "On extrait le minimum du tas $[1,3,5,7,4,8,9]$. Que devient le tas ?",
+              "solution": "On remplace $1$ par le dernier élément $9$, on obtient $[9,3,5,7,4,8]$. On échange $9$ avec $3$, puis $9$ avec $4$, d'où le tas $[3,4,5,7,9,8]$."
+            },
+            {
+              "type": "warning",
+              "title": "Ne pas oublier le dernier élément",
+              "content": "Si le tas ne contient qu'un élément, `pop()` vide le tableau : il ne faut pas écrire `tas[0] = dernier`. Le cas vide doit être traité séparément."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Construction et tri par tas",
+      "intro": "Un tas peut être construit en temps linéaire à partir d'un tableau quelconque. Le tri par tas exploite cette construction pour trier en $O(n\\log n)$ avec une mémoire auxiliaire constante.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Construction en temps linéaire",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Tasifier un tableau",
+              "content": "On considère que les feuilles sont déjà des tas. On parcourt les nœuds internes de l'indice $\\lfloor n/2\\rfloor$ jusqu'à $1$ et on applique une descente à chacun. On obtient un tas en $O(n)$."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Complexité de la construction",
+              "content": "La construction d'un tas binaire à partir de $n$ éléments se fait en temps $O(n)$, et non $O(n\\log n)$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Un nœud situé à la hauteur $h$ peut descendre au plus $h$ niveaux. Le nombre de nœuds à la hauteur $h$ est au plus $n/2^{h+1}$. Le coût total est donc majoré par $\\sum_{h\\ge0}(n/2^{h+1})h=O(n)$."
+            },
+            {
+              "type": "code",
+              "title": "Tasification",
+              "code": "def descendre(tas, i, n):\n    while True:\n        g, d = 2 * i + 1, 2 * i + 2\n        petit = i\n        if g < n and tas[g] < tas[petit]:\n            petit = g\n        if d < n and tas[d] < tas[petit]:\n            petit = d\n        if petit == i:\n            break\n        tas[i], tas[petit] = tas[petit], tas[i]\n        i = petit\n\ndef construire_tas(tas):\n    n = len(tas)\n    for i in range(n // 2 - 1, -1, -1):\n        descendre(tas, i, n)\n    return tas\n",
+              "language": "python"
+            },
+            {
+              "type": "example",
+              "title": "Construction à partir d'un tableau",
+              "statement": "Construire un tas min à partir de $[5,3,8,1,2,7]$.",
+              "solution": "Après tasification, on obtient par exemple $[1,2,7,3,5,8]$, qui vérifie la propriété de tas : chaque père est inférieur à ses fils."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Tri par tas",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Algorithme du tri par tas",
+              "content": "On construit d'abord un tas max, puis on répète : échanger la racine avec le dernier élément non trié, réduire la taille du tas et descendre la nouvelle racine. Les éléments se placent ainsi du plus grand au plus petit."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Complexité du tri par tas",
+              "content": "Le tri par tas trie $n$ éléments en temps $O(n\\log n)$ dans tous les cas, avec une complexité mémoire $O(1)$ en plus du tableau."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "La construction du tas coûte $O(n)$. On effectue $n-1$ extractions, chacune de coût $O(\\log n)$, soit $O(n\\log n)$ au total. Les échanges se font en place, donc la mémoire auxiliaire est constante."
+            },
+            {
+              "type": "code",
+              "title": "Tri par tas",
+              "code": "def tri_par_tas(tab):\n    n = len(tab)\n    # tas max\n    def descendre(i, taille):\n        while True:\n            g, d = 2 * i + 1, 2 * i + 2\n            grand = i\n            if g < taille and tab[g] > tab[grand]:\n                grand = g\n            if d < taille and tab[d] > tab[grand]:\n                grand = d\n            if grand == i:\n                break\n            tab[i], tab[grand] = tab[grand], tab[i]\n            i = grand\n    for i in range(n // 2 - 1, -1, -1):\n        descendre(i, n)\n    for fin in range(n - 1, 0, -1):\n        tab[0], tab[fin] = tab[fin], tab[0]\n        descendre(0, fin)\n    return tab\n",
+              "language": "python"
+            },
+            {
+              "type": "truth_table",
+              "headers": [
+                "Algorithme",
+                "Pire cas",
+                "Moyenne",
+                "Mémoire"
+              ],
+              "rows": [
+                [
+                  "Tri par tas",
+                  "$O(n\\log n)$",
+                  "$O(n\\log n)$",
+                  "$O(1)$"
+                ],
+                [
+                  "Tri rapide",
+                  "$O(n^2)$",
+                  "$O(n\\log n)$",
+                  "$O(\\log n)$"
+                ],
+                [
+                  "Tri fusion",
+                  "$O(n\\log n)$",
+                  "$O(n\\log n)$",
+                  "$O(n)$"
+                ]
+              ],
+              "caption": "Comparaison des tris classiques"
+            },
+            {
+              "type": "remark",
+              "title": "Tri par tas et tri rapide",
+              "content": "Le tri par tas garantit $O(n\\log n)$ dans le pire cas, contrairement au tri rapide. En pratique, le tri rapide est souvent plus rapide sur les données réelles grâce à une meilleure localité mémoire."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Files de priorité et graphes",
+      "intro": "Les files de priorité sont au cœur de nombreux algorithmes de graphes, notamment Dijkstra et A*. On étudie leur rôle et leur complexité.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Dijkstra avec une file de priorité",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Complexité de Dijkstra",
+              "content": "Avec une file de priorité implémentée par un tas binaire, l'algorithme de Dijkstra s'exécute en $O((n+m)\\log n)$ pour un graphe à $n$ sommets et $m$ arêtes, sans tenir compte des files de priorité indexées."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "Chaque sommet est extrait au plus une fois, soit $n$ extractions en $O(\\log n)$. Chaque arête peut provoquer une relaxation et une insertion en $O(\\log n)$, soit $O(m\\log n)$. Le coût total est $O((n+m)\\log n)$."
+            },
+            {
+              "type": "code",
+              "title": "Dijkstra avec tas",
+              "code": "import heapq\n\ndef dijkstra(graphe, source):\n    distances = {s: float(\"inf\") for s in graphe}\n    distances[source] = 0\n    file = [(0, source)]\n    while file:\n        d, u = heapq.heappop(file)\n        if d > distances[u]:\n            continue\n        for v, poids in graphe[u]:\n            nd = d + poids\n            if nd < distances[v]:\n                distances[v] = nd\n                heapq.heappush(file, (nd, v))\n    return distances\n",
+              "language": "python"
+            },
+            {
+              "type": "example",
+              "title": "Relaxation",
+              "statement": "Pourquoi peut-on trouver plusieurs entrées pour un même sommet dans la file de priorité ?",
+              "solution": "Lorsqu'une distance plus courte est découverte, on insère une nouvelle entrée sans supprimer l'ancienne. L'ancienne entrée est ignorée lors de son extraction car sa distance est supérieure à la distance finale."
+            },
+            {
+              "type": "warning",
+              "title": "Poids négatifs",
+              "content": "Dijkstra suppose des poids positifs ou nuls. En présence d'arêtes de poids négatif, l'algorithme peut être mis en défaut ; on utilise alors Bellman-Ford ou l'algorithme de Floyd-Warshall."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Recherche A* et heuristiques",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Heuristique",
+              "content": "Une heuristique $h(v)$ est une estimation du coût restant entre le sommet $v$ et le but. Elle est dite admissible si $h(v)$ ne surestime jamais le coût réel optimal."
+            },
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Optimalité de A*",
+              "content": "Si l'heuristique est admissible, l'algorithme A* retourne un chemin de coût minimal lorsqu'il atteint le but."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "On suppose que A* atteint le but avec un coût $C$ alors qu'il existe un chemin optimal de coût $C^*<C$. Un sommet $u$ de ce chemin est encore dans la file avec une estimation $f(u)=g(u)+h(u)\\le C^*<C$. Le but ne peut donc pas être extrait avant $u$, contradiction."
+            },
+            {
+              "type": "example",
+              "title": "Distance de Manhattan",
+              "statement": "Pour une grille où l'on se déplace horizontalement et verticalement, pourquoi la distance de Manhattan est-elle une heuristique admissible ?",
+              "solution": "La distance de Manhattan entre une case et le but est exactement le nombre minimal de déplacements nécessaires. Elle ne surestime donc jamais le coût restant."
+            },
+            {
+              "type": "remark",
+              "title": "Pondération",
+              "content": "On peut pondérer l'heuristique pour accélérer la recherche au prix de l'optimalité. On obtient alors un algorithme de recherche gloutonne guidée."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Fusion et sélection",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Sélection des $k$ plus petits éléments",
+              "content": "Pour trouver les $k$ plus petits éléments d'un grand ensemble, on maintient un tas max de taille $k$. Pour chaque nouvel élément, on le compare au maximum du tas et on remplace ce maximum si l'élément est plus petit."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Complexité de la sélection",
+              "content": "La sélection des $k$ plus petits éléments parmi $n$ se fait en $O(n\\log k)$ avec un tas de taille $k$, et en $O(n+k\\log k)$ si l'on construit un tas initial."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "Chaque insertion ou remplacement dans le tas de taille $k$ coûte $O(\\log k)$. Il y a au plus $n$ telles opérations, d'où $O(n\\log k)$. La construction initiale d'un tas de $k$ éléments coûte $O(k)$."
+            },
+            {
+              "type": "code",
+              "title": "k plus petits éléments",
+              "code": "import heapq\n\ndef k_plus_petits(liste, k):\n    tas = [-x for x in liste[:k]]\n    heapq.heapify(tas)\n    for x in liste[k:]:\n        if x < -tas[0]:\n            heapq.heapreplace(tas, -x)\n    return sorted(-x for x in tas)\n",
+              "language": "python"
+            },
+            {
+              "type": "illustration",
+              "title": "File de priorité bornée",
+              "caption": "Un tas max de taille k conserve les k plus petits éléments vus jusqu'ici ; tout nouvel élément plus grand que le maximum est ignoré.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">File de priorité bornée</text>\n  <rect x=\"120\" y=\"100\" width=\"400\" height=\"160\" rx=\"14\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"2\"/><text x=\"320\" y=\"145\" text-anchor=\"middle\" font-size=\"17\" fill=\"#1f2937\">tas max de taille k</text><text x=\"320\" y=\"190\" text-anchor=\"middle\" font-size=\"16\" fill=\"#475569\">racine = plus grand des k éléments</text><text x=\"320\" y=\"225\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1d4ed8\">remplacement si x &lt; racine</text>\n</svg>",
+              "description": "Un tas max de taille k conserve les k plus petits éléments vus jusqu'ici ; tout nouvel élément plus grand que le maximum est ignoré."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Implémentations et complexités",
+      "intro": "On compare les implémentations possibles d'une file de priorité et on écrit une version complète en Python et en C.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Implémentation Python",
+          "blocks": [
+            {
+              "type": "code",
+              "title": "File de priorité min avec heapq",
+              "code": "import heapq\n\nclass FilePriorite:\n    def __init__(self):\n        self.tas = []\n\n    def inserer(self, priorite, valeur):\n        heapq.heappush(self.tas, (priorite, valeur))\n\n    def minimum(self):\n        return self.tas[0] if self.tas else None\n\n    def extraire_min(self):\n        return heapq.heappop(self.tas) if self.tas else None\n\n    def __len__(self):\n        return len(self.tas)\n",
+              "language": "python"
+            },
+            {
+              "type": "code",
+              "title": "File de priorité en C",
+              "code": "typedef struct {\n    int *cles;\n    int taille;\n    int capacite;\n} Tas;\n\nvoid echange(int *a, int *b) {\n    int t = *a; *a = *b; *b = t;\n}\n\nvoid inserer(Tas *t, int cle) {\n    int i = t->taille++;\n    t->cles[i] = cle;\n    while (i > 0) {\n        int p = (i - 1) / 2;\n        if (t->cles[p] <= t->cles[i]) break;\n        echange(&t->cles[p], &t->cles[i]);\n        i = p;\n    }\n}\n",
+              "language": "c"
+            },
+            {
+              "type": "method",
+              "title": "Choisir la bibliothèque",
+              "content": "En Python, le module `heapq` fournit un tas min efficace. Pour un tas max, on insère l'opposé de la clé. En C, on implémente le tas ou on utilise une bibliothèque comme GLib."
+            },
+            {
+              "type": "warning",
+              "title": "Modifier un élément dans le tas",
+              "content": "Modifier directement une clé dans le tableau sans rétablir la propriété de tas peut corrompre la structure. Il faut ensuite remonter ou descendre l'élément concerné."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Tableau comparatif",
+          "blocks": [
+            {
+              "type": "truth_table",
+              "headers": [
+                "Implémentation",
+                "Insertion",
+                "Extraction min",
+                "Construction"
+              ],
+              "rows": [
+                [
+                  "Tableau non trié",
+                  "$O(1)$",
+                  "$O(n)$",
+                  "$O(1)$"
+                ],
+                [
+                  "Tableau trié",
+                  "$O(n)$",
+                  "$O(1)$",
+                  "$O(n\\log n)$"
+                ],
+                [
+                  "Tas binaire",
+                  "$O(\\log n)$",
+                  "$O(\\log n)$",
+                  "$O(n)$"
+                ],
+                [
+                  "Tas de Fibonacci",
+                  "$O(1)$ amorti",
+                  "$O(\\log n)$ amorti",
+                  "$O(n)$"
+                ]
+              ],
+              "caption": "Complexités des files de priorité"
+            },
+            {
+              "type": "remark",
+              "title": "Tas de Fibonacci",
+              "content": "Les tas de Fibonacci offrent une insertion en $O(1)$ amorti et une diminution de clé en $O(1)$ amorti, ce qui améliore la complexité asymptotique de certains algorithmes de graphes, mais avec une constante importante."
+            },
+            {
+              "type": "example",
+              "title": "Choix pratique",
+              "content": "Pour $n=10^6$ insertions et extractions, un tas binaire est généralement préféré à un tableau trié ou à un tas de Fibonacci en raison de sa simplicité et de sa constante."
+            },
+            {
+              "type": "proof",
+              "target": "Justification du tableau trié",
+              "content": "Dans un tableau trié, l'insertion doit décaler les éléments pour maintenir l'ordre, ce qui coûte $O(n)$. L'extraction du minimum se fait en tête en $O(1)$ si l'on accepte un décalage ou un index de début."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Méthodes et exercices",
+      "intro": "Méthodes de résolution, pièges classiques et exercices corrigés sur les files de priorité et les tas.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Méthodes et pièges",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Reconnaître l'usage d'un tas",
+              "content": "Dès qu'un problème demande de retrouver répétitivement le plus petit ou le plus grand élément parmi un ensemble dynamique, une file de priorité est souvent adaptée : ordonnancement, Dijkstra, fusion de listes, sélection des k plus grands."
+            },
+            {
+              "type": "warning",
+              "title": "Pièges classiques",
+              "content": "Oublier de vérifier que le tas n'est pas vide avant d'extraire, confondre tas min et tas max, ou modifier une clé sans restaurer la propriété de tas. En Python, `heapq` est un tas min uniquement."
+            },
+            {
+              "type": "writing_tip",
+              "title": "Rédaction d'un algorithme",
+              "content": "Écrivez clairement les invariants du tas et justifiez la complexité de chaque opération. Pour un exercice de programmation, testez les cas limites : tas vide, un seul élément, clés égales."
+            },
+            {
+              "type": "method",
+              "title": "Vérifier la propriété de tas",
+              "content": "Pour vérifier qu'un tableau est un tas min, il suffit de contrôler pour tout indice $i>0$ que $T[\\lfloor(i-1)/2\\rfloor]\\le T[i]$. Ce contrôle est linéaire."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "number": 1,
+              "title": "Construction d'un tas",
+              "statement": "Construire un tas min à partir du tableau $[9,4,7,1,8,2,6]$.",
+              "solution": "En appliquant les descentes depuis les nœuds internes, on obtient par exemple $[1,4,2,9,8,7,6]$, qui vérifie la propriété de tas."
+            },
+            {
+              "type": "exercise",
+              "number": 2,
+              "title": "Tri par tas",
+              "statement": "Donner les étapes principales du tri par tas sur $[3,1,4,1,5,9,2,6]$.",
+              "solution": "On construit un tas max, puis on échange la racine avec le dernier élément non trié et on descend la nouvelle racine. Après $n-1$ étapes, le tableau est trié par ordre croissant."
+            },
+            {
+              "type": "exercise",
+              "number": 3,
+              "title": "Complexité de la sélection",
+              "statement": "Quelle est la complexité pour trouver le $k$-ième plus petit élément d'un tableau de taille $n$ avec un tas de taille $k$ ?",
+              "solution": "On maintient un tas max de taille $k$ en parcourant le tableau : $O(n\\log k)$ dans le pire cas, et $O(k)$ mémoire. Une approche par tri rapide donne une complexité moyenne $O(n)$."
+            },
+            {
+              "type": "exercise",
+              "number": 4,
+              "title": "Dijkstra et tas",
+              "statement": "Pourquoi l'utilisation d'un tas binaire améliore-t-elle la complexité de Dijkstra par rapport à une recherche linéaire du sommet de distance minimale ?",
+              "solution": "Avec une recherche linéaire, chaque extraction coûte $O(n)$ et l'algorithme total est en $O(n^2)$. Avec un tas binaire, l'extraction coûte $O(\\log n)$ et le total devient $O((n+m)\\log n)$, ce qui est meilleur pour les graphes peu denses."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
