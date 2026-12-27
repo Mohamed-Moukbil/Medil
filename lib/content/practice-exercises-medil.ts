@@ -1,8 +1,5 @@
 import type { PracticeExercise } from "./practice-types";
 
-const tex = (expression: string) =>
-  `<span class="inline-tex" data-tex="${expression.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></span>`;
-
 /**
  * Exercices Medil rédigés pour la banque alignée sur les cours.
  * Chaque énoncé est associé aux chapitres Medil qu’il mobilise et couvre
@@ -24,20 +21,8 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     minutes: 8,
     equation: String.raw`\neg\bigl(\forall x\in\mathbb{R},\ x^2\ge 0\Rightarrow x\ge 0\bigr)`,
     teaser: "Le réflexe logique qui évite les contre-exemples mal formulés.",
-    statement: String.raw`Écrire la négation de la proposition ${tex("\\forall x\\in\\mathbb{R},\\ x^2\\ge 0\\Rightarrow x\\ge 0")}, puis décider si la proposition initiale est vraie.`,
+    statement: String.raw`Écrire la négation de la proposition $\forall x\in\mathbb{R},\ x^2\ge 0\Rightarrow x\ge 0$, puis décider si la proposition initiale est vraie.`,
     hint: "La négation de « P ⇒ Q » est « P et non Q ». La négation d’un « pour tout » devient un « il existe ».",
-    solution: [
-      {
-        title: "Négation de l’implication",
-        text: String.raw`On nie d’abord le quantificateur : il existe un réel $x$ tel que l’implication soit fausse. Une implication $P\Rightarrow Q$ est fausse exactement lorsque $P$ est vraie et $Q$ est fausse.`,
-        equation: String.raw`\exists x\in\mathbb{R},\quad x^2\ge 0\ \text{et}\ x<0`,
-      },
-      {
-        title: "Contre-exemple",
-        text: String.raw`La négation est vraie : $x=-1$ vérifie $x^2=1\ge 0$ mais $x<0$. La proposition initiale est donc fausse.`,
-      },
-    ],
-    answer: String.raw`\exists x\in\mathbb{R},\ x^2\ge 0\ \text{et}\ x<0\ ;\ \text{proposition fausse.}`,
     tags: ["logique", "négation"],
     reference: true,
     verified: true,
@@ -56,19 +41,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Un calcul de somme qui prépare les polynômes cyclotomiques.",
     statement: String.raw`Soit $n\ge 2$ et $\omega=e^{2i\pi/n}$. Calculer $\displaystyle\sum_{k=0}^{n-1}\omega^k$ et $\displaystyle\prod_{k=0}^{n-1}\omega^k$.`,
     hint: "Reconnais une somme géométrique de raison ω ≠ 1, puis utilise la formule du produit des racines d’un polynôme.",
-    solution: [
-      {
-        title: "Somme géométrique",
-        text: String.raw`Comme $\omega\ne 1$ et $\omega^n=1$, la somme des termes d’une suite géométrique donne directement $0$.`,
-        equation: String.raw`\sum_{k=0}^{n-1}\omega^k=\frac{1-\omega^n}{1-\omega}=0`,
-      },
-      {
-        title: "Produit des racines",
-        text: String.raw`Les $\omega^k$ sont les racines de $X^n-1$, polynôme unitaire dont le coefficient de $X^{n-1}$ est nul. Le produit des racines vaut donc $(-1)^n\times(-1)$.`,
-        equation: String.raw`\prod_{k=0}^{n-1}\omega^k=(-1)^{n+1}`,
-      },
-    ],
-    answer: String.raw`\sum_{k=0}^{n-1}\omega^k=0,\quad \prod_{k=0}^{n-1}\omega^k=(-1)^{n+1}.`,
     tags: ["complexes", "sommes"],
     reference: true,
     verified: true,
@@ -87,18 +59,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Ramener une récurrence affine à une suite géométrique.",
     statement: String.raw`Soit $(u_n)$ définie par $u_0=1$ et $u_{n+1}=2u_n+3$. Déterminer $u_n$ en fonction de $n$.`,
     hint: "Cherche un point fixe ℓ vérifiant ℓ = 2ℓ + 3, puis pose v_n = u_n − ℓ.",
-    solution: [
-      {
-        title: "Point fixe",
-        text: String.raw`Le point fixe de $x\mapsto 2x+3$ vérifie $\ell=2\ell+3$, donc $\ell=-3$. On pose $v_n=u_n+3$.`,
-      },
-      {
-        title: "Suite géométrique",
-        text: String.raw`On calcule $v_{n+1}=u_{n+1}+3=2u_n+6=2v_n$. Ainsi $v_n=2^n v_0$ avec $v_0=u_0+3=4$.`,
-        equation: String.raw`u_n=4\cdot 2^n-3=2^{n+2}-3`,
-      },
-    ],
-    answer: String.raw`u_n=2^{n+2}-3`,
     tags: ["suites", "point fixe"],
     reference: true,
     verified: true,
@@ -120,17 +80,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Existence par le TVI, unicité par la dérivée : le duo gagnant.",
     statement: String.raw`Montrer que l’équation $x^3+x-1=0$ admet une unique solution réelle $\alpha$, puis justifier que $0<\alpha<1$.`,
     hint: "Étudie les variations de f(x) = x³ + x − 1, puis applique le théorème des valeurs intermédiaires sur [0, 1].",
-    solution: [
-      {
-        title: "Stricte monotonie",
-        text: String.raw`La fonction $f$ est polynomiale donc dérivable, et $f'(x)=3x^2+1>0$ pour tout réel $x$. Elle est strictement croissante sur $\mathbb{R}$ : il y a au plus une racine.`,
-      },
-      {
-        title: "Existence sur [0, 1]",
-        text: String.raw`On a $f(0)=-1<0$ et $f(1)=1>0$. Comme $f$ est continue sur $[0,1]$, le théorème des valeurs intermédiaires fournit une racine dans $]0,1[$. L’unicité vient de la stricte croissance.`,
-      },
-    ],
-    answer: String.raw`\alpha\in]0,1[\ \text{unique}`,
     tags: ["continuité", "TVI", "monotonie"],
     reference: true,
     verified: true,
@@ -149,18 +98,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Une relation de Bézout, un inverse, et un réflexe pour les congruences.",
     statement: String.raw`Déterminer un entier $u$ tel que $7u\equiv 1\pmod{19}$, puis résoudre $7x\equiv 5\pmod{19}$.`,
     hint: "Applique l’algorithme d’Euclide à 19 et 7 pour obtenir une relation de Bézout.",
-    solution: [
-      {
-        title: "Euclide et Bézout",
-        text: String.raw`On écrit $19=2\times 7+5$, $7=1\times 5+2$, $5=2\times 2+1$. En remontant : $1=5-2\times 2=5-2(7-5)=3\times 5-2\times 7=3(19-2\times 7)-2\times 7$.`,
-        equation: String.raw`1=3\times 19-8\times 7`,
-      },
-      {
-        title: "Inverse et résolution",
-        text: String.raw`Ainsi $-8\equiv 11\pmod{19}$ est l’inverse de $7$. En multipliant $7x\equiv 5$ par $11$, on obtient $x\equiv 55\equiv 17\pmod{19}$.`,
-      },
-    ],
-    answer: String.raw`u\equiv 11\pmod{19},\qquad x\equiv 17\pmod{19}`,
     tags: ["arithmétique", "Bézout", "congruences"],
     reference: true,
     verified: true,
@@ -179,17 +116,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "La première démonstration de groupe, à savoir rédiger sans faute.",
     statement: String.raw`Soient $(G,*)$ et $(H,\star)$ deux groupes et $\varphi:G\to H$ un morphisme. Montrer que $\varphi(e_G)=e_H$ et que $\varphi(x^{-1})=\varphi(x)^{-1}$ pour tout $x\in G$.`,
     hint: "Évalue φ(e_G * e_G) de deux façons, puis utilise l’unicité de l’inverse dans H.",
-    solution: [
-      {
-        title: "Image du neutre",
-        text: String.raw`Comme $e_G*e_G=e_G$, on a $\varphi(e_G)\star\varphi(e_G)=\varphi(e_G)$. En multipliant par l’inverse de $\varphi(e_G)$ dans $H$, il vient $\varphi(e_G)=e_H$.`,
-      },
-      {
-        title: "Image de l’inverse",
-        text: String.raw`On calcule $\varphi(x)\star\varphi(x^{-1})=\varphi(x*x^{-1})=\varphi(e_G)=e_H$. Par unicité de l’inverse dans le groupe $H$, $\varphi(x^{-1})$ est l’inverse de $\varphi(x)$.`,
-      },
-    ],
-    answer: String.raw`\varphi(e_G)=e_H\ \text{et}\ \varphi(x^{-1})=\varphi(x)^{-1}`,
     tags: ["groupes", "morphismes"],
     reference: true,
     verified: true,
@@ -208,18 +134,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Un calcul de commutateur qui devient un outil de réduction.",
     statement: String.raw`Soit $D=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$ avec les $\lambda_i$ deux à deux distincts. Montrer qu’une matrice $A\in\mathrm{M}_n(\mathbb{K})$ commute avec $D$ si et seulement si $A$ est diagonale.`,
     hint: "Écris le coefficient (i, j) de AD − DA : il vaut (λ_j − λ_i)a_{ij}.",
-    solution: [
-      {
-        title: "Calcul du commutateur",
-        text: String.raw`Le coefficient d’indice $(i,j)$ de $AD-DA$ est $a_{ij}\lambda_j-\lambda_i a_{ij}=(\lambda_j-\lambda_i)a_{ij}$.`,
-        equation: String.raw`(AD-DA)_{ij}=(\lambda_j-\lambda_i)a_{ij}`,
-      },
-      {
-        title: "Conclusion",
-        text: String.raw`Si $AD=DA$, alors pour $i\ne j$ on a $\lambda_j-\lambda_i\ne 0$, donc $a_{ij}=0$. La matrice $A$ est bien diagonale. La réciproque est immédiate : deux matrices diagonales commutent.`,
-      },
-    ],
-    answer: String.raw`AD=DA\iff A\ \text{est diagonale}`,
     tags: ["matrices", "commutant", "diagonalisation"],
     reference: true,
     verified: true,
@@ -238,17 +152,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Conjugaison, multiplicité et factorisation sur R.",
     statement: String.raw`Soit $P\in\mathbb{R}[X]$. Montrer que si $z\in\mathbb{C}$ est racine de $P$ de multiplicité $m$, alors $\overline{z}$ est aussi racine de $P$ de multiplicité $m$.`,
     hint: "Écris P = (X − z)^m Q avec Q(z) ≠ 0, puis conjugue les coefficients et évalue en z̄.",
-    solution: [
-      {
-        title: "Conjugaison de la factorisation",
-        text: String.raw`On factorise $P=(X-z)^m Q(X)$ dans $\mathbb{C}[X]$ avec $Q(z)\ne 0$. Comme les coefficients de $P$ sont réels, $P=\overline{P}= (X-\overline{z})^m\,\overline{Q}(X)$ où $\overline{Q}$ désigne le polynôme obtenu en conjuguant les coefficients.`,
-      },
-      {
-        title: "Multiplicité",
-        text: String.raw`On a $\overline{Q}(\overline{z})=\overline{Q(z)}\ne 0$. Ainsi $\overline{z}$ est racine de multiplicité exactement $m$. En particulier, si $z\notin\mathbb{R}$, le facteur $(X-z)(X-\overline{z})=X^2-2\operatorname{Re}(z)X+|z|^2$ est un facteur réel.`,
-      },
-    ],
-    answer: String.raw`\overline{z}\ \text{racine de même multiplicité }m`,
     tags: ["polynômes", "complexes"],
     reference: true,
     verified: true,
@@ -267,18 +170,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Une récurrence d’intégrales qui tombe en trois lignes.",
     statement: String.raw`Pour $n\in\mathbb{N}$, on pose $\displaystyle I_n=\int_0^1 x^n e^x\,dx$. Calculer $I_0$ et établir une relation entre $I_n$ et $I_{n-1}$ pour $n\ge 1$.`,
     hint: "Intègre par parties en dérivant x^n et en primitivant e^x.",
-    solution: [
-      {
-        title: "Calcul de I₀",
-        text: String.raw`Une primitive de $e^x$ est $e^x$, donc $I_0=e-1$.`,
-      },
-      {
-        title: "Intégration par parties",
-        text: String.raw`Pour $n\ge 1$, on pose $u=x^n$ et $v'=e^x$. Les fonctions sont de classe $\mathcal C^1$ sur $[0,1]$ :`,
-        equation: String.raw`I_n=\bigl[x^n e^x\bigr]_0^1-n\int_0^1 x^{n-1}e^x\,dx=e-nI_{n-1}`,
-      },
-    ],
-    answer: String.raw`I_0=e-1,\qquad I_n=e-nI_{n-1}`,
     tags: ["intégration", "IPP", "récurrence"],
     reference: true,
     verified: true,
@@ -297,18 +188,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Compter les succès avec des indicatrices, même quand tout est corrélé.",
     statement: String.raw`On lance $n$ boules indépendamment dans $m$ urnes. Soit $X$ le nombre d’urnes vides. Exprimer $\mathbb{E}(X)$ à l’aide d’indicatrices.`,
     hint: "Introduis I_j valant 1 si l’urne j est vide, puis applique la linéarité de l’espérance.",
-    solution: [
-      {
-        title: "Indicatrices",
-        text: String.raw`Pour chaque urne $j$, soit $I_j$ l’indicatrice de l’événement « l’urne $j$ est vide ». Alors $X=\sum_{j=1}^m I_j$.`,
-      },
-      {
-        title: "Espérance",
-        text: String.raw`La probabilité que l’urne $j$ reste vide est $\left(\frac{m-1}{m}\right)^n$ : chaque boule doit éviter cette urne. Par linéarité, sans aucune hypothèse d’indépendance entre les $I_j$,`,
-        equation: String.raw`\mathbb{E}(X)=m\left(1-\frac1m\right)^n`,
-      },
-    ],
-    answer: String.raw`\mathbb{E}(X)=m\left(1-\frac1m\right)^n`,
     tags: ["probabilités", "indicatrices", "espérance"],
     reference: true,
     verified: true,
@@ -327,17 +206,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Quand l’inégalité devient une égalité : colinéarité.",
     statement: String.raw`Dans un espace préhilbertien réel $E$, montrer que $|\langle x,y\rangle|=\|x\|\,\|y\|$ si et seulement si $x$ et $y$ sont colinéaires.`,
     hint: "Si y ≠ 0, considère le polynôme P(t)=‖x+ty‖² et exploite son discriminant.",
-    solution: [
-      {
-        title: "Polynôme du second degré",
-        text: String.raw`Pour $t\in\mathbb{R}$, $\|x+ty\|^2=\|x\|^2+2t\langle x,y\rangle+t^2\|y\|^2\ge 0$. Si $y\ne 0$, ce trinôme est de discriminant réduit $\langle x,y\rangle^2-\|x\|^2\|y\|^2\le 0$, d’où Cauchy-Schwarz.`,
-      },
-      {
-        title: "Égalité",
-        text: String.raw`Il y a égalité si et seulement si le discriminant est nul, donc si le trinôme s’annule pour un certain $t$, c’est-à-dire $x+ty=0$. Ainsi $x$ et $y$ sont colinéaires. Le cas $y=0$ est immédiat.`,
-      },
-    ],
-    answer: String.raw`|\langle x,y\rangle|=\|x\|\,\|y\|\iff x,y\ \text{colinéaires}`,
     tags: ["produit scalaire", "Cauchy-Schwarz"],
     reference: true,
     verified: true,
@@ -356,18 +224,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Un ordre suffisant, pas un ordre de trop.",
     statement: String.raw`Déterminer la limite en $0$ de $\displaystyle \frac{\sin x-x}{x^3}$.`,
     hint: "Écris le développement limité de sin x à l’ordre 3.",
-    solution: [
-      {
-        title: "Développement limité",
-        text: String.raw`Au voisinage de $0$, $\sin x=x-\frac{x^3}{6}+o(x^3)$.`,
-        equation: String.raw`\frac{\sin x-x}{x^3}=\frac{-\frac{x^3}{6}+o(x^3)}{x^3}=-\frac16+o(1)`,
-      },
-      {
-        title: "Limite",
-        text: String.raw`La fonction admet donc une limite finie en $0$, égale à $-1/6$.`,
-      },
-    ],
-    answer: String.raw`-\frac16`,
     tags: ["développements limités", "limites"],
     reference: true,
     verified: true,
@@ -386,17 +242,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Relier injectivité, surjectivité et dimension sans calculer de matrice.",
     statement: String.raw`Soit $u\in\mathcal L(E)$ avec $\dim E=n$. Montrer que $u$ est injective si et seulement si $u$ est surjective.`,
     hint: "Utilise le théorème du rang et le fait que ker u = {0} équivaut à dim ker u = 0.",
-    solution: [
-      {
-        title: "Théorème du rang",
-        text: String.raw`On sait que $\dim E=\dim\ker u+\dim\operatorname{Im}u$, donc $\dim\ker u=n-\operatorname{rg}(u)$.`,
-      },
-      {
-        title: "Équivalence",
-        text: String.raw`$u$ est injective si et seulement si $\ker u=\{0\}$, c’est-à-dire $\operatorname{rg}(u)=n$, ce qui équivaut à $\operatorname{Im}u=E$. Ainsi injectivité et surjectivité sont équivalentes en dimension finie.`,
-      },
-    ],
-    answer: String.raw`u\ \text{injective}\iff u\ \text{surjective}`,
     tags: ["algèbre linéaire", "rang"],
     reference: true,
     verified: true,
@@ -415,18 +260,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Permutations avec répétitions : le piège des lettres identiques.",
     statement: String.raw`Combien de mots de 10 lettres peut-on former avec les lettres du mot « STATISTIQUE » ?`,
     hint: "Le mot contient 10 lettres dont certaines se répètent : divise par les factorielles des multiplicités.",
-    solution: [
-      {
-        title: "Multiplicités",
-        text: String.raw`Les lettres sont S (2), T (3), A (1), I (2), Q (1), U (1), E (1) : total $10$ lettres.`,
-      },
-      {
-        title: "Permutations",
-        text: String.raw`Si les lettres étaient toutes distinctes, il y aurait $10!$ arrangements. On divise par les permutations des lettres identiques : $2!$ pour S, $3!$ pour T et $2!$ pour I.`,
-        equation: String.raw`\frac{10!}{2!\,3!\,2!}=151200`,
-      },
-    ],
-    answer: String.raw`\frac{10!}{2!\,3!\,2!}=151\,200`,
     tags: ["dénombrement", "permutations"],
     reference: true,
     verified: true,
@@ -445,18 +278,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "L’astuce du +1 qui transforme une somme en télescope.",
     statement: String.raw`Calculer $\displaystyle\sum_{k=1}^{n} k\cdot k!$ pour tout $n\ge 1$.`,
     hint: "Remarque que k·k! = (k+1−1)k! = (k+1)! − k!.",
-    solution: [
-      {
-        title: "Réécriture",
-        text: String.raw`On écrit $k\cdot k!=(k+1-1)k!=(k+1)!-k!$. La somme est alors télescopique.`,
-      },
-      {
-        title: "Télescopage",
-        text: String.raw`Les termes se simplifient deux à deux : $\sum_{k=1}^n((k+1)!-k!)=(n+1)!-1$.`,
-        equation: String.raw`\sum_{k=1}^{n}k\cdot k!=(n+1)!-1`,
-      },
-    ],
-    answer: String.raw`(n+1)!-1`,
     tags: ["sommes", "télescopage"],
     reference: true,
     verified: true,
@@ -479,21 +300,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Point fixe complexe, suite auxiliaire, puis limite.",
     statement: String.raw`Soit $(u_n)$ définie par $u_0=0$ et $u_{n+1}=\dfrac{u_n+2}{u_n+1}$. Montrer que $(u_n)$ est bien définie et déterminer sa limite.`,
     hint: "Cherche les points fixes de f(x)=(x+2)/(x+1), puis étudie la suite v_n=(u_n−α)/(u_n−β).",
-    solution: [
-      {
-        title: "Points fixes",
-        text: String.raw`L’équation $x=\frac{x+2}{x+1}$ équivaut à $x^2=2$, de racines $\pm\sqrt2$. La fonction $f$ est définie et positive sur $[0,+\infty[$, donc la suite reste positive et bien définie.`,
-      },
-      {
-        title: "Suite auxiliaire",
-        text: String.raw`On pose $v_n=\frac{u_n-\sqrt2}{u_n+\sqrt2}$. Un calcul donne $v_{n+1}=\frac{1-\sqrt2}{1+\sqrt2}v_n$, donc $|v_{n+1}|<|v_n|$ et $v_n\to 0$.`,
-      },
-      {
-        title: "Limite",
-        text: String.raw`Comme $v_n\to 0$ et $u_n=\sqrt2\,\frac{1+v_n}{1-v_n}$, on obtient $u_n\to\sqrt2$.`,
-      },
-    ],
-    answer: String.raw`u_n\to\sqrt2`,
     tags: ["suites", "homographique"],
     reference: true,
     verified: true,
@@ -512,17 +318,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Traduire un déterminant nul en relation de dépendance.",
     statement: String.raw`Soient $u,v,w$ trois vecteurs de $\mathbb{R}^3$. Montrer que $\det(u,v,w)=0$ si et seulement si la famille $(u,v,w)$ est liée.`,
     hint: "Le déterminant est l’unique forme trilinéaire alternée qui vaut 1 sur la base canonique.",
-    solution: [
-      {
-        title: "Sens direct",
-        text: String.raw`Si la famille est liée, par exemple $w=\alpha u+\beta v$, la multilinéarité et l’alternance donnent $\det(u,v,w)=\alpha\det(u,v,u)+\beta\det(u,v,v)=0$.`,
-      },
-      {
-        title: "Réciproque",
-        text: String.raw`Si la famille est libre, c’est une base de $\mathbb{R}^3$. La matrice de passage $P$ est inversible et $\det(u,v,w)=\det(P)\ne 0$. Contraposée : un déterminant nul impose que la famille soit liée.`,
-      },
-    ],
-    answer: String.raw`\det(u,v,w)=0\iff (u,v,w)\ \text{liée}`,
     tags: ["déterminants", "bases"],
     reference: true,
     verified: true,
@@ -541,17 +336,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Encadrer une somme par deux intégrales, puis conclure.",
     statement: String.raw`Montrer que la série harmonique $\sum 1/n$ diverge et établir que $\displaystyle\sum_{k=1}^{n}\frac1k=\ln n+O(1)$.`,
     hint: "Compare 1/k à l’intégrale de 1/x sur [k, k+1] ou [k−1, k].",
-    solution: [
-      {
-        title: "Encadrement intégral",
-        text: String.raw`La fonction $x\mapsto 1/x$ est décroissante sur $[1,+\infty[$. Pour $k\ge 2$, $\int_k^{k+1}\frac{dx}{x}\le\frac1k\le\int_{k-1}^{k}\frac{dx}{x}$.`,
-      },
-      {
-        title: "Somme et divergence",
-        text: String.raw`En sommant de $k=2$ à $n$, on obtient $\ln(n+1)-\ln 2\le H_n-1\le\ln n$. Ainsi $H_n=\ln n+O(1)$ et la suite des sommes partielles tend vers $+\infty$.`,
-      },
-    ],
-    answer: String.raw`H_n=\ln n+O(1)\ \text{et}\ \sum\frac1n\ \text{diverge}`,
     tags: ["séries", "comparaison intégrale"],
     reference: true,
     verified: true,
@@ -570,18 +354,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Dérivées partielles, point critique et lecture de la nature.",
     statement: String.raw`Déterminer les points critiques de $f(x,y)=x^2+y^2-2x-4y$ sur $\mathbb{R}^2$ et préciser leur nature.`,
     hint: "Résous ∂f/∂x = 0 et ∂f/∂y = 0, puis complète les carrés.",
-    solution: [
-      {
-        title: "Points critiques",
-        text: String.raw`Les dérivées partielles sont $\partial_x f=2x-2$ et $\partial_y f=2y-4$. Elles s’annulent uniquement en $(1,2)$.`,
-      },
-      {
-        title: "Nature",
-        text: String.raw`On écrit $f(x,y)=(x-1)^2+(y-2)^2-5$. Le point $(1,2)$ est donc un minimum global strict, de valeur $-5$.`,
-        equation: String.raw`f(x,y)+5=(x-1)^2+(y-2)^2\ge 0`,
-      },
-    ],
-    answer: String.raw`(1,2)\ \text{minimum global},\ f(1,2)=-5`,
     tags: ["deux variables", "optimisation"],
     reference: true,
     verified: true,
@@ -604,17 +376,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Reconnaître un polynôme annulateur et conclure sans calculer le déterminant.",
     statement: String.raw`Soit $A\in\mathrm{M}_n(\mathbb{C})$ vérifiant $A^2-3A+2I_n=0$. Montrer que $A$ est diagonalisable et que ses valeurs propres appartiennent à $\{1,2\}$.`,
     hint: "Le polynôme X² − 3X + 2 = (X−1)(X−2) est annulateur, scindé à racines simples.",
-    solution: [
-      {
-        title: "Spectre",
-        text: String.raw`Si $Ax=\lambda x$ avec $x\ne 0$, alors $(\lambda^2-3\lambda+2)x=0$, donc $\lambda\in\{1,2\}$.`,
-      },
-      {
-        title: "Diagonalisabilité",
-        text: String.raw`Le polynôme $P=(X-1)(X-2)$ est annulateur et scindé à racines simples. Le cours assure alors que $A$ est diagonalisable : c’est le critère du polynôme annulateur.`,
-      },
-    ],
-    answer: String.raw`A\ \text{diagonalisable},\ \operatorname{Sp}(A)\subset\{1,2\}`,
     tags: ["réduction", "polynôme annulateur"],
     reference: true,
     verified: true,
@@ -633,17 +394,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Lire trace et déterminant dans le polynôme caractéristique.",
     statement: String.raw`Soit $A\in\mathrm{M}_n(\mathbb{C})$. Exprimer $\operatorname{tr}(A)$ et $\det(A)$ en fonction des valeurs propres de $A$ comptées avec multiplicité.`,
     hint: "Compare le polynôme caractéristique χ_A(X)=det(XI−A) à sa forme factorisée.",
-    solution: [
-      {
-        title: "Polynôme caractéristique",
-        text: String.raw`En développant $\det(XI_n-A)$, le coefficient de $X^{n-1}$ vaut $-\operatorname{tr}(A)$ et le terme constant vaut $\det(-A)=(-1)^n\det(A)$.`,
-      },
-      {
-        title: "Forme factorisée",
-        text: String.raw`D’autre part $\chi_A(X)=\prod_{\lambda\in\operatorname{Sp}(A)}(X-\lambda)^{m_\lambda}$. En identifiant les coefficients, on obtient $\operatorname{tr}(A)=\sum m_\lambda\lambda$ et $\det(A)=\prod\lambda^{m_\lambda}$.`,
-      },
-    ],
-    answer: String.raw`\operatorname{tr}(A)=\sum m_\lambda\lambda,\quad \det(A)=\prod\lambda^{m_\lambda}`,
     tags: ["valeurs propres", "trace", "déterminant"],
     reference: true,
     verified: true,
@@ -662,18 +412,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Dériver la somme, reconnaître une série géométrique, intégrer.",
     statement: String.raw`Déterminer le rayon de convergence et la somme de la série entière $\displaystyle\sum_{n\ge 1}\frac{x^n}{n}$.`,
     hint: "Le rayon vaut 1 ; dérive la somme sur ]−1,1[ puis intègre en tenant compte de la valeur en 0.",
-    solution: [
-      {
-        title: "Rayon de convergence",
-        text: String.raw`Par le critère de d’Alembert, $\left|\frac{a_{n+1}}{a_n}\right|=\frac{n}{n+1}\to 1$, donc $R=1$.`,
-      },
-      {
-        title: "Somme",
-        text: String.raw`Sur $]-1,1[$, la somme $S$ est dérivable et $S'(x)=\sum_{n\ge1}x^{n-1}=\frac{1}{1-x}$. Comme $S(0)=0$, on intègre : $S(x)=-\ln(1-x)$.`,
-        equation: String.raw`\sum_{n\ge1}\frac{x^n}{n}=-\ln(1-x),\quad |x|<1`,
-      },
-    ],
-    answer: String.raw`R=1,\qquad \sum_{n\ge1}\frac{x^n}{n}=-\ln(1-x)\ \text{pour}\ |x|<1`,
     tags: ["séries entières", "logarithme"],
     reference: true,
     verified: true,
@@ -692,18 +430,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Simple convergence contre convergence uniforme : calculer le sup.",
     statement: String.raw`Pour $n\in\mathbb{N}$, on pose $f_n(x)=x(1-x)^n$ sur $[0,1]$. Étudier la convergence simple de $(f_n)$, puis sa convergence uniforme sur $[0,1]$.`,
     hint: "La limite simple est la fonction nulle. Pour le sup, dérive f_n ou utilise l’inégalité (1−x)^n ≤ 1/(n x) quand x > 0.",
-    solution: [
-      {
-        title: "Convergence simple",
-        text: String.raw`Pour $x=0$ ou $x=1$, $f_n(x)=0$. Pour $x\in]0,1[$, $(1-x)^n\to 0$, donc $f_n(x)\to 0$. La limite simple est la fonction nulle.`,
-      },
-      {
-        title: "Convergence uniforme",
-        text: String.raw`Sur $]0,1]$, $f_n(x)\ge 0$. Le maximum de $f_n$ s’obtient en annulant $f_n'(x)=(1-x)^{n-1}(1-(n+1)x)$, donc en $x=1/(n+1)$. La valeur maximale vaut $\frac{1}{n+1}\left(\frac{n}{n+1}\right)^n\to 0$.`,
-        equation: String.raw`\|f_n\|_\infty=\frac{1}{n+1}\left(\frac{n}{n+1}\right)^n\to 0`,
-      },
-    ],
-    answer: String.raw`f_n\to 0\ \text{uniformément sur}\ [0,1]`,
     tags: ["suites de fonctions", "convergence uniforme"],
     reference: true,
     verified: true,
@@ -722,21 +448,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Le grand classique : passer en polaire dans un quart de disque.",
     statement: String.raw`Justifier la convergence de $\displaystyle I=\int_0^{+\infty}e^{-x^2}\,dx$ et montrer que $I=\dfrac{\sqrt\pi}{2}$.`,
     hint: "La convergence est immédiate par comparaison. Pour la valeur, calcule I² sur un carré puis passe en coordonnées polaires et encadre par des quarts de disques.",
-    solution: [
-      {
-        title: "Convergence",
-        text: String.raw`La fonction $x\mapsto e^{-x^2}$ est positive et continue sur $[0,+\infty[$. Pour $x\ge 1$, $e^{-x^2}\le e^{-x}$, intégrable sur $[1,+\infty[$. L’intégrale converge.`,
-      },
-      {
-        title: "Calcul de I²",
-        text: String.raw`Par Fubini sur les carrés $[0,R]^2$, $I_R^2=\iint_{[0,R]^2}e^{-(x^2+y^2)}\,dx\,dy$. En polaires, l’intégrande devient $e^{-r^2}r$. En encadrant le carré par deux quarts de disques de rayons $R$ et $R\sqrt2$, on obtient $\frac\pi4(1-e^{-R^2})\le I_R^2\le\frac\pi4(1-e^{-2R^2})$.`,
-      },
-      {
-        title: "Passage à la limite",
-        text: String.raw`Quand $R\to+\infty$, le théorème des gendarmes donne $I^2=\frac\pi4$. Comme $I>0$, on conclut $I=\frac{\sqrt\pi}{2}$.`,
-      },
-    ],
-    answer: String.raw`\int_0^{+\infty}e^{-x^2}\,dx=\frac{\sqrt\pi}{2}`,
     tags: ["intégrales généralisées", "Gauss", "polaires"],
     reference: true,
     verified: true,
@@ -755,18 +466,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "La propriété qui caractérise la loi géométrique.",
     statement: String.raw`Soit $X$ une variable aléatoire de loi géométrique de paramètre $p\in]0,1[$, c’est-à-dire $\mathbb{P}(X=k)=(1-p)^{k-1}p$ pour $k\ge 1$. Montrer que pour tous $m,n\ge 0$, $\mathbb{P}(X>m+n\mid X>m)=\mathbb{P}(X>n)$.`,
     hint: "Calcule P(X > n) = (1−p)^n puis utilise la définition de la probabilité conditionnelle.",
-    solution: [
-      {
-        title: "Queue de distribution",
-        text: String.raw`Pour $n\ge 0$, $\mathbb{P}(X>n)=\sum_{k=n+1}^{+\infty}(1-p)^{k-1}p=(1-p)^n$.`,
-      },
-      {
-        title: "Conditionnement",
-        text: String.raw`Comme $X>m+n$ implique $X>m$,`,
-        equation: String.raw`\mathbb{P}(X>m+n\mid X>m)=\frac{\mathbb{P}(X>m+n)}{\mathbb{P}(X>m)}=\frac{(1-p)^{m+n}}{(1-p)^m}=(1-p)^n=\mathbb{P}(X>n)`,
-      },
-    ],
-    answer: String.raw`\mathbb{P}(X>m+n\mid X>m)=\mathbb{P}(X>n)`,
     tags: ["probabilités", "loi géométrique"],
     reference: true,
     verified: true,
@@ -785,17 +484,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Trouver les points critiques puis trancher avec la matrice hessienne.",
     statement: String.raw`Déterminer les points critiques de $f(x,y)=x^3+y^3-3xy$ et préciser leur nature.`,
     hint: "Résous le système 3x² = 3y, 3y² = 3x, puis calcule la hessienne aux points trouvés.",
-    solution: [
-      {
-        title: "Points critiques",
-        text: String.raw`On a $\partial_x f=3x^2-3y$ et $\partial_y f=3y^2-3x$. Le système donne $y=x^2$ et $x^4=x$, donc $x\in\{0,1\}$ (ou $x$ racine de $x^3=1$ réelle, donc $x=1$). Les points critiques réels sont $(0,0)$ et $(1,1)$.`,
-      },
-      {
-        title: "Hessienne",
-        text: String.raw`La hessienne vaut $H=\begin{pmatrix}6x&-3\\-3&6y\end{pmatrix}$. En $(0,0)$, $\det H=-9<0$ : point col. En $(1,1)$, $H=\begin{pmatrix}6&-3\\-3&6\end{pmatrix}$ est définie positive, donc $(1,1)$ est un minimum local strict.`,
-      },
-    ],
-    answer: String.raw`(0,0)\ \text{col},\quad (1,1)\ \text{minimum local}`,
     tags: ["calcul différentiel", "hessienne"],
     reference: true,
     verified: true,
@@ -814,17 +502,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Le lien fondamental entre adjoint, noyau et image.",
     statement: String.raw`Soit $u$ un endomorphisme d’un espace euclidien $E$ et $u^*$ son adjoint. Montrer que $(\operatorname{Im}u)^\perp=\ker u^*$.`,
     hint: "Traduis y ∈ (Im u)⊥ par ⟨y, u(x)⟩ = 0 pour tout x, puis utilise la définition de l’adjoint.",
-    solution: [
-      {
-        title: "Définition de l’adjoint",
-        text: String.raw`Pour tous $x,y\in E$, $\langle u(x),y\rangle=\langle x,u^*(y)\rangle$.`,
-      },
-      {
-        title: "Équivalence",
-        text: String.raw`$y\in(\operatorname{Im}u)^\perp$ si et seulement si $\langle u(x),y\rangle=0$ pour tout $x$, c’est-à-dire $\langle x,u^*(y)\rangle=0$ pour tout $x$. Comme le produit scalaire est non dégénéré, cela équivaut à $u^*(y)=0$, soit $y\in\ker u^*$.`,
-      },
-    ],
-    answer: String.raw`(\operatorname{Im}u)^\perp=\ker u^*`,
     tags: ["adjoint", "orthogonalité"],
     reference: true,
     verified: true,
@@ -843,17 +520,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Comparer les normes usuelles sur R^n avec la bonne constante.",
     statement: String.raw`Sur $\mathbb{R}^n$, montrer que pour tout $x=(x_1,\dots,x_n)$, $\|x\|_\infty\le\|x\|_2\le\sqrt n\,\|x\|_\infty$.`,
     hint: "Majore chaque |x_i| par la norme euclidienne, puis somme les carrés.",
-    solution: [
-      {
-        title: "Première inégalité",
-        text: String.raw`Pour tout $i$, $|x_i|^2\le\sum_{j=1}^n|x_j|^2$, donc $|x_i|\le\|x\|_2$. En prenant le maximum sur $i$, $\|x\|_\infty\le\|x\|_2$.`,
-      },
-      {
-        title: "Seconde inégalité",
-        text: String.raw`Chaque $|x_i|\le\|x\|_\infty$, donc $\sum_{i=1}^n x_i^2\le n\|x\|_\infty^2$. En prenant la racine carrée, $\|x\|_2\le\sqrt n\,\|x\|_\infty$.`,
-      },
-    ],
-    answer: String.raw`\|x\|_\infty\le\|x\|_2\le\sqrt n\,\|x\|_\infty`,
     tags: ["normes", "topologie"],
     reference: true,
     verified: true,
@@ -876,17 +542,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Le théorème qui transforme un problème d’optimisation en géométrie.",
     statement: String.raw`Soit $F$ un sous-espace vectoriel de dimension finie d’un espace euclidien $E$, et $x\in E$. Montrer que le projeté orthogonal $p_F(x)$ réalise la distance de $x$ à $F$.`,
     hint: "Écris x − y = (x − p_F(x)) + (p_F(x) − y) et utilise le théorème de Pythagore.",
-    solution: [
-      {
-        title: "Orthogonalité",
-        text: String.raw`Par définition du projeté orthogonal, $x-p_F(x)\in F^\perp$. Pour tout $y\in F$, $p_F(x)-y\in F$, donc les deux vecteurs sont orthogonaux.`,
-      },
-      {
-        title: "Pythagore",
-        text: String.raw`Ainsi $\|x-y\|^2=\|x-p_F(x)\|^2+\|p_F(x)-y\|^2\ge\|x-p_F(x)\|^2$, avec égalité si et seulement si $y=p_F(x)$.`,
-      },
-    ],
-    answer: String.raw`\min_{y\in F}\|x-y\|=\|x-p_F(x)\|`,
     tags: ["projection", "euclidien"],
     reference: true,
     verified: true,
@@ -905,21 +560,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Théorème spectral, base orthonormée et calcul de puissance.",
     statement: String.raw`Diagonaliser dans une base orthonormée la matrice $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, puis calculer $A^n$ pour $n\ge 1$.`,
     hint: "A est symétrique réelle. Trouve ses vecteurs propres (1,1) et (1,−1), puis normalise-les.",
-    solution: [
-      {
-        title: "Valeurs et vecteurs propres",
-        text: String.raw`Le polynôme caractéristique est $\chi_A(X)=(2-X)^2-1=(1-X)(3-X)$. Les valeurs propres sont $1$ et $3$. Un vecteur propre pour $3$ est $(1,1)$, et pour $1$ est $(1,-1)$.`,
-      },
-      {
-        title: "Base orthonormée",
-        text: String.raw`On pose $e_1=\frac{1}{\sqrt2}(1,1)$ et $e_2=\frac{1}{\sqrt2}(1,-1)$. La matrice de passage $P$ est orthogonale et $P^TAP=\operatorname{diag}(3,1)$.`,
-      },
-      {
-        title: "Puissance",
-        text: String.raw`Comme $A=P\operatorname{diag}(3,1)P^T$, on obtient $A^n=P\operatorname{diag}(3^n,1)P^T$. En développant, $A^n=\frac12\begin{pmatrix}3^n+1&3^n-1\\3^n-1&3^n+1\end{pmatrix}$.`,
-      },
-    ],
-    answer: String.raw`A^n=\frac12\begin{pmatrix}3^n+1&3^n-1\\3^n-1&3^n+1\end{pmatrix}`,
     tags: ["théorème spectral", "matrices symétriques"],
     reference: true,
     verified: true,
@@ -938,18 +578,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Toute forme linéaire est continue en dimension finie, avec la bonne norme subordonnée.",
     statement: String.raw`Soit $\varphi:\mathbb{R}^n\to\mathbb{R}$ une forme linéaire. Montrer que $\varphi$ est continue et calculer sa norme subordonnée pour $\|\cdot\|_\infty$.`,
     hint: "Écris φ(x) = ∑ a_i x_i et majore par (∑|a_i|)‖x‖∞ ; teste ensuite sur un vecteur bien choisi.",
-    solution: [
-      {
-        title: "Majoration",
-        text: String.raw`Si $\varphi(x)=\sum_{i=1}^n a_i x_i$, alors $|\varphi(x)|\le\sum|a_i|\,|x_i|\le\left(\sum|a_i|\right)\|x\|_\infty$. Donc $\varphi$ est continue et $\|\varphi\|\le\sum|a_i|$.`,
-      },
-      {
-        title: "Égalité",
-        text: String.raw`Pour $i_0$ tel que $|a_{i_0}|=\max_i|a_i|$, choisissons $x$ avec $x_{i_0}=\operatorname{sgn}(a_{i_0})$ et les autres coordonnées nulles. Alors $\|x\|_\infty=1$ et $\varphi(x)=|a_{i_0}|$.`,
-        equation: String.raw`\|\varphi\|_{\infty\to\mathbb{R}}=\sum_{i=1}^n|a_i|`,
-      },
-    ],
-    answer: String.raw`\|\varphi\|=\sum_{i=1}^n|a_i|`,
     tags: ["normes", "continuité"],
     reference: true,
     verified: true,
@@ -968,18 +596,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Critère spécial des séries alternées : convergence et contrôle de l’erreur.",
     statement: String.raw`Montrer que la série $\sum_{n\ge1}\frac{(-1)^n}{n}$ converge et que son reste d’ordre $n$ vérifie $|R_n|\le\frac1{n+1}$.`,
     hint: "La suite 1/n est positive, décroissante et tend vers 0 : applique le critère spécial des séries alternées.",
-    solution: [
-      {
-        title: "Critère spécial",
-        text: String.raw`La suite $(1/n)$ est positive, décroissante et de limite nulle. Le critère spécial des séries alternées garantit la convergence de la série et la majoration du reste par la valeur absolue du premier terme négligé.`,
-        equation: String.raw`|R_n|\le\frac1{n+1}`,
-      },
-      {
-        title: "Remarque",
-        text: String.raw`Cette série converge mais pas absolument, puisque $\sum 1/n$ diverge. C’est l’exemple canonique de convergence semi-convergente.`,
-      },
-    ],
-    answer: String.raw`\text{Convergence et }|R_n|\le\frac1{n+1}`,
     tags: ["séries", "alternées"],
     reference: true,
     verified: true,
@@ -998,18 +614,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Justifier la dérivabilité avant de calculer F′(x).",
     statement: String.raw`Soit $\displaystyle F(x)=\int_0^{+\infty}\frac{e^{-xt}}{1+t}\,dt$ pour $x>0$. Montrer que $F$ est dérivable sur $]0,+\infty[$ et exprimer $F'(x)$.`,
     hint: "Domine la dérivée par rapport à x par une fonction intégrable sur [a,+∞[ pour tout a>0.",
-    solution: [
-      {
-        title: "Domination",
-        text: String.raw`Pour $x\in[a,+\infty[$ avec $a>0$, $\left|\frac{\partial}{\partial x}\frac{e^{-xt}}{1+t}\right|=\frac{te^{-xt}}{1+t}\le e^{-at}$, intégrable sur $[0,+\infty[$.`,
-      },
-      {
-        title: "Dérivation",
-        text: String.raw`Le théorème de dérivation sous le signe intégral s’applique sur $[a,+\infty[$ pour tout $a>0$, donc sur $]0,+\infty[$ :`,
-        equation: String.raw`F'(x)=-\int_0^{+\infty}\frac{t\,e^{-xt}}{1+t}\,dt`,
-      },
-    ],
-    answer: String.raw`F'(x)=-\int_0^{+\infty}\frac{t\,e^{-xt}}{1+t}\,dt`,
     tags: ["intégrales à paramètres", "domination"],
     reference: true,
     verified: true,
@@ -1028,17 +632,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Retrouver espérance et variance en dérivant la fonction génératrice.",
     statement: String.raw`Soit $X\sim\mathcal B(p)$. Déterminer sa fonction génératrice $G_X(t)=\mathbb{E}(t^X)$, puis retrouver $\mathbb{E}(X)$ et $\mathbb{V}(X)$.`,
     hint: "X prend les valeurs 0 et 1. Calcule G_X(1), G_X′(1) et G_X″(1).",
-    solution: [
-      {
-        title: "Fonction génératrice",
-        text: String.raw`$G_X(t)=(1-p)t^0+p t^1=1-p+pt$, définie sur $\mathbb{R}$.`,
-      },
-      {
-        title: "Moments",
-        text: String.raw`On a $G_X'(t)=p$ et $G_X''(t)=0$. Ainsi $\mathbb{E}(X)=G_X'(1)=p$ et $\mathbb{V}(X)=G_X''(1)+G_X'(1)-G_X'(1)^2=p-p^2=p(1-p)$.`,
-      },
-    ],
-    answer: String.raw`G_X(t)=1-p+pt,\quad \mathbb{E}(X)=p,\quad \mathbb{V}(X)=p(1-p)`,
     tags: ["probabilités", "fonction génératrice"],
     reference: true,
     verified: true,
@@ -1057,18 +650,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Un produit scalaire dérivé proprement pour étudier une norme.",
     statement: String.raw`Soit $f:\mathbb{R}\to E$ une fonction vectorielle dérivable dans un espace euclidien $E$. Montrer que $\|f\|$ est dérivable en tout $t$ où $f(t)\ne 0$, et calculer sa dérivée.`,
     hint: "Dérive la fonction réelle t ↦ ‖f(t)‖² = ⟨f(t), f(t)⟩, puis utilise la dérivée d’une racine.",
-    solution: [
-      {
-        title: "Dérivée du carré",
-        text: String.raw`La fonction $g(t)=\|f(t)\|^2=\langle f(t),f(t)\rangle$ est dérivable et $g'(t)=2\langle f(t),f'(t)\rangle$.`,
-      },
-      {
-        title: "Dérivée de la norme",
-        text: String.raw`Comme $g(t)>0$, la fonction $\sqrt g$ est dérivable et`,
-        equation: String.raw`\frac{d}{dt}\|f(t)\|=\frac{\langle f(t),f'(t)\rangle}{\|f(t)\|}`,
-      },
-    ],
-    answer: String.raw`(\|f\|)'=\dfrac{\langle f,f'\rangle}{\|f\|}`,
     tags: ["fonctions vectorielles", "norme"],
     reference: true,
     verified: true,
@@ -1087,18 +668,6 @@ export const MEDIL_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Solution homogène, solution particulière et condition initiale.",
     statement: String.raw`Résoudre sur $\mathbb{R}$ l’équation différentielle $y'(x)+y(x)=x$ avec la condition $y(0)=1$.`,
     hint: "Cherche une solution particulière affine y_p(x)=ax+b, puis ajoute la solution générale de l’équation homogène.",
-    solution: [
-      {
-        title: "Équation homogène",
-        text: String.raw`L’équation homogène $y'+y=0$ a pour solutions $y_h(x)=Ce^{-x}$ avec $C\in\mathbb{R}$.`,
-      },
-      {
-        title: "Solution particulière et condition initiale",
-        text: String.raw`En posant $y_p(x)=ax+b$, on obtient $a+ax+b=x$, donc $a=1$ et $b=-1$. La solution générale est $y(x)=x-1+Ce^{-x}$. La condition $y(0)=1$ donne $-1+C=1$, soit $C=2$.`,
-        equation: String.raw`y(x)=x-1+2e^{-x}`,
-      },
-    ],
-    answer: String.raw`y(x)=x-1+2e^{-x}`,
     tags: ["équations différentielles", "primitives"],
     reference: true,
     verified: true,

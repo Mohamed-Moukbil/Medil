@@ -35,7 +35,7 @@ export async function generateMetadata({
   const filters = parseProblemCatalogFilters(params, PRACTICE_PROBLEM_THEMES);
 
   return buildMetadata({
-    title: "Problèmes corrigés MPSI, MP, PCSI, PSI, MP2I, MPI, PC — Medil",
+    title: "Problèmes MPSI, MP, PCSI, PSI, MP2I, MPI, PC — Medil",
     description:
       "Problèmes de maths, physique et informatique pour toutes les filières : Medil, Alain Troesch (Louis-le-Grand), Bibmath, Exo7, Maths-France, CPGE Paradise, Dupuy de Lôme et Henri-IV. Filtres par source, filière, difficulté et thème.",
     path: "/problemes",
@@ -142,7 +142,7 @@ export default async function ProblemesPage({
                 <Icon name="book" /> {PRACTICE_PROBLEM_THEMES.length} thèmes
               </span>
               <span className="hero-meta-pill">
-                <Icon name="checkCircle" /> Corrigés inclus
+                <Icon name="book" /> Énoncés détaillés
               </span>
             </div>
             <div className="page-hero-deco page-hero-deco--sigma" aria-hidden="true">

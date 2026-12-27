@@ -52,7 +52,7 @@ export const PRACTICE_SOURCES: readonly PracticeSource[] = [
     mark: "B",
     tone: "peach",
     url: "https://www.bibmath.net/",
-    description: "Bibliothèque de mathématiques : exercices corrigés et problèmes classiques de CPGE.",
+    description: "Bibliothèque de mathématiques : exercices et problèmes classiques de CPGE.",
   },
   {
     id: "exo7",
@@ -70,7 +70,7 @@ export const PRACTICE_SOURCES: readonly PracticeSource[] = [
     mark: "MF",
     tone: "mint",
     url: "https://www.maths-france.fr/",
-    description: "Annales de concours, corrigés et fiches de synthèse en mathématiques pour la spé.",
+    description: "Annales de concours et fiches de synthèse en mathématiques pour la spé.",
   },
   {
     id: "troesch",
@@ -79,7 +79,7 @@ export const PRACTICE_SOURCES: readonly PracticeSource[] = [
     mark: "T",
     tone: "lilac",
     url: "http://alain.troesch.free.fr/problemesMPSI.html",
-    description: "Sélection de problèmes de mathématiques MPSI / MP2I d’Alain Troesch, avec corrigés en PDF.",
+    description: "Sélection de problèmes de mathématiques MPSI / MP2I d’Alain Troesch, au format PDF.",
   },
   {
     id: "cpge-paradise",
@@ -141,12 +141,6 @@ export const PRACTICE_DIFFICULTY_META: Record<
   },
 };
 
-export type PracticeExerciseStep = {
-  title: string;
-  text: string;
-  equation?: string;
-};
-
 export type PracticeExercise = {
   id: string;
   title: string;
@@ -161,8 +155,6 @@ export type PracticeExercise = {
   teaser: string;
   statement: string;
   hint?: string;
-  solution: readonly PracticeExerciseStep[];
-  answer?: string;
   tags?: readonly string[];
   url?: string;
   pdfUrl?: string;
@@ -188,13 +180,10 @@ export type PracticeProblem = {
   teaser: string;
   statement?: string;
   hint?: string;
-  solution: readonly PracticeExerciseStep[];
-  answer?: string;
   tags?: readonly string[];
   url?: string;
   pdfUrl?: string;
   pdfFile?: string;
-  hasCorrection?: boolean;
   reference?: boolean;
   verified?: boolean;
   kind?: "problem" | "pdf";

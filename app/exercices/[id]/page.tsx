@@ -51,7 +51,7 @@ export async function generateMetadata({
     description: toPlainText(
       exercise.teaser ??
         exercise.statement ??
-        `Exercice de ${exercise.subject} corrigé pas à pas, avec méthode et rédaction.`,
+        `Exercice de ${exercise.subject}, avec énoncé, indice et cours aligné.`,
     ),
     path: `/exercices/${encodeURIComponent(id)}`,
     type: "article",
@@ -152,44 +152,7 @@ function PracticeExerciseDetail({ exercise }: { exercise: PracticeExercise }) {
                   ) : null}
                 </div>
 
-                {exercise.solution.length > 0 ? (
-                  <div className="solution-panel practice-solution">
-                    <p className="eyebrow">
-                      <span className="eyebrow-dot" /> Correction guidée
-                    </p>
-                    <div className="full-solution">
-                      {exercise.solution.map((step, index) => (
-                        <div className="full-solution-step" key={index}>
-                          <span className="solution-step-number">
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                          <div>
-                            <h3>{step.title}</h3>
-                            <p dangerouslySetInnerHTML={{ __html: renderRichText(step.text) }} />
-                            {step.equation ? (
-                              <div className="solution-equation">
-                                <Tex expression={step.equation} display />
-                              </div>
-                            ) : null}
-                          </div>
-                        </div>
-                      ))}
-                      {exercise.answer ? (
-                        <div className="final-answer">
-                          <span>
-                            <Icon name="checkCircle" /> Réponse finale
-                          </span>
-                          <div>
-                            <Tex expression={exercise.answer} display />
-                          </div>
-                        </div>
-                      ) : null}
-                      <div className="solution-verified">
-                        <Icon name="checkCircle" /> Relu et vérifié par l’équipe Medil
-                      </div>
-                    </div>
-                  </div>
-                ) : (
+                {isSheet ? (
                   <div className="practice-sheet-note">
                     <Icon name="book" />
                     <div>
@@ -201,7 +164,7 @@ function PracticeExerciseDetail({ exercise }: { exercise: PracticeExercise }) {
                       </p>
                     </div>
                   </div>
-                )}
+                ) : null}
               </div>
             </div>
 
@@ -312,7 +275,7 @@ export default async function ExerciseDetailPage({
               name: practice.title,
               description: toPlainText(practice.teaser, 300),
               path: `/exercices/${encodeURIComponent(id)}`,
-              resourceType: "Exercice corrigé",
+              resourceType: "Exercice",
               subject: practice.subject,
               level: practice.levels.join(", "),
             }),
@@ -339,7 +302,7 @@ export default async function ExerciseDetailPage({
             name: exercise.title,
             description: toPlainText(exercise.teaser ?? exercise.statement, 300),
             path: `/exercices/${encodeURIComponent(id)}`,
-            resourceType: "Exercice corrigé",
+            resourceType: "Exercice",
             subject: exercise.subject,
             level: exercise.level,
           }),
@@ -402,44 +365,9 @@ export default async function ExerciseDetailPage({
                 </div>
                 {exercise.hint ? (
                   <div className="hint-box">
-                    <p>{exercise.hint}</p>
+                    <p dangerouslySetInnerHTML={{ __html: renderRichText(exercise.hint) }} />
                   </div>
                 ) : null}
-              </div>
-
-              <div className="solution-panel">
-                <div className="panel-label">
-                  <Icon name="sparkles" /> Correction guidée
-                </div>
-                <div className="full-solution">
-                  {exercise.solution.map((step, index) => (
-                    <div className="full-solution-step" key={index}>
-                      <span className="solution-step-number">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <div>
-                        <h3>{step.title}</h3>
-                        <p dangerouslySetInnerHTML={{ __html: renderRichText(step.text) }} />
-                        {step.equation ? (
-                          <div className="solution-equation">
-                            <Tex expression={step.equation} display />
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
-                  ))}
-                  <div className="final-answer">
-                    <span>
-                      <Icon name="checkCircle" /> Réponse finale
-                    </span>
-                    <div>
-                      <Tex expression={exercise.answer} display />
-                    </div>
-                  </div>
-                  <div className="solution-verified">
-                    <Icon name="checkCircle" /> Vérifié par un professeur de CPGE · 2 relectures
-                  </div>
-                </div>
               </div>
             </div>
           </div>

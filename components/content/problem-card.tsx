@@ -6,9 +6,9 @@ import type { TroeschProblem } from "@/lib/content/troesch-problems";
 /**
  * Carte d’un problème de la sélection d’Alain Troesch.
  *
- * Le numéro, le thème, la durée, la difficulté et la présence du corrigé sont
- * ceux relevés dans le sommaire et les PDF sources. Toute la carte ouvre la
- * fiche du problème.
+ * Le numéro, le thème, la durée, la difficulté et le format PDF sont ceux
+ * relevés dans le sommaire et les PDF sources. Toute la carte ouvre la fiche
+ * du problème.
  */
 export function ProblemCard({ problem }: { problem: TroeschProblem }) {
   const number = String(problem.number).padStart(2, "0");
@@ -46,11 +46,9 @@ export function ProblemCard({ problem }: { problem: TroeschProblem }) {
         <span>
           <Icon name="file" /> {problem.pages} page{problem.pages === 1 ? "" : "s"}
         </span>
-        {problem.hasCorrection ? (
-          <span>
-            <Icon name="checkCircle" /> Corrigé inclus
-          </span>
-        ) : null}
+        <span>
+          <Icon name="file" /> PDF source
+        </span>
       </div>
     </article>
   );

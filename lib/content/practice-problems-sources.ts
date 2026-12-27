@@ -16,17 +16,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Comparer à une série de Riemann et discuter selon α.",
     statement: String.raw`Déterminer les réels $\alpha>0$ pour lesquels la série $\displaystyle\sum_{n\ge1}\frac{\ln n}{n^\alpha}$ converge.`,
     hint: "Pour α > 1, compare à 1/n^β avec 1 < β < α. Pour α ≤ 1, compare à 1/n^α ou utilise la minoration ln n ≥ 1 pour n ≥ e.",
-    solution: [
-      {
-        title: "Cas α > 1",
-        text: String.raw`Choisissons $\beta$ tel que $1<\beta<\alpha$. Comme $\frac{\ln n}{n^\alpha}=\frac{\ln n}{n^{\alpha-\beta}}\cdot\frac1{n^\beta}$ et que $\frac{\ln n}{n^{\alpha-\beta}}\to0$, le terme général est négligeable devant $1/n^\beta$, dont la série converge. La série converge donc pour $\alpha>1$.`,
-      },
-      {
-        title: "Cas α ≤ 1",
-        text: String.raw`Pour $n\ge3$, $\ln n\ge1$, donc $\frac{\ln n}{n^\alpha}\ge\frac1{n^\alpha}$. Or $\sum1/n^\alpha$ diverge pour $\alpha\le1$ : par comparaison, la série diverge.`,
-      },
-    ],
-    answer: String.raw`\text{Convergence si et seulement si }\alpha>1`,
     tags: ["séries", "Riemann"],
     url: "https://www.bibmath.net/",
     reference: true,
@@ -46,17 +35,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Projecteur, rang et trace : relier trois invariants.",
     statement: String.raw`Soit $u$ un endomorphisme d’un espace de dimension finie vérifiant $u^2=u$. Montrer que $u$ est diagonalisable, que $\operatorname{tr}(u)=\operatorname{rg}(u)$ et que $\ker u\oplus\operatorname{Im}u=E$.`,
     hint: "Le polynôme X²−X = X(X−1) est annulateur scindé à racines simples. Pour la trace, utilise la diagonalisabilité et la dimension de l’image.",
-    solution: [
-      {
-        title: "Diagonalisabilité",
-        text: String.raw`Le polynôme $X^2-X$ est annulateur et scindé à racines simples. Le critère du polynôme annulateur donne que $u$ est diagonalisable, avec pour seules valeurs propres possibles $0$ et $1$.`,
-      },
-      {
-        title: "Trace et rang",
-        text: String.raw`Dans une base adaptée, la matrice de $u$ est $\operatorname{diag}(1,\dots,1,0,\dots,0)$ avec $\operatorname{rg}(u)$ fois le coefficient $1$. Sa trace vaut donc $\operatorname{rg}(u)$. On a aussi $E=\ker u\oplus\ker(u-\mathrm{Id})=\ker u\oplus\operatorname{Im}u$ car $u$ est un projecteur.`,
-      },
-    ],
-    answer: String.raw`u\ \text{diagonalisable},\quad \operatorname{tr}(u)=\operatorname{rg}(u)`,
     tags: ["projecteurs", "trace"],
     url: "https://www.bibmath.net/",
     reference: true,
@@ -76,17 +54,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Reconnaître une loi binomiale puis conditionner par un événement simple.",
     statement: String.raw`On lance $10$ fois une pièce équilibrée. Soit $X$ le nombre de « pile » obtenus. Calculer $\mathbb{P}(X=5)$, $\mathbb{E}(X)$ et $\mathbb{P}(X\ge1)$.`,
     hint: "X suit une loi binomiale B(10, 1/2). Utilise la formule du binôme et la linéarité de l’espérance.",
-    solution: [
-      {
-        title: "Loi de X",
-        text: String.raw`Les lancers sont indépendants et identiques : $X\sim\mathcal B(10,1/2)$. Donc $\mathbb{P}(X=5)=\binom{10}{5}2^{-10}=\frac{252}{1024}=\frac{63}{256}$.`,
-      },
-      {
-        title: "Espérance et événement",
-        text: String.raw`$\mathbb{E}(X)=np=5$. L’événement $X\ge1$ est le complémentaire de « aucun pile » : $\mathbb{P}(X\ge1)=1-\mathbb{P}(X=0)=1-2^{-10}=\frac{1023}{1024}$.`,
-      },
-    ],
-    answer: String.raw`\mathbb{P}(X=5)=\frac{63}{256},\quad \mathbb{E}(X)=5,\quad \mathbb{P}(X\ge1)=\frac{1023}{1024}`,
     tags: ["binomiale", "probabilités"],
     url: "https://www.bibmath.net/",
     reference: true,
@@ -106,18 +73,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Éléments simples, logarithme et arctangente : la recette complète.",
     statement: String.raw`Calculer $\displaystyle\int_1^2\frac{dx}{x(x+1)}$.`,
     hint: "Décompose 1/[x(x+1)] = 1/x − 1/(x+1).",
-    solution: [
-      {
-        title: "Décomposition en éléments simples",
-        text: String.raw`On vérifie que $\frac{1}{x(x+1)}=\frac1x-\frac{1}{x+1}$.`,
-      },
-      {
-        title: "Intégration",
-        text: String.raw`Une primitive est $\ln x-\ln(x+1)=\ln\frac{x}{x+1}$. En évaluant entre $1$ et $2$ : $\ln\frac23-\ln\frac12=\ln\frac43$.`,
-        equation: String.raw`\int_1^2\frac{dx}{x(x+1)}=\ln\frac43`,
-      },
-    ],
-    answer: String.raw`\ln\dfrac43`,
     tags: ["intégration", "fractions rationnelles"],
     url: "https://exo7.emath.fr/",
     reference: true,
@@ -137,17 +92,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Faire apparaître des zéros par opérations sur les colonnes.",
     statement: String.raw`Calculer le déterminant $D_n=\begin{vmatrix}1&1&\cdots&1\\1&2&\cdots&2\\\vdots&\vdots&\ddots&\vdots\\1&2&\cdots&n\end{vmatrix}$.`,
     hint: "Retranche la première colonne aux autres, ou la première ligne aux suivantes, pour faire apparaître une matrice triangulaire.",
-    solution: [
-      {
-        title: "Opérations sur les lignes",
-        text: String.raw`Pour $i$ de $n$ à $2$, on remplace $L_i$ par $L_i-L_{i-1}$. La matrice devient triangulaire inférieure avec des $1$ sur la première colonne et des $1$ sur la diagonale à partir de la deuxième ligne.`,
-      },
-      {
-        title: "Valeur",
-        text: String.raw`Le déterminant est le produit des termes diagonaux : $1\times1\times\cdots\times1=1$.`,
-      },
-    ],
-    answer: String.raw`D_n=1`,
     tags: ["déterminant", "matrices"],
     url: "https://exo7.emath.fr/",
     reference: true,
@@ -167,17 +111,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Suite définie par parité : deux valeurs d’adhérence et une sous-suite constante.",
     statement: String.raw`Étudier la suite $u_n=(-1)^n+\frac1n$ : montrer qu’elle est bornée, déterminer ses valeurs d’adhérence et conclure sur sa convergence.`,
     hint: "Sépare les termes pairs et impairs.",
-    solution: [
-      {
-        title: "Sous-suites",
-        text: String.raw`$u_{2k}=1+\frac1{2k}\to1$ et $u_{2k+1}=-1+\frac1{2k+1}\to-1$. La suite est bornée dans $[-2,2]$.`,
-      },
-      {
-        title: "Valeurs d’adhérence",
-        text: String.raw`Les sous-suites extraites convergentes ont pour limites $1$ ou $-1$ : ce sont les deux valeurs d’adhérence. La suite n’est pas convergente car deux sous-suites ont des limites différentes.`,
-      },
-    ],
-    answer: String.raw`\text{Valeurs d’adhérence : }-1\ \text{et}\ 1,\ \text{pas de convergence}`,
     tags: ["topologie", "suites"],
     url: "https://exo7.emath.fr/",
     reference: true,
@@ -197,17 +130,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Un classique des annales : calculer A^n par réduction ou polynôme minimal.",
     statement: String.raw`Soit $A=\begin{pmatrix}0&1\\1&1\end{pmatrix}$. Montrer que $A$ est diagonalisable sur $\mathbb{R}$ et exprimer $A^n$ à l’aide des nombres de Fibonacci.`,
     hint: "Le polynôme caractéristique est X²−X−1, à deux racines réelles distinctes. Diagonalise ou utilise la relation A²=A+I.",
-    solution: [
-      {
-        title: "Diagonalisation",
-        text: String.raw`Le polynôme caractéristique $\chi_A(X)=X^2-X-1$ a pour racines $\varphi=\frac{1+\sqrt5}{2}$ et $\psi=\frac{1-\sqrt5}{2}$, distinctes. Donc $A$ est diagonalisable sur $\mathbb{R}$.`,
-      },
-      {
-        title: "Puissance et Fibonacci",
-        text: String.raw`La relation $A^2=A+I$ entraîne par récurrence $A^n=F_nA+F_{n-1}I$ pour $n\ge1$, où $F_n$ est la suite de Fibonacci ($F_0=0,F_1=1$). On peut aussi écrire $A^n=P\operatorname{diag}(\varphi^n,\psi^n)P^{-1}$.`,
-      },
-    ],
-    answer: String.raw`A^n=F_nA+F_{n-1}I=\begin{pmatrix}F_{n-1}&F_n\\F_n&F_{n+1}\end{pmatrix}`,
     tags: ["annales", "réduction", "Fibonacci"],
     url: "https://www.maths-france.fr/",
     reference: true,
@@ -227,21 +149,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Dériver une intégrale à paramètre pour obtenir une équation différentielle.",
     statement: String.raw`Soit $\displaystyle F(x)=\int_0^{+\infty}e^{-t^2}\cos(xt)\,dt$. Montrer que $F$ est dérivable sur $\mathbb{R}$ et établir que $F'(x)=-\frac x2F(x)$, puis expliciter $F(x)$.`,
     hint: "Dérive sous le signe intégral, puis intègre par parties en utilisant la dérivée de e^{−t²}.",
-    solution: [
-      {
-        title: "Dérivabilité",
-        text: String.raw`Pour tout $x\in\mathbb{R}$, $\left|-t e^{-t^2}\sin(xt)\right|\le t e^{-t^2}$, intégrable sur $[0,+\infty[$. Le théorème de dérivation sous le signe intégral donne $F'(x)=-\int_0^{+\infty}t e^{-t^2}\sin(xt)\,dt$.`,
-      },
-      {
-        title: "Intégration par parties",
-        text: String.raw`En écrivant $t e^{-t^2}=-\frac12(e^{-t^2})'$ et en intégrant par parties, on obtient $F'(x)=-\frac x2\int_0^{+\infty}e^{-t^2}\cos(xt)\,dt=-\frac x2F(x)$.`,
-      },
-      {
-        title: "Solution",
-        text: String.raw`L’équation $F'=-\frac x2F$ donne $F(x)=F(0)e^{-x^2/4}$. Or $F(0)=\int_0^{+\infty}e^{-t^2}dt=\frac{\sqrt\pi}{2}$.`,
-      },
-    ],
-    answer: String.raw`F(x)=\frac{\sqrt\pi}{2}e^{-x^2/4}`,
     tags: ["annales", "intégrale à paramètre"],
     url: "https://www.maths-france.fr/",
     reference: true,
@@ -261,17 +168,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Amplitude complexe, résonance et facteur de qualité.",
     statement: String.raw`Un mobile de masse $m$ attaché à un ressort de raideur $k$ et soumis à un frottement fluide $f\dot x$ subit une force excitatrice $F_0\cos(\omega t)$. Établir l’amplitude $X_m(\omega)$ en régime sinusoïdal forcé et donner la pulsation de résonance.`,
     hint: "Utilise la notation complexe : (−mω² + jfω + k)X = F₀.",
-    solution: [
-      {
-        title: "Équation complexe",
-        text: String.raw`En régime forcé, $m\ddot x+f\dot x+kx=F_0\cos\omega t$. Avec $x=\operatorname{Re}(X e^{j\omega t})$, on obtient $(-m\omega^2+jf\omega+k)X=F_0$.`,
-      },
-      {
-        title: "Amplitude et résonance",
-        text: String.raw`Le module donne $X_m(\omega)=\frac{F_0}{\sqrt{(k-m\omega^2)^2+(f\omega)^2}}$. L’amplitude est maximale lorsque le dénominateur est minimal ; pour un amortissement faible, la résonance est proche de $\omega_0=\sqrt{k/m}$.`,
-      },
-    ],
-    answer: String.raw`X_m(\omega)=\frac{F_0}{\sqrt{(k-m\omega^2)^2+(f\omega)^2}}`,
     tags: ["oscillateur forcé", "résonance"],
     url: "https://cpge-paradise.com/",
     reference: true,
@@ -291,17 +187,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Deux isothermes, deux adiabatiques et le théorème de Carnot.",
     statement: String.raw`Décrire le cycle de Carnot d’un gaz parfait entre deux sources de températures $T_f$ (froide) et $T_c$ (chaude). Établir l’expression du rendement théorique maximal.`,
     hint: "Le cycle est réversible : sur les deux isothermes, Q_c = nRT_c ln(V_b/V_a) et Q_f = nRT_f ln(V_d/V_c). Les deux adiabatiques relient les rapports de volumes.",
-    solution: [
-      {
-        title: "Cycle",
-        text: String.raw`Le cycle de Carnot est composé de deux transformations isothermes réversibles (aux températures $T_c$ et $T_f$) et de deux transformations adiabatiques réversibles.`,
-      },
-      {
-        title: "Rendement",
-        text: String.raw`Sur un cycle réversible, le bilan entropique total est nul : $\frac{Q_c}{T_c}+\frac{Q_f}{T_f}=0$. Le travail fourni vaut $W=-(Q_c+Q_f)$ et le rendement $\eta=\frac{|W|}{Q_c}=1-\frac{T_f}{T_c}$.`,
-      },
-    ],
-    answer: String.raw`\eta_{\mathrm{Carnot}}=1-\frac{T_f}{T_c}`,
     tags: ["Carnot", "thermodynamique"],
     url: "https://cpge-paradise.com/",
     reference: true,
@@ -321,17 +206,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Intensité diffractée par une fente, minima et largeur angulaire.",
     statement: String.raw`Une fente de largeur $a$ est éclairée par une onde plane monochromatique de longueur d’onde $\lambda$ sous incidence normale. Donner l’expression de l’intensité diffractée en fonction de l’angle $\theta$ et la position des minima.`,
     hint: "L’amplitude résulte de la somme des contributions des points de la fente ; la différence de marche est δ = x sin θ.",
-    solution: [
-      {
-        title: "Amplitude diffractée",
-        text: String.raw`En intégrant les contributions des points de la fente, l’amplitude est proportionnelle à $\operatorname{sinc}\left(\frac{\pi a\sin\theta}{\lambda}\right)$.`,
-      },
-      {
-        title: "Intensité et minima",
-        text: String.raw`L’intensité vaut $I(\theta)=I_0\operatorname{sinc}^2\left(\frac{\pi a\sin\theta}{\lambda}\right)$. Les minima non nuls vérifient $\frac{\pi a\sin\theta}{\lambda}=k\pi$, soit $\sin\theta=k\frac{\lambda}{a}$ pour $k\in\mathbb{Z}^*$.`,
-      },
-    ],
-    answer: String.raw`I(\theta)=I_0\operatorname{sinc}^2\left(\frac{\pi a\sin\theta}{\lambda}\right),\quad \sin\theta=k\frac{\lambda}{a}`,
     tags: ["diffraction", "ondes"],
     url: "https://www.cpgedupuydelome.fr/",
     reference: true,
@@ -351,17 +225,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Premier algorithme, invariant de boucle et optimalité.",
     statement: String.raw`Écrire une fonction qui renvoie le maximum d’un tableau non vide d’entiers, prouver sa correction par invariant et justifier qu’aucun algorithme ne peut faire mieux qu’une comparaison par élément.`,
     hint: "Initialise le maximum au premier élément et parcours le tableau à partir du deuxième. L’invariant est que m est le maximum des éléments déjà parcourus.",
-    solution: [
-      {
-        title: "Algorithme",
-        text: String.raw`<code>def maximum(t):\n    m = t[0]\n    for x in t[1:]:\n        if x > m:\n            m = x\n    return m</code>`,
-      },
-      {
-        title: "Correction et optimalité",
-        text: String.raw`Invariant : après avoir traité $t[0..i]$, $m$ est le maximum de ce préfixe. Initialisation immédiate, hérédité par comparaison, terminaison quand tout le tableau est parcouru. Un élément jamais comparé pourrait être plus grand que le maximum trouvé : il faut au moins $n-1$ comparaisons, et l’algorithme en fait exactement $n-1$.`,
-      },
-    ],
-    answer: String.raw`\Theta(n)\ \text{comparaisons, optimal}`,
     tags: ["tableaux", "invariant"],
     url: "https://www.cpgedupuydelome.fr/",
     reference: true,
@@ -381,18 +244,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Calculer une somme double en échangeant l’ordre des sommations.",
     statement: String.raw`Calculer $\displaystyle S=\sum_{0\le i\le j\le n}\binom ij$ pour $n\in\mathbb{N}$.`,
     hint: "Échange l’ordre des sommes ou regroupe par j puis utilise ∑_{i=0}^j C(i,j)=0 sauf pour i=j... Vérifie plutôt la somme des C(i,j) pour j fixé : C(i,j)=0 si i<j.",
-    solution: [
-      {
-        title: "Réindexation",
-        text: String.raw`Pour $j$ fixé entre $0$ et $n$, la somme sur $i$ va de $j$ à $n$ : $\sum_{i=j}^n\binom ij$.`,
-      },
-      {
-        title: "Somme par colonne",
-        text: String.raw`On utilise la formule du hockey-stick : $\sum_{i=j}^n\binom ij=\binom{n+1}{j+1}$. En sommant sur $j$ de $0$ à $n$, on obtient $\sum_{j=0}^n\binom{n+1}{j+1}=2^{n+1}-1$.`,
-        equation: String.raw`S=\sum_{j=0}^n\binom{n+1}{j+1}=2^{n+1}-1`,
-      },
-    ],
-    answer: String.raw`S=2^{n+1}-1`,
     tags: ["binôme", "sommes"],
     url: "https://christophebertault.fr/cours-et-exercices/",
     reference: true,
@@ -412,17 +263,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Un raisonnement par Bézout pour montrer que deux entiers sont premiers entre eux.",
     statement: String.raw`Montrer que pour tout entier $n$, les entiers $3n+2$ et $5n+3$ sont premiers entre eux.`,
     hint: "Cherche une combinaison linéaire de 3n+2 et 5n+3 égale à 1.",
-    solution: [
-      {
-        title: "Relation de Bézout",
-        text: String.raw`On remarque que $5(3n+2)-3(5n+3)=15n+10-15n-9=1$.`,
-      },
-      {
-        title: "Conclusion",
-        text: String.raw`Tout diviseur commun de $3n+2$ et $5n+3$ divise $1$. Ils sont donc premiers entre eux pour tout $n\in\mathbb{Z}$.`,
-      },
-    ],
-    answer: String.raw`5(3n+2)-3(5n+3)=1\implies\gcd(3n+2,5n+3)=1`,
     tags: ["arithmétique", "Bézout"],
     url: "https://christophebertault.fr/cours-et-exercices/",
     reference: true,
@@ -442,17 +282,6 @@ export const SOURCE_PROBLEMS: readonly PracticeProblem[] = [
     teaser: "Décrire les sous-groupes de Z, puis les morphismes de groupes vers Z.",
     statement: String.raw`Montrer que tout sous-groupe de $(\mathbb{Z},+)$ est de la forme $n\mathbb{Z}$ pour un unique $n\in\mathbb{N}$. En déduire les morphismes de groupes de $(\mathbb{Z},+)$ vers $(\mathbb{Z},+)$.`,
     hint: "Si H ≠ {0}, considère le plus petit élément strictement positif de H et montre qu’il engendre H par division euclidienne.",
-    solution: [
-      {
-        title: "Sous-groupes de Z",
-        text: String.raw`Soit $H$ un sous-groupe de $\mathbb{Z}$. Si $H=\{0\}$, alors $H=0\mathbb{Z}$. Sinon, $H$ contient un élément positif (si $x\in H$, alors $-x\in H$) et on note $n$ le plus petit élément strictement positif de $H$. Par division euclidienne, tout $h\in H$ s’écrit $h=nq+r$ avec $0\le r<n$. Comme $r=h-nq\in H$, la minimalité de $n$ impose $r=0$. Donc $H=n\mathbb{Z}$, et l’unicité vient de $n=\min(H\cap\mathbb{N}^*)$.`,
-      },
-      {
-        title: "Morphismes",
-        text: String.raw`Un morphisme $\varphi:(\mathbb{Z},+)\to(\mathbb{Z},+)$ est déterminé par $a=\varphi(1)$ : $\varphi(k)=ka$ pour tout $k\in\mathbb{Z}$.`,
-      },
-    ],
-    answer: String.raw`H=n\mathbb{Z},\qquad \varphi(k)=ka`,
     tags: ["groupes", "Z"],
     url: "http://alain.troesch.free.fr/problemesMPSI.html",
     reference: true,

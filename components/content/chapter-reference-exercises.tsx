@@ -53,7 +53,7 @@ export function ChapterReferenceExercises({
         </div>
         <p>
           Des exercices sélectionnés pour ce chapitre{level ? ` de ${courseLabel ?? level}` : ""},
-          classés par difficulté et reliés à leurs corrigés.
+          classés par difficulté et reliés aux chapitres du cours.
         </p>
       </header>
 

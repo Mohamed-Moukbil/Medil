@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import katex from "katex";
 import {
   EMPTY_EXERCISE_CATALOG_FILTERS,
   computeExerciseCatalogFacetCounts,
@@ -50,8 +51,9 @@ describe("banque d’exercices alignée sur les cours", () => {
       expect(PRACTICE_DIFFICULTIES).toContain(exercise.difficulty);
       if (exercise.kind !== "sheet") {
         expect(exercise.statement.length).toBeGreaterThan(20);
-        expect(exercise.solution.length).toBeGreaterThanOrEqual(2);
       }
+      expect("solution" in exercise).toBe(false);
+      expect("answer" in exercise).toBe(false);
     }
 
     for (const level of COURSE_LEVELS) {
@@ -148,8 +150,9 @@ describe("banque de problèmes multi-sources", () => {
       expect(PRACTICE_DIFFICULTIES).toContain(problem.difficulty);
       if (problem.kind !== "pdf") {
         expect((problem.statement ?? "").length).toBeGreaterThan(20);
-        expect((problem.solution ?? []).length).toBeGreaterThanOrEqual(2);
       }
+      expect("solution" in problem).toBe(false);
+      expect("answer" in problem).toBe(false);
     }
 
     for (const source of PRACTICE_SOURCE_IDS) {
@@ -206,5 +209,45 @@ describe("banque de problèmes multi-sources", () => {
     expect(counts.totals.difficulties).toBe(PRACTICE_PROBLEMS.length);
     expect(problemCatalogFilterHref(filters)).toContain("source=troesch");
     expect(getReferenceProblemsForChapter("nombres-complexes", { subject: "Maths", level: "MPSI" }).length).toBeGreaterThan(0);
+  });
+});
+
+function renderMathOrThrow(expression: string, display = false) {
+  const html = katex.renderToString(expression, {
+    displayMode: display,
+    throwOnError: true,
+    strict: false,
+    trust: false,
+    output: "html",
+  });
+  expect(html).not.toContain("katex-error");
+}
+
+function assertValidLatex(id: string, field: string, value: string | undefined) {
+  if (!value) return;
+  let remainder = value.replace(/\$\$([\s\S]+?)\$\$/g, (_, expression: string) => {
+    renderMathOrThrow(expression, true);
+    return " ";
+  });
+  remainder = remainder.replace(/\$([^$]+?)\$/g, (_, expression: string) => {
+    renderMathOrThrow(expression, false);
+    return " ";
+  });
+  expect(remainder, `${id} ${field} : délimiteur $ non fermé`).not.toContain("$");
+}
+
+describe("rendu LaTeX de la banque d’entraînement", () => {
+  it("toutes les formules des exercices et problèmes sont valides", () => {
+    for (const exercise of PRACTICE_EXERCISES) {
+      assertValidLatex(exercise.id, "statement", exercise.statement);
+      assertValidLatex(exercise.id, "hint", exercise.hint);
+      assertValidLatex(exercise.id, "teaser", exercise.teaser);
+      if (exercise.equation) renderMathOrThrow(exercise.equation, true);
+    }
+    for (const problem of PRACTICE_PROBLEMS) {
+      assertValidLatex(problem.id, "statement", problem.statement);
+      assertValidLatex(problem.id, "hint", problem.hint);
+      assertValidLatex(problem.id, "teaser", problem.teaser);
+    }
   });
 });

@@ -58,10 +58,10 @@ export function PracticeProblemCard({
         <span className="practice-card-time">
           <Icon name="clock" /> {problem.duration}
           <span className="dot-sep" />
-          <Icon name={isPdf ? "file" : "checkCircle"} />
+          <Icon name={isPdf ? "file" : "book"} />
           {isPdf
             ? `${problem.pages ?? "—"} p. · ${problem.bytes ? formatProblemSize(problem.bytes) : "PDF"}`
-            : "Corrigé pas à pas"}
+            : "Énoncé détaillé"}
         </span>
         <Link className="practice-card-cta" href={`/problemes/${encodeURIComponent(problem.id)}`}>
           {isPdf ? "Ouvrir le PDF" : "Voir le problème"} <Icon name="arrowRight" />

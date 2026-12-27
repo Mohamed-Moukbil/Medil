@@ -34,7 +34,7 @@ export async function generateMetadata({
   const filters = parseExerciseCatalogFilters(params);
 
   return buildMetadata({
-    title: "Exercices corrigés MPSI, MP, PCSI, PSI, MP2I, MPI, PC — Medil",
+    title: "Exercices MPSI, MP, PCSI, PSI, MP2I, MPI, PC — Medil",
     description:
       "Banque d’exercices de maths, physique et informatique alignée sur les cours Medil : MPSI, MP2I, PCSI, MP, MPI, PSI et PC. Sources Medil, Henri-IV, Bibmath, Exo7, Maths-France, Troesch, CPGE Paradise et Dupuy de Lôme, filtres par difficulté et chapitre.",
     path: "/exercices",
@@ -127,8 +127,8 @@ export default async function ExercisesPage({
               <span className="serif-italic">le bon chapitre.</span>
             </h1>
             <p className="page-hero-description">
-              Maths, physique et informatique : des exercices corrigés pas à pas, alignés sur les
-              cours Medil et filtrés par source, filière, difficulté et chapitre. Medil, Henri-IV,
+              Maths, physique et informatique : des exercices progressifs, alignés sur les cours
+              Medil et filtrés par source, filière, difficulté et chapitre. Medil, Henri-IV,
               Bibmath, Exo7, Maths-France, Troesch, CPGE Paradise et Dupuy de Lôme réunis dans un
               même parcours.
             </p>

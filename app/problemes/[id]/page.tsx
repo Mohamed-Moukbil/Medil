@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
-import { Tex } from "@/components/tex";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   PracticeAlignedCourse,
@@ -34,7 +33,7 @@ export async function generateMetadata({
   if (!problem) return {};
 
   return buildMetadata({
-    title: `${problem.title} — Problème ${problem.subject} ${problem.levels.join(" / ")} corrigé`,
+    title: `${problem.title} — Problème ${problem.subject} ${problem.levels.join(" / ")}`,
     description: toPlainText(problem.teaser, 300),
     path: `/problemes/${problem.id}`,
     type: "article",
@@ -86,10 +85,6 @@ function ProblemDetail({ problem }: { problem: PracticeProblem }) {
                   <Icon name="file" /> {problem.pages} pages
                   {problem.bytes ? ` · ${formatProblemSize(problem.bytes)}` : ""}
                 </span>
-              ) : problem.hasCorrection ? (
-                <span className="hero-meta-pill">
-                  <Icon name="checkCircle" /> Corrigé pas à pas
-                </span>
               ) : null}
             </div>
           </div>
@@ -105,7 +100,7 @@ function ProblemDetail({ problem }: { problem: PracticeProblem }) {
                   <div className="problem-pdf-head">
                     <div>
                       <p className="eyebrow">
-                        <span className="eyebrow-dot" /> Énoncé &amp; corrigé
+                        <span className="eyebrow-dot" /> Énoncé PDF
                       </p>
                       <h2>{problem.title}</h2>
                       <p>
@@ -138,11 +133,11 @@ function ProblemDetail({ problem }: { problem: PracticeProblem }) {
                     <span className="problem-pdf-icon" aria-hidden="true">
                       <Icon name="file" />
                     </span>
-                    <h3>Énoncé et corrigé dans un seul PDF</h3>
+                    <h3>Énoncé au format PDF</h3>
                     <p>
-                      Le fichier source contient l’énoncé de ce problème et son corrigé sur{" "}
-                      {problem.pages ?? "plusieurs"} pages. Ouvre-le dans un nouvel onglet pour le
-                      lire ou l’enregistrer.
+                      Ouvre le fichier source de ce problème sur{" "}
+                      {problem.pages ?? "plusieurs"} pages dans un nouvel onglet pour le lire ou
+                      l’enregistrer.
                     </p>
                     {problem.pdfUrl ? (
                       <a
@@ -177,44 +172,6 @@ function ProblemDetail({ problem }: { problem: PracticeProblem }) {
                       </details>
                     ) : null}
                   </div>
-                  {(problem.solution?.length ?? 0) > 0 ? (
-                    <div className="solution-panel practice-solution">
-                      <p className="eyebrow">
-                        <span className="eyebrow-dot" /> Correction guidée
-                      </p>
-                      <div className="full-solution">
-                        {(problem.solution ?? []).map((step, index) => (
-                          <div className="full-solution-step" key={index}>
-                            <span className="solution-step-number">
-                              {String(index + 1).padStart(2, "0")}
-                            </span>
-                            <div>
-                              <h3>{step.title}</h3>
-                              <p dangerouslySetInnerHTML={{ __html: renderRichText(step.text) }} />
-                              {step.equation ? (
-                                <div className="solution-equation">
-                                  <Tex expression={step.equation} display />
-                                </div>
-                              ) : null}
-                            </div>
-                          </div>
-                        ))}
-                        {problem.answer ? (
-                          <div className="final-answer">
-                            <span>
-                              <Icon name="checkCircle" /> Réponse finale
-                            </span>
-                            <div>
-                              <Tex expression={problem.answer} display />
-                            </div>
-                          </div>
-                        ) : null}
-                        <div className="solution-verified">
-                          <Icon name="checkCircle" /> Relu et vérifié par l’équipe Medil
-                        </div>
-                      </div>
-                    </div>
-                  ) : null}
                 </div>
               )}
             </div>
@@ -340,7 +297,7 @@ export default async function ProblemDetailPage({
             name: problem.title,
             description: toPlainText(problem.teaser, 300),
             path: `/problemes/${problem.id}`,
-            resourceType: "Problème corrigé",
+            resourceType: "Problème",
             subject: problem.subject,
             level: problem.levels.join(", "),
           }),

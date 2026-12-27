@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { renderRichText } from "./rich-text";
+import { PRACTICE_EXERCISES } from "./practice-exercises";
+import { PRACTICE_PROBLEMS } from "./practice-problems";
 
 describe("rich text inline maths", () => {
   it("consumes inline-tex markup without leaking tags", () => {
@@ -18,6 +20,23 @@ describe("rich text inline maths", () => {
     expect(out).not.toContain("inline-tex");
   });
 
+  it("renders $...$ and $$...$$ math outside code blocks", () => {
+    const paragraph = String.raw`Soit $n\ge 2$ et $x<0$, avec <code>echo $HOME</code>.`;
+    const out = renderRichText(paragraph);
+
+    expect(out).toContain('class="katex"');
+    expect(out).toContain("<code>echo $HOME</code>");
+    expect(out).not.toContain("katex-error");
+    expect(out.replace(/<code>[\s\S]*?<\/code>/g, "")).not.toContain("$");
+  });
+
+  it("renders display math segments", () => {
+    const out = renderRichText(String.raw`Calcul : $$\sum_{k=0}^{n} k = \frac{n(n+1)}{2}$$`);
+    expect(out).toContain("katex-display");
+    expect(out).not.toContain("katex-error");
+    expect(out).not.toContain("$");
+  });
+
   it("renders comparisons in notes", () => {
     // Ancienne note compacte « acide-base » (désormais chapitre riche) :
     // les entités &gt; / &lt; dans l’attribut data-tex doivent être
@@ -31,5 +50,35 @@ describe("rich text inline maths", () => {
     // Les signes > et < décodés sont rendus par KaTeX (classe mrel) :
     // leurs entités HTML dans le rendu mathématique sont attendues.
     expect(out).toContain('class="mrel"');
+  });
+
+  it("ne laisse aucune erreur KaTeX ni balise brute dans les exercices et problèmes", () => {
+    const fields = (item: {
+      id: string;
+      statement?: string;
+      hint?: string;
+    }): Array<[string, string | undefined]> => [
+      [`${item.id} statement`, item.statement],
+      [`${item.id} hint`, item.hint],
+    ];
+
+    for (const exercise of PRACTICE_EXERCISES) {
+      for (const [label, value] of fields(exercise)) {
+        if (!value) continue;
+        const out = renderRichText(value);
+        expect(out, label).not.toContain("katex-error");
+        expect(out, label).not.toContain("data-tex");
+        expect(out.replace(/<code>[\s\S]*?<\/code>/g, ""), label).not.toContain("$");
+      }
+    }
+    for (const problem of PRACTICE_PROBLEMS) {
+      for (const [label, value] of fields(problem)) {
+        if (!value) continue;
+        const out = renderRichText(value);
+        expect(out, label).not.toContain("katex-error");
+        expect(out, label).not.toContain("data-tex");
+        expect(out.replace(/<code>[\s\S]*?<\/code>/g, ""), label).not.toContain("$");
+      }
+    }
   });
 });

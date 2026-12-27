@@ -61,15 +61,59 @@ function renderMath(expression: string, displayMode = false): string {
   }
 }
 
+const MATH_TOKEN_PREFIX = "@@MEDIL_MATH_";
+const MATH_TOKEN_PATTERN = /@@MEDIL_MATH_(\d+)@@/g;
+
 /**
- * Sanitizes editorial HTML, then replaces inline TeX placeholders with
- * server-rendered KaTeX. The result is safe to inject with
- * dangerouslySetInnerHTML.
+ * Remplace les segments LaTeX `$...$` et `$$...$$` par des jetons avant le
+ * passage dans le sanitizer. Les blocs `<code>` et `<pre>` sont laissés
+ * intacts pour ne jamais interpréter un `$` littéral comme des maths.
+ */
+function tokenizeMath(input: string) {
+  const segments: string[] = [];
+  const push = (expression: string, display: boolean) => {
+    segments.push(renderMath(expression.trim(), display));
+    return `${MATH_TOKEN_PREFIX}${segments.length - 1}@@`;
+  };
+
+  const tokenizeText = (text: string) => {
+    const withDisplay = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, expression: string) =>
+      push(expression, true),
+    );
+    return withDisplay.replace(/\$([^$]+?)\$/g, (_, expression: string) =>
+      push(expression, false),
+    );
+  };
+
+  const protectedBlockPattern = /<(code|pre)\b[\s\S]*?<\/\1>/gi;
+  let output = "";
+  let lastIndex = 0;
+  for (const match of input.matchAll(protectedBlockPattern)) {
+    const index = match.index ?? 0;
+    output += tokenizeText(input.slice(lastIndex, index));
+    output += match[0];
+    lastIndex = index + match[0].length;
+  }
+  output += tokenizeText(input.slice(lastIndex));
+  return { output, segments };
+}
+
+function restoreMath(html: string, segments: readonly string[]): string {
+  return html.replace(MATH_TOKEN_PATTERN, (match, index: string) => {
+    return segments[Number(index)] ?? match;
+  });
+}
+
+/**
+ * Sanitizes editorial HTML, then replaces inline TeX placeholders and
+ * `$...$` / `$$...$$` segments with server-rendered KaTeX. The result is safe
+ * to inject with dangerouslySetInnerHTML.
  */
 export function renderRichText(input: string | null | undefined): string {
   if (!input) return "";
 
-  const sanitized = sanitizeHtml(input, {
+  const { output, segments } = tokenizeMath(input);
+  const sanitized = sanitizeHtml(output, {
     allowedTags: ALLOWED_TAGS,
     allowedAttributes: ALLOWED_ATTRIBUTES,
     allowedClasses: {
@@ -86,7 +130,7 @@ export function renderRichText(input: string | null | undefined): string {
     },
   });
 
-  return sanitized.replace(
+  const withInlineTex = sanitized.replace(
     /<span\b([^>]*)>\s*<\/span>/gi,
     (match, attributes: string) => {
       if (!/\binline-tex\b/i.test(attributes)) return match;
@@ -95,6 +139,8 @@ export function renderRichText(input: string | null | undefined): string {
       return renderMath(expression);
     },
   );
+
+  return restoreMath(withInlineTex, segments);
 }
 
 export function renderPlainText(input: string | null | undefined): string {

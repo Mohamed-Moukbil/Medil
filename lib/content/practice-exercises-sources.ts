@@ -2,7 +2,7 @@ import type { PracticeExercise } from "./practice-types";
 
 /**
  * Exercices sélectionnés et adaptés depuis des sites de référence.
- * Les énoncés et corrigés sont rédigés par Medil ; chaque fiche renvoie vers
+ * Les énoncés sont rédigés par Medil ; chaque fiche renvoie vers
  * la page source du site d’origine.
  */
 export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
@@ -23,17 +23,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Encadrer la constante d’Euler par deux suites adjacentes.",
     statement: String.raw`Montrer que les suites $u_n=\sum_{k=1}^n\frac1k-\ln n$ et $v_n=u_n-\frac1n$ sont adjacentes. Que peut-on en déduire ?`,
     hint: "Étudie la monotonie de u_n et v_n à l’aide d’inégalités intégrales, puis compare leur différence.",
-    solution: [
-      {
-        title: "Monotonie",
-        text: String.raw`On a $u_{n+1}-u_n=\frac{1}{n+1}-\ln\left(1+\frac1n\right)\le 0$ car $\ln(1+t)\ge\frac{t}{1+t}$ pour $t>0$. Donc $(u_n)$ est décroissante. De même, $v_{n+1}-v_n=u_{n+1}-u_n-\frac1{n+1}+\frac1n\ge0$, donc $(v_n)$ est croissante.`,
-      },
-      {
-        title: "Écart et conclusion",
-        text: String.raw`La différence $u_n-v_n=\frac1n$ tend vers $0$. Les deux suites sont donc adjacentes et convergent vers une même limite $\gamma$, la constante d’Euler.`,
-      },
-    ],
-    answer: String.raw`u_n\searrow\gamma,\quad v_n\nearrow\gamma,\quad u_n-v_n=\frac1n\to0`,
     tags: ["suites", "adjacentes"],
     url: "https://www.bibmath.net/",
     reference: true,
@@ -53,17 +42,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Calculer A^n proprement, puis généraliser avec le binôme.",
     statement: String.raw`Soit $A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$. Calculer $A^n$ pour $n\in\mathbb{N}$, puis déterminer les matrices $B$ telles que $B^2=A$.`,
     hint: "Écris A = I₂ + N avec N² = 0, puis utilise la formule du binôme.",
-    solution: [
-      {
-        title: "Puissance",
-        text: String.raw`On a $A=I_2+N$ avec $N=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ et $N^2=0$. Le binôme donne $A^n=I_2+nN=\begin{pmatrix}1&n\\0&1\end{pmatrix}$.`,
-      },
-      {
-        title: "Racine carrée",
-        text: String.raw`Si $B^2=A$, alors $B$ commute avec $A$ (car $B$ commute avec $B^2$). Or le commutant de $A$ est l’ensemble des matrices $\begin{pmatrix}a&b\\0&a\end{pmatrix}$. On résout $B^2=\begin{pmatrix}a^2&2ab\\0&a^2\end{pmatrix}=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ : $a=\pm1$ et $b=\pm\frac12$ avec le même signe que $a$.`,
-      },
-    ],
-    answer: String.raw`A^n=\begin{pmatrix}1&n\\0&1\end{pmatrix},\quad B=\pm\frac12\begin{pmatrix}2&1\\0&2\end{pmatrix}`,
     tags: ["matrices", "binôme"],
     url: "https://www.bibmath.net/",
     reference: true,
@@ -83,18 +61,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Changement de variable puis lemme de domination pour trouver l’équivalent.",
     statement: String.raw`Pour $n\ge1$, calculer $\displaystyle I_n=\int_0^1\frac{nt}{1+nt^2}\,dt$ explicitement, puis donner un équivalent simple de $I_n$ quand $n\to+\infty$.`,
     hint: "Reconnais la dérivée de ln(1+nt²) à un facteur 1/2 près.",
-    solution: [
-      {
-        title: "Calcul exact",
-        text: String.raw`Une primitive de $\frac{nt}{1+nt^2}$ est $\frac12\ln(1+nt^2)$. Donc $I_n=\frac12\ln(1+n)$.`,
-        equation: String.raw`I_n=\frac12\ln(1+n)`,
-      },
-      {
-        title: "Équivalent",
-        text: String.raw`Quand $n\to+\infty$, $\ln(1+n)=\ln n+\ln(1+1/n)\sim\ln n$. Ainsi $I_n\sim\frac12\ln n$.`,
-      },
-    ],
-    answer: String.raw`I_n=\frac12\ln(1+n)\sim\frac12\ln n`,
     tags: ["intégrales", "équivalents"],
     url: "https://www.bibmath.net/",
     reference: true,
@@ -114,17 +80,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Somme de variables géométriques indépendantes et espérance harmonique.",
     statement: String.raw`On dispose de $n$ objets distincts et on en tire un au hasard à chaque tirage avec remise. Soit $T$ le nombre de tirages nécessaires pour avoir vu tous les objets au moins une fois. Calculer $\mathbb{E}(T)$.`,
     hint: "Décompose T en somme des temps d’attente T_k entre la découverte du (k−1)-ième et du k-ième objet. T_k suit une loi géométrique de paramètre (n−k+1)/n.",
-    solution: [
-      {
-        title: "Décomposition",
-        text: String.raw`Soit $T_k$ le nombre de tirages nécessaires pour passer de $k-1$ objets découverts à $k$ objets découverts. Alors $T=\sum_{k=1}^n T_k$ et les $T_k$ sont indépendantes.`,
-      },
-      {
-        title: "Loi géométrique",
-        text: String.raw`Quand $k-1$ objets sont connus, la probabilité de tirer un nouvel objet vaut $p_k=\frac{n-k+1}{n}$. Donc $T_k\sim\mathcal G(p_k)$ et $\mathbb{E}(T_k)=\frac1{p_k}=\frac{n}{n-k+1}$. Par linéarité, $\mathbb{E}(T)=n\sum_{k=1}^n\frac1k=nH_n$.`,
-      },
-    ],
-    answer: String.raw`\mathbb{E}(T)=nH_n`,
     tags: ["probabilités", "géométrique", "coupon collector"],
     url: "https://www.bibmath.net/",
     reference: true,
@@ -144,17 +99,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Réduire un exposant modulo p−1 avant de conclure.",
     statement: String.raw`Déterminer le reste de la division euclidienne de $3^{100}$ par $7$.`,
     hint: "7 est premier et 3 n’est pas divisible par 7 : applique le petit théorème de Fermat puis réduis 100 modulo 6.",
-    solution: [
-      {
-        title: "Fermat",
-        text: String.raw`Comme $7$ est premier et $3\not\equiv0\pmod7$, le petit théorème de Fermat donne $3^6\equiv1\pmod7$.`,
-      },
-      {
-        title: "Réduction",
-        text: String.raw`On écrit $100=6\times16+4$. Alors $3^{100}\equiv(3^6)^{16}\cdot3^4\equiv3^4\equiv81\equiv4\pmod7$. Le reste est donc $4$.`,
-      },
-    ],
-    answer: String.raw`3^{100}\equiv4\pmod7`,
     tags: ["arithmétique", "Fermat"],
     url: "https://www.bibmath.net/",
     reference: true,
@@ -178,17 +122,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Formule d’Euler et binôme : la méthode systématique.",
     statement: String.raw`Linéariser $\cos^4 x$ en utilisant les formules d’Euler.`,
     hint: "Écris cos x = (e^{ix}+e^{-ix})/2 puis développe la puissance quatrième avec le binôme.",
-    solution: [
-      {
-        title: "Euler et binôme",
-        text: String.raw`$\cos^4 x=\frac{1}{16}(e^{ix}+e^{-ix})^4=\frac{1}{16}\left(e^{4ix}+4e^{2ix}+6+4e^{-2ix}+e^{-4ix}\right)$.`,
-      },
-      {
-        title: "Regroupement",
-        text: String.raw`On regroupe les termes conjugués : $e^{4ix}+e^{-4ix}=2\cos4x$ et $e^{2ix}+e^{-2ix}=2\cos2x$. D’où $\cos^4x=\frac18(3+4\cos2x+\cos4x)$.`,
-      },
-    ],
-    answer: String.raw`\cos^4x=\frac18(3+4\cos2x+\cos4x)`,
     tags: ["complexes", "trigonométrie"],
     url: "https://exo7.emath.fr/",
     reference: true,
@@ -211,17 +144,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Tableau de variations, limites et allure de courbe.",
     statement: String.raw`Étudier la fonction $f(x)=xe^{-x}$ sur $\mathbb{R}$ : limites, dérivée, variations et concavité.`,
     hint: "Dérive f puis f′, et utilise la croissance comparée pour les limites en ±∞.",
-    solution: [
-      {
-        title: "Limites et dérivée",
-        text: String.raw`On a $f(x)\to-\infty$ en $-\infty$ et, par croissance comparée, $f(x)\to0$ en $+\infty$. La dérivée $f'(x)=(1-x)e^{-x}$ est positive sur $]-\infty,1[$ et négative sur $]1,+\infty[$.`,
-      },
-      {
-        title: "Maximum et concavité",
-        text: String.raw`Le maximum vaut $f(1)=e^{-1}$. La dérivée seconde $f''(x)=(x-2)e^{-x}$ change de signe en $2$ : la courbe est convexe sur $]-\infty,2[$ et concave sur $]2,+\infty[$.`,
-      },
-    ],
-    answer: String.raw`\max f=e^{-1}\ \text{en}\ x=1,\ \text{inflexion en}\ x=2`,
     tags: ["fonctions", "dérivée"],
     url: "https://exo7.emath.fr/",
     reference: true,
@@ -241,17 +163,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Vérifier qu’une famille est libre par les degrés, puis conclure par la dimension.",
     statement: String.raw`Montrer que la famille $(1,X-1,(X-1)^2,(X-1)^3)$ est une base de $\mathbb{R}_3[X]$.`,
     hint: "Une combinaison linéaire nulle se regarde par degrés croissants : le coefficient du degré le plus élevé est nul, puis on descend.",
-    solution: [
-      {
-        title: "Liberté",
-        text: String.raw`Supposons $a_0+a_1(X-1)+a_2(X-1)^2+a_3(X-1)^3=0$. Le terme de degré $3$ est $a_3X^3$, donc $a_3=0$. On descend : $a_2=0$, puis $a_1=0$, puis $a_0=0$. La famille est libre.`,
-      },
-      {
-        title: "Base",
-        text: String.raw`La famille est libre et compte $4$ vecteurs dans un espace de dimension $4$ : c’est une base.`,
-      },
-    ],
-    answer: String.raw`\text{Famille libre de 4 vecteurs dans }\mathbb{R}_3[X],\ \text{donc base}`,
     tags: ["algèbre linéaire", "polynômes"],
     url: "https://exo7.emath.fr/",
     reference: true,
@@ -271,18 +182,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Le quart de disque retrouvé par le changement de variable x = sin t.",
     statement: String.raw`Calculer $\displaystyle\int_0^1\sqrt{1-x^2}\,dx$ à l’aide du changement de variable $x=\sin t$.`,
     hint: "Sur [0, π/2], cos t ≥ 0 donc √(1−sin²t)=cos t, et dx=cos t dt.",
-    solution: [
-      {
-        title: "Changement de variable",
-        text: String.raw`On pose $x=\sin t$ pour $t\in[0,\pi/2]$. Alors $dx=\cos t\,dt$ et $\sqrt{1-x^2}=\cos t$.`,
-      },
-      {
-        title: "Calcul",
-        text: String.raw`L’intégrale devient $\int_0^{\pi/2}\cos^2t\,dt=\frac12\int_0^{\pi/2}(1+\cos2t)\,dt=\frac{\pi}{4}$.`,
-        equation: String.raw`\int_0^1\sqrt{1-x^2}\,dx=\frac\pi4`,
-      },
-    ],
-    answer: String.raw`\dfrac\pi4`,
     tags: ["intégration", "changement de variable"],
     url: "https://exo7.emath.fr/",
     reference: true,
@@ -302,17 +201,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Bloc diagonal et bloc symétrique : diagonaliser sans effort inutile.",
     statement: String.raw`Diagonaliser la matrice $A=\begin{pmatrix}1&0&0\\0&2&1\\0&1&2\end{pmatrix}$ et donner une matrice de passage.`,
     hint: "La matrice est diagonale par blocs : le bloc 2×2 est symétrique réel, donc diagonalisable dans une base orthogonale.",
-    solution: [
-      {
-        title: "Valeurs propres",
-        text: String.raw`Le polynôme caractéristique est $(1-X)\bigl((2-X)^2-1\bigr)=(1-X)(1-X)(3-X)$. Les valeurs propres sont $1$ (double) et $3$.`,
-      },
-      {
-        title: "Sous-espaces propres",
-        text: String.raw`$E_3=\operatorname{Vect}(0,1,1)$ et $E_1=\operatorname{Vect}((1,0,0),(0,1,-1))$ est de dimension $2$. La matrice est donc diagonalisable.`,
-      },
-    ],
-    answer: String.raw`P=\begin{pmatrix}1&0&0\\0&1&1\\0&1&-1\end{pmatrix},\quad P^{-1}AP=\operatorname{diag}(1,1,3)`,
     tags: ["réduction", "diagonalisation"],
     url: "https://exo7.emath.fr/",
     reference: true,
@@ -336,17 +224,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Rayon, convergence normale sur le disque fermé et continuité de la somme.",
     statement: String.raw`Étudier la convergence de la série de fonctions $\displaystyle\sum_{n\ge1}\frac{x^n}{n^2}$ sur $[-1,1]$ et préciser la régularité de sa somme.`,
     hint: "Pour |x|≤1, majore le terme par 1/n², série convergente : il y a convergence normale.",
-    solution: [
-      {
-        title: "Convergence normale",
-        text: String.raw`Pour tout $x\in[-1,1]$, $\left|\frac{x^n}{n^2}\right|\le\frac1{n^2}$, qui est le terme général d’une série convergente. La convergence est donc normale sur $[-1,1]$.`,
-      },
-      {
-        title: "Régularité",
-        text: String.raw`Chaque terme est continu sur $[-1,1]$ et la convergence normale implique la continuité de la somme sur $[-1,1]$. Le rayon de convergence vaut $1$ et la somme est de classe $\mathcal C^1$ sur $]-1,1[$.`,
-      },
-    ],
-    answer: String.raw`Convergence normale sur\ [-1,1],\ \text{somme continue sur}\ [-1,1]`,
     tags: ["séries de fonctions", "convergence normale"],
     url: "https://www.maths-france.fr/",
     reference: true,
@@ -366,18 +243,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Coefficient binomial central et équivalent par Stirling.",
     statement: String.raw`Une particule effectue $n$ pas indépendants de $+1$ ou $-1$ avec probabilité $1/2$. Soit $S_{2n}$ sa position après $2n$ pas. Calculer $\mathbb{P}(S_{2n}=0)$ et donner un équivalent quand $n\to+\infty$.`,
     hint: "Il faut exactement n pas vers la droite et n vers la gauche. Utilise ensuite la formule de Stirling.",
-    solution: [
-      {
-        title: "Loi binomiale",
-        text: String.raw`Le nombre de pas vers la droite suit une loi binomiale $\mathcal B(2n,1/2)$. Revenir à zéro signifie qu’il y a exactement $n$ pas dans chaque sens :`,
-        equation: String.raw`\mathbb{P}(S_{2n}=0)=\binom{2n}{n}2^{-2n}`,
-      },
-      {
-        title: "Équivalent de Stirling",
-        text: String.raw`La formule de Stirling donne $\binom{2n}{n}\sim\frac{4^n}{\sqrt{\pi n}}$, donc $\mathbb{P}(S_{2n}=0)\sim\frac{1}{\sqrt{\pi n}}$.`,
-      },
-    ],
-    answer: String.raw`\mathbb{P}(S_{2n}=0)=\binom{2n}{n}2^{-2n}\sim\frac1{\sqrt{\pi n}}`,
     tags: ["probabilités", "marche aléatoire", "Stirling"],
     url: "https://www.maths-france.fr/",
     reference: true,
@@ -397,17 +262,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Une fonction continue sur un compact est bornée et atteint ses bornes.",
     statement: String.raw`Soit $K$ une partie compacte non vide de $\mathbb{R}$ et $f:K\to\mathbb{R}$ continue. Montrer que $f$ est bornée et atteint ses bornes.`,
     hint: "L’image d’un compact par une application continue est compacte ; un compact de R est fermé et borné.",
-    solution: [
-      {
-        title: "Image compacte",
-        text: String.raw`L’image $f(K)$ d’un compact par une application continue est compacte.`,
-      },
-      {
-        title: "Bornes atteintes",
-        text: String.raw`Dans $\mathbb{R}$, un compact est fermé et borné. Donc $f(K)$ admet un maximum et un minimum, atteints en des points de $K$.`,
-      },
-    ],
-    answer: String.raw`f(K)\ \text{compact}\implies f\ \text{bornée et bornes atteintes}`,
     tags: ["topologie", "compacité"],
     url: "https://www.maths-france.fr/",
     reference: true,
@@ -431,17 +285,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Une récurrence double correctement initialisée et une identité de Cassini.",
     statement: String.raw`Soit $(F_n)$ définie par $F_0=0$, $F_1=1$ et $F_{n+2}=F_{n+1}+F_n$. Montrer que pour tout $n\ge1$, $F_{n+1}F_{n-1}-F_n^2=(-1)^n$.`,
     hint: "Procède par récurrence sur n. Pour passer de n à n+1, développe F_{n+2}F_n − F_{n+1}² en utilisant F_{n+2}=F_{n+1}+F_n.",
-    solution: [
-      {
-        title: "Initialisation",
-        text: String.raw`Pour $n=1$, $F_2F_0-F_1^2=1\cdot0-1=-1=(-1)^1$.`,
-      },
-      {
-        title: "Hérédité",
-        text: String.raw`Supposons $F_{n+1}F_{n-1}-F_n^2=(-1)^n$. Alors $F_{n+2}F_n-F_{n+1}^2=(F_{n+1}+F_n)F_n-F_{n+1}^2=F_{n+1}(F_n-F_{n+1})+F_n^2=-(F_{n+1}F_{n-1}-F_n^2)=(-1)^{n+1}$.`,
-      },
-    ],
-    answer: String.raw`F_{n+1}F_{n-1}-F_n^2=(-1)^n`,
     tags: ["récurrence", "Fibonacci"],
     url: "https://cpge-paradise.com/",
     reference: true,
@@ -461,17 +304,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Adiabatique réversible ne veut pas dire isotherme : distinguer les transformations.",
     statement: String.raw`Un gaz parfait subit une compression adiabatique réversible. Quelle est la variation d’entropie du gaz ? En déduire la relation entre $T$ et $V$ pour une transformation adiabatique réversible avec $\gamma=C_p/C_v$.`,
     hint: "Pour une transformation adiabatique réversible, δQ=0 et δS_créée=0. Utilise ensuite dS = C_v dT/T + nR dV/V = 0.",
-    solution: [
-      {
-        title: "Entropie",
-        text: String.raw`Pour une transformation adiabatique réversible, la chaleur échangée est nulle et l’entropie créée est nulle : $\Delta S=0$. La transformation est isentropique.`,
-      },
-      {
-        title: "Relation T–V",
-        text: String.raw`Pour un gaz parfait, $dS=nC_v\frac{dT}{T}+nR\frac{dV}{V}=0$, donc $\frac{dT}{T}+\frac{\gamma-1}{V}dV=0$. On intègre : $TV^{\gamma-1}=\text{constante}$.`,
-      },
-    ],
-    answer: String.raw`\Delta S=0,\qquad TV^{\gamma-1}=\text{constante}`,
     tags: ["thermodynamique", "entropie", "adiabatique"],
     url: "https://cpge-paradise.com/",
     reference: true,
@@ -491,17 +323,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Doubler la capacité d’un tableau dynamique : pourquoi le coût moyen reste constant.",
     statement: String.raw`On implémente un tableau dynamique dont la capacité double lorsqu’il est plein. Montrer que le coût amorti d’un ajout en fin de tableau est en $O(1)$, même si un ajout particulier coûte $O(n)$.`,
     hint: "Entre deux redimensionnements, il y a au moins autant d’ajouts simples que la taille copiée lors du redimensionnement.",
-    solution: [
-      {
-        title: "Coût total",
-        text: String.raw`Supposons qu’on effectue $n$ ajouts depuis un tableau vide. Les redimensionnements ont lieu aux tailles $1,2,4,\ldots,2^k$. Le coût total des copies est $1+2+4+\cdots+2^k\le 2n$.`,
-      },
-      {
-        title: "Coût amorti",
-        text: String.raw`Le coût total des $n$ ajouts est donc $O(n)$, soit un coût amorti $O(1)$ par ajout. Un ajout individuel peut pourtant coûter $O(n)$ au moment du redimensionnement.`,
-      },
-    ],
-    answer: String.raw`Coût total O(n)\ \text{pour}\ n\ \text{ajouts},\ \text{soit}\ O(1)\ \text{amorti}`,
     tags: ["complexité amortie", "tableaux dynamiques"],
     url: "https://cpge-paradise.com/",
     reference: true,
@@ -525,18 +346,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Superposition cohérente, ordre d’interférence et franges.",
     statement: String.raw`Deux ondes lumineuses monochromatiques de même intensité $I_0$ et de déphasage $\Delta\varphi$ se superposent. Exprimer l’intensité résultante et discuter les cas d’interférences constructives et destructives.`,
     hint: "Utilise la représentation complexe : I = |A₁ + A₂|² = I₁ + I₂ + 2√(I₁I₂) cos Δφ.",
-    solution: [
-      {
-        title: "Superposition",
-        text: String.raw`L’intensité résultante vaut $I=|A_1+A_2|^2=I_0+I_0+2I_0\cos\Delta\varphi=2I_0(1+\cos\Delta\varphi)$.`,
-        equation: String.raw`I=2I_0(1+\cos\Delta\varphi)=4I_0\cos^2\frac{\Delta\varphi}{2}`,
-      },
-      {
-        title: "Discussion",
-        text: String.raw`L’intensité est maximale ($4I_0$) quand $\Delta\varphi\equiv0\pmod{2\pi}$ (interférences constructives) et nulle quand $\Delta\varphi\equiv\pi\pmod{2\pi}$ (destructives).`,
-      },
-    ],
-    answer: String.raw`I=4I_0\cos^2\frac{\Delta\varphi}{2}`,
     tags: ["optique ondulatoire", "interférences"],
     url: "https://www.cpgedupuydelome.fr/",
     reference: true,
@@ -556,18 +365,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Conservation du débit et Bernoulli pour relier pression et vitesse.",
     statement: String.raw`Un fluide parfait incompressible s’écoule en régime permanent dans une conduite horizontale qui se rétrécit. En notant $S_1,S_2$ les sections et $v_1,v_2$ les vitesses, établir la relation entre $p_1-p_2$, $v_1$ et $v_2$.`,
     hint: "Écris la conservation du débit S₁v₁ = S₂v₂ puis applique Bernoulli sur une ligne de courant horizontale.",
-    solution: [
-      {
-        title: "Conservation du débit",
-        text: String.raw`En régime permanent incompressible, $S_1v_1=S_2v_2$. Si $S_2<S_1$, alors $v_2>v_1$.`,
-      },
-      {
-        title: "Bernoulli",
-        text: String.raw`Sur une ligne de courant horizontale, $p_1+\frac12\rho v_1^2=p_2+\frac12\rho v_2^2$. Donc $p_1-p_2=\frac12\rho(v_2^2-v_1^2)>0$ : la pression diminue là où la vitesse augmente.`,
-        equation: String.raw`p_1-p_2=\frac12\rho(v_2^2-v_1^2)`,
-      },
-    ],
-    answer: String.raw`p_1-p_2=\frac12\rho(v_2^2-v_1^2)`,
     tags: ["mécanique des fluides", "Bernoulli"],
     url: "https://www.cpgedupuydelome.fr/",
     reference: true,
@@ -587,17 +384,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Équivalent positif et série de Riemann : la rédaction en deux lignes.",
     statement: String.raw`Déterminer la nature de la série $\displaystyle\sum_{n\ge1}\ln\left(1+\frac1{n^2}\right)$.`,
     hint: "Le terme général est positif et équivalent à 1/n² quand n→+∞.",
-    solution: [
-      {
-        title: "Équivalent",
-        text: String.raw`Pour $n\ge1$, $\ln\left(1+\frac1{n^2}\right)>0$ et $\ln(1+u)\sim u$ en $0$, donc $\ln\left(1+\frac1{n^2}\right)\sim\frac1{n^2}$.`,
-      },
-      {
-        title: "Comparaison",
-        text: String.raw`La série $\sum\frac1{n^2}$ est une série de Riemann convergente ($\alpha=2>1$). Par critère d’équivalence pour les séries à termes positifs, la série initiale converge.`,
-      },
-    ],
-    answer: String.raw`\text{Série convergente}`,
     tags: ["séries", "équivalents"],
     url: "https://www.cpgedupuydelome.fr/",
     reference: true,
@@ -621,17 +407,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "Caractériser un projecteur par son noyau et son image.",
     statement: String.raw`Soit $p\in\mathcal L(E)$ tel que $p^2=p$. Montrer que $E=\ker p\oplus\operatorname{Im}p$. Réciproquement, si $E=F\oplus G$, construire un projecteur de noyau $F$ et d’image $G$.`,
     hint: "Pour tout x, écris x = (x − p(x)) + p(x), puis vérifie que les deux termes appartiennent respectivement à ker p et Im p.",
-    solution: [
-      {
-        title: "Somme directe",
-        text: String.raw`Pour $x\in E$, posons $y=x-p(x)$ et $z=p(x)$. Alors $p(y)=p(x)-p^2(x)=0$ et $z=p(x)\in\operatorname{Im}p$, donc $E=\ker p+\operatorname{Im}p$. Si $x\in\ker p\cap\operatorname{Im}p$, écrivons $x=p(u)$ : alors $x=p(x)=0$. La somme est directe.`,
-      },
-      {
-        title: "Réciproque",
-        text: String.raw`Si $E=F\oplus G$, tout $x$ s’écrit de manière unique $x=f+g$. On pose $p(x)=g$. Alors $p^2=p$, $\ker p=F$ et $\operatorname{Im}p=G$.`,
-      },
-    ],
-    answer: String.raw`p^2=p\iff E=\ker p\oplus\operatorname{Im}p`,
     tags: ["projecteurs", "somme directe"],
     url: "http://alain.troesch.free.fr/problemesMPSI.html",
     reference: true,
@@ -651,17 +426,6 @@ export const SOURCE_EXERCISES: readonly PracticeExercise[] = [
     teaser: "L’algorithme d’Euclide, sa preuve et son intérêt pour les congruences.",
     statement: String.raw`Montrer que pour tous entiers $a,b$ avec $b\ne0$, $\gcd(a,b)=\gcd(b,a\bmod b)$, puis calculer $\gcd(1071,462)$ et trouver des coefficients de Bézout.`,
     hint: "Écris a = bq + r et remarque que tout diviseur commun de a et b divise r, et réciproquement.",
-    solution: [
-      {
-        title: "Invariance du PGCD",
-        text: String.raw`Écrivons $a=bq+r$ avec $0\le r<|b|$. Si $d\mid a$ et $d\mid b$, alors $d\mid a-bq=r$. Réciproquement, si $d\mid b$ et $d\mid r$, alors $d\mid bq+r=a$. Les diviseurs communs sont les mêmes, donc les PGCD aussi.`,
-      },
-      {
-        title: "Application",
-        text: String.raw`$1071=2\times462+147$, $462=3\times147+21$, $147=7\times21$. Donc $\gcd(1071,462)=21$. En remontant : $21=462-3\times147=462-3(1071-2\times462)=7\times462-3\times1071$.`,
-      },
-    ],
-    answer: String.raw`\gcd(1071,462)=21=7\times462-3\times1071`,
     tags: ["arithmétique", "Euclide", "Bézout"],
     url: "http://alain.troesch.free.fr/problemesMPSI.html",
     reference: true,

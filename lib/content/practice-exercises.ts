@@ -26,7 +26,6 @@ const HENRI_IV_SHEETS: readonly PracticeExercise[] = HENRI_IV_EXERCISE_SHEETS.ma
   equation: undefined,
   teaser: `Fiche d’exercices n° ${sheet.number} d’Henri-IV, avec énoncés et indications officiels en PDF.`,
   statement: `Fiche d’exercices de mathématiques de Christophe Bertault (Henri-IV), rattachée aux chapitres du cours Medil correspondants. Les énoncés et les indications sont disponibles dans les PDF officiels.`,
-  solution: [],
   kind: "sheet",
   url: "https://christophebertault.fr/cours-et-exercices/",
   pdfUrl: sheet.exerciseUrl,
