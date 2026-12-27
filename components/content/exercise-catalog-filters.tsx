@@ -54,13 +54,8 @@ export function ExerciseCatalogFiltersBar({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ExerciseCatalogFilters>(filters);
   const [filterQuery, setFilterQuery] = useState("");
-  const [search, setSearch] = useState(filters.q);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    setSearch(filters.q);
-  }, [filters.q]);
 
   const triggerCount = countActiveExerciseCatalogFilters(filters);
   const draftCount = countActiveExerciseCatalogFilters(draft);
@@ -140,7 +135,9 @@ export function ExerciseCatalogFiltersBar({
 
   const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    router.push(exerciseCatalogFilterHref(applyQuery(filters, search)));
+    const data = new FormData(event.currentTarget);
+    const query = String(data.get("q") ?? "");
+    router.push(exerciseCatalogFilterHref(applyQuery(filters, query)));
   };
 
   useEffect(() => {
@@ -256,10 +253,11 @@ export function ExerciseCatalogFiltersBar({
               Rechercher un exercice
             </label>
             <input
+              key={filters.q}
               id="exercise-catalog-search"
+              name="q"
               type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              defaultValue={filters.q}
               placeholder="Titre, chapitre, notion, source…"
               autoComplete="off"
             />

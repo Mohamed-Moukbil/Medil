@@ -1,8 +1,5 @@
 import type { PracticeProblem } from "./practice-types";
 
-const tex = (expression: string) =>
-  `<span class="inline-tex" data-tex="${expression.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></span>`;
-
 /** Problèmes Medil rédigés, alignés sur les cours et classés par difficulté. */
 export const MEDIL_PROBLEMS: readonly PracticeProblem[] = [
   {

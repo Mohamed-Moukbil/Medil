@@ -1,8 +1,5 @@
 import type { PracticeExercise } from "./practice-types";
 
-const tex = (expression: string) =>
-  `<span class="inline-tex" data-tex="${expression.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></span>`;
-
 export const MEDIL_PHYSIQUE_INFO_EXERCISES: readonly PracticeExercise[] = [
   // -------------------------------------------------------------------------
   // Physique — première année MPSI / PCSI / MP2I

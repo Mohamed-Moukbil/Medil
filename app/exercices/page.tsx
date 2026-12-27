@@ -9,7 +9,6 @@ import {
   countActiveExerciseCatalogFilters,
   exerciseCatalogFilterHref,
   parseExerciseCatalogFilters,
-  type ExerciseCatalogFilters,
 } from "@/lib/content/exercise-catalog-filter";
 import {
   getFilteredPracticeExercises,

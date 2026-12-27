@@ -15,7 +15,6 @@ import {
 import {
   PRACTICE_EXERCISES,
   getFilteredPracticeExercises,
-  getPracticeExercise,
   getPracticeExerciseFilterItems,
   toPracticeExerciseFilterItem,
   getPracticeExerciseChapterOptions,
@@ -33,7 +32,6 @@ import {
   PRACTICE_DIFFICULTIES,
   PRACTICE_SOURCE_IDS,
   PRACTICE_SOURCES,
-  type PracticeDifficulty,
   type PracticeSourceId,
 } from "./practice-types";
 import { COURSE_LEVELS } from "./course-filter-state";

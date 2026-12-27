@@ -1,8 +1,5 @@
 import type { PracticeExercise } from "./practice-types";
 
-const tex = (expression: string) =>
-  `<span class="inline-tex" data-tex="${expression.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></span>`;
-
 /**
  * Exercices sélectionnés et adaptés depuis des sites de référence.
  * Les énoncés et corrigés sont rédigés par Medil ; chaque fiche renvoie vers

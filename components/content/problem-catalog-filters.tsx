@@ -48,13 +48,8 @@ export function ProblemCatalogFiltersBar({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ProblemCatalogFilters>(filters);
   const [filterQuery, setFilterQuery] = useState("");
-  const [search, setSearch] = useState(filters.q);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    setSearch(filters.q);
-  }, [filters.q]);
 
   const triggerCount = countActiveProblemCatalogFilters(filters);
   const draftCount = countActiveProblemCatalogFilters(draft);
@@ -132,7 +127,9 @@ export function ProblemCatalogFiltersBar({
 
   const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    router.push(problemCatalogFilterHref({ ...filters, q: search.trim() }));
+    const data = new FormData(event.currentTarget);
+    const query = String(data.get("q") ?? "");
+    router.push(problemCatalogFilterHref({ ...filters, q: query.trim() }));
   };
 
   useEffect(() => {
@@ -248,10 +245,11 @@ export function ProblemCatalogFiltersBar({
               Rechercher un problème
             </label>
             <input
+              key={filters.q}
               id="problem-catalog-search"
+              name="q"
               type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              defaultValue={filters.q}
               placeholder="Titre, thème, source, notion…"
               autoComplete="off"
             />
