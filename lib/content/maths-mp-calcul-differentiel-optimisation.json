@@ -1,0 +1,589 @@
+{
+  "introduction": "Le calcul différentiel étend aux fonctions de plusieurs variables les notions de dérivée et de développement limité. On définit d'abord les dérivées directionnelles et partielles, puis la différentielle $\\mathrm{d}f(a)$ comme application linéaire approchant $f$ au premier ordre, ce qui conduit à la matrice jacobienne et au gradient. On établit les règles d'opérations, la règle de la chaîne et le critère de classe $\\mathcal{C}^1$ par les dérivées partielles continues, avant d'aborder l'intégration de $\\mathrm{d}f$ le long d'un arc et les vecteurs tangents. Le chapitre se termine par l'optimisation au premier ordre, y compris sous contrainte avec les multiplicateurs de Lagrange, puis par l'étude au second ordre à l'aide de la matrice hessienne et de la formule de Taylor-Young, avec le critère trace-déterminant en dimension $2$.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Dérivées directionnelles et partielles",
+      "intro": "Dans toute la suite, $\\Omega$ est un ouvert d'un $\\mathbb{R}$-espace vectoriel normé $E$ de dimension finie, $F$ est un $\\mathbb{R}$-espace vectoriel normé de dimension finie, et $f:\\Omega\\to F$ est une application. On commence par dériver $f$ le long d'une droite passant par un point.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Dérivée selon un vecteur",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Dérivée selon un vecteur",
+              "content": "Soient $a \\in \\Omega$ et $v \\in E$. Comme $\\Omega$ est ouvert, $a+tv \\in \\Omega$ pour $|t|$ assez petit. On dit que $f$ admet une **dérivée en $a$ selon le vecteur $v$** si la limite\n$$D_v f(a)=\\lim_{t \\to 0}\\frac{f(a+tv)-f(a)}{t}$$\nexiste dans $F$. On note alors $D_v f(a)$ cette limite. Pour $v$ fixé, on note $D_v f$ la fonction $x \\mapsto D_v f(x)$ définie sur la partie de $\\Omega$ où la dérivée existe."
+            },
+            {
+              "type": "example",
+              "title": "Calcul direct d'une dérivée directionnelle",
+              "statement": "Soit $f:\\mathbb{R}^2\\to\\mathbb{R}$ définie par $f(x,y)=x^2+3xy$. Calculer la dérivée de $f$ en $a=(1,2)$ selon le vecteur $v=(1,-1)$.",
+              "solution": "On a $a+tv=(1+t,2-t)$, donc\n$$f(a+tv)=(1+t)^2+3(1+t)(2-t)=7+5t-2t^2.$$\nAinsi\n$$D_v f(a)=\\lim_{t\\to 0}\\frac{f(a+tv)-f(a)}{t}=\\lim_{t\\to 0}\\frac{7+5t-2t^2-7}{t}=\\lim_{t\\to 0}(5-2t)=5.$$"
+            },
+            {
+              "type": "remark",
+              "title": "Premières propriétés",
+              "content": "On vérifie immédiatement que $D_0 f(a)=0$ et que, pour tout $\\lambda\\in\\mathbb{R}$,\n$$D_{\\lambda v}f(a)=\\lambda\\,D_v f(a)$$\nlorsque $D_v f(a)$ existe (pour $\\lambda=0$, les deux membres sont nuls). En revanche, l'application $v\\mapsto D_v f(a)$ n'est pas nécessairement linéaire : l'existence de toutes les dérivées directionnelles n'entraîne pas la différentiabilité (voir le contre-exemple de la partie II). Si $E=\\mathbb{R}$, alors $D_1 f(a)=f'(a)$ est la dérivée ordinaire."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Dérivées partielles dans une base",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Dérivées partielles",
+              "content": "Soit $(e_1,\\dots,e_n)$ une base de $E$. Pour $j\\in\\{1,\\dots,n\\}$, la dérivée de $f$ en $a$ selon $e_j$, si elle existe, est appelée **$j$-ième dérivée partielle** de $f$ en $a$ et notée\n$$\\frac{\\partial f}{\\partial x_j}(a)=\\partial_j f(a)=D_{e_j}f(a).$$\nDans une base fixée, on identifie $x\\in E$ à ses coordonnées $(x_1,\\dots,x_n)$ et $f$ à la fonction $f(x_1,\\dots,x_n)$. La $j$-ième dérivée partielle s'obtient en dérivant par rapport à $x_j$, les autres variables étant maintenues constantes."
+            },
+            {
+              "type": "example",
+              "title": "Dérivées partielles d'une fonction de trois variables",
+              "statement": "Soit $f:\\mathbb{R}^3\\to\\mathbb{R}$ définie par $f(x,y,z)=x^2y+z\\sin y$. Calculer ses dérivées partielles en tout point.",
+              "solution": "En dérivant par rapport à chaque variable et en maintenant les deux autres constantes :\n$$\\frac{\\partial f}{\\partial x}(x,y,z)=2xy, \\qquad \\frac{\\partial f}{\\partial y}(x,y,z)=x^2+z\\cos y, \\qquad \\frac{\\partial f}{\\partial z}(x,y,z)=\\sin y.$$"
+            },
+            {
+              "type": "method",
+              "title": "Calculer des dérivées partielles",
+              "content": "Pour calculer $\\partial_j f(a)$, on considère la fonction d'une seule variable $t\\mapsto f(a+t e_j)$ et on calcule sa dérivée en $0$. En pratique, dans $\\mathbb{R}^n$, on dérive l'expression de $f(x_1,\\dots,x_n)$ par rapport à $x_j$ en considérant les autres variables comme des constantes, puis on évalue au point $a$."
+            },
+            {
+              "type": "warning",
+              "title": "Les dérivées partielles ne suffisent pas",
+              "content": "L'existence des dérivées partielles en $a$ dans une base ne garantit ni la continuité de $f$ en $a$, ni l'existence des dérivées selon les autres vecteurs, ni la différentiabilité de $f$ en $a$. De plus, les dérivées partielles dépendent de la base choisie ; on travaille toujours dans une base fixée."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Différentielle",
+      "intro": "La différentiabilité est la notion de dérivabilité adaptée aux fonctions de plusieurs variables : elle consiste à approcher $f$ au voisinage de $a$ par une application linéaire, avec une erreur en $o(\\|h\\|)$. On relie ensuite cette notion aux dérivées partielles, à la matrice jacobienne et au gradient.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Différentiabilité et différentielle",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Application différentiable et différentielle",
+              "content": "On dit que $f$ est **différentiable en $a\\in\\Omega$** s'il existe une application linéaire $L\\in\\mathcal{L}(E,F)$ telle que\n$$f(a+h)=f(a)+L(h)+o(\\|h\\|) \\quad \\text{quand } h\\to 0,$$\nc'est-à-dire\n$$\\lim_{h\\to 0}\\frac{\\|f(a+h)-f(a)-L(h)\\|}{\\|h\\|}=0.$$\nCette écriture est un **développement limité à l'ordre $1$** de $f$ en $a$. On verra que $L$ est unique ; on l'appelle la **différentielle** de $f$ en $a$ et on la note $\\mathrm{d}f(a)$. On note $\\mathrm{d}f(a)\\cdot h$ sa valeur sur $h$. Si $f$ est différentiable en tout point de $\\Omega$, on dit que $f$ est différentiable sur $\\Omega$ et on note $\\mathrm{d}f$ l'application $a\\mapsto \\mathrm{d}f(a)$."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Unicité, continuité et dérivées directionnelles",
+              "content": "Soit $f:\\Omega\\to F$ différentiable en $a\\in\\Omega$, de différentielle $L=\\mathrm{d}f(a)$. Alors :\n1. $L$ est unique ;\n2. $f$ est continue en $a$ ;\n3. pour tout $v\\in E$, $f$ admet en $a$ une dérivée selon $v$ et\n$$D_v f(a)=\\mathrm{d}f(a)\\cdot v.$$\nEn particulier, si $f$ est constante sur un voisinage de $a$, alors $\\mathrm{d}f(a)=0$ ; si $f=T$ est linéaire, alors $T$ est différentiable en tout point et $\\mathrm{d}T(a)=T$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "**Unicité.** Supposons que $L,L'\\in\\mathcal{L}(E,F)$ conviennent toutes deux. Alors, quand $h\\to 0$,\n$$(L-L')(h)=o(\\|h\\|).$$\nPour $v\\in E$ fixé et $t\\to 0$ ($t\\neq 0$), en prenant $h=tv$, on obtient $t(L-L')(v)=o(|t|)$, donc $(L-L')(v)=o(1)\\to 0$. Ainsi $(L-L')(v)=0$ pour tout $v$, d'où $L=L'$.\n**Continuité.** On a $f(a+h)-f(a)=L(h)+o(\\|h\\|)\\to 0$ quand $h\\to 0$, car $L$ est linéaire entre espaces de dimension finie, donc continue. Ainsi $f$ est continue en $a$.\n**Dérivées directionnelles.** Pour $v\\in E$ et $t\\neq 0$ assez petit,\n$$\\frac{f(a+tv)-f(a)}{t}=L(v)+\\frac{o(|t|)}{t}=L(v)+o(1)\\longrightarrow L(v) \\quad (t\\to 0).$$\nDonc $D_v f(a)$ existe et vaut $L(v)=\\mathrm{d}f(a)\\cdot v$.\n**Cas particuliers.** Si $f$ est constante au voisinage de $a$, alors $f(a+h)-f(a)=0$, donc $L=0$ par unicité. Si $f=T$ est linéaire, alors $T(a+h)=T(a)+T(h)+0$, donc $T$ est différentiable en $a$ de différentielle $T$ (unicité)."
+            },
+            {
+              "type": "illustration",
+              "caption": "Développement limité à l'ordre $1$ : la tangente approche la courbe à $o(h)$.",
+              "description": "Graphe d'une fonction d'une variable, tangente au point a, écart vertical o(h) entre la courbe et la tangente en a+h.",
+              "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 340' width='680' height='340' font-family='Georgia, serif'><rect width='680' height='340' fill='#ffffff'/><line x1='65' y1='280' x2='650' y2='280' stroke='#334155' stroke-width='2'/><line x1='80' y1='290' x2='80' y2='35' stroke='#334155' stroke-width='2'/><path d='M 107.0 235.6 L 113.1 235.4 L 119.1 235.1 L 125.2 234.9 L 131.2 234.5 L 137.2 234.2 L 143.3 233.8 L 149.3 233.3 L 155.3 232.8 L 161.4 232.3 L 167.4 231.7 L 173.5 231.1 L 179.5 230.4 L 185.5 229.8 L 191.6 229.0 L 197.6 228.2 L 203.6 227.4 L 209.7 226.6 L 215.7 225.7 L 221.8 224.7 L 227.8 223.7 L 233.8 222.7 L 239.9 221.7 L 245.9 220.6 L 251.9 219.4 L 258.0 218.2 L 264.0 217.0 L 270.0 215.7 L 276.1 214.4 L 282.1 213.1 L 288.2 211.7 L 294.2 210.3 L 300.2 208.8 L 306.3 207.3 L 312.3 205.7 L 318.4 204.1 L 324.4 202.5 L 330.4 200.8 L 336.5 199.1 L 342.5 197.3 L 348.5 195.5 L 354.6 193.7 L 360.6 191.8 L 366.7 189.9 L 372.7 187.9 L 378.7 185.9 L 384.8 183.9 L 390.8 181.8 L 396.8 179.7 L 402.9 177.5 L 408.9 175.3 L 414.9 173.0 L 421.0 170.7 L 427.0 168.4 L 433.1 166.0 L 439.1 163.6 L 445.1 161.2 L 451.2 158.7 L 457.2 156.1 L 463.2 153.6 L 469.3 150.9 L 475.3 148.3 L 481.4 145.6 L 487.4 142.9 L 493.4 140.1 L 499.5 137.2 L 505.5 134.4 L 511.6 131.5 L 517.6 128.5 L 523.6 125.5 L 529.7 122.5 L 535.7 119.5 L 541.7 116.3 L 547.8 113.2 L 553.8 110.0 L 559.8 106.8 L 565.9 103.5 L 571.9 100.2 L 578.0 96.8 L 584.0 93.4' fill='none' stroke='#2563eb' stroke-width='2.6'/><line x1='192.0' y1='244.8' x2='549.0' y2='132.6' stroke='#0f766e' stroke-width='2' stroke-dasharray='7 5'/><line x1='486.0' y1='143.49' x2='486.0' y2='152.4' stroke='#b91c1c' stroke-width='2'/><line x1='486.0' y1='280' x2='486.0' y2='143.49' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='4 4'/><line x1='80' y1='192.0' x2='360' y2='192.0' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='4 4'/><circle cx='360' cy='192.0' r='4.5' fill='#0f172a'/><circle cx='486.0' cy='143.49' r='4' fill='#b91c1c'/><text x='352' y='214.0' font-size='15' fill='#0f172a'>a</text><text x='468.0' y='292' font-size='15' fill='#0f172a'>a+h</text><text x='402.0' y='165.81' font-size='15' fill='#2563eb'>y = f(x)</text><text x='493.0' y='120.19999999999999' font-size='14' fill='#0f766e'>tangente</text><text x='495.0' y='152.945' font-size='14' fill='#b91c1c'>o(h)</text><text x='437.0' y='266' font-size='14' fill='#475569'>h</text><path d='M 444.0 262 L 479.0 262' stroke='#475569' stroke-width='1.2'/></svg>"
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Dérivées partielles, matrice jacobienne et gradient",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Différentielle et dérivées partielles",
+              "content": "Soient $(e_1,\\dots,e_n)$ une base de $E$ et $(\\varepsilon_1,\\dots,\\varepsilon_m)$ une base de $F$. Si $f:\\Omega\\to F$ est différentiable en $a\\in\\Omega$, alors $f$ admet en $a$ toutes ses dérivées partielles et, pour tout $h=\\sum_{i=1}^n h_i e_i$,\n$$\\mathrm{d}f(a)\\cdot h=\\sum_{i=1}^n h_i\\,\\frac{\\partial f}{\\partial x_i}(a).$$\nDans les bases canoniques de $\\mathbb{R}^n$ et $\\mathbb{R}^m$, la matrice de $\\mathrm{d}f(a)$ est la **matrice jacobienne**\n$$J_f(a)=\\left(\\frac{\\partial f_j}{\\partial x_i}(a)\\right)_{\\substack{1\\leqslant j\\leqslant m\\\\ 1\\leqslant i\\leqslant n}}\\in\\mathcal{M}_{m,n}(\\mathbb{R}),$$\noù $f=(f_1,\\dots,f_m)$. De plus, $f$ est différentiable en $a$ si et seulement si chacune de ses composantes $f_j$ l'est."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "D'après le théorème 1, pour chaque $i$, $\\partial_i f(a)=D_{e_i}f(a)=\\mathrm{d}f(a)\\cdot e_i$. Par linéarité de $\\mathrm{d}f(a)$,\n$$\\mathrm{d}f(a)\\cdot h=\\sum_{i=1}^n h_i\\,\\mathrm{d}f(a)\\cdot e_i=\\sum_{i=1}^n h_i\\,\\partial_i f(a).$$\nLa $i$-ème colonne de la matrice de $\\mathrm{d}f(a)$ dans les bases choisies est formée des coordonnées de $\\mathrm{d}f(a)\\cdot e_i=\\partial_i f(a)$ dans $(\\varepsilon_j)$, c'est-à-dire des $\\partial f_j/\\partial x_i(a)$. On obtient donc la matrice jacobienne.\nPour la dernière assertion, si $f$ est différentiable en $a$, chaque composante $f_j=\\pi_j\\circ f$ (où $\\pi_j$ est une application linéaire) est différentiable par composition avec une application linéaire, de différentielle $\\pi_j\\circ \\mathrm{d}f(a)$. Réciproquement, si chaque $f_j$ est différentiable en $a$ de différentielle $L_j$, posons $L=(L_1,\\dots,L_m)\\in\\mathcal{L}(E,\\mathbb{R}^m)$ ; alors\n$$\\|f(a+h)-f(a)-L(h)\\|\\leqslant \\sum_{j=1}^m |f_j(a+h)-f_j(a)-L_j(h)|=o(\\|h\\|),$$\ncar il y a un nombre fini de termes, donc $f$ est différentiable en $a$ de différentielle $L$."
+            },
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Gradient",
+              "content": "On suppose $E$ muni d'un produit scalaire $\\langle\\cdot,\\cdot\\rangle$, et $f:\\Omega\\to\\mathbb{R}$ est différentiable en $a$. La forme linéaire $\\mathrm{d}f(a)$ se représente de manière unique par un vecteur $\\nabla f(a)\\in E$ tel que\n$$\\mathrm{d}f(a)\\cdot v=\\langle \\nabla f(a),v\\rangle \\qquad \\text{pour tout } v\\in E.$$\nCe vecteur est le **gradient** de $f$ en $a$. Si $(e_1,\\dots,e_n)$ est une base orthonormée de $E$, alors\n$$\\nabla f(a)=\\sum_{i=1}^n \\frac{\\partial f}{\\partial x_i}(a)\\,e_i.$$"
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Interprétation géométrique du gradient",
+              "content": "Avec les notations de la définition 4, pour tout $v\\in E$,\n$$|D_v f(a)|=|\\langle\\nabla f(a),v\\rangle|\\leqslant \\|\\nabla f(a)\\|\\.\\|v\\|.$$\nSi $\\nabla f(a)\\neq 0$, la dérivée directionnelle $D_v f(a)$ est maximale parmi les vecteurs $v$ de norme $1$ lorsque $v=\\frac{\\nabla f(a)}{\\|\\nabla f(a)\\|}$, et cette valeur maximale vaut $\\|\\nabla f(a)\\|$. Le gradient est donc colinéaire et de même sens que la direction de plus forte augmentation de $f$ en $a$. En particulier, $\\nabla f(a)$ est orthogonal aux courbes de niveau de $f$ passant par $a$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Pour $\\|v\\|=1$, l'inégalité de Cauchy-Schwarz donne $|D_v f(a)|=|\\langle\\nabla f(a),v\\rangle|\\leqslant\\|\\nabla f(a)\\|$. Si $\\nabla f(a)\\neq 0$ et $v_0=\\nabla f(a)/\\|\\nabla f(a)\\|$, alors $\\|v_0\\|=1$ et\n$$D_{v_0}f(a)=\\left\\langle\\nabla f(a),\\frac{\\nabla f(a)}{\\|\\nabla f(a)\\|}\\right\\rangle=\\|\\nabla f(a)\\|.$$\nOn a donc bien un maximum égal à $\\|\\nabla f(a)\\|$, atteint en $v_0$ ; le cas d'égalité de Cauchy-Schwarz montre que $v$ doit être positif et colinéaire à $\\nabla f(a)$. Enfin, si $\\gamma$ est une courbe de niveau de $f$ passant par $a$, c'est-à-dire $f(\\gamma(t))=c$ avec $\\gamma(0)=a$, alors en dérivant on obtient $\\langle\\nabla f(a),\\gamma'(0)\\rangle=0$ : le gradient est orthogonal au vecteur tangent à la courbe de niveau."
+            },
+            {
+              "type": "counterexample",
+              "title": "Dérivées partielles existantes mais non différentiable",
+              "content": "Soit $f:\\mathbb{R}^2\\to\\mathbb{R}$ définie par $f(x,y)=\\frac{xy}{\\sqrt{x^2+y^2}}$ si $(x,y)\\neq(0,0)$ et $f(0,0)=0$. Comme $|xy|\\leqslant (x^2+y^2)/2$, on a $|f(x,y)|\\leqslant \\frac12\\sqrt{x^2+y^2}\\to 0$, donc $f$ est continue en $(0,0)$. De plus $f(x,0)=0$ et $f(0,y)=0$, donc $\\partial_x f(0,0)=\\partial_y f(0,0)=0$. Si $f$ était différentiable en $(0,0)$, le théorème 2 imposerait $\\mathrm{d}f(0,0)=0$, donc $f(h)/\\|h\\|\\to 0$. Or, pour $h=(t,t)$ avec $t\\neq 0$,\n$$\\frac{f(t,t)}{\\|(t,t)\\|}=\\frac{t^2/(\\sqrt{2}|t|)}{\\sqrt{2}|t|}=\\frac12\\not\\longrightarrow 0.$$\nAinsi $f$ n'est pas différentiable en $(0,0)$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Gradient et courbes de niveau : le gradient est orthogonal à la tangente à la courbe de niveau.",
+              "description": "Cercles concentriques représentant les courbes de niveau d'une fonction radiale, point P, vecteur gradient radial et tangente perpendiculaire au gradient.",
+              "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 340' width='680' height='340' font-family='Georgia, serif'><defs><marker id='ar' viewBox='0 0 10 10' refX='8' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#b91c1c'/></marker></defs><rect width='680' height='340' fill='#ffffff'/><line x1='70' y1='175' x2='620' y2='175' stroke='#cbd5e1' stroke-width='1.3'/><line x1='320' y1='35' x2='320' y2='315' stroke='#cbd5e1' stroke-width='1.3'/><circle cx='320' cy='175' r='42' fill='none' stroke='#93c5fd' stroke-width='1.8'/><circle cx='320' cy='175' r='78' fill='none' stroke='#60a5fa' stroke-width='1.8'/><circle cx='320' cy='175' r='105' fill='none' stroke='#2563eb' stroke-width='2.6'/><circle cx='320' cy='175' r='128' fill='none' stroke='#93c5fd' stroke-width='1.8'/><line x1='363.0' y1='53.3' x2='449.0' y2='176.2' stroke='#0f766e' stroke-width='2.2' stroke-dasharray='6 4'/><line x1='406.0' y1='114.8' x2='467.4' y2='71.8' stroke='#b91c1c' stroke-width='2.8' marker-end='url(#ar)'/><circle cx='406.0' cy='114.8' r='4.5' fill='#0f172a'/><text x='415.0' y='106.8' font-size='15' font-style='italic' fill='#0f172a'>P</text><text x='461.4' y='61.8' font-size='15' fill='#b91c1c'>∇f(P)</text><text x='377.0' y='168.2' font-size='14' fill='#0f766e'>tangente à la courbe de niveau</text><text x='250' y='58' font-size='14' fill='#2563eb'>courbes de niveau de f</text><text x='410' y='40' font-size='14' fill='#475569'>∇f(P) ⊥ tangente</text></svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Opérations et règle de la chaîne",
+      "intro": "La différentielle se comporte bien vis-à-vis des opérations algébriques et de la composition. Ces règles permettent de calculer rapidement des différentielles et des dérivées de fonctions composées, en particulier le long d'un arc.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Combinaisons linéaires et applications multilinéaires",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Différentielle d'une combinaison linéaire et d'un produit",
+              "content": "Soient $f,g:\\Omega\\to F$ différentiables en $a\\in\\Omega$ et $\\lambda,\\mu\\in\\mathbb{R}$. Alors :\n1. $\\lambda f+\\mu g$ est différentiable en $a$ et\n$$\\mathrm{d}(\\lambda f+\\mu g)(a)=\\lambda\\,\\mathrm{d}f(a)+\\mu\\,\\mathrm{d}g(a).$$\n2. Si $B:F\\times F\\to G$ est une application bilinéaire (automatiquement continue en dimension finie), alors $B(f,g)$ est différentiable en $a$ et, pour tout $h\\in E$,\n$$\\mathrm{d}\\big(B(f,g)\\big)(a)\\cdot h=B\\big(\\mathrm{d}f(a)\\cdot h,g(a)\\big)+B\\big(f(a),\\mathrm{d}g(a)\\cdot h\\big).$$\nEn particulier, pour $f,g:\\Omega\\to\\mathbb{R}$, le produit $fg$ est différentiable et $\\mathrm{d}(fg)(a)=g(a)\\mathrm{d}f(a)+f(a)\\mathrm{d}g(a)$. Si de plus $g(a)\\neq0$, le quotient $f/g$ est différentiable en $a$ et\n$$\\mathrm{d}\\left(\\frac fg\\right)(a)=\\frac{g(a)\\mathrm{d}f(a)-f(a)\\mathrm{d}g(a)}{g(a)^2}.$$\nPlus généralement, si $M:F_1\\times\\cdots\\times F_p\\to G$ est multilinéaire et $f_1,\\dots,f_p$ différentiables en $a$, alors\n$$\\mathrm{d}\\big(M(f_1,\\dots,f_p)\\big)(a)\\cdot h=\\sum_{i=1}^p M\\big(f_1(a),\\dots,\\mathrm{d}f_i(a)\\cdot h,\\dots,f_p(a)\\big).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "Le point 1 découle de la linéarité de la différentielle : si $f(a+h)=f(a)+L(h)+o(\\|h\\|)$ et $g(a+h)=g(a)+M(h)+o(\\|h\\|)$, alors\n$$(\\lambda f+\\mu g)(a+h)=(\\lambda f+\\mu g)(a)+(\\lambda L+\\mu M)(h)+o(\\|h\\|).$$\nPour le point 2, écrivons\n$$f(a+h)=f(a)+L(h)+r(h), \\qquad g(a+h)=g(a)+M(h)+s(h),$$\navec $r(h)=o(\\|h\\|)$ et $s(h)=o(\\|h\\|)$. Par bilinéarité,\n$$B(f(a+h),g(a+h))=B(f(a),g(a))+B(L(h),g(a))+B(f(a),M(h))+B(L(h),M(h))+B(r(h),g(a))+B(f(a),s(h))+B(r(h),s(h)).$$\nEn dimension finie, $B$ est continue : il existe $C>0$ tel que $\\|B(u,v)\\|\\leqslant C\\|u\\|\\|v\\|$. Ainsi $B(L(h),M(h))=O(\\|h\\|^2)=o(\\|h\\|)$, et les termes contenant $r(h)$ ou $s(h)$ sont en $o(\\|h\\|)$. On obtient donc\n$$B(f(a+h),g(a+h))=B(f(a),g(a))+B(L(h),g(a))+B(f(a),M(h))+o(\\|h\\|),$$\nce qui donne la formule annoncée. Le cas du produit scalaire réel $B(x,y)=xy$ donne la formule du produit. Pour le quotient, on écrit $f/g=f\\cdot(1/g)$ et on compose avec l'application $u\\mapsto 1/u$, différentiable en $g(a)\\neq0$ de différentielle $v\\mapsto -v/g(a)^2$ ; le calcul donne la formule. Le cas multilinéaire se traite de la même manière en développant le produit de $p$ facteurs."
+            },
+            {
+              "type": "example",
+              "title": "Différentielle de la norme au carré",
+              "statement": "Soit $E$ un espace euclidien et $f(x)=\\|x\\|^2=\\langle x,x\\rangle$. Montrer que $f$ est différentiable sur $E$ et calculer $\\mathrm{d}f(a)\\cdot h$ ainsi que $\\nabla f(a)$.",
+              "solution": "L'application $B(x,y)=\\langle x,y\\rangle$ est bilinéaire. En appliquant le théorème 3 au produit $B(x,x)$, on obtient\n$$\\mathrm{d}f(a)\\cdot h=\\langle h,a\\rangle+\\langle a,h\\rangle=2\\langle a,h\\rangle.$$\nAinsi $f$ est différentiable sur $E$ et $\\nabla f(a)=2a$."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Règle de la chaîne et dérivée le long d'un arc",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Règle de la chaîne",
+              "content": "Soit $f:\\Omega\\subset E\\to F$ différentiable en $a\\in\\Omega$, et soit $g:U\\subset F\\to G$ une application définie sur un ouvert $U$ contenant $f(a)$, différentiable en $f(a)$. Alors $g\\circ f$ est différentiable en $a$ et\n$$\\mathrm{d}(g\\circ f)(a)=\\mathrm{d}g\\big(f(a)\\big)\\circ \\mathrm{d}f(a).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "Posons $L=\\mathrm{d}f(a)$ et $M=\\mathrm{d}g(f(a))$. Pour $h\\to 0$,\n$$f(a+h)=f(a)+L(h)+o(\\|h\\|)=f(a)+k,$$\navec $k=L(h)+o(\\|h\\|)$, donc $k\\to 0$ et $\\|k\\|=O(\\|h\\|)$. Par différentiabilité de $g$ en $f(a)$,\n$$g(f(a)+k)=g(f(a))+M(k)+o(\\|k\\|).$$\nPar linéarité de $M$, $M(k)=M(L(h))+M\\big(o(\\|h\\|)\\big)=M(L(h))+o(\\|h\\|)$. De plus, $o(\\|k\\|)=o(\\|h\\|)$ car $\\|k\\|\\leqslant C\\|h\\|$ pour $h$ assez petit et $k\\to0$. Finalement,\n$$g(f(a+h))=g(f(a))+(M\\circ L)(h)+o(\\|h\\|),$$\net $M\\circ L$ est linéaire. La règle de la chaîne est démontrée."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Dérivée le long d'un arc et dérivées partielles d'une composée",
+              "content": "Soit $\\gamma:I\\to\\Omega$ une application dérivable en $t_0\\in I$, avec $\\gamma(t_0)=a$. Si $f$ est différentiable en $a$, alors $f\\circ\\gamma$ est dérivable en $t_0$ et\n$$(f\\circ\\gamma)'(t_0)=\\mathrm{d}f(a)\\cdot\\gamma'(t_0).$$\nSi $\\gamma(t)=(x_1(t),\\dots,x_n(t))$ et $f:\\Omega\\subset\\mathbb{R}^n\\to\\mathbb{R}$, cela s'écrit\n$$\\frac{\\mathrm{d}}{\\mathrm{d}t}f(x_1(t),\\dots,x_n(t))=\\sum_{i=1}^n \\frac{\\partial f}{\\partial x_i}(\\gamma(t))\\,x_i'(t).$$\nPlus généralement, pour $x:U\\subset\\mathbb{R}^m\\to\\Omega\\subset\\mathbb{R}^n$ différentiable et $f$ différentiable, la composée $f\\circ x$ est différentiable et\n$$\\frac{\\partial (f\\circ x)}{\\partial u_k}(u)=\\sum_{i=1}^n \\frac{\\partial f}{\\partial x_i}(x(u))\\,\\frac{\\partial x_i}{\\partial u_k}(u).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "L'application $t\\mapsto a+\\gamma'(t_0)(t-t_0)$ est la différentielle de $\\gamma$ en $t_0$, donc $\\gamma$ est différentiable en $t_0$ (car $\\gamma(t)=\\gamma(t_0)+\\gamma'(t_0)(t-t_0)+o(t-t_0)$). La règle de la chaîne (théorème 4) appliquée à $f\\circ\\gamma$ donne\n$$(f\\circ\\gamma)'(t_0)=\\mathrm{d}(f\\circ\\gamma)(t_0)\\cdot 1=\\mathrm{d}f(a)\\big(\\mathrm{d}\\gamma(t_0)\\cdot 1\\big)=\\mathrm{d}f(a)\\cdot\\gamma'(t_0).$$\nEn coordonnées, $\\gamma'(t)=(x_1'(t),\\dots,x_n'(t))$ et $\\mathrm{d}f(a)\\cdot h=\\sum_i h_i\\partial_i f(a)$ (théorème 2), d'où la première formule. Pour la composée à plusieurs variables, on applique la même formule aux arcs $t\\mapsto x(u+t e_k)$ : la dérivée en $t=0$ est la $k$-ième dérivée partielle de $f\\circ x$ en $u$, et $\\mathrm{d}x(u)\\cdot e_k=\\partial x/\\partial u_k(u)$, d'où la seconde formule."
+            },
+            {
+              "type": "example",
+              "title": "Dérivée d'une fonction composée",
+              "statement": "Soit $f(x,y)=xy^2+x^2$ et $\\gamma(t)=(e^t,\\sin t)$. Calculer $(f\\circ\\gamma)'(0)$ de deux façons.",
+              "solution": "**Par la règle de la chaîne.** On a $a=\\gamma(0)=(1,0)$, $\\gamma'(0)=(1,1)$, $\\partial_x f= y^2+2x$ et $\\partial_y f=2xy$. Donc\n$$(f\\circ\\gamma)'(0)=\\partial_x f(1,0)\\cdot 1+\\partial_y f(1,0)\\cdot 1=2\\cdot1+0\\cdot1=2.$$\n**Par calcul direct.** $f(\\gamma(t))=e^t\\sin^2t+e^{2t}$ ; en dérivant, on obtient $e^t\\sin^2t+2e^t\\sin t\\cos t+2e^{2t}$, qui vaut $2$ en $t=0$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Règle de la chaîne : la différentielle transporte le vecteur vitesse de $\\gamma$ en celui de $f\\circ\\gamma$.",
+              "description": "Deux domaines schématiques : à gauche un ouvert de E contenant un arc gamma et son vecteur tangent ; à droite l'image par f de cet arc avec le vecteur tangent image df(x)·gamma'(t).",
+              "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 300' width='760' height='300' font-family='Georgia, serif'><defs><marker id='ar2' viewBox='0 0 10 10' refX='8' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#b91c1c'/></marker><marker id='ar3' viewBox='0 0 10 10' refX='8' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#2563eb'/></marker><marker id='ar4' viewBox='0 0 10 10' refX='8' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#0f766e'/></marker></defs><rect width='760' height='300' fill='#ffffff'/><path d='M 65 150 C 60 55, 240 35, 285 120 C 315 190, 220 265, 125 245 C 85 235, 68 200, 65 150 Z' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2'/><text x='75' y='55' font-size='16' font-style='italic' fill='#1d4ed8'>Ω ⊂ E</text><path d='M 110 205 C 150 150, 205 190, 250 105' fill='none' stroke='#0f172a' stroke-width='2.2'/><circle cx='170' cy='172' r='4.5' fill='#0f172a'/><text x='152' y='162' font-size='14' fill='#0f172a'>x = γ(t)</text><line x1='170' y1='172' x2='212' y2='132' stroke='#b91c1c' stroke-width='2.4' marker-end='url(#ar2)'/><text x='205' y='190' font-size='14' fill='#b91c1c'>γ′(t)</text><text x='65' y='282' font-size='14' fill='#334155'>courbe γ dans Ω</text><path d='M 310 145 C 365 85, 425 120, 440 165 C 455 215, 395 250, 345 230 C 315 218, 300 185, 310 145 Z' fill='#f0fdf4' stroke='#0f766e' stroke-width='2'/><text x='315' y='65' font-size='16' font-style='italic' fill='#0f766e'>f(Ω) ⊂ F</text><path d='M 330 190 C 370 160, 390 145, 425 115' fill='none' stroke='#0f172a' stroke-width='2.2'/><circle cx='375' cy='158' r='4.5' fill='#0f172a'/><text x='388' y='160' font-size='14' fill='#0f172a'>f(x)</text><line x1='375' y1='158' x2='410' y2='122' stroke='#2563eb' stroke-width='2.4' marker-end='url(#ar3)'/><text x='320' y='282' font-size='14' fill='#334155'>image f ∘ γ</text><line x1='285' y1='175' x2='305' y2='175' stroke='#0f766e' stroke-width='2.5' marker-end='url(#ar4)'/><text x='278' y='164' font-size='18' font-style='italic' fill='#0f766e'>f</text><text x='480' y='105' font-size='15' fill='#0f172a'>df(x)·γ′(t)</text><text x='480' y='130' font-size='15' fill='#0f172a'>= (f ∘ γ)′(t)</text><text x='480' y='175' font-size='14' fill='#475569'>La différentielle transporte</text><text x='480' y='196' font-size='14' fill='#475569'>le vecteur vitesse tangent.</text></svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Applications de classe $\\mathcal{C}^1$",
+      "intro": "La classe $\\mathcal{C}^1$ est la régularité minimale permettant d'intégrer la différentielle le long d'un chemin. On donne la caractérisation commode par les dérivées partielles continues, puis on montre comment l'intégration de $\\mathrm{d}f$ contrôle les variations de $f$.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Définition et caractérisation",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Application de classe $\\mathcal{C}^1$",
+              "content": "On dit que $f:\\Omega\\to F$ est de **classe $\\mathcal{C}^1$** sur $\\Omega$ si $f$ est différentiable en tout point de $\\Omega$ et si l'application\n$$\\mathrm{d}f:\\Omega\\longrightarrow\\mathcal{L}(E,F), \\qquad a\\longmapsto \\mathrm{d}f(a),$$\nest continue. On note $\\mathcal{C}^1(\\Omega,F)$ l'ensemble de ces applications."
+            },
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Caractérisation par les dérivées partielles",
+              "content": "Soit $(e_1,\\dots,e_n)$ une base de $E$ et $f:\\Omega\\to F$. Alors $f$ est de classe $\\mathcal{C}^1$ sur $\\Omega$ si et seulement si $f$ admet, en tout point de $\\Omega$, des dérivées partielles $\\partial_i f=\\frac{\\partial f}{\\partial x_i}$ et si chacune de ces $n$ applications $\\partial_i f:\\Omega\\to F$ est continue sur $\\Omega$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "**Sens direct.** Si $f$ est de classe $\\mathcal{C}^1$, alors pour chaque $i$, $\\partial_i f(x)=\\mathrm{d}f(x)\\cdot e_i$ (théorème 2). L'application $x\\mapsto \\mathrm{d}f(x)$ est continue et l'évaluation $L\\mapsto L(e_i)$ est linéaire continue, donc $\\partial_i f$ est continue sur $\\Omega$.\n**Réciproque (démonstration non exigible au programme, donnée à titre d'éclairage).** Supposons les $n$ dérivées partielles définies et continues sur $\\Omega$. Montrons d'abord que $f$ est différentiable en tout $a\\in\\Omega$. Comme $\\Omega$ est ouvert, choisissons une boule ouverte $B(a,r)\\subset\\Omega$. Pour $h=\\sum_{k=1}^n h_k e_k$ de norme assez petite, écrivons\n$$f(a+h)-f(a)=\\sum_{k=1}^n\\Big(f(a+h_1e_1+\\cdots+h_ke_k)-f(a+h_1e_1+\\cdots+h_{k-1}e_{k-1})\\Big).$$\nChaque différence est de la forme $f(x+h_ke_k)-f(x)$, avec $x$ dans $B(a,r)$ et $x+t e_k$ dans $B(a,r)$ pour $t$ entre $0$ et $h_k$. Or, l'application $t\\mapsto f(x+t e_k)$ est de classe $\\mathcal{C}^1$ sur un intervalle et sa dérivée est $\\partial_k f(x+t e_k)$ ; donc\n$$f(x+h_ke_k)-f(x)=h_k\\int_0^1 \\partial_k f(x+t h_ke_k)\\,\\mathrm{d}t.$$\nComme $\\partial_k f$ est continue en $a$, pour $\\|h\\|$ assez petit, $\\|\\partial_k f(x+t h_ke_k)-\\partial_k f(a)\\|\\leqslant\\varepsilon$ uniformément pour $k\\in\\{1,\\dots,n\\}$ et $t\\in[0,1]$. Ainsi\n$$f(a+h)-f(a)-\\sum_{k=1}^n h_k\\partial_k f(a)=\\sum_{k=1}^n h_k\\int_0^1\\big(\\partial_k f(x+t h_ke_k)-\\partial_k f(a)\\big)\\,\\mathrm{d}t,$$\ndont la norme est majorée par $\\varepsilon\\sum_k |h_k|\\leqslant C\\varepsilon\\|h\\|$. On en déduit que $f$ est différentiable en $a$ de différentielle $h\\mapsto\\sum_k h_k\\partial_k f(a)$.\nEnfin, la différentielle $\\mathrm{d}f(a)$ est combinaison linéaire des formes linéaires continues $\\partial_k f(a)$ ; comme les $\\partial_k f$ sont continues, $a\\mapsto \\mathrm{d}f(a)$ est continue. Donc $f$ est de classe $\\mathcal{C}^1$ sur $\\Omega$."
+            },
+            {
+              "type": "example",
+              "title": "Une fonction rationnelle de classe $\\mathcal{C}^1$",
+              "statement": "Montrer que $f(x,y)=\\frac{x+y}{1+x^2+y^2}$ est de classe $\\mathcal{C}^1$ sur $\\mathbb{R}^2$.",
+              "solution": "Le dénominateur $1+x^2+y^2$ ne s'annule pas sur $\\mathbb{R}^2$. Les dérivées partielles\n$$\\partial_x f=\\frac{(1+x^2+y^2)-2x(x+y)}{(1+x^2+y^2)^2}, \\qquad \\partial_y f=\\frac{(1+x^2+y^2)-2y(x+y)}{(1+x^2+y^2)^2}$$\nsont des fractions rationnelles sans pôle sur $\\mathbb{R}^2$, donc continues. D'après le théorème 5, $f$ est de classe $\\mathcal{C}^1$ sur $\\mathbb{R}^2$."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Intégration de la différentielle et fonctions constantes",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Intégration de $\\mathrm{d}f$ le long d'un arc",
+              "content": "Soit $f:\\Omega\\to F$ de classe $\\mathcal{C}^1$ et soit $\\gamma:[0,1]\\to\\Omega$ de classe $\\mathcal{C}^1$ avec $\\gamma(0)=a$ et $\\gamma(1)=b$. Alors\n$$f(b)-f(a)=\\int_0^1 \\mathrm{d}f\\big(\\gamma(t)\\big)\\cdot\\gamma'(t)\\,\\mathrm{d}t.$$\nEn particulier, si le segment $[a,b]$ est contenu dans $\\Omega$ (par exemple si $\\Omega$ est convexe), alors\n$$f(b)-f(a)=\\int_0^1 \\mathrm{d}f\\big(a+t(b-a)\\big)\\cdot(b-a)\\,\\mathrm{d}t.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "L'application $g=f\\circ\\gamma:[0,1]\\to F$ est de classe $\\mathcal{C}^1$ (composition d'applications de classe $\\mathcal{C}^1$) et, d'après le corollaire 2,\n$$g'(t)=\\mathrm{d}f\\big(\\gamma(t)\\big)\\cdot\\gamma'(t) \\qquad \\text{pour tout } t\\in[0,1].$$\nLe théorème fondamental du calcul intégral pour les fonctions vectorielles de classe $\\mathcal{C}^1$ sur un segment donne\n$$f(b)-f(a)=g(1)-g(0)=\\int_0^1 g'(t)\\,\\mathrm{d}t=\\int_0^1 \\mathrm{d}f\\big(\\gamma(t)\\big)\\cdot\\gamma'(t)\\,\\mathrm{d}t.$$\nLe cas du segment s'obtient avec l'arc $\\gamma(t)=a+t(b-a)$, qui reste dans $\\Omega$ si le segment $[a,b]$ y est contenu."
+            },
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Fonctions constantes sur un ouvert connexe par arcs",
+              "content": "Soit $\\Omega$ un ouvert connexe par arcs de $E$ et $f:\\Omega\\to F$ de classe $\\mathcal{C}^1$. Alors $f$ est constante sur $\\Omega$ si et seulement si $\\mathrm{d}f=0$ sur $\\Omega$. La démonstration est donnée ci-dessous dans le cas où $\\Omega$ est convexe, conformément au programme, puis étendue au cas connexe par arcs."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": "Si $f$ est constante, sa différentielle est nulle en tout point (théorème 1).\nRéciproquement, supposons $\\mathrm{d}f=0$ sur $\\Omega$.\n**Cas convexe.** Pour $a,b\\in\\Omega$, le segment $[a,b]$ est contenu dans $\\Omega$. Le théorème 6 appliqué à $\\gamma(t)=a+t(b-a)$ donne\n$$f(b)-f(a)=\\int_0^1 \\mathrm{d}f\\big(a+t(b-a)\\big)\\cdot(b-a)\\,\\mathrm{d}t=0.$$\nDonc $f(a)=f(b)$ pour tous $a,b\\in\\Omega$ : $f$ est constante.\n**Extension au cas connexe par arcs.** Pour tout $x\\in\\Omega$, il existe une boule ouverte $B(x,r)\\subset\\Omega$ ; une boule est convexe, donc $f$ est constante sur $B(x,r)$ d'après le cas convexe. Ainsi $f$ est localement constante sur $\\Omega$. Fixons $a\\in\\Omega$ et posons $A=\\{x\\in\\Omega : f(x)=f(a)\\}$. L'ensemble $A$ est non vide et ouvert (union de boules centrées en ses points sur lesquelles $f=f(a)$). Son complémentaire dans $\\Omega$ est également ouvert : si $x\\notin A$, une boule $B(x,r)\\subset\\Omega$ sur laquelle $f$ est constante ne contient aucun point de $A$, donc $B(x,r)\\subset\\Omega\\setminus A$. Comme $\\Omega$ est connexe par arcs, il est connexe : un arc continu joignant un point de $A$ à un point de $\\Omega\\setminus A$ fournirait, par image réciproque, une partition de $[0,1]$ en deux ouverts non vides, ce qui contredit la connexité de $[0,1]$. Ainsi $A=\\Omega$ et $f$ est constante sur $\\Omega$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Vecteurs tangents",
+      "intro": "Pour optimiser une fonction sur une partie $X$ qui n'est pas ouverte, on a besoin de décrire les directions dans lesquelles on peut se déplacer à partir d'un point de $X$. C'est l'objet de l'espace tangent $T_x X$.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Définition et exemples",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Vecteur tangent à une partie",
+              "content": "Soit $X\\subset E$ une partie non vide et $x\\in X$. On dit que $v\\in E$ est **tangent à $X$ en $x$** s'il existe $\\varepsilon>0$ et un arc $\\gamma:]-\\varepsilon,\\varepsilon[\\to X$ dérivable en $0$ tel que\n$$\\gamma(0)=x \\qquad \\text{et} \\qquad \\gamma'(0)=v.$$\nOn note $T_x X$ l'ensemble de tous les vecteurs tangents à $X$ en $x$."
+            },
+            {
+              "type": "remark",
+              "title": "Premiers exemples et mises en garde",
+              "content": "Le vecteur nul est toujours tangent (arc constant). Si $X$ est un ouvert de $E$, alors $T_x X=E$ : pour tout $v$, l'arc $\\gamma(t)=x+tv$ convient pour $t$ assez petit. Si $X=x_0+V$ est un sous-espace affine de direction $V$, alors $T_x X=V$. En général $T_x X$ n'est pas nécessairement un sous-espace vectoriel ; c'est cependant le cas pour les sphères, les graphes de fonctions lisses et les ensembles de niveau réguliers étudiés ci-dessous. Si $X\\subset Y$, alors $T_x X\\subset T_x Y$."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Tangents à une sphère et à un graphe",
+              "content": "1. Soit $E$ euclidien et $S=\\{u\\in E : \\|u\\|=1\\}$ la sphère unité. Pour $x\\in S$,\n$$T_x S=x^{\\perp}=\\{v\\in E : \\langle x,v\\rangle=0\\}.$$\n2. Soit $U$ un ouvert de $\\mathbb{R}^2$ et $\\varphi:U\\to\\mathbb{R}$ de classe $\\mathcal{C}^1$. Pour $x=(u_0,\\varphi(u_0))$ appartenant au graphe $X=\\{(u,\\varphi(u)) : u\\in U\\}$,\n$$T_x X=\\{(v,\\mathrm{d}\\varphi(u_0)\\cdot v) : v\\in\\mathbb{R}^2\\}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "1. Soit $v\\in T_x S$ : il existe un arc $\\gamma$ dans $S$ dérivable en $0$ avec $\\gamma(0)=x$ et $\\gamma'(0)=v$. La relation $\\|\\gamma(t)\\|^2=1$ dérivée en $t=0$ donne $2\\langle x,v\\rangle=0$, donc $v\\in x^{\\perp}$. Réciproquement, si $v\\in x^{\\perp}$, $v=0$ convient par l'arc constant. Si $v\\neq0$, posons\n$$\\gamma(t)=\\cos(\\|v\\|t)\\,x+\\frac{\\sin(\\|v\\|t)}{\\|v\\|}\\,v.$$\nAlors $\\|\\gamma(t)\\|^2=\\cos^2(\\|v\\|t)+\\sin^2(\\|v\\|t)=1$, donc $\\gamma$ reste dans $S$ ; de plus $\\gamma(0)=x$ et $\\gamma'(t)=-\\|v\\|\\sin(\\|v\\|t)x+\\cos(\\|v\\|t)v$, d'où $\\gamma'(0)=v$. Ainsi $v\\in T_x S$.\n2. Soit $v\\in T_x X$ : il existe un arc $\\gamma(t)=(u(t),\\varphi(u(t)))$ dans $X$ avec $u(0)=u_0$ et $\\gamma'(0)=(u'(0),\\mathrm{d}\\varphi(u_0)\\cdot u'(0))$ par la règle de la chaîne. En posant $v=u'(0)$, on obtient $\\gamma'(0)=(v,\\mathrm{d}\\varphi(u_0)\\cdot v)$. Réciproquement, pour $v\\in\\mathbb{R}^2$, l'arc $\\gamma(t)=(u_0+tv,\\varphi(u_0+tv))$ reste dans $X$ pour $t$ petit et vérifie $\\gamma(0)=x$, $\\gamma'(0)=(v,\\mathrm{d}\\varphi(u_0)\\cdot v)$. D'où l'égalité."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Ensembles de niveau et plan tangent",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 8,
+              "title": "Tangent d'un ensemble de niveau régulier",
+              "content": "Soit $g:\\Omega\\subset E\\to\\mathbb{R}$ une application de classe $\\mathcal{C}^1$, soit $X=g^{-1}(\\{0\\})$ non vide et soit $x\\in X$ tel que $\\mathrm{d}g(x)\\neq0$. Alors\n$$T_x X=\\ker \\mathrm{d}g(x).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 8",
+              "content": "**Inclusion $T_x X\\subset\\ker\\mathrm{d}g(x)$.** Soit $v\\in T_x X$ : il existe un arc $\\gamma:]-\\varepsilon,\\varepsilon[\\to X$ dérivable en $0$ avec $\\gamma(0)=x$ et $\\gamma'(0)=v$. Comme $g(\\gamma(t))=0$ pour tout $t$, la dérivée de $g\\circ\\gamma$ en $0$ est nulle. Or, par la règle de la chaîne, $(g\\circ\\gamma)'(0)=\\mathrm{d}g(x)\\cdot\\gamma'(0)=\\mathrm{d}g(x)\\cdot v$. Donc $v\\in\\ker\\mathrm{d}g(x)$.\n**Inclusion réciproque (résultat hors programme, conséquence du théorème des fonctions implicites).** L'énoncé du programme admet cette inclusion. On peut en donner l'idée : comme $\\mathrm{d}g(x)\\neq0$, dans des coordonnées adaptées on peut écrire $g$ sous la forme $g(x_1,\\dots,x_n)=x_1+h(x_2,\\dots,x_n)$ avec $\\mathrm{d}h(0)=0$ ; le théorème des fonctions implicites (hors programme) fournit une fonction $\\varphi$ de classe $\\mathcal{C}^1$ telle que $g(x_1,\\dots,x_n)=0$ équivaut localement à $x_1=\\varphi(x_2,\\dots,x_n)$, et l'arc $t\\mapsto(\\varphi(tv'),tv')$ réalisant tout vecteur de $\\ker\\mathrm{d}g(x)$ montre l'autre inclusion. On retiendra donc l'égalité comme admise dans le cadre du programme."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Plan tangent à une surface de $\\mathbb{R}^3$",
+              "content": "Soit $g:\\Omega\\subset\\mathbb{R}^3\\to\\mathbb{R}$ de classe $\\mathcal{C}^1$ et $X=\\{y\\in\\Omega : g(y)=0\\}$. Si $x\\in X$ et $\\nabla g(x)\\neq0$, alors le plan tangent à $X$ en $x$ est\n$$x+T_x X=\\{y\\in\\mathbb{R}^3 : \\langle \\nabla g(x),y-x\\rangle=0\\}.$$\nLe vecteur $\\nabla g(x)$ est donc un vecteur normal au plan tangent en $x$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "D'après le théorème 8, $T_x X=\\ker\\mathrm{d}g(x)$. Or, pour $v\\in\\mathbb{R}^3$, $\\mathrm{d}g(x)\\cdot v=\\langle\\nabla g(x),v\\rangle$. Ainsi $v\\in T_x X$ équivaut à $\\langle\\nabla g(x),v\\rangle=0$. Un point du plan tangent s'écrit $y=x+v$ avec $v\\in T_x X$, d'où l'équation $\\langle\\nabla g(x),y-x\\rangle=0$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Plan tangent à une surface de niveau $X:g(x,y,z)=0$ en un point $P$, de vecteur normal $\\nabla g(P)$.",
+              "description": "Surface schématique dans l'espace, plan tangent coloré la touchant au point P, et vecteur normal gradient issu de P.",
+              "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 340' width='680' height='340' font-family='Georgia, serif'><defs><marker id='ar5' viewBox='0 0 10 10' refX='8' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M 0 1 L 10 5 L 0 9 z' fill='#b91c1c'/></marker></defs><rect width='680' height='340' fill='#ffffff'/><line x1='80' y1='270' x2='150' y2='305' stroke='#64748b' stroke-width='1.6'/><line x1='80' y1='270' x2='80' y2='55' stroke='#64748b' stroke-width='1.6'/><line x1='80' y1='270' x2='255' y2='222' stroke='#64748b' stroke-width='1.6'/><text x='58' y='62' font-size='14' fill='#475569'>z</text><text x='258' y='225' font-size='14' fill='#475569'>y</text><text x='158' y='315' font-size='14' fill='#475569'>x</text><ellipse cx='340' cy='175' rx='125' ry='80' fill='#dbeafe' fill-opacity='0.55' stroke='#2563eb' stroke-width='2.5'/><path d='M 222 200 C 275 240, 420 235, 458 190' fill='none' stroke='#93c5fd' stroke-width='1.5'/><path d='M 240 125 C 300 90, 410 95, 448 135' fill='none' stroke='#93c5fd' stroke-width='1.5'/><polygon points='410,120 505,105 545,155 450,170' fill='#fef3c7' fill-opacity='0.7' stroke='#b45309' stroke-width='2'/><circle cx='476' cy='137' r='5' fill='#0f172a'/><text x='486' y='132' font-size='15' font-style='italic' fill='#0f172a'>P</text><line x1='476' y1='137' x2='520' y2='78' stroke='#b91c1c' stroke-width='2.6' marker-end='url(#ar5)'/><text x='526' y='74' font-size='15' fill='#b91c1c'>∇g(P)</text><text x='410' y='194' font-size='14' fill='#b45309'>plan tangent</text><text x='230' y='85' font-size='15' fill='#2563eb'>X : g(x,y,z) = 0</text><text x='360' y='300' font-size='15' fill='#1e293b'>T_P X = { v : ⟨∇g(P), v⟩ = 0 }</text></svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Optimisation au premier ordre",
+      "intro": "On cherche maintenant les extrema locaux d'une fonction réelle. Lorsque le point est intérieur à l'ouvert de définition, la nullité de la différentielle est une condition nécessaire ; lorsque l'on optimise sur une partie $X$ définie par une contrainte, la condition porte sur les vecteurs tangents à $X$.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Extrema sur un ouvert et points critiques",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Extremum local et point critique",
+              "content": "Soit $f:\\Omega\\subset E\\to\\mathbb{R}$.\n- On dit que $f$ admet un **minimum local** en $a\\in\\Omega$ s'il existe $r>0$ tel que, pour tout $x\\in\\Omega$ vérifiant $\\|x-a\\|<r$, on ait $f(x)\\geqslant f(a)$. Le minimum est **strict** si l'inégalité est stricte pour $x\\neq a$. On définit de façon analogue un maximum local (strict) en remplaçant $\\geqslant$ par $\\leqslant$.\n- Si $f$ est différentiable en $a\\in\\Omega$, on dit que $a$ est un **point critique** de $f$ si $\\mathrm{d}f(a)=0$ (de façon équivalente, $\\nabla f(a)=0$ si $E$ est euclidien)."
+            },
+            {
+              "type": "theorem",
+              "number": 9,
+              "title": "Condition nécessaire du premier ordre",
+              "content": "Soit $f:\\Omega\\subset E\\to\\mathbb{R}$ différentiable en $a\\in\\Omega$. Si $f$ admet un extremum local en $a$, alors $a$ est un point critique de $f$ :\n$$\\mathrm{d}f(a)=0.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 9",
+              "content": "Supposons que $f$ admet un minimum local en $a$ (le cas d'un maximum s'obtient en remplaçant $f$ par $-f$). Pour tout $v\\in E$, la fonction $t\\mapsto f(a+tv)$ est définie pour $|t|$ assez petit et admet un minimum local en $0$. Sa dérivée en $0$ existe d'après le théorème 1 et vaut $D_v f(a)=\\mathrm{d}f(a)\\cdot v$. Une fonction dérivable d'une variable qui admet un extremum local en $0$ a une dérivée nulle en $0$, donc\n$$\\mathrm{d}f(a)\\cdot v=0 \\qquad \\text{pour tout } v\\in E.$$\nLa forme linéaire $\\mathrm{d}f(a)$ est donc nulle, c'est-à-dire $\\mathrm{d}f(a)=0$."
+            },
+            {
+              "type": "warning",
+              "title": "La réciproque est fausse et le bord compte",
+              "content": "Tout point critique n'est pas un extremum : $f(x,y)=x^2-y^2$ a un point critique en $(0,0)$ (gradient nul), mais $f(t,0)=t^2>0=f(0,0)$ et $f(0,t)=-t^2<0$ pour $t\\neq0$ : c'est un point selle. De même, $f(x)=x^3$ est critique en $0$ sans extremum. Enfin, si le point n'est pas intérieur au domaine (optimisation sur une partie $X$), la nullité du gradient n'est plus nécessaire : il faut utiliser la condition sur les vecteurs tangents (théorème 10)."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Optimisation sous contrainte",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 10,
+              "title": "Condition nécessaire sur une partie $X$",
+              "content": "Soit $X\\subset\\Omega$ une partie non vide et $x\\in X$. Si $f:\\Omega\\to\\mathbb{R}$ est différentiable en $x$ et si la restriction $f_{\\mid X}$ admet un extremum local en $x$, alors\n$$\\mathrm{d}f(x)\\cdot v=0 \\qquad \\text{pour tout } v\\in T_x X.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 10",
+              "content": "Soit $v\\in T_x X$. Par définition, il existe $\\varepsilon>0$ et un arc $\\gamma:]-\\varepsilon,\\varepsilon[\\to X$ dérivable en $0$ tel que $\\gamma(0)=x$ et $\\gamma'(0)=v$. La fonction $t\\mapsto f(\\gamma(t))=f_{\\mid X}(\\gamma(t))$ est définie sur $]-\\varepsilon,\\varepsilon[$ et admet un extremum local en $0$. De plus, d'après le corollaire 2, elle est dérivable en $0$ et sa dérivée vaut\n$$(f\\circ\\gamma)'(0)=\\mathrm{d}f(x)\\cdot\\gamma'(0)=\\mathrm{d}f(x)\\cdot v.$$\nUne fonction dérivable qui admet un extremum local en un point intérieur a une dérivée nulle en ce point, donc $\\mathrm{d}f(x)\\cdot v=0$."
+            },
+            {
+              "type": "corollary",
+              "number": 3,
+              "title": "Multiplicateurs de Lagrange",
+              "content": "Soient $f,g:\\Omega\\subset E\\to\\mathbb{R}$ deux applications de classe $\\mathcal{C}^1$, $X=g^{-1}(\\{0\\})$ et $x\\in X$. On suppose $\\mathrm{d}g(x)\\neq0$. Si $f_{\\mid X}$ admet un extremum local en $x$, alors il existe $\\lambda\\in\\mathbb{R}$ tel que\n$$\\mathrm{d}f(x)=\\lambda\\,\\mathrm{d}g(x).$$\nSi $E$ est euclidien, cela s'écrit $\\nabla f(x)=\\lambda\\,\\nabla g(x)$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 3",
+              "content": "D'après le théorème 8, $T_x X=\\ker\\mathrm{d}g(x)$. Le théorème 10 donne donc $\\ker\\mathrm{d}g(x)\\subset\\ker\\mathrm{d}f(x)$.\nMontrons le lemme d'algèbre linéaire suivant : si deux formes linéaires $\\ell,m$ sur $E$ vérifient $\\ker\\ell\\subset\\ker m$ et $\\ell\\neq0$, alors $m$ est colinéaire à $\\ell$. En effet, choisissons $e\\in E$ tel que $\\ell(e)\\neq0$ et posons $\\lambda=m(e)/\\ell(e)$. Alors $m-\\lambda\\ell$ s'annule sur $\\ker\\ell$ et sur $e$, donc sur $E=\\ker\\ell\\oplus\\mathbb{R}e$ ; ainsi $m=\\lambda\\ell$.\nIci $\\ell=\\mathrm{d}g(x)\\neq0$ et $m=\\mathrm{d}f(x)$ vérifient l'hypothèse, d'où l'existence de $\\lambda\\in\\mathbb{R}$ tel que $\\mathrm{d}f(x)=\\lambda\\mathrm{d}g(x)$. Dans le cas euclidien, on utilise $\\mathrm{d}f(x)\\cdot h=\\langle\\nabla f(x),h\\rangle$ pour tout $h$ et l'unicité du vecteur représentant une forme linéaire."
+            },
+            {
+              "type": "method",
+              "title": "Résoudre un problème d'optimisation sous contrainte",
+              "content": "1. Identifier l'ouvert $\\Omega$, la partie $X=\\{g=0\\}$ et vérifier que $g$ est de classe $\\mathcal{C}^1$ et que $\\nabla g\\neq0$ sur $X$ (condition de régularité).\n2. Écrire le système de Lagrange : $\\nabla f(x)=\\lambda\\nabla g(x)$ et $g(x)=0$, les inconnues étant $x$ et $\\lambda$.\n3. Résoudre ce système et évaluer $f$ en tous les points candidats.\n4. Justifier l'existence d'un extremum global (par exemple si $X$ est compact et $f$ continue) puis comparer les valeurs candidates pour conclure. Si $X$ n'est pas compact, étudier aussi le comportement aux bords ou à l'infini."
+            },
+            {
+              "type": "example",
+              "title": "Extrema de $x+y$ sur le cercle unité",
+              "statement": "Déterminer le maximum et le minimum globaux de $f(x,y)=x+y$ sur le cercle $X=\\{(x,y)\\in\\mathbb{R}^2 : x^2+y^2=1\\}$.",
+              "solution": "Posons $g(x,y)=x^2+y^2-1$. L'ensemble $X$ est compact et $f$ est continue, donc $f$ atteint ses extrema sur $X$. De plus $\\nabla g(x,y)=(2x,2y)\\neq(0,0)$ pour $(x,y)\\in X$ : la contrainte est régulière.\nEn un extremum, le corollaire 6 donne l'existence de $\\lambda\\in\\mathbb{R}$ tel que\n$$(1,1)=\\lambda(2x,2y).$$\nAinsi $x=y$ et $1=2\\lambda x$, donc $x=y\\neq0$. La contrainte $2x^2=1$ donne $x=y=\\pm\\frac1{\\sqrt2}$. Les valeurs correspondantes sont\n$$f\\left(\\frac1{\\sqrt2},\\frac1{\\sqrt2}\\right)=\\sqrt2, \\qquad f\\left(-\\frac1{\\sqrt2},-\\frac1{\\sqrt2}\\right)=-\\sqrt2.$$\nLe maximum global vaut $\\sqrt2$, atteint en $(1/\\sqrt2,1/\\sqrt2)$, et le minimum global vaut $-\\sqrt2$, atteint en $(-1/\\sqrt2,-1/\\sqrt2)$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VII",
+      "title": "Classe $\\mathcal{C}^k$ et optimisation au second ordre",
+      "intro": "Pour préciser la nature d'un point critique, on introduit les dérivées partielles d'ordre supérieur, le théorème de Schwarz et la matrice hessienne. La formule de Taylor-Young à l'ordre $2$ donne alors des conditions nécessaires et suffisantes d'extremum local.",
+      "subsections": [
+        {
+          "id": "VII.1",
+          "title": "Dérivées d'ordre supérieur et théorème de Schwarz",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 8,
+              "title": "Dérivées partielles d'ordre $k$ et classe $\\mathcal{C}^k$",
+              "content": "Soit $\\Omega$ un ouvert de $\\mathbb{R}^n$ et $f:\\Omega\\to F$. Les dérivées partielles d'ordre $1$ sont $\\partial_i f=\\frac{\\partial f}{\\partial x_i}$. Si elles existent sur $\\Omega$, on définit par récurrence les dérivées partielles d'ordre $k$ par\n$$\\partial_{j_k}\\cdots\\partial_{j_1}f=\\frac{\\partial^k f}{\\partial x_{j_1}\\cdots\\partial x_{j_k}}=\\frac{\\partial}{\\partial x_{j_k}}\\left(\\partial_{j_{k-1}}\\cdots\\partial_{j_1}f\\right).$$\nOn dit que $f$ est de **classe $\\mathcal{C}^k$** sur $\\Omega$ si toutes ses dérivées partielles d'ordre $\\leqslant k$ existent sur $\\Omega$ et sont continues sur $\\Omega$. On dit que $f$ est de classe $\\mathcal{C}^\\infty$ si elle est de classe $\\mathcal{C}^k$ pour tout $k\\in\\mathbb{N}$."
+            },
+            {
+              "type": "theorem",
+              "number": 11,
+              "title": "Théorème de Schwarz",
+              "content": "Soit $f:\\Omega\\subset\\mathbb{R}^n\\to F$ de classe $\\mathcal{C}^2$. Alors, pour tous $i,j\\in\\{1,\\dots,n\\}$ et tout $x\\in\\Omega$,\n$$\\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(x)=\\frac{\\partial^2 f}{\\partial x_j\\partial x_i}(x).$$\nPlus généralement, si $f$ est de classe $\\mathcal{C}^k$, ses dérivées partielles d'ordre $k$ ne dépendent pas de l'ordre dans lequel on dérive."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 11",
+              "content": "La démonstration est donnée pour $k=2$ et pour $F=\\mathbb{R}$ ; le cas vectoriel s'y ramène en considérant les composantes de $f$, et le cas $k>2$ s'obtient par récurrence en appliquant le résultat aux dérivées d'ordre $k-1$.\nFixons $a\\in\\Omega$ et $i\\neq j$ (le cas $i=j$ est trivial). Quitte à composer avec une forme linéaire continue, on peut supposer $F=\\mathbb{R}$. Pour $h,k$ réels assez petits, le rectangle $a+[0,h]e_i+[0,k]e_j$ est contenu dans $\\Omega$ (car $\\Omega$ est ouvert). Posons\n$$\\Delta(h,k)=f(a+he_i+ke_j)-f(a+he_i)-f(a+ke_j)+f(a).$$\nDéfinissons $\\varphi(x)=f(x+ke_j)-f(x)$. Pour $x$ proche de $a$ dans la direction $e_i$, $\\varphi$ est dérivable et $\\partial_i\\varphi(x)=\\partial_i f(x+ke_j)-\\partial_i f(x)$. Le théorème des accroissements finis appliqué à $t\\mapsto\\varphi(a+the_i)$ sur $[0,1]$ donne un $\\theta\\in]0,1[$ tel que\n$$\\Delta(h,k)=h\\,\\partial_i\\varphi(a+\\theta he_i)=h\\big(\\partial_i f(a+\\theta he_i+ke_j)-\\partial_i f(a+\\theta he_i)\\big).$$\nEn appliquant à nouveau le théorème des accroissements finis à $t\\mapsto\\partial_i f(a+\\theta he_i+tke_j)$ sur $[0,1]$, il existe $\\eta\\in]0,1[$ tel que\n$$\\Delta(h,k)=hk\\,\\partial_j\\partial_i f(a+\\theta he_i+\\eta ke_j).$$\nEn échangeant les rôles de $i$ et $j$, on obtient de même l'existence de $\\theta',\\eta'\\in]0,1[$ tels que\n$$\\Delta(h,k)=hk\\,\\partial_i\\partial_j f(a+\\theta'he_i+\\eta'ke_j).$$\nPour $h,k\\neq0$, on peut diviser par $hk$. En faisant tendre $h$ et $k$ vers $0$, la continuité des dérivées partielles d'ordre $2$ en $a$ donne\n$$\\partial_j\\partial_i f(a)=\\partial_i\\partial_j f(a).$$\nComme $a$ est arbitraire dans $\\Omega$, on obtient l'égalité sur $\\Omega$."
+            },
+            {
+              "type": "example",
+              "title": "Vérification sur un polynôme",
+              "statement": "Soit $f(x,y)=x^2y^3$. Calculer $\\partial_x\\partial_y f$ et $\\partial_y\\partial_x f$ et vérifier le théorème de Schwarz.",
+              "solution": "On a $\\partial_y f=3x^2y^2$, donc $\\partial_x\\partial_y f=6xy^2$. De même, $\\partial_x f=2xy^3$, donc $\\partial_y\\partial_x f=6xy^2$. Les deux dérivées mixtes coïncident, conformément au théorème de Schwarz."
+            }
+          ]
+        },
+        {
+          "id": "VII.2",
+          "title": "Matrice hessienne et condition nécessaire du second ordre",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 9,
+              "title": "Matrice hessienne",
+              "content": "Soit $f:\\Omega\\subset\\mathbb{R}^n\\to\\mathbb{R}$ de classe $\\mathcal{C}^2$. En un point $x\\in\\Omega$, on appelle **matrice hessienne** de $f$ en $x$ la matrice symétrique réelle\n$$H_f(x)=\\left(\\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(x)\\right)_{1\\leqslant i,j\\leqslant n}\\in\\mathcal{S}_n(\\mathbb{R}).$$\nLa symétrie résulte du théorème de Schwarz. La forme quadratique associée est\n$$Q_x(h)=\\langle H_f(x)h,h\\rangle=\\sum_{i,j=1}^n \\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(x)\\,h_i h_j.$$"
+            },
+            {
+              "type": "theorem",
+              "number": 12,
+              "title": "Formule de Taylor-Young à l'ordre $2$",
+              "content": "Soit $f:\\Omega\\subset\\mathbb{R}^n\\to\\mathbb{R}$ de classe $\\mathcal{C}^2$ et $a\\in\\Omega$. Pour $h\\in\\mathbb{R}^n$ assez petit,\n$$f(a+h)=f(a)+\\langle\\nabla f(a),h\\rangle+\\frac12\\langle H_f(a)h,h\\rangle+o(\\|h\\|^2).$$\nEn coordonnées :\n$$f(a+h)=f(a)+\\sum_{i=1}^n\\frac{\\partial f}{\\partial x_i}(a)\\,h_i+\\frac12\\sum_{i,j=1}^n\\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(a)\\,h_i h_j+o(\\|h\\|^2).$$\nLa démonstration de cette formule n'est pas exigible au programme ; elle est donnée ci-dessous à titre d'éclairage."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 12",
+              "content": "Posons $g(t)=f(a+th)$ pour $t\\in[0,1]$ et $h$ assez petit. La fonction $g$ est de classe $\\mathcal{C}^2$ sur $[0,1]$, avec\n$$g'(t)=\\langle\\nabla f(a+th),h\\rangle, \\qquad g''(t)=\\langle H_f(a+th)h,h\\rangle.$$\nLa formule de Taylor avec reste intégral à l'ordre $2$ pour $g$ donne\n$$g(1)=g(0)+g'(0)+\\int_0^1(1-t)g''(t)\\,\\mathrm{d}t.$$\nComme $\\int_0^1(1-t)\\,\\mathrm{d}t=\\frac12$ et $g''(0)=\\langle H_f(a)h,h\\rangle$, on peut écrire\n$$g(1)=g(0)+g'(0)+\\frac12 g''(0)+\\int_0^1(1-t)\\big(g''(t)-g''(0)\\big)\\,\\mathrm{d}t.$$\nLa matrice hessienne $H_f$ est continue en $a$ : pour $\\|h\\|$ assez petit et $t\\in[0,1]$, on a $\\|H_f(a+th)-H_f(a)\\|\\leqslant\\varepsilon$ par continuité, donc\n$$|g''(t)-g''(0)|=\\big|\\langle (H_f(a+th)-H_f(a))h,h\\rangle\\big|\\leqslant\\varepsilon\\|h\\|^2.$$\nL'intégrale précédente est donc majorée en valeur absolue par $\\frac{\\varepsilon}{2}\\|h\\|^2=o(\\|h\\|^2)$. En remplaçant $g(1),g(0),g'(0),g''(0)$ par leurs expressions, on obtient la formule annoncée."
+            },
+            {
+              "type": "theorem",
+              "number": 13,
+              "title": "Condition nécessaire du second ordre",
+              "content": "Soit $f:\\Omega\\subset\\mathbb{R}^n\\to\\mathbb{R}$ de classe $\\mathcal{C}^2$. Si $f$ admet un minimum local en $a\\in\\Omega$, alors\n$$\\nabla f(a)=0 \\qquad \\text{et} \\qquad H_f(a)\\in\\mathcal{S}_n^+(\\mathbb{R}),$$\nc'est-à-dire $\\langle H_f(a)h,h\\rangle\\geqslant0$ pour tout $h\\in\\mathbb{R}^n$. Si $f$ admet un maximum local en $a$, alors $\\nabla f(a)=0$ et $H_f(a)\\in\\mathcal{S}_n^-(\\mathbb{R})$ (forme quadratique négative ou nulle)."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 13",
+              "content": "La nullité du gradient est la condition nécessaire du premier ordre (théorème 9). Supposons que $f$ admet un minimum local en $a$ et fixons $h\\in\\mathbb{R}^n$. Pour $t$ réel assez petit, $f(a+th)\\geqslant f(a)$. La formule de Taylor-Young (théorème 12), compte tenu de $\\nabla f(a)=0$, donne\n$$f(a+th)-f(a)=\\frac{t^2}{2}\\langle H_f(a)h,h\\rangle+o(t^2).$$\nEn divisant par $t^2>0$ et en faisant tendre $t$ vers $0$, on obtient\n$$0\\leqslant \\lim_{t\\to0}\\frac{f(a+th)-f(a)}{t^2}=\\frac12\\langle H_f(a)h,h\\rangle.$$\nAinsi $\\langle H_f(a)h,h\\rangle\\geqslant0$ pour tout $h$, donc $H_f(a)$ est positive. Le cas du maximum s'obtient en appliquant le résultat à $-f$, dont la hessienne est $-H_f(a)$."
+            }
+          ]
+        },
+        {
+          "id": "VII.3",
+          "title": "Condition suffisante et classification en dimension $2$",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 14,
+              "title": "Condition suffisante du second ordre",
+              "content": "Soit $f:\\Omega\\subset\\mathbb{R}^n\\to\\mathbb{R}$ de classe $\\mathcal{C}^2$ et soit $a\\in\\Omega$ un point critique de $f$. Si $H_f(a)$ est définie positive ($\\langle H_f(a)h,h\\rangle>0$ pour tout $h\\neq0$), alors $f$ admet un minimum local strict en $a$. Si $H_f(a)$ est définie négative, alors $f$ admet un maximum local strict en $a$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 14",
+              "content": "Supposons $H=H_f(a)$ définie positive. L'application $u\\mapsto\\langle Hu,u\\rangle$ est continue et strictement positive sur la sphère unité, qui est compacte ; elle y atteint donc un minimum $\\alpha>0$. Par homogénéité, pour tout $h\\in\\mathbb{R}^n$,\n$$\\langle Hh,h\\rangle\\geqslant\\alpha\\|h\\|^2.$$\nComme $\\nabla f(a)=0$, la formule de Taylor-Young donne\n$$f(a+h)-f(a)=\\frac12\\langle Hh,h\\rangle+o(\\|h\\|^2)\\geqslant\\frac{\\alpha}{2}\\|h\\|^2+o(\\|h\\|^2).$$\nIl existe donc $\\delta>0$ tel que, pour $0<\\|h\\|<\\delta$, le terme $o(\\|h\\|^2)$ soit majoré en valeur absolue par $\\frac{\\alpha}{4}\\|h\\|^2$. Alors\n$$f(a+h)-f(a)\\geqslant\\frac{\\alpha}{4}\\|h\\|^2>0 \\qquad (0<\\|h\\|<\\delta),$$\nsi bien que $f$ admet un minimum local strict en $a$. Le cas défini négatif s'obtient en appliquant le résultat à $-f$."
+            },
+            {
+              "type": "corollary",
+              "number": 4,
+              "title": "Critère trace-déterminant en dimension $2$",
+              "content": "Soit $f:\\Omega\\subset\\mathbb{R}^2\\to\\mathbb{R}$ de classe $\\mathcal{C}^2$ et $a$ un point critique de $f$. Écrivons\n$$H_f(a)=\\begin{pmatrix}r&s\\\\s&t\\end{pmatrix}, \\qquad \\operatorname{tr}H_f(a)=r+t, \\qquad \\det H_f(a)=rt-s^2.$$\nAlors :\n1. si $\\det H_f(a)>0$ et $\\operatorname{tr}H_f(a)>0$, alors $f$ admet un minimum local strict en $a$ ;\n2. si $\\det H_f(a)>0$ et $\\operatorname{tr}H_f(a)<0$, alors $f$ admet un maximum local strict en $a$ ;\n3. si $\\det H_f(a)<0$, alors $a$ est un point selle : $f$ n'admet pas d'extremum local en $a$ ;\n4. si $\\det H_f(a)=0$, on ne peut pas conclure (par exemple $x^4+y^4$ donne un minimum en $0$, $-x^4-y^4$ un maximum, et $x^4-y^4$ un point selle, avec dans les trois cas $H_f(0)=0$)."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 4",
+              "content": "La matrice $H$ est symétrique réelle. Supposons d'abord $\\det H>0$. Alors $rt>s^2\\geqslant0$, donc $r$ et $t$ sont non nuls et de même signe ; en particulier $r\\neq0$. On peut écrire\n$$Q(h,k)=rh^2+2shk+tk^2=r\\left(h+\\frac{s}{r}k\\right)^2+\\frac{rt-s^2}{r}k^2.$$\nSi $\\operatorname{tr}H=r+t>0$, alors $r>0$ et $t>0$, donc les deux coefficients $r$ et $(rt-s^2)/r$ sont strictement positifs : $Q$ est définie positive, et le théorème 14 donne un minimum local strict. Si $\\operatorname{tr}H<0$, alors $r<0$ et $Q$ est définie négative : maximum local strict.\nSi $\\det H<0$, le trinôme $q(u)=ru^2+2su+t$ a pour discriminant $4(s^2-rt)>0$. Si $r\\neq0$, il change de signe (deux racines réelles distinctes) ; si $r=0$, alors $s\\neq0$ et $q(u)=2su+t$ prend aussi des valeurs de signes opposés. Il existe donc $w,w'\\in\\mathbb{R}^2$ tels que $Q(w)>0$ et $Q(w')<0$. La formule de Taylor-Young, avec $\\nabla f(a)=0$, donne pour $\\tau\\neq0$ assez petit\n$$f(a+\\tau w)-f(a)=\\frac{\\tau^2}{2}Q(w)+o(\\tau^2)>0, \\qquad f(a+\\tau w')-f(a)=\\frac{\\tau^2}{2}Q(w')+o(\\tau^2)<0.$$\nAinsi toute boule centrée en $a$ contient des points où $f$ est tantôt supérieure, tantôt inférieure à $f(a)$ : $a$ n'est pas un extremum local."
+            },
+            {
+              "type": "example",
+              "title": "Classification des points critiques de $x^3+y^3-3xy$",
+              "statement": "Déterminer les points critiques de $f(x,y)=x^3+y^3-3xy$ sur $\\mathbb{R}^2$ et les classer.",
+              "solution": "Les conditions $\\partial_x f=3x^2-3y=0$ et $\\partial_y f=3y^2-3x=0$ donnent $y=x^2$ et $x=y^2$, donc $x=x^4$, soit $x=0$ ou $x=1$. Les points critiques sont donc $(0,0)$ et $(1,1)$.\nLa matrice hessienne vaut\n$$H_f(x,y)=\\begin{pmatrix}6x&-3\\\\-3&6y\\end{pmatrix}.$$\nEn $(0,0)$, $\\det H_f(0,0)=-9<0$ : c'est un point selle. En $(1,1)$,\n$$H_f(1,1)=\\begin{pmatrix}6&-3\\\\-3&6\\end{pmatrix}, \\qquad \\det H_f(1,1)=27>0, \\qquad \\operatorname{tr}H_f(1,1)=12>0.$$\nD'après le corollaire 7, $f$ admet un minimum local strict en $(1,1)$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Classification des points critiques en dimension $2$ : lignes de niveau d'un minimum, d'un maximum et d'un point selle.",
+              "description": "Trois panneaux : ellipses de niveau autour d'un minimum, ellipses autour d'un maximum, hyperboles autour d'un point selle.",
+              "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 840 300' width='840' height='300' font-family='Georgia, serif'><rect width='840' height='300' fill='#ffffff'/><g><text x='135' y='30' text-anchor='middle' font-size='16' font-weight='bold' fill='#0f172a'>Minimum local</text><ellipse cx='135' cy='155' rx='22' ry='14' fill='none' stroke='#93c5fd' stroke-width='1.6'/><ellipse cx='135' cy='155' rx='48' ry='30' fill='none' stroke='#60a5fa' stroke-width='1.8'/><ellipse cx='135' cy='155' rx='76' ry='48' fill='none' stroke='#2563eb' stroke-width='2'/><circle cx='135' cy='155' r='4' fill='#0f172a'/><text x='144' y='150' font-size='13' fill='#0f172a'>H &gt; 0</text><text x='135' y='270' text-anchor='middle' font-size='13' fill='#475569'>det H &gt; 0, tr H &gt; 0</text></g><g><text x='420' y='30' text-anchor='middle' font-size='16' font-weight='bold' fill='#0f172a'>Maximum local</text><ellipse cx='420' cy='155' rx='22' ry='14' fill='none' stroke='#fca5a5' stroke-width='1.6'/><ellipse cx='420' cy='155' rx='48' ry='30' fill='none' stroke='#f87171' stroke-width='1.8'/><ellipse cx='420' cy='155' rx='76' ry='48' fill='none' stroke='#b91c1c' stroke-width='2'/><circle cx='420' cy='155' r='4' fill='#0f172a'/><text x='429' y='150' font-size='13' fill='#0f172a'>H &lt; 0</text><text x='420' y='270' text-anchor='middle' font-size='13' fill='#475569'>det H &gt; 0, tr H &lt; 0</text></g><g><text x='705' y='30' text-anchor='middle' font-size='16' font-weight='bold' fill='#0f172a'>Point selle</text><path d='M 635 95 C 670 125, 700 145, 740 155' fill='none' stroke='#0f766e' stroke-width='2'/><path d='M 635 215 C 670 185, 700 165, 740 155' fill='none' stroke='#0f766e' stroke-width='2'/><path d='M 635 155 C 670 145, 700 125, 740 95' fill='none' stroke='#b45309' stroke-width='2'/><path d='M 635 155 C 670 165, 700 185, 740 215' fill='none' stroke='#b45309' stroke-width='2'/><line x1='615' y1='155' x2='780' y2='155' stroke='#cbd5e1' stroke-width='1.2'/><line x1='705' y1='70' x2='705' y2='240' stroke='#cbd5e1' stroke-width='1.2'/><circle cx='705' cy='155' r='4' fill='#0f172a'/><text x='705' y='270' text-anchor='middle' font-size='13' fill='#475569'>det H &lt; 0 : ni min ni max</text></g></svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VIII",
+      "title": "Méthodes et exercices",
+      "intro": "On synthétise les méthodes de calcul différentiel et d'optimisation, puis on propose des exercices corrigés complets portant sur la différentiabilité, l'optimisation sous contrainte et le classement des points critiques.",
+      "subsections": [
+        {
+          "id": "VIII.1",
+          "title": "Méthodes de résolution",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Montrer qu'une application est différentiable et calculer sa différentielle",
+              "content": "1. Pour une application définie par une formule globale (polynôme, fraction rationnelle sans pôle, composée d'applications usuelles), utiliser les opérations du théorème 3 et la règle de la chaîne (théorème 4), ou le critère $\\mathcal{C}^1$ (théorème 5) si les dérivées partielles sont continues.\n2. En un point singulier ou pour une fonction définie par cas, revenir à la définition : chercher $L\\in\\mathcal{L}(E,F)$ telle que $f(a+h)=f(a)+L(h)+o(\\|h\\|)$.\n3. Si $f$ est différentiable, on peut calculer $L(h)$ comme dérivée en $0$ de $t\\mapsto f(a+th)$, puis vérifier le reste $o(\\|h\\|)$ ; l'unicité de $L$ (théorème 1) garantit alors le résultat."
+            },
+            {
+              "type": "method",
+              "title": "Calculer les dérivées partielles d'une composée",
+              "content": "Représenter les dépendances par un arbre : $f$ dépend de variables intermédiaires, qui dépendent elles-mêmes des variables finales. Pour chaque feuille, multiplier les dérivées partielles le long du chemin et sommer sur tous les chemins. Par exemple, pour $h(u,v)=f(x(u,v),y(u,v))$ :\n$$\\frac{\\partial h}{\\partial u}=\\frac{\\partial f}{\\partial x}\\frac{\\partial x}{\\partial u}+\\frac{\\partial f}{\\partial y}\\frac{\\partial y}{\\partial u}.$$\nVérifier que les hypothèses de différentiabilité sont satisfaites avant d'appliquer la règle de la chaîne."
+            },
+            {
+              "type": "method",
+              "title": "Résoudre un problème d'optimisation",
+              "content": "1. Déterminer l'ensemble de définition et les contraintes éventuelles.\n2. Sur un ouvert, chercher les points critiques ($\\nabla f=0$). Sous contrainte régulière $g=0$, résoudre $\\nabla f=\\lambda\\nabla g$ et $g=0$.\n3. Classer les candidats avec la hessienne : en dimension $2$, utiliser le critère trace-déterminant ; sinon, tester la définie-positivité ou définie-négativité de la forme quadratique.\n4. Pour les extrema globaux, utiliser la compacité de la partie et la continuité de $f$ lorsqu'elles s'appliquent, puis comparer les valeurs candidates ; sinon, étudier les bords et le comportement à l'infini."
+            }
+          ]
+        },
+        {
+          "id": "VIII.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Dérivées directionnelles sans différentiabilité",
+              "statement": "Soit $f:\\mathbb{R}^2\\to\\mathbb{R}$ définie par\n$$f(x,y)=\\begin{cases}\\dfrac{x^2y}{x^2+y^2} & \\text{si } (x,y)\\neq(0,0),\\\\ 0 & \\text{si } (x,y)=(0,0).\\end{cases}$$\n1. Montrer que $f$ est continue sur $\\mathbb{R}^2$.\n2. Pour tout $v=(a,b)\\in\\mathbb{R}^2$, calculer $D_v f(0,0)$.\n3. En déduire que $f$ n'est pas différentiable en $(0,0)$.\n4. Justifier que $f$ est de classe $\\mathcal{C}^1$ sur $\\mathbb{R}^2\\setminus\\{(0,0)\\}$.",
+              "solution": "1. Sur $\\mathbb{R}^2\\setminus\\{(0,0)\\}$, $f$ est une fraction rationnelle dont le dénominateur ne s'annule pas, donc elle est continue. En $(0,0)$, on a $|f(x,y)|=\\frac{x^2}{x^2+y^2}|y|\\leqslant|y|$, donc $f(x,y)\\to0=f(0,0)$ quand $(x,y)\\to(0,0)$ : $f$ est continue en $(0,0)$.\n2. Pour $v=(a,b)\\neq(0,0)$ et $t\\neq0$,\n$$f(ta,tb)=\\frac{t^2a^2\\cdot tb}{t^2(a^2+b^2)}=\\frac{t a^2b}{a^2+b^2},$$\ndonc\n$$D_v f(0,0)=\\lim_{t\\to0}\\frac{f(ta,tb)-f(0,0)}{t}=\\frac{a^2b}{a^2+b^2}.$$\nPour $v=(0,0)$, $D_0f(0,0)=0$.\n3. Si $f$ était différentiable en $(0,0)$, le théorème 1 imposerait que $v\\mapsto D_v f(0,0)$ soit l'application linéaire $v\\mapsto\\mathrm{d}f(0,0)\\cdot v$. Or\n$$D_{(1,1)}f(0,0)=\\frac12 \\neq D_{(1,0)}f(0,0)+D_{(0,1)}f(0,0)=0+0.$$\nCette application n'est pas linéaire, donc $f$ n'est pas différentiable en $(0,0)$.\n4. Sur l'ouvert $\\mathbb{R}^2\\setminus\\{(0,0)\\}$, les dérivées partielles de la fraction rationnelle $f$ existent et sont des fractions rationnelles dont le dénominateur $(x^2+y^2)^2$ ne s'annule pas ; elles sont donc continues. D'après le théorème 5, $f$ est de classe $\\mathcal{C}^1$ sur cet ouvert."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Optimisation sous contrainte sur un ellipsoïde",
+              "statement": "Déterminer le maximum et le minimum globaux de $f(x,y,z)=x+2y+3z$ sur l'ellipsoïde\n$$X=\\left\\{(x,y,z)\\in\\mathbb{R}^3 : \\frac{x^2}{4}+\\frac{y^2}{9}+z^2=1\\right\\}.$$",
+              "solution": "Posons $g(x,y,z)=\\frac{x^2}{4}+\\frac{y^2}{9}+z^2-1$. L'ensemble $X$ est compact (image réciproque fermée et bornée) et $f$ est continue, donc $f$ atteint ses extrema sur $X$. De plus, sur $X$,\n$$\\nabla g(x,y,z)=\\left(\\frac x2,\\frac{2y}{9},2z\\right)\\neq(0,0,0)$$\ncar $\\nabla g=0$ entraînerait $x=y=z=0$, ce qui ne vérifie pas l'équation de $X$. La contrainte est donc régulière.\nD'après le corollaire 6, en un extremum il existe $\\lambda\\in\\mathbb{R}$ tel que\n$$(1,2,3)=\\lambda\\left(\\frac x2,\\frac{2y}{9},2z\\right).$$\nAinsi\n$$x=\\frac{2}{\\lambda}, \\qquad y=\\frac{9}{\\lambda}, \\qquad z=\\frac{3}{2\\lambda}.$$\nEn reportant dans l'équation de $X$ :\n$$\\frac{1}{\\lambda^2}+\\frac{9}{\\lambda^2}+\\frac{9}{4\\lambda^2}=\\frac{49}{4\\lambda^2}=1,$$\ndonc $\\lambda^2=\\frac{49}{4}$, soit $\\lambda=\\pm\\frac72$. Pour $\\lambda=\\frac72$, on obtient\n$$(x,y,z)=\\left(\\frac47,\\frac{18}{7},\\frac37\\right), \\qquad f(x,y,z)=\\frac47+\\frac{36}{7}+\\frac97=7.$$\nPour $\\lambda=-\\frac72$, on obtient le point opposé et $f=-7$. Les seuls extrema possibles sont donc ces deux points ; comme $f$ atteint ses extrema sur $X$, le maximum global vaut $7$ et le minimum global vaut $-7$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Classement de points critiques",
+              "statement": "Déterminer les points critiques de $f(x,y)=x^3+y^3-3xy$ sur $\\mathbb{R}^2$ et préciser leur nature à l'aide de la matrice hessienne.",
+              "solution": "On a $\\partial_x f=3x^2-3y$ et $\\partial_y f=3y^2-3x$. Le système $\\nabla f(x,y)=0$ équivaut à\n$$y=x^2 \\qquad \\text{et} \\qquad x=y^2.$$\nEn substituant, $x=x^4$, donc $x(x^3-1)=0$, ce qui donne $x=0$ ou $x=1$ (dans $\\mathbb{R}$). Les points critiques sont donc $(0,0)$ et $(1,1)$.\nLa matrice hessienne est\n$$H_f(x,y)=\\begin{pmatrix}6x&-3\\\\-3&6y\\end{pmatrix}.$$\n- En $(0,0)$, $H_f(0,0)=\\begin{pmatrix}0&-3\\\\-3&0\\end{pmatrix}$ a pour déterminant $-9<0$. D'après le corollaire 7, $(0,0)$ est un point selle : $f$ n'y admet pas d'extremum local.\n- En $(1,1)$, $H_f(1,1)=\\begin{pmatrix}6&-3\\\\-3&6\\end{pmatrix}$ a pour déterminant $36-9=27>0$ et pour trace $12>0$. D'après le corollaire 7, $f$ admet un minimum local strict en $(1,1)$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

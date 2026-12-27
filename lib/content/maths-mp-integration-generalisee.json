@@ -1,0 +1,541 @@
+{
+  "introduction": "Ce chapitre prolonge l'intégration sur un segment au cas d'un intervalle quelconque, borné ou non, et de fonctions pouvant présenter des singularités aux bornes. La question centrale n'est plus seulement de calculer une primitive, mais d'abord de décider si l'intégrale a un sens : on distingue la convergence de l'intégrale, la convergence absolue et l'intégrabilité, notions qui coïncident sur un segment mais se séparent dès que l'intervalle est infini ou que la fonction change de signe. Les critères de comparaison, l'intégration par parties, le changement de variable et l'intégration des relations de comparaison fournissent une méthode systématique, illustrée par les intégrales de Riemann et l'intégrale exponentielle. Ce chapitre prépare directement le théorème de convergence dominée et l'étude des intégrales à paramètres.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Intégrales généralisées sur $[a,+\\infty[$",
+      "intro": "On commence par le cas d'une borne infinie unique, en distinguant soigneusement convergence et positivité, avant d'étendre la notion à un intervalle quelconque.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Définition et critère de Cauchy",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Intégrale généralisée sur $[a,+\\infty[$",
+              "content": " Soient $a\\in\\mathbb{R}$ et $f:[a,+\\infty[\\to\\mathbb{K}$ une fonction **continue par morceaux** sur tout segment de $[a,+\\infty[$. Pour $x\\ge a$, on pose $F(x)=\\int_a^x f(t)\\,\\mathrm{d}t$. On dit que l'intégrale généralisée $\\int_a^{+\\infty} f$ (ou $\\int_a^{+\\infty} f(t)\\,\\mathrm{d}t$) **converge** si $F$ admet une limite finie lorsque $x$ tend vers $+\\infty$. Cette limite est alors notée $\\int_a^{+\\infty} f$. Dans le cas contraire, l'intégrale **diverge**."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Critère de Cauchy",
+              "content": " L'intégrale $\\int_a^{+\\infty} f$ converge si et seulement si : pour tout $\\varepsilon>0$, il existe $A\\ge a$ tel que, pour tous $u,v\\ge A$,\n$$\\left|\\int_u^v f(t)\\,\\mathrm{d}t\\right|\\le\\varepsilon.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": " On applique le critère de Cauchy à $F:x\\mapsto\\int_a^x f(t)\\,\\mathrm{d}t$ au voisinage de $+\\infty$. Pour $u\\le v$, $F(v)-F(u)=\\int_u^v f(t)\\,\\mathrm{d}t$ ; l'existence d'une limite finie de $F$ en $+\\infty$ équivaut donc exactement à la condition énoncée, par le critère de Cauchy pour les fonctions à valeurs dans $\\mathbb{R}$ ou $\\mathbb{C}$."
+            },
+            {
+              "type": "remark",
+              "title": "Linéarité, Chasles et intégrale de $x$ à $+\\infty$",
+              "content": " Si $\\int_a^{+\\infty} f$ et $\\int_a^{+\\infty} g$ convergent, alors pour tous $\\lambda,\\mu\\in\\mathbb{K}$, $\\int_a^{+\\infty}(\\lambda f+\\mu g)$ converge et\n$$\\int_a^{+\\infty}(\\lambda f+\\mu g)=\\lambda\\int_a^{+\\infty} f+\\mu\\int_a^{+\\infty} g.$$\nPour $a\\le c$, la convergence de $\\int_a^{+\\infty} f$ équivaut à la convergence simultanée de $\\int_a^c f$ et $\\int_c^{+\\infty} f$, et alors $\\int_a^{+\\infty} f=\\int_a^c f+\\int_c^{+\\infty} f$. Si $f$ est continue et $\\int_a^{+\\infty} f$ converge, la fonction $x\\mapsto\\int_x^{+\\infty} f(t)\\,\\mathrm{d}t$ est dérivable sur $[a,+\\infty[$ et a pour dérivée $-f(x)$."
+            },
+            {
+              "type": "example",
+              "title": "Deux intégrales convergentes explicites",
+              "statement": " Montrer que $\\int_1^{+\\infty}\\dfrac{\\mathrm{d}t}{t^2}=1$ et que $\\int_0^{+\\infty} e^{-t}\\,\\mathrm{d}t=1$.",
+              "solution": " Pour $x>1$, $\\int_1^x t^{-2}\\,\\mathrm{d}t=\\left[-t^{-1}\\right]_1^x=1-\\dfrac1x\\to1$ quand $x\\to+\\infty$. De même, $\\int_0^x e^{-t}\\,\\mathrm{d}t=1-e^{-x}\\to1$. Ces calculs fournissent directement la convergence et la valeur des intégrales."
+            },
+            {
+              "type": "illustration",
+              "caption": "Convergence de $\\int_1^{+\\infty} t^{-2}\\,\\mathrm{d}t$ : l'aire sous la courbe reste bornée",
+              "description": "Graphique de y=1/t² pour t≥1 ; l'aire hachurée sur [1,x] vaut 1−1/x et tend vers 1.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\"/>\n  <line x1=\"70\" y1=\"270\" x2=\"600\" y2=\"270\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <line x1=\"70\" y1=\"270\" x2=\"70\" y2=\"30\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <polygon points=\"600,270 590,265 590,275\" fill=\"#334155\"/>\n  <polygon points=\"70,30 65,40 75,40\" fill=\"#334155\"/>\n  <path d=\"M160,270 L160,70 L182.5,142 L205,181.1 L227.5,204.7 L250,220 L295,238 L340,247.8 L430,257.5 L520,262 L565,263.4 L565,270 Z\" fill=\"#3b82f6\" fill-opacity=\"0.22\"/>\n  <path d=\"M160,70 L182.5,142 L205,181.1 L227.5,204.7 L250,220 L295,238 L340,247.8 L430,257.5 L520,262 L565,263.4\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n  <line x1=\"160\" y1=\"70\" x2=\"160\" y2=\"270\" stroke=\"#334155\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>\n  <line x1=\"295\" y1=\"238\" x2=\"295\" y2=\"270\" stroke=\"#334155\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>\n  <text x=\"155\" y=\"292\" font-size=\"15\" fill=\"#1e293b\">1</text>\n  <text x=\"290\" y=\"292\" font-size=\"15\" fill=\"#1e293b\">x</text>\n  <text x=\"590\" y=\"295\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">t</text>\n  <text x=\"82\" y=\"42\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">y</text>\n  <text x=\"375\" y=\"105\" font-size=\"16\" fill=\"#1d4ed8\">y = 1/t²</text>\n  <text x=\"330\" y=\"190\" font-size=\"15\" fill=\"#1e293b\">aire sous la courbe sur [1, x]</text>\n  <text x=\"330\" y=\"212\" font-size=\"15\" fill=\"#1e293b\">= 1 − 1/x  →  1</text>\n  <line x1=\"70\" y1=\"70\" x2=\"160\" y2=\"70\" stroke=\"#94a3b8\" stroke-width=\"1.2\" stroke-dasharray=\"4 4\"/>\n  <text x=\"92\" y=\"62\" font-size=\"13\" fill=\"#64748b\">1</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Intégrales de fonctions positives",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Critère de majoration pour les fonctions positives",
+              "content": " Soit $f:[a,+\\infty[\\to\\mathbb{R}$ continue par morceaux et positive. Alors $\\int_a^{+\\infty} f$ converge si et seulement si $x\\mapsto\\int_a^x f$ est majorée sur $[a,+\\infty[$, et en cas de convergence\n$$\\int_a^{+\\infty} f=\\sup_{x\\ge a}\\int_a^x f.$$\nSi $f$ et $g$ sont positives, continues par morceaux et si $0\\le f\\le g$, la convergence de $\\int_a^{+\\infty} g$ entraîne celle de $\\int_a^{+\\infty} f$ et $\\int_a^{+\\infty} f\\le\\int_a^{+\\infty} g$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": " La fonction $F:x\\mapsto\\int_a^x f$ est croissante : pour $a\\le u\\le v$, $F(v)-F(u)=\\int_u^v f\\ge0$. Une fonction croissante de $\\mathbb{R}$ dans $\\mathbb{R}$ admet une limite finie en $+\\infty$ si et seulement si elle est majorée, et sa limite est alors sa borne supérieure. Ceci donne le premier point. Si $0\\le f\\le g$ et $\\int_a^{+\\infty} g$ converge, alors pour tout $x\\ge a$,\n$$\\int_a^x f\\le\\int_a^x g\\le\\int_a^{+\\infty} g,$$\ndonc $x\\mapsto\\int_a^x f$ est majorée et $\\int_a^{+\\infty} f$ converge ; en passant à la limite dans l'inégalité, on obtient $\\int_a^{+\\infty} f\\le\\int_a^{+\\infty} g$."
+            },
+            {
+              "type": "remark",
+              "title": "Convention d'écriture et divergence",
+              "content": " Lorsque $f\\ge0$ et que $\\int_a^{+\\infty} f$ diverge, on écrit $\\int_a^{+\\infty} f=+\\infty$. Cette convention est compatible avec la comparaison : si $0\\le f\\le g$ et si $\\int_a^{+\\infty} f$ diverge, alors $\\int_a^{+\\infty} g$ diverge aussi. Pour une fonction complexe ou changeant de signe, une intégrale divergente n'a pas de valeur $+\\infty$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Fonction positive : l'aire cumulée est croissante et majorée",
+              "description": "À gauche, courbe positive f et aire cumulée jusqu'à x ; à droite, primitive F croissante approchant un majorant M.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\"/>\n  <g>\n    <line x1=\"40\" y1=\"260\" x2=\"290\" y2=\"260\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <line x1=\"40\" y1=\"260\" x2=\"40\" y2=\"40\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <path d=\"M50,220 C85,150 120,170 155,195 C190,220 225,232 275,240 L275,260 L50,260 Z\" fill=\"#10b981\" fill-opacity=\"0.25\"/>\n    <path d=\"M50,220 C85,150 120,170 155,195 C190,220 225,232 275,240\" fill=\"none\" stroke=\"#047857\" stroke-width=\"2.5\"/>\n    <line x1=\"50\" y1=\"260\" x2=\"50\" y2=\"220\" stroke=\"#047857\" stroke-width=\"1.5\"/>\n    <line x1=\"150\" y1=\"260\" x2=\"150\" y2=\"192\" stroke=\"#047857\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/>\n    <text x=\"46\" y=\"280\" font-size=\"14\" fill=\"#1e293b\">a</text>\n    <text x=\"144\" y=\"280\" font-size=\"14\" fill=\"#1e293b\">x</text>\n    <text x=\"278\" y=\"282\" font-size=\"14\" font-style=\"italic\" fill=\"#1e293b\">t</text>\n    <text x=\"145\" y=\"85\" font-size=\"15\" fill=\"#047857\">y = f(t) ≥ 0</text>\n    <text x=\"72\" y=\"115\" font-size=\"14\" fill=\"#1e293b\">aire F(x)</text>\n  </g>\n  <g>\n    <line x1=\"350\" y1=\"260\" x2=\"610\" y2=\"260\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <line x1=\"350\" y1=\"260\" x2=\"350\" y2=\"40\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <line x1=\"350\" y1=\"80\" x2=\"610\" y2=\"80\" stroke=\"#dc2626\" stroke-width=\"1.6\" stroke-dasharray=\"7 5\"/>\n    <path d=\"M370,245 C430,205 480,130 520,100 C545,86 565,83 600,82\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.6\"/>\n    <text x=\"555\" y=\"70\" font-size=\"15\" fill=\"#dc2626\">M</text>\n    <text x=\"588\" y=\"72\" font-size=\"15\" fill=\"#dc2626\">majorant</text>\n    <text x=\"500\" y=\"155\" font-size=\"15\" fill=\"#2563eb\">x ↦ F(x)</text>\n    <text x=\"370\" y=\"282\" font-size=\"14\" font-style=\"italic\" fill=\"#1e293b\">x</text>\n    <text x=\"358\" y=\"52\" font-size=\"14\" fill=\"#1e293b\">F(x) croissante majorée ⇒ limite finie</text>\n  </g>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Intégrales de référence",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Intégrales de Riemann en $+\\infty$",
+              "content": " Pour $\\alpha\\in\\mathbb{R}$, l'intégrale $\\int_1^{+\\infty}\\dfrac{\\mathrm{d}t}{t^\\alpha}$ converge si et seulement si $\\alpha>1$. Dans ce cas, elle vaut $\\dfrac{1}{\\alpha-1}$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": " Si $\\alpha=1$, $\\int_1^x \\dfrac{\\mathrm{d}t}{t}=\\ln x\\to+\\infty$. Si $\\alpha\\ne1$,\n$$\\int_1^x t^{-\\alpha}\\,\\mathrm{d}t=\\frac{x^{1-\\alpha}-1}{1-\\alpha}.$$\nPour $\\alpha>1$, $1-\\alpha<0$ donc $x^{1-\\alpha}\\to0$ et l'intégrale converge vers $\\dfrac{1}{\\alpha-1}$. Pour $\\alpha<1$, $1-\\alpha>0$ donc $x^{1-\\alpha}\\to+\\infty$ et l'intégrale diverge."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Intégrale exponentielle",
+              "content": " Pour $a\\in\\mathbb{R}$, l'intégrale $\\int_0^{+\\infty} e^{-at}\\,\\mathrm{d}t$ converge si et seulement si $a>0$, et alors $\\int_0^{+\\infty} e^{-at}\\,\\mathrm{d}t=\\dfrac1a$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": " Si $a=0$, $\\int_0^x e^{-at}\\,\\mathrm{d}t=x\\to+\\infty$. Si $a<0$, avec $b=-a>0$, $\\int_0^x e^{bt}\\,\\mathrm{d}t=\\dfrac{e^{bx}-1}{b}\\to+\\infty$. Si $a>0$, $\\int_0^x e^{-at}\\,\\mathrm{d}t=\\dfrac{1-e^{-ax}}{a}\\to\\dfrac1a$."
+            },
+            {
+              "type": "remark",
+              "title": "Croissances comparées",
+              "content": " Pour $a>0$ et $\\alpha\\in\\mathbb{R}$, on a $t^\\alpha e^{-at}\\to0$ quand $t\\to+\\infty$, donc $t^\\alpha e^{-at}=o(e^{-at/2})$ et cette fonction est intégrable sur $[1,+\\infty[$ pour tout $\\alpha$ : la décroissance exponentielle l'emporte sur toute puissance. On retiendra le contraste avec le seuil polynomial $\\alpha>1$ des intégrales de Riemann."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Intégrabilité sur $[a,+\\infty[$",
+      "intro": "L'étude de $|f|$ est plus simple que celle de $f$ car $|f|$ est positive. C'est pourquoi on commence par caractériser l'intégrabilité, avant de revenir à la convergence.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Fonctions intégrables et convergence absolue",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Fonction intégrable",
+              "content": " Soit $f:[a,+\\infty[\\to\\mathbb{K}$ continue par morceaux. On dit que $f$ est **intégrable** sur $[a,+\\infty[$ si l'intégrale généralisée $\\int_a^{+\\infty}|f|$ converge, c'est-à-dire si $\\int_a^{+\\infty}|f(t)|\\,\\mathrm{d}t<+\\infty$. L'intégrale $\\int_a^{+\\infty} f$ est dite **absolument convergente** si $f$ est intégrable sur $[a,+\\infty[$."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Convergence absolue",
+              "content": " Si $f:[a,+\\infty[\\to\\mathbb{K}$ est continue par morceaux et intégrable, alors $\\int_a^{+\\infty} f$ converge et\n$$\\left|\\int_a^{+\\infty} f(t)\\,\\mathrm{d}t\\right|\\le\\int_a^{+\\infty}|f(t)|\\,\\mathrm{d}t.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": " Posons $H(x)=\\int_a^x|f(t)|\\,\\mathrm{d}t$. Comme $H$ admet une limite finie en $+\\infty$, elle vérifie le critère de Cauchy : pour tout $\\varepsilon>0$, il existe $A\\ge a$ tel que, pour tous $u,v\\ge A$, $|H(v)-H(u)|\\le\\varepsilon$. Or, pour $u\\le v$,\n$$\\left|\\int_u^v f(t)\\,\\mathrm{d}t\\right|\\le\\int_u^v|f(t)|\\,\\mathrm{d}t=H(v)-H(u),$$\net de même si $v\\le u$. Par la proposition 1, $\\int_a^{+\\infty} f$ converge. Enfin, $\\left|\\int_a^x f\\right|\\le\\int_a^x|f|\\le\\int_a^{+\\infty}|f|$ pour tout $x\\ge a$ ; on obtient l'inégalité en faisant tendre $x$ vers $+\\infty$."
+            },
+            {
+              "type": "remark",
+              "title": "Convergence conditionnelle",
+              "content": " La réciproque est fausse : l'intégrale $\\int_1^{+\\infty}\\dfrac{\\sin t}{t}\\,\\mathrm{d}t$ converge (par intégration par parties) mais n'est pas absolument convergente, car $\\dfrac{|\\sin t|}{t}\\ge\\dfrac{\\sin^2 t}{t}$. On dit alors que la convergence est **conditionnelle**. L'intégrabilité se teste toujours sur $|f|$, jamais par compensation d'oscillations."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Critères de comparaison",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Comparaison $O$, $o$, $sim$",
+              "content": " Soient $f,g:[a,+\\infty[\\to\\mathbb{K}$ continues par morceaux avec $g\\ge0$. Si $f(t)=\\underset{t\\to+\\infty}{O}(g(t))$ et si $g$ est intégrable, alors $f$ est intégrable. Il en est de même si $f=o(g)$ et $g$ intégrable. Enfin, si $f\\sim g$ et si $g$ ne s'annule pas au voisinage de $+\\infty$, alors $f$ est intégrable si et seulement si $g$ l'est."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": " Si $f=O(g)$, il existe $C\\ge0$ et $A\\ge a$ tels que $|f(t)|\\le Cg(t)$ pour $t\\ge A$. Pour $x\\ge A$,\n$$\\int_a^x|f(t)|\\,\\mathrm{d}t=\\int_a^A|f(t)|\\,\\mathrm{d}t+\\int_A^x|f(t)|\\,\\mathrm{d}t\\le\\int_a^A|f(t)|\\,\\mathrm{d}t+C\\int_a^{+\\infty}g(t)\\,\\mathrm{d}t,$$\nqui est une constante finie, car $f$ est continue par morceaux donc bornée sur le segment $[a,A]$. Ainsi $x\\mapsto\\int_a^x|f|$ est majorée et $f$ est intégrable par la proposition 2. Le cas $f=o(g)$ en découle puisque $o(g)\\Rightarrow O(g)$. Si $f\\sim g$ avec $g$ de signe constant au voisinage de $+\\infty$, alors $|f|\\sim|g|$, donc $|f|=O(|g|)$ et $|g|=O(|f|)$, d'où l'équivalence des intégrabilités."
+            },
+            {
+              "type": "warning",
+              "title": "Comparaisons seulement en $+\\infty$",
+              "content": " Les relations $O$, $o$, $\\sim$ ne sont utilisées qu'au voisinage de $+\\infty$ : il faut vérifier séparément l'intégrabilité sur un segment $[a,A]$. De plus, $f\\sim g$ ne renseigne que sur l'intégrabilité de $|f|$ et $|g|$, pas sur la convergence conditionnelle lorsque $g$ change de signe."
+            },
+            {
+              "type": "example",
+              "title": "Étude de deux intégrales",
+              "statement": " Montrer que $\\int_1^{+\\infty}\\dfrac{\\mathrm{d}t}{1+t^2}$ converge et vaut $\\dfrac{\\pi}{4}$, et que $\\int_1^{+\\infty}\\dfrac{\\ln t}{t^2}\\,\\mathrm{d}t$ converge.",
+              "solution": " On a $\\dfrac{1}{1+t^2}\\sim\\dfrac{1}{t^2}$ en $+\\infty$, et $\\int_1^{+\\infty}t^{-2}\\,\\mathrm{d}t$ converge : l'intégrale converge. Comme $\\arctan$ est une primitive de $\\dfrac{1}{1+t^2}$, $\\int_1^x\\dfrac{\\mathrm{d}t}{1+t^2}=\\arctan x-\\dfrac{\\pi}{4}\\to\\dfrac{\\pi}{2}-\\dfrac{\\pi}{4}=\\dfrac{\\pi}{4}$. Pour la seconde, $\\ln t=o(t^{1/2})$, donc $\\dfrac{\\ln t}{t^2}=o(t^{-3/2})$, et $\\int_1^{+\\infty}t^{-3/2}\\,\\mathrm{d}t$ converge puisque $\\dfrac32>1$ : l'intégrale converge (elle vaut $1$)."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Méthode et exemples types",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Choisir une référence en $+\\infty$",
+              "content": " Pour étudier l'intégrabilité de $f$ sur $[a,+\\infty[$ :\n1. vérifier la continuité par morceaux et l'intégrabilité sur un segment $[a,A]$ ;\n2. chercher un équivalent simple de $|f(t)|$ en $+\\infty$ parmi $t^{-\\alpha}$ ($\\alpha>1$), $e^{-at}$ ($a>0$), ou une fraction rationnelle ;\n3. à défaut, majorer $|f(t)|\\le Cg(t)$ avec $\\int g<+\\infty$, ou établir $|f(t)|=o(t^{-\\alpha})$ avec $\\alpha>1$ ;\n4. conclure par le théorème de comparaison, puis distinguer convergence absolue et convergence simple."
+            },
+            {
+              "type": "example",
+              "title": "Intégrabilité de $ln^2 t/t^2$ et $e^{-t^2}$",
+              "statement": " Montrer que $f(t)=\\dfrac{(\\ln t)^2}{t^2}$ et $g(t)=e^{-t^2}$ sont intégrables sur $[1,+\\infty[$.",
+              "solution": " En $+\\infty$, $(\\ln t)^2=o(t^{1/2})$, donc $f(t)=o(t^{-3/2})$. Comme $\\int_1^{+\\infty}t^{-3/2}\\,\\mathrm{d}t$ converge, $f$ est intégrable. Pour $g$, on a $t^2e^{-t^2}\\to0$, donc $e^{-t^2}=o(t^{-2})$, et $t^{-2}$ est intégrable sur $[1,+\\infty[$ ; ainsi $g$ est intégrable. On pouvait aussi remarquer $e^{-t^2}\\le e^{-t}$ pour $t\\ge1$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Intégrales généralisées sur un intervalle quelconque",
+      "intro": "On étend maintenant la définition à un intervalle d'extrémités quelconques, éventuellement finies, puis on adapte les deux outils de calcul : intégration par parties et changement de variable.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Définition et propriétés",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Intégrale sur un intervalle quelconque",
+              "content": " Soit $I$ un intervalle d'extrémités $a<b$ dans $\\mathbb{R}\\cup\\{-\\infty,+\\infty\\}$ et $f:I\\to\\mathbb{K}$ continue par morceaux sur tout segment de $I$. Pour $c\\in I$, on dit que $\\int_I f$ (ou $\\int_a^b f$) **converge** si $\\int_a^c f$ et $\\int_c^b f$ convergent, où $\\int_a^c f=\\lim_{x\\to a}\\int_x^c f$ et $\\int_c^b f=\\lim_{y\\to b}\\int_c^y f$. On pose alors\n$$\\int_a^b f=\\int_a^c f+\\int_c^b f.$$\nL'intégrale est dite **absolument convergente** si $\\int_I|f|$ converge."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Indépendance du point de coupure et propriétés",
+              "content": " Soit $f:I\\to\\mathbb{K}$ continue par morceaux sur tout segment de $I$.\n1. La convergence et la valeur de $\\int_I f$ ne dépendent pas du choix de $c\\in I$.\n2. Si $\\int_I f$ et $\\int_I g$ convergent, alors $\\int_I(\\lambda f+\\mu g)$ converge et $\\int_I(\\lambda f+\\mu g)=\\lambda\\int_I f+\\mu\\int_I g$.\n3. Si $f\\ge0$ et $\\int_I f$ converge, alors $\\int_I f\\ge0$. Si $0\\le f\\le g$ et $\\int_I g$ converge, alors $\\int_I f$ converge et $\\int_I f\\le\\int_I g$.\n4. Pour $a<c<b$, si $\\int_a^c f$ et $\\int_c^b f$ convergent, alors $\\int_a^b f=\\int_a^c f+\\int_c^b f$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": " Soient $c<c'$ dans $I$. Pour $x$ assez proche de $a$ et $y$ assez proche de $b$, la relation de Chasles sur $[x,y]$ donne\n$$\\int_x^y f=\\int_x^c f+\\int_c^{c'} f+\\int_{c'}^y f.$$\nLa quantité $\\int_c^{c'} f$ est fixe : l'existence de la limite de $\\int_x^c f$ en $a$ équivaut donc à celle de $\\int_x^{c'} f$, et de même en $b$. Le point 1 suit. Les points 2, 3 et 4 s'obtiennent en appliquant la linéarité, la positivité et la relation de Chasles sur un segment $[x,y]$, puis en passant à la limite aux deux bornes."
+            },
+            {
+              "type": "remark",
+              "title": "Primitive et preuve de convergence",
+              "content": " Si $f\\ge0$ sur $I$ et si $F$ est une primitive de $f$ sur $I$, la convergence de $\\int_I f$ équivaut à l'existence de limites finies de $F$ aux deux bornes de $I$. Pour une fonction positive, un calcul aboutissant à une quantité finie **vaut donc preuve de convergence**. Pour une fonction changeant de signe, il faut en revanche avoir établi que les deux intégrales aux bornes convergent séparément."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Intégration par parties",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Intégration par parties sur un intervalle quelconque",
+              "content": " Soit $I$ d'extrémités $a<b$ dans $\\mathbb{R}\\cup\\{-\\infty,+\\infty\\}$, et soient $f,g:I\\to\\mathbb{K}$ de classe $\\mathcal{C}^1$ sur $I$. On suppose que les limites\n$$\\lim_{x\\to a}f(x)g(x)=L_a\\quad\\text{et}\\quad\\lim_{y\\to b}f(y)g(y)=L_b$$\nexistent et sont finies. Alors $\\int_a^b f(t)g'(t)\\,\\mathrm{d}t$ et $\\int_a^b f'(t)g(t)\\,\\mathrm{d}t$ sont de même nature, et en cas de convergence,\n$$\\int_a^b f(t)g'(t)\\,\\mathrm{d}t=L_b-L_a-\\int_a^b f'(t)g(t)\\,\\mathrm{d}t.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": " Pour $x<y$ dans $I$, l'intégration par parties sur le segment $[x,y]$ donne\n$$\\int_x^y f(t)g'(t)\\,\\mathrm{d}t=f(y)g(y)-f(x)g(x)-\\int_x^y f'(t)g(t)\\,\\mathrm{d}t.$$\nSi $\\int_a^b f'g$ converge, le membre de droite a une limite finie quand $x\\to a$ et $y\\to b$, donc $\\int_a^b fg'$ converge et la formule annoncée vaut. Réciproquement, si $\\int_a^b fg'$ converge, la même identité réécrite sous la forme\n$$\\int_x^y f'g=f(y)g(y)-f(x)g(x)-\\int_x^y fg'$$\nprouve que $\\int_a^b f'g$ converge et donne la même formule."
+            },
+            {
+              "type": "example",
+              "title": "Calcul de $\\int_1^{+\\infty}\\frac{\\ln t}{t^2}\\,\\mathrm{d}t$",
+              "statement": " Montrer que $\\int_1^{+\\infty}\\dfrac{\\ln t}{t^2}\\,\\mathrm{d}t$ converge et vaut $1$.",
+              "solution": " Posons $f(t)=\\ln t$ et $g(t)=-\\dfrac1t$, de sorte que $g'(t)=\\dfrac1{t^2}$. Sur $[1,+\\infty[$, $f(t)g(t)=-\\dfrac{\\ln t}{t}\\to0$ en $+\\infty$ et $f(1)g(1)=0$, donc $[fg]_1^{+\\infty}=0$. Comme $\\int_1^{+\\infty}f'(t)g(t)\\,\\mathrm{d}t=-\\int_1^{+\\infty}\\dfrac{\\mathrm{d}t}{t^2}=-1$ converge, le théorème 4 donne la convergence et\n$$\\int_1^{+\\infty}\\frac{\\ln t}{t^2}\\,\\mathrm{d}t=0-(-1)=1.$$"
+            },
+            {
+              "type": "remark",
+              "title": "Hypothèse sur le produit $fg$",
+              "content": " L'existence des limites de $fg$ aux deux bornes est indispensable pour que le terme tout intégré ait un sens. Elle est souvent satisfaite lorsque l'un des facteurs tend vers $0$ et que l'autre reste borné. Si $fg$ n'a pas de limite finie, on peut toujours intégrer par parties sur un segment $[x,y]$, mais on ne peut pas conclure directement sur la nature des intégrales."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Changement de variable",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Changement de variable",
+              "content": "Soient $I$ d'extrémités $a<b$ et $J$ d'extrémités $\\alpha<\\beta$ dans $\\mathbb{R}\\cup\\{-\\infty,+\\infty\\}$, et soit $\\varphi:J\\to I$ une bijection strictement monotone de classe $\\mathcal{C}^1$, envoyant les bornes de $J$ sur celles de $I$ (dans le même ordre si $\\varphi$ est croissante, dans l'ordre inverse si elle est décroissante). Pour $f:I\\to\\mathbb{K}$ continue, les intégrales\n$$\\int_a^b f(t)\\,\\mathrm{d}t\\quad\\text{et}\\quad\\int_\\alpha^\\beta f(\\varphi(u))\\,|\\varphi'(u)|\\,\\mathrm{d}u$$\nsont de même nature, et elles sont égales en cas de convergence. En particulier, si $\\varphi$ est strictement croissante,\n$$\\int_a^b f(t)\\,\\mathrm{d}t=\\int_\\alpha^\\beta f(\\varphi(u))\\varphi'(u)\\,\\mathrm{d}u,$$\ntandis que si $\\varphi$ est strictement décroissante,\n$$\\int_a^b f(t)\\,\\mathrm{d}t=-\\int_\\alpha^\\beta f(\\varphi(u))\\varphi'(u)\\,\\mathrm{d}u=\\int_\\alpha^\\beta f(\\varphi(u))\\,|\\varphi'(u)|\\,\\mathrm{d}u.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "Supposons $\\varphi$ strictement croissante, donc $\\varphi(\\alpha)=a$ et $\\varphi(\\beta)=b$. Soit $G$ une primitive de $f$ sur $I$. Alors $u\\mapsto G(\\varphi(u))$ est de classe $\\mathcal{C}^1$ sur $J$, de dérivée $f(\\varphi(u))\\varphi'(u)$. Pour $u<v$ dans $J$,\n$$G(\\varphi(v))-G(\\varphi(u))=\\int_u^v f(\\varphi(s))\\varphi'(s)\\,\\mathrm{d}s=\\int_{\\varphi(u)}^{\\varphi(v)}f(t)\\,\\mathrm{d}t.$$\nQuand $u\\to\\alpha$ et $v\\to\\beta$, on a $\\varphi(u)\\to a$ et $\\varphi(v)\\to b$. L'existence de la limite de $\\int_{\\varphi(u)}^{\\varphi(v)}f$ équivaut donc à celle de l'intégrale transformée, et les limites coïncident.\nSi $\\varphi$ est strictement décroissante, posons $\\psi(v)=\\varphi(-v)$ sur l'intervalle $J'$ d'extrémités $-\\beta<-\\alpha$. Alors $\\psi$ est strictement croissante, de classe $\\mathcal{C}^1$, et $\\psi(-\\beta)=\\varphi(\\beta)=a$, $\\psi(-\\alpha)=\\varphi(\\alpha)=b$. Le cas croissant appliqué à $\\psi$ donne\n$$\\int_a^b f(t)\\,\\mathrm{d}t=\\int_{-\\beta}^{-\\alpha}f(\\psi(v))\\psi'(v)\\,\\mathrm{d}v.$$\nLe changement de variable $u=-v$ dans cette dernière intégrale donne\n$$\\int_{-\\beta}^{-\\alpha}f(\\varphi(-v))(-\\varphi'(-v))\\,\\mathrm{d}v=\\int_\\alpha^\\beta f(\\varphi(u))(-\\varphi'(u))\\,\\mathrm{d}u=\\int_\\alpha^\\beta f(\\varphi(u))|\\varphi'(u)|\\,\\mathrm{d}u,$$\ncar $\\varphi'(u)<0$. La même équivalence de nature vaut donc aussi dans ce cas."
+            },
+            {
+              "type": "example",
+              "title": "Deux changements de variable classiques",
+              "statement": " Montrer que $\\int_0^1\\dfrac{\\mathrm{d}t}{\\sqrt{1-t^2}}=\\dfrac{\\pi}{2}$ et que $\\int_0^{+\\infty} t e^{-t^2}\\,\\mathrm{d}t=\\dfrac12$.",
+              "solution": " Pour la première, on pose $t=\\sin u$ pour $u\\in\\,]-\\pi/2,\\pi/2[$. La fonction $\\varphi(u)=\\sin u$ est une bijection $\\mathcal{C}^1$ strictement croissante de $]-\\pi/2,\\pi/2[$ sur $]-1,1[$, avec $\\varphi'(u)=\\cos u>0$ et $\\sqrt{1-\\sin^2u}=\\cos u$. Ainsi l'intégrale transformée vaut $\\int_0^{\\pi/2}\\mathrm{d}u=\\dfrac{\\pi}{2}$. Pour la seconde, on pose $u=t^2$, soit $t=\\sqrt u$ sur $]0,+\\infty[$ ; alors $t\\,\\mathrm{d}t=\\dfrac12\\mathrm{d}u$ et $\\int_0^{+\\infty} t e^{-t^2}\\,\\mathrm{d}t=\\dfrac12\\int_0^{+\\infty}e^{-u}\\,\\mathrm{d}u=\\dfrac12$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Changement de variable : transport de l'intervalle et conservation de l'aire",
+              "description": "Schéma de la bijection croissante φ de J=[α,β] sur I=[a,b], avec les deux intégrales correspondantes.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\"/>\n  <text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1e293b\">Changement de variable t = φ(u)</text>\n  <line x1=\"70\" y1=\"250\" x2=\"300\" y2=\"250\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <line x1=\"70\" y1=\"250\" x2=\"70\" y2=\"80\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <text x=\"295\" y=\"272\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">u</text>\n  <text x=\"45\" y=\"90\" font-size=\"15\" fill=\"#1e293b\">J</text>\n  <path d=\"M90,235 C130,220 170,185 210,135 C235,105 255,95 285,92\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/>\n  <line x1=\"90\" y1=\"250\" x2=\"90\" y2=\"235\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <line x1=\"285\" y1=\"250\" x2=\"285\" y2=\"92\" stroke=\"#334155\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/>\n  <text x=\"82\" y=\"272\" font-size=\"14\" fill=\"#1e293b\">α</text>\n  <text x=\"278\" y=\"272\" font-size=\"14\" fill=\"#1e293b\">β</text>\n  <text x=\"165\" y=\"150\" font-size=\"15\" fill=\"#1d4ed8\">u ↦ φ(u)</text>\n  <line x1=\"320\" y1=\"170\" x2=\"370\" y2=\"170\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <polygon points=\"370,170 360,165 360,175\" fill=\"#334155\"/>\n  <text x=\"330\" y=\"156\" font-size=\"14\" fill=\"#334155\">φ</text>\n  <line x1=\"410\" y1=\"250\" x2=\"610\" y2=\"250\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <line x1=\"410\" y1=\"250\" x2=\"410\" y2=\"80\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <text x=\"605\" y=\"272\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">t</text>\n  <text x=\"385\" y=\"90\" font-size=\"15\" fill=\"#1e293b\">I</text>\n  <path d=\"M430,230 C455,175 500,120 575,95\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.6\"/>\n  <line x1=\"430\" y1=\"250\" x2=\"430\" y2=\"230\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <line x1=\"575\" y1=\"250\" x2=\"575\" y2=\"95\" stroke=\"#334155\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/>\n  <text x=\"424\" y=\"272\" font-size=\"14\" fill=\"#1e293b\">a</text>\n  <text x=\"570\" y=\"272\" font-size=\"14\" fill=\"#1e293b\">b</text>\n  <text x=\"470\" y=\"160\" font-size=\"15\" fill=\"#0f766e\">aire conservée</text>\n  <text x=\"320\" y=\"305\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1e293b\">∫ₐᵇ f(t) dt = ∫_α^β f(φ(u)) φ′(u) du</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "III.4",
+          "title": "Intégrales sur $\\mathbb{R}$ et symétries",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Intégrale sur $\\mathbb{R}$",
+              "statement": " Montrer que $\\int_{-\\infty}^{+\\infty}\\dfrac{\\mathrm{d}t}{1+t^2}$ converge et vaut $\\pi$.",
+              "solution": " On coupe en $0$ :\n$$\\int_{-\\infty}^{+\\infty}\\frac{\\mathrm{d}t}{1+t^2}=\\int_{-\\infty}^{0}\\frac{\\mathrm{d}t}{1+t^2}+\\int_0^{+\\infty}\\frac{\\mathrm{d}t}{1+t^2}.$$\nSur $]-\\infty,0]$, une primitive est $\\arctan t$, et $\\int_x^0\\dfrac{\\mathrm{d}t}{1+t^2}=-\\arctan x\\to\\dfrac{\\pi}{2}$ quand $x\\to-\\infty$. Sur $[0,+\\infty[$, $\\int_0^y\\dfrac{\\mathrm{d}t}{1+t^2}=\\arctan y\\to\\dfrac{\\pi}{2}$ quand $y\\to+\\infty$. Les deux intégrales convergent, donc l'intégrale sur $\\mathbb{R}$ converge et vaut $\\pi$."
+            },
+            {
+              "type": "warning",
+              "title": "Symétrie et convergence",
+              "content": " Pour une fonction impaire $f$ sur $\\mathbb{R}$, on ne peut pas écrire $\\int_{-\\infty}^{+\\infty}f=0$ sans avoir vérifié la convergence **séparée** des intégrales sur $]-\\infty,0]$ et $[0,+\\infty[$ ! La limite symétrique $\\lim_{A\\to+\\infty}\\int_{-A}^A f$ peut exister sans que l'intégrale généralisée converge. De même, il est interdit de regrouper deux intégrales divergentes sous prétexte que leurs singularités se compensent."
+            },
+            {
+              "type": "counterexample",
+              "title": "L'illusion de la valeur principale",
+              "content": " La fonction $f(t)=t$ est impaire, mais $\\int_{-\\infty}^{+\\infty} t\\,\\mathrm{d}t$ diverge : sur $[0,+\\infty[$, $\\int_0^y t\\,\\mathrm{d}t=\\dfrac{y^2}{2}\\to+\\infty$. Pourtant $\\lim_{A\\to+\\infty}\\int_{-A}^A t\\,\\mathrm{d}t=0$. Cette limite symétrique n'est pas l'intégrale généralisée ; elle porte un autre nom (valeur principale) et ne figure pas au programme. De même, $\\int_0^{+\\infty}\\dfrac{\\mathrm{d}t}{t}$ et $\\int_0^{+\\infty}\\dfrac{\\mathrm{d}t}{t+1}$ divergent, et pourtant $\\dfrac1t-\\dfrac1{t+1}\\sim\\dfrac1{t^2}$ est intégrable : on ne peut pas soustraire deux intégrales divergentes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Intégrales absolument convergentes et fonctions intégrables",
+      "intro": "On rassemble ici les propriétés de l'espace des fonctions intégrables sur un intervalle quelconque, le cas des singularités aux bornes finies et l'inégalité triangulaire.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "L'espace $L^1(I,\\mathbb{K})$",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Fonction intégrable sur un intervalle $I$",
+              "content": " Soit $I$ un intervalle de $\\mathbb{R}$. Une fonction $f:I\\to\\mathbb{K}$, continue par morceaux sur tout segment de $I$, est dite **intégrable** sur $I$ si $\\int_I|f|$ converge. On note $L^1(I,\\mathbb{K})$ l'ensemble de ces fonctions et, pour $f\\in L^1(I,\\mathbb{K})$,\n$$\\int_I f\\quad\\text{et}\\quad\\|f\\|_1=\\int_I|f(t)|\\,\\mathrm{d}t.$$"
+            },
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Structure de $L^1$ et inégalité triangulaire",
+              "content": " L'ensemble $L^1(I,\\mathbb{K})$ est un sous-espace vectoriel de l'espace des fonctions continues par morceaux sur $I$. Pour $f\\in L^1(I,\\mathbb{K})$, l'intégrale $\\int_I f$ est absolument convergente et\n$$\\left|\\int_I f\\right|\\le\\int_I|f|=\\|f\\|_1.$$\nPour $f,g\\in L^1(I,\\mathbb{K})$, $\\|f+g\\|_1\\le\\|f\\|_1+\\|g\\|_1$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": " La stabilité par combinaison linéaire résulte de $|\\lambda f+\\mu g|\\le|\\lambda||f|+|\\mu||g|$ et de la positivité. La convergence absolue sur $I$ se traite en coupant en un point $c\\in I$ : sur chaque demi-intervalle, on applique le théorème 2 après un changement de variable éventuel pour se ramener à une borne infinie. On obtient alors $\\left|\\int_a^c f\\right|\\le\\int_a^c|f|$ et $\\left|\\int_c^b f\\right|\\le\\int_c^b|f|$, d'où, en sommant,\n$$\\left|\\int_I f\\right|\\le\\left|\\int_a^c f\\right|+\\left|\\int_c^b f\\right|\\le\\int_I|f|.$$\nEnfin $\\int_I|f+g|\\le\\int_I(|f|+|g|)=\\int_I|f|+\\int_I|g|$ par linéarité de l'intégrale des fonctions positives intégrables."
+            },
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Intégrale nulle d'une fonction positive continue",
+              "content": " Soit $f:I\\to\\mathbb{R}$ continue et positive sur l'intervalle $I$. Si $f$ est intégrable sur $I$ et si $\\int_I f=0$, alors $f$ est identiquement nulle sur $I$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": " Supposons qu'il existe $x_0\\in I$ avec $f(x_0)>0$. Par continuité de $f$ en $x_0$, il existe un segment $[u,v]\\subset I$ non réduit à un point tel que $f(t)\\ge\\dfrac{f(x_0)}{2}>0$ pour tout $t\\in[u,v]$. La positivité de $f$ et la relation de Chasles donnent\n$$\\int_I f\\ge\\int_u^v f\\ge\\frac{(v-u)f(x_0)}{2}>0,$$\nce qui contredit $\\int_I f=0$. Donc $f=0$ sur $I$."
+            },
+            {
+              "type": "remark",
+              "title": "Continuité indispensable",
+              "content": " L'hypothèse de continuité est essentielle : une fonction continue par morceaux, positive, intégrable et d'intégrale nulle peut être non nulle en un point (ou sur un ensemble fini de points) sans changer la valeur de l'intégrale. Sur $L^1(I,\\mathbb{K})$, la quantité $\\|f\\|_1$ est donc une semi-norme, et non une norme, si l'on ne quotient pas par les fonctions nulles en dehors d'un ensemble de mesure nulle."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Singularité en une borne finie",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Intégrale de Riemann en $0$",
+              "content": " Pour $\\alpha\\in\\mathbb{R}$, l'intégrale $\\int_0^1\\dfrac{\\mathrm{d}t}{t^\\alpha}$ converge si et seulement si $\\alpha<1$. Plus généralement, pour $a<b$ et $\\alpha\\in\\mathbb{R}$,\n$$\\int_a^b\\frac{\\mathrm{d}t}{|t-a|^\\alpha}\\quad\\text{converge}\\iff\\alpha<1,$$\n$$\\int_a^b\\frac{\\mathrm{d}t}{(b-t)^\\alpha}\\quad\\text{converge}\\iff\\alpha<1.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": " Traitons le cas de $[0,1]$. Si $\\alpha=1$, $\\int_\\varepsilon^1\\dfrac{\\mathrm{d}t}{t}=-\\ln\\varepsilon\\to+\\infty$. Si $\\alpha\\ne1$, pour $0<\\varepsilon<1$,\n$$\\int_\\varepsilon^1 t^{-\\alpha}\\,\\mathrm{d}t=\\frac{1-\\varepsilon^{1-\\alpha}}{1-\\alpha}.$$\nSi $\\alpha<1$, $1-\\alpha>0$ donc $\\varepsilon^{1-\\alpha}\\to0$ et l'intégrale converge vers $\\dfrac{1}{1-\\alpha}$. Si $\\alpha>1$, $1-\\alpha<0$ donc $\\varepsilon^{1-\\alpha}\\to+\\infty$ et l'intégrale diverge. Les deux autres énoncés s'obtiennent par le changement de variable affine $t\\mapsto a+(b-a)t$ ou $t\\mapsto b-t$."
+            },
+            {
+              "type": "example",
+              "title": "Intégrabilité du logarithme en $0$",
+              "statement": " Montrer que $\\int_0^1\\ln t\\,\\mathrm{d}t$ converge et vaut $-1$.",
+              "solution": " Pour $\\varepsilon\\in\\,]0,1[$, une intégration par parties avec $u=\\ln t$ et $v'=1$ donne\n$$\\int_\\varepsilon^1\\ln t\\,\\mathrm{d}t=\\bigl[t\\ln t-t\\bigr]_\\varepsilon^1=-1-\\varepsilon\\ln\\varepsilon+\\varepsilon.$$\nOr $\\varepsilon\\ln\\varepsilon\\to0$ quand $\\varepsilon\\to0^+$, donc l'intégrale converge et vaut $-1$. On pouvait aussi utiliser $\\ln t=o(t^{-1/2})$ en $0^+$ : $\\dfrac{|\\ln t|}{t^{-1/2}}=t^{1/2}|\\ln t|\\to0$, et $t^{-1/2}$ est intégrable sur $]0,1]$ car $\\alpha=\\dfrac12<1$."
+            },
+            {
+              "type": "remark",
+              "title": "Règle pratique aux bornes finies",
+              "content": " Une singularité en $0$ de la forme $t^{-\\alpha}$ est intégrable lorsque $\\alpha<1$, à comparer au seuil $\\alpha>1$ pour une borne infinie. Lorsqu'une fonction présente plusieurs singularités, on coupe l'intervalle en autant de segments qu'il faut et on exige la convergence sur chacun. Pour une fonction positive, un calcul de primitive aboutissant à une limite finie suffit à prouver la convergence."
+            },
+            {
+              "type": "illustration",
+              "caption": "Seuils de convergence des intégrales de Riemann",
+              "description": "Deux graphiques comparant t⁻ᵅ sur [1,+∞[ (convergence si α>1) et sur ]0,1] (convergence si α<1).",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\"/>\n  <g>\n    <line x1=\"55\" y1=\"255\" x2=\"295\" y2=\"255\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <line x1=\"55\" y1=\"255\" x2=\"55\" y2=\"55\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <path d=\"M75,85 L120,130 L170,170 L225,200 L275,218\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n    <text x=\"120\" y=\"80\" font-size=\"15\" fill=\"#1d4ed8\">1/t^α</text>\n    <text x=\"75\" y=\"278\" font-size=\"14\" fill=\"#1e293b\">1</text>\n    <text x=\"280\" y=\"278\" font-size=\"14\" font-style=\"italic\" fill=\"#1e293b\">t</text>\n    <text x=\"165\" y=\"242\" font-size=\"14\" fill=\"#1e293b\">α &gt; 1 : converge</text>\n  </g>\n  <g>\n    <line x1=\"345\" y1=\"255\" x2=\"600\" y2=\"255\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <line x1=\"345\" y1=\"255\" x2=\"345\" y2=\"55\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <path d=\"M360,80 Q430,115 500,175 Q545,215 580,240\" fill=\"none\" stroke=\"#b91c1c\" stroke-width=\"2.5\"/>\n    <text x=\"410\" y=\"80\" font-size=\"15\" fill=\"#b91c1c\">1/t^α</text>\n    <text x=\"365\" y=\"278\" font-size=\"14\" fill=\"#1e293b\">0</text>\n    <text x=\"470\" y=\"278\" font-size=\"14\" fill=\"#1e293b\">1</text>\n    <text x=\"585\" y=\"278\" font-size=\"14\" font-style=\"italic\" fill=\"#1e293b\">t</text>\n    <text x=\"420\" y=\"242\" font-size=\"14\" fill=\"#1e293b\">α &lt; 1 : converge</text>\n  </g>\n  <text x=\"175\" y=\"308\" text-anchor=\"middle\" font-size=\"15\" fill=\"#334155\">Bornes infinies</text>\n  <text x=\"472\" y=\"308\" text-anchor=\"middle\" font-size=\"15\" fill=\"#334155\">Bornes finies (singularité en 0)</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Intégration des relations de comparaison",
+      "intro": "Lorsque $f$ est comparable à une fonction $g$ de signe constant, on peut intégrer la relation de comparaison, soit sur des intégrales partielles (cas divergent), soit sur des restes (cas convergent).",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Intégrales partielles",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 8,
+              "title": "Intégration des relations $O$ et $o$ (cas divergent)",
+              "content": " Soient $f,g:[a,+\\infty[\\to\\mathbb{K}$ continues par morceaux, avec $g\\ge0$ et $\\int_a^{+\\infty} g$ divergente. Alors :\n- si $f(t)=\\underset{t\\to+\\infty}{O}(g(t))$, on a $\\displaystyle\\int_a^x f(t)\\,\\mathrm{d}t=\\underset{x\\to+\\infty}{O}\\!\\left(\\int_a^x g(t)\\,\\mathrm{d}t\\right)$ ;\n- si $f(t)=\\underset{t\\to+\\infty}{o}(g(t))$, on a $\\displaystyle\\int_a^x f(t)\\,\\mathrm{d}t=\\underset{x\\to+\\infty}{o}\\!\\left(\\int_a^x g(t)\\,\\mathrm{d}t\\right)$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 8",
+              "content": " Supposons $|f(t)|\\le Cg(t)$ pour $t\\ge A$. Pour $x\\ge A$,\n$$\\left|\\int_a^x f\\right|\\le\\int_a^A|f|+C\\int_A^x g\\le\\int_a^A|f|+C\\int_a^x g.$$\nComme $\\int_a^x g\\to+\\infty$, le terme constant $\\int_a^A|f|$ est négligeable devant $\\int_a^x g$ ; on obtient donc $\\int_a^x f=O(\\int_a^x g)$. Si maintenant $f=o(g)$, pour tout $\\varepsilon>0$ il existe $A$ tel que $|f(t)|\\le\\varepsilon g(t)$ pour $t\\ge A$, d'où\n$$\\left|\\int_a^x f\\right|\\le\\int_a^A|f|+\\varepsilon\\int_A^x g\\le\\int_a^A|f|+\\varepsilon\\int_a^x g.$$\nOn divise par $\\int_a^x g\\to+\\infty$, puis on fait $x\\to+\\infty$ : la limsup du rapport est majorée par $\\varepsilon$ pour tout $\\varepsilon>0$, donc le rapport tend vers $0$."
+            },
+            {
+              "type": "example",
+              "title": "Comparaison de deux intégrales divergentes",
+              "statement": " Déterminer un équivalent en $+\\infty$ de $F(x)=\\int_2^x\\dfrac{\\mathrm{d}t}{t\\ln t}$ et de $G(x)=\\int_1^x\\dfrac{\\mathrm{d}t}{t}$.",
+              "solution": " On a $\\dfrac{1}{t\\ln t}=o\\!\\left(\\dfrac1t\\right)$ en $+\\infty$ et $\\int_1^{+\\infty}\\dfrac{\\mathrm{d}t}{t}$ diverge. Le théorème 8 donne donc $F(x)=o(G(x))$. Plus précisément, une primitive de $\\dfrac{1}{t\\ln t}$ est $\\ln(\\ln t)$, donc $F(x)=\\ln(\\ln x)$, tandis que $G(x)=\\ln x$ ; on vérifie bien $\\ln(\\ln x)=o(\\ln x)$."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Restes d'intégrales convergentes",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 9,
+              "title": "Intégration des relations $O$ et $o$ (cas convergent)",
+              "content": " Soient $f,g:[a,+\\infty[\\to\\mathbb{K}$ continues par morceaux, avec $g\\ge0$ et $\\int_a^{+\\infty} g$ convergente. Alors $g$ est intégrable et :\n- si $f(t)=\\underset{t\\to+\\infty}{O}(g(t))$, alors $f$ est intégrable et $\\displaystyle\\int_x^{+\\infty} f(t)\\,\\mathrm{d}t=\\underset{x\\to+\\infty}{O}\\!\\left(\\int_x^{+\\infty} g(t)\\,\\mathrm{d}t\\right)$ ;\n- si $f(t)=\\underset{t\\to+\\infty}{o}(g(t))$, alors $f$ est intégrable et $\\displaystyle\\int_x^{+\\infty} f(t)\\,\\mathrm{d}t=\\underset{x\\to+\\infty}{o}\\!\\left(\\int_x^{+\\infty} g(t)\\,\\mathrm{d}t\\right)$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 9",
+              "content": " Si $f=O(g)$, il existe $A$ et $C$ tels que $|f|\\le Cg$ sur $[A,+\\infty[$. Le théorème 3 assure que $f$ est intégrable. Pour $x\\ge A$,\n$$\\left|\\int_x^{+\\infty} f\\right|\\le\\int_x^{+\\infty}|f|\\le C\\int_x^{+\\infty}g,$$\ndonc $\\int_x^{+\\infty}f=O(\\int_x^{+\\infty}g)$. Si $f=o(g)$, pour tout $\\varepsilon>0$ il existe $A$ tel que $|f|\\le\\varepsilon g$ sur $[A,+\\infty[$ ; pour $x\\ge A$,\n$$\\left|\\int_x^{+\\infty} f\\right|\\le\\varepsilon\\int_x^{+\\infty}g.$$\nAinsi le rapport $\\left|\\int_x^{+\\infty}f\\right|/\\int_x^{+\\infty}g$ est majoré par $\\varepsilon$ pour $x$ assez grand, donc tend vers $0$. On suppose ici $\\int_x^{+\\infty}g>0$ pour $x$ assez grand, ce qui est automatique si $g$ n'est pas nulle au voisinage de $+\\infty$."
+            },
+            {
+              "type": "example",
+              "title": "Asymptotique d'un reste exponentiel",
+              "statement": " Montrer que $R(x)=\\int_x^{+\\infty}\\dfrac{e^{-t}}{t}\\,\\mathrm{d}t\\sim\\dfrac{e^{-x}}{x}$ quand $x\\to+\\infty$.",
+              "solution": " Une intégration par parties avec $u(t)=\\dfrac1t$ et $v'(t)=e^{-t}$ donne, pour $x>0$,\n$$R(x)=\\left[-\\frac{e^{-t}}{t}\\right]_x^{+\\infty}-\\int_x^{+\\infty}\\frac{e^{-t}}{t^2}\\,\\mathrm{d}t=\\frac{e^{-x}}{x}-\\int_x^{+\\infty}\\frac{e^{-t}}{t^2}\\,\\mathrm{d}t.$$\nOr, pour $t\\ge x$, $\\dfrac{e^{-t}}{t^2}\\le\\dfrac{e^{-t}}{x^2}$, donc $0\\le\\int_x^{+\\infty}\\dfrac{e^{-t}}{t^2}\\,\\mathrm{d}t\\le\\dfrac{e^{-x}}{x^2}=o\\!\\left(\\dfrac{e^{-x}}{x}\\right)$. Ainsi $R(x)=\\dfrac{e^{-x}}{x}\\bigl(1+o(1)\\bigr)\\sim\\dfrac{e^{-x}}{x}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Encadrement d'un reste d'intégrale par comparaison",
+              "description": "Courbes de |f| et de Cg sur [x,+∞[, avec l'aire du reste de |f| majorée par celle de Cg.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\"/>\n  <line x1=\"60\" y1=\"255\" x2=\"600\" y2=\"255\" stroke=\"#334155\" stroke-width=\"1.7\"/>\n  <line x1=\"60\" y1=\"255\" x2=\"60\" y2=\"35\" stroke=\"#334155\" stroke-width=\"1.7\"/>\n  <path d=\"M80,235 C125,150 165,95 215,83 C270,72 330,115 390,165 C455,215 520,240 580,247 L580,255 L80,255 Z\" fill=\"#6366f1\" fill-opacity=\"0.18\"/>\n  <path d=\"M80,235 C125,150 165,95 215,83 C270,72 330,115 390,165 C455,215 520,240 580,247\" fill=\"none\" stroke=\"#4338ca\" stroke-width=\"2.5\" stroke-dasharray=\"7 5\"/>\n  <path d=\"M80,242 C130,200 175,175 220,168 C275,162 335,192 395,218 C460,245 525,250 578,252\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.6\"/>\n  <line x1=\"350\" y1=\"255\" x2=\"350\" y2=\"45\" stroke=\"#334155\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\"/>\n  <text x=\"356\" y=\"58\" font-size=\"15\" fill=\"#334155\">x</text>\n  <text x=\"385\" y=\"190\" font-size=\"15\" fill=\"#0f766e\">|f(t)|</text>\n  <text x=\"150\" y=\"72\" font-size=\"15\" fill=\"#4338ca\">C g(t)</text>\n  <text x=\"150\" y=\"292\" font-size=\"15\" fill=\"#1e293b\">Pour x assez grand : ∫ₓ^∞ |f| ≤ C ∫ₓ^∞ g</text>\n  <text x=\"558\" y=\"278\" font-size=\"14\" font-style=\"italic\" fill=\"#1e293b\">t</text>\n  <text x=\"72\" y=\"48\" font-size=\"14\" font-style=\"italic\" fill=\"#1e293b\">y</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "V.3",
+          "title": "Pièges et portée",
+          "blocks": [
+            {
+              "type": "warning",
+              "title": "Équivalents et signe de la référence",
+              "content": " L'intégration d'une équivalence $f\\sim g$ n'est licite que si $g$ est de **signe constant** au voisinage de la borne considérée. Si $g$ change de signe, $f\\sim g$ ne permet pas de comparer les restes ou les intégrales partielles : les oscillations peuvent créer des compensations que l'équivalence ponctuelle ne contrôle pas. De plus, on n'écrit jamais d'équivalence entre intégrales partielles lorsque celles-ci convergent : on travaille alors sur les restes."
+            },
+            {
+              "type": "remark",
+              "title": "Cas des intégrales sur un intervalle quelconque",
+              "content": " Les théorèmes 8 et 9 s'appliquent en chaque borne séparément après découpage de l'intervalle. En une borne finie $b$, on effectue le changement de variable $t\\mapsto b-t$ ou $t\\mapsto b+t$ pour se ramener à $+\\infty$ ou à $0^+$. Pour les fonctions à valeurs complexes, les majorations portent sur $|f|$ et la fonction de référence $g$ est réelle positive."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Méthodes et exercices",
+      "intro": "Synthèse des réflexes d'étude et exercices corrigés permettant de vérifier la maîtrise des critères de convergence et des techniques de calcul.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Méthode générale",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Étudier une intégrale généralisée",
+              "content": " 1. **Déterminer le domaine** et repérer les bornes singulières (bornes infinies, points où $f$ n'est pas prolongeable par continuité).\n2. **Découper** l'intervalle en segments où $f$ est continue, et isoler chaque singularité en une borne.\n3. **Étudier la positivité** : chercher un équivalent ou un encadrement de $|f|$ au voisinage de chaque borne, en utilisant les références de Riemann et l'exponentielle.\n4. **Conclure** : convergence absolue, donc convergence ; ou convergence conditionnelle par intégration par parties (si $f$ est de signe non constant).\n5. **Calculer** si nécessaire par primitive, intégration par parties ou changement de variable, en vérifiant les limites aux bornes."
+            },
+            {
+              "type": "illustration",
+              "caption": "Schéma méthodologique d'étude d'une intégrale généralisée",
+              "description": "Organigramme en cinq étapes : domaine, découpage, comparaison à une référence, conclusion, calcul.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\" rx=\"10\"/>\n  <g font-size=\"14\" fill=\"#1e293b\">\n    <rect x=\"20\" y=\"30\" width=\"150\" height=\"56\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"1.6\"/>\n    <text x=\"95\" y=\"53\" text-anchor=\"middle\">1. Domaine et</text>\n    <text x=\"95\" y=\"72\" text-anchor=\"middle\">singularités</text>\n    <line x1=\"170\" y1=\"58\" x2=\"215\" y2=\"58\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <polygon points=\"215,58 205,53 205,63\" fill=\"#334155\"/>\n    <rect x=\"215\" y=\"30\" width=\"165\" height=\"56\" rx=\"8\" fill=\"#f0fdf4\" stroke=\"#16a34a\" stroke-width=\"1.6\"/>\n    <text x=\"297\" y=\"53\" text-anchor=\"middle\">2. Découper aux</text>\n    <text x=\"297\" y=\"72\" text-anchor=\"middle\">bornes / segments</text>\n    <line x1=\"380\" y1=\"58\" x2=\"425\" y2=\"58\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <polygon points=\"425,58 415,53 415,63\" fill=\"#334155\"/>\n    <rect x=\"425\" y=\"30\" width=\"190\" height=\"56\" rx=\"8\" fill=\"#fefce8\" stroke=\"#ca8a04\" stroke-width=\"1.6\"/>\n    <text x=\"520\" y=\"53\" text-anchor=\"middle\">3. Comparer à une</text>\n    <text x=\"520\" y=\"72\" text-anchor=\"middle\">intégrale de référence</text>\n    <line x1=\"520\" y1=\"86\" x2=\"520\" y2=\"125\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <polygon points=\"520,125 515,115 525,115\" fill=\"#334155\"/>\n    <rect x=\"395\" y=\"125\" width=\"220\" height=\"56\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#dc2626\" stroke-width=\"1.6\"/>\n    <text x=\"505\" y=\"148\" text-anchor=\"middle\">4. Conclure : absolue</text>\n    <text x=\"505\" y=\"167\" text-anchor=\"middle\">ou conditionnelle</text>\n    <line x1=\"395\" y1=\"153\" x2=\"340\" y2=\"153\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <polygon points=\"340,153 350,148 350,158\" fill=\"#334155\"/>\n    <rect x=\"105\" y=\"125\" width=\"235\" height=\"56\" rx=\"8\" fill=\"#f5f3ff\" stroke=\"#7c3aed\" stroke-width=\"1.6\"/>\n    <text x=\"222\" y=\"148\" text-anchor=\"middle\">5. Calcul : primitive, IPP,</text>\n    <text x=\"222\" y=\"167\" text-anchor=\"middle\">changement de variable</text>\n    <line x1=\"105\" y1=\"153\" x2=\"58\" y2=\"153\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n    <rect x=\"20\" y=\"220\" width=\"600\" height=\"70\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"1.4\"/>\n    <text x=\"320\" y=\"245\" text-anchor=\"middle\">Références : ∫₁^∞ dt/t^α (α &gt; 1), ∫₀^∞ e^(−at) dt (a &gt; 0),</text>\n    <text x=\"320\" y=\"267\" text-anchor=\"middle\">∫₀¹ dt/t^α (α &lt; 1), ∫₁^∞ (ln t)/t^α dt (α &gt; 1).</text>\n  </g>\n</svg>"
+            },
+            {
+              "type": "warning",
+              "title": "Erreurs fréquentes",
+              "content": " - Confondre convergence et convergence absolue : $\\int_1^{+\\infty}\\dfrac{\\sin t}{t}\\,\\mathrm{d}t$ converge mais n'est pas absolument convergente.\n- Écrire $\\int_{-\\infty}^{+\\infty}f=0$ pour une fonction impaire sans vérifier la convergence séparée aux deux bornes.\n- Soustraire deux intégrales divergentes, ou regrouper des termes de signes opposés avant d'avoir établi la convergence.\n- Oublier qu'une intégrale de Riemann $\\int_1^{+\\infty}t^{-\\alpha}\\,\\mathrm{d}t$ converge pour $\\alpha>1$, alors que $\\int_0^1 t^{-\\alpha}\\,\\mathrm{d}t$ converge pour $\\alpha<1$."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Convergences et calculs",
+              "statement": " 1. Montrer que $\\int_0^{+\\infty} e^{-\\sqrt t}\\,\\mathrm{d}t$ converge et vaut $2$.\n2. Calculer $\\int_0^1 \\dfrac{\\ln t}{\\sqrt t}\\,\\mathrm{d}t$.\n3. Pour $\\alpha\\in\\mathbb{R}$, déterminer la nature de $\\int_0^{+\\infty} t^\\alpha e^{-t}\\,\\mathrm{d}t$.",
+              "solution": " 1. La fonction $t\\mapsto e^{-\\sqrt t}$ est continue et positive sur $[0,+\\infty[$. Le changement de variable $u=\\sqrt t$ (donc $t=u^2$, $\\mathrm{d}t=2u\\,\\mathrm{d}u$) donne, pour $X>0$,\n$$\\int_0^X e^{-\\sqrt t}\\,\\mathrm{d}t=2\\int_0^{\\sqrt X} u e^{-u}\\,\\mathrm{d}u.$$\nPar intégration par parties, $\\int_0^A u e^{-u}\\,\\mathrm{d}u=\\bigl[-ue^{-u}\\bigr]_0^A+\\int_0^A e^{-u}\\,\\mathrm{d}u=-Ae^{-A}+1-e^{-A}\\to1$ quand $A\\to+\\infty$. Donc l'intégrale converge et vaut $2$.\n2. Pour $\\varepsilon\\in\\,]0,1[$, une intégration par parties avec $u=\\ln t$ et $v'=t^{-1/2}$ (donc $v=2\\sqrt t$) donne\n$$\\int_\\varepsilon^1 \\frac{\\ln t}{\\sqrt t}\\,\\mathrm{d}t=\\bigl[2\\sqrt t\\ln t\\bigr]_\\varepsilon^1-\\int_\\varepsilon^1 2t^{-1/2}\\,\\mathrm{d}t=-2\\sqrt\\varepsilon\\ln\\varepsilon-4(1-\\sqrt\\varepsilon).$$\nComme $\\sqrt\\varepsilon\\ln\\varepsilon\\to0$, la limite vaut $-4$. L'intégrale converge et vaut $-4$.\n3. La fonction $t\\mapsto t^\\alpha e^{-t}$ est continue et positive sur $]0,+\\infty[$. En $0$, $t^\\alpha e^{-t}\\sim t^\\alpha$, donc l'intégrale est de même nature que $\\int_0^1 t^\\alpha\\,\\mathrm{d}t$, qui converge si et seulement si $\\alpha>-1$. En $+\\infty$, $t^\\alpha e^{-t}=o(t^{-2})$, donc l'intégrale converge toujours. Ainsi $\\int_0^{+\\infty} t^\\alpha e^{-t}\\,\\mathrm{d}t$ converge si et seulement si $\\alpha>-1$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Convergence conditionnelle et calcul d'intégrale",
+              "statement": " 1. Justifier que $I=\\int_1^{+\\infty}\\dfrac{\\sin t}{t}\\,\\mathrm{d}t$ converge, mais qu'elle n'est pas absolument convergente.\n2. Montrer que $J=\\int_0^{+\\infty} e^{-t}\\sin t\\,\\mathrm{d}t$ converge et calculer sa valeur.",
+              "solution": " 1. Pour $X>1$, intégrons par parties avec $u(t)=\\dfrac1t$, $v'(t)=\\sin t$, $v=-\\cos t$ :\n$$\\int_1^X \\frac{\\sin t}{t}\\,\\mathrm{d}t=\\left[-\\frac{\\cos t}{t}\\right]_1^X-\\int_1^X\\frac{\\cos t}{t^2}\\,\\mathrm{d}t=\\cos1-\\frac{\\cos X}{X}-\\int_1^X\\frac{\\cos t}{t^2}\\,\\mathrm{d}t.$$\nOr $\\left|\\dfrac{\\cos t}{t^2}\\right|\\le\\dfrac{1}{t^2}$, intégrable sur $[1,+\\infty[$ ; l'intégrale $\\int_1^{+\\infty}\\dfrac{\\cos t}{t^2}\\,\\mathrm{d}t$ est absolument convergente. Comme $\\dfrac{\\cos X}{X}\\to0$, l'intégrale $I$ converge et vaut $\\cos1-\\int_1^{+\\infty}\\dfrac{\\cos t}{t^2}\\,\\mathrm{d}t$. En revanche, $\\dfrac{|\\sin t|}{t}\\ge\\dfrac{\\sin^2t}{t}=\\dfrac{1-\\cos(2t)}{2t}$. L'intégrale de $\\dfrac{1}{2t}$ diverge en $+\\infty$, tandis que $\\int_1^{+\\infty}\\dfrac{\\cos(2t)}{t}\\,\\mathrm{d}t$ converge (même intégration par parties). Donc $\\int_1^X\\dfrac{|\\sin t|}{t}\\,\\mathrm{d}t\\to+\\infty$ : $I$ n'est pas absolument convergente.\n2. On a $|e^{-t}\\sin t|\\le e^{-t}$, et $\\int_0^{+\\infty}e^{-t}\\,\\mathrm{d}t=1$, donc $J$ est absolument convergente. Pour la calculer, écrivons $e^{-t}\\sin t=\\operatorname{Im}\\bigl(e^{(-1+i)t}\\bigr)$. Pour $X>0$,\n$$\\int_0^X e^{(-1+i)t}\\,\\mathrm{d}t=\\left[\\frac{e^{(-1+i)t}}{-1+i}\\right]_0^X=\\frac{e^{(-1+i)X}-1}{-1+i}\\to\\frac{-1}{-1+i}=\\frac{1}{1-i}=\\frac{1+i}{2}.$$\nLe module de $e^{(-1+i)X}=e^{-X}$ tend vers $0$, donc la convergence est acquise. En prenant la partie imaginaire, $J=\\dfrac12$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Intégrale de Gauss et reste",
+              "statement": " Pour $x\\ge0$, on pose $G(x)=\\int_x^{+\\infty} e^{-t^2}\\,\\mathrm{d}t$.\n1. Montrer que $e^{-t^2}$ est intégrable sur $[0,+\\infty[$ et que $G(x)$ est bien définie.\n2. Montrer que $G(x)\\sim\\dfrac{e^{-x^2}}{2x}$ quand $x\\to+\\infty$.\n3. Calculer $\\int_0^{+\\infty} t e^{-t^2}\\,\\mathrm{d}t$.",
+              "solution": " 1. En $+\\infty$, $t^2e^{-t^2}\\to0$, donc $e^{-t^2}=o(t^{-2})$, et $t^{-2}$ est intégrable sur $[1,+\\infty[$ ; sur $[0,1]$, la fonction est continue donc intégrable. Ainsi $e^{-t^2}$ est intégrable sur $[0,+\\infty[$, et $G(x)$ est définie pour tout $x\\ge0$.\n2. Fixons $x>0$. Intégrons par parties avec $u(t)=\\dfrac{1}{2t}$ et $v'(t)=2t e^{-t^2}$, donc $v(t)=-e^{-t^2}$ :\n$$G(x)=\\left[-\\frac{e^{-t^2}}{2t}\\right]_x^{+\\infty}-\\int_x^{+\\infty}\\frac{e^{-t^2}}{2t^2}\\,\\mathrm{d}t=\\frac{e^{-x^2}}{2x}-\\frac12\\int_x^{+\\infty}\\frac{e^{-t^2}}{t^2}\\,\\mathrm{d}t.$$\nPour $t\\ge x$, $0\\le\\dfrac{e^{-t^2}}{t^2}\\le\\dfrac{e^{-t^2}}{x^2}$, donc\n$$0\\le\\frac12\\int_x^{+\\infty}\\frac{e^{-t^2}}{t^2}\\,\\mathrm{d}t\\le\\frac{G(x)}{2x^2}\\le\\frac{e^{-x^2}}{4x^3}=o\\!\\left(\\frac{e^{-x^2}}{2x}\\right),$$\noù l'on a utilisé $G(x)\\le\\dfrac{e^{-x^2}}{2x}$ (conséquence de la première égalité, le reste étant positif). Ainsi $G(x)=\\dfrac{e^{-x^2}}{2x}\\bigl(1+o(1)\\bigr)\\sim\\dfrac{e^{-x^2}}{2x}$.\n3. Le changement de variable $u=t^2$ donne $\\int_0^X t e^{-t^2}\\,\\mathrm{d}t=\\dfrac12\\int_0^{X^2}e^{-u}\\,\\mathrm{d}u=\\dfrac{1-e^{-X^2}}{2}\\to\\dfrac12$. L'intégrale converge donc et vaut $\\dfrac12$."
+            }
+          ]
+        },
+        {
+          "id": "VI.3",
+          "title": "Synthèse",
+          "blocks": [
+            {
+              "type": "examples",
+              "items": [
+                " **Bornes infinies :** $\\int_1^{+\\infty}\\dfrac{\\mathrm{d}t}{t^\\alpha}$ converge si et seulement si $\\alpha>1$. $\\int_0^{+\\infty}e^{-at}\\,\\mathrm{d}t$ converge si et seulement si $a>0$, et vaut $\\dfrac1a$.",
+                " **Bornes finies :** $\\int_0^1\\dfrac{\\mathrm{d}t}{t^\\alpha}$ converge si et seulement si $\\alpha<1$. Le logarithme $\\ln t$ est intégrable en $0$, d'intégrale $-1$ sur $[0,1]$.",
+                " **Comparaison :** si $f=O(g)$ en $+\\infty$ avec $g\\ge0$ intégrable, alors $f$ est intégrable. Si $f\\sim g$ avec $g$ de signe constant, $f$ et $g$ sont simultanément intégrables ; leurs intégrales sont équivalentes si elles divergent, et leurs restes sont équivalents si elles convergent.",
+                " **Calcul :** l'intégration par parties et le changement de variable s'utilisent sur un intervalle quelconque à condition de contrôler les limites aux bornes. Pour une fonction positive, une primitive admettant des limites finies aux bornes prouve directement la convergence."
+              ]
+            },
+            {
+              "type": "remark",
+              "title": "Vers les intégrales à paramètres",
+              "content": " Les critères de domination établis ici sont exactement ceux qui permettront, au chapitre suivant, d'intervertir limite et intégrale (théorème de convergence dominée), de dériver sous le signe intégral et de sommer terme à terme. En pratique, la recherche d'une fonction positive intégrable majorant $|f_n|$ ou $|\\partial_x f|$ est le cœur de ces théorèmes."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

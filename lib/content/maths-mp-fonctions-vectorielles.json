@@ -1,0 +1,528 @@
+{
+  "introduction": "Les fonctions vectorielles associent à un réel un vecteur d'un espace normé de dimension finie. Ce chapitre étend à ce cadre les notions de dérivabilité, de classe $\\mathcal{C}^k$, d'intégrale sur un segment et de formule de Taylor. On y met en évidence les spécificités du vectoriel : la dérivation se lit coordonnée par coordonnée, les produits scalaires, déterminants et applications multilinéaires se dérivent par la règle de Leibniz, et l'inégalité des accroissements finis s'écrit sur les normes sans égalité vectorielle. Les sommes de Riemann, l'intégrale fonction de sa borne supérieure et les formules de Taylor avec reste intégral, inégalité de Taylor-Lagrange et Taylor-Young fournissent les outils indispensables à l'analyse et à la géométrie différentielle.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Dérivabilité d'une fonction vectorielle",
+      "intro": "Une fonction d'un intervalle $I\\subset\\mathbb{R}$ à valeurs dans un espace vectoriel normé $E$ de dimension finie se dérive comme une fonction réelle : on prend la limite du taux d'accroissement, à valeurs dans $E$. Les notions de dérivée à droite, de développement limité à l'ordre $1$ et de coordonnées dans une base permettent de passer aisément du vectoriel au scalaire.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Dérivabilité en un point et lecture en coordonnées",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Dérivabilité en un point",
+              "content": "Soient $I$ un intervalle de $\\mathbb{R}$, $f:I\\to E$ et $a\\in I$. On dit que $f$ est **dérivable en $a$** si le quotient\n$$\\frac{f(t)-f(a)}{t-a}$$\nadmet une limite dans $E$ lorsque $t\\to a$ (en restant dans $I$). Cette limite est notée $f'(a)$ et appelée **vecteur dérivé** de $f$ en $a$ :\n$$f'(a)=\\lim_{t\\to a}\\frac{f(t)-f(a)}{t-a}.$$\nLorsque $a$ est une borne de $I$, la limite est prise à droite si $a=\\min I$, à gauche si $a=\\max I$. La fonction $f$ est dite **dérivable sur $I$** si elle est dérivable en tout point de $I$."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Dérivabilité et coordonnées dans une base",
+              "content": "Soit $(e_1,\\dots,e_p)$ une base de $E$ et écrivons $f(t)=\\sum_{i=1}^{p}f_i(t)e_i$. Alors $f$ est dérivable en $a$ si et seulement si chaque fonction coordonnée $f_i:I\\to\\mathbb{K}$ est dérivable en $a$, et dans ce cas\n$$f'(a)=\\sum_{i=1}^{p}f_i'(a)e_i.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Le taux d'accroissement vectoriel se décompose dans la base sous la forme\n$$\\frac{f(t)-f(a)}{t-a}=\\sum_{i=1}^{p}\\frac{f_i(t)-f_i(a)}{t-a}e_i.$$\nDans un espace de dimension finie, une famille de vecteurs converge si et seulement si chacune de ses coordonnées dans une base fixée converge. La convergence du quotient vectoriel équivaut donc à la convergence simultanée des $p$ quotients scalaires $(f_i(t)-f_i(a))/(t-a)$ quand $t\\to a$. La valeur de la limite est alors la combinaison linéaire annoncée."
+            },
+            {
+              "type": "example",
+              "title": "Dérivée d'une fonction à valeurs dans le plan",
+              "statement": "Soit $f(t)=(\\cos t,\\sin t)$ pour $t\\in\\mathbb{R}$. Calculer $f'(t)$ et interpréter le résultat.",
+              "solution": "D'après la proposition 1, on dérive coordonnée par coordonnée :\n$$f'(t)=(-\\sin t,\\cos t).$$\nOn a $\\|f(t)\\|^2=\\cos^2t+\\sin^2t=1$ et $\\langle f(t),f'(t)\\rangle=-\\cos t\\sin t+\\sin t\\cos t=0$ : le vecteur dérivé est tangent au cercle unité et orthogonal au rayon $f(t)$. Sa norme vaut $\\|f'(t)\\|=\\sqrt{\\sin^2t+\\cos^2t}=1$ : le point parcourt le cercle à vitesse constante $1$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Interprétation géométrique de la dérivée",
+              "description": "Courbe paramétrée f(t)=(t,t²) : corde entre f(a) et f(a+h), pente égale au taux d'accroissement, et vecteur dérivé f′(a) porté par la tangente.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#ffffff\"/>\n  <line x1=\"80\" y1=\"300\" x2=\"590\" y2=\"300\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <line x1=\"320\" y1=\"40\" x2=\"320\" y2=\"330\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <polyline points=\"110.0,142.5 118.8,155.4 127.5,167.7 136.2,179.4 145.0,190.6 153.8,201.3 162.5,211.4 171.2,221.0 180.0,230.0 188.8,238.5 197.5,246.4 206.2,253.8 215.0,260.6 223.8,266.9 232.5,272.7 241.2,277.9 250.0,282.5 258.8,286.6 267.5,290.2 276.2,293.2 285.0,295.6 293.8,297.5 302.5,298.9 311.2,299.7 320.0,300.0 328.8,299.7 337.5,298.9 346.2,297.5 355.0,295.6 363.8,293.2 372.5,290.2 381.2,286.6 390.0,282.5 398.8,277.9 407.5,272.7 416.2,266.9 425.0,260.6 433.8,253.8 442.5,246.4 451.2,238.5 460.0,230.0 468.8,221.0 477.5,211.4 486.2,201.3 495.0,190.6 503.8,179.4 512.5,167.7 521.2,155.4 530.0,142.5\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/>\n  <line x1=\"383.0\" y1=\"285.8\" x2=\"481.0\" y2=\"207.4\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/>\n  <line x1=\"383.0\" y1=\"285.8\" x2=\"516.0\" y2=\"226.0\" stroke=\"#0f766e\" stroke-width=\"2.2\"/>\n  <polygon points=\"516.0,226.0 508.0,225.0 512.0,234.0\" fill=\"#0f766e\"/>\n  <circle cx=\"383.0\" cy=\"285.8\" r=\"5\" fill=\"#b45309\"/>\n  <circle cx=\"481.0\" cy=\"207.4\" r=\"5\" fill=\"#b45309\"/>\n  <text x=\"345.0\" y=\"305.8\" font-size=\"14\" fill=\"#7c2d12\">f(a)</text>\n  <text x=\"489.0\" y=\"223.4\" font-size=\"14\" fill=\"#7c2d12\">f(a+h)</text>\n  <text x=\"440\" y=\"78\" font-size=\"14\" fill=\"#0f766e\">f′(a) : tangente</text>\n  <text x=\"410\" y=\"112\" font-size=\"14\" fill=\"#b45309\">corde : (f(a+h)−f(a))/h</text>\n  <text x=\"100\" y=\"338\" font-size=\"13\" fill=\"#475569\">Le quotient des accroissements est la pente de la corde ; sa limite est le vecteur dérivé f′(a).</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Dérivabilité à droite, à gauche et développement limité",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Dérivabilité à droite et à gauche",
+              "content": "Si $f$ est définie sur un intervalle contenant $a$ à droite de $a$, on dit que $f$ est **dérivable à droite en $a$** si\n$$f'_d(a)=\\lim_{t\\to a^+}\\frac{f(t)-f(a)}{t-a}$$\nexiste dans $E$. On définit de même la **dérivée à gauche** $f'_g(a)=\\lim_{t\\to a^-}(f(t)-f(a))/(t-a)$ lorsque $f$ est définie à gauche de $a$. Si $a$ est intérieur à $I$, $f$ est dérivable en $a$ si et seulement si $f'_d(a)$ et $f'_g(a)$ existent et sont égales ; on a alors $f'(a)=f'_d(a)=f'_g(a)$."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Caractérisation par un développement limité à l'ordre 1",
+              "content": "Soit $f:I\\to E$ et $a\\in I$. La fonction $f$ est dérivable en $a$ si et seulement s'il existe $v\\in E$ tel que\n$$f(a+h)=f(a)+hv+o(\\|h\\|)\\qquad\\text{quand }h\\to0,$$\nc'est-à-dire\n$$f(a+h)=f(a)+hv+h\\,\\varepsilon(h)\\quad\\text{avec}\\quad\\lim_{h\\to0}\\varepsilon(h)=0.$$\nLe vecteur $v$ est alors unique et vaut $v=f'(a)$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Supposons $f$ dérivable en $a$ et posons $v=f'(a)$. Pour $h\\neq0$ tel que $a+h\\in I$, définissons\n$$\\varepsilon(h)=\\frac{f(a+h)-f(a)}{h}-v,$$\net posons $\\varepsilon(0)=0$. Par définition de la dérivée, $\\frac{f(a+h)-f(a)}{h}\\to v$ quand $h\\to0$, donc $\\varepsilon(h)\\to0$. On a alors $f(a+h)=f(a)+hv+h\\varepsilon(h)$ pour tout $h$ assez petit.\n\nRéciproquement, supposons qu'il existe $v\\in E$ et une fonction $\\varepsilon$ tendant vers $0$ en $0$ tels que $f(a+h)=f(a)+hv+h\\varepsilon(h)$. Pour $h\\neq0$,\n$$\\frac{f(a+h)-f(a)}{h}=v+\\varepsilon(h)\\longrightarrow v\\qquad(h\\to0).$$\nAinsi $f$ est dérivable en $a$ et $f'(a)=v$. L'unicité de $v$ résulte de l'unicité de la limite."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Dérivabilité entraîne continuité",
+              "content": "Si $f:I\\to E$ est dérivable en $a$, alors $f$ est continue en $a$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "D'après le théorème 1, $f(a+h)-f(a)=hf'(a)+h\\varepsilon(h)$ avec $\\varepsilon(h)\\to0$. Pour $h$ assez petit,\n$$\\|f(a+h)-f(a)\\|\\le |h|\\big(\\|f'(a)\\|+|\\varepsilon(h)|\\big)\\longrightarrow0\\qquad(h\\to0),$$\npourvu que $\\|\\cdot\\|$ désigne une norme sur $E$ et en utilisant l'inégalité triangulaire. Donc $f(a+h)\\to f(a)$ : la fonction $f$ est continue en $a$."
+            },
+            {
+              "type": "warning",
+              "title": "La continuité ne suffit pas pour la dérivabilité",
+              "content": "La fonction $f(t)=|t|$ est continue en $0$ mais n'est pas dérivable en $0$ : ses dérivées à droite et à gauche valent respectivement $1$ et $-1$. Par ailleurs, une fonction peut être dérivable sans que sa dérivée soit continue : la fonction $f(t)=t^2\\sin(1/t)$ pour $t\\neq0$, prolongée par $f(0)=0$, est dérivable en $0$ avec $f'(0)=0$, mais pour $t\\neq0$, $f'(t)=2t\\sin(1/t)-\\cos(1/t)$ n'a pas de limite en $0$. La classe $\\mathcal{C}^1$ est donc strictement plus forte que la simple dérivabilité."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Opérations sur les fonctions dérivables",
+      "intro": "La dérivée d'une combinaison linéaire, d'une image par une application linéaire, d'un produit bilinéaire ou multilinéaire et d'une composée obéit aux mêmes règles qu'en dimension $1$. La continuité des applications linéaires et multilinéaires, automatique en dimension finie, rend les démonstrations directes.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Linéarité, applications linéaires et produits multilinéaires",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Combinaisons linéaires et applications linéaires",
+              "content": "Soient $f,g:I\\to E$ deux fonctions dérivables en $a\\in I$, $\\alpha,\\beta\\in\\mathbb{K}$ et $L:E\\to F$ une application linéaire entre espaces vectoriels normés de dimension finie. Alors $\\alpha f+\\beta g$ et $L\\circ f$ sont dérivables en $a$, avec\n$$(\\alpha f+\\beta g)'(a)=\\alpha f'(a)+\\beta g'(a),\\qquad (L\\circ f)'(a)=L\\big(f'(a)\\big).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Par linéarité du quotient d'accroissement,\n$$\\frac{(\\alpha f+\\beta g)(t)-(\\alpha f+\\beta g)(a)}{t-a}=\\alpha\\frac{f(t)-f(a)}{t-a}+\\beta\\frac{g(t)-g(a)}{t-a}\\longrightarrow\\alpha f'(a)+\\beta g'(a).$$\nDe même,\n$$\\frac{L(f(t))-L(f(a))}{t-a}=L\\left(\\frac{f(t)-f(a)}{t-a}\\right).$$\nComme $L$ est une application linéaire entre espaces de dimension finie, elle est continue, donc elle conserve la limite : $L\\big((f(t)-f(a))/(t-a)\\big)\\to L(f'(a))$. On obtient la formule annoncée."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Produit bilinéaire et produit multilinéaire",
+              "content": "Soient $B:E\\times F\\to G$ une application bilinéaire continue (automatique si $E,F,G$ sont de dimension finie), $f:I\\to E$ et $g:I\\to F$ dérivables en $a$. Alors $t\\mapsto B(f(t),g(t))$ est dérivable en $a$, de dérivée\n$$\\big(B(f,g)\\big)'(a)=B\\big(f'(a),g(a)\\big)+B\\big(f(a),g'(a)\\big).$$\nPlus généralement, si $M:E_1\\times\\cdots\\times E_p\\to G$ est multilinéaire continue et si $f_i:I\\to E_i$ sont dérivables en $a$, alors\n$$\\frac{d}{dt}\\Big(M(f_1(t),\\dots,f_p(t))\\Big)\\Big|_{t=a}=\\sum_{i=1}^{p}M\\big(f_1(a),\\dots,f_i'(a),\\dots,f_p(a)\\big),$$\noù dans le $i$-ème terme seuls le créneau $i$ est remplacé par $f_i'(a)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "Traitons le cas multilinéaire, qui contient le cas bilinéaire. Pour $t\\neq a$, écrivons la décomposition télescopique\n$$M(f_1(t),\\dots,f_p(t))-M(f_1(a),\\dots,f_p(a))=\\sum_{i=1}^{p}M\\big(f_1(t),\\dots,f_{i-1}(t),f_i(t)-f_i(a),f_{i+1}(a),\\dots,f_p(a)\\big),$$\nobtenue en ajoutant et retranchant les vecteurs intermédiaires $(f_1(t),\\dots,f_i(t),f_{i+1}(a),\\dots,f_p(a))$ et en utilisant la multilinéarité de $M$. On divise par $t-a$ : le $i$-ème terme vaut\n$$M\\left(f_1(t),\\dots,f_{i-1}(t),\\frac{f_i(t)-f_i(a)}{t-a},f_{i+1}(a),\\dots,f_p(a)\\right).$$\nOr $f_j(t)\\to f_j(a)$ pour $j\\neq i$ (car les $f_j$ sont continues en $a$), et $(f_i(t)-f_i(a))/(t-a)\\to f_i'(a)$. Comme $M$ est continue, ce terme tend vers $M(f_1(a),\\dots,f_i'(a),\\dots,f_p(a))$ quand $t\\to a$. La somme des $p$ limites donne la formule."
+            },
+            {
+              "type": "example",
+              "title": "Produit scalaire, norme et déterminant",
+              "statement": "Soient $u,v:I\\to\\mathbb{R}^n$ dérivables en $a$. Calculer les dérivées de $\\langle u(t),v(t)\\rangle$, de $\\|u(t)\\|^2$ et, dans $\\mathbb{R}^2$, du déterminant $\\det(u(t),v(t))$.",
+              "solution": "Le produit scalaire est bilinéaire :\n$$\\langle u,v\\rangle'(a)=\\langle u'(a),v(a)\\rangle+\\langle u(a),v'(a)\\rangle.$$\nEn prenant $v=u$ : $(\\|u\\|^2)'(a)=2\\langle u(a),u'(a)\\rangle$. En particulier, si $\\|u(t)\\|$ est constante sur un intervalle, alors $\\langle u(t),u'(t)\\rangle=0$ en tout point $t$ où $u$ est dérivable. Enfin, le déterminant dans $\\mathbb{R}^2$ est une forme bilinéaire, donc\n$$\\det(u,v)'(a)=\\det(u'(a),v(a))+\\det(u(a),v'(a)).$$"
+            },
+            {
+              "type": "remark",
+              "title": "Cas du produit matriciel",
+              "content": "Si $A,B:I\\to\\mathcal{M}_{n,p}(\\mathbb{K})$ et $\\mathcal{M}_{p,q}(\\mathbb{K})$ sont dérivables en $a$, le produit $AB$ est dérivable en $a$ et\n$$(AB)'(a)=A'(a)B(a)+A(a)B'(a).$$\nEn effet, le produit matriciel est une application bilinéaire sur des espaces de dimension finie, on applique donc la proposition 3. L'ordre des facteurs importe : on ne peut pas écrire $2A'(a)B(a)$ en général."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Composition avec une fonction réelle",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Dérivée d'une composée",
+              "content": "Soient $I,J$ deux intervalles, $f:J\\to E$, $\\varphi:I\\to J$ et $a\\in I$. Si $\\varphi$ est dérivable en $a$ et si $f$ est dérivable en $\\varphi(a)$, alors $f\\circ\\varphi$ est dérivable en $a$ et\n$$(f\\circ\\varphi)'(a)=\\varphi'(a)\\,f'\\big(\\varphi(a)\\big).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Notons $b=\\varphi(a)$. Pour $t\\in I$, $t\\neq a$, posons $\\Delta(t)=\\varphi(t)-b$. La fonction $\\varphi$ étant dérivable en $a$, elle est continue en $a$, donc $\\Delta(t)\\to0$ quand $t\\to a$. D'après le théorème 1 appliqué à $f$ en $b$, il existe une fonction $\\varepsilon$ tendant vers $0$ en $0$ telle que\n$$f(b+u)=f(b)+uf'(b)+u\\,\\varepsilon(u)$$\npour $u$ assez petit (avec $\\varepsilon(0)=0$). En prenant $u=\\Delta(t)$, on obtient\n$$\\frac{f(\\varphi(t))-f(\\varphi(a))}{t-a}=\\frac{\\Delta(t)}{t-a}\\,f'(b)+\\frac{\\Delta(t)}{t-a}\\,\\varepsilon(\\Delta(t)).$$\nOr $\\Delta(t)/(t-a)\\to\\varphi'(a)$ et $\\varepsilon(\\Delta(t))\\to0$ car $\\Delta(t)\\to0$ (si $\\Delta(t)=0$, le second terme est nul). Ainsi le quotient tend vers $\\varphi'(a)f'(b)$, ce qui prouve la dérivabilité et la formule."
+            },
+            {
+              "type": "example",
+              "title": "Dérivée d'une fonction composée",
+              "statement": "Calculer la dérivée de $g(t)=f(t^2)$ lorsque $f(u)=(\\cos u,\\sin u)$.",
+              "solution": "Ici $\\varphi(t)=t^2$, donc $\\varphi'(t)=2t$, et $f'(u)=(-\\sin u,\\cos u)$. La formule de composition donne\n$$g'(t)=2t\\,f'(t^2)=2t\\big(-\\sin(t^2),\\cos(t^2)\\big).$$"
+            },
+            {
+              "type": "warning",
+              "title": "Deux oublis fréquents dans la composée",
+              "content": "Il ne faut ni oublier le facteur scalaire $\\varphi'(a)$, ni confondre $f'\\circ\\varphi$ avec $(f\\circ\\varphi)'$. En particulier, si $\\varphi'(a)=0$, alors $(f\\circ\\varphi)'(a)=0$ même si $f'(\\varphi(a))\\neq0$. Enfin, la formule suppose $\\varphi(I)\\subset J$ pour que $f\\circ\\varphi$ soit définie."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Fonctions de classe $\\mathcal{C}^k$ et stabilité",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Classe $\\mathcal{C}^k$",
+              "content": "Soit $k\\in\\mathbb{N}\\cup\\{+\\infty\\}$. Une fonction $f:I\\to E$ est dite **de classe $\\mathcal{C}^0$** sur $I$ si elle est continue sur $I$. Pour $k\\ge1$, elle est dite **de classe $\\mathcal{C}^k$** sur $I$ si elle est dérivable sur $I$ et si sa dérivée $f'$ est de classe $\\mathcal{C}^{k-1}$ sur $I$. De façon équivalente, $f$ admet des dérivées successives jusqu'à l'ordre $k$ sur $I$, et $f^{(k)}$ est continue sur $I$. On note $\\mathcal{C}^\\infty(I,E)=\\bigcap_{k\\ge0}\\mathcal{C}^k(I,E)$. Aux bornes de $I$, on utilise les dérivées à droite ou à gauche."
+            },
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Stabilité des opérations par classe de régularité",
+              "content": "Soit $k\\in\\mathbb{N}\\cup\\{+\\infty\\}$. Les opérations suivantes préservent la classe $\\mathcal{C}^k$ :\n- combinaisons linéaires de fonctions $\\mathcal{C}^k$ à valeurs dans $E$ ;\n- $t\\mapsto L(f(t))$ pour $L:E\\to F$ linéaire et $f\\in\\mathcal{C}^k(I,E)$ ;\n- $t\\mapsto B(f(t),g(t))$ pour $B$ bilinéaire continue et $f,g$ de classe $\\mathcal{C}^k$ ; plus généralement les applications multilinéaires continues ;\n- $t\\mapsto f(\\varphi(t))$ lorsque $\\varphi\\in\\mathcal{C}^k(I,J)$ et $f\\in\\mathcal{C}^k(J,E)$ avec $\\varphi(I)\\subset J$.\nLes dérivées s'obtiennent par les formules des propositions 2 et 3 et du théorème 2."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "On raisonne par récurrence sur $k\\ge0$. Pour $k=0$, il s'agit de la continuité des opérations : une combinaison linéaire, une application linéaire continue, une application bilinéaire continue et une composée de fonctions continues sont continues.\n\nSupposons le résultat vrai pour $k-1$ (avec $k\\ge1$) et montrons-le pour $k$. Soient $f,g$ de classe $\\mathcal{C}^k$. Elles sont en particulier dérivables et leurs dérivées $f',g'$ sont de classe $\\mathcal{C}^{k-1}$. La dérivée de $B(f,g)$ vaut $B(f',g)+B(f,g')$ d'après la proposition 3 ; par hypothèse de récurrence, $B(f',g)$ et $B(f,g')$ sont de classe $\\mathcal{C}^{k-1}$, donc la dérivée de $B(f,g)$ est $\\mathcal{C}^{k-1}$ et $B(f,g)$ est $\\mathcal{C}^k$. Le raisonnement est identique pour une combinaison linéaire, pour $L\\circ f$ (dont la dérivée est $L\\circ f'$) et pour un produit multilinéaire.\n\nPour la composée, $(f\\circ\\varphi)'=\\varphi'\\cdot(f'\\circ\\varphi)$. Par hypothèse de récurrence (appliquée à la régularité $k-1$), $f'\\circ\\varphi$ est de classe $\\mathcal{C}^{k-1}$ puisque $f'$ et $\\varphi$ sont de classe $\\mathcal{C}^{k-1}$ ; le produit par la fonction scalaire $\\varphi'$, elle aussi $\\mathcal{C}^{k-1}$, est de classe $\\mathcal{C}^{k-1}$ (cas bilinéaire du produit d'un scalaire par un vecteur). La dérivée de $f\\circ\\varphi$ est donc $\\mathcal{C}^{k-1}$, d'où $f\\circ\\varphi\\in\\mathcal{C}^k$. Le cas $k=+\\infty$ s'obtient en intersectant les classes $\\mathcal{C}^k$."
+            },
+            {
+              "type": "example",
+              "title": "Formule de Leibniz",
+              "statement": "Montrer que si $u,v:I\\to\\mathbb{R}$ sont de classe $\\mathcal{C}^k$, alors pour tout $n\\le k$,\n$$(uv)^{(n)}=\\sum_{j=0}^{n}\\binom{n}{j}u^{(j)}v^{(n-j)}.$$",
+              "solution": "On procède par récurrence sur $n\\le k$. Pour $n=0$, l'égalité est triviale. Si elle est vraie au rang $n<k$, on dérive :\n$$(uv)^{(n+1)}=\\sum_{j=0}^{n}\\binom{n}{j}\\big(u^{(j+1)}v^{(n-j)}+u^{(j)}v^{(n-j+1)}\\big).$$\nEn réindexant la première somme et en regroupant les termes, en utilisant la relation de Pascal $\\binom{n}{j-1}+\\binom{n}{j}=\\binom{n+1}{j}$, on obtient la formule au rang $n+1$."
+            },
+            {
+              "type": "warning",
+              "title": "Régularité et formules de dérivation",
+              "content": "Les formules de dérivation des opérations ne donnent la classe $\\mathcal{C}^k$ que si les facteurs ou la fonction intérieure le sont eux-mêmes. Par exemple, $f(t)=t^2\\sin(1/t)$ est dérivable sur $\\mathbb{R}$ (avec $f(0)=0$) mais $f'$ n'est pas continue en $0$ : $f$ n'est pas $\\mathcal{C}^1$. Pour une composée $f\\circ\\varphi$, il faut que $\\varphi$ soit au moins aussi régulière que $f$ et que $\\varphi(I)\\subset J$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Intégration sur un segment",
+      "intro": "L'intégrale d'une fonction vectorielle continue par morceaux sur un segment se définit coordonnée par coordonnée dans une base, ou de façon intrinsèque comme limite de sommes de Riemann. Les propriétés de linéarité, de Chasles, de commutation avec les applications linéaires et l'inégalité triangulaire s'étendent sans difficulté au cadre vectoriel.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Définition et propriétés élémentaires",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Fonction continue par morceaux et intégrale",
+              "content": "Soit $f:[a,b]\\to E$. On dit que $f$ est **continue par morceaux** sur $[a,b]$ s'il existe une subdivision $a=t_0<t_1<\\cdots<t_n=b$ telle que la restriction de $f$ à chaque intervalle ouvert $]t_i,t_{i+1}[$ se prolonge en une fonction continue sur $[t_i,t_{i+1}]$ (les valeurs aux points $t_i$ n'importent pas). Fixons une base $(e_1,\\dots,e_p)$ de $E$ et écrivons $f(t)=\\sum_{i=1}^{p}f_i(t)e_i$. Chaque $f_i$ est continue par morceaux à valeurs scalaires et l'on pose\n$$\\int_a^b f(t)\\,\\mathrm{d}t=\\sum_{i=1}^{p}\\left(\\int_a^b f_i(t)\\,\\mathrm{d}t\\right)e_i.$$\nCette définition ne dépend pas du choix de la base : un changement de base transforme les coordonnées par une matrice constante, et la linéarité de l'intégrale scalaire montre que la combinaison linéaire obtenue est inchangée. On convient que $\\int_b^a f=-\\int_a^b f$ et $\\int_a^a f=0$."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Linéarité, relation de Chasles et applications linéaires",
+              "content": "Soient $f,g:[a,b]\\to E$ et $h:[a,b]\\to F$ continues par morceaux, $\\alpha,\\beta\\in\\mathbb{K}$ et $L:E\\to F$ linéaire. Alors :\n- $\\displaystyle\\int_a^b(\\alpha f+\\beta g)=\\alpha\\int_a^b f+\\beta\\int_a^b g$ ;\n- pour $a,b,c$ dans un intervalle où les intégrales sont définies, $\\displaystyle\\int_a^c f=\\int_a^b f+\\int_b^c f$ ;\n- $\\displaystyle\\int_a^b L(f(t))\\,\\mathrm{d}t=L\\left(\\int_a^b f(t)\\,\\mathrm{d}t\\right)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Les deux premières propriétés s'obtiennent coordonnée par coordonnée à partir de la linéarité et de la relation de Chasles pour les intégrales scalaires. Pour la troisième, choisissons une base $(e_i)$ de $E$ et une base $(u_j)$ de $F$ ; notons $m_{ji}$ les coefficients de $L$ dans ces bases, de sorte que la $j$-ème coordonnée de $L(f(t))$ est $\\sum_i m_{ji}f_i(t)$. Alors\n$$\\int_a^b L(f(t))\\,\\mathrm{d}t=\\sum_j\\left(\\int_a^b\\sum_i m_{ji}f_i(t)\\,\\mathrm{d}t\\right)u_j=\\sum_j\\left(\\sum_i m_{ji}\\int_a^b f_i(t)\\,\\mathrm{d}t\\right)u_j=L\\left(\\sum_i\\left(\\int_a^b f_i(t)\\,\\mathrm{d}t\\right)e_i\\right),$$\npar linéarité de l'intégrale scalaire. La définition de l'intégrale vectorielle étant indépendante de la base, cette égalité est intrinsèque."
+            },
+            {
+              "type": "example",
+              "title": "Intégrale d'une fonction à valeurs dans $\\mathbb{R}^3$",
+              "statement": "Calculer $\\int_0^1 (t,t^2,e^t)\\,\\mathrm{d}t$.",
+              "solution": "On intègre coordonnée par coordonnée :\n$$\\int_0^1 t\\,\\mathrm{d}t=\\frac12,\\qquad \\int_0^1 t^2\\,\\mathrm{d}t=\\frac13,\\qquad \\int_0^1 e^t\\,\\mathrm{d}t=e-1.$$\nD'où\n$$\\int_0^1(t,t^2,e^t)\\,\\mathrm{d}t=\\left(\\frac12,\\frac13,e-1\\right).$$"
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Sommes de Riemann et inégalité triangulaire",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Convergence des sommes de Riemann",
+              "content": "Soit $f:[a,b]\\to E$ une fonction continue. Pour $n\\ge1$, posons $h=(b-a)/n$ et choisissons pour chaque $k\\in\\{0,\\dots,n-1\\}$ un point $\\xi_{k,n}\\in[a+kh,a+(k+1)h]$. Alors la somme de Riemann\n$$S_n=\\frac{b-a}{n}\\sum_{k=0}^{n-1}f(\\xi_{k,n})$$\nconverge vers $\\int_a^b f(t)\\,\\mathrm{d}t$ quand $n\\to+\\infty$. Plus généralement, la propriété reste vraie pour des subdivisions dont le pas maximal tend vers $0$, et s'étend aux fonctions continues par morceaux en découpant le segment."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "Supposons d'abord $f$ continue. Traitons le cas d'une fonction scalaire $g:[a,b]\\to\\mathbb{K}$. Notons $\\omega(\\delta)=\\sup\\{|g(s)-g(t)|:\\ |s-t|\\le\\delta\\}$ le module de continuité uniforme de $g$ sur le compact $[a,b]$. Alors $\\omega(\\delta)\\to0$ quand $\\delta\\to0$. Découpons $[a,b]$ en $n$ intervalles $I_k=[a+kh,a+(k+1)h]$ ; par additivité de l'intégrale,\n$$\\left|\\frac{b-a}{n}\\sum_{k=0}^{n-1}g(\\xi_{k,n})-\\int_a^b g(t)\\,\\mathrm{d}t\\right|\\le\\sum_{k=0}^{n-1}\\int_{I_k}|g(\\xi_{k,n})-g(t)|\\,\\mathrm{d}t\\le\\sum_{k=0}^{n-1}h\\,\\omega(h)=(b-a)\\omega(h).$$\nComme $h=(b-a)/n\\to0$, le membre de droite tend vers $0$, donc $S_n(g)\\to\\int_a^b g$.\n\nRevenons à $f$ à valeurs dans $E$ de dimension finie et écrivons $f=\\sum_{i=1}^{p}f_i e_i$ dans une base. La somme de Riemann de $f$ est la combinaison linéaire des sommes de Riemann des fonctions scalaires continues $f_i$, qui convergent chacune vers $\\int_a^b f_i$. Par conséquent $S_n\\to\\sum_i(\\int_a^b f_i)e_i=\\int_a^b f$. Pour une fonction continue par morceaux, on découpe $[a,b]$ en sous-intervalles sur lesquels elle est continue et on applique la relation de Chasles ; l'argument pour un pas quelconque est identique en remplaçant $h$ par le pas maximal."
+            },
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Inégalité triangulaire pour l'intégrale",
+              "content": "Soit $f:[a,b]\\to E$ continue par morceaux, avec $a\\le b$. Alors\n$$\\left\\|\\int_a^b f(t)\\,\\mathrm{d}t\\right\\|\\le\\int_a^b\\|f(t)\\|\\,\\mathrm{d}t.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "Traitons d'abord le cas où $f$ est continue. Pour tout $n\\ge1$, la somme de Riemann $S_n=(b-a)/n\\sum_{k=0}^{n-1}f(a+kh)$ vérifie, par l'inégalité triangulaire dans $E$,\n$$\\|S_n\\|\\le\\frac{b-a}{n}\\sum_{k=0}^{n-1}\\|f(a+kh)\\|.$$\nLe membre de gauche converge vers $\\|\\int_a^b f\\|$ (la norme est continue) et le membre de droite est une somme de Riemann de la fonction continue $t\\mapsto\\|f(t)\\|$, qui converge vers $\\int_a^b\\|f\\|$ par le théorème 4. En passant à la limite, on obtient l'inégalité.\n\nSi $f$ est continue par morceaux, on la découpe en des sous-intervalles $[a_j,a_{j+1}]$ sur lesquels elle est continue. L'inégalité appliquée à chaque morceau donne\n$$\\left\\|\\int_a^b f\\right\\|=\\left\\|\\sum_j\\int_{a_j}^{a_{j+1}}f\\right\\|\\le\\sum_j\\left\\|\\int_{a_j}^{a_{j+1}}f\\right\\|\\le\\sum_j\\int_{a_j}^{a_{j+1}}\\|f\\|=\\int_a^b\\|f\\|,$$\nen utilisant la relation de Chasles."
+            },
+            {
+              "type": "illustration",
+              "caption": "Sommes de Riemann d'une fonction scalaire",
+              "description": "Approximation de l'intégrale de y = 1 + x² sur [0,2] par quatre rectangles de Riemann à droite ; lorsque le pas tend vers 0, les sommes convergent vers l'aire sous la courbe.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#ffffff\"/>\n  <line x1=\"70\" y1=\"280\" x2=\"590\" y2=\"280\" stroke=\"#334155\" stroke-width=\"1.4\"/>\n  <line x1=\"100\" y1=\"45\" x2=\"100\" y2=\"305\" stroke=\"#334155\" stroke-width=\"1.4\"/>\n  <polygon points=\"590,280 580,276 580,284\" fill=\"#334155\"/>\n  <polygon points=\"100,45 96,55 104,55\" fill=\"#334155\"/>\n  <rect x=\"110.0\" y=\"223.8\" width=\"110.0\" height=\"56.2\" fill=\"#93c5fd\" fill-opacity=\"0.45\" stroke=\"#1d4ed8\" stroke-width=\"1.3\"/><rect x=\"220.0\" y=\"190.0\" width=\"110.0\" height=\"90.0\" fill=\"#93c5fd\" fill-opacity=\"0.45\" stroke=\"#1d4ed8\" stroke-width=\"1.3\"/><rect x=\"330.0\" y=\"133.8\" width=\"110.0\" height=\"146.2\" fill=\"#93c5fd\" fill-opacity=\"0.45\" stroke=\"#1d4ed8\" stroke-width=\"1.3\"/><rect x=\"440.0\" y=\"55.0\" width=\"110.0\" height=\"225.0\" fill=\"#93c5fd\" fill-opacity=\"0.45\" stroke=\"#1d4ed8\" stroke-width=\"1.3\"/>\n  <polyline points=\"110.0,235.0 115.5,235.0 121.0,234.9 126.5,234.7 132.0,234.6 137.5,234.3 143.0,234.0 148.5,233.6 154.0,233.2 159.5,232.7 165.0,232.2 170.5,231.6 176.0,230.9 181.5,230.2 187.0,229.5 192.5,228.7 198.0,227.8 203.5,226.9 209.0,225.9 214.5,224.8 220.0,223.8 225.5,222.6 231.0,221.4 236.5,220.1 242.0,218.8 247.5,217.4 253.0,216.0 258.5,214.5 264.0,212.9 269.5,211.3 275.0,209.7 280.5,208.0 286.0,206.2 291.5,204.4 297.0,202.5 302.5,200.5 308.0,198.6 313.5,196.5 319.0,194.4 324.5,192.2 330.0,190.0 335.5,187.7 341.0,185.4 346.5,183.0 352.0,180.6 357.5,178.0 363.0,175.5 368.5,172.9 374.0,170.2 379.5,167.5 385.0,164.7 390.5,161.8 396.0,158.9 401.5,156.0 407.0,153.0 412.5,149.9 418.0,146.8 423.5,143.6 429.0,140.4 434.5,137.1 440.0,133.8 445.5,130.3 451.0,126.9 456.5,123.4 462.0,119.8 467.5,116.2 473.0,112.5 478.5,108.7 484.0,105.0 489.5,101.1 495.0,97.2 500.5,93.2 506.0,89.2 511.5,85.1 517.0,81.0 522.5,76.8 528.0,72.6 533.5,68.2 539.0,63.9 544.5,59.5 550.0,55.0\" fill=\"none\" stroke=\"#b91c1c\" stroke-width=\"2.6\"/>\n  <text x=\"88\" y=\"302\" font-size=\"14\" fill=\"#334155\">0</text>\n  <text x=\"540\" y=\"304\" font-size=\"14\" fill=\"#334155\">2</text>\n  <text x=\"592\" y=\"284\" font-size=\"14\" fill=\"#334155\">x</text>\n  <text x=\"104\" y=\"48\" font-size=\"14\" fill=\"#334155\">y</text>\n  <text x=\"150\" y=\"64\" font-size=\"14\" fill=\"#b91c1c\">y = 1 + x²</text>\n  <text x=\"360\" y=\"332\" font-size=\"13\" fill=\"#1e3a8a\">Somme de Riemann à droite, n = 4, pas h = 0,5</text>\n</svg>"
+            },
+            {
+              "type": "warning",
+              "title": "L'inégalité triangulaire est rarement une égalité",
+              "content": "Pour $f(t)=(\\cos t,\\sin t)$ sur $[0,\\pi/2]$ muni de la norme euclidienne, on a\n$$\\int_0^{\\pi/2}f(t)\\,\\mathrm{d}t=(1,1),\\qquad \\left\\|\\int_0^{\\pi/2}f(t)\\,\\mathrm{d}t\\right\\|=\\sqrt2,$$\nalors que $\\|f(t)\\|=1$ et donc $\\int_0^{\\pi/2}\\|f(t)\\|\\,\\mathrm{d}t=\\pi/2$. L'inégalité est stricte car $\\sqrt2<\\pi/2$. Il ne faut pas confondre la norme de l'intégrale avec l'intégrale de la norme."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Intégrale fonction de sa borne supérieure",
+      "intro": "Lorsque la fonction intégrée est continue, l'intégrale jusqu'à $x$ définit une fonction dérivable de $x$, dont la dérivée est la fonction initiale. On en déduit l'existence de primitives vectorielles, l'intégration des dérivées et l'inégalité des accroissements finis, outil essentiel pour les majorations globales.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Dérivation et primitives",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Dérivation de l'intégrale par rapport à sa borne",
+              "content": "Soient $I$ un intervalle, $a\\in I$ et $f:I\\to E$ une fonction continue. La fonction\n$$F(x)=\\int_a^x f(t)\\,\\mathrm{d}t$$\nest de classe $\\mathcal{C}^1$ sur $I$ et $F'(x)=f(x)$ pour tout $x\\in I$ (avec la dérivée à droite ou à gauche aux bornes de $I$)."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "Soit $x\\in I$. Pour $h\\neq0$ tel que $x+h\\in I$, la relation de Chasles donne\n$$\\frac{F(x+h)-F(x)}{h}-f(x)=\\frac1h\\int_x^{x+h}\\big(f(t)-f(x)\\big)\\,\\mathrm{d}t.$$\nSoit $\\varepsilon>0$. Par continuité de $f$ en $x$, il existe $\\delta>0$ tel que, pour tout $t\\in I$ avec $|t-x|\\le\\delta$, on ait $\\|f(t)-f(x)\\|\\le\\varepsilon$. Fixons $h\\neq0$ avec $|h|\\le\\delta$ et $x+h\\in I$. Si $h>0$, l'inégalité triangulaire donne\n$$\\left\\|\\frac1h\\int_x^{x+h}\\big(f(t)-f(x)\\big)\\,\\mathrm{d}t\\right\\|\\le\\frac1h\\int_x^{x+h}\\|f(t)-f(x)\\|\\,\\mathrm{d}t\\le\\varepsilon.$$\nSi $h<0$, on utilise $\\int_x^{x+h}=-\\int_{x+h}^x$ et on obtient la même majoration $\\le\\varepsilon$. Ainsi le quotient différentiel tend vers $f(x)$ quand $h\\to0$, donc $F$ est dérivable en $x$ et $F'(x)=f(x)$. Comme $f$ est continue, $F'$ est continue, donc $F$ est de classe $\\mathcal{C}^1$."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Existence et unicité des primitives",
+              "content": "Toute fonction continue $f:I\\to E$ admet une primitive sur $I$, c'est-à-dire une fonction $F:I\\to E$ de classe $\\mathcal{C}^1$ telle que $F'=f$. Deux primitives de $f$ sur $I$ diffèrent d'une constante : si $F$ est une primitive de $f$, les primitives sont exactement $F+\\mathrm{const}_C$ avec $C\\in E$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "Pour $a\\in I$, le théorème 6 montre que $F(x)=\\int_a^x f(t)\\,\\mathrm{d}t$ est une primitive de $f$. Si $G$ est une autre primitive de $f$, alors $(G-F)'=0$ sur $I$. Une fonction vectorielle de dérivée nulle sur un intervalle est constante : en effet, ses coordonnées dans une base sont des fonctions scalaires de dérivée nulle, donc constantes par le théorème de Rolle (ou l'inégalité des accroissements finis). Ainsi $G-F$ est constante."
+            },
+            {
+              "type": "corollary",
+              "number": 3,
+              "title": "Intégrale d'une dérivée",
+              "content": "Soit $g:I\\to E$ de classe $\\mathcal{C}^1$ et $a,b\\in I$. Alors\n$$\\int_a^b g'(t)\\,\\mathrm{d}t=g(b)-g(a).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 3",
+              "content": "Considérons $H(x)=\\int_a^x g'(t)\\,\\mathrm{d}t-g(x)+g(a)$. La fonction $g'$ est continue et le théorème 6 donne $\\left(\\int_a^x g'\\right)'=g'(x)$, donc $H'=g'-g'=0$ sur $I$. La fonction $H$ est donc constante sur l'intervalle $I$. Or $H(a)=0$, d'où $H(b)=0$, soit l'égalité annoncée."
+            },
+            {
+              "type": "example",
+              "title": "Primitive d'une fonction trigonométrique vectorielle",
+              "statement": "Déterminer la primitive $F$ de $f(t)=(\\cos t,\\sin t)$ sur $\\mathbb{R}$ telle que $F(0)=0$.",
+              "solution": "En intégrant coordonnée par coordonnée,\n$$F(t)=\\int_0^t(\\cos u,\\sin u)\\,\\mathrm{d}u=(\\sin t,1-\\cos t).$$\nAlors $F(0)=(0,0)$ et $F'(t)=(\\cos t,\\sin t)=f(t)$ ; $F$ est bien la primitive cherchée."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Inégalité des accroissements finis",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Inégalité des accroissements finis",
+              "content": "Soit $f:[a,b]\\to E$ une fonction de classe $\\mathcal{C}^1$, avec $a\\le b$. Alors\n$$\\|f(b)-f(a)\\|\\le\\int_a^b\\|f'(t)\\|\\,\\mathrm{d}t\\le (b-a)\\sup_{t\\in[a,b]}\\|f'(t)\\|.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": "D'après le corollaire 3, $f(b)-f(a)=\\int_a^b f'(t)\\,\\mathrm{d}t$. L'inégalité triangulaire pour l'intégrale (théorème 5) donne\n$$\\|f(b)-f(a)\\|\\le\\int_a^b\\|f'(t)\\|\\,\\mathrm{d}t.$$\nSi $M=\\sup_{t\\in[a,b]}\\|f'(t)\\|$, alors $\\|f'(t)\\|\\le M$ pour tout $t\\in[a,b]$, donc $\\int_a^b\\|f'(t)\\|\\,\\mathrm{d}t\\le M(b-a)$."
+            },
+            {
+              "type": "corollary",
+              "number": 4,
+              "title": "Dérivée nulle et caractère lipschitzien",
+              "content": "Soit $f:I\\to E$ de classe $\\mathcal{C}^1$.\n- Si $f'=0$ sur $I$, alors $f$ est constante sur $I$.\n- Si $\\|f'(t)\\|\\le M$ pour tout $t\\in I$, alors $\\|f(b)-f(a)\\|\\le M|b-a|$ pour tous $a,b\\in I$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 4",
+              "content": "Pour $a,b\\in I$ avec $a<b$, le théorème 7 appliqué sur $[a,b]$ donne $\\|f(b)-f(a)\\|\\le M(b-a)$ ; en échangeant $a$ et $b$, on obtient la même inégalité avec $|b-a|$. Si $f'=0$, on prend $M=0$ et on obtient $f(b)=f(a)$ pour tous $a,b$, donc $f$ est constante."
+            },
+            {
+              "type": "warning",
+              "title": "Il n'y a pas d'égalité vectorielle des accroissements finis",
+              "content": "L'égalité scalaire $f(b)-f(a)=(b-a)f'(c)$ pour un $c\\in]a,b[$ est fausse pour les fonctions à valeurs vectorielles. Pour $f(t)=(\\cos t,\\sin t)$ sur $[0,\\pi/2]$, on a $f(\\pi/2)-f(0)=(-1,1)$ de norme $\\sqrt2$, tandis que $\\|f'(c)\\|=1$ pour tout $c$, et $(\\pi/2)\\|f'(c)\\|=\\pi/2\\neq\\sqrt2$. Seule l'inégalité sur les normes subsiste."
+            },
+            {
+              "type": "illustration",
+              "caption": "Inégalité des accroissements finis et rigidité",
+              "description": "Quart de cercle unité parcouru à vitesse constante : la longueur de l'arc vaut π/2, celle de la corde vaut √2, et le vecteur dérivé est de norme 1. L'égalité vectorielle des accroissements finis est en défaut.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#ffffff\"/>\n  <line x1=\"80\" y1=\"240\" x2=\"560\" y2=\"240\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <line x1=\"300\" y1=\"40\" x2=\"300\" y2=\"330\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <polyline points=\"450.0,240.0 449.9,236.1 449.8,232.1 449.5,228.2 449.2,224.3 448.7,220.4 448.2,216.5 447.5,212.7 446.7,208.8 445.9,205.0 444.9,201.2 443.8,197.4 442.7,193.6 441.4,189.9 440.0,186.2 438.6,182.6 437.0,179.0 435.4,175.4 433.7,171.9 431.8,168.4 429.9,165.0 427.9,161.6 425.8,158.3 423.6,155.0 421.4,151.8 419.0,148.7 416.6,145.6 414.1,142.6 411.5,139.6 408.8,136.7 406.1,133.9 403.3,131.2 400.4,128.5 397.4,125.9 394.4,123.4 391.3,121.0 388.2,118.6 385.0,116.4 381.7,114.2 378.4,112.1 375.0,110.1 371.6,108.2 368.1,106.3 364.6,104.6 361.0,103.0 357.4,101.4 353.8,100.0 350.1,98.6 346.4,97.3 342.6,96.2 338.8,95.1 335.0,94.1 331.2,93.3 327.3,92.5 323.5,91.8 319.6,91.3 315.7,90.8 311.8,90.5 307.9,90.2 303.9,90.1 300.0,90.0\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/>\n  <line x1=\"450\" y1=\"240\" x2=\"300\" y2=\"90\" stroke=\"#b45309\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/>\n  <circle cx=\"450\" cy=\"240\" r=\"5\" fill=\"#b45309\"/>\n  <circle cx=\"300\" cy=\"90\" r=\"5\" fill=\"#b45309\"/>\n  <line x1=\"406.1\" y1=\"133.9\" x2=\"329.7\" y2=\"57.6\" stroke=\"#0f766e\" stroke-width=\"2.2\"/>\n  <polygon points=\"329.7,57.6 336.7,53.6 327.7,49.6\" fill=\"#0f766e\"/>\n  <circle cx=\"406.1\" cy=\"133.9\" r=\"4.5\" fill=\"#0f766e\"/>\n  <text x=\"462\" y=\"260\" font-size=\"14\" fill=\"#7c2d12\">f(0) = (1, 0)</text>\n  <text x=\"212\" y=\"80\" font-size=\"14\" fill=\"#7c2d12\">f(π/2) = (0, 1)</text>\n  <text x=\"356\" y=\"126\" font-size=\"14\" fill=\"#1d4ed8\">arc de longueur π/2</text>\n  <text x=\"376\" y=\"232\" font-size=\"14\" fill=\"#b45309\">corde de longueur √2</text>\n  <text x=\"410\" y=\"160\" font-size=\"14\" fill=\"#0f766e\">‖f′(t)‖ = 1</text>\n  <text x=\"80\" y=\"340\" font-size=\"13\" fill=\"#475569\">‖f(π/2) − f(0)‖ = √2 &lt; π/2 = ∫ ‖f′‖ : l'inégalité des accroissements finis est stricte, et l'égalité vectorielle f(b) − f(a) = (b−a) f′(c) est fausse.</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Formules de Taylor",
+      "intro": "Les formules de Taylor relient une fonction vectorielle à ses dérivées successives en un point. La formule avec reste intégral est la plus précise et la plus utile : elle fournit, par majoration du reste, l'inégalité de Taylor-Lagrange (aspect global) et la formule de Taylor-Young (aspect local).",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Formule de Taylor avec reste intégral",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 8,
+              "title": "Formule de Taylor avec reste intégral",
+              "content": "Soient $I$ un intervalle, $a,x\\in I$, $n\\in\\mathbb{N}$ et $f:I\\to E$ de classe $\\mathcal{C}^{n+1}$. Alors\n$$f(x)=\\sum_{k=0}^{n}\\frac{f^{(k)}(a)}{k!}(x-a)^k+\\frac{1}{n!}\\int_a^x(x-t)^n f^{(n+1)}(t)\\,\\mathrm{d}t,$$\nl'intégrale étant orientée de $a$ vers $x$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 8",
+              "content": "On procède par récurrence sur $n\\in\\mathbb{N}$.\n\nPour $n=0$, la formule s'écrit\n$$f(x)=f(a)+\\int_a^x f'(t)\\,\\mathrm{d}t,$$\nce qui est exactement le corollaire 3 appliqué à $f$.\n\nSupposons la formule vraie au rang $n-1$ (avec $n\\ge1$) et montrons-la au rang $n$. Le reste d'ordre $n-1$ vaut\n$$R_{n-1}(x)=\\frac{1}{(n-1)!}\\int_a^x(x-t)^{n-1}f^{(n)}(t)\\,\\mathrm{d}t.$$\nIntégrons par parties en posant $u(t)=f^{(n)}(t)$ et $v'(t)=(x-t)^{n-1}$, d'où $v(t)=-\\dfrac{(x-t)^n}{n}$. Il vient\n$$\\int_a^x(x-t)^{n-1}f^{(n)}(t)\\,\\mathrm{d}t=\\left[-\\frac{(x-t)^n}{n}f^{(n)}(t)\\right]_a^x+\\frac1n\\int_a^x(x-t)^n f^{(n+1)}(t)\\,\\mathrm{d}t.$$\nLe terme évalué en $t=x$ est nul et celui en $t=a$ vaut $\\dfrac{(x-a)^n}{n}f^{(n)}(a)$. En divisant par $(n-1)!$,\n$$R_{n-1}(x)=\\frac{f^{(n)}(a)}{n!}(x-a)^n+\\frac{1}{n!}\\int_a^x(x-t)^nf^{(n+1)}(t)\\,\\mathrm{d}t.$$\nEn ajoutant $\\sum_{k=0}^{n-1}\\frac{f^{(k)}(a)}{k!}(x-a)^k$, on obtient la formule au rang $n$. La démonstration reste valable pour $x<a$ avec les intégrales orientées, ou en échangeant les bornes."
+            },
+            {
+              "type": "remark",
+              "title": "Cas particuliers utiles",
+              "content": "Pour $n=1$, la formule donne\n$$f(x)=f(a)+(x-a)f'(a)+\\int_a^x(x-t)f''(t)\\,\\mathrm{d}t.$$\nPour $n=2$,\n$$f(x)=f(a)+(x-a)f'(a)+\\frac{(x-a)^2}{2}f''(a)+\\frac12\\int_a^x(x-t)^2f^{(3)}(t)\\,\\mathrm{d}t.$$\nLa formule est valable pour $x$ de part et d'autre de $a$, à condition que $f$ soit $\\mathcal{C}^{n+1}$ sur l'intervalle joignant $a$ à $x$, et l'expression du reste est une égalité, pas seulement une majoration."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Inégalité de Taylor-Lagrange",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 9,
+              "title": "Inégalité de Taylor-Lagrange",
+              "content": "Soient $I$ un intervalle, $a,b\\in I$, $n\\in\\mathbb{N}^*$ et $f:I\\to E$ de classe $\\mathcal{C}^n$. Posons\n$$M_n=\\sup_{t\\in [\\min(a,b),\\max(a,b)]}\\left\\|f^{(n)}(t)\\right\\|.$$\nAlors\n$$\\left\\|f(b)-\\sum_{k=0}^{n-1}\\frac{f^{(k)}(a)}{k!}(b-a)^k\\right\\|\\le\\frac{M_n}{n!}|b-a|^n.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 9",
+              "content": "Supposons d'abord $a<b$. La fonction $f$ est de classe $\\mathcal{C}^{(n-1)+1}=\\mathcal{C}^n$, on peut donc appliquer le théorème 8 à l'ordre $n-1$ entre $a$ et $b$ :\n$$f(b)=\\sum_{k=0}^{n-1}\\frac{f^{(k)}(a)}{k!}(b-a)^k+\\frac{1}{(n-1)!}\\int_a^b(b-t)^{n-1}f^{(n)}(t)\\,\\mathrm{d}t.$$\nD'après l'inégalité triangulaire (théorème 5),\n$$\\left\\|\\int_a^b(b-t)^{n-1}f^{(n)}(t)\\,\\mathrm{d}t\\right\\|\\le\\int_a^b(b-t)^{n-1}\\|f^{(n)}(t)\\|\\,\\mathrm{d}t\\le M_n\\int_a^b(b-t)^{n-1}\\,\\mathrm{d}t=\\frac{M_n}{n}(b-a)^n.$$\nEn divisant par $(n-1)!$, on obtient la majoration avec $|b-a|=b-a$. Si $b<a$, on utilise la même formule avec l'intégrale orientée $\\int_a^b=-\\int_b^a$ et $|b-t|=t-b$ pour $t\\in[b,a]$ : le calcul donne la même majoration avec $|b-a|=a-b$."
+            },
+            {
+              "type": "example",
+              "title": "Majoration du reste de $\\sin$",
+              "statement": "Montrer que pour tout $x\\in\\mathbb{R}$,\n$$\\left|\\sin x-\\left(x-\\frac{x^3}{6}\\right)\\right|\\le\\frac{|x|^5}{120}.$$",
+              "solution": "La fonction $f=\\sin$ est de classe $\\mathcal{C}^\\infty$ et ses dérivées successives en $0$ vérifient $f(0)=0$, $f'(0)=1$, $f''(0)=0$, $f^{(3)}(0)=-1$, $f^{(4)}(0)=0$. L'inégalité de Taylor-Lagrange à l'ordre $5$ (donc avec le polynôme de degré $4$, qui est ici $x-x^3/6$) donne\n$$\\left|\\sin x-\\left(x-\\frac{x^3}{6}\\right)\\right|\\le\\frac{M_5}{5!}|x|^5,$$\noù $M_5=\\sup_{t\\in[0,\\min(x,0)]\\cup[0,\\max(x,0)]}|\\sin^{(5)}(t)|=\\sup|\\cos t|\\le1$ (en fait $\\sin^{(5)}=\\cos$). D'où la majoration $|x|^5/120$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Approximation de sinus par son polynôme de Taylor",
+              "description": "Graphe de sin x et du polynôme x − x³/6 sur [−π, π] ; l'inégalité de Taylor-Lagrange à l'ordre 5 majore l'écart par |x|⁵/120.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#ffffff\"/>\n  <line x1=\"60\" y1=\"170\" x2=\"590\" y2=\"170\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <line x1=\"320\" y1=\"30\" x2=\"320\" y2=\"310\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <polyline points=\"62.4,170.0 66.7,173.7 71.0,177.3 75.3,181.0 79.6,184.6 83.9,188.1 88.2,191.6 92.4,195.1 96.7,198.5 101.0,201.8 105.3,205.0 109.6,208.1 113.9,211.1 118.2,214.1 122.5,216.8 126.8,219.5 131.1,222.0 135.4,224.4 139.7,226.6 144.0,228.7 148.3,230.6 152.6,232.4 156.8,233.9 161.1,235.4 165.4,236.6 169.7,237.6 174.0,238.5 178.3,239.1 182.6,239.6 186.9,239.9 191.2,240.0 195.5,239.9 199.8,239.6 204.1,239.1 208.4,238.5 212.7,237.6 217.0,236.6 221.2,235.4 225.5,233.9 229.8,232.4 234.1,230.6 238.4,228.7 242.7,226.6 247.0,224.4 251.3,222.0 255.6,219.5 259.9,216.8 264.2,214.1 268.5,211.1 272.8,208.1 277.1,205.0 281.4,201.8 285.7,198.5 289.9,195.1 294.2,191.6 298.5,188.1 302.8,184.6 307.1,181.0 311.4,177.3 315.7,173.7 320.0,170.0 324.3,166.3 328.6,162.7 332.9,159.0 337.2,155.4 341.5,151.9 345.8,148.4 350.1,144.9 354.3,141.5 358.6,138.2 362.9,135.0 367.2,131.9 371.5,128.9 375.8,125.9 380.1,123.2 384.4,120.5 388.7,118.0 393.0,115.6 397.3,113.4 401.6,111.3 405.9,109.4 410.2,107.6 414.5,106.1 418.8,104.6 423.0,103.4 427.3,102.4 431.6,101.5 435.9,100.9 440.2,100.4 444.5,100.1 448.8,100.0 453.1,100.1 457.4,100.4 461.7,100.9 466.0,101.5 470.3,102.4 474.6,103.4 478.9,104.6 483.2,106.1 487.4,107.6 491.7,109.4 496.0,111.3 500.3,113.4 504.6,115.6 508.9,118.0 513.2,120.5 517.5,123.2 521.8,125.9 526.1,128.9 530.4,131.9 534.7,135.0 539.0,138.2 543.3,141.5 547.6,144.9 551.8,148.4 556.1,151.9 560.4,155.4 564.7,159.0 569.0,162.7 573.3,166.3 577.6,170.0\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/>\n  <polyline points=\"62.4,28.2 66.7,42.3 71.0,55.8 75.3,68.8 79.6,81.1 83.9,93.0 88.2,104.2 92.4,114.9 96.7,125.1 101.0,134.8 105.3,143.9 109.6,152.6 113.9,160.7 118.2,168.4 122.5,175.6 126.8,182.3 131.1,188.6 135.4,194.5 139.7,199.9 144.0,204.8 148.3,209.4 152.6,213.6 156.8,217.4 161.1,220.8 165.4,223.8 169.7,226.5 174.0,228.8 178.3,230.8 182.6,232.4 186.9,233.7 191.2,234.7 195.5,235.4 199.8,235.9 204.1,236.0 208.4,235.9 212.7,235.5 217.0,234.8 221.2,233.9 225.5,232.8 229.8,231.5 234.1,229.9 238.4,228.2 242.7,226.2 247.0,224.1 251.3,221.8 255.6,219.3 259.9,216.7 264.2,214.0 268.5,211.1 272.8,208.1 277.1,205.0 281.4,201.8 285.7,198.5 289.9,195.1 294.2,191.6 298.5,188.1 302.8,184.6 307.1,181.0 311.4,177.3 315.7,173.7 320.0,170.0 324.3,166.3 328.6,162.7 332.9,159.0 337.2,155.4 341.5,151.9 345.8,148.4 350.1,144.9 354.3,141.5 358.6,138.2 362.9,135.0 367.2,131.9 371.5,128.9 375.8,126.0 380.1,123.3 384.4,120.7 388.7,118.2 393.0,115.9 397.3,113.8 401.6,111.8 405.9,110.1 410.2,108.5 414.5,107.2 418.8,106.1 423.0,105.2 427.3,104.5 431.6,104.1 435.9,104.0 440.2,104.1 444.5,104.6 448.8,105.3 453.1,106.3 457.4,107.6 461.7,109.2 466.0,111.2 470.3,113.5 474.6,116.2 478.9,119.2 483.2,122.6 487.4,126.4 491.7,130.6 496.0,135.2 500.3,140.1 504.6,145.5 508.9,151.4 513.2,157.7 517.5,164.4 521.8,171.6 526.1,179.3 530.4,187.4 534.7,196.1 539.0,205.2 543.3,214.9 547.6,225.1 551.8,235.8 556.1,247.0 560.4,258.9 564.7,271.2 569.0,284.2 573.3,297.7 577.6,311.8\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/>\n  <text x=\"70\" y=\"88\" font-size=\"14\" fill=\"#1d4ed8\">sin x</text>\n  <text x=\"410\" y=\"74\" font-size=\"14\" fill=\"#b45309\">x − x³/6</text>\n  <text x=\"300\" y=\"190\" font-size=\"14\" fill=\"#334155\">0</text>\n  <text x=\"186\" y=\"192\" font-size=\"13\" fill=\"#334155\">−π</text>\n  <text x=\"454\" y=\"192\" font-size=\"13\" fill=\"#334155\">π</text>\n  <text x=\"320\" y=\"340\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">Pour |x| ≤ π, |sin x − (x − x³/6)| ≤ |x|⁵/5! d'après l'inégalité de Taylor-Lagrange à l'ordre 5.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "V.3",
+          "title": "Formule de Taylor-Young",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 10,
+              "title": "Formule de Taylor-Young",
+              "content": "Soient $I$ un intervalle, $a\\in I$, $n\\in\\mathbb{N}$ et $f:I\\to E$ de classe $\\mathcal{C}^n$. Alors, quand $h\\to0$ avec $a+h\\in I$,\n$$f(a+h)=\\sum_{k=0}^{n}\\frac{f^{(k)}(a)}{k!}h^k+o(h^n).$$\nAutrement dit,\n$$\\left\\|f(a+h)-\\sum_{k=0}^{n}\\frac{f^{(k)}(a)}{k!}h^k\\right\\|=o(|h|^n).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 10",
+              "content": "Le cas $n=0$ est exactement la continuité de $f$ en $a$ : $f(a+h)=f(a)+o(1)$. Supposons $n\\ge1$. La fonction $f$ est de classe $\\mathcal{C}^n$, donc on peut appliquer le théorème 8 à l'ordre $n-1$ :\n$$f(a+h)=\\sum_{k=0}^{n-1}\\frac{f^{(k)}(a)}{k!}h^k+\\frac{1}{(n-1)!}\\int_a^{a+h}(a+h-t)^{n-1}f^{(n)}(t)\\,\\mathrm{d}t.$$\nEffectuons le changement de variable $t=a+uh$ (valable aussi pour $h<0$ avec les intégrales orientées) :\n$$\\int_a^{a+h}(a+h-t)^{n-1}f^{(n)}(t)\\,\\mathrm{d}t=h^n\\int_0^1(1-u)^{n-1}f^{(n)}(a+uh)\\,\\mathrm{d}u.$$\nÉcrivons $f^{(n)}(a+uh)=f^{(n)}(a)+\\delta_h(u)$, où\n$$\\sup_{u\\in[0,1]}\\|\\delta_h(u)\\|\\longrightarrow0\\qquad(h\\to0)$$\npar continuité de $f^{(n)}$ en $a$. L'intégrale du terme constant vaut\n$$\\int_0^1(1-u)^{n-1}\\,\\mathrm{d}u=\\frac1n,$$\nsi bien que le reste devient\n$$\\frac{h^n f^{(n)}(a)}{n!}+\\frac{h^n}{(n-1)!}\\int_0^1(1-u)^{n-1}\\delta_h(u)\\,\\mathrm{d}u.$$\nLe dernier terme est majoré en norme par\n$$\\frac{|h|^n}{(n-1)!}\\left(\\sup_{u\\in[0,1]}\\|\\delta_h(u)\\|\\right)\\int_0^1(1-u)^{n-1}\\,\\mathrm{d}u=\\frac{|h|^n}{n!}\\sup_{u\\in[0,1]}\\|\\delta_h(u)\\|=o(|h|^n).$$\nAinsi $f(a+h)=\\sum_{k=0}^{n}\\frac{f^{(k)}(a)}{k!}h^k+o(h^n)$."
+            },
+            {
+              "type": "example",
+              "title": "Développement limité d'une fonction vectorielle",
+              "statement": "Donner le développement limité à l'ordre $3$ en $0$ de $f(t)=(\\sin t,\\cos t,e^t)$.",
+              "solution": "Les développements limités scalaires usuels donnent, à l'ordre $3$ :\n$$\\sin t=t-\\frac{t^3}{6}+o(t^3),\\qquad \\cos t=1-\\frac{t^2}{2}+o(t^3),\\qquad e^t=1+t+\\frac{t^2}{2}+\\frac{t^3}{6}+o(t^3).$$\nPar conséquent, dans $\\mathbb{R}^3$,\n$$f(t)=\\left(t-\\frac{t^3}{6},\\ 1-\\frac{t^2}{2},\\ 1+t+\\frac{t^2}{2}+\\frac{t^3}{6}\\right)+o(t^3).$$\nOn peut vérifier que les coefficients coïncident avec $f^{(k)}(0)/k!$ pour $k=0,1,2,3$ : $f(0)=(0,1,1)$, $f'(0)=(1,0,1)$, $f''(0)=(0,-1,1)$, $f^{(3)}(0)=(-1,0,1)$."
+            },
+            {
+              "type": "remark",
+              "title": "Taylor-Young, Taylor-Lagrange et reste intégral",
+              "content": "La formule de Taylor-Young est **locale** : elle donne un contrôle du reste au voisinage de $a$, sous l'hypothèse minimale $f\\in\\mathcal{C}^n$. L'inégalité de Taylor-Lagrange est **globale** sur un segment et fournit une majoration explicite du reste, mais nécessite une borne sur $\\|f^{(n)}\\|$. La formule avec reste intégral est une égalité exacte, qui exige $f\\in\\mathcal{C}^{n+1}$ et sert à démontrer les deux autres."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Applications et méthodes",
+      "intro": "Les fonctions vectorielles interviennent naturellement en géométrie et en cinématique : la dérivée première donne le vecteur vitesse, la dérivée seconde l'accélération, et les relations sur les normes traduisent des contraintes géométriques. Cette partie propose des applications directes puis des exercices de synthèse.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Interprétation cinématique et applications",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Vitesse et accélération d'un mouvement",
+              "content": "Soit $f:[0,T]\\to E$ la fonction qui associe à l'instant $t$ la position $f(t)$ d'un point mobile dans un espace vectoriel normé de dimension finie. Si $f$ est dérivable, le vecteur $f'(t)$ est appelé **vecteur vitesse** à l'instant $t$ et le réel $\\|f'(t)\\|$ est la **vitesse scalaire**. Si $f$ est deux fois dérivable, le vecteur $f''(t)$ est le **vecteur accélération**."
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Norme constante et orthogonalité",
+              "content": "Soit $E$ un espace euclidien réel et $f:I\\to E$ une fonction dérivable. La fonction $t\\mapsto\\|f(t)\\|$ est constante sur $I$ si et seulement si $\\langle f(t),f'(t)\\rangle=0$ pour tout $t\\in I$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "La fonction $t\\mapsto\\|f(t)\\|^2=\\langle f(t),f(t)\\rangle$ est dérivable sur $I$ et sa dérivée vaut, d'après la proposition 3 appliquée au produit scalaire,\n$$\\frac{\\mathrm{d}}{\\mathrm{d}t}\\|f(t)\\|^2=2\\langle f(t),f'(t)\\rangle.$$\nLa fonction $\\|f\\|$ est constante si et seulement si $\\|f\\|^2$ est constante, c'est-à-dire si et seulement si sa dérivée est nulle sur l'intervalle $I$ (une fonction dérivable de dérivée nulle sur un intervalle est constante). On obtient donc l'équivalence annoncée."
+            },
+            {
+              "type": "example",
+              "title": "Mouvement circulaire uniforme",
+              "statement": "Soient $R>0$ et $\\omega\\in\\mathbb{R}^*$. On considère $f(t)=(R\\cos(\\omega t),R\\sin(\\omega t))$. Calculer $f'(t)$ et $f''(t)$, puis interpréter.",
+              "solution": "On dérive coordonnée par coordonnée :\n$$f'(t)=R\\omega(-\\sin(\\omega t),\\cos(\\omega t)),\\qquad f''(t)=-R\\omega^2(\\cos(\\omega t),\\sin(\\omega t))=-\\omega^2 f(t).$$\nOn a $\\|f(t)\\|=R$ et $\\|f'(t)\\|=R|\\omega|$ : la vitesse scalaire est constante, d'où le nom de mouvement circulaire uniforme. De plus $\\langle f(t),f'(t)\\rangle=0$ (le vecteur vitesse est tangent au cercle) et l'accélération est centripète, dirigée vers l'origine, de norme $R\\omega^2$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Trajectoire, vitesse et accélération",
+              "description": "Trajectoire parabolique f(t) = (t, 2t − t²) avec les vecteurs vitesse et accélération en deux instants ; l'accélération est constante et dirigée vers le bas.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#ffffff\"/>\n  <line x1=\"100\" y1=\"290\" x2=\"590\" y2=\"290\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <line x1=\"120\" y1=\"40\" x2=\"120\" y2=\"315\" stroke=\"#64748b\" stroke-width=\"1.2\"/>\n  <polyline points=\"150.0,270.0 153.5,265.6 157.0,261.2 160.5,257.0 164.0,252.9 167.5,248.9 171.0,245.0 174.5,241.3 178.0,237.6 181.5,234.1 185.0,230.6 188.5,227.3 192.0,224.1 195.5,221.0 199.0,218.0 202.5,215.2 206.0,212.4 209.5,209.8 213.0,207.2 216.5,204.8 220.0,202.5 223.5,200.3 227.0,198.2 230.5,196.3 234.0,194.4 237.5,192.7 241.0,191.0 244.5,189.5 248.0,188.1 251.5,186.8 255.0,185.6 258.5,184.6 262.0,183.6 265.5,182.8 269.0,182.0 272.5,181.4 276.0,180.9 279.5,180.5 283.0,180.2 286.5,180.1 290.0,180.0 293.5,180.1 297.0,180.2 300.5,180.5 304.0,180.9 307.5,181.4 311.0,182.0 314.5,182.8 318.0,183.6 321.5,184.6 325.0,185.6 328.5,186.8 332.0,188.1 335.5,189.5 339.0,191.0 342.5,192.7 346.0,194.4 349.5,196.3 353.0,198.2 356.5,200.3 360.0,202.5 363.5,204.8 367.0,207.2 370.5,209.8 374.0,212.4 377.5,215.2 381.0,218.0 384.5,221.0 388.0,224.1 391.5,227.3 395.0,230.6 398.5,234.1 402.0,237.6 405.5,241.3 409.0,245.0 412.5,248.9 416.0,252.9 419.5,257.0 423.0,261.2 426.5,265.6 430.0,270.0\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.6\"/>\n  <circle cx=\"227.0\" cy=\"198.2\" r=\"4.5\" fill=\"#0f172a\"/>\n  <circle cx=\"325.0\" cy=\"185.6\" r=\"4.5\" fill=\"#0f172a\"/>\n  <line x1=\"227.0\" y1=\"198.2\" x2=\"293.0\" y2=\"139.9\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/><polygon points=\"293.0,139.9 282.9,142.1 289.6,149.6\" fill=\"#1d4ed8\"/>\n  <line x1=\"227.0\" y1=\"198.2\" x2=\"227.0\" y2=\"270.2\" stroke=\"#b91c1c\" stroke-width=\"2.0\"/><polygon points=\"227.0,270.2 232.0,261.2 222.0,261.2\" fill=\"#b91c1c\"/>\n  <line x1=\"325.0\" y1=\"185.6\" x2=\"383.0\" y2=\"218.0\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/><polygon points=\"383.0,218.0 377.6,209.3 372.7,218.0\" fill=\"#1d4ed8\"/>\n  <text x=\"213.0\" y=\"222.2\" font-size=\"13\" fill=\"#0f172a\">f(t₁)</text>\n  <text x=\"257.0\" y=\"170.2\" font-size=\"13\" fill=\"#1d4ed8\">v(t₁) = f′(t₁)</text>\n  <text x=\"239.0\" y=\"244.2\" font-size=\"13\" fill=\"#b91c1c\">a(t₁) = f″(t₁)</text>\n  <text x=\"365.0\" y=\"231.6\" font-size=\"13\" fill=\"#1d4ed8\">v(t₂)</text>\n  <text x=\"180\" y=\"338\" font-size=\"13\" fill=\"#475569\">Trajectoire f(t) = (t, 2t − t²), vitesse f′(t) = (1, 2 − 2t), accélération constante f″(t) = (0, −2).</text>\n</svg>"
+            },
+            {
+              "type": "warning",
+              "title": "Vitesse vectorielle et vitesse scalaire",
+              "content": "Le vecteur vitesse $f'(t)$ est un vecteur de $E$, alors que la vitesse scalaire $\\|f'(t)\\|$ est un réel positif. Une vitesse vectorielle nulle à un instant donné n'entraîne pas que la trajectoire s'arrête : le mobile peut rebrousser chemin. De même, l'accélération $f''(t)$ n'est pas nécessairement colinéaire à la vitesse ; dans le mouvement circulaire uniforme, elle est même orthogonale à la vitesse."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Méthodes et exercices de synthèse",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Méthode d'étude d'une fonction vectorielle",
+              "content": "1. Déterminer le domaine de définition et la régularité à l'aide des théorèmes de stabilité (combinaisons, produits, compositions).\n2. Calculer les dérivées successives coordonnée par coordonnée, ou à l'aide des formules de produit scalaire, de déterminant et de composition.\n3. Pour une majoration globale, utiliser l'inégalité des accroissements finis ou l'inégalité de Taylor-Lagrange ; pour un comportement local, utiliser la formule de Taylor-Young.\n4. Pour les intégrales, intégrer coordonnée par coordonnée et exploiter linéarité, Chasles et l'inégalité triangulaire.\n5. En cinématique, distinguer systématiquement le vecteur vitesse $f'$, la vitesse scalaire $\\|f'\\|$ et le vecteur accélération $f''$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Étude d'une spirale logarithmique",
+              "statement": "Pour $t\\in\\mathbb{R}$, on considère $f(t)=e^{-t}(\\cos t,\\sin t)\\in\\mathbb{R}^2$.\n1. Calculer $f'(t)$ et $\\|f'(t)\\|$.\n2. Montrer que la norme de $f(t)$ est strictement décroissante.\n3. Déterminer l'angle entre les vecteurs $f(t)$ et $f'(t)$ (angle indépendant de $t$).",
+              "solution": "1. Par la règle du produit (proposition 3) :\n$$f'(t)=e^{-t}(-\\cos t-\\sin t,\\ -\\sin t+\\cos t).$$\nSa norme vaut\n$$\\|f'(t)\\|=e^{-t}\\sqrt{(\\cos t+\\sin t)^2+(\\cos t-\\sin t)^2}=e^{-t}\\sqrt{2}.$$\n2. On a $\\|f(t)\\|=e^{-t}$, fonction strictement décroissante sur $\\mathbb{R}$. On vérifie aussi que\n$$\\langle f(t),f'(t)\\rangle=e^{-2t}\\big(\\cos t(-\\cos t-\\sin t)+\\sin t(-\\sin t+\\cos t)\\big)=-e^{-2t}<0,$$\ncohérent avec la décroissance de $\\|f(t)\\|^2=e^{-2t}$, dont la dérivée vaut $-2e^{-2t}$.\n3. Les normes sont non nulles et\n$$\\cos\\theta=\\frac{\\langle f(t),f'(t)\\rangle}{\\|f(t)\\|\\,\\|f'(t)\\|}=\\frac{-e^{-2t}}{e^{-t}\\cdot e^{-t}\\sqrt2}=-\\frac1{\\sqrt2}.$$\nDonc $\\theta=\\frac{3\\pi}{4}$, indépendant de $t$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Contrainte de norme constante",
+              "statement": "Soit $f:\\mathbb{R}\\to\\mathbb{R}^3$ une fonction de classe $\\mathcal{C}^2$ telle que $\\|f(t)\\|=1$ pour tout $t\\in\\mathbb{R}$. Montrer que, pour tout $t$,\n$$\\langle f(t),f'(t)\\rangle=0\\qquad\\text{et}\\qquad \\langle f(t),f''(t)\\rangle=-\\|f'(t)\\|^2.$$",
+              "solution": "La fonction $t\\mapsto\\|f(t)\\|^2=\\langle f(t),f(t)\\rangle$ est constante égale à $1$. Sa dérivée est $2\\langle f(t),f'(t)\\rangle$, donc $\\langle f(t),f'(t)\\rangle=0$ pour tout $t$. En dérivant à nouveau cette dernière égalité (les fonctions sont $\\mathcal{C}^2$),\n$$0=\\frac{\\mathrm{d}}{\\mathrm{d}t}\\langle f(t),f'(t)\\rangle=\\langle f'(t),f'(t)\\rangle+\\langle f(t),f''(t)\\rangle,$$\nd'où $\\langle f(t),f''(t)\\rangle=-\\|f'(t)\\|^2$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Majoration par l'inégalité de Taylor-Lagrange",
+              "statement": "Soit $E$ un espace vectoriel normé de dimension finie et $f:[0,1]\\to E$ une fonction de classe $\\mathcal{C}^2$ telle que $f(0)=0$, $f'(0)=0$ et $\\|f''(t)\\|\\le M$ pour tout $t\\in[0,1]$. Montrer que\n$$\\|f(t)\\|\\le\\frac{M}{2}t^2\\qquad\\text{pour tout }t\\in[0,1].$$",
+              "solution": "Fixons $t\\in[0,1]$. D'après l'inégalité de Taylor-Lagrange à l'ordre $2$ appliquée à $f$ en $0$ sur le segment $[0,t]$,\n$$\\left\\|f(t)-f(0)-t f'(0)\\right\\|\\le\\frac{t^2}{2}\\sup_{s\\in[0,t]}\\|f''(s)\\|.$$\nComme $f(0)=0$ et $f'(0)=0$, le membre de gauche vaut $\\|f(t)\\|$, et $\\sup_{s\\in[0,t]}\\|f''(s)\\|\\le M$. On obtient donc $\\|f(t)\\|\\le Mt^2/2$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

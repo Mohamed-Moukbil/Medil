@@ -1,0 +1,467 @@
+{
+  "introduction": "Ce chapitre étudie la réduction des endomorphismes et des matrices carrées : trouver une base dans laquelle la matrice est la plus simple possible, diagonale ou triangulaire. Après avoir rappelé que la somme des sous-espaces propres est directe et que la dimension d'un sous-espace propre est majorée par la multiplicité de la valeur propre, on établit les critères de diagonalisation par les sous-espaces propres et par le polynôme caractéristique. On traite ensuite la trigonalisation, caractérisée par le fait que le polynôme caractéristique est scindé, et les endomorphismes nilpotents. Tout au long du chapitre, $\\mathbb{K}$ désigne un sous-corps de $\\mathbb{C}$ et $E$ un $\\mathbb{K}$-espace vectoriel de dimension finie $n\\ge1$.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Diagonalisation : définitions et critères",
+      "intro": "Un endomorphisme est diagonalisable lorsqu'il existe une base de vecteurs propres, ce qui revient à pouvoir l'écrire comme une matrice diagonale. On établit les critères géométriques et algébriques qui permettent de décider si c'est le cas.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Endomorphisme et matrice diagonalisables",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Endomorphisme diagonalisable",
+              "content": "Soit $E$ un espace vectoriel de dimension finie $n\\ge1$ et $u\\in\\mathcal{L}(E)$. On dit que $u$ est **diagonalisable** s'il existe une base $\\mathcal{B}$ de $E$ dans laquelle la matrice de $u$ est diagonale. Une telle base est nécessairement formée de vecteurs propres de $u$.\nUne matrice $A\\in\\mathcal{M}_n(\\mathbb{K})$ est dite **diagonalisable** si elle est semblable à une matrice diagonale, c'est-à-dire s'il existe $P\\in GL_n(\\mathbb{K})$ et $D$ diagonale telles que $A=PDP^{-1}$. Cela équivaut à dire que l'endomorphisme de $\\mathbb{K}^n$ canoniquement associé à $A$ est diagonalisable."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Projecteurs et symétries sont diagonalisables",
+              "content": "1. Si $p\\in\\mathcal{L}(E)$ est un projecteur ($p^2=p$), alors $E=\\ker p\\oplus\\operatorname{Im}p$ et $p$ est diagonalisable : dans une base adaptée à cette décomposition, sa matrice est $\\operatorname{diag}(I_r,0)$ avec $r=\\operatorname{rg}p$.\n2. Si $s\\in\\mathcal{L}(E)$ vérifie $s^2=\\mathrm{Id}_E$, alors $s$ est diagonalisable, ses valeurs propres sont contenues dans $\\{1,-1\\}$ et $E=E_1(s)\\oplus E_{-1}(s)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "1. Si $x\\in\\ker p\\cap\\operatorname{Im}p$, écrivons $x=p(y)$ ; alors $p(x)=p^2(y)=p(y)=x$, mais aussi $p(x)=0$ car $x\\in\\ker p$, donc $x=0$. Pour tout $x\\in E$, on a $x=p(x)+(x-p(x))$ avec $p(x)\\in\\operatorname{Im}p$ et $p(x-p(x))=p(x)-p^2(x)=0$, donc $x-p(x)\\in\\ker p$. Ainsi $E=\\ker p\\oplus\\operatorname{Im}p$. En choisissant une base de $\\operatorname{Im}p$ suivie d'une base de $\\ker p$, la matrice de $p$ est diagonale, égale à $\\operatorname{diag}(I_r,0)$ où $r=\\dim\\operatorname{Im}p$.\n2. Si $s^2=\\mathrm{Id}_E$, le polynôme $X^2-1=(X-1)(X+1)$ annule $s$. Pour tout $x\\in E$, posons $x_1=\\frac12(x+s(x))$ et $x_{-1}=\\frac12(x-s(x))$. Alors $s(x_1)=x_1$, $s(x_{-1})=-x_{-1}$ et $x=x_1+x_{-1}$, donc $E=E_1(s)+E_{-1}(s)$. Si $x\\in E_1(s)\\cap E_{-1}(s)$, alors $x=s(x)=-x$, donc $x=0$ : la somme est directe. En réunissant une base de $E_1(s)$ et une base de $E_{-1}(s)$, on obtient une base de vecteurs propres, donc $s$ est diagonalisable."
+            },
+            {
+              "type": "remark",
+              "title": "Cas de la matrice identité et des matrices scalaires",
+              "content": "La matrice identité $I_n$ et plus généralement toute matrice scalaire $\\lambda I_n$ sont diagonalisables : elles sont déjà diagonales dans n'importe quelle base. En revanche, une matrice peut avoir un polynôme caractéristique scindé sans être diagonalisable (voir l'exemple du I.4)."
+            },
+            {
+              "type": "example",
+              "title": "Un projecteur non trivial",
+              "statement": "Dans $\\mathbb{R}^3$, soit $p(x,y,z)=(x,y,0)$ la projection orthogonale sur le plan $z=0$. Justifier que $p$ est diagonalisable et donner une base diagonalisante.",
+              "solution": "On vérifie $p^2(x,y,z)=p(x,y,0)=(x,y,0)=p(x,y,z)$ : $p$ est un projecteur. D'après la proposition 1, il est diagonalisable. Explicitement, $\\operatorname{Im}p=\\{(x,y,0)\\}=\\operatorname{Vect}(e_1,e_2)$ et $\\ker p=\\operatorname{Vect}(e_3)$. Dans la base canonique, la matrice de $p$ est déjà $\\operatorname{diag}(1,1,0)$ : $p$ est diagonalisable, de valeurs propres $1$ et $0$."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Critère par la somme des sous-espaces propres",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Critère de diagonalisabilité par les sous-espaces propres",
+              "content": "Soit $u\\in\\mathcal{L}(E)$ avec $\\dim E=n\\ge1$. Les assertions suivantes sont équivalentes :\n1. $u$ est diagonalisable ;\n2. $E$ est somme directe des sous-espaces propres de $u$ :\n$$E=\\bigoplus_{\\lambda\\in\\operatorname{Sp}(u)}E_\\lambda ;$$\n3. $\\sum_{\\lambda\\in\\operatorname{Sp}(u)}\\dim E_\\lambda=\\dim E$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "1 $\\Rightarrow$ 2. Si $u$ est diagonalisable, il existe une base $(e_1,\\dots,e_n)$ de vecteurs propres de $u$. Chaque $e_i$ appartient à un sous-espace propre $E_{\\lambda_i}$, donc $E=\\operatorname{Vect}(e_1,\\dots,e_n)\\subset\\sum_{\\lambda\\in\\operatorname{Sp}(u)}E_\\lambda\\subset E$ : la somme des sous-espaces propres est égale à $E$. De plus, la somme d'une famille finie de sous-espaces propres est toujours directe (proposition 8 du chapitre sur les éléments propres), donc $E=\\bigoplus_\\lambda E_\\lambda$.\n2 $\\Rightarrow$ 3. La formule de la dimension pour une somme directe donne $\\dim E=\\sum_\\lambda\\dim E_\\lambda$.\n3 $\\Rightarrow$ 2. La somme $S=\\sum_{\\lambda\\in\\operatorname{Sp}(u)}E_\\lambda$ est directe (proposition 8 du chapitre sur les éléments propres) et, par hypothèse, $\\dim S=\\sum_\\lambda\\dim E_\\lambda=\\dim E$. Comme $S\\subset E$, on a $S=E$.\n2 $\\Rightarrow$ 1. Pour chaque valeur propre $\\lambda$, choisissons une base $\\mathcal{B}_\\lambda$ de $E_\\lambda$. La réunion de ces bases, famille libre (car la somme est directe) et de cardinal $\\dim E$, est une base de $E$ formée de vecteurs propres de $u$. Donc $u$ est diagonalisable."
+            },
+            {
+              "type": "example",
+              "title": "Diagonalisation par réunion de bases propres",
+              "statement": "On considère $A=\\begin{pmatrix}4&2\\\\2&1\\end{pmatrix}\\in\\mathcal{M}_2(\\mathbb{R})$. Déterminer ses valeurs propres et ses sous-espaces propres, puis conclure.",
+              "solution": "On a $\\operatorname{tr}A=5$ et $\\det A=4-4=0$, donc\n$$\\chi_A(X)=X^2-5X=X(X-5).$$\nLes valeurs propres sont $0$ et $5$. Pour $\\lambda=0$, $A X=0$ donne $4x+2y=0$, soit $2x+y=0$, donc $E_0=\\operatorname{Vect}((1,-2))$. Pour $\\lambda=5$, $(A-5I)X=0$ donne $-x+2y=0$, soit $x=2y$, donc $E_5=\\operatorname{Vect}((2,1))$. Comme $\\dim E_0+\\dim E_5=1+1=2=\\dim\\mathbb{R}^2$, le théorème 1 montre que $A$ est diagonalisable. Avec $P=\\begin{pmatrix}1&2\\\\-2&1\\end{pmatrix}$, on a $P^{-1}AP=\\operatorname{diag}(0,5)$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Somme directe des sous-espaces propres",
+              "description": "Dans un plan, deux sous-espaces propres de directions distinctes : tout vecteur se décompose de manière unique en une composante dans chacun d'eux.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 330\" width=\"720\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"330\" fill=\"#ffffff\"/>\n  <line x1=\"70\" y1=\"250\" x2=\"650\" y2=\"250\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/>\n  <line x1=\"300\" y1=\"285\" x2=\"300\" y2=\"45\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/>\n  <line x1=\"120\" y1=\"285\" x2=\"590\" y2=\"60\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"595\" y=\"60\" font-size=\"16\" fill=\"#1d4ed8\">E_λ</text>\n  <line x1=\"130\" y1=\"60\" x2=\"580\" y2=\"280\" stroke=\"#b91c1c\" stroke-width=\"2\"/>\n  <text x=\"590\" y=\"290\" font-size=\"16\" fill=\"#b91c1c\">E_μ</text>\n  <defs>\n    <marker id=\"a41\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#15803d\"/></marker>\n  </defs>\n  <line x1=\"300\" y1=\"250\" x2=\"520\" y2=\"135\" stroke=\"#15803d\" stroke-width=\"2.6\" marker-end=\"url(#a41)\"/>\n  <text x=\"526\" y=\"130\" font-size=\"16\" fill=\"#15803d\">x = x_λ + x_μ</text>\n  <line x1=\"300\" y1=\"250\" x2=\"430\" y2=\"182\" stroke=\"#1d4ed8\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/>\n  <text x=\"438\" y=\"196\" font-size=\"14\" fill=\"#1d4ed8\">x_λ</text>\n  <line x1=\"430\" y1=\"182\" x2=\"520\" y2=\"135\" stroke=\"#b91c1c\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/>\n  <text x=\"510\" y=\"188\" font-size=\"14\" fill=\"#b91c1c\">x_μ</text>\n  <circle cx=\"300\" cy=\"250\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"80\" y=\"40\" font-size=\"16\" fill=\"#1e293b\">E = E_λ ⊕ E_μ</text>\n  <text x=\"80\" y=\"315\" font-size=\"14\" fill=\"#334155\">Chaque vecteur se décompose de manière unique en vecteurs propres.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Cas de $n$ valeurs propres distinctes",
+          "blocks": [
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Critère des valeurs propres distinctes",
+              "content": "Si $\\dim E=n$ et si $u\\in\\mathcal{L}(E)$ admet $n$ valeurs propres deux à deux distinctes, alors $u$ est diagonalisable."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "Notons $\\lambda_1,\\dots,\\lambda_n$ les $n$ valeurs propres distinctes de $u$. Pour chaque $i$, l'espace propre $E_{\\lambda_i}$ est non nul, donc contient un vecteur propre $e_i\\neq0$. La famille $(e_1,\\dots,e_n)$ est libre : c'est une famille de vecteurs propres associés à des valeurs propres deux à deux distinctes (proposition 8 du chapitre sur les éléments propres). Comme elle comporte $n=\\dim E$ vecteurs, c'est une base de $E$, formée de vecteurs propres. Donc $u$ est diagonalisable."
+            },
+            {
+              "type": "warning",
+              "title": "La réciproque est fausse",
+              "content": "Avoir $n$ valeurs propres distinctes est une condition **suffisante** mais non nécessaire. La matrice identité $I_n$ n'a qu'une seule valeur propre et elle est diagonalisable. De même, une matrice peut avoir des valeurs propres multiples et être diagonalisable (c'est le cas lorsque chaque sous-espace propre a la dimension de la multiplicité de la valeur propre)."
+            },
+            {
+              "type": "example",
+              "title": "Une matrice à valeurs propres distinctes",
+              "statement": "Justifier que $A=\\begin{pmatrix}0&1\\\\2&1\\end{pmatrix}$ est diagonalisable.",
+              "solution": "Son polynôme caractéristique est\n$$\\chi_A(X)=\\begin{vmatrix}X&-1\\\\-2&X-1\\end{vmatrix}=X(X-1)-2=X^2-X-2=(X-2)(X+1).$$\nLes valeurs propres $2$ et $-1$ sont distinctes et au nombre de $2=\\dim\\mathbb{R}^2$ : d'après le corollaire 1, $A$ est diagonalisable. On peut vérifier que $E_2=\\operatorname{Vect}((1,2))$ et $E_{-1}=\\operatorname{Vect}((1,-1))$."
+            }
+          ]
+        },
+        {
+          "id": "I.4",
+          "title": "Critère par le polynôme caractéristique",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Critère de diagonalisation par le polynôme caractéristique",
+              "content": "Soit $u\\in\\mathcal{L}(E)$ avec $\\dim E=n\\ge1$. L'endomorphisme $u$ est diagonalisable si et seulement si :\n1. son polynôme caractéristique $\\chi_u$ est scindé sur $\\mathbb{K}$ ;\n2. pour toute valeur propre $\\lambda$ de $u$, la dimension du sous-espace propre $E_\\lambda$ est égale à la multiplicité $m_\\lambda$ de $\\lambda$ comme racine de $\\chi_u$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Supposons $u$ diagonalisable. Il existe une base de $E$ dans laquelle la matrice de $u$ est diagonale, de la forme $\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)$, où les $\\lambda_i$ sont les valeurs propres de $u$ (répétées avec leur multiplicité). Le polynôme caractéristique de cette matrice est\n$$\\chi_u(X)=\\prod_{i=1}^n(X-\\lambda_i),$$\nqui est donc scindé sur $\\mathbb{K}$. Pour une valeur propre $\\lambda$, le nombre de ses occurrences parmi les $\\lambda_i$ est $m_\\lambda$, et les vecteurs de la base associés à $\\lambda$ forment une base de $E_\\lambda$ : ainsi $\\dim E_\\lambda=m_\\lambda$.\nRéciproquement, supposons $\\chi_u$ scindé et $\\dim E_\\lambda=m_\\lambda$ pour toute valeur propre $\\lambda$. Alors\n$$\\chi_u(X)=\\prod_{\\lambda\\in\\operatorname{Sp}(u)}(X-\\lambda)^{m_\\lambda},$$\ndonc en comparant les degrés, $\\sum_{\\lambda\\in\\operatorname{Sp}(u)}m_\\lambda=n$. Par hypothèse,\n$$\\sum_{\\lambda\\in\\operatorname{Sp}(u)}\\dim E_\\lambda=\\sum_{\\lambda\\in\\operatorname{Sp}(u)}m_\\lambda=n=\\dim E.$$\nD'après le théorème 1, $u$ est diagonalisable."
+            },
+            {
+              "type": "example",
+              "title": "Une matrice non diagonalisable",
+              "statement": "Montrer que $A=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ n'est pas diagonalisable, bien que son polynôme caractéristique soit scindé.",
+              "solution": "La matrice est triangulaire, donc $\\chi_A(X)=(X-1)^2$. La seule valeur propre est $1$, de multiplicité $m_1=2$. Or\n$$A-I_2=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix},$$\ndont le noyau est $\\operatorname{Vect}((1,0))$, de dimension $1$. Ainsi $\\dim E_1=1<2=m_1$. D'après le théorème 2, $A$ n'est pas diagonalisable. Géométriquement, $A$ est une transvection : elle n'a qu'une droite de vecteurs propres."
+            },
+            {
+              "type": "warning",
+              "title": "Polynôme scindé ne suffit pas",
+              "content": "Un polynôme caractéristique scindé est une condition **nécessaire** de diagonalisabilité, mais pas suffisante : il faut encore vérifier l'égalité $\\dim E_\\lambda=m_\\lambda$ pour chaque valeur propre. En revanche, si $\\chi_u$ est scindé à racines simples, alors automatiquement $m_\\lambda=1$ et $\\dim E_\\lambda\\ge1$, donc $\\dim E_\\lambda=1$ : $u$ est diagonalisable (c'est le corollaire 1)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Mettre en œuvre une diagonalisation",
+      "intro": "On met en pratique les critères du I pour diagonaliser une matrice : calcul du polynôme caractéristique, détermination des sous-espaces propres, construction de la matrice de passage et applications au calcul des puissances.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Méthode pratique en dimension 2 ou 3",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Diagonaliser une matrice $2\times2$ ou $3\times3$",
+              "content": "1. **Polynôme caractéristique.** Calculer $\\chi_A(X)=\\det(XI-A)$ (pour une matrice $2\\times2$, utiliser $\\chi_A(X)=X^2-(\\operatorname{tr}A)X+\\det A$).\n2. **Valeurs propres.** Chercher les racines de $\\chi_A$ dans $\\mathbb{K}$ et leur multiplicité.\n3. **Sous-espaces propres.** Pour chaque valeur propre $\\lambda$, résoudre le système $(A-\\lambda I)X=0$ et déterminer une base de $E_\\lambda$.\n4. **Décision.** Comparer $\\sum_\\lambda\\dim E_\\lambda$ à $n$, ou comparer chaque $\\dim E_\\lambda$ à la multiplicité $m_\\lambda$.\n5. **Synthèse.** Si $A$ est diagonalisable, poser $P$ dont les colonnes sont les vecteurs propres choisis, dans le même ordre que les valeurs propres sur la diagonale de $D$ ; alors $A=PDP^{-1}$."
+            },
+            {
+              "type": "example",
+              "title": "Diagonalisation d'une matrice $3\times3$ à valeur propre double",
+              "statement": "On pose\n$$A=\\begin{pmatrix}3&-1&0\\\\-1&3&0\\\\0&0&2\\end{pmatrix}.$$\nDiagonaliser $A$ : déterminer ses valeurs propres, ses sous-espaces propres, une matrice de passage $P$ et une matrice diagonale $D$ telles que $A=PDP^{-1}$.",
+              "solution": "La matrice est triangulaire par blocs : le bloc supérieur gauche $\\begin{pmatrix}3&-1\\\\-1&3\\end{pmatrix}$ a pour polynôme caractéristique $(X-3)^2-1=(X-4)(X-2)$, et le dernier bloc vaut $2$. Ainsi\n$$\\chi_A(X)=(X-4)(X-2)^2.$$\nLes valeurs propres sont $4$ (simple) et $2$ (double).\n- Pour $\\lambda=4$ : $(A-4I)X=0$ donne\n$$-x-y=0,\\qquad -x-y=0,\\qquad -2z=0,$$\ndonc $y=-x$ et $z=0$. On obtient $E_4=\\operatorname{Vect}((1,-1,0))$.\n- Pour $\\lambda=2$ : $(A-2I)X=0$ donne\n$$x-y=0,\\qquad -x+y=0,\\qquad 0=0,$$\ndonc $x=y$ et $z$ est libre. Ainsi $E_2=\\operatorname{Vect}((1,1,0),(0,0,1))$, de dimension $2=m_2$.\nComme $\\dim E_4+\\dim E_2=1+2=3$, $A$ est diagonalisable. Posons\n$$P=\\begin{pmatrix}1&1&0\\\\-1&1&0\\\\0&0&1\\end{pmatrix},\\qquad D=\\begin{pmatrix}4&0&0\\\\0&2&0\\\\0&0&2\\end{pmatrix}.$$\nLes colonnes de $P$ sont respectivement des vecteurs propres pour $4$, $2$ et $2$ ; comme elles forment une base, $A=PDP^{-1}$."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Matrice de passage et changement de base",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Interprétation matricielle de la diagonalisation",
+              "content": "Soit $A\\in\\mathcal{M}_n(\\mathbb{K})$. La matrice $A$ est diagonalisable si et seulement s'il existe une matrice inversible $P$ et une matrice diagonale $D=\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)$ telles que $A=PDP^{-1}$. Dans ce cas, la $j$-ième colonne de $P$ est un vecteur propre de $A$ associé à $\\lambda_j$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Si $A=PDP^{-1}$ avec $P$ inversible, notons $v_1,\\dots,v_n$ les colonnes de $P$ et $\\lambda_1,\\dots,\\lambda_n$ les coefficients diagonaux de $D$. L'égalité $AP=PD$ donne, en comparant les $j$-ièmes colonnes,\n$$Av_j=\\lambda_jv_j\\qquad\\text{pour tout }j.$$\nComme $P$ est inversible, ses colonnes forment une base de $\\mathbb{K}^n$, formée de vecteurs propres de $A$ : $A$ est donc diagonalisable.\nRéciproquement, si $A$ est diagonalisable, il existe une base $(v_1,\\dots,v_n)$ de vecteurs propres. Notons $\\lambda_j$ la valeur propre associée à $v_j$ et $P$ la matrice dont les colonnes sont $v_1,\\dots,v_n$. Alors $P$ est inversible et $AP=PD$ où $D=\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)$, donc $A=PDP^{-1}$."
+            },
+            {
+              "type": "example",
+              "title": "Changement de base pour un projecteur",
+              "statement": "Dans $\\mathbb{R}^2$, soit $p$ le projecteur sur $F=\\operatorname{Vect}((1,1))$ parallèlement à $G=\\operatorname{Vect}((1,-1))$. Donner sa matrice dans la base canonique, puis une base diagonalisante et la matrice diagonale associée.",
+              "solution": "La base $\\mathcal{B}=((1,1),(1,-1))$ est adaptée à $E=F\\oplus G$ : $p(1,1)=(1,1)$ et $p(1,-1)=(0,0)$. La matrice de $p$ dans $\\mathcal{B}$ est donc $D=\\operatorname{diag}(1,0)$. La matrice de passage de la base canonique à $\\mathcal{B}$ est\n$$P=\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix},\\qquad P^{-1}=\\frac12\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}.$$\nLa matrice de $p$ dans la base canonique est\n$$A=PDP^{-1}=P\\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}P^{-1}=\\frac12\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix}.$$\nOn vérifie que $A^2=A$ et que $A(1,-1)=0$."
+            },
+            {
+              "type": "warning",
+              "title": "Ordre des vecteurs propres et non-unicité",
+              "content": "La matrice de passage $P$ n'est pas unique : on peut permuter les vecteurs propres (en permutant les valeurs propres dans $D$), multiplier chaque vecteur propre par un scalaire non nul, ou choisir une autre base dans un sous-espace propre de dimension $>1$. Il faut en revanche respecter l'ordre : la $j$-ième colonne de $P$ correspond au $j$-ième coefficient diagonal de $D$. De plus, la relation est $A=PDP^{-1}$, et non $A=P^{-1}DP$."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Puissances et applications",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Puissances d'une matrice diagonalisable",
+              "content": "Si $A=PDP^{-1}$ avec $D=\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)$, alors pour tout entier $k\\ge0$,\n$$A^k=PD^kP^{-1},\\qquad D^k=\\operatorname{diag}(\\lambda_1^k,\\dots,\\lambda_n^k).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "On raisonne par récurrence sur $k$. Pour $k=0$, $A^0=I_n=P I_n P^{-1}=P D^0P^{-1}$. Si $A^k=PD^kP^{-1}$, alors\n$$A^{k+1}=A^kA=PD^kP^{-1}PDP^{-1}=PD^kDP^{-1}=PD^{k+1}P^{-1},$$\ncar $P^{-1}P=I_n$ et $D^kD=D^{k+1}$. La formule est donc vraie pour tout $k\\ge0$."
+            },
+            {
+              "type": "example",
+              "title": "Calcul de $A^n$ par diagonalisation",
+              "statement": "Soit $A=\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$. Diagonaliser $A$ et en déduire $A^n$ pour tout $n\\in\\mathbb{N}$.",
+              "solution": "On a $\\chi_A(X)=(X-1)^2-4=(X-3)(X+1)$. Les valeurs propres sont $3$ et $-1$. Pour $\\lambda=3$, $(A-3I)X=0$ donne $-2x+2y=0$, soit $x=y$, donc $E_3=\\operatorname{Vect}((1,1))$. Pour $\\lambda=-1$, $(A+I)X=0$ donne $2x+2y=0$, soit $y=-x$, donc $E_{-1}=\\operatorname{Vect}((1,-1))$. Posons\n$$P=\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix},\\qquad D=\\begin{pmatrix}3&0\\\\0&-1\\end{pmatrix},\\qquad P^{-1}=\\frac12\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}.$$\nAlors $A=PDP^{-1}$ et, pour tout $n\\ge0$,\n$$A^n=PD^nP^{-1}=\\frac12\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}\\begin{pmatrix}3^n&0\\\\0&(-1)^n\\end{pmatrix}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}\n=\\frac12\\begin{pmatrix}3^n+(-1)^n&3^n-(-1)^n\\\\3^n-(-1)^n&3^n+(-1)^n\\end{pmatrix}.$$\nPour $n=1$, on retrouve bien $\\frac12\\begin{pmatrix}2&4\\\\4&2\\end{pmatrix}=\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Changement de base et diagonalisation",
+              "description": "La base canonique (e₁, e₂) et une base de vecteurs propres (v₁, v₂) : dans la base propre, la matrice de l'endomorphisme devient diagonale.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 330\" width=\"720\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"330\" fill=\"#ffffff\"/>\n  <line x1=\"70\" y1=\"250\" x2=\"660\" y2=\"250\" stroke=\"#94a3b8\" stroke-width=\"1.3\"/>\n  <line x1=\"300\" y1=\"285\" x2=\"300\" y2=\"50\" stroke=\"#94a3b8\" stroke-width=\"1.3\"/>\n  <defs>\n    <marker id=\"a42\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#1d4ed8\"/></marker>\n    <marker id=\"a43\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#b91c1c\"/></marker>\n  </defs>\n  <line x1=\"300\" y1=\"250\" x2=\"430\" y2=\"250\" stroke=\"#94a3b8\" stroke-width=\"1.6\" marker-end=\"url(#a42)\"/>\n  <line x1=\"300\" y1=\"250\" x2=\"300\" y2=\"120\" stroke=\"#94a3b8\" stroke-width=\"1.6\" marker-end=\"url(#a42)\"/>\n  <text x=\"438\" y=\"254\" font-size=\"14\" fill=\"#64748b\">e₁</text>\n  <text x=\"285\" y=\"112\" font-size=\"14\" fill=\"#64748b\">e₂</text>\n  <line x1=\"300\" y1=\"250\" x2=\"460\" y2=\"175\" stroke=\"#b91c1c\" stroke-width=\"2.6\" marker-end=\"url(#a43)\"/>\n  <line x1=\"300\" y1=\"250\" x2=\"220\" y2=\"120\" stroke=\"#b91c1c\" stroke-width=\"2.6\" marker-end=\"url(#a43)\"/>\n  <text x=\"468\" y=\"170\" font-size=\"15\" fill=\"#b91c1c\">v₁</text>\n  <text x=\"205\" y=\"112\" font-size=\"15\" fill=\"#b91c1c\">v₂</text>\n  <text x=\"80\" y=\"45\" font-size=\"16\" fill=\"#1e293b\">Changement de base : P = (v₁ v₂)</text>\n  <text x=\"380\" y=\"75\" font-size=\"16\" fill=\"#1e293b\">P⁻¹ A P = D = diag(λ₁, λ₂)</text>\n  <text x=\"80\" y=\"315\" font-size=\"14\" fill=\"#334155\">Dans la base de vecteurs propres, l'endomorphisme est diagonal.</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Trigonalisation",
+      "intro": "Lorsque le polynôme caractéristique est scindé mais que l'endomorphisme n'est pas diagonalisable, on peut souvent le rendre triangulaire. On caractérise les endomorphismes trigonalisables et on en déduit des propriétés de la trace et du déterminant.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Définition et interprétation géométrique",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Endomorphisme et matrice trigonalisables",
+              "content": "Soit $u\\in\\mathcal{L}(E)$ avec $\\dim E=n\\ge1$. On dit que $u$ est **trigonalisable** s'il existe une base $\\mathcal{B}$ de $E$ dans laquelle la matrice de $u$ est triangulaire supérieure. Une matrice $A\\in\\mathcal{M}_n(\\mathbb{K})$ est dite **trigonalisable** si elle est semblable à une matrice triangulaire supérieure."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Caractérisation par un drapeau de sous-espaces stables",
+              "content": "Un endomorphisme $u\\in\\mathcal{L}(E)$ est trigonalisable si et seulement s'il existe une suite de sous-espaces vectoriels\n$$\\{0\\}=E_0\\subset E_1\\subset\\cdots\\subset E_n=E$$\ntels que $\\dim E_k=k$ et $u(E_k)\\subset E_k$ pour tout $k\\in\\{0,\\dots,n\\}$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Supposons $u$ trigonalisable et soit $\\mathcal{B}=(e_1,\\dots,e_n)$ une base dans laquelle la matrice de $u$ est triangulaire supérieure. Pour tout $k\\in\\{1,\\dots,n\\}$, on a\n$$u(e_j)\\in\\operatorname{Vect}(e_1,\\dots,e_j)\\subset\\operatorname{Vect}(e_1,\\dots,e_k)\\qquad\\text{pour }j\\le k.$$\nEn posant $E_k=\\operatorname{Vect}(e_1,\\dots,e_k)$, on obtient $\\dim E_k=k$ et $u(E_k)\\subset E_k$, avec $E_0=\\{0\\}$ et $E_n=E$.\nRéciproquement, supposons l'existence d'une telle suite. Choisissons $e_k\\in E_k\\setminus E_{k-1}$ pour $k=1,\\dots,n$. Par récurrence sur $k$, la famille $(e_1,\\dots,e_k)$ est libre et engendre $E_k$ (car $\\dim E_k=k$), donc $(e_1,\\dots,e_n)$ est une base de $E$. Pour $j\\le k$, on a $u(e_j)\\in u(E_j)\\subset E_j\\subset E_k=\\operatorname{Vect}(e_1,\\dots,e_k)$ : la matrice de $u$ dans cette base est triangulaire supérieure."
+            },
+            {
+              "type": "illustration",
+              "caption": "Drapeau de sous-espaces stables",
+              "description": "Emboîtement de sous-espaces {0} ⊂ E₁ ⊂ E₂ ⊂ E₃ = E, chacun stable par u : dans une base adaptée, la matrice est triangulaire.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 330\" width=\"720\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"330\" fill=\"#ffffff\"/>\n  <rect x=\"80\" y=\"70\" width=\"520\" height=\"190\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <rect x=\"180\" y=\"110\" width=\"330\" height=\"125\" fill=\"#bfdbfe\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n  <rect x=\"285\" y=\"155\" width=\"160\" height=\"60\" fill=\"#93c5fd\" stroke=\"#1d4ed8\" stroke-width=\"1.6\"/>\n  <text x=\"595\" y=\"88\" font-size=\"16\" fill=\"#1d4ed8\">E₃ = E</text>\n  <text x=\"515\" y=\"130\" font-size=\"16\" fill=\"#1d4ed8\">E₂</text>\n  <text x=\"452\" y=\"190\" font-size=\"16\" fill=\"#1d4ed8\">E₁</text>\n  <text x=\"360\" y=\"195\" font-size=\"15\" fill=\"#0f172a\">0 ⊂ E₁ ⊂ E₂ ⊂ E₃</text>\n  <text x=\"100\" y=\"300\" font-size=\"15\" fill=\"#334155\">u(E_k) ⊂ E_k pour tout k : la matrice de u est triangulaire dans une base adaptée.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Critère par le polynôme caractéristique",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Critère de trigonalisation",
+              "content": "Soit $u\\in\\mathcal{L}(E)$ avec $\\dim E=n\\ge1$. L'endomorphisme $u$ est trigonalisable si et seulement si son polynôme caractéristique $\\chi_u$ est scindé sur $\\mathbb{K}$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "Si $u$ est trigonalisable, sa matrice dans une base adaptée est triangulaire supérieure, de coefficients diagonaux $\\lambda_1,\\dots,\\lambda_n$. Le polynôme caractéristique d'une matrice triangulaire est le produit des $(X-\\lambda_i)$, donc\n$$\\chi_u(X)=\\prod_{i=1}^n(X-\\lambda_i)$$\nest scindé sur $\\mathbb{K}$.\nRéciproquement, démontrons par récurrence sur $n=\\dim E$ que si $\\chi_u$ est scindé, alors $u$ est trigonalisable. Pour $n=1$, toute matrice est triangulaire. Supposons le résultat vrai en dimension $n-1$ et soit $u\\in\\mathcal{L}(E)$ de polynôme caractéristique scindé. Ce polynôme admet une racine $\\lambda\\in\\mathbb{K}$, donc $\\lambda$ est une valeur propre de $u$ : il existe un vecteur propre $x_1\\neq0$ tel que $u(x_1)=\\lambda x_1$. Complétons $x_1$ en une base $(x_1,e_2,\\dots,e_n)$ de $E$. Dans cette base, la matrice de $u$ a la forme par blocs\n$$M=\\begin{pmatrix}\\lambda&L\\\\0&B\\end{pmatrix},$$\noù $B\\in\\mathcal{M}_{n-1}(\\mathbb{K})$. Comme $M$ est triangulaire par blocs, $\\chi_M(X)=(X-\\lambda)\\chi_B(X)$, donc $\\chi_B$ est scindé. Par hypothèse de récurrence, il existe $Q\\in GL_{n-1}(\\mathbb{K})$ telle que $Q^{-1}BQ$ soit triangulaire supérieure. En conjuguant $M$ par la matrice diagonale par blocs $\\operatorname{diag}(1,Q)$, on obtient\n$$\\begin{pmatrix}1&0\\\\0&Q\\end{pmatrix}^{-1}\\begin{pmatrix}\\lambda&L\\\\0&B\\end{pmatrix}\\begin{pmatrix}1&0\\\\0&Q\\end{pmatrix}=\\begin{pmatrix}\\lambda&LQ\\\\0&Q^{-1}BQ\\end{pmatrix},$$\nqui est triangulaire supérieure. Ainsi $u$ est trigonalisable."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Trace et déterminant d'un endomorphisme trigonalisable",
+              "content": "Si $u\\in\\mathcal{L}(E)$ est trigonalisable et si $\\lambda_1,\\dots,\\lambda_n$ sont les coefficients diagonaux de sa matrice triangulaire (les valeurs propres de $u$, comptées avec leur multiplicité), alors\n$$\\operatorname{tr}u=\\sum_{i=1}^n\\lambda_i,\\qquad \\det u=\\prod_{i=1}^n\\lambda_i.$$\nEn particulier, $\\operatorname{tr}u$ et $\\det u$ sont la somme et le produit des valeurs propres de $u$ comptées avec leur multiplicité."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "La trace et le déterminant sont invariants par similitude. Dans une base où la matrice $T$ de $u$ est triangulaire supérieure de coefficients diagonaux $\\lambda_1,\\dots,\\lambda_n$, on a $\\operatorname{tr}T=\\sum_{i=1}^n\\lambda_i$ et $\\det T=\\prod_{i=1}^n\\lambda_i$ (le déterminant d'une matrice triangulaire est le produit de ses coefficients diagonaux). D'où les formules annoncées."
+            },
+            {
+              "type": "example",
+              "title": "Trace et déterminant sans calcul de matrice triangulaire",
+              "statement": "Soit $A=\\begin{pmatrix}1&a&0\\\\0&1&1\\\\0&0&2\\end{pmatrix}$. Sans calculer $\\chi_A$, expliquer pourquoi $A$ est trigonalisable, puis donner sa trace et son déterminant.",
+              "solution": "La matrice $A$ est triangulaire supérieure, donc son polynôme caractéristique est le produit des termes diagonaux :\n$$\\chi_A(X)=(X-1)^2(X-2),$$\nqui est scindé sur $\\mathbb{R}$. D'après le théorème 3, $A$ est trigonalisable (elle l'est déjà). Ses valeurs propres, comptées avec multiplicité, sont $1,1,2$. On a donc\n$$\\operatorname{tr}A=1+1+2=4,\\qquad \\det A=1\\cdot1\\cdot2=2.$$\nOn vérifie directement $\\operatorname{tr}A=1+1+2=4$ et $\\det A=1\\cdot1\\cdot2=2$."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Pratique de la trigonalisation",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Trigonaliser une matrice",
+              "content": "La pratique de la trigonalisation n'est pas un objectif exigible du programme, mais la méthode est utile pour comprendre les critères.\n1. Calculer $\\chi_A$ et vérifier qu'il est scindé (sinon $A$ n'est pas trigonalisable sur $\\mathbb{K}$).\n2. Choisir une valeur propre $\\lambda$ et un vecteur propre associé $v_1$.\n3. Compléter $v_1$ en une base et écrire la matrice dans cette base ; elle est de la forme $\\begin{pmatrix}\\lambda&L\\\\0&B\\end{pmatrix}$.\n4. Recommencer sur le bloc $B$ (de taille $n-1$), jusqu'à obtenir une matrice triangulaire.\n5. On peut alors lire les valeurs propres sur la diagonale et calculer la matrice de passage globale."
+            },
+            {
+              "type": "example",
+              "title": "Trigonalisation d'une matrice $2\times2$ non diagonalisable",
+              "statement": "Soit $A=\\begin{pmatrix}2&-1\\\\1&0\\end{pmatrix}$. Montrer que $A$ est trigonalisable mais non diagonalisable, et déterminer une matrice $P$ inversible telle que $P^{-1}AP$ soit triangulaire supérieure.",
+              "solution": "On a $\\operatorname{tr}A=2$ et $\\det A=1$, donc\n$$\\chi_A(X)=X^2-2X+1=(X-1)^2,$$\nqui est scindé : $A$ est trigonalisable. Pour $\\lambda=1$,\n$$A-I=\\begin{pmatrix}1&-1\\\\1&-1\\end{pmatrix},$$\ndont le noyau est $\\operatorname{Vect}((1,1))$ : on a $\\dim E_1=1<2=m_1$, donc $A$ n'est pas diagonalisable.\nPrenons $v_1=(1,1)$ et complétons avec $v_2=(1,0)$. La matrice de passage est\n$$P=\\begin{pmatrix}1&1\\\\1&0\\end{pmatrix}.$$\nOn calcule $Av_1=v_1$ et $Av_2=(2,1)=v_1+v_2$, donc\n$$P^{-1}AP=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix},$$\nqui est triangulaire supérieure."
+            },
+            {
+              "type": "counterexample",
+              "title": "Une matrice réelle non trigonalisable sur $\\mathbb{R}$",
+              "content": "La matrice de rotation $R=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}\\in\\mathcal{M}_2(\\mathbb{R})$ a pour polynôme caractéristique $\\chi_R(X)=X^2+1$, qui n'est pas scindé sur $\\mathbb{R}$. D'après le théorème 3, $R$ n'est pas trigonalisable sur $\\mathbb{R}$. En revanche, sur $\\mathbb{C}$, $\\chi_R$ est scindé (racines $i$ et $-i$) et $R$ est diagonalisable dans $\\mathcal{M}_2(\\mathbb{C})$. Cela montre que la trigonalisation dépend du corps de base."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Endomorphismes nilpotents",
+      "intro": "Un endomorphisme est nilpotent si l'une de ses puissances est nulle. Cette notion est étroitement liée à la trigonalisation : les nilpotents sont exactement les endomorphismes trigonalisables dont la seule valeur propre est $0$.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Définition et premiers exemples",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Endomorphisme nilpotent et indice de nilpotence",
+              "content": "Soit $u\\in\\mathcal{L}(E)$ avec $\\dim E=n\\ge1$. On dit que $u$ est **nilpotent** s'il existe un entier $k\\ge1$ tel que $u^k=0$. L'ensemble des entiers $k\\ge1$ tels que $u^k=0$ n'est pas vide ; son plus petit élément est appelé **indice de nilpotence** de $u$. Une matrice $A\\in\\mathcal{M}_n(\\mathbb{K})$ est dite **nilpotente** s'il existe $k\\ge1$ tel que $A^k=0$."
+            },
+            {
+              "type": "examples",
+              "items": [
+                "La matrice $N=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ est nilpotente d'indice $2$ : $N\\neq0$ mais $N^2=0$.",
+                "Sur $E=\\mathbb{R}_n[X]$, l'opérateur de dérivation $D:P\\mapsto P'$ est nilpotent d'indice $n+1$ : $D^{n+1}=0$ et $D^n\\neq0$.",
+                "Toute matrice strictement triangulaire supérieure (c'est-à-dire triangulaire supérieure avec des $0$ sur la diagonale) est nilpotente : sa puissance $n$-ième est nulle."
+              ]
+            },
+            {
+              "type": "remark",
+              "title": "Chaînes des noyaux et des images",
+              "content": "Si $u$ est nilpotent, les sous-espaces $\\ker u^k$ forment une suite croissante :\n$$\\{0\\}=\\ker u^0\\subset\\ker u\\subset\\ker u^2\\subset\\cdots,$$\nqui stationne sur $E$ puisque $u^k=0$ pour $k$ assez grand. De même, les images $\\operatorname{Im}u^k$ forment une suite décroissante qui stationne sur $\\{0\\}$. Ces chaînes permettent de majorer l'indice de nilpotence."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Caractérisation et indice de nilpotence",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Caractérisation des endomorphismes nilpotents",
+              "content": "Soit $u\\in\\mathcal{L}(E)$ avec $\\dim E=n\\ge1$. Les assertions suivantes sont équivalentes :\n1. $u$ est nilpotent ;\n2. $u$ est trigonalisable et son spectre est contenu dans $\\{0\\}$ ;\n3. $\\chi_u(X)=X^n$ ;\n4. il existe une base de $E$ dans laquelle la matrice de $u$ est strictement triangulaire supérieure.\nDe plus, si $u$ est nilpotent, alors $u^n=0$ : l'indice de nilpotence est majoré par $n$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "1 $\\Rightarrow$ 4. Raisonnons par récurrence sur $n=\\dim E$. Si $n=1$ et $u$ nilpotent, alors $u=0$ (car si $u\\neq0$, $u$ est inversible et $u^k\\neq0$ pour tout $k$). Supposons le résultat vrai en dimension $n-1$ et soit $u$ nilpotent non nul sur $E$ de dimension $n$. Alors $\\operatorname{Im}u$ est un sous-espace stable de dimension strictement inférieure à $n$ : en effet, si $\\operatorname{Im}u=E$, alors $u$ est surjective donc bijective, ce qui contredit $u^k=0$ et $u\\neq0$. La restriction $u_{\\mid\\operatorname{Im}u}$ est nilpotente. Par hypothèse de récurrence, il existe une base $(e_1,\\dots,e_r)$ de $\\operatorname{Im}u$ dans laquelle la matrice de $u_{\\mid\\operatorname{Im}u}$ est strictement triangulaire supérieure. Complétons cette base en une base $(e_1,\\dots,e_r,e_{r+1},\\dots,e_n)$ de $E$. Comme $u(E)=\\operatorname{Im}u$, les colonnes $j>r$ de la matrice de $u$ dans cette base sont nulles sur les lignes $r+1,\\dots,n$, et la matrice a la forme par blocs\n$$\\begin{pmatrix}A&B\\\\0&0\\end{pmatrix},$$\noù $A$ est strictement triangulaire supérieure. Cette matrice est donc strictement triangulaire supérieure, ce qui établit 4.\n4 $\\Rightarrow$ 2. Dans une base où la matrice de $u$ est strictement triangulaire supérieure, elle est en particulier triangulaire supérieure et ses coefficients diagonaux sont nuls. Son polynôme caractéristique est donc $X^n$, et son spectre est contenu dans $\\{0\\}$ ; d'après le théorème 3, $u$ est trigonalisable.\n2 $\\Rightarrow$ 3. Si $u$ est trigonalisable de spectre contenu dans $\\{0\\}$, sa matrice triangulaire n'a que des $0$ sur la diagonale, donc $\\chi_u(X)=X^n$.\n3 $\\Rightarrow$ 1. Si $\\chi_u(X)=X^n$, alors $\\chi_u$ est scindé et la seule valeur propre de $u$ est $0$. Par le théorème 3, $u$ est trigonalisable ; dans une base adaptée, sa matrice est triangulaire supérieure de coefficients diagonaux tous nuls, donc strictement triangulaire supérieure. Une matrice strictement triangulaire supérieure de taille $n$ vérifie $M^n=0$ (par exemple parce que $M$ envoie $\\operatorname{Vect}(e_1,\\dots,e_k)$ dans $\\operatorname{Vect}(e_1,\\dots,e_{k-1})$ pour tout $k$). Ainsi $u^n=0$, donc $u$ est nilpotent et son indice de nilpotence est au plus $n$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Chaîne nilpotente et indice de nilpotence",
+              "description": "Vecteurs x, u(x), u²(x) puis 0 : une chaîne nilpotente s'arrête au bout d'au plus n étapes, et les noyaux ker u^k forment une suite croissante qui atteint E.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 330\" width=\"720\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"330\" fill=\"#ffffff\"/>\n  <defs>\n    <marker id=\"a44\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#1d4ed8\"/></marker>\n  </defs>\n  <circle cx=\"120\" cy=\"160\" r=\"32\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"120\" y=\"166\" text-anchor=\"middle\" font-size=\"17\" fill=\"#1d4ed8\">x</text>\n  <circle cx=\"280\" cy=\"160\" r=\"32\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"280\" y=\"166\" text-anchor=\"middle\" font-size=\"17\" fill=\"#1d4ed8\">u(x)</text>\n  <circle cx=\"440\" cy=\"160\" r=\"32\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"440\" y=\"166\" text-anchor=\"middle\" font-size=\"17\" fill=\"#1d4ed8\">u²(x)</text>\n  <circle cx=\"600\" cy=\"160\" r=\"32\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <text x=\"600\" y=\"166\" text-anchor=\"middle\" font-size=\"17\" fill=\"#334155\">0</text>\n  <line x1=\"154\" y1=\"160\" x2=\"242\" y2=\"160\" stroke=\"#1d4ed8\" stroke-width=\"2.2\" marker-end=\"url(#a44)\"/>\n  <line x1=\"314\" y1=\"160\" x2=\"402\" y2=\"160\" stroke=\"#1d4ed8\" stroke-width=\"2.2\" marker-end=\"url(#a44)\"/>\n  <line x1=\"474\" y1=\"160\" x2=\"562\" y2=\"160\" stroke=\"#1d4ed8\" stroke-width=\"2.2\" marker-end=\"url(#a44)\"/>\n  <text x=\"198\" y=\"135\" font-size=\"15\" fill=\"#334155\">u</text>\n  <text x=\"358\" y=\"135\" font-size=\"15\" fill=\"#334155\">u</text>\n  <text x=\"518\" y=\"135\" font-size=\"15\" fill=\"#334155\">u</text>\n  <text x=\"80\" y=\"65\" font-size=\"16\" fill=\"#1e293b\">Chaîne nilpotente : u^d(x) = 0</text>\n  <text x=\"80\" y=\"270\" font-size=\"15\" fill=\"#334155\">ker u ⊂ ker u² ⊂ ker u³ = E ; l'indice de nilpotence est le premier d tel que u^d = 0.</text>\n  <text x=\"80\" y=\"300\" font-size=\"14\" fill=\"#334155\">Dans une base adaptée, la matrice est strictement triangulaire supérieure.</text>\n</svg>"
+            },
+            {
+              "type": "example",
+              "title": "Un nilpotent d'indice $3$",
+              "statement": "Sur $E=\\mathbb{R}^3$, soit $u(x,y,z)=(y,z,0)$. Montrer que $u$ est nilpotent et déterminer son indice de nilpotence, son noyau et son image.",
+              "solution": "La matrice de $u$ dans la base canonique est\n$$N=\\begin{pmatrix}0&1&0\\\\0&0&1\\\\0&0&0\\end{pmatrix}.$$\nOn calcule $u^2(x,y,z)=u(y,z,0)=(z,0,0)$ puis $u^3(x,y,z)=u(z,0,0)=(0,0,0)$. Donc $u^3=0$. En revanche, $u^2(e_3)=u^2(0,0,1)=u(0,1,0)=(1,0,0)\\neq0$, donc $u^2\\neq0$ : l'indice de nilpotence est $3=\\dim E$.\nLe noyau est $\\ker u=\\{(x,y,z):y=0,z=0\\}=\\operatorname{Vect}(e_1)$, de dimension $1$. L'image est $\\operatorname{Im}u=\\{(x,y,z):z=0\\}=\\operatorname{Vect}(e_1,e_2)$, de dimension $2$. On observe que $\\ker u^2=\\operatorname{Vect}(e_1,e_2)$ et $\\ker u^3=E$."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Exemples et contre-exemples",
+          "blocks": [
+            {
+              "type": "counterexample",
+              "title": "Nilpotent n'implique pas diagonalisable",
+              "content": "La matrice $N=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ est nilpotente, donc son polynôme caractéristique est $\\chi_N(X)=X^2$. Sa seule valeur propre est $0$, et\n$$\\ker N=\\operatorname{Vect}((1,0))$$\nest de dimension $1<2=m_0$. D'après le théorème 2 du I, $N$ n'est pas diagonalisable. Un endomorphisme nilpotent non nul n'est donc jamais diagonalisable : la seule matrice nilpotente diagonalisable est la matrice nulle (car une matrice diagonale nilpotente a tous ses coefficients diagonaux nuls)."
+            },
+            {
+              "type": "warning",
+              "title": "Somme et produit de nilpotents",
+              "content": "La somme ou le produit de deux endomorphismes nilpotents n'est pas nécessairement nilpotent si les deux endomorphismes ne commutent pas. Par exemple, dans $\\mathcal{M}_2(\\mathbb{R})$,\n$$N=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix},\\qquad M=\\begin{pmatrix}0&0\\\\1&0\\end{pmatrix}$$\nsont nilpotentes d'indice $2$, mais $N+M=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ vérifie $(N+M)^2=I_2$ et n'est pas nilpotente. En revanche, si $u$ et $v$ commutent et sont nilpotents, alors $u+v$ et $uv$ sont nilpotents (voir l'exercice 3)."
+            },
+            {
+              "type": "remark",
+              "title": "Nilpotence et inversibilité",
+              "content": "Un endomorphisme nilpotent non nul n'est pas inversible : si $u$ était inversible et $u^k=0$, alors $u^k$ serait inversible, ce qui est impossible. En revanche, si $u$ est nilpotent, alors $\\mathrm{Id}_E-u$ est toujours inversible ; ce résultat est démontré dans la partie V."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Applications, méthodes et exercices",
+      "intro": "On applique la diagonalisation et la nilpotence au calcul de puissances et de suites récurrentes, puis on rassemble les méthodes et trois exercices corrigés.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Suites récurrentes et inverse de $I-u$",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Inverse de $\\mathrm{Id}_E-u$ pour $u$ nilpotent",
+              "content": "Si $u\\in\\mathcal{L}(E)$ est nilpotent d'indice $d$, alors $\\mathrm{Id}_E-u$ est inversible et\n$$(\\mathrm{Id}_E-u)^{-1}=\\sum_{k=0}^{d-1}u^k=\\mathrm{Id}_E+u+\\cdots+u^{d-1}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "Comme $u^d=0$, on a\n$$(\\mathrm{Id}_E-u)\\left(\\sum_{k=0}^{d-1}u^k\\right)=\\sum_{k=0}^{d-1}u^k-\\sum_{k=0}^{d-1}u^{k+1}=\\mathrm{Id}_E-u^d=\\mathrm{Id}_E,$$\net de même $\\left(\\sum_{k=0}^{d-1}u^k\\right)(\\mathrm{Id}_E-u)=\\mathrm{Id}_E$ (les puissances de $u$ commutent avec $u$). Donc $\\mathrm{Id}_E-u$ est inversible d'inverse $\\sum_{k=0}^{d-1}u^k$."
+            },
+            {
+              "type": "method",
+              "title": "Calculer les puissances d'une matrice",
+              "content": "- Si $A$ est **diagonalisable**, écrire $A=PDP^{-1}$ puis $A^n=PD^nP^{-1}$ ; les coefficients de $D^n$ sont $\\lambda_i^n$.\n- Si $A$ est **nilpotente** d'indice $d$, alors $A^d=0$ : les puissances sont nulles à partir du rang $d$.\n- Si $A=\\mathrm{Id}_E+N$ avec $N$ nilpotente d'indice $d$, la formule du binôme (valable car $N$ commute avec $\\mathrm{Id}_E$) donne\n$$A^n=\\sum_{k=0}^{d-1}\\binom{n}{k}N^k\\qquad\\text{pour tout }n\\in\\mathbb{N}.$$\n- Pour une matrice trigonalisable, on peut aussi utiliser la décomposition en blocs ou la réduction de Jordan (hors programme)."
+            },
+            {
+              "type": "example",
+              "title": "Suite récurrente linéaire d'ordre 2",
+              "statement": "Soit $(u_n)_{n\\ge0}$ la suite définie par $u_0=0$, $u_1=1$ et\n$$u_{n+2}=5u_{n+1}-6u_n\\qquad(n\\ge0).$$\nCalculer $u_n$ en fonction de $n$.",
+              "solution": "Posons $X_n=\\begin{pmatrix}u_n\\\\u_{n+1}\\end{pmatrix}$. Alors\n$$X_{n+1}=\\begin{pmatrix}u_{n+1}\\\\u_{n+2}\\end{pmatrix}=\\begin{pmatrix}0&1\\\\-6&5\\end{pmatrix}X_n=AX_n,$$\ndonc $X_n=A^nX_0$ avec $X_0=\\begin{pmatrix}0\\\\1\\end{pmatrix}$. La matrice $A$ a pour polynôme caractéristique\n$$\\chi_A(X)=X^2-5X+6=(X-2)(X-3).$$\nSes valeurs propres sont $2$ et $3$. Pour $\\lambda=2$, $(A-2I)X=0$ donne $-2x+y=0$, soit $y=2x$ : $E_2=\\operatorname{Vect}((1,2))$. Pour $\\lambda=3$, $-3x+y=0$, soit $y=3x$ : $E_3=\\operatorname{Vect}((1,3))$. Ainsi $A=PDP^{-1}$ avec\n$$P=\\begin{pmatrix}1&1\\\\2&3\\end{pmatrix},\\qquad D=\\begin{pmatrix}2&0\\\\0&3\\end{pmatrix},\\qquad P^{-1}=\\begin{pmatrix}3&-1\\\\-2&1\\end{pmatrix}.$$\nOn obtient\n$$X_n=PD^nP^{-1}\\begin{pmatrix}0\\\\1\\end{pmatrix}=PD^n\\begin{pmatrix}-1\\\\1\\end{pmatrix}=\\begin{pmatrix}1&1\\\\2&3\\end{pmatrix}\\begin{pmatrix}-2^n\\\\3^n\\end{pmatrix}=\\begin{pmatrix}3^n-2^n\\\\3^{n+1}-2^{n+1}\\end{pmatrix}.$$\nLa première composante donne\n$$u_n=3^n-2^n\\qquad(n\\ge0).$$\nOn vérifie $u_0=1-1=0$, $u_1=3-2=1$ et $u_2=9-4=5=5u_1-6u_0$."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Méthodes et pièges",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Choisir entre diagonalisation et trigonalisation",
+              "content": "Pour étudier un endomorphisme ou une matrice :\n1. Calculer $\\chi_u$ et le factoriser sur $\\mathbb{K}$.\n2. Si $\\chi_u$ n'est pas scindé sur $\\mathbb{K}$, l'endomorphisme n'est pas trigonalisable sur $\\mathbb{K}$ ; il peut néanmoins être diagonalisable sur une extension (par exemple $\\mathbb{C}$).\n3. Si $\\chi_u$ est scindé, déterminer pour chaque valeur propre $\\lambda$ la dimension de $E_\\lambda$.\n4. Si $\\dim E_\\lambda=m_\\lambda$ pour tout $\\lambda$, l'endomorphisme est diagonalisable ; sinon il n'est pas diagonalisable, mais il est trigonalisable.\n5. Pour les puissances, utiliser $PDP^{-1}$ dans le cas diagonalisable, la nilpotence ou la décomposition $I+N$ dans le cas contraire."
+            },
+            {
+              "type": "warning",
+              "title": "Pièges classiques",
+              "content": "- Le polynôme caractéristique est **unitaire** : $\\chi_A(X)=\\det(XI-A)$, et non $\\det(A-XI)$ (qui diffère par $(-1)^n$).\n- Ne pas confondre multiplicité algébrique $m_\\lambda$ (dans $\\chi_u$) et dimension géométrique $\\dim E_\\lambda$ : on a toujours $\\dim E_\\lambda\\le m_\\lambda$.\n- Un polynôme caractéristique scindé ne garantit pas la diagonalisabilité : il faut l'égalité des dimensions.\n- Dans $A=PDP^{-1}$, les colonnes de $P$ sont des vecteurs propres rangés dans le même ordre que les valeurs propres de $D$.\n- En dimension finie, un endomorphisme nilpotent vérifie $u^n=0$ où $n=\\dim E$ ; son indice peut être strictement inférieur à $n$.\n- La trigonalisation dépend du corps de base : une matrice réelle peut ne pas être trigonalisable sur $\\mathbb{R}$ alors qu'elle l'est sur $\\mathbb{C}$."
+            }
+          ]
+        },
+        {
+          "id": "V.3",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Diagonalisation avec paramètre",
+              "statement": "Pour $a\\in\\mathbb{R}$, on pose\n$$A_a=\\begin{pmatrix}1&a&0\\\\0&1&1\\\\0&0&2\\end{pmatrix}.$$\n1. Calculer $\\chi_{A_a}$ et montrer que $A_a$ est trigonalisable pour tout $a\\in\\mathbb{R}$.\n2. Déterminer, selon les valeurs de $a$, si $A_a$ est diagonalisable.\n3. Pour $a=0$, donner une matrice $P$ inversible et une matrice diagonale $D$ telles que $A_0=PDP^{-1}$.",
+              "solution": "1. La matrice $A_a$ est triangulaire supérieure, donc\n$$\\chi_{A_a}(X)=(X-1)^2(X-2),$$\nqui est scindé sur $\\mathbb{R}$. D'après le théorème 3, $A_a$ est trigonalisable pour tout $a$.\n2. Les valeurs propres sont $1$ (multiplicité $2$) et $2$ (multiplicité $1$). L'espace $E_2$ est de dimension $1$ (on le vérifie ci-dessous). Pour $\\lambda=1$,\n$$A_a-I_3=\\begin{pmatrix}0&a&0\\\\0&0&1\\\\0&0&1\\end{pmatrix}.$$\nLe système $(A_a-I_3)X=0$ s'écrit $ay=0$, $z=0$, $z=0$.\n- Si $a\\neq0$, alors $y=0$ et $z=0$, tandis que $x$ est libre : $E_1=\\operatorname{Vect}(e_1)$ est de dimension $1<2=m_1$. Donc $A_a$ n'est pas diagonalisable.\n- Si $a=0$, les équations se réduisent à $z=0$, et $x,y$ sont libres : $E_1=\\operatorname{Vect}(e_1,e_2)$ est de dimension $2=m_1$. L'espace $E_2$ est déterminé par $(A_0-2I_3)X=0$ :\n$$-x=0,\\qquad -y+z=0,\\qquad 0=0,$$\ndonc $x=0$ et $y=z$ : $E_2=\\operatorname{Vect}((0,1,1))$, de dimension $1=m_2$. Ainsi $A_0$ est diagonalisable.\n3. Pour $a=0$, prenons les vecteurs propres $e_1,e_2$ pour $\\lambda=1$ et $(0,1,1)$ pour $\\lambda=2$ :\n$$P=\\begin{pmatrix}1&0&0\\\\0&1&1\\\\0&0&1\\end{pmatrix},\\qquad D=\\begin{pmatrix}1&0&0\\\\0&1&0\\\\0&0&2\\end{pmatrix}.$$\nAlors $P$ est inversible et $A_0=PDP^{-1}$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Nilpotent d'indice maximal et base cyclique",
+              "statement": "Soit $u\\in\\mathcal{L}(E)$ nilpotent avec $\\dim E=n\\ge1$. On suppose que l'indice de nilpotence de $u$ est égal à $n$, c'est-à-dire que $u^{n-1}\\neq0$ et $u^n=0$.\n1. Montrer qu'il existe $x\\in E$ tel que $u^{n-1}(x)\\neq0$.\n2. Montrer que la famille $(x,u(x),\\dots,u^{n-1}(x))$ est une base de $E$.\n3. En déduire la forme de la matrice de $u$ dans cette base.",
+              "solution": "1. Comme $u^{n-1}\\neq0$, il existe $x\\in E$ tel que $u^{n-1}(x)\\neq0$.\n2. Supposons qu'il existe des scalaires $a_0,\\dots,a_{n-1}\\in\\mathbb{K}$ tels que\n$$\\sum_{k=0}^{n-1}a_ku^k(x)=0.$$\nSi tous les $a_k$ sont nuls, la famille est libre. Sinon, soit $m$ le plus petit indice tel que $a_m\\neq0$. Appliquons $u^{n-1-m}$ à l'égalité précédente. Pour $k<m$, on a $a_k=0$ ; pour $k>m$, l'exposant $n-1-m+k$ est supérieur ou égal à $n$, donc $u^{n-1-m}(u^k(x))=u^{n-1-m+k}(x)=0$ puisque $u^n=0$. Il reste\n$$a_m u^{n-1}(x)=0.$$\nComme $u^{n-1}(x)\\neq0$ et $a_m\\neq0$, c'est une contradiction. Donc tous les $a_k$ sont nuls et la famille est libre. Elle comporte $n$ vecteurs dans un espace de dimension $n$, c'est donc une base de $E$.\n3. Dans la base $\\mathcal{B}=(x,u(x),\\dots,u^{n-1}(x))$, on a $u(u^k(x))=u^{k+1}(x)$ pour $k\\le n-2$ et $u(u^{n-1}(x))=u^n(x)=0$. La matrice de $u$ dans $\\mathcal{B}$ est donc\n$$N=\\begin{pmatrix}0&0&\\cdots&0\\\\1&0&\\cdots&0\\\\0&1&\\ddots&\\vdots\\\\\\vdots&&\\ddots&0\\\\0&\\cdots&0&1&0\\end{pmatrix}$$\n(une matrice de Jordan nilpotente de taille $n$, avec des $1$ sur la sous-diagonale et des $0$ ailleurs)."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Nilpotents qui commutent",
+              "statement": "Soient $u,v\\in\\mathcal{L}(E)$ deux endomorphismes nilpotents qui commutent ($u\\circ v=v\\circ u$).\n1. Montrer que $u\\circ v$ est nilpotent.\n2. Montrer que $u+v$ est nilpotent. On pourra utiliser la formule du binôme de Newton, valable pour deux endomorphismes qui commutent.",
+              "solution": "Comme $u$ et $v$ sont nilpotents, il existe des entiers $r,s\\ge1$ tels que $u^r=0$ et $v^s=0$.\n1. Comme $u$ et $v$ commutent, $(u\\circ v)^r=u^r\\circ v^r=0$. Donc $u\\circ v$ est nilpotent.\n2. Posons $k=r+s$. Comme $u$ et $v$ commutent, la formule du binôme donne\n$$(u+v)^k=\\sum_{j=0}^{k}\\binom{k}{j}u^j\\circ v^{k-j}.$$\nPour chaque $j\\in\\{0,\\dots,k\\}$, on a soit $j\\ge r$, soit $k-j\\ge s$ (car si $j\\le r-1$ et $k-j\\le s-1$, alors $k\\le r+s-2$, ce qui contredit $k=r+s$). Dans le premier cas $u^j=0$, dans le second $v^{k-j}=0$ ; chaque terme de la somme est donc nul. Ainsi $(u+v)^{r+s}=0$, donc $u+v$ est nilpotent."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

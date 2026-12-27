@@ -1,0 +1,508 @@
+{
+  "introduction": "Ce chapitre traite des passages à la limite sous le signe intégral sur un intervalle quelconque. Le théorème de convergence dominée constitue l'outil central : sous une hypothèse de domination par une fonction positive intégrable indépendante du paramètre, convergence simple et intégration se composent. On en déduit l'intégration terme à terme des séries de fonctions, puis la continuité, la dérivabilité et la régularité de classe $\\mathcal{C}^k$ des intégrales à paramètres $x\\mapsto\\int_I f(x,t)\\,\\mathrm{d}t$. Les applications classiques — fonctions définies par des intégrales, intégrales de Gauss, fonction Gamma, calcul d'intégrales et de séries — illustrent la puissance et les limites de ces théorèmes.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Théorème de convergence dominée",
+      "intro": "Le théorème de convergence dominée remplace l'hypothèse trop forte de convergence uniforme par une simple convergence ponctuelle contrôlée par une fonction intégrable indépendante de $n$.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Énoncé et signification",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Suite dominée par une fonction intégrable",
+              "content": "Soit $I$ un intervalle de $\\mathbb{R}$ et $(f_n)$ une suite de fonctions continues par morceaux sur $I$, à valeurs dans $\\mathbb{K}$. On dit que $(f_n)$ est **dominée** sur $I$ (ou que la domination est vérifiée) s'il existe une fonction $\\varphi:I\\to\\mathbb{R}^+$ continue par morceaux et intégrable sur $I$ telle que\n$$|f_n(t)|\\le\\varphi(t)\\qquad\\text{pour tout }n\\in\\mathbb{N}\\text{ et tout }t\\in I.$$"
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Théorème de convergence dominée",
+              "content": "Soit $(f_n)$ une suite de fonctions continues par morceaux de $I$ dans $\\mathbb{K}$, convergeant simplement sur $I$ vers une fonction $f$ continue par morceaux. On suppose que $(f_n)$ est dominée sur $I$ par une fonction positive intégrable $\\varphi$. Alors $f$ est intégrable sur $I$ et\n$$\\lim_{n\\to+\\infty}\\int_I f_n(t)\\,\\mathrm{d}t=\\int_I f(t)\\,\\mathrm{d}t.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Le théorème est admis dans le programme ; en voici le principe, qui repose sur le lemme de Fatou : si $(h_n)$ est une suite de fonctions positives continues par morceaux convergeant simplement vers $h$, alors $\\int_I h\\le\\liminf_n\\int_I h_n$ (conséquence du théorème de convergence monotone). Ici, $|f_n|\\le\\varphi$ donne $|f|\\le\\varphi$ par passage à la limite, donc $f$ est intégrable. De plus $|f_n-f|\\le2\\varphi$, donc $g_n=|f_n-f|$ est intégrable et $h_n=2\\varphi-g_n\\ge0$. Or $h_n\\to2\\varphi$ simplement ; le lemme de Fatou appliqué à $(h_n)$ donne\n$$\\int_I 2\\varphi\\le\\liminf_{n\\to+\\infty}\\left(\\int_I 2\\varphi-\\int_I g_n\\right)=2\\int_I\\varphi-\\limsup_{n\\to+\\infty}\\int_I g_n,$$\nd'où $\\limsup_n\\int_I|f_n-f|\\le0$, donc $\\int_I|f_n-f|\\to0$. Enfin $\\left|\\int_I f_n-\\int_I f\\right|\\le\\int_I|f_n-f|\\to0$."
+            },
+            {
+              "type": "remark",
+              "title": "Portée du théorème",
+              "content": "La conclusion est plus forte que la simple convergence des intégrales : on obtient en fait la convergence en moyenne, c'est-à-dire $\\int_I|f_n-f|\\to0$. L'hypothèse de domination est indépendante de $n$ et porte sur tout l'intervalle $I$ ; elle permet de traiter des intervalles non bornés et des oscillations, situations où la convergence uniforme est absente."
+            },
+            {
+              "type": "remark",
+              "title": "Variantes d'hypothèses",
+              "content": "- Il suffit que la domination $|f_n|\\le\\varphi$ soit vérifiée à partir d'un certain rang $n_0$, ou pour tout $n$ sauf un nombre fini de valeurs.\n- La convergence simple peut être remplacée par la convergence sur $I\\setminus E$, où $E$ est un ensemble fini, l'intégrale étant insensible aux valeurs en un nombre fini de points.\n- Les fonctions $f_n$ et $f$ doivent être continues par morceaux sur $I$ et $\\varphi$ doit être positive **et intégrable**."
+            },
+            {
+              "type": "illustration",
+              "caption": "Convergence dominée : convergence ponctuelle sous une enveloppe intégrable",
+              "description": "Courbes f₁, f₂ et f convergent simplement vers f tout en restant dans la bande ±φ(t) définie par une fonction intégrable.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 330\" width=\"640\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"330\" fill=\"#ffffff\"/>\n  <line x1=\"65\" y1=\"265\" x2=\"600\" y2=\"265\" stroke=\"#334155\" stroke-width=\"1.7\"/>\n  <line x1=\"65\" y1=\"265\" x2=\"65\" y2=\"35\" stroke=\"#334155\" stroke-width=\"1.7\"/>\n  <path d=\"M65.0,103.0 L72.4,110.0 L79.7,116.6 L87.1,123.0 L94.4,129.1 L101.8,135.0 L109.2,140.6 L116.5,145.9 L123.9,151.1 L131.2,156.0 L138.6,160.7 L146.0,165.2 L153.3,169.5 L160.7,173.6 L168.0,177.5 L175.4,181.3 L182.8,184.9 L190.1,188.3 L197.5,191.6 L204.8,194.8 L212.2,197.8 L219.6,200.7 L226.9,203.5 L234.3,206.1 L241.6,208.6 L249.0,211.1 L256.4,213.4 L263.7,215.6 L271.1,217.7 L278.4,219.8 L285.8,221.7 L293.2,223.6 L300.5,225.4 L307.9,227.1 L315.2,228.7 L322.6,230.3 L330.0,231.8 L337.3,233.2 L344.7,234.6 L352.0,235.9 L359.4,237.1 L366.8,238.3 L374.1,239.5 L381.5,240.6 L388.8,241.6 L396.2,242.6 L403.6,243.6 L410.9,244.5 L418.3,245.4 L425.6,246.2 L433.0,247.0 L440.4,247.8 L447.7,248.6 L455.1,249.3 L462.4,249.9 L469.8,250.6 L477.2,251.2 L484.5,251.8 L491.9,252.4 L499.2,252.9 L506.6,253.4 L514.0,253.9 L521.3,254.4 L528.7,254.9 L536.0,255.3 L543.4,255.7 L550.8,256.1 L558.1,256.5 L565.5,256.9 L572.8,257.2 L580.2,257.6\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"7 5\"/>\n  <path d=\"M65.0,427.0 L72.4,420.0 L79.7,413.4 L87.1,407.0 L94.4,400.9 L101.8,395.0 L109.2,389.4 L116.5,384.1 L123.9,378.9 L131.2,374.0 L138.6,369.3 L146.0,364.8 L153.3,360.5 L160.7,356.4 L168.0,352.5 L175.4,348.7 L182.8,345.1 L190.1,341.7 L197.5,338.4 L204.8,335.2 L212.2,332.2 L219.6,329.3 L226.9,326.5 L234.3,323.9 L241.6,321.4 L249.0,318.9 L256.4,316.6 L263.7,314.4 L271.1,312.3 L278.4,310.2 L285.8,308.3 L293.2,306.4 L300.5,304.6 L307.9,302.9 L315.2,301.3 L322.6,299.7 L330.0,298.2 L337.3,296.8 L344.7,295.4 L352.0,294.1 L359.4,292.9 L366.8,291.7 L374.1,290.5 L381.5,289.4 L388.8,288.4 L396.2,287.4 L403.6,286.4 L410.9,285.5 L418.3,284.6 L425.6,283.8 L433.0,283.0 L440.4,282.2 L447.7,281.4 L455.1,280.7 L462.4,280.1 L469.8,279.4 L477.2,278.8 L484.5,278.2 L491.9,277.6 L499.2,277.1 L506.6,276.6 L514.0,276.1 L521.3,275.6 L528.7,275.1 L536.0,274.7 L543.4,274.3 L550.8,273.9 L558.1,273.5 L565.5,273.1 L572.8,272.8 L580.2,272.4\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"7 5\"/>\n  <path d=\"M65.0,153.4 L70.7,152.8 L76.4,152.5 L82.2,152.5 L87.9,152.8 L93.6,153.6 L99.3,154.9 L105.1,156.6 L110.8,158.7 L116.5,161.3 L122.2,164.3 L128.0,167.7 L133.7,171.4 L139.4,175.4 L145.1,179.6 L150.9,184.0 L156.6,188.5 L162.3,193.0 L168.0,197.6 L173.8,202.0 L179.5,206.4 L185.2,210.5 L190.9,214.5 L196.7,218.2 L202.4,221.6 L208.1,224.7 L213.8,227.5 L219.6,230.0 L225.3,232.2 L231.0,234.0 L236.7,235.6 L242.5,236.8 L248.2,237.8 L253.9,238.5 L259.6,239.0 L265.4,239.3 L271.1,239.4 L276.8,239.4 L282.5,239.3 L288.3,239.2 L294.0,239.0 L299.7,238.8 L305.4,238.6 L311.2,238.4 L316.9,238.3 L322.6,238.3 L328.3,238.4 L334.0,238.6 L339.8,238.9 L345.5,239.3 L351.2,239.8 L356.9,240.4 L362.7,241.1 L368.4,241.9 L374.1,242.8 L379.8,243.7 L385.6,244.7 L391.3,245.7 L397.0,246.8 L402.7,247.9 L408.5,248.9 L414.2,250.0 L419.9,251.0 L425.6,252.0 L431.4,253.0 L437.1,253.8 L442.8,254.7 L448.5,255.4 L454.3,256.1 L460.0,256.7 L465.7,257.2 L471.4,257.6 L477.2,258.0 L482.9,258.3 L488.6,258.5 L494.3,258.7 L500.1,258.8 L505.8,258.9 L511.5,258.9 L517.2,258.9 L523.0,258.9 L528.7,258.9 L534.4,258.8 L540.1,258.8 L545.9,258.7 L551.6,258.7 L557.3,258.7 L563.0,258.7 L568.8,258.7 L574.5,258.7 L580.2,258.8\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"1.8\"/>\n  <path d=\"M65.0,153.4 L69.7,148.9 L74.4,145.3 L79.1,142.9 L83.7,141.9 L88.4,142.7 L93.1,145.1 L97.8,149.2 L102.5,154.7 L107.2,161.3 L111.8,168.8 L116.5,176.7 L121.2,184.7 L125.9,192.3 L130.6,199.3 L135.3,205.3 L139.9,210.1 L144.6,213.6 L149.3,215.8 L154.0,216.8 L158.7,216.6 L163.4,215.4 L168.0,213.6 L172.7,211.3 L177.4,208.8 L182.1,206.5 L186.8,204.5 L191.5,203.2 L196.1,202.5 L200.8,202.7 L205.5,203.8 L210.2,205.7 L214.9,208.4 L219.6,211.6 L224.2,215.4 L228.9,219.4 L233.6,223.4 L238.3,227.3 L243.0,230.9 L247.7,234.1 L252.3,236.7 L257.0,238.6 L261.7,239.9 L266.4,240.5 L271.1,240.5 L275.8,240.0 L280.4,239.1 L285.1,238.0 L289.8,236.7 L294.5,235.5 L299.2,234.5 L303.9,233.7 L308.5,233.3 L313.2,233.3 L317.9,233.8 L322.6,234.7 L327.3,235.9 L332.0,237.5 L336.7,239.4 L341.3,241.4 L346.0,243.5 L350.7,245.5 L355.4,247.4 L360.1,249.0 L364.8,250.4 L369.4,251.4 L374.1,252.1 L378.8,252.5 L383.5,252.6 L388.2,252.4 L392.9,251.9 L397.5,251.4 L402.2,250.8 L406.9,250.1 L411.6,249.6 L416.3,249.2 L421.0,248.9 L425.6,248.9 L430.3,249.1 L435.0,249.5 L439.7,250.1 L444.4,250.9 L449.1,251.8 L453.7,252.8 L458.4,253.9 L463.1,254.9 L467.8,255.9 L472.5,256.7 L477.2,257.4 L481.8,258.0 L486.5,258.4 L491.2,258.6 L495.9,258.7 L500.6,258.6 L505.3,258.4 L509.9,258.1 L514.6,257.8 L519.3,257.5 L524.0,257.2 L528.7,257.0 L533.4,256.9 L538.0,256.8 L542.7,256.9 L547.4,257.1 L552.1,257.4 L556.8,257.7 L561.5,258.2 L566.1,258.7 L570.8,259.2 L575.5,259.8 L580.2,260.3\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"1.8\"/>\n  <path d=\"M65.0,153.4 L71.4,157.6 L77.9,161.7 L84.3,165.6 L90.8,169.3 L97.2,172.9 L103.6,176.4 L110.1,179.8 L116.5,183.0 L123.0,186.1 L129.4,189.1 L135.8,191.9 L142.3,194.7 L148.7,197.3 L155.2,199.9 L161.6,202.4 L168.0,204.7 L174.5,207.0 L180.9,209.2 L187.4,211.3 L193.8,213.3 L200.2,215.3 L206.7,217.2 L213.1,219.0 L219.6,220.7 L226.0,222.4 L232.4,224.0 L238.9,225.5 L245.3,227.0 L251.8,228.5 L258.2,229.8 L264.6,231.2 L271.1,232.4 L277.5,233.7 L284.0,234.9 L290.4,236.0 L296.8,237.1 L303.3,238.1 L309.7,239.2 L316.2,240.1 L322.6,241.1 L329.0,242.0 L335.5,242.8 L341.9,243.7 L348.4,244.5 L354.8,245.3 L361.2,246.0 L367.7,246.7 L374.1,247.4 L380.6,248.1 L387.0,248.7 L393.4,249.3 L399.9,249.9 L406.3,250.5 L412.8,251.0 L419.2,251.6 L425.6,252.1 L432.1,252.6 L438.5,253.0 L445.0,253.5 L451.4,253.9 L457.8,254.3 L464.3,254.7 L470.7,255.1 L477.2,255.5 L483.6,255.9 L490.0,256.2 L496.5,256.5 L502.9,256.9 L509.4,257.2 L515.8,257.5 L522.2,257.7 L528.7,258.0 L535.1,258.3 L541.6,258.5 L548.0,258.8 L554.4,259.0 L560.9,259.2 L567.3,259.5 L573.8,259.7 L580.2,259.9\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n  <text x=\"375\" y=\"65\" font-size=\"15\" fill=\"#dc2626\">enveloppe ±φ(t) intégrable</text>\n  <text x=\"365\" y=\"92\" font-size=\"15\" fill=\"#1d4ed8\">limite f(t)</text>\n  <text x=\"330\" y=\"120\" font-size=\"15\" fill=\"#f59e0b\">f₁(t)</text>\n  <text x=\"385\" y=\"140\" font-size=\"15\" fill=\"#10b981\">f₂(t)</text>\n  <text x=\"582\" y=\"288\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">t</text>\n  <text x=\"78\" y=\"48\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">y</text>\n  <text x=\"180\" y=\"315\" font-size=\"15\" fill=\"#1e293b\">Pour tout n et tout t : |fₙ(t)| ≤ φ(t), et fₙ(t) → f(t)</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Exemples et contre-exemples",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Limite de $\\int_0^n(1-t/n)^n\\,\\mathrm{d}t$",
+              "statement": "Déterminer la limite de $\\int_0^n\\left(1-\\dfrac{t}{n}\\right)^n\\mathrm{d}t$ quand $n\\to+\\infty$.",
+              "solution": "Prolongeons $f_n$ par $0$ sur $]n,+\\infty[$ : $f_n(t)=\\left(1-\\frac tn\\right)^n\\mathbf{1}_{[0,n]}(t)$. Pour $t\\ge0$ fixé, $f_n(t)\\to e^{-t}$ quand $n\\to+\\infty$. Pour $n\\ge1$ et $t\\in[0,n]$, $\\ln\\left(1-\\frac tn\\right)\\le-\\frac tn$, donc $f_n(t)\\le e^{-t}$ ; pour $t>n$, $f_n(t)=0\\le e^{-t}$. La suite est donc dominée par $e^{-t}$, intégrable sur $[0,+\\infty[$. Par convergence dominée,\n$$\\lim_{n\\to+\\infty}\\int_0^n\\left(1-\\frac tn\\right)^n\\mathrm{d}t=\\int_0^{+\\infty}e^{-t}\\,\\mathrm{d}t=1.$$\nOn pouvait aussi calculer directement $\\int_0^n(1-t/n)^n\\mathrm{d}t=\\frac{n}{n+1}\\to1$."
+            },
+            {
+              "type": "example",
+              "title": "Une domination par $e^{-t}$",
+              "statement": "Montrer que $\\lim_{n\\to+\\infty}\\int_0^{+\\infty}\\left(1+\\dfrac tn\\right)^n e^{-2t}\\,\\mathrm{d}t=1$.",
+              "solution": "Posons $f_n(t)=\\left(1+\\frac tn\\right)^n e^{-2t}$. Pour $t\\ge0$, $\\ln(1+t/n)\\le t/n$, donc $\\left(1+\\frac tn\\right)^n\\le e^t$, d'où $0\\le f_n(t)\\le e^{-t}$. La fonction $e^{-t}$ est intégrable sur $[0,+\\infty[$. Pour $t$ fixé, $f_n(t)\\to e^t e^{-2t}=e^{-t}$. Le théorème de convergence dominée donne $\\int_0^{+\\infty}f_n(t)\\,\\mathrm{d}t\\to\\int_0^{+\\infty}e^{-t}\\,\\mathrm{d}t=1$."
+            },
+            {
+              "type": "example",
+              "title": "Puissances de $\\sin$",
+              "statement": "Montrer que $\\lim_{n\\to+\\infty}\\int_0^{\\pi/2}\\sin^n t\\,\\mathrm{d}t=0$.",
+              "solution": "Travaillons sur $I=[0,\\pi/2[$. Pour tout $t\\in I$, $0\\le\\sin t<1$, donc $\\sin^n t\\to0$. De plus $|\\sin^n t|\\le1$, et la constante $1$ est intégrable sur l'intervalle borné $I$. Par convergence dominée, $\\int_0^{\\pi/2}\\sin^n t\\,\\mathrm{d}t=\\int_I\\sin^n t\\,\\mathrm{d}t\\to0$."
+            },
+            {
+              "type": "counterexample",
+              "title": "Sans domination, l'échange peut échouer",
+              "content": "Sur $I=[0,1]$, posons $f_n(t)=n$ si $0<t\\le1/n$, $f_n(t)=0$ si $t>1/n$, et $f_n(0)=0$. Chaque $f_n$ est continue par morceaux, et $f_n(t)\\to0$ pour tout $t\\in[0,1]$. Pourtant $\\int_0^1 f_n(t)\\,\\mathrm{d}t=1$ pour tout $n$, tandis que $\\int_0^1 0\\,\\mathrm{d}t=0$. Il n'existe pas de fonction intégrable $\\varphi$ dominant $f_n$ : pour $t>0$, $\\sup_n f_n(t)\\sim\\frac1t$, non intégrable en $0$."
+            },
+            {
+              "type": "warning",
+              "title": "Domination indépendante de $n$",
+              "content": "L'hypothèse de domination ne doit pas être remplacée par « pour chaque $n$, il existe $\\varphi_n$ intégrable ». La fonction majorante doit être **unique et indépendante de $n$**, faute de quoi la masse de $f_n$ peut se concentrer sur des ensembles de plus en plus petits, comme le montre le contre-exemple précédent."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Convergence en moyenne",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Convergence $L^1$ sous domination",
+              "content": "Sous les hypothèses du théorème 1,\n$$\\lim_{n\\to+\\infty}\\int_I|f_n(t)-f(t)|\\,\\mathrm{d}t=0.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "On a vu que $|f|\\le\\varphi$, donc $|f_n-f|\\le|f_n|+|f|\\le2\\varphi$ : la suite $g_n=|f_n-f|$ est dominée par $2\\varphi$, qui est intégrable. Comme $g_n\\to0$ simplement, le théorème 1 appliqué à $(g_n)$ donne $\\int_I g_n\\to\\int_I0=0$."
+            },
+            {
+              "type": "remark",
+              "title": "Conséquences",
+              "content": "En particulier $\\left|\\int_I f_n-\\int_I f\\right|\\le\\int_I|f_n-f|\\to0$. La convergence en moyenne est strictement plus forte que la convergence des intégrales : cette dernière ne contrôle que la différence des aires algébriques, pas celle des fonctions."
+            },
+            {
+              "type": "example",
+              "title": "Un paramètre au voisinage de $0$",
+              "statement": "Montrer que $\\lim_{n\\to+\\infty}\\int_0^{+\\infty}\\dfrac{e^{-nt}}{1+t^2}\\,\\mathrm{d}t=0$.",
+              "solution": "Travaillons sur $I=]0,+\\infty[$. Pour tout $t>0$, $\\frac{e^{-nt}}{1+t^2}\\to0$. De plus $\\left|\\frac{e^{-nt}}{1+t^2}\\right|\\le\\frac{1}{1+t^2}$, qui est intégrable sur $]0,+\\infty[$ par comparaison avec $t^{-2}$ en $+\\infty$ (et prolongeable par continuité en $0$). La fonction limite est nulle, donc par convergence dominée l'intégrale tend vers $0$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Intégration terme à terme",
+      "intro": "On transpose la convergence dominée aux séries de fonctions : on intègre la somme en sommant les intégrales, d'abord dans le cas positif, puis dans le cas complexe sous une hypothèse de sommabilité des normes $L^1$.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Cas des fonctions positives",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Intégration terme à terme (positif)",
+              "content": "Soit $(f_n)$ une suite de fonctions continues par morceaux, positives et intégrables sur $I$, telle que la série $\\sum f_n$ converge simplement sur $I$ vers une fonction $S$ continue par morceaux. Alors, dans $[0,+\\infty]$,\n$$\\int_I\\left(\\sum_{n=0}^{+\\infty}f_n(t)\\right)\\mathrm{d}t=\\sum_{n=0}^{+\\infty}\\int_I f_n(t)\\,\\mathrm{d}t.$$\nEn particulier $S$ est intégrable sur $I$ si et seulement si $\\sum_{n=0}^{+\\infty}\\int_I f_n<+\\infty$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "La démonstration est hors programme ; elle repose sur le théorème de convergence monotone, conséquence du lemme de Fatou. Les sommes partielles $S_N=\\sum_{n=0}^N f_n$ sont positives, continues par morceaux, intégrables, et vérifient $S_N(t)\\uparrow S(t)$ pour tout $t\\in I$ (car $f_n\\ge0$). Le théorème de convergence monotone donne alors\n$$\\int_I S=\\lim_{N\\to+\\infty}\\int_I S_N=\\lim_{N\\to+\\infty}\\sum_{n=0}^N\\int_I f_n=\\sum_{n=0}^{+\\infty}\\int_I f_n\\in[0,+\\infty].$$\nComme $S$ est à valeurs positives et continue par morceaux, $\\int_I S<+\\infty$ équivaut à l'intégrabilité de $S$, d'où le dernier point."
+            },
+            {
+              "type": "remark",
+              "title": "Lecture pratique",
+              "content": "Pour une série à termes positifs, l'égalité a toujours lieu dans $[0,+\\infty]$ : si la somme des intégrales est finie, alors la somme de la série est intégrable et l'on peut intervertir $\\int$ et $\\sum$ ; si la somme des intégrales diverge, la somme de la série n'est pas intégrable et les deux membres valent $+\\infty$."
+            },
+            {
+              "type": "example",
+              "title": "Une série télescopique",
+              "statement": "Montrer que $\\sum_{n=0}^{+\\infty}\\int_0^1 t^n(1-t)\\,\\mathrm{d}t=\\int_0^1\\left(\\sum_{n=0}^{+\\infty}t^n(1-t)\\right)\\mathrm{d}t=1$.",
+              "solution": "Sur $I=[0,1[$, les fonctions $f_n(t)=t^n(1-t)$ sont positives et continues. Pour $t\\in I$, $\\sum_{n=0}^{+\\infty}t^n(1-t)=1$ (somme géométrique), donc la série converge simplement vers la constante $S=1$, continue et d'intégrale $1$. Par ailleurs $\\int_0^1 t^n(1-t)\\,\\mathrm{d}t=\\frac{1}{n+1}-\\frac{1}{n+2}=\\frac{1}{(n+1)(n+2)}$, et\n$$\\sum_{n=0}^{+\\infty}\\frac{1}{(n+1)(n+2)}=\\lim_{N\\to+\\infty}\\left(1-\\frac{1}{N+2}\\right)=1.$$\nL'égalité du théorème 2 est bien vérifiée."
+            },
+            {
+              "type": "example",
+              "title": "Divergence de part et d'autre",
+              "statement": "Étudier $\\int_0^1\\left(\\sum_{n=0}^{+\\infty}t^n\\right)\\mathrm{d}t$ et $\\sum_{n=0}^{+\\infty}\\int_0^1 t^n\\,\\mathrm{d}t$.",
+              "solution": "Sur $[0,1[$, $\\sum_{n=0}^{+\\infty}t^n=\\frac{1}{1-t}$, non intégrable sur $[0,1[$ puisque $\\int_0^x\\frac{\\mathrm{d}t}{1-t}=-\\ln(1-x)\\to+\\infty$. Par ailleurs $\\int_0^1 t^n\\,\\mathrm{d}t=\\frac{1}{n+1}$, et la série harmonique diverge. Les deux membres valent $+\\infty$ : l'égalité du théorème 2 subsiste dans $[0,+\\infty]$."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Cas complexe avec sommabilité des normes",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Intégration terme à terme (complexe)",
+              "content": "Soit $(f_n)$ une suite de fonctions continues par morceaux et intégrables sur $I$, à valeurs dans $\\mathbb{K}$, telle que la série $\\sum f_n$ converge simplement sur $I$ vers une fonction $S$ continue par morceaux. On suppose\n$$\\sum_{n=0}^{+\\infty}\\int_I|f_n(t)|\\,\\mathrm{d}t<+\\infty.$$\nAlors $S$ est intégrable sur $I$ et\n$$\\int_I\\left(\\sum_{n=0}^{+\\infty}f_n(t)\\right)\\mathrm{d}t=\\sum_{n=0}^{+\\infty}\\int_I f_n(t)\\,\\mathrm{d}t,$$\nla série du membre de droite étant absolument convergente."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "Posons $S_N=\\sum_{n=0}^N f_n$ et $\\Phi=\\sum_{n=0}^{+\\infty}|f_n|$. Le théorème 2 appliqué à la série positive $\\sum|f_n|$ donne, puisque $\\sum_n\\int_I|f_n|<+\\infty$,\n$$\\int_I\\Phi=\\sum_{n=0}^{+\\infty}\\int_I|f_n|<+\\infty,$$\ndonc $\\Phi$ est intégrable sur $I$. Pour tout $N$, $|S_N|\\le\\sum_{n=0}^N|f_n|\\le\\Phi$ ; la suite $(S_N)$ est donc dominée par $\\Phi$, qui est intégrable. Comme $S_N\\to S$ simplement, le théorème de convergence dominée donne $\\int_I S_N\\to\\int_I S$. Or, par linéarité de l'intégrale, $\\int_I S_N=\\sum_{n=0}^N\\int_I f_n$ ; cette somme partielle converge vers $\\sum_{n=0}^{+\\infty}\\int_I f_n$ quand $N\\to+\\infty$. D'où l'égalité annoncée."
+            },
+            {
+              "type": "counterexample",
+              "title": "L'hypothèse de sommabilité est essentielle",
+              "content": "Sur $I=[0,1[$, posons $f_n(t)=nt^{n-1}-(n+1)t^n=\\dfrac{\\mathrm{d}}{\\mathrm{d}t}\\bigl(t^n(1-t)\\bigr)$ pour $n\\ge1$. Chaque $f_n$ est continue et $\\int_0^1 f_n(t)\\,\\mathrm{d}t=\\bigl[t^n(1-t)\\bigr]_0^1=0$. Or $\\sum_{n=1}^N f_n(t)=1-(N+1)t^N\\to1$ pour tout $t\\in[0,1[$, donc $S=1$ et $\\int_0^1 S=1$, tandis que $\\sum_{n\\ge1}\\int_0^1 f_n=0$. Ici $\\int_0^1|f_n(t)|\\,\\mathrm{d}t=2\\frac{n^n}{(n+1)^{n+1}}\\sim\\frac{2}{en}$, donc $\\sum_n\\int_0^1|f_n|=+\\infty$ : l'hypothèse du théorème 3 n'est pas satisfaite."
+            },
+            {
+              "type": "remark",
+              "title": "Condition suffisante et domination",
+              "content": "L'hypothèse $\\sum_n\\int_I|f_n|<+\\infty$ est **suffisante** pour l'intégration terme à terme, mais pas nécessaire. Lorsqu'elle est vérifiée, la somme $\\Phi=\\sum|f_n|$ fournit une fonction dominante intégrable pour les sommes partielles. Dans le cas positif, cette hypothèse est inutile : la convergence monotone suffit."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Version dominée pour les séries",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Intégration terme à terme sous domination des sommes partielles",
+              "content": "Soit $(f_n)$ une suite de fonctions continues par morceaux et intégrables sur $I$, telle que $\\sum f_n$ converge simplement vers $S$ continue par morceaux. On suppose qu'il existe $\\varphi$ positive intégrable sur $I$ telle que\n$$\\left|\\sum_{k=0}^n f_k(t)\\right|\\le\\varphi(t)\\qquad\\text{pour tout }n\\in\\mathbb{N}\\text{ et tout }t\\in I.$$\nAlors $S$ est intégrable sur $I$ et $\\int_I S=\\sum_{n=0}^{+\\infty}\\int_I f_n$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Les sommes partielles $S_n=\\sum_{k=0}^n f_k$ sont continues par morceaux et convergent simplement vers $S$, avec $|S_n|\\le\\varphi$ où $\\varphi$ est intégrable. Le théorème 1 de convergence dominée donne $S$ intégrable et $\\int_I S_n\\to\\int_I S$. Par linéarité, $\\int_I S_n=\\sum_{k=0}^n\\int_I f_k$, donc la série $\\sum_n\\int_I f_n$ converge et a pour somme $\\int_I S$."
+            },
+            {
+              "type": "remark",
+              "title": "Comparaison des deux critères",
+              "content": "Si $\\sum_n\\int_I|f_n|<+\\infty$, alors $\\Phi=\\sum|f_k|$ est intégrable et $\\left|\\sum_{k=0}^n f_k\\right|\\le\\Phi$ : la proposition 2 contient le théorème 3. Elle permet aussi de traiter des séries alternées dont les sommes partielles restent dominées sans que $\\sum\\int|f_n|$ soit finie."
+            },
+            {
+              "type": "illustration",
+              "caption": "Intégration terme à terme des fonctions positives",
+              "description": "Diagramme en barres empilées des aires 1/2, 1/6, 1/12, 1/20, 1/30, dont la somme totale vaut 1.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 330\" width=\"640\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"330\" fill=\"#ffffff\"/>\n  <text x=\"320\" y=\"32\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1e293b\">Somme des aires : fₙ(t) = tⁿ(1 − t) sur [0,1[</text>\n  <g transform=\"translate(100,90)\">\n    <rect x=\"0\" y=\"0\" width=\"210\" height=\"46\" fill=\"#3b82f6\" fill-opacity=\"0.7\" stroke=\"#1d4ed8\"/>\n    <rect x=\"210\" y=\"0\" width=\"70\" height=\"46\" fill=\"#10b981\" fill-opacity=\"0.7\" stroke=\"#047857\"/>\n    <rect x=\"280\" y=\"0\" width=\"35\" height=\"46\" fill=\"#f59e0b\" fill-opacity=\"0.7\" stroke=\"#b45309\"/>\n    <rect x=\"315\" y=\"0\" width=\"21\" height=\"46\" fill=\"#a855f7\" fill-opacity=\"0.7\" stroke=\"#6b21a8\"/>\n    <rect x=\"336\" y=\"0\" width=\"14\" height=\"46\" fill=\"#ec4899\" fill-opacity=\"0.7\" stroke=\"#9d174d\"/>\n    <rect x=\"350\" y=\"0\" width=\"70\" height=\"46\" fill=\"#e2e8f0\" stroke=\"#64748b\" stroke-dasharray=\"4 3\"/>\n    <text x=\"105\" y=\"28\" text-anchor=\"middle\" font-size=\"14\" fill=\"#0f172a\">1/2</text>\n    <text x=\"245\" y=\"28\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">1/6</text>\n    <text x=\"297\" y=\"28\" text-anchor=\"middle\" font-size=\"11\" fill=\"#0f172a\">1/12</text>\n    <text x=\"325\" y=\"28\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">1/20</text>\n    <text x=\"385\" y=\"28\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">reste</text>\n  </g>\n  <text x=\"320\" y=\"175\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1e293b\">∫₀¹ tⁿ(1 − t) dt = 1/((n+1)(n+2))</text>\n  <text x=\"320\" y=\"205\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1e293b\">Σₙ₌₀^∞ 1/((n+1)(n+2)) = 1 = ∫₀¹ 1 dt</text>\n  <rect x=\"150\" y=\"235\" width=\"340\" height=\"58\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"1.4\"/>\n  <text x=\"320\" y=\"259\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e293b\">Les aires des fₙ s'additionnent exactement</text>\n  <text x=\"320\" y=\"281\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e293b\">pour donner l'aire de la somme S = 1.</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Continuité d'une intégrale à paramètres",
+      "intro": "On étudie maintenant $g(x)=\\int_I f(x,t)\\,\\mathrm{d}t$ comme fonction du paramètre $x$, en commençant par la continuité sous hypothèse de domination.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Théorème de continuité sous domination",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Continuité d'une intégrale à paramètres",
+              "content": "Soit $A$ une partie d'un espace vectoriel normé de dimension finie, $I$ un intervalle de $\\mathbb{R}$ et $f:A\\times I\\to\\mathbb{K}$. On suppose :\n1. pour tout $x\\in A$, la fonction $t\\mapsto f(x,t)$ est continue par morceaux sur $I$ et intégrable ;\n2. pour tout $t\\in I$, la fonction $x\\mapsto f(x,t)$ est continue sur $A$ ;\n3. il existe $\\varphi:I\\to\\mathbb{R}^+$ continue par morceaux et intégrable sur $I$ telle que\n$$|f(x,t)|\\le\\varphi(t)\\qquad\\text{pour tout }(x,t)\\in A\\times I.$$\nAlors, pour tout $x\\in A$, l'intégrale $g(x)=\\int_I f(x,t)\\,\\mathrm{d}t$ est bien définie, et la fonction $g$ est continue sur $A$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "L'intégrabilité de $f(x,\\cdot)$ résulte de l'hypothèse 1 (ou de la majoration par $\\varphi$). Montrons la continuité séquentiellement. Soit $x\\in A$ et $(x_n)$ une suite de $A$ de limite $x$. Pour chaque $t\\in I$, $f(x_n,t)\\to f(x,t)$ par l'hypothèse 2. De plus, $|f(x_n,t)|\\le\\varphi(t)$ pour tout $n$ et tout $t$, avec $\\varphi$ intégrable. Le théorème 1 de convergence dominée appliqué à la suite $(t\\mapsto f(x_n,t))$ donne\n$$g(x_n)=\\int_I f(x_n,t)\\,\\mathrm{d}t\\longrightarrow\\int_I f(x,t)\\,\\mathrm{d}t=g(x).$$\nComme $A$ est un espace métrique, la continuité séquentielle équivaut à la continuité : $g$ est continue sur $A$."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Cas d'un segment d'intégration",
+              "content": "Si $I=[a,b]$ est un segment et si $f:A\\times[a,b]\\to\\mathbb{K}$ est continue sur $A\\times[a,b]$, alors $g(x)=\\int_a^b f(x,t)\\,\\mathrm{d}t$ est définie et continue sur $A$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "Fixons $x\\in A$ et une suite $x_n\\to x$ dans $A$. L'ensemble $K=\\{x\\}\\cup\\{x_n:n\\in\\mathbb{N}\\}$ est compact dans $\\mathbb{R}^d$ (ou l'espace vectoriel de dimension finie ambiant). La fonction $f$ étant continue sur le compact $K\\times[a,b]$, elle y est bornée : il existe $M\\ge0$ tel que $|f(x_n,t)|\\le M$ pour tout $n$ et tout $t\\in[a,b]$. La fonction constante $M$ est intégrable sur le segment $[a,b]$. Pour chaque $t$, $f(x_n,t)\\to f(x,t)$ par continuité de $f$ en $(x,t)$. Le théorème de convergence dominée donne donc $g(x_n)\\to g(x)$, d'où la continuité de $g$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Continuité d'une intégrale à paramètre : familles de courbes dominées",
+              "description": "Trois courbes t ↦ f(x,t) pour x₁, x₂ et x₀, toutes contenues sous une même courbe φ(t) intégrable ; quand x tend vers x₀, les intégrales convergent.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 330\" width=\"640\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"330\" fill=\"#ffffff\"/>\n  <line x1=\"65\" y1=\"265\" x2=\"600\" y2=\"265\" stroke=\"#334155\" stroke-width=\"1.7\"/>\n  <line x1=\"65\" y1=\"265\" x2=\"65\" y2=\"35\" stroke=\"#334155\" stroke-width=\"1.7\"/>\n  <path d=\"M65.0,116.8 L72.4,123.2 L79.7,129.3 L87.1,135.1 L94.4,140.7 L101.8,146.1 L109.2,151.2 L116.5,156.1 L123.9,160.8 L131.2,165.3 L138.6,169.6 L146.0,173.7 L153.3,177.6 L160.7,181.4 L168.0,185.0 L175.4,188.4 L182.8,191.7 L190.1,194.9 L197.5,197.9 L204.8,200.8 L212.2,203.5 L219.6,206.2 L226.9,208.7 L234.3,211.1 L241.6,213.4 L249.0,215.7 L256.4,217.8 L263.7,219.8 L271.1,221.8 L278.4,223.6 L285.8,225.4 L293.2,227.1 L300.5,228.7 L307.9,230.3 L315.2,231.8 L322.6,233.2 L330.0,234.6 L337.3,235.9 L344.7,237.2 L352.0,238.4 L359.4,239.5 L366.8,240.6 L374.1,241.7 L381.5,242.7 L388.8,243.6 L396.2,244.5 L403.6,245.4 L410.9,246.3 L418.3,247.1 L425.6,247.8 L433.0,248.6 L440.4,249.3 L447.7,250.0 L455.1,250.6 L462.4,251.2 L469.8,251.8 L477.2,252.4 L484.5,252.9 L491.9,253.5 L499.2,253.9 L506.6,254.4 L514.0,254.9 L521.3,255.3 L528.7,255.7 L536.0,256.1 L543.4,256.5 L550.8,256.9 L558.1,257.2 L565.5,257.6 L572.8,257.9 L580.2,258.2\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"7 5\"/>\n  <path d=\"M65.0,175.3 L70.4,175.9 L75.8,176.6 L81.3,177.3 L86.7,178.1 L92.1,179.1 L97.5,180.1 L103.0,181.3 L108.4,182.6 L113.8,184.0 L119.2,185.5 L124.7,187.2 L130.1,188.9 L135.5,190.8 L140.9,192.8 L146.3,194.8 L151.8,197.0 L157.2,199.2 L162.6,201.4 L168.0,203.7 L173.5,206.0 L178.9,208.4 L184.3,210.7 L189.7,213.1 L195.2,215.4 L200.6,217.7 L206.0,219.9 L211.4,222.1 L216.8,224.2 L222.3,226.3 L227.7,228.3 L233.1,230.2 L238.5,232.0 L244.0,233.7 L249.4,235.3 L254.8,236.8 L260.2,238.2 L265.7,239.5 L271.1,240.7 L276.5,241.8 L281.9,242.8 L287.3,243.7 L292.8,244.5 L298.2,245.2 L303.6,245.8 L309.0,246.4 L314.5,246.8 L319.9,247.2 L325.3,247.6 L330.7,247.9 L336.2,248.2 L341.6,248.4 L347.0,248.5 L352.4,248.7 L357.9,248.8 L363.3,248.9 L368.7,249.0 L374.1,249.1 L379.5,249.2 L385.0,249.3 L390.4,249.4 L395.8,249.5 L401.2,249.7 L406.7,249.8 L412.1,250.0 L417.5,250.1 L422.9,250.3 L428.4,250.6 L433.8,250.8 L439.2,251.1 L444.6,251.3 L450.0,251.7 L455.5,252.0 L460.9,252.3 L466.3,252.7 L471.7,253.0 L477.2,253.4 L482.6,253.8 L488.0,254.2 L493.4,254.6 L498.9,255.0 L504.3,255.4 L509.7,255.8 L515.1,256.3 L520.5,256.7 L526.0,257.0 L531.4,257.4 L536.8,257.8 L542.2,258.2 L547.7,258.5 L553.1,258.9 L558.5,259.2 L563.9,259.5 L569.4,259.8 L574.8,260.0 L580.2,260.3\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"1.9\"/>\n  <path d=\"M65.0,197.1 L69.9,198.7 L74.8,199.8 L79.7,200.5 L84.6,200.8 L89.5,200.9 L94.4,200.6 L99.3,200.2 L104.3,199.7 L109.2,199.1 L114.1,198.5 L119.0,197.9 L123.9,197.4 L128.8,197.0 L133.7,196.8 L138.6,196.7 L143.5,196.9 L148.4,197.3 L153.3,198.0 L158.2,198.9 L163.1,200.0 L168.0,201.4 L172.9,203.0 L177.9,204.8 L182.8,206.8 L187.7,208.9 L192.6,211.2 L197.5,213.5 L202.4,216.0 L207.3,218.5 L212.2,220.9 L217.1,223.4 L222.0,225.8 L226.9,228.2 L231.8,230.4 L236.7,232.5 L241.6,234.5 L246.5,236.3 L251.5,237.9 L256.4,239.4 L261.3,240.6 L266.2,241.7 L271.1,242.7 L276.0,243.4 L280.9,244.0 L285.8,244.4 L290.7,244.7 L295.6,244.9 L300.5,245.0 L305.4,244.9 L310.3,244.9 L315.2,244.7 L320.1,244.5 L325.1,244.3 L330.0,244.2 L334.9,244.0 L339.8,243.8 L344.7,243.7 L349.6,243.7 L354.5,243.7 L359.4,243.8 L364.3,243.9 L369.2,244.2 L374.1,244.5 L379.0,244.8 L383.9,245.3 L388.8,245.8 L393.7,246.4 L398.7,247.0 L403.6,247.7 L408.5,248.5 L413.4,249.2 L418.3,250.0 L423.2,250.7 L428.1,251.5 L433.0,252.3 L437.9,253.0 L442.8,253.7 L447.7,254.4 L452.6,255.1 L457.5,255.7 L462.4,256.2 L467.3,256.7 L472.3,257.1 L477.2,257.5 L482.1,257.8 L487.0,258.1 L491.9,258.3 L496.8,258.5 L501.7,258.6 L506.6,258.7 L511.5,258.7 L516.4,258.7 L521.3,258.7 L526.2,258.7 L531.1,258.6 L536.0,258.6 L540.9,258.5 L545.9,258.5 L550.8,258.4 L555.7,258.4 L560.6,258.3 L565.5,258.3 L570.4,258.3 L575.3,258.4 L580.2,258.4\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"1.9\"/>\n  <path d=\"M65.0,175.3 L71.4,178.4 L77.9,181.4 L84.3,184.2 L90.8,187.0 L97.2,189.7 L103.6,192.3 L110.1,194.8 L116.5,197.2 L123.0,199.5 L129.4,201.8 L135.8,204.0 L142.3,206.1 L148.7,208.1 L155.2,210.0 L161.6,211.9 L168.0,213.8 L174.5,215.5 L180.9,217.2 L187.4,218.9 L193.8,220.5 L200.2,222.0 L206.7,223.5 L213.1,224.9 L219.6,226.3 L226.0,227.6 L232.4,228.9 L238.9,230.1 L245.3,231.3 L251.8,232.5 L258.2,233.6 L264.6,234.7 L271.1,235.7 L277.5,236.7 L284.0,237.7 L290.4,238.6 L296.8,239.6 L303.3,240.4 L309.7,241.3 L316.2,242.1 L322.6,242.9 L329.0,243.6 L335.5,244.4 L341.9,245.1 L348.4,245.8 L354.8,246.4 L361.2,247.1 L367.7,247.7 L374.1,248.3 L380.6,248.9 L387.0,249.4 L393.4,249.9 L399.9,250.5 L406.3,251.0 L412.8,251.4 L419.2,251.9 L425.6,252.4 L432.1,252.8 L438.5,253.2 L445.0,253.6 L451.4,254.0 L457.8,254.4 L464.3,254.8 L470.7,255.1 L477.2,255.5 L483.6,255.8 L490.0,256.1 L496.5,256.4 L502.9,256.7 L509.4,257.0 L515.8,257.3 L522.2,257.5 L528.7,257.8 L535.1,258.0 L541.6,258.3 L548.0,258.5 L554.4,258.7 L560.9,258.9 L567.3,259.1 L573.8,259.4 L580.2,259.5\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/>\n  <text x=\"360\" y=\"78\" font-size=\"15\" fill=\"#dc2626\">φ(t) : domination uniforme en x</text>\n  <text x=\"360\" y=\"105\" font-size=\"15\" fill=\"#1d4ed8\">t ↦ f(x₀, t)</text>\n  <text x=\"365\" y=\"132\" font-size=\"15\" fill=\"#f59e0b\">t ↦ f(x₁, t)</text>\n  <text x=\"365\" y=\"158\" font-size=\"15\" fill=\"#10b981\">t ↦ f(x₂, t)</text>\n  <text x=\"583\" y=\"288\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">t</text>\n  <text x=\"78\" y=\"48\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">y</text>\n  <text x=\"160\" y=\"315\" font-size=\"15\" fill=\"#1e293b\">x₁ → x₀ ⇒ g(x₁) = ∫ f(x₁,t) dt → ∫ f(x₀,t) dt = g(x₀)</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Exemples et situations critiques",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Domaine de continuité",
+              "statement": "Montrer que $g(x)=\\int_0^{+\\infty}\\dfrac{e^{-xt}}{1+t^2}\\,\\mathrm{d}t$ est définie et continue sur $[0,+\\infty[$.",
+              "solution": "Pour $x\\ge0$ et $t\\ge0$, $0\\le e^{-xt}\\le1$, donc $\\left|\\dfrac{e^{-xt}}{1+t^2}\\right|\\le\\dfrac{1}{1+t^2}$, qui est intégrable sur $[0,+\\infty[$ (équivalent à $1/t^2$ en $+\\infty$). Pour chaque $t\\ge0$, $x\\mapsto\\dfrac{e^{-xt}}{1+t^2}$ est continue sur $[0,+\\infty[$ ; pour chaque $x\\ge0$, $t\\mapsto\\dfrac{e^{-xt}}{1+t^2}$ est continue par morceaux (continue) et intégrable. Le théorème 4 s'applique avec $A=[0,+\\infty[$ et $\\varphi(t)=\\dfrac{1}{1+t^2}$ : $g$ est continue sur $[0,+\\infty[$. En particulier, quand $x\\to0^+$, $g(x)\\to g(0)=\\int_0^{+\\infty}\\dfrac{\\mathrm{d}t}{1+t^2}=\\dfrac{\\pi}{2}$."
+            },
+            {
+              "type": "counterexample",
+              "title": "Une domination impossible et une limite discontinue",
+              "content": "Soit $f(x,t)=x e^{-xt}$ sur $A\\times I=[0,+\\infty[^2$. Pour chaque $t\\ge0$, $x\\mapsto x e^{-xt}$ est continue sur $A$. Pour $x>0$, $\\int_0^{+\\infty} x e^{-xt}\\,\\mathrm{d}t=1$, tandis que pour $x=0$, l'intégrande est identiquement nulle, donc $g(0)=0$. Ainsi $g$ n'est pas continue en $0$. Pourtant, pour chaque $x\\ge0$, $t\\mapsto x e^{-xt}$ est continue et intégrable sur $[0,+\\infty[$. Ce qui manque est l'hypothèse 3 : $\\sup_{x\\ge0} x e^{-xt}=\\dfrac{1}{et}$, fonction non intégrable au voisinage de $0$."
+            },
+            {
+              "type": "warning",
+              "title": "Domination uniforme en $x$",
+              "content": "Il faut impérativement une majoration $|f(x,t)|\\le\\varphi(t)$ valable pour **tout** $x\\in A$ avec une même fonction $\\varphi$ intégrable. Sur un domaine $A$ non compact, cette domination globale peut être remplacée par une domination locale au voisinage de chaque point de $A$, car la continuité est une propriété locale."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Domination locale et méthode",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Continuité sous domination locale",
+              "content": "Soit $f:A\\times I\\to\\mathbb{K}$ telle que, pour tout $x\\in A$, $t\\mapsto f(x,t)$ est continue par morceaux et intégrable sur $I$, et pour tout $t\\in I$, $x\\mapsto f(x,t)$ est continue sur $A$. On suppose que pour chaque $x_0\\in A$, il existe un voisinage $V$ de $x_0$ dans $A$ et une fonction $\\varphi_V:I\\to\\mathbb{R}^+$ continue par morceaux et intégrable sur $I$ tels que\n$$|f(x,t)|\\le\\varphi_V(t)\\qquad\\text{pour tout }(x,t)\\in V\\times I.$$\nAlors $g:x\\mapsto\\int_I f(x,t)\\,\\mathrm{d}t$ est continue sur $A$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "Soit $x_0\\in A$ et $V$ un voisinage de $x_0$ comme dans l'énoncé. Pour toute suite $(x_n)$ de $A$ tendant vers $x_0$, on a $x_n\\in V$ pour $n$ assez grand, et l'on peut appliquer le théorème 4 sur $V$ (la restriction de $g$ à $V$ est continue). On obtient $g(x_n)\\to g(x_0)$. La continuité en $x_0$ est donc établie, et par arbitraire de $x_0$, $g$ est continue sur $A$."
+            },
+            {
+              "type": "example",
+              "title": "Domination sur un compact du paramètre",
+              "statement": "Montrer que $g(x)=\\int_0^1\\dfrac{\\mathrm{d}t}{x+t}$ est continue sur $]0,+\\infty[$ et expliciter $g(x)$.",
+              "solution": "Fixons $x_0>0$. Sur le voisinage $V=[x_0/2,2x_0]\\subset\\,]0,+\\infty[$, on a pour $x\\in V$ et $t\\in[0,1]$ :\n$$\\left|\\frac{1}{x+t}\\right|\\le\\frac{1}{x_0/2}=\\frac{2}{x_0},$$\nconstante intégrable sur $[0,1]$ (segment). La proposition 3 donne la continuité de $g$ sur $]0,+\\infty[$. De plus, pour $x>0$,\n$$g(x)=\\bigl[\\ln(x+t)\\bigr]_0^1=\\ln(x+1)-\\ln x=\\ln\\!\\left(1+\\frac1x\\right).$$\nOn ne peut pas prolonger $g$ par continuité en $0$ : $g(x)\\to+\\infty$ quand $x\\to0^+$."
+            },
+            {
+              "type": "method",
+              "title": "Montrer la continuité de $g$",
+              "content": "1. **Domaine** : déterminer l'ensemble $A$ des $x$ pour lesquels $f(x,\\cdot)$ est intégrable sur $I$.\n2. **Continuité en $x$** : vérifier que $x\\mapsto f(x,t)$ est continue sur $A$ pour chaque $t$ fixé.\n3. **Domination** : majorer $|f(x,t)|$ par une fonction $\\varphi(t)$ intégrable indépendante de $x$ ; si $A$ n'est pas compact, travailler sur un voisinage de chaque $x_0$ (souvent un compact de $A$).\n4. **Conclusion** : appliquer le théorème 4 ou la proposition 3. Pour une limite en une borne de $A$, utiliser $g(x_n)\\to g(x)$ avec une suite adaptée."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Dérivabilité sous le signe intégral",
+      "intro": "Sous une hypothèse de domination portant sur la dérivée partielle par rapport au paramètre, on peut dériver $g(x)=\\int_I f(x,t)\\,\\mathrm{d}t$, puis étendre au degré $k$.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Dérivée première",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Dérivabilité $\\mathcal{C}^1$ sous domination",
+              "content": "Soit $A$ un intervalle de $\\mathbb{R}$, $I$ un intervalle de $\\mathbb{R}$ et $f:A\\times I\\to\\mathbb{K}$. On suppose :\n1. pour tout $x\\in A$, $t\\mapsto f(x,t)$ est continue par morceaux et intégrable sur $I$ ;\n2. pour tout $t\\in I$, $x\\mapsto f(x,t)$ est de classe $\\mathcal{C}^1$ sur $A$, et $x\\mapsto\\partial_1 f(x,t)$ est continue sur $A$ ;\n3. pour tout $x\\in A$, $t\\mapsto\\partial_1 f(x,t)$ est continue par morceaux sur $I$ ;\n4. il existe $\\varphi:I\\to\\mathbb{R}^+$ continue par morceaux et intégrable sur $I$ telle que\n$$|\\partial_1 f(x,t)|\\le\\varphi(t)\\qquad\\text{pour tout }(x,t)\\in A\\times I.$$\nAlors $g(x)=\\int_I f(x,t)\\,\\mathrm{d}t$ est de classe $\\mathcal{C}^1$ sur $A$ et\n$$g'(x)=\\int_I \\partial_1 f(x,t)\\,\\mathrm{d}t\\qquad\\text{pour tout }x\\in A.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "Fixons $x\\in A$ et considérons une suite $(h_n)$ de réels non nuls tendant vers $0$, avec $x+h_n\\in A$. Posons, pour $t\\in I$,\n$$q_n(t)=\\frac{f(x+h_n,t)-f(x,t)}{h_n}-\\partial_1 f(x,t).$$\nPar le point 2, $q_n(t)\\to0$ pour chaque $t\\in I$. L'inégalité des accroissements finis appliquée à la fonction $\\xi\\mapsto f(\\xi,t)$ sur l'intervalle d'extrémités $x$ et $x+h_n$ donne\n$$\\left|\\frac{f(x+h_n,t)-f(x,t)}{h_n}\\right|\\le\\sup_{\\xi}\\left|\\partial_1 f(\\xi,t)\\right|\\le\\varphi(t),$$\ndonc $|q_n(t)|\\le2\\varphi(t)$ pour tout $t\\in I$. Comme $q_n$ est continue par morceaux et dominée par $2\\varphi$ intégrable, le théorème de convergence dominée appliqué à $(q_n)$ donne $\\int_I q_n(t)\\,\\mathrm{d}t\\to0$. Or\n$$\\frac{g(x+h_n)-g(x)}{h_n}=\\int_I\\frac{f(x+h_n,t)-f(x,t)}{h_n}\\,\\mathrm{d}t\\longrightarrow\\int_I\\partial_1 f(x,t)\\,\\mathrm{d}t.$$\nCette limite est indépendante de la suite $(h_n)$ : $g$ est dérivable en $x$ et $g'(x)=\\int_I\\partial_1 f(x,t)\\,\\mathrm{d}t$. Enfin, la fonction $x\\mapsto\\int_I\\partial_1 f(x,t)\\,\\mathrm{d}t$ est continue sur $A$ par le théorème 4 appliqué à $(x,t)\\mapsto\\partial_1 f(x,t)$ (dominée par $\\varphi$). Ainsi $g$ est $\\mathcal{C}^1$ sur $A$."
+            },
+            {
+              "type": "remark",
+              "title": "Lecture des hypothèses",
+              "content": "La domination de $\\partial_1 f(x,t)$ par $\\varphi(t)$ indépendante de $x$ est l'hypothèse nouvelle essentielle. L'intégrabilité de $f(x,\\cdot)$ pour chaque $x$ reste nécessaire pour que $g(x)$ existe, et la continuité de $x\\mapsto\\partial_1 f(x,t)$ assure celle de $g'$."
+            },
+            {
+              "type": "warning",
+              "title": "Sans domination de la dérivée",
+              "content": "L'hypothèse 4 ne peut pas être omise : le contre-exemple $f(x,t)=x e^{-xt}$ sur $[0,+\\infty[^2$ présente une intégrale $g$ discontinue en $0$, donc non dérivable en $0$, alors que $\\partial_1 f(x,t)=(1-xt)e^{-xt}$ est parfaitement définie pour chaque $(x,t)$. La domination de $\\partial_1 f$ par une fonction intégrable indépendante de $x$ est ce qui empêche la concentration de la dérivée au voisinage de $t=0$."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Extension aux classes $\\mathcal{C}^k$",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Dérivabilité $\\mathcal{C}^k$ sous domination",
+              "content": "Soit $k\\ge1$ un entier. Sous les hypothèses suivantes :\n1. pour tout $x\\in A$, $t\\mapsto f(x,t)$ est continue par morceaux sur $I$ ;\n2. pour tout $t\\in I$, $x\\mapsto f(x,t)$ est de classe $\\mathcal{C}^k$ sur $A$, et pour $0\\le j\\le k$, $x\\mapsto\\partial_1^j f(x,t)$ est continue sur $A$ ;\n3. pour tout $x\\in A$ et tout $j\\in\\{0,\\dots,k-1\\}$, $t\\mapsto\\partial_1^j f(x,t)$ est continue par morceaux et intégrable sur $I$, et $t\\mapsto\\partial_1^k f(x,t)$ est continue par morceaux sur $I$ ;\n4. il existe $\\varphi:I\\to\\mathbb{R}^+$ continue par morceaux et intégrable sur $I$ telle que\n$$|\\partial_1^k f(x,t)|\\le\\varphi(t)\\qquad\\text{pour tout }(x,t)\\in A\\times I,$$\nla fonction $g(x)=\\int_I f(x,t)\\,\\mathrm{d}t$ est de classe $\\mathcal{C}^k$ sur $A$, et pour tout $j\\in\\{0,\\dots,k\\}$,\n$$g^{(j)}(x)=\\int_I \\partial_1^j f(x,t)\\,\\mathrm{d}t.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "Pour $j\\le k-1$, posons $g_j(x)=\\int_I\\partial_1^j f(x,t)\\,\\mathrm{d}t$ (bien définie par l'hypothèse 3) et $g_k(x)=\\int_I\\partial_1^k f(x,t)\\,\\mathrm{d}t$ (bien définie car $|\\partial_1^k f(x,t)|\\le\\varphi(t)$). Montrons d'abord que, pour chaque $j\\le k-1$, la fonction $\\partial_1^j f(\\cdot,t)$ est localement dominée par une fonction intégrable indépendante de $x$. Pour $j=k-1$, l'inégalité des accroissements finis en $x$ donne, pour $x$ dans un voisinage compact $V$ de $x_0\\in A$,\n$$|\\partial_1^{k-1}f(x,t)|\\le|\\partial_1^{k-1}f(x_0,t)|+R\\varphi(t),$$\noù $R=\\sup_{x\\in V}|x-x_0|$ ; le membre de droite est intégrable en $t$ par l'hypothèse 3 et l'intégrabilité de $\\varphi$. On descend ensuite de proche en proche : si $\\partial_1^{j+1}f$ est localement dominée sur $V$, alors\n$$|\\partial_1^j f(x,t)|\\le|\\partial_1^j f(x_0,t)|+R\\,\\psi_V(t)$$\ndominée par une fonction intégrable, car $\\partial_1^j f(x_0,\\cdot)$ est intégrable.\nAppliquons maintenant le théorème 5 à $h=\\partial_1^{k-1}f$ : pour chaque $x$, $h(x,\\cdot)$ est intégrable, $x\\mapsto h(x,t)$ est $\\mathcal{C}^1$ de dérivée $\\partial_1^k f$, et cette dérivée est dominée par $\\varphi$. Donc $g_{k-1}$ est $\\mathcal{C}^1$ et $g_{k-1}'=g_k$. Puis, pour $j=k-2,\\dots,0$, le théorème 5 appliqué localement à $h=\\partial_1^j f$ (dont la dérivée $\\partial_1^{j+1}f$ est localement dominée par une fonction intégrable) montre que $g_j$ est $\\mathcal{C}^1$ sur $A$ de dérivée $g_{j+1}$. Enfin $g_k$ est continue par le théorème 4. Par récurrence, $g=g_0$ est $\\mathcal{C}^k$ et $g^{(j)}=g_j$ pour tout $j\\le k$."
+            },
+            {
+              "type": "remark",
+              "title": "Cas d'un paramètre non compact",
+              "content": "En pratique, on n'établit souvent la domination de $\\partial_1^k f$ que sur un intervalle compact $[a,b]$ du paramètre, ce qui donne la classe $\\mathcal{C}^k$ sur $]a,b[$ pour tout compact ; on conclut alors que $g$ est $\\mathcal{C}^k$ sur tout intervalle ouvert réunion de tels compacts. C'est le cas de la fonction Gamma ci-dessous."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Exemples de régularité",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Transformée de Fourier d'une gaussienne",
+              "statement": "Montrer que $F(x)=\\int_0^{+\\infty} e^{-t^2}\\cos(xt)\\,\\mathrm{d}t$ est de classe $\\mathcal{C}^\\infty$ sur $\\mathbb{R}$ et que, pour tout $k\\in\\mathbb{N}$,\n$$F^{(k)}(x)=\\int_0^{+\\infty} t^k e^{-t^2}\\cos\\!\\left(xt+\\frac{k\\pi}{2}\\right)\\mathrm{d}t.$$",
+              "solution": "Pour tout $k\\ge0$, la dérivée $k$-ième par rapport à $x$ de $e^{-t^2}\\cos(xt)$ est $t^k e^{-t^2}\\cos(xt+\\frac{k\\pi}{2})$. Pour $x\\in\\mathbb{R}$ et $t\\ge0$,\n$$\\left|t^k e^{-t^2}\\cos\\!\\left(xt+\\frac{k\\pi}{2}\\right)\\right|\\le t^k e^{-t^2}.$$\nOr $t^k e^{-t^2}=o(t^{-2})$ en $+\\infty$ (car $t^{k+2}e^{-t^2}\\to0$) et est continue en $0$ : la fonction $t\\mapsto t^k e^{-t^2}$ est donc intégrable sur $[0,+\\infty[$. Le théorème 6 s'applique avec $A=\\mathbb{R}$, $I=[0,+\\infty[$ et $\\varphi(t)=t^k e^{-t^2}$ pour chaque ordre $k$, ce qui donne le résultat pour tout $k$."
+            },
+            {
+              "type": "example",
+              "title": "La fonction Gamma",
+              "statement": "Pour $x>0$, on pose $\\Gamma(x)=\\int_0^{+\\infty} t^{x-1}e^{-t}\\,\\mathrm{d}t$. Montrer que $\\Gamma$ est de classe $\\mathcal{C}^\\infty$ sur $]0,+\\infty[$ et que $\\Gamma(x+1)=x\\Gamma(x)$.",
+              "solution": "Pour $x>0$, $t^{x-1}e^{-t}\\sim t^{x-1}$ en $0$, intégrable car $x-1>-1$, et $t^{x-1}e^{-t}=o(t^{-2})$ en $+\\infty$ : $\\Gamma(x)$ est bien définie. Soit $[a,b]\\subset\\,]0,+\\infty[$ un segment et $k\\in\\mathbb{N}$. La dérivée $k$-ième de $t^{x-1}e^{-t}$ par rapport à $x$ est $(\\ln t)^k t^{x-1}e^{-t}$. Pour $x\\in[a,b]$ et $t>0$ :\n- si $0<t\\le1$, $t^{x-1}\\le t^{a-1}$, donc $|(\\ln t)^k t^{x-1}e^{-t}|\\le|\\ln t|^k t^{a-1}$, intégrable en $0$ car $a>0$ (comparer à $t^{a/2-1}$) ;\n- si $t\\ge1$, $t^{x-1}\\le t^{b-1}$, donc $|(\\ln t)^k t^{x-1}e^{-t}|\\le(\\ln t)^k t^{b-1}e^{-t}$, intégrable en $+\\infty$ car dominé par $C e^{-t/2}$.\nAinsi, sur chaque segment $[a,b]$, la dérivée $k$-ième est dominée par une fonction intégrable indépendante de $x$. Le théorème 6 (appliqué sur $[a,b]$) donne $\\Gamma$ de classe $\\mathcal{C}^\\infty$ sur $]0,+\\infty[$.\nEnfin, pour $x>0$ et $0<\\varepsilon<A$,\n$$\\int_\\varepsilon^A t^x e^{-t}\\,\\mathrm{d}t=\\bigl[-t^x e^{-t}\\bigr]_\\varepsilon^A+x\\int_\\varepsilon^A t^{x-1}e^{-t}\\,\\mathrm{d}t.$$\nQuand $\\varepsilon\\to0^+$ et $A\\to+\\infty$, $\\varepsilon^x\\to0$ (car $x>0$) et $A^x e^{-A}\\to0$, d'où $\\Gamma(x+1)=x\\Gamma(x)$."
+            },
+            {
+              "type": "example",
+              "title": "Dérivée d'une intégrale sur un segment",
+              "statement": "Montrer que $g(x)=\\int_0^1\\arctan(xt)\\,\\mathrm{d}t$ est de classe $\\mathcal{C}^1$ sur $\\mathbb{R}$ et calculer $g'(x)$.",
+              "solution": "Pour $t\\in[0,1]$, $\\partial_x\\arctan(xt)=\\dfrac{t}{1+x^2t^2}$, et\n$$\\left|\\frac{t}{1+x^2t^2}\\right|\\le t\\le1\\qquad\\text{pour tout }x\\in\\mathbb{R}.$$\nLa fonction constante $1$ est intégrable sur le segment $[0,1]$. Les autres hypothèses du théorème 5 sont immédiates (continuité en $x$ et en $t$). Ainsi $g$ est $\\mathcal{C}^1$ sur $\\mathbb{R}$ et\n$$g'(x)=\\int_0^1\\frac{t}{1+x^2t^2}\\,\\mathrm{d}t.$$\nPour $x\\ne0$, cette intégrale vaut $\\left[\\dfrac{\\ln(1+x^2t^2)}{2x^2}\\right]_0^1=\\dfrac{\\ln(1+x^2)}{2x^2}$, tandis que $g'(0)=\\int_0^1 t\\,\\mathrm{d}t=\\dfrac12$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Applications classiques",
+      "intro": "Les théorèmes de convergence dominée et de continuité ou dérivabilité sous le signe intégral permettent de calculer des intégrales et d'étudier des fonctions définies par une intégrale à paramètre. On présente quelques applications représentatives et les rédactions attendues.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Intégrales à paramètre et calculs",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Intégrale à paramètre",
+              "content": "Soit $A$ une partie d'un espace vectoriel normé de dimension finie, $I$ un intervalle de $\\mathbb{R}$ et $f:A\\times I\\to\\mathbb{K}$. Lorsque, pour tout $x\\in A$, la fonction $t\\mapsto f(x,t)$ est continue par morceaux et intégrable sur $I$, on définit la fonction $g:A\\to\\mathbb{K}$ par\n$$g(x)=\\int_I f(x,t)\\,\\mathrm{d}t.$$\nOn dit que $g$ est une **intégrale à paramètre** (de paramètre $x$ et de variable d'intégration $t$). L'étude de $g$ consiste à déterminer son domaine de définition, sa continuité, sa régularité et son comportement aux bornes de $A$."
+            },
+            {
+              "type": "example",
+              "title": "Une intégrale à paramètre calculée par convergence dominée",
+              "statement": "Pour $x\\in\\mathbb{R}$, on pose\n$$F(x)=\\int_0^{+\\infty}e^{-t}\\cos(xt)\\,\\mathrm{d}t.$$\nMontrer que $F$ est définie et continue sur $\\mathbb{R}$, puis calculer $F(x)$.",
+              "solution": "Pour tout $x\\in\\mathbb{R}$ et tout $t\\ge0$, $|e^{-t}\\cos(xt)|\\le e^{-t}$, et $e^{-t}$ est intégrable sur $[0,+\\infty[$. Donc $F(x)$ est bien définie pour tout $x$. Pour chaque $t\\ge0$, $x\\mapsto e^{-t}\\cos(xt)$ est continue sur $\\mathbb{R}$ ; la domination par $e^{-t}$, indépendante de $x$, permet d'appliquer le théorème 4 : $F$ est continue sur $\\mathbb{R}$.\nPour calculer $F(x)$, on peut utiliser l'exponentielle complexe. Pour $x\\in\\mathbb{R}$,\n$$\\int_0^{+\\infty}e^{-(1-ix)t}\\,\\mathrm{d}t=\\lim_{A\\to+\\infty}\\left[\\frac{e^{-(1-ix)t}}{-(1-ix)}\\right]_0^A=\\frac{1}{1-ix}.$$\nEn prenant la partie réelle, puisque $e^{-(1-ix)t}=e^{-t}(\\cos(xt)+i\\sin(xt))$, on obtient\n$$F(x)=\\operatorname{Re}\\!\\left(\\frac{1}{1-ix}\\right)=\\operatorname{Re}\\!\\left(\\frac{1+ix}{1+x^2}\\right)=\\frac{1}{1+x^2}.$$\nOn vérifie directement que $F(0)=\\int_0^{+\\infty}e^{-t}\\,\\mathrm{d}t=1$ et que la formule est cohérente avec la parité de $F$."
+            },
+            {
+              "type": "example",
+              "title": "Continuité de la fonction Gamma sur son domaine",
+              "statement": "Pour $x>0$, on pose $\\Gamma(x)=\\int_0^{+\\infty}t^{x-1}e^{-t}\\,\\mathrm{d}t$. Justifier que $\\Gamma$ est définie et continue sur $]0,+\\infty[$.",
+              "solution": "Fixons $x>0$. Au voisinage de $0$, $t^{x-1}e^{-t}\\sim t^{x-1}$ est intégrable car $x-1>-1$ ; en $+\\infty$, $t^{x-1}e^{-t}=o(t^{-2})$, donc intégrable. Ainsi $\\Gamma(x)$ est bien définie.\nSoit $[a,b]\\subset\\,]0,+\\infty[$ un segment. Pour $x\\in[a,b]$ et $t\\in]0,1]$, $0\\le t^{x-1}\\le t^{a-1}$ et $e^{-t}\\le1$, donc $|t^{x-1}e^{-t}|\\le t^{a-1}$, intégrable sur $]0,1]$. Pour $t\\ge1$, $0\\le t^{x-1}\\le t^{b-1}$ et $e^{-t}\\le e^{-t}$, donc $|t^{x-1}e^{-t}|\\le t^{b-1}e^{-t}$, intégrable sur $[1,+\\infty[$. En posant\n$$\\varphi_{a,b}(t)=\\begin{cases}t^{a-1} & \\text{si }0<t\\le1,\\\\ t^{b-1}e^{-t} & \\text{si }t\\ge1,\\end{cases}$$\non obtient une fonction intégrable sur $]0,+\\infty[$ qui domine $t^{x-1}e^{-t}$ pour tout $x\\in[a,b]$. Pour chaque $t>0$, $x\\mapsto t^{x-1}e^{-t}$ est continue sur $]0,+\\infty[$. Le théorème 4 (ou la proposition 3 pour une domination locale) montre que $\\Gamma$ est continue sur $]0,+\\infty[$. La partie IV montre qu'elle est en fait de classe $\\mathcal{C}^{\\infty}$."
+            },
+            {
+              "type": "method",
+              "title": "Rédiger une étude d'intégrale à paramètre",
+              "content": "Pour étudier $g(x)=\\int_I f(x,t)\\,\\mathrm{d}t$ :\n1. **Domaine** : pour chaque $x$ considéré, vérifier l'intégrabilité de $t\\mapsto f(x,t)$ sur $I$ (comparaison, équivalent, majoration).\n2. **Continuité** : vérifier la continuité de $x\\mapsto f(x,t)$ pour chaque $t$ fixé, puis chercher une majoration $|f(x,t)|\\le\\varphi(t)$ valable pour tout $x$ dans un voisinage (ou sur $A$ tout entier), avec $\\varphi$ intégrable sur $I$.\n3. **Dérivabilité** : vérifier que $x\\mapsto f(x,t)$ est de classe $\\mathcal{C}^1$ pour chaque $t$, puis dominer $\\partial_1 f(x,t)$ par une fonction intégrable indépendante de $x$. La formule $g'(x)=\\int_I\\partial_1 f(x,t)\\,\\mathrm{d}t$ s'applique alors.\n4. **Limite aux bornes** : si la domination est uniforme sur $A$, utiliser la continuité de $g$ sur $A$ pour passer à la limite ; sinon, travailler sur un compact de $A$ ou appliquer le théorème de convergence dominée à une suite bien choisie."
+            },
+            {
+              "type": "illustration",
+              "caption": "Domination uniforme et passage à la limite sous l'intégrale",
+              "description": "Courbe d'une fonction dominante intégrable φ(t) au-dessus des courbes t ↦ |f(x,t)| pour x proche de x₀ ; la domination permet de contrôler l'erreur d'intégration.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 330\" width=\"720\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"330\" fill=\"#ffffff\"/>\n  <line x1=\"80\" y1=\"270\" x2=\"660\" y2=\"270\" stroke=\"#334155\" stroke-width=\"1.7\"/>\n  <line x1=\"80\" y1=\"270\" x2=\"80\" y2=\"40\" stroke=\"#334155\" stroke-width=\"1.7\"/>\n  <path d=\"M80 270 C 180 250, 230 130, 320 150 C 420 172, 470 90, 600 110\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/>\n  <path d=\"M80 270 C 170 260, 240 160, 320 170 C 430 188, 480 110, 600 130\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/>\n  <path d=\"M80 270 C 160 265, 230 190, 320 190 C 420 192, 480 135, 600 150\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/>\n  <text x=\"440\" y=\"80\" font-size=\"15\" fill=\"#dc2626\">φ(t) : majorant intégrable</text>\n  <text x=\"440\" y=\"106\" font-size=\"15\" fill=\"#1d4ed8\">t ↦ |f(x₀, t)|</text>\n  <text x=\"440\" y=\"132\" font-size=\"15\" fill=\"#15803d\">t ↦ |f(x, t)| pour x proche de x₀</text>\n  <text x=\"230\" y=\"310\" font-size=\"15\" fill=\"#334155\">La domination uniforme en x permet de passer à la limite sous ∫.</text>\n  <text x=\"620\" y=\"296\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">t</text>\n  <text x=\"55\" y=\"55\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">y</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Convergence dominée et suites d'intégrales",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Une limite d'intégrales sur un domaine variable",
+              "statement": "Montrer que\n$$\\lim_{n\\to+\\infty}\\int_0^n\\left(1-\\frac{t}{n}\\right)^n e^{-t}\\,\\mathrm{d}t=\\frac12.$$\n",
+              "solution": "Prolongeons l'intégrande par $0$ pour $t>n$ en posant\n$$f_n(t)=\\left(1-\\frac{t}{n}\\right)^n e^{-t}\\mathbf{1}_{[0,n]}(t)\\qquad(t\\ge0).$$\nPour $t\\ge0$ fixé, pour $n\\ge t$, on a $f_n(t)=\\left(1-\\frac{t}{n}\\right)^n e^{-t}\\longrightarrow e^{-t}e^{-t}=e^{-2t}$ quand $n\\to+\\infty$.\nDe plus, pour $n\\ge1$ et $t\\in[0,n]$, l'inégalité $\\ln(1-u)\\le-u$ (pour $u\\in[0,1[$) donne $\\left(1-\\frac{t}{n}\\right)^n\\le e^{-t}$, donc\n$$0\\le f_n(t)\\le e^{-2t}\\qquad\\text{pour tout }t\\ge0.$$\nLa fonction $t\\mapsto e^{-2t}$ est intégrable sur $[0,+\\infty[$. Le théorème de convergence dominée s'applique : la suite $(f_n)$ converge simplement vers $t\\mapsto e^{-2t}$ et est dominée par une fonction intégrable, donc\n$$\\lim_{n\\to+\\infty}\\int_0^n\\left(1-\\frac{t}{n}\\right)^n e^{-t}\\,\\mathrm{d}t=\\int_0^{+\\infty}e^{-2t}\\,\\mathrm{d}t=\\frac12.$$"
+            },
+            {
+              "type": "remark",
+              "title": "Ne pas oublier le prolongement par zéro",
+              "content": "Lorsque le domaine d'intégration dépend de $n$, on se ramène à un intervalle fixe $I$ en prolongeant les fonctions par $0$ en dehors du domaine. Il faut alors vérifier la majoration sur **tout** $I$, y compris sur la partie où la fonction prolongée est nulle. C'est ce qui a été fait ci-dessus avec la majoration $0\\le f_n(t)\\le e^{-2t}$ valable pour tout $t\\ge0$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Sans domination, une bosse peut concentrer toute la masse",
+              "description": "Fonctions en créneaux fₙ(t) = n sur ]0, 1/n] : elles tendent simplement vers 0, mais leur intégrale reste égale à 1, ce qui montre que la domination est indispensable.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 330\" width=\"720\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"330\" fill=\"#ffffff\"/>\n  <line x1=\"70\" y1=\"270\" x2=\"660\" y2=\"270\" stroke=\"#334155\" stroke-width=\"1.7\"/>\n  <line x1=\"70\" y1=\"270\" x2=\"70\" y2=\"40\" stroke=\"#334155\" stroke-width=\"1.7\"/>\n  <rect x=\"72\" y=\"110\" width=\"90\" height=\"160\" fill=\"#3b82f6\" fill-opacity=\"0.35\" stroke=\"#1d4ed8\"/>\n  <rect x=\"164\" y=\"200\" width=\"45\" height=\"70\" fill=\"#3b82f6\" fill-opacity=\"0.25\" stroke=\"#1d4ed8\"/>\n  <path d=\"M70 270 L70 60 L72 60 L72 270 Z\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/>\n  <text x=\"200\" y=\"92\" font-size=\"15\" fill=\"#1d4ed8\">fₙ(t) = n sur ]0, 1/n], aire = 1</text>\n  <text x=\"200\" y=\"120\" font-size=\"15\" fill=\"#334155\">La bosse se concentre en 0 :</text>\n  <text x=\"200\" y=\"146\" font-size=\"15\" fill=\"#334155\">fₙ(t) → 0 pour tout t &gt; 0</text>\n  <text x=\"200\" y=\"172\" font-size=\"15\" fill=\"#334155\">mais ∫ fₙ = 1 pour tout n</text>\n  <text x=\"420\" y=\"62\" font-size=\"15\" fill=\"#dc2626\">aucune fonction intégrable ne domine fₙ</text>\n  <text x=\"618\" y=\"296\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">t</text>\n  <text x=\"48\" y=\"55\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">y</text>\n  <text x=\"110\" y=\"310\" font-size=\"14\" fill=\"#334155\">Il manque la domination : la masse s'échappe vers 0.</text>\n</svg>"
+            },
+            {
+              "type": "warning",
+              "title": "Domination et intégrabilité de la limite",
+              "content": "Le théorème de convergence dominée exige que la limite simple $f$ soit elle-même continue par morceaux sur $I$ ; c'est automatique lorsque les $f_n$ sont continues par morceaux et convergent simplement, mais il faut le mentionner. De même, la fonction dominante $\\varphi$ doit être **intégrable** sur $I$ : une majoration par une constante sur un intervalle de longueur infinie ne suffit pas."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Méthodes et exercices",
+      "intro": "Ce dernier thème rassemble les méthodes de rédaction et trois exercices corrigés qui mobilisent la convergence dominée, la continuité et la dérivabilité sous le signe intégral.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Méthodes",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Appliquer le théorème de convergence dominée",
+              "content": "Pour une suite $(f_n)$ de fonctions continues par morceaux sur un intervalle $I$ :\n1. identifier la limite simple $f(t)=\\lim_{n\\to+\\infty}f_n(t)$ pour chaque $t\\in I$ ;\n2. trouver une fonction $\\varphi\\ge0$, continue par morceaux et intégrable sur $I$, telle que $|f_n(t)|\\le\\varphi(t)$ pour tout $n$ et tout $t\\in I$ (ou à partir d'un certain rang) ;\n3. conclure que $f$ est intégrable et que $\\int_I f_n\\to\\int_I f$.\nLes majorations usuelles sont $|\\sin u|\\le|u|$, $|\\cos u|\\le1$, $\\ln(1+u)\\le u$ pour $u>-1$, $1+u\\le e^u$, et les comparaisons $t^\\alpha e^{-\\beta t}=o(t^{-2})$ en $+\\infty$."
+            },
+            {
+              "type": "method",
+              "title": "Montrer la continuité ou la dérivabilité sous l'intégrale",
+              "content": "On considère $g(x)=\\int_I f(x,t)\\,\\mathrm{d}t$.\n- Pour la continuité : vérifier que $t\\mapsto f(x,t)$ est intégrable pour tout $x$, que $x\\mapsto f(x,t)$ est continue pour tout $t$, et exhiber une domination $|f(x,t)|\\le\\varphi(t)$ avec $\\varphi$ intégrable, valable sur un voisinage de chaque $x_0$ (ou sur $A$ entier).\n- Pour la dérivabilité : vérifier que $x\\mapsto f(x,t)$ est $\\mathcal{C}^1$ sur $A$, que $t\\mapsto f(x,t)$ est intégrable, et dominer $\\partial_1 f(x,t)$ par une fonction intégrable $\\varphi(t)$ indépendante de $x$. Alors $g$ est $\\mathcal{C}^1$ et $g'(x)=\\int_I\\partial_1 f(x,t)\\,\\mathrm{d}t$.\nPour un intervalle de paramètre non compact, on raisonne sur un segment $[a,b]$ arbitraire inclus dans le domaine."
+            },
+            {
+              "type": "warning",
+              "title": "Erreurs fréquentes",
+              "content": "- Écrire $\\lim_n\\int f_n=\\int\\lim_n f_n$ sans avoir vérifié la domination.\n- Utiliser une majoration dépendant de $n$ ou de $x$.\n- Oublier de vérifier l'intégrabilité de la fonction dominante sur $I$ tout entier.\n- Pour la dérivabilité, dominer $f$ mais pas $\\partial_1 f$ : c'est pourtant $\\partial_1 f$ qui doit être dominée.\n- Sur un intervalle non borné, majorer par une constante alors que l'intégrale de la constante diverge."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Limite d'une suite d'intégrales",
+              "statement": "Pour $n\\ge1$, on pose\n$$I_n=\\int_0^1(1-t^2)^n\\,\\mathrm{d}t.$$\nDéterminer $\\lim_{n\\to+\\infty}I_n$.",
+              "solution": "Pour tout $n\\ge1$ et tout $t\\in[0,1]$, on a $0\\le(1-t^2)^n\\le1$. Pour $t\\in[0,1[$, $0<1-t^2<1$, donc $(1-t^2)^n\\to0$ ; pour $t=1$, la valeur est $0$ pour tout $n\\ge1$. La suite de fonctions $(f_n)$ définie par $f_n(t)=(1-t^2)^n$ converge donc simplement vers la fonction nulle sur $[0,1]$ et est dominée par la fonction constante $1$, intégrable sur le segment $[0,1]$. Par le théorème de convergence dominée,\n$$\\lim_{n\\to+\\infty}I_n=\\int_0^1 0\\,\\mathrm{d}t=0.$$\n*Variante.* On peut aussi calculer $I_n$ explicitement à l'aide du changement de variable $t=\\sin\\theta$ et des intégrales de Wallis, puis vérifier que $I_n\\sim\\frac{\\sqrt\\pi}{2\\sqrt n}\\to0$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Continuité et dérivabilité d'une intégrale à paramètre",
+              "statement": "Pour $x\\ge0$, on pose\n$$F(x)=\\int_0^{+\\infty}\\frac{e^{-t}}{1+xt}\\,\\mathrm{d}t.$$\n1. Montrer que $F$ est bien définie et continue sur $[0,+\\infty[$.\n2. Montrer que $F$ est de classe $\\mathcal{C}^1$ sur $[0,+\\infty[$ et donner une expression de $F'(x)$ sous forme d'intégrale.\n3. Étudier le sens de variation de $F$ sur $[0,+\\infty[$.",
+              "solution": "1. Pour $x\\ge0$ et $t\\ge0$, $0<1+xt$ et $0<\\dfrac{e^{-t}}{1+xt}\\le e^{-t}$. La fonction $e^{-t}$ est intégrable sur $[0,+\\infty[$, donc $F(x)$ est bien définie pour tout $x\\ge0$. Pour chaque $t\\ge0$, $x\\mapsto\\dfrac{e^{-t}}{1+xt}$ est continue sur $[0,+\\infty[$. La domination par $e^{-t}$, indépendante de $x$, permet d'appliquer le théorème 4 : $F$ est continue sur $[0,+\\infty[$.\n2. Pour $x\\ge0$ et $t\\ge0$, la fonction $x\\mapsto\\dfrac{e^{-t}}{1+xt}$ est de classe $\\mathcal{C}^1$ (elle est même $\\mathcal{C}^{\\infty}$ sur $]0,+\\infty[$) et\n$$\\partial_x\\left(\\frac{e^{-t}}{1+xt}\\right)=-\\frac{t e^{-t}}{(1+xt)^2}.$$\nPour tout $x\\ge0$ et tout $t\\ge0$, $1+xt\\ge1$, donc\n$$\\left|\\partial_x\\left(\\frac{e^{-t}}{1+xt}\\right)\\right|\\le t e^{-t}.$$\nLa fonction $t\\mapsto t e^{-t}$ est continue et intégrable sur $[0,+\\infty[$ (elle est dominée par $e^{-t/2}$ en $+\\infty$). Le théorème 5 (dérivabilité sous domination) s'applique : $F$ est de classe $\\mathcal{C}^1$ sur $[0,+\\infty[$ et\n$$F'(x)=-\\int_0^{+\\infty}\\frac{t e^{-t}}{(1+xt)^2}\\,\\mathrm{d}t.$$\n3. Pour $x\\ge0$ et $t\\ge0$, l'intégrande $\\dfrac{t e^{-t}}{(1+xt)^2}$ est positive (et non identiquement nulle), donc $F'(x)\\le0$ pour tout $x\\ge0$. Comme $F'$ est continue et négative sur $[0,+\\infty[$, $F$ est décroissante sur $[0,+\\infty[$. (Elle est même strictement décroissante : pour $x_2>x_1\\ge0$, l'inégalité est stricte pour $t>0$.)"
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Une intégrale à paramètre égale à un logarithme",
+              "statement": "Pour $x>-1$, on pose\n$$G(x)=\\int_0^1\\frac{t^x-1}{\\ln t}\\,\\mathrm{d}t,$$\navec la convention que l'intégrande est prolongée par continuité en $t=1$ (où il vaut $x$).\n1. Justifier que $G$ est bien définie sur $]-1,+\\infty[$.\n2. Montrer que $G$ est de classe $\\mathcal{C}^1$ sur $]-1,+\\infty[$ et calculer $G'(x)$.\n3. En déduire $G(x)$ pour tout $x>-1$.",
+              "solution": "1. En $t=1$, le quotient $\\dfrac{t^x-1}{\\ln t}$ admet la limite finie $x$ : en effet, $t^x-1=x\\ln t+o(\\ln t)$ quand $t\\to1$, donc le quotient tend vers $x$. En $t=0^+$, $|\\ln t|\\to+\\infty$ et $|t^x-1|\\to1$ si $x\\ge0$, tandis que si $-1<x<0$, $t^x\\to+\\infty$ et $\\dfrac{t^x-1}{\\ln t}\\sim\\dfrac{t^x}{\\ln t}$, qui est intégrable en $0$ car $x>-1$ (comparer à $t^y$ avec $x<y<0$). Ainsi $G(x)$ est bien définie pour tout $x>-1$.\n2. Pour $t\\in]0,1[$, $x\\mapsto\\dfrac{t^x-1}{\\ln t}$ est de classe $\\mathcal{C}^1$ et sa dérivée est $t^x$. Fixons $x_0>-1$ et choisissons $a$ tel que $-1<a<x_0$ (par exemple $a=(x_0-1)/2$). Pour $x$ dans un voisinage de $x_0$ et $t\\in]0,1[$, on a $t^x\\le t^a$ si $x\\ge a$, et $t\\mapsto t^a$ est intégrable sur $]0,1[$ car $a>-1$. Pour chaque $t\\in]0,1[$, $x\\mapsto\\dfrac{t^x-1}{\\ln t}$ est continue et dérivable, et la dérivée est dominée par $t^a$ indépendante de $x$. Le théorème 5 s'applique localement : $G$ est de classe $\\mathcal{C}^1$ sur $]-1,+\\infty[$ et\n$$G'(x)=\\int_0^1 t^x\\,\\mathrm{d}t=\\frac{1}{x+1}.$$\n3. On a $G(0)=\\int_0^1\\frac{1-1}{\\ln t}\\,\\mathrm{d}t=0$ (l'intégrande est nul sur $]0,1[$). Comme $G'(x)=\\dfrac{1}{x+1}$ pour tout $x>-1$, on obtient, pour tout $x>-1$,\n$$G(x)=G(0)+\\int_0^x G'(u)\\,\\mathrm{d}u=\\int_0^x\\frac{\\mathrm{d}u}{u+1}=\\ln(x+1).$$\nAinsi\n$$\\int_0^1\\frac{t^x-1}{\\ln t}\\,\\mathrm{d}t=\\ln(x+1)\\qquad(x>-1).$$"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -123,6 +123,83 @@ const RICH_CHAPTER_LOADERS: Record<
       .MATHS_FONCTIONS_VARIABLE_REELLE_CONTENT;
     return { content: { ...content, sections: content.sections.slice(0, 3) } };
   },
+
+  // Chapitres du cours de maths MP.
+  "complements-groupes-anneaux": async () => ({
+    content: (await import("./maths-mp-complements-groupes-anneaux"))
+      .MATHS_MP_COMPLEMENTS_GROUPES_ANNEAUX_CONTENT,
+  }),
+  "ideaux-z-nz-kx": async () => ({
+    content: (await import("./maths-mp-ideaux-z-nz-kx")).MATHS_MP_IDEAUX_Z_NZ_KX_CONTENT,
+  }),
+  "elements-propres-polynome-caracteristique": async () => ({
+    content: (await import("./maths-mp-elements-propres-polynome-caracteristique"))
+      .MATHS_MP_ELEMENTS_PROPRES_POLYNOME_CARACTERISTIQUE_CONTENT,
+  }),
+  "diagonalisation-trigonalisation": async () => ({
+    content: (await import("./maths-mp-diagonalisation-trigonalisation"))
+      .MATHS_MP_DIAGONALISATION_TRIGONALISATION_CONTENT,
+  }),
+  "polynomes-endomorphismes": async () => ({
+    content: (await import("./maths-mp-polynomes-endomorphismes"))
+      .MATHS_MP_POLYNOMES_ENDOMORPHISMES_CONTENT,
+  }),
+  "adjoint-matrices-orthogonales": async () => ({
+    content: (await import("./maths-mp-adjoint-matrices-orthogonales"))
+      .MATHS_MP_ADJOINT_MATRICES_ORTHOGONALES_CONTENT,
+  }),
+  "isometries-theoreme-spectral": async () => ({
+    content: (await import("./maths-mp-isometries-theoreme-spectral"))
+      .MATHS_MP_ISOMETRIES_THEOREME_SPECTRAL_CONTENT,
+  }),
+  "topologie-evn": async () => ({
+    content: (await import("./maths-mp-topologie-evn")).MATHS_MP_TOPOLOGIE_EVN_CONTENT,
+  }),
+  "compacite-connexite": async () => ({
+    content: (await import("./maths-mp-compacite-connexite")).MATHS_MP_COMPACITE_CONNEXITE_CONTENT,
+  }),
+  "series-numeriques-vectorielles": async () => ({
+    content: (await import("./maths-mp-series-numeriques-vectorielles"))
+      .MATHS_MP_SERIES_NUMERIQUES_VECTORIELLES_CONTENT,
+  }),
+  "familles-sommables": async () => ({
+    content: (await import("./maths-mp-familles-sommables")).MATHS_MP_FAMILLES_SOMMABLES_CONTENT,
+  }),
+  "suites-series-fonctions": async () => ({
+    content: (await import("./maths-mp-suites-series-fonctions"))
+      .MATHS_MP_SUITES_SERIES_FONCTIONS_CONTENT,
+  }),
+  "series-entieres": async () => ({
+    content: (await import("./maths-mp-series-entieres")).MATHS_MP_SERIES_ENTIERES_CONTENT,
+  }),
+  "fonctions-vectorielles": async () => ({
+    content: (await import("./maths-mp-fonctions-vectorielles"))
+      .MATHS_MP_FONCTIONS_VECTORIELLES_CONTENT,
+  }),
+  "integration-generalisee": async () => ({
+    content: (await import("./maths-mp-integration-generalisee"))
+      .MATHS_MP_INTEGRATION_GENERALISEE_CONTENT,
+  }),
+  "convergence-dominee-integrales-parametres": async () => ({
+    content: (await import("./maths-mp-convergence-dominee-integrales-parametres"))
+      .MATHS_MP_CONVERGENCE_DOMINEE_INTEGRALES_PARAMETRES_CONTENT,
+  }),
+  "equations-differentielles-lineaires": async () => ({
+    content: (await import("./maths-mp-equations-differentielles-lineaires"))
+      .MATHS_MP_EQUATIONS_DIFFERENTIELLES_LINEAIRES_CONTENT,
+  }),
+  "probabilites-discretes": async () => ({
+    content: (await import("./maths-mp-probabilites-discretes"))
+      .MATHS_MP_PROBABILITES_DISCRETES_CONTENT,
+  }),
+  "fonctions-generatrices-lgn": async () => ({
+    content: (await import("./maths-mp-fonctions-generatrices-lgn"))
+      .MATHS_MP_FONCTIONS_GENERATRICES_LGN_CONTENT,
+  }),
+  "calcul-differentiel-optimisation": async () => ({
+    content: (await import("./maths-mp-calcul-differentiel-optimisation"))
+      .MATHS_MP_CALCUL_DIFFERENTIEL_OPTIMISATION_CONTENT,
+  }),
 };
 
 /** Contenu riche du chapitre, ou `null` pour les chapitres au format compact. */

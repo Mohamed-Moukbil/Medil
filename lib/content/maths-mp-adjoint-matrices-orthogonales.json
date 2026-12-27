@@ -1,0 +1,463 @@
+{
+  "introduction": "Ce chapitre prolonge l'étude des espaces euclidiens en introduisant l'adjoint d'un endomorphisme et les matrices orthogonales. L'adjoint généralise la transposition matricielle et permet de relier les propriétés de $u$ à celles de l'orthogonal des sous-espaces stables. Les matrices orthogonales, qui décrivent les changements de base orthonormée, préparent l'étude des isométries vectorielles et du théorème spectral. On termine par l'orientation d'un espace vectoriel réel et le déterminant d'une isométrie.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Rappels d'espaces euclidiens",
+      "intro": "Dans tout le chapitre, $E$ désigne un espace vectoriel réel de dimension finie $n\\ge1$ muni d'un produit scalaire. On rappelle les notions de norme, d'orthogonalité, de base orthonormée et de projection orthogonale, avant d'établir la représentation des formes linéaires qui permettra de définir l'adjoint.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Produit scalaire et norme",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Produit scalaire et espace euclidien",
+              "content": "Un **produit scalaire** sur un espace vectoriel réel $E$ est une application $\\langle\\cdot,\\cdot\\rangle:E\\times E\\to\\mathbb{R}$ symétrique, bilinéaire et définie positive :\n$$\\langle x,x\\rangle\\ge0\\quad\\text{pour tout }x\\in E,\\qquad \\langle x,x\\rangle=0\\iff x=0.$$\nOn pose alors $\\|x\\|=\\sqrt{\\langle x,x\\rangle}$. Un **espace euclidien** est un espace vectoriel réel de dimension finie muni d'un produit scalaire."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Inégalités de Cauchy-Schwarz et triangulaire",
+              "content": "Pour tous $x,y\\in E$,\n$$|\\langle x,y\\rangle|\\le\\|x\\|\\,\\|y\\|,\\qquad \\|x+y\\|\\le\\|x\\|+\\|y\\|.$$\nL'égalité dans la première inégalité a lieu si et seulement si $x$ et $y$ sont colinéaires."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Si $y=0$, l'inégalité de Cauchy-Schwarz est immédiate. Sinon, pour tout $t\\in\\mathbb{R}$,\n$$P(t)=\\|x+ty\\|^2=\\|y\\|^2t^2+2\\langle x,y\\rangle t+\\|x\\|^2\\ge0.$$\nLe discriminant $\\Delta=4\\langle x,y\\rangle^2-4\\|x\\|^2\\|y\\|^2$ du trinôme est donc négatif ou nul, ce qui donne $|\\langle x,y\\rangle|\\le\\|x\\|\\|y\\|$. Il y a égalité si et seulement si $P$ admet une racine réelle (double), c'est-à-dire s'il existe $t$ tel que $x+ty=0$ : les vecteurs $x$ et $y$ sont colinéaires. Enfin,\n$$\\|x+y\\|^2=\\|x\\|^2+2\\langle x,y\\rangle+\\|y\\|^2\\le\\|x\\|^2+2\\|x\\|\\|y\\|+\\|y\\|^2=(\\|x\\|+\\|y\\|)^2,$$\nd'où l'inégalité triangulaire en prenant les racines carrées."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Orthogonalité et supplémentaire orthogonal",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Orthogonalité",
+              "content": "Deux vecteurs $x,y\\in E$ sont **orthogonaux** si $\\langle x,y\\rangle=0$, ce que l'on note $x\\perp y$. Pour une partie $A\\subset E$, on appelle **orthogonal de $A$** l'ensemble\n$$A^\\perp=\\{y\\in E\\mid \\forall x\\in A,\\ \\langle x,y\\rangle=0\\}.$$\nC'est un sous-espace vectoriel de $E$."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Supplémentaire orthogonal",
+              "content": "Soit $F$ un sous-espace vectoriel de l'espace euclidien $E$. Alors\n$$E=F\\oplus F^\\perp,\\qquad \\dim F^\\perp=\\dim E-\\dim F,\\qquad (F^\\perp)^\\perp=F.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Si $x\\in F\\cap F^\\perp$, alors $\\langle x,x\\rangle=0$, donc $x=0$. Montrons que $F+F^\\perp=E$. L'application linéaire $\\psi:F\\to F^*$, $x\\mapsto(y\\mapsto\\langle x,y\\rangle)$, est injective : si $\\psi(x)=0$, alors $x\\in F\\cap F^\\perp=\\{0\\}$. Comme $\\dim F=\\dim F^*$, elle est bijective. Soit $y\\in E$ ; la forme linéaire $x\\mapsto\\langle y,x\\rangle$ sur $F$ s'écrit $x\\mapsto\\langle z,x\\rangle$ pour un unique $z\\in F$. Alors, pour tout $x\\in F$, $\\langle y-z,x\\rangle=0$, donc $y-z\\in F^\\perp$, et $y=z+(y-z)\\in F+F^\\perp$. Ainsi $E=F\\oplus F^\\perp$.\nOn en déduit $\\dim F+\\dim F^\\perp=\\dim E$. En appliquant ce résultat à $F^\\perp$, on a $E=F^\\perp\\oplus(F^\\perp)^\\perp$. Comme $F\\subset(F^\\perp)^\\perp$ et que ces deux espaces ont la même dimension, ils sont égaux : $(F^\\perp)^\\perp=F$."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Bases orthonormées et projection orthogonale",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Famille et base orthonormées",
+              "content": "Une famille $(e_1,\\dots,e_k)$ de vecteurs de $E$ est **orthonormée** si\n$$\\langle e_i,e_j\\rangle=\\delta_{ij}\\qquad\\text{pour tous }1\\le i,j\\le k,$$\nc'est-à-dire si ses vecteurs sont unitaires et deux à deux orthogonaux. Une **base orthonormée** (en abrégé BON) de $E$ est une base de $E$ qui est une famille orthonormée."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Existence et complétion des bases orthonormées",
+              "content": "Toute famille orthonormée de $E$ est libre. Toute famille orthonormée peut être complétée en une base orthonormée de $E$ ; en particulier, $E$ possède une base orthonormée."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "Si $\\sum_{i=1}^{k}\\lambda_ie_i=0$, alors pour chaque $j$,\n$$\\lambda_j=\\left\\langle\\sum_{i=1}^{k}\\lambda_ie_i,e_j\\right\\rangle=0,$$\ndonc la famille est libre.\nMontrons l'existence d'une BON par le procédé de Gram-Schmidt. Partons d'une base $(v_1,\\dots,v_n)$ de $E$ et posons $e_1=v_1/\\|v_1\\|$. Si $e_1,\\dots,e_{k-1}$ sont construits, on pose\n$$w_k=v_k-\\sum_{i=1}^{k-1}\\langle v_k,e_i\\rangle e_i,\\qquad e_k=\\frac{w_k}{\\|w_k\\|}.$$\nPour $j<k$, on a $\\langle w_k,e_j\\rangle=\\langle v_k,e_j\\rangle-\\langle v_k,e_j\\rangle=0$ ; de plus $w_k\\neq0$ car $v_k\\notin\\mathrm{Vect}(e_1,\\dots,e_{k-1})=\\mathrm{Vect}(v_1,\\dots,v_{k-1})$. On obtient ainsi une BON $(e_1,\\dots,e_n)$.\nPour compléter une famille orthonormée $(e_1,\\dots,e_k)$, on complète sa partie libre en une base de $E$, puis on applique le procédé ci-dessus aux vecteurs restants en orthogonalisant contre tous les vecteurs déjà obtenus."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Coordonnées dans une base orthonormée",
+              "content": "Si $(e_1,\\dots,e_n)$ est une base orthonormée de $E$, alors pour tous $x=\\sum_{i=1}^{n}x_ie_i$ et $y=\\sum_{i=1}^{n}y_ie_i$,\n$$x_i=\\langle x,e_i\\rangle,\\qquad \\langle x,y\\rangle=\\sum_{i=1}^{n}x_iy_i,\\qquad \\|x\\|^2=\\sum_{i=1}^{n}x_i^2.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "On a\n$$\\langle x,e_i\\rangle=\\sum_{j=1}^{n}x_j\\langle e_j,e_i\\rangle=x_i.$$\nLa bilinéarité donne alors\n$$\\langle x,y\\rangle=\\sum_{i,j=1}^{n}x_iy_j\\langle e_i,e_j\\rangle=\\sum_{i=1}^{n}x_iy_i,$$\net $\\|x\\|^2=\\langle x,x\\rangle=\\sum_{i=1}^{n}x_i^2$."
+            },
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Projection orthogonale",
+              "content": "Si $F$ est un sous-espace de $E$, la décomposition $E=F\\oplus F^\\perp$ (proposition 2) définit la **projection orthogonale** sur $F$ : $p_F(x)$ est l'unique élément de $F$ tel que $x-p_F(x)\\in F^\\perp$. Si $(e_1,\\dots,e_k)$ est une base orthonormée de $F$, alors\n$$p_F(x)=\\sum_{i=1}^{k}\\langle x,e_i\\rangle e_i.$$"
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Propriétés de la projection orthogonale",
+              "content": "La projection orthogonale $p_F$ est linéaire et vérifie\n$$p_F^2=p_F,\\qquad \\operatorname{Im}p_F=F,\\qquad \\ker p_F=F^\\perp.$$\nPour tout $x\\in E$ et tout $y\\in F$, $\\langle x-p_F(x),y\\rangle=0$, et\n$$\\|x-p_F(x)\\|=\\min_{y\\in F}\\|x-y\\|,$$\nle minimum étant atteint en l'unique point $y=p_F(x)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "La formule $p_F(x)=\\sum_{i=1}^{k}\\langle x,e_i\\rangle e_i$ est linéaire comme combinaison linéaire de formes linéaires. Le vecteur $\\sum_i\\langle x,e_i\\rangle e_i$ appartient à $F$, et $x-\\sum_i\\langle x,e_i\\rangle e_i$ est orthogonal à chaque $e_i$, donc à $F$ : c'est bien la décomposition $E=F\\oplus F^\\perp$. Si $x\\in F$, les coordonnées de $x$ dans la BON de $F$ sont $\\langle x,e_i\\rangle$ et $p_F(x)=x$ ; si $x\\in F^\\perp$, tous les produits scalaires $\\langle x,e_i\\rangle$ sont nuls et $p_F(x)=0$. On en déduit $p_F^2=p_F$, $\\operatorname{Im}p_F=F$ et $\\ker p_F=F^\\perp$.\nEnfin, pour $y\\in F$, le vecteur $x-p_F(x)$ est orthogonal à $p_F(x)-y\\in F$, donc par le théorème de Pythagore,\n$$\\|x-y\\|^2=\\|x-p_F(x)\\|^2+\\|p_F(x)-y\\|^2\\ge\\|x-p_F(x)\\|^2,$$\navec égalité si et seulement si $y=p_F(x)$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Décomposition $E=F\\oplus F^\\perp$ et projection orthogonale",
+              "description": "Schéma dans un plan : un sous-espace $F$ (droite), son orthogonal $F^\\perp$, un vecteur $x$ et sa projection orthogonale $p_F(x)$, avec le segment $x-p_F(x)$ perpendiculaire à $F$.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 320\" width=\"720\" height=\"320\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"320\" fill=\"#ffffff\"/>\n  <line x1=\"80\" y1=\"240\" x2=\"640\" y2=\"240\" stroke=\"#94a3b8\" stroke-width=\"1.4\"/>\n  <line x1=\"330\" y1=\"50\" x2=\"330\" y2=\"290\" stroke=\"#94a3b8\" stroke-width=\"1.4\" stroke-dasharray=\"7 5\"/>\n  <text x=\"646\" y=\"246\" font-size=\"15\" font-style=\"italic\" fill=\"#334155\">F</text>\n  <text x=\"340\" y=\"64\" font-size=\"15\" font-style=\"italic\" fill=\"#334155\">F^⊥</text>\n  <defs>\n    <marker id=\"a61\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#1d4ed8\"/></marker>\n    <marker id=\"a62\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#b91c1c\"/></marker>\n  </defs>\n  <line x1=\"330\" y1=\"240\" x2=\"520\" y2=\"104\" stroke=\"#1d4ed8\" stroke-width=\"2.5\" marker-end=\"url(#a61)\"/>\n  <text x=\"525\" y=\"100\" font-size=\"16\" fill=\"#1d4ed8\">x</text>\n  <line x1=\"330\" y1=\"240\" x2=\"505\" y2=\"141\" stroke=\"#15803d\" stroke-width=\"2.5\" marker-end=\"url(#a62)\"/>\n  <text x=\"495\" y=\"160\" font-size=\"15\" fill=\"#15803d\">p_F(x)</text>\n  <line x1=\"505\" y1=\"141\" x2=\"520\" y2=\"104\" stroke=\"#b91c1c\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/>\n  <text x=\"536\" y=\"130\" font-size=\"14\" fill=\"#b91c1c\">x − p_F(x) ∈ F^⊥</text>\n  <rect x=\"490\" y=\"132\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"#b91c1c\" stroke-width=\"1.4\"/>\n  <text x=\"120\" y=\"285\" font-size=\"14\" fill=\"#334155\">Pour tout y ∈ F :  ‖x − y‖ ≥ ‖x − p_F(x)‖</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.4",
+          "title": "Représentation des formes linéaires",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Théorème de représentation de Riesz",
+              "content": "Soit $E$ un espace euclidien. Pour toute forme linéaire $\\varphi\\in E^*$, il existe un unique vecteur $a\\in E$ tel que\n$$\\varphi(x)=\\langle a,x\\rangle\\qquad\\text{pour tout }x\\in E.$$\nL'application $\\varphi\\mapsto a$ est un isomorphisme linéaire de $E^*$ sur $E$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "*Existence.* Choisissons une base orthonormée $(e_1,\\dots,e_n)$ de $E$ et posons $a=\\sum_{i=1}^{n}\\varphi(e_i)e_i$. Pour $x=\\sum_{i=1}^{n}x_ie_i$, la linéarité de $\\varphi$ et la proposition 4 donnent\n$$\\varphi(x)=\\sum_{i=1}^{n}x_i\\varphi(e_i)=\\sum_{i=1}^{n}\\varphi(e_i)\\langle e_i,x\\rangle=\\langle a,x\\rangle.$$\n*Unicité.* Si $\\langle a,x\\rangle=\\langle a',x\\rangle$ pour tout $x\\in E$, alors $\\langle a-a',x\\rangle=0$ pour tout $x$, en particulier pour $x=a-a'$, donc $\\|a-a'\\|^2=0$ et $a=a'$.\n*Linéarité et bijectivité.* Si $\\varphi,\\psi$ sont représentées par $a,b$ et $\\alpha,\\beta\\in\\mathbb{R}$, alors $\\alpha\\varphi+\\beta\\psi$ est représentée par $\\alpha a+\\beta b$ par bilinéarité. L'application est donc linéaire ; elle est injective (si $a=0$, alors $\\varphi=0$) et surjective d'après l'existence. Comme $\\dim E^*=\\dim E$, c'est un isomorphisme."
+            },
+            {
+              "type": "example",
+              "title": "Représentation d'une forme linéaire en dimension $3$",
+              "statement": "Dans $E=\\mathbb{R}^3$ muni du produit scalaire canonique, représenter la forme linéaire $\\varphi(x,y,z)=2x-y+3z$, déterminer $\\ker\\varphi$, puis calculer $\\max_{\\|v\\|\\le1}|\\varphi(v)|$.",
+              "solution": "Le vecteur $a=(2,-1,3)$ vérifie $\\varphi(v)=\\langle a,v\\rangle$ pour tout $v=(x,y,z)$. On a $\\ker\\varphi=a^\\perp=\\{v\\in\\mathbb{R}^3\\mid 2x-y+3z=0\\}$, plan orthogonal à $a$. Par l'inégalité de Cauchy-Schwarz,\n$$|\\varphi(v)|=|\\langle a,v\\rangle|\\le\\|a\\|\\,\\|v\\|\\le\\|a\\|=\\sqrt{2^2+(-1)^2+3^2}=\\sqrt{14}$$\npour $\\|v\\|\\le1$, avec égalité pour $v=a/\\|a\\|$. Le maximum vaut donc $\\sqrt{14}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Représentation d'une forme linéaire $\\varphi(x)=\\langle a,x\\rangle$",
+              "description": "Schéma : le noyau de $\\varphi$ est l'hyperplan $a^\\perp$, orthogonal au vecteur $a$ ; les lignes de niveau de $\\varphi$ sont parallèles à cet hyperplan.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 300\" width=\"720\" height=\"300\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"300\" fill=\"#ffffff\"/>\n  <line x1=\"60\" y1=\"250\" x2=\"660\" y2=\"250\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/>\n  <line x1=\"110\" y1=\"230\" x2=\"570\" y2=\"70\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/>\n  <text x=\"578\" y=\"64\" font-size=\"16\" fill=\"#1d4ed8\">ker φ = a^⊥</text>\n  <line x1=\"230\" y1=\"190\" x2=\"415\" y2=\"250\" stroke=\"#94a3b8\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/>\n  <line x1=\"370\" y1=\"116\" x2=\"555\" y2=\"176\" stroke=\"#94a3b8\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/>\n  <defs><marker id=\"a63\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#b91c1c\"/></marker></defs>\n  <line x1=\"330\" y1=\"220\" x2=\"440\" y2=\"150\" stroke=\"#b91c1c\" stroke-width=\"2.5\" marker-end=\"url(#a63)\"/>\n  <text x=\"448\" y=\"145\" font-size=\"16\" fill=\"#b91c1c\">a</text>\n  <circle cx=\"330\" cy=\"220\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"315\" y=\"242\" font-size=\"14\" fill=\"#334155\">0</text>\n  <text x=\"95\" y=\"285\" font-size=\"14\" fill=\"#334155\">φ(x) = ⟨a, x⟩ ;  ker φ = {x : ⟨a, x⟩ = 0}</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Adjoint d'un endomorphisme",
+      "intro": "Le théorème de représentation des formes linéaires permet d'associer à tout endomorphisme $u$ d'un espace euclidien un unique endomorphisme $u^*$, son adjoint, caractérisé par la relation $\\langle u(x),y\\rangle=\\langle x,u^*(y)\\rangle$. On étudie ses propriétés algébriques, sa matrice et son action sur les orthogonaux.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Définition et propriétés de l'adjoint",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Adjoint d'un endomorphisme",
+              "content": "Soit $E$ un espace euclidien et $u\\in\\mathcal{L}(E)$. On appelle **adjoint** de $u$ l'endomorphisme $u^*\\in\\mathcal{L}(E)$, lorsqu'il existe, vérifiant\n$$\\forall x,y\\in E,\\qquad \\langle u(x),y\\rangle=\\langle x,u^*(y)\\rangle.$$\nL'existence et l'unicité sont établies par le théorème 2 ci-dessous."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Existence et unicité de l'adjoint",
+              "content": "Tout endomorphisme $u$ d'un espace euclidien $E$ admet un unique adjoint $u^*$, et l'application $u\\mapsto u^*$ est linéaire de $\\mathcal{L}(E)$ dans $\\mathcal{L}(E)$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Soit $y\\in E$. L'application $\\varphi_y:x\\mapsto\\langle u(x),y\\rangle$ est linéaire sur $E$. D'après le théorème de représentation des formes linéaires (théorème 1), il existe un unique vecteur $a\\in E$ tel que $\\varphi_y(x)=\\langle a,x\\rangle$ pour tout $x\\in E$. Posons $u^*(y)=a$. Alors, pour tous $x,y\\in E$,\n$$\\langle u(x),y\\rangle=\\varphi_y(x)=\\langle u^*(y),x\\rangle=\\langle x,u^*(y)\\rangle.$$\nL'unicité de $u^*(y)$ pour chaque $y$ assure l'unicité de l'application $u^*$ ainsi définie.\nMontrons que $u^*$ est linéaire. Soient $y,z\\in E$ et $\\lambda\\in\\mathbb{R}$. Pour tout $x\\in E$,\n$$\\langle x,u^*(\\lambda y+z)\\rangle=\\langle u(x),\\lambda y+z\\rangle=\\lambda\\langle u(x),y\\rangle+\\langle u(x),z\\rangle=\\langle x,\\lambda u^*(y)+u^*(z)\\rangle.$$\nComme le produit scalaire est non dégénéré, on en déduit $u^*(\\lambda y+z)=\\lambda u^*(y)+u^*(z)$. Donc $u^*\\in\\mathcal{L}(E)$.\nEnfin, la linéarité de $u\\mapsto u^*$ résulte de l'unicité : pour $u,v\\in\\mathcal{L}(E)$ et $\\lambda\\in\\mathbb{R}$,\n$$\\langle x,(\\lambda u+v)^*(y)\\rangle=\\langle (\\lambda u+v)(x),y\\rangle=\\lambda\\langle x,u^*(y)\\rangle+\\langle x,v^*(y)\\rangle=\\langle x,\\lambda u^*(y)+v^*(y)\\rangle$$\npour tous $x,y\\in E$, d'où $(\\lambda u+v)^*=\\lambda u^*+v^*$."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Propriétés algébriques de l'adjoint",
+              "content": "Pour tous $u,v\\in\\mathcal{L}(E)$ et tout $\\lambda\\in\\mathbb{R}$ :\n1. $(\\lambda u+v)^*=\\lambda u^*+v^*$ ;\n2. $(u\\circ v)^*=v^*\\circ u^*$ ;\n3. $(u^*)^*=u$ ;\n4. $(\\mathrm{Id}_E)^*=\\mathrm{Id}_E$ ;\n5. si $u$ est un automorphisme de $E$, alors $u^*$ est un automorphisme et $(u^{-1})^*=(u^*)^{-1}$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "1. Cette propriété a été établie dans la démonstration du théorème 2.\n2. Pour tous $x,y\\in E$,\n$$\\langle x,(u\\circ v)^*(y)\\rangle=\\langle (u\\circ v)(x),y\\rangle=\\langle u(v(x)),y\\rangle=\\langle v(x),u^*(y)\\rangle=\\langle x,v^*(u^*(y))\\rangle.$$\nComme le produit scalaire est non dégénéré, $(u\\circ v)^*(y)=v^*(u^*(y))$ pour tout $y$, d'où $(u\\circ v)^*=v^*\\circ u^*$.\n3. Pour tous $x,y\\in E$,\n$$\\langle x,(u^*)^*(y)\\rangle=\\langle u^*(x),y\\rangle=\\langle y,u^*(x)\\rangle=\\langle u(y),x\\rangle=\\langle x,u(y)\\rangle,$$\ndonc $(u^*)^*(y)=u(y)$ pour tout $y$, d'où $(u^*)^*=u$.\n4. Pour tous $x,y\\in E$, $\\langle x,(\\mathrm{Id}_E)^*(y)\\rangle=\\langle x,y\\rangle$, donc $(\\mathrm{Id}_E)^*(y)=y$.\n5. Si $u$ est inversible, appliquons 2 à $u\\circ u^{-1}=u^{-1}\\circ u=\\mathrm{Id}_E$ : on obtient $(u^{-1})^*\\circ u^*=(u^*)\\circ(u^{-1})^*=\\mathrm{Id}_E$, donc $u^*$ est inversible et $(u^*)^{-1}=(u^{-1})^*$."
+            },
+            {
+              "type": "remark",
+              "title": "Endomorphisme autoadjoint",
+              "content": "On dit que $u$ est **autoadjoint** (ou symétrique) si $u^*=u$, c'est-à-dire si\n$$\\langle u(x),y\\rangle=\\langle x,u(y)\\rangle\\qquad\\text{pour tous }x,y\\in E.$$\nCette notion est étudiée en détail dans le chapitre sur les isométries et le théorème spectral."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Matrice de l'adjoint en base orthonormée",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 7,
+              "title": "Matrice de l'adjoint",
+              "content": "Soit $E$ un espace euclidien muni d'une base orthonormée $\\mathcal{B}$. Si $A=\\operatorname{Mat}_{\\mathcal{B}}(u)$, alors\n$$\\operatorname{Mat}_{\\mathcal{B}}(u^*)=A^\\top.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 7",
+              "content": "Notons $A=(a_{ij})$ et $A^*=(a^*_{ij})$ les matrices respectives de $u$ et $u^*$ dans la base orthonormée $\\mathcal{B}=(e_1,\\dots,e_n)$. Les coordonnées d'un vecteur dans une base orthonormée sont données par le produit scalaire (proposition 4). Ainsi\n$$a^*_{ij}=\\langle u^*(e_j),e_i\\rangle=\\langle e_j,u(e_i)\\rangle=\\langle u(e_i),e_j\\rangle=a_{ji}.$$\nDonc $A^*=A^\\top$."
+            },
+            {
+              "type": "example",
+              "title": "Calcul explicite d'un adjoint",
+              "statement": "Dans $E=\\mathbb{R}^3$ muni du produit scalaire canonique, on considère l'endomorphisme $u$ de matrice\n$$A=\\begin{pmatrix}1&2&0\\\\-1&0&3\\\\2&1&-1\\end{pmatrix}$$\ndans la base canonique. Déterminer la matrice de $u^*$ et vérifier que $u$ n'est pas autoadjoint.",
+              "solution": "La base canonique est orthonormée. D'après la proposition 7, la matrice de $u^*$ est\n$$A^\\top=\\begin{pmatrix}1&-1&2\\\\2&0&1\\\\0&3&-1\\end{pmatrix}.$$\nOn vérifie que pour $x=(x_1,x_2,x_3)$ et $y=(y_1,y_2,y_3)$,\n$$\\langle u(x),y\\rangle=\\langle x,A^\\top y\\rangle.$$\nComme $A^\\top\\neq A$ (par exemple $a_{12}=2$ et $a_{21}=-1$), $u$ n'est pas autoadjoint."
+            },
+            {
+              "type": "warning",
+              "title": "La base doit être orthonormée",
+              "content": "La relation $\\operatorname{Mat}(u^*)=A^\\top$ n'est vraie **que dans une base orthonormée**. Si $\\mathcal{B}$ est une base quelconque de matrice de Gram $G=(\\langle b_i,b_j\\rangle)$, et si $A$ est la matrice de $u$ dans $\\mathcal{B}$, alors la matrice de $u^*$ dans $\\mathcal{B}$ est\n$$G^{-1}A^\\top G.$$\nUtiliser $A^\\top$ dans une base non orthonormée conduit donc à des résultats faux en général."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Stabilité de l'orthogonal",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 8,
+              "title": "Stabilité de l'orthogonal par l'adjoint",
+              "content": "Soit $F$ un sous-espace vectoriel de $E$. Si $F$ est stable par $u$, c'est-à-dire si $u(F)\\subset F$, alors $F^\\perp$ est stable par $u^*$ : $u^*(F^\\perp)\\subset F^\\perp$. Réciproquement, si $F$ est stable par $u^*$, alors $F^\\perp$ est stable par $u$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 8",
+              "content": "Supposons $u(F)\\subset F$ et soit $y\\in F^\\perp$. Pour tout $x\\in F$, on a $u(x)\\in F$, donc\n$$\\langle x,u^*(y)\\rangle=\\langle u(x),y\\rangle=0$$\ncar $y\\in F^\\perp$. Ainsi $u^*(y)$ est orthogonal à tout vecteur de $F$, c'est-à-dire $u^*(y)\\in F^\\perp$.\nLa réciproque s'obtient en remplaçant $u$ par $u^*$ et en utilisant $(u^*)^*=u$ : si $u^*(F)\\subset F$, alors $F^\\perp$ est stable par $(u^*)^*=u$."
+            },
+            {
+              "type": "example",
+              "title": "Stabilité de $F$ sans stabilité de $F^\\perp$",
+              "statement": "Dans $E=\\mathbb{R}^2$ canonique, soit $u(x,y)=(x+y,y)$ et $F=\\operatorname{Vect}((1,0))$. Montrer que $F$ est stable par $u$, que $F^\\perp$ n'est pas stable par $u$, mais que $F^\\perp$ est stable par $u^*$.",
+              "solution": "La matrice de $u$ dans la base canonique est $A=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$. Pour $x=(t,0)\\in F$, $u(x)=(t,0)\\in F$ : $F$ est stable par $u$. Or $F^\\perp=\\operatorname{Vect}((0,1))$, et $u(0,1)=(1,1)\\notin F^\\perp$ : $F^\\perp$ n'est pas stable par $u$.\nEn revanche, $A^\\top=\\begin{pmatrix}1&0\\\\1&1\\end{pmatrix}$, donc $u^*(0,1)=(0,1)\\in F^\\perp$ : $F^\\perp$ est bien stable par $u^*$, conformément à la proposition 8."
+            },
+            {
+              "type": "illustration",
+              "caption": "Stabilité de l'orthogonal par l'adjoint",
+              "description": "Schéma : un sous-espace F stable par u et son orthogonal F^⊥, stable par l'adjoint u*.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 330\" width=\"720\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"330\" fill=\"#ffffff\"/>\n  <line x1=\"70\" y1=\"230\" x2=\"660\" y2=\"230\" stroke=\"#94a3b8\" stroke-width=\"1.4\"/>\n  <line x1=\"330\" y1=\"50\" x2=\"330\" y2=\"300\" stroke=\"#94a3b8\" stroke-width=\"1.4\" stroke-dasharray=\"7 5\"/>\n  <text x=\"630\" y=\"252\" font-size=\"16\" font-style=\"italic\" fill=\"#334155\">F</text>\n  <text x=\"340\" y=\"66\" font-size=\"16\" font-style=\"italic\" fill=\"#334155\">F^⊥</text>\n  <defs>\n    <marker id=\"a61\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#1d4ed8\"/></marker>\n    <marker id=\"a62\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#b91c1c\"/></marker>\n  </defs>\n  <line x1=\"150\" y1=\"230\" x2=\"300\" y2=\"230\" stroke=\"#1d4ed8\" stroke-width=\"2.5\" marker-end=\"url(#a61)\"/>\n  <text x=\"140\" y=\"215\" font-size=\"15\" fill=\"#1d4ed8\">u(F) ⊂ F</text>\n  <line x1=\"330\" y1=\"250\" x2=\"330\" y2=\"120\" stroke=\"#b91c1c\" stroke-width=\"2.5\" marker-end=\"url(#a62)\"/>\n  <text x=\"345\" y=\"130\" font-size=\"15\" fill=\"#b91c1c\">u*(F^⊥) ⊂ F^⊥</text>\n  <text x=\"80\" y=\"300\" font-size=\"14\" fill=\"#334155\">Si F est stable par u, alors F^⊥ est stable par l'adjoint u*.</text>\n  <text x=\"80\" y=\"90\" font-size=\"15\" fill=\"#334155\">⟨u(x), y⟩ = ⟨x, u*(y)⟩  pour tous x, y ∈ E</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Matrices orthogonales",
+      "intro": "Les matrices orthogonales sont les matrices des isométries vectorielles dans une base orthonormée. On les caractérise par leurs colonnes ou leurs lignes, on les interprète comme matrices de changement de base orthonormée et on étudie le groupe orthogonal.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Définition et caractérisation",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Matrice orthogonale",
+              "content": "Une matrice $A\\in\\mathcal{M}_n(\\mathbb{R})$ est dite **orthogonale** si\n$$A^\\top A=I_n.$$\nCette condition équivaut à $AA^\\top=I_n$ ; une matrice orthogonale est donc inversible, d'inverse $A^\\top$."
+            },
+            {
+              "type": "proposition",
+              "number": 9,
+              "title": "Caractérisation par les colonnes ou les lignes",
+              "content": "Une matrice $A\\in\\mathcal{M}_n(\\mathbb{R})$ est orthogonale si et seulement si la famille de ses colonnes est une base orthonormée de $\\mathbb{R}^n$ muni du produit scalaire canonique. De manière équivalente, $A$ est orthogonale si et seulement si la famille de ses lignes est une base orthonormée de $\\mathbb{R}^n$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 9",
+              "content": "Notons $C_1,\\dots,C_n$ les colonnes de $A$. Le coefficient $(i,j)$ de $A^\\top A$ est\n$$(A^\\top A)_{ij}=\\sum_{k=1}^n a_{ki}a_{kj}=\\langle C_i,C_j\\rangle.$$\nAinsi $A^\\top A=I_n$ si et seulement si $\\langle C_i,C_j\\rangle=\\delta_{ij}$ pour tous $i,j$, c'est-à-dire si et seulement si $(C_1,\\dots,C_n)$ est une famille orthonormée. Comme une famille orthonormée de $n$ vecteurs dans $\\mathbb{R}^n$ est libre, c'est une base orthonormée.\nPour les lignes, on remarque que $(AA^\\top)_{ij}$ est le produit scalaire de la $i$-ème ligne de $A$ et de la $j$-ème ligne de $A$. Enfin, $A^\\top A=I_n$ entraîne $(\\det A)^2=1$, donc $A$ est inversible, d'inverse $A^\\top$ ; on a alors $AA^\\top=I_n$. La même preuve s'applique donc aux lignes."
+            },
+            {
+              "type": "example",
+              "title": "Matrices orthogonales d'ordre 2",
+              "statement": "Montrer que pour tout $\\theta\\in\\mathbb{R}$, les matrices\n$$R(\\theta)=\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\ \\sin\\theta&\\cos\\theta\\end{pmatrix},\\qquad S(\\theta)=\\begin{pmatrix}\\cos\\theta&\\sin\\theta\\\\ \\sin\\theta&-\\cos\\theta\\end{pmatrix}$$\nsont orthogonales, et calculer leurs déterminants.",
+              "solution": "Pour $R(\\theta)$, les colonnes $(\\cos\\theta,\\sin\\theta)$ et $(-\\sin\\theta,\\cos\\theta)$ sont unitaires et orthogonales :\n$$\\cos^2\\theta+\\sin^2\\theta=1,\\qquad -\\cos\\theta\\sin\\theta+\\sin\\theta\\cos\\theta=0.$$\nDonc $R(\\theta)$ est orthogonale. Son déterminant vaut\n$$\\det R(\\theta)=\\cos^2\\theta+\\sin^2\\theta=1.$$\nPour $S(\\theta)$, les colonnes $(\\cos\\theta,\\sin\\theta)$ et $(\\sin\\theta,-\\cos\\theta)$ sont unitaires et de produit scalaire $\\cos\\theta\\sin\\theta-\\sin\\theta\\cos\\theta=0$ : $S(\\theta)$ est orthogonale, et\n$$\\det S(\\theta)=-\\cos^2\\theta-\\sin^2\\theta=-1.$$\nOn verra dans le chapitre sur les isométries que $R(\\theta)$ est la matrice d'une rotation d'angle $\\theta$ et $S(\\theta)$ celle d'une réflexion."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Changement de base orthonormée",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 10,
+              "title": "Matrices de passage entre bases orthonormées",
+              "content": "Soit $E$ un espace euclidien, $\\mathcal{B}$ et $\\mathcal{B}'$ deux bases orthonormées de $E$. La matrice de passage $P$ de $\\mathcal{B}$ à $\\mathcal{B}'$ est orthogonale. Réciproquement, si $\\mathcal{B}$ est une base orthonormée et $P$ une matrice orthogonale, alors la base $\\mathcal{B}'$ obtenue à partir de $P$ est orthonormée.\nEn particulier, deux matrices représentant le même endomorphisme dans deux bases orthonormées sont orthogonalement semblables : $A'=P^\\top AP$ avec $P$ orthogonale."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 10",
+              "content": "La matrice de passage $P$ de $\\mathcal{B}=(e_1,\\dots,e_n)$ à $\\mathcal{B}'=(e'_1,\\dots,e'_n)$ a pour $j$-ième colonne les coordonnées de $e'_j$ dans $\\mathcal{B}$. Comme $\\mathcal{B}$ est orthonormée, ces coordonnées sont $(\\langle e'_j,e_i\\rangle)_{1\\le i\\le n}$. Le produit scalaire de la $j$-ième et de la $k$-ième colonne de $P$ vaut donc\n$$\\sum_{i=1}^n\\langle e'_j,e_i\\rangle\\langle e'_k,e_i\\rangle=\\langle e'_j,e'_k\\rangle=\\delta_{jk},$$\ncar $\\mathcal{B}'$ est orthonormée. Ainsi les colonnes de $P$ sont orthonormées, donc $P$ est orthogonale d'après la proposition 9.\nRéciproquement, si $P$ est orthogonale et $\\mathcal{B}$ orthonormée, les colonnes de $P$ sont orthonormées dans $\\mathbb{R}^n$ ; en posant $e'_j=\\sum_i p_{ij}e_i$, on obtient $\\langle e'_j,e'_k\\rangle=\\sum_i p_{ij}p_{ik}=\\delta_{jk}$, donc $\\mathcal{B}'$ est orthonormée.\nEnfin, si $A$ et $A'$ sont les matrices de $u$ dans $\\mathcal{B}$ et $\\mathcal{B}'$, la formule de changement de base donne $A'=P^{-1}AP=P^\\top AP$ puisque $P$ est orthogonale."
+            },
+            {
+              "type": "remark",
+              "title": "Similitude orthogonale",
+              "content": "Deux matrices $A,A'\\in\\mathcal{M}_n(\\mathbb{R})$ sont dites **orthogonalement semblables** s'il existe $P\\in\\mathcal{O}_n(\\mathbb{R})$ telle que $A'=P^\\top AP$. C'est la relation d'équivalence associée au changement de base orthonormée. Elle conserve la trace, le déterminant, le polynôme caractéristique, le spectre et la symétrie : si $A$ est symétrique, $P^\\top AP$ l'est aussi."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Groupes orthogonaux",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Groupes orthogonal et spécial orthogonal",
+              "content": "On appelle **groupe orthogonal** d'ordre $n$ l'ensemble\n$$\\mathcal{O}_n(\\mathbb{R})=\\{A\\in\\mathcal{M}_n(\\mathbb{R}):A^\\top A=I_n\\},$$\net **groupe spécial orthogonal** l'ensemble\n$$\\mathcal{SO}_n(\\mathbb{R})=\\{A\\in\\mathcal{O}_n(\\mathbb{R}):\\det A=1\\}.$$\nOn note aussi $\\mathcal{O}(n)$ et $\\mathcal{SO}(n)$."
+            },
+            {
+              "type": "proposition",
+              "number": 11,
+              "title": "Structure de groupe et déterminant",
+              "content": "1. $\\mathcal{O}_n(\\mathbb{R})$ est un sous-groupe de $GL_n(\\mathbb{R})$.\n2. Pour toute $A\\in\\mathcal{O}_n(\\mathbb{R})$, $\\det A=\\pm1$.\n3. $\\mathcal{SO}_n(\\mathbb{R})$ est un sous-groupe de $\\mathcal{O}_n(\\mathbb{R})$, et c'est le noyau du morphisme $\\det:\\mathcal{O}_n(\\mathbb{R})\\to\\{\\pm1\\}$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 11",
+              "content": "1. $I_n\\in\\mathcal{O}_n(\\mathbb{R})$. Si $A,B\\in\\mathcal{O}_n(\\mathbb{R})$, alors\n$$(AB)^\\top(AB)=B^\\top A^\\top AB=B^\\top B=I_n,$$\ndonc $AB\\in\\mathcal{O}_n(\\mathbb{R})$. Si $A\\in\\mathcal{O}_n(\\mathbb{R})$, alors $A$ est inversible d'inverse $A^\\top$, et\n$$(A^{-1})^\\top A^{-1}=(A^\\top)^\\top A^\\top=AA^\\top=I_n,$$\ndonc $A^{-1}\\in\\mathcal{O}_n(\\mathbb{R})$. C'est donc un sous-groupe.\n2. Si $A^\\top A=I_n$, alors $(\\det A)^2=\\det(A^\\top A)=\\det I_n=1$, donc $\\det A=\\pm1$.\n3. Le déterminant est multiplicatif, donc la restriction $\\det:\\mathcal{O}_n(\\mathbb{R})\\to\\{\\pm1\\}$ est un morphisme de groupes. Son noyau est exactement l'ensemble des $A\\in\\mathcal{O}_n(\\mathbb{R})$ telles que $\\det A=1$, c'est-à-dire $\\mathcal{SO}_n(\\mathbb{R})$. Un noyau de morphisme est un sous-groupe, d'où le résultat."
+            },
+            {
+              "type": "example",
+              "title": "Matrices orthogonales de déterminant $1$ et $-1$",
+              "statement": "Dans $\\mathcal{O}_2(\\mathbb{R})$, donner un exemple de matrice dans $\\mathcal{SO}_2(\\mathbb{R})$ et un exemple de matrice hors de $\\mathcal{SO}_2(\\mathbb{R})$.",
+              "solution": "La matrice $R=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$ est orthogonale (ses colonnes $(0,1)$ et $(-1,0)$ sont orthonormées) et $\\det R=1$, donc $R\\in\\mathcal{SO}_2(\\mathbb{R})$. La matrice $S=\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$ est orthogonale et $\\det S=-1$, donc $S\\in\\mathcal{O}_2(\\mathbb{R})\\setminus\\mathcal{SO}_2(\\mathbb{R})$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Rotations et réflexions : matrices orthogonales en dimension 2",
+              "description": "À gauche une rotation d'angle θ (déterminant +1), à droite une réflexion (déterminant −1) ; les deux applications conservent les normes et l'orthogonalité.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 330\" width=\"720\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"330\" fill=\"#ffffff\"/>\n  <line x1=\"80\" y1=\"250\" x2=\"320\" y2=\"250\" stroke=\"#94a3b8\" stroke-width=\"1.3\"/>\n  <line x1=\"200\" y1=\"290\" x2=\"200\" y2=\"55\" stroke=\"#94a3b8\" stroke-width=\"1.3\"/>\n  <circle cx=\"200\" cy=\"250\" r=\"95\" fill=\"none\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/>\n  <defs>\n    <marker id=\"a63\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#1d4ed8\"/></marker>\n    <marker id=\"a64\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#b91c1c\"/></marker>\n  </defs>\n  <line x1=\"200\" y1=\"250\" x2=\"295\" y2=\"250\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#a63)\"/>\n  <line x1=\"200\" y1=\"250\" x2=\"275\" y2=\"155\" stroke=\"#1d4ed8\" stroke-width=\"2.4\" marker-end=\"url(#a63)\"/>\n  <path d=\"M265 250 A 65 65 0 0 0 253 205\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/>\n  <text x=\"270\" y=\"235\" font-size=\"15\" fill=\"#1d4ed8\">θ</text>\n  <text x=\"303\" y=\"248\" font-size=\"15\" fill=\"#1d4ed8\">e₁</text>\n  <text x=\"282\" y=\"152\" font-size=\"15\" fill=\"#1d4ed8\">u(e₁)</text>\n  <line x1=\"470\" y1=\"250\" x2=\"650\" y2=\"250\" stroke=\"#94a3b8\" stroke-width=\"1.3\"/>\n  <line x1=\"560\" y1=\"290\" x2=\"560\" y2=\"55\" stroke=\"#94a3b8\" stroke-width=\"1.3\"/>\n  <line x1=\"560\" y1=\"250\" x2=\"655\" y2=\"250\" stroke=\"#b91c1c\" stroke-width=\"2\" marker-end=\"url(#a64)\"/>\n  <line x1=\"560\" y1=\"250\" x2=\"620\" y2=\"175\" stroke=\"#b91c1c\" stroke-width=\"2.4\" marker-end=\"url(#a64)\"/>\n  <line x1=\"560\" y1=\"250\" x2=\"620\" y2=\"325\" stroke=\"#b91c1c\" stroke-width=\"1.4\" stroke-dasharray=\"5 4\" marker-end=\"url(#a64)\"/>\n  <text x=\"634\" y=\"172\" font-size=\"15\" fill=\"#b91c1c\">s(e₁)</text>\n  <text x=\"632\" y=\"300\" font-size=\"15\" fill=\"#b91c1c\">s(e₂)</text>\n  <text x=\"95\" y=\"60\" font-size=\"16\" fill=\"#1d4ed8\">Rotation : det = +1</text>\n  <text x=\"420\" y=\"60\" font-size=\"16\" fill=\"#b91c1c\">Réflexion : det = −1</text>\n  <text x=\"80\" y=\"315\" font-size=\"14\" fill=\"#334155\">En dimension 2, les matrices orthogonales directes sont les rotations, les indirectes les réflexions.</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Orientation et déterminant d'une isométrie",
+      "intro": "Orienter un espace vectoriel réel consiste à choisir une classe de bases par le signe du déterminant de passage. Dans un espace euclidien orienté, le déterminant d'une isométrie vaut $\\pm1$ et distingue les isométries directes des isométries indirectes.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Orientation d'un espace vectoriel réel",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 8,
+              "title": "Orientation d'un espace vectoriel réel",
+              "content": "Soit $E$ un espace vectoriel réel de dimension $n\\ge1$. Deux bases $\\mathcal{B}$ et $\\mathcal{B}'$ de $E$ sont dites **de même sens** si le déterminant de la matrice de passage de $\\mathcal{B}$ à $\\mathcal{B}'$ est strictement positif. Cette relation est une relation d'équivalence sur l'ensemble des bases de $E$, qui comporte exactement deux classes.\n**Orienter** $E$, c'est choisir l'une de ces deux classes ; les bases de la classe choisie sont dites **directes**, celles de l'autre classe **indirectes**. Un espace vectoriel réel orienté est un espace vectoriel réel muni d'une orientation. Lorsque $E=\\mathbb{R}^n$, l'orientation canonique est celle de la base canonique."
+            },
+            {
+              "type": "proposition",
+              "number": 12,
+              "title": "Déterminant dans une base orthonormée directe",
+              "content": "Soit $E$ un espace euclidien orienté et $u\\in\\mathcal{L}(E)$. Si $\\mathcal{B}$ et $\\mathcal{B}'$ sont deux bases orthonormées directes de $E$, alors $\\det_{\\mathcal{B}}(u)=\\det_{\\mathcal{B}'}(u)$. On peut donc appeler ce nombre le déterminant de $u$, noté $\\det u$, sans préciser la base orthonormée directe choisie."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 12",
+              "content": "Soit $P$ la matrice de passage de $\\mathcal{B}$ à $\\mathcal{B}'$. Les deux bases étant orthonormées, $P$ est orthogonale (proposition 10), donc $\\det P=\\pm1$. Comme $\\mathcal{B}$ et $\\mathcal{B}'$ sont toutes deux directes, elles ont le même sens, donc $\\det P>0$ ; ainsi $\\det P=1$. Si $A=\\operatorname{Mat}_{\\mathcal{B}}(u)$ et $A'=\\operatorname{Mat}_{\\mathcal{B}'}(u)$, la formule de changement de base donne $A'=P^{-1}AP$, d'où\n$$\\det A'=\\det(P^{-1})\\det A\\det P=\\det A.$$\nLe déterminant de $u$ ne dépend donc pas du choix de la base orthonormée directe."
+            },
+            {
+              "type": "remark",
+              "title": "Interprétation géométrique",
+              "content": "En dimension $2$, une base $(e_1,e_2)$ est directe si $e_2$ se déduit de $e_1$ par un quart de tour dans le sens trigonométrique. En dimension $3$, une base $(e_1,e_2,e_3)$ est directe si elle satisfait la règle de la main droite. Le signe du déterminant d'une application linéaire détecte donc si elle conserve ou renverse l'orientation."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Déterminant d'une isométrie",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 9,
+              "title": "Isométrie vectorielle",
+              "content": "Soit $E$ un espace euclidien. On appelle **isométrie vectorielle** de $E$ tout endomorphisme $u\\in\\mathcal{L}(E)$ qui conserve la norme :\n$$\\forall x\\in E,\\qquad \\|u(x)\\|=\\|x\\|.$$\nOn dit que $u$ est **directe** si $\\det u=1$ et **indirecte** si $\\det u=-1$."
+            },
+            {
+              "type": "proposition",
+              "number": 13,
+              "title": "Caractérisation et déterminant d'une isométrie",
+              "content": "Soit $E$ un espace euclidien et $u\\in\\mathcal{L}(E)$. Les assertions suivantes sont équivalentes :\n1. $u$ est une isométrie vectorielle ;\n2. $u$ conserve le produit scalaire : $\\langle u(x),u(y)\\rangle=\\langle x,y\\rangle$ pour tous $x,y\\in E$ ;\n3. $u^*\\circ u=\\mathrm{Id}_E$ (autrement dit $u$ est inversible et $u^*=u^{-1}$).\nDe plus, si $u$ est une isométrie, alors $\\det u=\\pm1$. Dans une base orthonormée directe, la matrice de $u$ appartient à $\\mathcal{O}_n(\\mathbb{R})$, et $u$ est directe si et seulement si cette matrice appartient à $\\mathcal{SO}_n(\\mathbb{R})$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 13",
+              "content": "1 $\\Rightarrow$ 2 : si $u$ conserve la norme, alors pour tous $x,y\\in E$, en utilisant l'identité de polarisation\n$$\\langle x,y\\rangle=\\frac14\\left(\\|x+y\\|^2-\\|x-y\\|^2\\right),$$\non obtient\n$$\\langle u(x),u(y)\\rangle=\\frac14\\left(\\|u(x)+u(y)\\|^2-\\|u(x)-u(y)\\|^2\\right)=\\frac14\\left(\\|u(x+y)\\|^2-\\|u(x-y)\\|^2\\right)=\\langle x,y\\rangle.$$\n2 $\\Rightarrow$ 3 : si $u$ conserve le produit scalaire, alors pour tous $x,y\\in E$,\n$$\\langle x,u^*(u(y))\\rangle=\\langle u(x),u(y)\\rangle=\\langle x,y\\rangle,$$\ndonc $u^*(u(y))=y$ pour tout $y$, c'est-à-dire $u^*\\circ u=\\mathrm{Id}_E$. En particulier $u$ est injective ; en dimension finie, $u$ est bijective et $u^{-1}=u^*$.\n3 $\\Rightarrow$ 1 : si $u^*\\circ u=\\mathrm{Id}_E$, alors pour tout $x\\in E$,\n$$\\|u(x)\\|^2=\\langle u(x),u(x)\\rangle=\\langle x,u^*(u(x))\\rangle=\\langle x,x\\rangle=\\|x\\|^2,$$\ndonc $\\|u(x)\\|=\\|x\\|$.\nEnfin, si $u$ est une isométrie et si $A$ est sa matrice dans une base orthonormée, alors $u^*$ a pour matrice $A^\\top$ (proposition 7) et la relation $u^*\\circ u=\\mathrm{Id}_E$ donne $A^\\top A=I_n$ : $A$ est orthogonale. D'après la proposition 11, $\\det A=\\pm1$ ; comme $\\det u=\\det A$, on a $\\det u=\\pm1$. La matrice est dans $\\mathcal{SO}_n(\\mathbb{R})$ exactement lorsque $\\det A=1$, c'est-à-dire lorsque $u$ est directe."
+            },
+            {
+              "type": "example",
+              "title": "Rotation et réflexion dans le plan orienté",
+              "statement": "Dans le plan euclidien orienté $\\mathbb{R}^2$, la matrice $R(\\theta)=\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\ \\sin\\theta&\\cos\\theta\\end{pmatrix}$ est celle d'une isométrie directe, tandis que $S(\\theta)=\\begin{pmatrix}\\cos\\theta&\\sin\\theta\\\\ \\sin\\theta&-\\cos\\theta\\end{pmatrix}$ est celle d'une isométrie indirecte. Le vérifier.",
+              "solution": "Les deux matrices sont orthogonales d'après l'exemple du III.1. Leurs déterminants valent respectivement $1$ et $-1$. D'après la proposition 13, les endomorphismes associés sont donc des isométries, directe pour $R(\\theta)$ et indirecte pour $S(\\theta)$. En particulier, $R(\\theta)$ conserve l'orientation du plan, tandis que $S(\\theta)$ la renverse."
+            },
+            {
+              "type": "illustration",
+              "caption": "Orientation et signe du déterminant",
+              "description": "À gauche une base directe (e₁, e₂), à droite une base indirecte (e₁, −e₂) : le déterminant de passage change de signe.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 330\" width=\"720\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"330\" fill=\"#ffffff\"/>\n  <line x1=\"60\" y1=\"170\" x2=\"320\" y2=\"170\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/>\n  <line x1=\"190\" y1=\"265\" x2=\"190\" y2=\"60\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/>\n  <defs>\n    <marker id=\"a65\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#15803d\"/></marker>\n    <marker id=\"a66\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#b91c1c\"/></marker>\n  </defs>\n  <line x1=\"190\" y1=\"170\" x2=\"290\" y2=\"170\" stroke=\"#15803d\" stroke-width=\"2.4\" marker-end=\"url(#a65)\"/>\n  <line x1=\"190\" y1=\"170\" x2=\"190\" y2=\"70\" stroke=\"#15803d\" stroke-width=\"2.4\" marker-end=\"url(#a65)\"/>\n  <text x=\"300\" y=\"175\" font-size=\"15\" fill=\"#15803d\">e₁</text>\n  <text x=\"178\" y=\"62\" font-size=\"15\" fill=\"#15803d\">e₂</text>\n  <text x=\"95\" y=\"115\" font-size=\"16\" fill=\"#15803d\">Base directe</text>\n  <text x=\"95\" y=\"138\" font-size=\"15\" fill=\"#15803d\">det(e₁, e₂) &gt; 0</text>\n  <line x1=\"430\" y1=\"170\" x2=\"660\" y2=\"170\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/>\n  <line x1=\"545\" y1=\"265\" x2=\"545\" y2=\"60\" stroke=\"#94a3b8\" stroke-width=\"1.2\"/>\n  <line x1=\"545\" y1=\"170\" x2=\"645\" y2=\"170\" stroke=\"#b91c1c\" stroke-width=\"2.4\" marker-end=\"url(#a66)\"/>\n  <line x1=\"545\" y1=\"170\" x2=\"545\" y2=\"270\" stroke=\"#b91c1c\" stroke-width=\"2.4\" marker-end=\"url(#a66)\"/>\n  <text x=\"655\" y=\"175\" font-size=\"15\" fill=\"#b91c1c\">e₁</text>\n  <text x=\"532\" y=\"288\" font-size=\"15\" fill=\"#b91c1c\">−e₂</text>\n  <text x=\"450\" y=\"115\" font-size=\"16\" fill=\"#b91c1c\">Base indirecte</text>\n  <text x=\"450\" y=\"138\" font-size=\"15\" fill=\"#b91c1c\">det(e₁, −e₂) &lt; 0</text>\n  <text x=\"80\" y=\"315\" font-size=\"14\" fill=\"#334155\">Une orientation est un choix de classe de bases ; le déterminant d'une isométrie vaut ±1.</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Méthodes et exercices",
+      "intro": "On rassemble les méthodes de calcul de l'adjoint et de reconnaissance des matrices orthogonales, puis trois exercices corrigés.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Méthodes",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Calculer l'adjoint d'un endomorphisme",
+              "content": "Pour déterminer $u^*$ :\n1. **Base orthonormée** : choisir une base orthonormée $\\mathcal{B}$ (souvent la base canonique dans $\\mathbb{R}^n$). Écrire la matrice $A$ de $u$ dans $\\mathcal{B}$.\n2. **Transposition** : la matrice de $u^*$ dans $\\mathcal{B}$ est $A^\\top$. On lit alors $u^*$ sur les colonnes, ou on calcule $u^*(y)$ par $A^\\top Y$.\n3. **Définition directe** : si $E$ n'est pas muni d'une base simple, on peut résoudre $\\langle u(x),y\\rangle=\\langle x,z\\rangle$ pour tout $x$ ; l'unique $z$ obtenu est $u^*(y)$.\n4. **Vérifications** : contrôler $(u^*)^*=u$, ou $(u\\circ v)^*=v^*\\circ u^*$ ; se méfier d'une base non orthonormée (utiliser alors $G^{-1}A^\\top G$)."
+            },
+            {
+              "type": "method",
+              "title": "Reconnaître et utiliser une matrice orthogonale",
+              "content": "Pour montrer que $A\\in\\mathcal{M}_n(\\mathbb{R})$ est orthogonale :\n- calculer $A^\\top A$ et vérifier qu'on obtient $I_n$ ;\n- ou vérifier que les colonnes (ou les lignes) sont unitaires et deux à deux orthogonales.\nPour calculer son déterminant, se souvenir que $\\det A=\\pm1$ ; le signe se détermine par un calcul direct ou par la nature géométrique de l'application (rotation directe, réflexion indirecte).\nPour montrer que deux matrices sont orthogonalement semblables, chercher $P$ orthogonale telle que $A'=P^\\top AP$ ; les colonnes de $P$ sont les coordonnées d'une base orthonormée adaptée."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Adjoint, noyau et image",
+              "statement": "Dans $E=\\mathbb{R}^3$ muni du produit scalaire canonique, on considère l'endomorphisme $u$ de matrice\n$$A=\\begin{pmatrix}1&1&0\\\\0&1&-1\\\\1&0&1\\end{pmatrix}$$\ndans la base canonique.\n1. Déterminer la matrice de $u^*$ et l'expression de $u^*(x,y,z)$.\n2. Déterminer $\\ker u$ et $\\operatorname{Im}u$.\n3. Vérifier que $\\ker u^*=(\\operatorname{Im}u)^\\perp$.",
+              "solution": "1. La base canonique est orthonormée, donc la matrice de $u^*$ est\n$$A^\\top=\\begin{pmatrix}1&0&1\\\\1&1&0\\\\0&-1&1\\end{pmatrix}.$$\nAinsi $u^*(x,y,z)=(x+z,\\ x+y,\\ -y+z)$.\n2. $(x,y,z)\\in\\ker u$ si et seulement si\n$$x+y=0,\\qquad y-z=0,\\qquad x+z=0.$$\nLes deux premières équations donnent $y=-x$ et $z=y=-x$ ; la troisième est alors $x-x=0$, donc vérifiée. Ainsi\n$$\\ker u=\\operatorname{Vect}((1,-1,-1)).$$\nLes colonnes de $A$ engendrent $\\operatorname{Im}u$ ; calculons : $C_1=(1,0,1)$, $C_2=(1,1,0)$, $C_3=(0,-1,1)=C_1-C_2$. Donc $\\operatorname{Im}u=\\operatorname{Vect}((1,0,1),(1,1,0))$, de dimension $2$.\n3. Un vecteur $(x,y,z)$ appartient à $\\ker u^*$ si et seulement si\n$$x+z=0,\\qquad x+y=0,\\qquad -y+z=0.$$\nOn obtient encore $y=-x$ et $z=-x$, donc $\\ker u^*=\\operatorname{Vect}((1,-1,-1))$. Vérifions que ce vecteur est orthogonal à $\\operatorname{Im}u$ :\n$$\\langle(1,-1,-1),(1,0,1)\\rangle=1+0-1=0,\\qquad \\langle(1,-1,-1),(1,1,0)\\rangle=1-1+0=0.$$\nComme $\\dim\\ker u^*=1$ et $\\dim(\\operatorname{Im}u)^\\perp=3-2=1$, on a bien $\\ker u^*=(\\operatorname{Im}u)^\\perp$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Une matrice orthogonale indirecte",
+              "statement": "On pose\n$$A=\\frac13\\begin{pmatrix}1&2&2\\\\2&1&-2\\\\2&-2&1\\end{pmatrix}.$$\n1. Montrer que $A$ est orthogonale.\n2. Calculer $\\det A$ et préciser si $A\\in\\mathcal{SO}_3(\\mathbb{R})$.\n3. Montrer que $A^2=I_3$ et que $A$ est symétrique. Que peut-on en déduire géométriquement ?",
+              "solution": "1. Notons $M=3A$. Les colonnes de $M$ sont $C_1=(1,2,2)$, $C_2=(2,1,-2)$, $C_3=(2,-2,1)$. On calcule :\n$$\\|C_1\\|^2=1+4+4=9,\\quad \\|C_2\\|^2=4+1+4=9,\\quad \\|C_3\\|^2=4+4+1=9,$$\net\n$$\\langle C_1,C_2\\rangle=2+2-4=0,\\quad \\langle C_1,C_3\\rangle=2-4+2=0,\\quad \\langle C_2,C_3\\rangle=4-2-2=0.$$\nAinsi $M^\\top M=9I_3$, donc $A^\\top A=\\frac19M^\\top M=I_3$ : $A$ est orthogonale.\n2. Calculons $\\det M$ :\n$$\\det M=\\begin{vmatrix}1&2&2\\\\2&1&-2\\\\2&-2&1\\end{vmatrix}\n=1(1\\cdot1-(-2)(-2))-2(2\\cdot1-(-2)\\cdot2)+2(2\\cdot(-2)-1\\cdot2)$$\n$$=1(1-4)-2(2+4)+2(-4-2)=-3-12-12=-27.$$\nDonc $\\det A=\\frac1{27}\\det M=-1$. Ainsi $A\\in\\mathcal{O}_3(\\mathbb{R})$ mais $A\\notin\\mathcal{SO}_3(\\mathbb{R})$ : c'est une isométrie indirecte.\n3. La matrice $M$ est symétrique, donc $A$ l'est aussi. Calculons $M^2$ : la première ligne de $M$ multipliée par la première colonne donne $1^2+2^2+2^2=9$, par la deuxième colonne $1\\cdot2+2\\cdot1+2\\cdot(-2)=0$, par la troisième $1\\cdot2+2\\cdot(-2)+2\\cdot1=0$ ; de même pour les autres, d'où $M^2=9I_3$ et $A^2=I_3$. Ainsi $A$ est une isométrie indirecte d'ordre $2$ : c'est une symétrie orthogonale par rapport à un plan (une réflexion en dimension $3$)."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Projecteurs et adjoint",
+              "statement": "Soit $E$ un espace euclidien et $p\\in\\mathcal{L}(E)$ un projecteur ($p^2=p$). On pose $F=\\operatorname{Im}p$ et $G=\\ker p$, de sorte que $E=F\\oplus G$.\n1. Montrer que $p^*$ est un projecteur, et déterminer $\\operatorname{Im}p^*$ et $\\ker p^*$ en fonction de $F$ et $G$.\n2. Montrer que $p$ est autoadjoint ($p^*=p$) si et seulement si $F\\perp G$.",
+              "solution": "1. Comme $p^2=p$, on a\n$$(p^*)^2=(p^2)^*=p^*,$$\ndonc $p^*$ est un projecteur. Pour tout $u\\in\\mathcal{L}(E)$, on a $\\operatorname{Im}u^*=(\\ker u)^\\perp$ : en effet, si $y=u^*(x)$ et $z\\in\\ker u$, alors\n$$\\langle y,z\\rangle=\\langle u^*(x),z\\rangle=\\langle x,u(z)\\rangle=0,$$\ndonc $\\operatorname{Im}u^*\\subset(\\ker u)^\\perp$ ; de plus, les dimensions sont égales car $\\operatorname{rg}u^*=\\operatorname{rg}u$ (les matrices de $u$ et $u^*$ en base orthonormée sont transposées, et une matrice et sa transposée ont le même rang), d'où l'égalité.\nAinsi, avec $u=p$,\n$$\\operatorname{Im}p^*=(\\ker p)^\\perp=G^\\perp,\\qquad \\ker p^*=(\\operatorname{Im}p)^\\perp=F^\\perp.$$\n2. Si $p^*=p$, alors $\\operatorname{Im}p^*=\\operatorname{Im}p=F$ et $\\ker p^*=\\ker p=G$. D'après 1, $F=G^\\perp$ et $G=F^\\perp$ ; en particulier, tout vecteur de $F$ est orthogonal à tout vecteur de $G$, donc $F\\perp G$.\nRéciproquement, supposons $F\\perp G$. Alors $G\\subset F^\\perp$ et, par égalité des dimensions ($\\dim F^\\perp=\\dim E-\\dim F=\\dim G$), on a $G=F^\\perp$, donc aussi $F=G^\\perp$. Soit $x\\in E$ et écrivons $x=x_F+x_G$ avec $x_F\\in F$, $x_G\\in G$. Pour tout $y=y_F+y_G\\in E$,\n$$\\langle p(x),y\\rangle=\\langle x_F,y_F+y_G\\rangle=\\langle x_F,y_F\\rangle$$\ncar $x_F\\perp G$. De même,\n$$\\langle x,p(y)\\rangle=\\langle x_F+x_G,y_F\\rangle=\\langle x_F,y_F\\rangle$$\ncar $x_G\\perp F$. Ainsi $\\langle p(x),y\\rangle=\\langle x,p(y)\\rangle$ pour tous $x,y\\in E$, donc $p^*=p$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

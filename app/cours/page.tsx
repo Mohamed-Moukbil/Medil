@@ -30,7 +30,7 @@ export async function generateMetadata({
   return buildMetadata({
     title: "Cours de prépa : maths, physique et informatique",
     description:
-      "Le cours Medil de maths MPSI / MP2I et PCSI, de physique-chimie MPSI, MP2I et PCSI, d’informatique MPSI / PCSI et MP2I, et les programmes officiels de toutes les filières scientifiques.",
+      "Le cours Medil de maths MPSI / MP2I, PCSI et MP, de physique-chimie MPSI, MP2I et PCSI, d’informatique MPSI / PCSI et MP2I, et les programmes officiels de toutes les filières scientifiques.",
     path: "/cours",
     noindex,
   });
@@ -70,8 +70,8 @@ export default async function CoursesPage({
               <span className="serif-italic">prépas.</span>
             </h1>
             <p className="page-hero-description">
-              Les cours Medil de maths MPSI / MP2I et PCSI, de physique-chimie MPSI, MP2I et PCSI,
-              d’informatique MPSI / PCSI et MP2I, et les programmes officiels de toutes les
+              Les cours Medil de maths MPSI / MP2I, PCSI et MP, de physique-chimie MPSI, MP2I et
+              PCSI, d’informatique MPSI / PCSI et MP2I, et les programmes officiels de toutes les
               filières scientifiques, du sup à la spé. Des documents complets, sans résumé qui
               passe à côté de l’essentiel.
             </p>
@@ -152,20 +152,6 @@ export default async function CoursesPage({
               </Link>
             </div>
           )}
-
-          <div className="course-next-note">
-            <span className="course-next-icon">
-              <Icon name="layers" />
-            </span>
-            <div>
-              <strong>Les cours de spé arrivent.</strong>
-              <span>
-                Les programmes officiels de MP, MPI, PC et PSI sont déjà en ligne ; les polycopiés
-                suivront.
-              </span>
-            </div>
-            <span className="course-next-pill">Programmes</span>
-          </div>
 
           <div className="library-footer reveal">
             <div className="library-footer-icon">

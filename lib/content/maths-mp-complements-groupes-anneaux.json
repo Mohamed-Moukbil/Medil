@@ -1,0 +1,578 @@
+{
+  "introduction": "Ce chapitre prolonge l'étude des structures algébriques en approfondissant deux notions essentielles : la génération dans les groupes et les idéaux dans les anneaux commutatifs. On y établit la classification des groupes monogènes, la caractérisation de l'ordre d'un élément et le théorème de Lagrange, avant d'aborder les produits finis d'anneaux, les morphismes d'anneaux et l'interprétation de la divisibilité en termes d'idéaux. Ces outils constituent le socle rigoureux des chapitres d'arithmétique de ℤ et de K[X].",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Sous-groupes et parties génératrices",
+      "intro": "On rappelle la notion de sous-groupe, puis on construit le plus petit sous-groupe contenant une partie donnée avant de déterminer les sous-groupes du groupe additif des entiers.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Sous-groupes et intersection",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Sous-groupe",
+              "content": "Une partie $H$ d'un groupe $(G,\\cdot,e)$ est un **sous-groupe** de $G$ si $e\\in H$, si $xy\\in H$ pour tous $x,y\\in H$ et si $x^{-1}\\in H$ pour tout $x\\in H$. De façon équivalente, $H$ est un sous-groupe de $G$ si et seulement si $H\\neq\\varnothing$ et $x^{-1}y\\in H$ pour tous $x,y\\in H$."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Intersection de sous-groupes",
+              "content": "Soit $(H_i)_{i\\in I}$ une famille de sous-groupes d'un groupe $G$. Alors $\\bigcap_{i\\in I} H_i$ est un sous-groupe de $G$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Chaque $H_i$ contient le neutre $e$, donc $e\\in\\bigcap_{i\\in I} H_i$. Si $x,y\\in\\bigcap_{i\\in I} H_i$, alors pour tout $i\\in I$ on a $x,y\\in H_i$, d'où $xy\\in H_i$ et $x^{-1}\\in H_i$ puisque $H_i$ est un sous-groupe. Ainsi $xy$ et $x^{-1}$ appartiennent à l'intersection, qui est donc un sous-groupe de $G$."
+            },
+            {
+              "type": "remark",
+              "title": "Une réunion de sous-groupes n'est pas un sous-groupe",
+              "content": "Dans $(\\mathbb{Z},+)$, les parties $2\\mathbb{Z}$ et $3\\mathbb{Z}$ sont des sous-groupes, mais $2\\mathbb{Z}\\cup 3\\mathbb{Z}$ n'en est pas un : $2$ et $3$ appartiennent à cette réunion, tandis que $2+3=5$ n'y appartient pas."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Sous-groupe engendré par une partie",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Sous-groupe engendré",
+              "content": "Soient $G$ un groupe et $A\\subseteq G$ une partie. L'intersection de tous les sous-groupes de $G$ contenant $A$ est un sous-groupe de $G$ d'après la Proposition 1 ; on le note $\\langle A\\rangle$ et on l'appelle **sous-groupe engendré par $A$**. C'est le plus petit sous-groupe de $G$ contenant $A$. Si $A=\\varnothing$, alors $\\langle A\\rangle=\\{e\\}$."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Description des éléments de ⟨A⟩",
+              "content": "Soient $G$ un groupe et $A\\subseteq G$. Posons $A^{-1}=\\{a^{-1}\\mid a\\in A\\}$. Alors\n$$\\langle A\\rangle=\\left\\{a_1^{\\varepsilon_1}\\cdots a_r^{\\varepsilon_r}\\ \\middle|\\ r\\in\\mathbb{N},\\ a_k\\in A,\\ \\varepsilon_k\\in\\{1,-1\\}\\right\\},$$\navec la convention que le produit vide ($r=0$) vaut $e$. Ainsi $\\langle A\\rangle$ est l'ensemble des produits finis d'éléments de $A$ et de leurs inverses."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Notons $H$ l'ensemble décrit. Il contient $e$ (produit vide) et $A$ (prendre $r=1$ et $\\varepsilon_1=1$). Le produit de deux produits finis d'éléments de $A\\cup A^{-1}$ est encore un produit fini de cette forme, donc $H$ est stable par produit. L'inverse de $a_1^{\\varepsilon_1}\\cdots a_r^{\\varepsilon_r}$ est $a_r^{-\\varepsilon_r}\\cdots a_1^{-\\varepsilon_1}$, qui appartient aussi à $H$. Ainsi $H$ est un sous-groupe contenant $A$, donc $\\langle A\\rangle\\subseteq H$.\nRéciproquement, tout sous-groupe $K$ contenant $A$ contient $A^{-1}$ par stabilité par inverse, puis tous les produits finis d'éléments de $A\\cup A^{-1}$. Ainsi $H\\subseteq K$ ; en choisissant $K=\\langle A\\rangle$, on obtient $H\\subseteq\\langle A\\rangle$. D'où l'égalité."
+            },
+            {
+              "type": "method",
+              "title": "Montrer qu'une partie engendre un groupe",
+              "content": "Pour montrer que $\\langle A\\rangle=G$, il suffit de vérifier que tout élément de $G$ s'écrit comme un produit fini d'éléments de $A$ et de leurs inverses (Théorème 1). Dans la pratique, on peut aussi exhiber un sous-groupe $H$ de $G$ contenant $A$ et vérifier que tout élément de $H$ est un produit fini d'éléments de $A\\cup A^{-1}$ : on obtient alors $H=\\langle A\\rangle$."
+            },
+            {
+              "type": "example",
+              "title": "Génération de (ℤ, +) par {2, 3}",
+              "statement": "Montrer que $\\langle\\{2,3\\}\\rangle=\\mathbb{Z}$ dans le groupe $(\\mathbb{Z},+)$.",
+              "solution": "On a $1=3-2=3+(-2)$, donc $1\\in\\langle\\{2,3\\}\\rangle$. Pour tout $n\\in\\mathbb{Z}$, l'entier $n$ est une somme de $|n|$ copies de $1$ (ou de $-1$ si $n<0$), donc $n\\in\\langle\\{2,3\\}\\rangle$. Ainsi $\\mathbb{Z}\\subseteq\\langle\\{2,3\\}\\rangle\\subseteq\\mathbb{Z}$, d'où l'égalité."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Sous-groupes de (ℤ, +)",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Sous-groupes de (ℤ, +)",
+              "content": "Les sous-groupes de $(\\mathbb{Z},+)$ sont exactement les parties $n\\mathbb{Z}=\\{nk\\mid k\\in\\mathbb{Z}\\}$ pour $n\\in\\mathbb{N}$. L'entier $n$ est unique ; c'est le générateur positif du sous-groupe (avec $n=0$ pour $\\{0\\}$)."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Soit $H$ un sous-groupe de $(\\mathbb{Z},+)$. Si $H=\\{0\\}$, alors $H=0\\mathbb{Z}$. Supposons $H\\neq\\{0\\}$ et choisissons $h\\in H$ non nul. Comme $H$ est stable par inverse, $-h\\in H$, donc $h$ ou $-h$ est strictement positif. L'ensemble $H\\cap\\mathbb{N}^*$ est donc une partie non vide de $\\mathbb{N}$ ; notons $n$ son minimum.\nComme $n\\in H$ et que $H$ est un sous-groupe, tous les multiples $kn$ ($k\\in\\mathbb{Z}$) appartiennent à $H$, d'où $n\\mathbb{Z}\\subseteq H$.\nSoit $x\\in H$. La division euclidienne de $x$ par $n$ s'écrit $x=qn+r$ avec $q\\in\\mathbb{Z}$ et $0\\le r<n$. Alors $r=x-qn\\in H$. Par minimalité de $n$ parmi les éléments strictement positifs de $H$, on ne peut avoir $r>0$, donc $r=0$ et $x=qn\\in n\\mathbb{Z}$. Ainsi $H\\subseteq n\\mathbb{Z}$.\nEnfin, si $n\\mathbb{Z}=m\\mathbb{Z}$ avec $n,m\\ge0$, alors $n\\in m\\mathbb{Z}$ et $m\\in n\\mathbb{Z}$. Si l'un est nul, l'autre l'est aussi ; sinon $m\\mid n$ et $n\\mid m$, donc $n=m$ car tous deux sont positifs. L'unicité est établie."
+            },
+            {
+              "type": "example",
+              "title": "Sous-groupes contenant 12ℤ",
+              "statement": "Déterminer les sous-groupes de $(\\mathbb{Z},+)$ contenant $12$.",
+              "solution": "D'après le Théorème 2, un sous-groupe est de la forme $d\\mathbb{Z}$ avec $d\\in\\mathbb{N}$. La condition $12\\in d\\mathbb{Z}$ équivaut à $d\\mid 12$. Les diviseurs positifs de $12$ sont $1,2,3,4,6,12$, d'où les sous-groupes $12\\mathbb{Z}$, $6\\mathbb{Z}$, $4\\mathbb{Z}$, $3\\mathbb{Z}$, $2\\mathbb{Z}$ et $\\mathbb{Z}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Treillis des sous-groupes de (ℤ, +) contenant 12ℤ",
+              "description": "Diagramme de Hasse des sous-groupes 12Z, 6Z, 4Z, 3Z, 2Z et Z, reliés par inclusion.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"26\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Sous-groupes de (ℤ, +) contenant 12ℤ</text>\n  <line x1=\"320\" y1=\"300\" x2=\"200\" y2=\"220\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"320\" y1=\"300\" x2=\"440\" y2=\"220\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"200\" y1=\"220\" x2=\"140\" y2=\"140\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"200\" y1=\"220\" x2=\"390\" y2=\"140\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"440\" y1=\"220\" x2=\"390\" y2=\"140\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"140\" y1=\"140\" x2=\"320\" y2=\"60\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"390\" y1=\"140\" x2=\"320\" y2=\"60\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <g>\n    <rect x=\"270\" y=\"276\" width=\"100\" height=\"48\" rx=\"12\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><rect x=\"150\" y=\"196\" width=\"100\" height=\"48\" rx=\"12\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><rect x=\"390\" y=\"196\" width=\"100\" height=\"48\" rx=\"12\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><rect x=\"90\" y=\"116\" width=\"100\" height=\"48\" rx=\"12\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><rect x=\"340\" y=\"116\" width=\"100\" height=\"48\" rx=\"12\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><rect x=\"270\" y=\"36\" width=\"100\" height=\"48\" rx=\"12\" fill=\"#e0f2fe\" stroke=\"#0369a1\" stroke-width=\"2\"/>\n  </g>\n  <g font-size=\"19\" fill=\"#0f172a\" text-anchor=\"middle\">\n    <text x=\"320\" y=\"307\">12ℤ</text><text x=\"200\" y=\"227\">6ℤ</text><text x=\"440\" y=\"227\">4ℤ</text><text x=\"140\" y=\"147\">3ℤ</text><text x=\"390\" y=\"147\">2ℤ</text><text x=\"320\" y=\"67\">ℤ</text>\n  </g>\n  <text x=\"320\" y=\"345\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">Lecture de bas en haut : 12ℤ ⊂ 6ℤ ⊂ 3ℤ ⊂ ℤ, 6ℤ ⊂ 2ℤ et 4ℤ ⊂ 2ℤ.</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Groupes monogènes et cycliques",
+      "intro": "Un groupe monogène est engendré par un seul élément. Sa structure est entièrement déterminée par le fait qu'il est fini ou infini, ce qui donne une classification complète.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Le groupe (ℤ/nℤ, +) et ses générateurs",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Congruences et groupe ℤ/nℤ",
+              "content": "Soit $n\\ge2$. Deux entiers $x,y\\in\\mathbb{Z}$ sont **congrus modulo $n$** si $n\\mid(x-y)$ ; on note $x\\equiv y\\pmod n$. C'est une relation d'équivalence sur $\\mathbb{Z}$. La classe de $x$ est notée $\\bar x=x+n\\mathbb{Z}$ et l'ensemble des classes est $\\mathbb{Z}/n\\mathbb{Z}$. L'addition $\\bar x+\\bar y=\\overline{x+y}$ est bien définie : si $x\\equiv x'$ et $y\\equiv y'\\pmod n$, alors $(x+y)-(x'+y')=(x-x')+(y-y')\\in n\\mathbb{Z}$. La division euclidienne montre que chaque classe possède un unique représentant dans $\\{0,\\dots,n-1\\}$, donc $|\\mathbb{Z}/n\\mathbb{Z}|=n$. Muni de cette addition, $\\mathbb{Z}/n\\mathbb{Z}$ est un groupe abélien de neutre $\\bar0$, d'opposé $-\\bar x=\\overline{-x}$."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Ordre additif et générateurs de ℤ/nℤ",
+              "content": "Soient $n\\ge2$ et $k\\in\\mathbb{Z}$. Le plus petit entier $d\\ge1$ tel que $d\\bar k=\\bar0$ est $n/\\gcd(n,k)$. En particulier, $\\bar k$ engendre le groupe $(\\mathbb{Z}/n\\mathbb{Z},+)$ si et seulement si $\\gcd(n,k)=1$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Un entier $d\\ge1$ vérifie $d\\bar k=\\bar0$ si et seulement si $n\\mid dk$. Posons $g=\\gcd(n,k)$ et écrivons $n=gn'$, $k=gk'$ avec $\\gcd(n',k')=1$. La condition $n\\mid dk$ équivaut à $gn'\\mid dgk'$, soit $n'\\mid dk'$. D'après le lemme de Gauss (ou en écrivant une relation de Bézout $un'+vk'=1$), comme $\\gcd(n',k')=1$, cela équivaut à $n'\\mid d$. Le plus petit $d\\ge1$ est donc $n'=n/g$.\nLe sous-groupe engendré par $\\bar k$ est $\\{\\bar0,\\bar k,\\dots,\\overline{(d-1)k}\\}$ et son cardinal vaut $d$ (les $d$ éléments sont distincts par minimalité de $d$). Il est égal à $\\mathbb{Z}/n\\mathbb{Z}$ si et seulement si $d=n$, c'est-à-dire $g=1$."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Classification des groupes monogènes",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Groupe monogène, groupe cyclique",
+              "content": "Un groupe $G$ est dit **monogène** s'il existe $x\\in G$ tel que $G=\\langle\\{x\\}\\rangle$ ; on note alors $G=\\langle x\\rangle$. Un groupe **cyclique** est un groupe monogène fini. L'élément $x$ est appelé un **générateur** de $G$."
+            },
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Classification des groupes monogènes",
+              "content": "Soit $G=\\langle x\\rangle$ un groupe monogène.\n- Si $G$ est infini, l'application $\\varphi:\\mathbb{Z}\\to G$, $k\\mapsto x^k$, est un isomorphisme de groupes (pour l'addition dans $\\mathbb{Z}$ et la loi de $G$).\n- Si $G$ est fini de cardinal $n$, alors $x$ est d'ordre fini $n$ et $\\varphi$ induit un isomorphisme $\\mathbb{Z}/n\\mathbb{Z}\\to G$, $\\bar k\\mapsto x^k$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "L'application $\\varphi:\\mathbb{Z}\\to G$, $k\\mapsto x^k$, est un morphisme de groupes car $x^{k+\\ell}=x^kx^\\ell$, et elle est surjective car $G=\\langle x\\rangle=\\{x^k\\mid k\\in\\mathbb{Z}\\}$.\nSi $G$ est infini, alors $x$ ne peut être d'ordre fini $d$ : sinon tout $x^k$ s'écrirait $x^r$ avec $0\\le r<d$ par division euclidienne de $k$ par $d$, et $G$ serait fini. Donc $\\ker\\varphi=\\{k\\in\\mathbb{Z}\\mid x^k=e\\}=\\{0\\}$ et $\\varphi$ est un isomorphisme.\nSi $G$ est fini de cardinal $n$, parmi les $n+1$ éléments $e,x,\\dots,x^n$, deux sont égaux : $x^a=x^b$ avec $0\\le a<b\\le n$, d'où $x^{b-a}=e$ avec $b-a>0$. Il existe donc un plus petit entier $d\\ge1$ tel que $x^d=e$. Les éléments $e,x,\\dots,x^{d-1}$ sont distincts (sinon $x^i=x^j$ avec $0\\le i<j<d$ donnerait $x^{j-i}=e$, contredisant la minimalité de $d$) et tout $x^k$ est égal à l'un d'eux par division euclidienne. Ainsi $G=\\{e,x,\\dots,x^{d-1}\\}$ a pour cardinal $d$, donc $d=n$. Le noyau de $\\varphi$ est exactement $n\\mathbb{Z}$ : en effet, $x^k=e$ si et seulement si $n\\mid k$, par division euclidienne et minimalité de $n$. On obtient alors un isomorphisme $\\mathbb{Z}/n\\mathbb{Z}\\to G$, $\\bar k\\mapsto x^k$."
+            },
+            {
+              "type": "method",
+              "title": "Reconnaître un groupe cyclique",
+              "content": "Pour montrer qu'un groupe fini $G$ de cardinal $n$ est cyclique, il suffit d'exhiber un élément $x\\in G$ dont les puissances $e,x,\\dots,x^{n-1}$ sont deux à deux distinctes : le Théorème 3 donne alors $G=\\langle x\\rangle\\cong\\mathbb{Z}/n\\mathbb{Z}$. Pour un groupe infini, on cherche un élément dont les puissances donnent tous les éléments, ce qui fournit un isomorphisme avec $\\mathbb{Z}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Générateurs et sous-groupe engendré par 2 dans (ℤ/6ℤ, +)",
+              "description": "Cercle gradué de 0 à 5 : les flèches bleues montrent le cycle engendré par 1, les flèches rouges en pointillé le sous-groupe {0,2,4} engendré par 2.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 390\" width=\"640\" height=\"390\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"390\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Le groupe (ℤ/6ℤ, +) : générateurs et sous-groupes</text>\n  <defs>\n    <marker id=\"arrB\" markerWidth=\"9\" markerHeight=\"9\" refX=\"6\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#2563eb\"/></marker>\n    <marker id=\"arrR\" markerWidth=\"9\" markerHeight=\"9\" refX=\"6\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#dc2626\"/></marker>\n  </defs>\n  <circle cx=\"320\" cy=\"195\" r=\"125\" fill=\"none\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n  <line x1=\"343.4\" y1=\"83.5\" x2=\"401.4\" y2=\"117.0\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arrB)\"/>\n  <line x1=\"428.3\" y1=\"159.5\" x2=\"428.3\" y2=\"226.5\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arrB)\"/>\n  <line x1=\"404.9\" y1=\"271.0\" x2=\"346.8\" y2=\"304.5\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arrB)\"/>\n  <line x1=\"296.6\" y1=\"306.5\" x2=\"238.6\" y2=\"273.0\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arrB)\"/>\n  <line x1=\"211.7\" y1=\"230.5\" x2=\"211.7\" y2=\"163.5\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arrB)\"/>\n  <line x1=\"235.1\" y1=\"119.0\" x2=\"293.2\" y2=\"85.5\" stroke=\"#2563eb\" stroke-width=\"2.5\" marker-end=\"url(#arrB)\"/>\n  <line x1=\"333.5\" y1=\"93.4\" x2=\"412.8\" y2=\"230.7\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"7 5\" marker-end=\"url(#arrR)\"/>\n  <line x1=\"401.3\" y1=\"257.5\" x2=\"242.7\" y2=\"257.5\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"7 5\" marker-end=\"url(#arrR)\"/>\n  <line x1=\"225.2\" y1=\"234.1\" x2=\"304.5\" y2=\"96.8\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"7 5\" marker-end=\"url(#arrR)\"/>\n  <g fill=\"#ffffff\" stroke=\"#1f2937\" stroke-width=\"2\">\n    <circle cx=\"320.0\" cy=\"70.0\" r=\"22\"/>\n    <circle cx=\"428.3\" cy=\"132.5\" r=\"22\"/>\n    <circle cx=\"428.3\" cy=\"257.5\" r=\"22\"/>\n    <circle cx=\"320.0\" cy=\"320.0\" r=\"22\"/>\n    <circle cx=\"211.7\" cy=\"257.5\" r=\"22\"/>\n    <circle cx=\"211.7\" cy=\"132.5\" r=\"22\"/>\n  </g>\n  <g font-size=\"17\" text-anchor=\"middle\" fill=\"#0f172a\">\n    <text x=\"320.0\" y=\"76.0\">0</text>\n    <text x=\"428.3\" y=\"138.5\">1</text>\n    <text x=\"428.3\" y=\"263.5\">2</text>\n    <text x=\"320.0\" y=\"326.0\">3</text>\n    <text x=\"211.7\" y=\"263.5\">4</text>\n    <text x=\"211.7\" y=\"138.5\">5</text>\n  </g>\n  <text x=\"320\" y=\"350\" text-anchor=\"middle\" font-size=\"14\" fill=\"#2563eb\">Bleu : le cycle 0 → 1 → 2 → 3 → 4 → 5 → 0 engendré par 1</text>\n  <text x=\"320\" y=\"371\" text-anchor=\"middle\" font-size=\"14\" fill=\"#dc2626\">Rouge : le sous-groupe (0, 2, 4) engendré par 2</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Racines de l'unité",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Racines n-ièmes de l'unité",
+              "content": "Pour $n\\ge1$, on appelle **groupe des racines $n$-ièmes de l'unité** l'ensemble $\\mathbb{U}_n=\\{z\\in\\mathbb{C}^*\\mid z^n=1\\}$, muni de la multiplication des nombres complexes."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Structure de 𝕌ₙ",
+              "content": "Pour tout $n\\ge1$, $\\mathbb{U}_n$ est un sous-groupe de $(\\mathbb{C}^*,\\times)$, de cardinal $n$, engendré par $\\omega_n=e^{2i\\pi/n}$. Ainsi $\\mathbb{U}_n$ est cyclique et isomorphe à $(\\mathbb{Z}/n\\mathbb{Z},+)$ ; ses générateurs sont les $\\omega_n^k$ avec $\\gcd(n,k)=1$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "On a $1\\in\\mathbb{U}_n$. Si $z,w\\in\\mathbb{U}_n$, alors $(zw)^n=z^nw^n=1$ et $(z^{-1})^n=(z^n)^{-1}=1$, donc $\\mathbb{U}_n$ est un sous-groupe de $\\mathbb{C}^*$.\nÉcrivons $z=\\rho e^{i\\theta}$ avec $\\rho>0$ et $\\theta\\in\\mathbb{R}$. Alors $z^n=\\rho^ne^{in\\theta}=1$ si et seulement si $\\rho^n=1$ et $n\\theta\\in2\\pi\\mathbb{Z}$, ce qui donne $\\rho=1$ et $\\theta=2\\pi k/n$ pour $k\\in\\mathbb{Z}$. Ainsi $\\mathbb{U}_n=\\{\\omega_n^k\\mid k\\in\\mathbb{Z}\\}$ avec $\\omega_n=e^{2i\\pi/n}$.\nLes éléments $\\omega_n^0,\\dots,\\omega_n^{n-1}$ sont distincts : si $\\omega_n^k=\\omega_n^\\ell$ avec $0\\le k,\\ell<n$, alors $n\\mid(k-\\ell)$, donc $k=\\ell$. Ils sont au nombre de $n$, donc $|\\mathbb{U}_n|=n$ et $\\mathbb{U}_n=\\langle\\omega_n\\rangle$. L'isomorphisme avec $\\mathbb{Z}/n\\mathbb{Z}$ et la caractérisation des générateurs résultent du Théorème 3 et de la Proposition 2."
+            },
+            {
+              "type": "example",
+              "title": "Racines quatrièmes et huitièmes",
+              "statement": "Décrire $\\mathbb{U}_4$ et les générateurs de $\\mathbb{U}_8$.",
+              "solution": "On a $\\mathbb{U}_4=\\{1,i,-1,-i\\}$, engendré par $i$ et par $-i$ : ses générateurs sont $i$ et $-i$. Pour $\\mathbb{U}_8$, les générateurs sont les $e^{2i\\pi k/8}$ avec $\\gcd(8,k)=1$, soit $k\\in\\{1,3,5,7\\}$ : ce sont $e^{i\\pi/4}$, $e^{3i\\pi/4}$, $e^{5i\\pi/4}$ et $e^{7i\\pi/4}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Racines huitièmes de l'unité dans le plan complexe",
+              "description": "Cercle unité avec les huit racines de l'unité ; les quatre générateurs sont mis en évidence en orange.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 380\" width=\"640\" height=\"380\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"380\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Racines huitièmes de l'unité : générateurs et non-générateurs</text>\n  <line x1=\"100\" y1=\"205\" x2=\"540\" y2=\"205\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <line x1=\"320\" y1=\"55\" x2=\"320\" y2=\"355\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <circle cx=\"320\" cy=\"205\" r=\"125\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.8\"/>\n  <g stroke=\"#334155\" stroke-width=\"1.2\">\n    <line x1=\"320\" y1=\"205\" x2=\"408\" y2=\"117\"/><line x1=\"320\" y1=\"205\" x2=\"408\" y2=\"293\"/>\n    <line x1=\"320\" y1=\"205\" x2=\"232\" y2=\"293\"/><line x1=\"320\" y1=\"205\" x2=\"232\" y2=\"117\"/>\n    <line x1=\"320\" y1=\"205\" x2=\"320\" y2=\"80\"/><line x1=\"320\" y1=\"205\" x2=\"445\" y2=\"205\"/>\n    <line x1=\"320\" y1=\"205\" x2=\"320\" y2=\"330\"/><line x1=\"320\" y1=\"205\" x2=\"195\" y2=\"205\"/>\n  </g>\n  <g fill=\"#f59e0b\" stroke=\"#92400e\" stroke-width=\"2\">\n    <circle cx=\"408\" cy=\"117\" r=\"8\"/><circle cx=\"232\" cy=\"293\" r=\"8\"/><circle cx=\"408\" cy=\"293\" r=\"8\"/><circle cx=\"232\" cy=\"117\" r=\"8\"/>\n  </g>\n  <g fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\">\n    <circle cx=\"445\" cy=\"205\" r=\"8\"/><circle cx=\"320\" cy=\"330\" r=\"8\"/><circle cx=\"195\" cy=\"205\" r=\"8\"/><circle cx=\"320\" cy=\"80\" r=\"8\"/>\n  </g>\n  <g font-size=\"14\" fill=\"#0f172a\">\n    <text x=\"418\" y=\"108\">e^{iπ/4}</text>\n    <text x=\"245\" y=\"312\">e^{5iπ/4}</text>\n    <text x=\"418\" y=\"312\">e^{7iπ/4}</text>\n    <text x=\"118\" y=\"110\">e^{3iπ/4}</text>\n    <text x=\"452\" y=\"210\">1</text>\n    <text x=\"328\" y=\"350\">−1</text>\n    <text x=\"155\" y=\"210\">−1</text>\n    <text x=\"305\" y=\"72\">i</text>\n  </g>\n  <text x=\"320\" y=\"370\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">Les quatre points orange engendrent 𝕌₈ ; les quatre points gris ne l'engendrent pas.</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Ordre d'un élément et théorème de Lagrange",
+      "intro": "L'ordre d'un élément mesure la taille du sous-groupe qu'il engendre. Dans un groupe fini, cet ordre divise le cardinal du groupe, ce qui entraîne des conséquences fondamentales sur les puissances des éléments.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Ordre d'un élément",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Ordre d'un élément",
+              "content": "Soient $G$ un groupe de neutre $e$ et $x\\in G$. On dit que $x$ est d'**ordre fini** s'il existe $k\\ge1$ tel que $x^k=e$ ; le plus petit tel entier $k$ est alors l'**ordre** de $x$, noté $\\operatorname{ord}(x)$. Si un tel entier n'existe pas, on dit que $x$ est d'ordre infini. L'ordre de $x$ est le cardinal du sous-groupe $\\langle x\\rangle$ engendré par $x$ (Proposition 4)."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Puissances et ordre",
+              "content": "Soient $G$ un groupe et $x\\in G$ d'ordre fini $d$. Alors :\n1. pour tout $k\\in\\mathbb{Z}$, $x^k=e$ si et seulement si $d\\mid k$ ;\n2. $\\langle x\\rangle=\\{e,x,\\dots,x^{d-1}\\}$ et ces $d$ éléments sont deux à deux distincts ; en particulier $\\operatorname{ord}(x)=\\operatorname{card}\\langle x\\rangle$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "1. Si $d\\mid k$, écrivons $k=qd$ ; alors $x^k=(x^d)^q=e$. Réciproquement, supposons $x^k=e$ et effectuons la division euclidienne de $k$ par $d$ : $k=qd+r$ avec $0\\le r<d$. Alors $x^r=x^{k-qd}=x^k(x^d)^{-q}=e$. Par minimalité de $d$ parmi les entiers strictement positifs vérifiant $x^m=e$, on ne peut avoir $r>0$ ; donc $r=0$ et $d\\mid k$.\n2. Tout $x^k$ s'écrit $x^k=x^r$ avec $0\\le r<d$ par division euclidienne et la relation $x^d=e$. Donc $\\langle x\\rangle\\subseteq\\{e,x,\\dots,x^{d-1}\\}$, l'autre inclusion étant immédiate. Si $x^i=x^j$ avec $0\\le i<j<d$, alors $x^{j-i}=e$ avec $0<j-i<d$, ce qui contredit la minimalité de $d$. Les $d$ éléments sont donc distincts et $\\operatorname{card}\\langle x\\rangle=d$."
+            },
+            {
+              "type": "examples",
+              "items": [
+                "Dans $(\\mathbb{Z}/12\\mathbb{Z},+)$, l'ordre additif de $\\bar4$ est $3$ : $3\\cdot4\\equiv0\\pmod{12}$ et $k\\cdot4\\not\\equiv0\\pmod{12}$ pour $k=1,2$.",
+                "Dans $\\mathbb{C}^*$, l'ordre de $e^{2i\\pi k/n}$ est $n/\\gcd(n,k)$.",
+                "Dans le groupe symétrique $\\mathfrak{S}_3$, une transposition est d'ordre $2$ et un $3$-cycle est d'ordre $3$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Théorème de Lagrange",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Théorème de Lagrange",
+              "content": "Soit $G$ un groupe fini et $H$ un sous-groupe de $G$. Alors $|H|$ divise $|G|$. En particulier, pour tout $x\\in G$, l'ordre de $x$ divise $|G|$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "Définissons sur $G$ la relation $x\\sim y$ si et seulement si $x^{-1}y\\in H$. C'est une relation d'équivalence : elle est réflexive ($x^{-1}x=e\\in H$), symétrique (si $x^{-1}y\\in H$, alors $(x^{-1}y)^{-1}=y^{-1}x\\in H$) et transitive (si $x^{-1}y\\in H$ et $y^{-1}z\\in H$, alors $(x^{-1}y)(y^{-1}z)=x^{-1}z\\in H$).\nLa classe de $x$ est $xH=\\{xh\\mid h\\in H\\}$. L'application $h\\mapsto xh$ est une bijection de $H$ sur $xH$, d'inverse $g\\mapsto x^{-1}g$ ; toutes les classes ont donc pour cardinal $|H|$. Les classes d'équivalence forment une partition de $G$ ; si $r$ désigne leur nombre, alors $|G|=r|H|$, donc $|H|$ divise $|G|$.\nPour $x\\in G$, le sous-groupe $H=\\langle x\\rangle$ est fini et son cardinal est l'ordre de $x$ d'après la Proposition 4. Donc l'ordre de $x$ divise $|G|$."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Puissance |G|-ième",
+              "content": "Si $G$ est un groupe fini de cardinal $N$, alors pour tout $x\\in G$, on a $x^N=e$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "Soit $d=\\operatorname{ord}(x)$. D'après le Théorème 4, $d\\mid N$, donc $N=qd$ pour un entier $q$. La Proposition 4 donne alors $x^N=(x^d)^q=e$."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Groupes de cardinal premier",
+              "content": "Tout groupe fini de cardinal premier $p$ est cyclique et isomorphe à $(\\mathbb{Z}/p\\mathbb{Z},+)$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "Soit $G$ un groupe de cardinal premier $p\\ge2$. Choisissons $x\\in G$ distinct de $e$ (un tel élément existe car $|G|=p\\ge2$). Le sous-groupe $\\langle x\\rangle$ contient $e$ et $x$, donc son cardinal est strictement supérieur à $1$. D'après le Théorème 4, ce cardinal divise $p$. Comme $p$ est premier, il vaut $p$, donc $\\langle x\\rangle=G$. Ainsi $G$ est monogène fini de cardinal $p$, et le Théorème 3 donne $G\\cong(\\mathbb{Z}/p\\mathbb{Z},+)$."
+            },
+            {
+              "type": "warning",
+              "title": "La réciproque de Lagrange est fausse",
+              "content": "Le fait qu'un entier $d$ divise $|G|$ ne garantit pas l'existence d'un élément d'ordre $d$ dans $G$. Dans $\\mathfrak{S}_3$, de cardinal $6$, les ordres des éléments sont $1$, $2$ et $3$ : aucun élément n'est d'ordre $6$. Le théorème de Lagrange ne fournit qu'une condition nécessaire."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Groupes cycliques et sous-groupes",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Sous-groupes d'un groupe cyclique",
+              "content": "Soit $G=\\langle x\\rangle$ un groupe cyclique d'ordre $n$. Pour tout $k\\in\\mathbb{Z}$, l'ordre de $x^k$ est $n/\\gcd(n,k)$, et $x^k$ engendre $G$ si et seulement si $\\gcd(n,k)=1$. De plus, pour chaque diviseur $d$ de $n$, $G$ possède un unique sous-groupe d'ordre $d$, à savoir $\\langle x^{n/d}\\rangle$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "Le Théorème 3 fournit un isomorphisme $\\mathbb{Z}/n\\mathbb{Z}\\to G$, $\\bar k\\mapsto x^k$. La première assertion et la caractérisation des générateurs sont donc les traductions de la Proposition 2.\nSoit $d\\mid n$. L'élément $y=x^{n/d}$ vérifie $y^d=x^n=e$ et, pour $0<r<d$, $y^r=x^{rn/d}\\neq e$ car $n\\nmid rn/d$ équivaut à $d\\nmid r$. Donc $y$ est d'ordre $d$ et $\\langle y\\rangle$ est un sous-groupe d'ordre $d$.\nSoit $H$ un sous-groupe de $G$ de cardinal $d$. Considérons le morphisme surjectif $\\pi:\\mathbb{Z}\\to G$, $k\\mapsto x^k$, de noyau $n\\mathbb{Z}$. L'image réciproque $K=\\pi^{-1}(H)$ est un sous-groupe de $\\mathbb{Z}$ contenant $n\\mathbb{Z}$, donc $K=m\\mathbb{Z}$ avec $m\\mid n$ d'après le Théorème 2. On a $H=\\pi(K)=\\{x^{mk}\\mid k\\in\\mathbb{Z}\\}=\\langle x^m\\rangle$. De plus, pour $k\\in\\mathbb{Z}$, $x^{mk}=e\\iff n\\mid mk\\iff (n/m)\\mid k$ (car $m\\mid n$). L'application $k\\mapsto x^{mk}$ induit donc une bijection de $\\mathbb{Z}/(n/m)\\mathbb{Z}$ sur $H$, d'où $|H|=n/m$. Comme $|H|=d$, on obtient $m=n/d$ et $H=\\langle x^{n/d}\\rangle$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Ordre d'un produit d'éléments qui commutent",
+              "statement": "Soit $G$ un groupe. Soient $x,y\\in G$ qui commutent, d'ordres finis respectifs $m$ et $n$, avec $\\gcd(m,n)=1$. Montrer que $xy$ est d'ordre $mn$.",
+              "solution": "Comme $x$ et $y$ commutent, on a $(xy)^k=x^ky^k$ pour tout $k\\in\\mathbb{Z}$.\nSupposons $(xy)^k=e$. Alors $x^k=y^{-k}$. En élevant cette égalité à la puissance $m$, on obtient $x^{km}=y^{-km}$. Or $x^{km}=(x^m)^k=e$, donc $y^{km}=e$. D'après la Proposition 4, $n\\mid km$. Comme $\\gcd(m,n)=1$, le lemme de Gauss donne $n\\mid k$. En élevant de même $x^k=y^{-k}$ à la puissance $n$, on obtient $y^{-kn}=e$, donc $x^{kn}=e$, et la Proposition 4 donne $m\\mid k$. Ainsi $m$ et $n$ divisent $k$ et sont premiers entre eux, donc $mn\\mid k$.\nRéciproquement, si $mn\\mid k$, alors $m\\mid k$ et $n\\mid k$, donc $x^k=e$ et $y^k=e$, d'où $(xy)^k=e$. Le plus petit entier positif $k$ vérifiant $(xy)^k=e$ est donc $mn$ : $xy$ est d'ordre $mn$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Anneaux, morphismes et idéaux",
+      "intro": "Après avoir précisé la notion de produit fini d'anneaux, on introduit les idéaux d'un anneau commutatif, l'idéal engendré par un élément et le noyau d'un morphisme d'anneaux.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Anneaux et produit fini",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Anneau et morphisme d'anneaux",
+              "content": "Un **anneau** $(A,+,\\times)$ est un ensemble muni d'une addition faisant de $(A,+)$ un groupe abélien et d'une multiplication associative et distributive par rapport à l'addition, possédant un élément neutre $1_A$. On dit que $A$ est **commutatif** si la multiplication l'est. Dans toute la suite, à partir de cette partie, les anneaux considérés sont commutatifs, non nuls ($1_A\\neq0_A$) et unitaires, sauf mention contraire. On note $A^\\times$ l'ensemble des éléments inversibles de $A$.\nUn **morphisme d'anneaux** $f:A\\to B$ est une application telle que $f(1_A)=1_B$, $f(a+b)=f(a)+f(b)$ et $f(ab)=f(a)f(b)$ pour tous $a,b\\in A$."
+            },
+            {
+              "type": "definition",
+              "number": 8,
+              "title": "Produit fini d'anneaux",
+              "content": "Soient $A_1,\\dots,A_r$ des anneaux ($r\\ge2$). Le **produit** $A_1\\times\\cdots\\times A_r$ est l'ensemble des $r$-uplets $(a_1,\\dots,a_r)$ muni de l'addition et de la multiplication composante par composante :\n$$(a_1,\\dots,a_r)+(b_1,\\dots,b_r)=(a_1+b_1,\\dots,a_r+b_r),$$\n$$(a_1,\\dots,a_r)(b_1,\\dots,b_r)=(a_1b_1,\\dots,a_rb_r).$$\nC'est un anneau commutatif unitaire, de neutre $(0,\\dots,0)$ et d'unité $(1,\\dots,1)$."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Idempotents du produit",
+              "content": "Dans $A=A_1\\times\\cdots\\times A_r$, notons $e_i$ le $r$-uplet dont toutes les composantes sont nulles sauf la $i$-ième égale à $1$. Alors $e_i^2=e_i$, $e_ie_j=0$ pour $i\\neq j$, $e_1+\\cdots+e_r=1_A$, et tout $a=(a_1,\\dots,a_r)\\in A$ s'écrit de manière unique $a=\\sum_{i=1}^r a_i e_i$. Si $r\\ge2$, il existe deux éléments non nuls de $A$ dont le produit est nul."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "Les relations $e_i^2=e_i$, $e_ie_j=0$ pour $i\\neq j$ et $e_1+\\cdots+e_r=1_A$ se vérifient composante par composante. Pour $a=(a_1,\\dots,a_r)$, la $i$-ième composante de $\\sum_{i=1}^r a_i e_i$ vaut $a_i$, d'où l'identité. L'unicité vient de ce que, si $\\sum b_i e_i=a$, la comparaison de la $i$-ième composante donne $b_i=a_i$. Enfin, si $r\\ge2$, $e_1\\neq0$, $e_2\\neq0$ et $e_1e_2=0$."
+            },
+            {
+              "type": "example",
+              "title": "Le produit ℝ × ℝ",
+              "statement": "Vérifier que $f:P\\in\\mathbb{R}[X]\\mapsto (P(0),P(1))\\in\\mathbb{R}\\times\\mathbb{R}$ est un morphisme d'anneaux.",
+              "solution": "L'application $f$ est bien définie et vérifie $f(1)=(1,1)$. Pour tous $P,Q\\in\\mathbb{R}[X]$, on a $(P+Q)(0)=P(0)+Q(0)$ et $(P+Q)(1)=P(1)+Q(1)$, donc $f(P+Q)=f(P)+f(Q)$ ; de même $(PQ)(0)=P(0)Q(0)$ et $(PQ)(1)=P(1)Q(1)$, donc $f(PQ)=f(P)f(Q)$. Enfin, pour tout $\\lambda\\in\\mathbb{R}$, $f(\\lambda P)=\\lambda f(P)$ : $f$ est un morphisme d'anneaux."
+            },
+            {
+              "type": "illustration",
+              "caption": "Le produit d'anneaux A × B et ses idempotents",
+              "description": "Représentation schématique du produit A × B avec les idempotents e1 = (1,0), e2 = (0,1) et la décomposition d'un élément a = (a1,a2).",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 390\" width=\"640\" height=\"390\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"390\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"26\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Le produit d'anneaux A × B et ses idempotents</text>\n  <rect x=\"110\" y=\"60\" width=\"370\" height=\"210\" fill=\"#eff6ff\" stroke=\"#1e3a8a\" stroke-width=\"2\"/>\n  <line x1=\"110\" y1=\"270\" x2=\"495\" y2=\"270\" stroke=\"#1e3a8a\" stroke-width=\"2.5\"/>\n  <line x1=\"110\" y1=\"270\" x2=\"110\" y2=\"50\" stroke=\"#1e3a8a\" stroke-width=\"2.5\"/>\n  <line x1=\"320\" y1=\"150\" x2=\"320\" y2=\"270\" stroke=\"#64748b\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/>\n  <line x1=\"320\" y1=\"150\" x2=\"110\" y2=\"150\" stroke=\"#64748b\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/>\n  <circle cx=\"420\" cy=\"270\" r=\"7\" fill=\"#dc2626\"/>\n  <text x=\"355\" y=\"306\" font-size=\"15\" fill=\"#991b1b\">e₁ = (1, 0)</text>\n  <circle cx=\"110\" cy=\"95\" r=\"7\" fill=\"#059669\"/>\n  <text x=\"126\" y=\"100\" font-size=\"15\" fill=\"#065f46\">e₂ = (0, 1)</text>\n  <circle cx=\"320\" cy=\"150\" r=\"6\" fill=\"#334155\"/>\n  <text x=\"332\" y=\"154\" font-size=\"15\" fill=\"#0f172a\">a = (a₁, a₂)</text>\n  <text x=\"130\" y=\"306\" font-size=\"14\" fill=\"#1e3a8a\">axe A × {0}</text>\n  <text x=\"20\" y=\"185\" font-size=\"14\" fill=\"#1e3a8a\">axe</text>\n  <text x=\"20\" y=\"203\" font-size=\"14\" fill=\"#1e3a8a\">{0} × B</text>\n  <text x=\"320\" y=\"346\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">a = a₁e₁ + a₂e₂, avec e₁ + e₂ = (1,1), e₁² = e₁, e₂² = e₂</text>\n  <text x=\"320\" y=\"366\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">et e₁e₂ = (0,0).</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Idéaux d'un anneau commutatif",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 9,
+              "title": "Idéal",
+              "content": "Soit $A$ un anneau commutatif. Une partie $I\\subseteq A$ est un **idéal** de $A$ si $I$ est un sous-groupe de $(A,+)$ et si, pour tous $a\\in A$ et $x\\in I$, on a $ax\\in I$."
+            },
+            {
+              "type": "examples",
+              "items": [
+                "$\\{0\\}$ et $A$ sont des idéaux de $A$.",
+                "Pour tout $n\\in\\mathbb{Z}$, $n\\mathbb{Z}$ est un idéal de $\\mathbb{Z}$.",
+                "Pour tout $a\\in A$, l'ensemble $aA=\\{ab\\mid b\\in A\\}$ est un idéal de $A$.",
+                "Si $I$ et $J$ sont des idéaux de $A$, alors $I\\cap J$ et $I+J=\\{x+y\\mid x\\in I,\\ y\\in J\\}$ sont des idéaux de $A$."
+              ]
+            },
+            {
+              "type": "proposition",
+              "number": 7,
+              "title": "Corps et idéaux",
+              "content": "Un anneau commutatif $A$ est un corps si et seulement si ses seuls idéaux sont $\\{0\\}$ et $A$. On rappelle qu'un corps est un anneau commutatif non nul dans lequel tout élément non nul est inversible."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 7",
+              "content": "Supposons $A$ un corps et soit $I$ un idéal non nul de $A$. Choisissons $a\\in I$ non nul. Comme $A$ est un corps, $a$ est inversible et $a^{-1}\\in A$. Alors $1=a^{-1}a\\in I$ par stabilité de $I$ par multiplication. Pour tout $x\\in A$, on a $x=x\\cdot1\\in I$, donc $I=A$. Ainsi les seuls idéaux de $A$ sont $\\{0\\}$ et $A$.\nRéciproquement, supposons que les seuls idéaux de $A$ soient $\\{0\\}$ et $A$. Soit $a\\in A$ non nul. L'idéal $aA$ contient $a\\neq0$, donc $aA\\neq\\{0\\}$ ; par hypothèse $aA=A$. En particulier $1\\in aA$, donc il existe $b\\in A$ tel que $ab=1$. Ainsi $a$ est inversible, et $A$ est un corps."
+            },
+            {
+              "type": "definition",
+              "number": 10,
+              "title": "Idéal engendré par des éléments",
+              "content": "Pour $a\\in A$, l'idéal $aA$ est appelé **idéal engendré par $a$** et noté aussi $(a)$. Plus généralement, pour $a_1,\\dots,a_r\\in A$, on pose\n$$(a_1,\\dots,a_r)=a_1A+\\cdots+a_rA=\\left\\{\\sum_{i=1}^r a_i b_i\\ \\middle|\\ b_i\\in A\\right\\}.$$"
+            },
+            {
+              "type": "proposition",
+              "number": 8,
+              "title": "Plus petit idéal contenant des éléments donnés",
+              "content": "Pour $a_1,\\dots,a_r\\in A$, l'ensemble $(a_1,\\dots,a_r)$ est un idéal de $A$ et c'est le plus petit idéal contenant $\\{a_1,\\dots,a_r\\}$ : tout idéal de $A$ contenant $a_1,\\dots,a_r$ contient $(a_1,\\dots,a_r)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 8",
+              "content": "L'ensemble $I=a_1A+\\cdots+a_rA$ contient $0$ (tous les $b_i$ nuls). Si $x=\\sum a_i b_i$ et $y=\\sum a_i c_i$ appartiennent à $I$, alors $x+y=\\sum a_i(b_i+c_i)\\in I$ et $-x=\\sum a_i(-b_i)\\in I$ : $I$ est un sous-groupe additif. Pour $u\\in A$, on a $ux=\\sum a_i(ub_i)\\in I$, donc $I$ est un idéal. Il contient chaque $a_j$ (prendre $b_j=1$ et les autres $b_i$ nuls).\nSoit $J$ un idéal contenant $a_1,\\dots,a_r$. Pour tous $b_i\\in A$, les éléments $a_i b_i$ appartiennent à $J$, donc leur somme $\\sum a_i b_i$ aussi. Ainsi $I\\subseteq J$, ce qui prouve que $I$ est le plus petit idéal contenant les $a_i$."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Morphisme d'anneaux et noyau",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 11,
+              "title": "Noyau d'un morphisme d'anneaux",
+              "content": "Soit $f:A\\to B$ un morphisme d'anneaux. On appelle **noyau** de $f$ l'ensemble $\\ker f=\\{a\\in A\\mid f(a)=0_B\\}$."
+            },
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Le noyau est un idéal",
+              "content": "Soit $f:A\\to B$ un morphisme d'anneaux. Alors $\\ker f$ est un idéal de $A$. De plus, $f$ est injectif si et seulement si $\\ker f=\\{0_A\\}$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "On a $f(0_A)=0_B$, donc $0_A\\in\\ker f$. Si $x,y\\in\\ker f$, alors $f(x-y)=f(x)-f(y)=0_B$, donc $x-y\\in\\ker f$ : $\\ker f$ est un sous-groupe de $(A,+)$. Si $a\\in A$ et $x\\in\\ker f$, alors $f(ax)=f(a)f(x)=f(a)\\cdot0_B=0_B$, donc $ax\\in\\ker f$. Ainsi $\\ker f$ est un idéal de $A$.\nEnfin, $f(a)=f(b)$ équivaut à $f(a-b)=0_B$, c'est-à-dire $a-b\\in\\ker f$. L'application $f$ est donc injective si et seulement si $a-b\\in\\ker f$ entraîne $a-b=0$, ce qui signifie exactement $\\ker f=\\{0_A\\}$."
+            },
+            {
+              "type": "example",
+              "title": "Noyau d'une évaluation polynomiale",
+              "statement": "Déterminer le noyau du morphisme d'évaluation $f:\\mathbb{C}[X]\\to\\mathbb{C}$, $P\\mapsto P(i)$.",
+              "solution": "On a $f(1)=1$ et $f$ est un morphisme d'anneaux. Si $P\\in\\ker f$, alors $P(i)=0$. La division euclidienne de $P$ par $X-i$ donne $P=(X-i)Q+R$ avec $R\\in\\mathbb{C}$ constant. En évaluant en $i$, on obtient $R=P(i)=0$, donc $P\\in(X-i)\\mathbb{C}[X]$. Réciproquement, tout polynôme de la forme $(X-i)Q$ s'annule en $i$. Ainsi $\\ker f=(X-i)\\mathbb{C}[X]$."
+            },
+            {
+              "type": "remark",
+              "title": "Lecteur pour la suite",
+              "content": "Le théorème chinois et la construction de $\\mathbb{Z}/n\\mathbb{Z}$ comme anneau quotient reposeront sur cette notion de noyau : le noyau du morphisme canonique $\\mathbb{Z}\\to\\mathbb{Z}/n\\mathbb{Z}$ est l'idéal $n\\mathbb{Z}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Divisibilité et anneaux intègres",
+      "intro": "Dans un anneau commutatif intègre, la divisibilité se comporte comme dans ℤ et s'interprète élégamment par l'inclusion des idéaux principaux engendrés.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Définitions et propriétés",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 12,
+              "title": "Anneau intègre et divisibilité",
+              "content": "Un anneau commutatif $A$ est dit **intègre** s'il est non nul et si, pour tous $a,b\\in A$, $ab=0$ entraîne $a=0$ ou $b=0$.\nSoient $a,b\\in A$. On dit que $a$ **divise** $b$, et on note $a\\mid b$, s'il existe $c\\in A$ tel que $b=ac$. On dit que $a$ et $b$ sont **associés** si $a\\mid b$ et $b\\mid a$. Un élément $u\\in A$ est **inversible** si $u\\mid1_A$, c'est-à-dire s'il existe $v\\in A$ tel que $uv=1_A$."
+            },
+            {
+              "type": "proposition",
+              "number": 9,
+              "title": "Propriétés de la divisibilité",
+              "content": "Soit $A$ un anneau commutatif.\n1. La relation $\\mid$ est réflexive et transitive ; si $a\\mid b$ et $a\\mid c$, alors $a\\mid(b+c)$ et $a\\mid(b-c)$.\n2. Si $a\\mid b$, alors $ac\\mid bc$ pour tout $c\\in A$.\n3. Si $A$ est intègre, alors $a\\mid b$ et $b\\mid a$ si et seulement s'il existe $u\\in A^\\times$ tel que $b=ua$. En particulier, les éléments associés à $1_A$ sont exactement les éléments inversibles."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 9",
+              "content": "1. On a $a=a\\cdot1$, donc $a\\mid a$. Si $a\\mid b$ et $b\\mid c$, écrivons $b=au$ et $c=bv$ ; alors $c=a(uv)$, donc $a\\mid c$. Si $b=au$ et $c=av$, alors $b+c=a(u+v)$ et $b-c=a(u-v)$.\n2. Si $b=au$, alors $bc=(au)c=(ac)u$, donc $ac\\mid bc$.\n3. Supposons $A$ intègre. Si $b=ua$ avec $u\\in A^\\times$, alors $a\\mid b$ et $a=u^{-1}b$, donc $b\\mid a$. Réciproquement, supposons $a\\mid b$ et $b\\mid a$. Il existe $c,d\\in A$ tels que $b=ac$ et $a=bd$. Alors $a=a(cd)$, soit $a(1-cd)=0$. Si $a=0$, alors $b=0=1\\cdot a$ avec $1\\in A^\\times$. Si $a\\neq0$, l'intégrité de $A$ donne $cd=1$, donc $c\\in A^\\times$ et $b=ca$. Enfin, $a$ est associé à $1$ si et seulement si $a\\mid1$ et $1\\mid a$ ; comme $1\\mid a$ est toujours vrai, cela équivaut à $a$ inversible."
+            },
+            {
+              "type": "examples",
+              "items": [
+                "Dans $\\mathbb{Z}$, les inversibles sont $1$ et $-1$ ; deux entiers sont associés si et seulement s'ils sont égaux ou opposés.",
+                "Dans un corps $K$, tout élément non nul est inversible et $a\\mid b$ pour tous $a\\neq0$ et $b\\in K$.",
+                "Dans $\\mathbb{Z}/4\\mathbb{Z}$, on a $\\bar2\\cdot\\bar2=\\bar0$ avec $\\bar2\\neq\\bar0$ : cet anneau n'est pas intègre.",
+                "Dans $\\mathbb{Z}/6\\mathbb{Z}$, $\\bar2$ et $\\bar3$ sont non nuls et $\\bar2\\bar3=\\bar0$."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Interprétation par les idéaux",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 10,
+              "title": "Divisibilité et inclusion d'idéaux",
+              "content": "Soit $A$ un anneau commutatif et $a,b\\in A$.\n1. On a $a\\mid b$ si et seulement si $(b)\\subseteq(a)$.\n2. Si $A$ est intègre, alors $(a)=(b)$ si et seulement si $a$ et $b$ sont associés, c'est-à-dire $b=ua$ avec $u\\in A^\\times$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 10",
+              "content": "1. Si $a\\mid b$, écrivons $b=ac$. Pour tout $x\\in(b)$, il existe $y\\in A$ tel que $x=by=a(cy)\\in(a)$, donc $(b)\\subseteq(a)$. Réciproquement, si $(b)\\subseteq(a)$, alors $b\\in(b)\\subseteq(a)$, donc il existe $c\\in A$ tel que $b=ac$, c'est-à-dire $a\\mid b$.\n2. Si $(a)=(b)$, alors $(b)\\subseteq(a)$ et $(a)\\subseteq(b)$, donc $a\\mid b$ et $b\\mid a$ d'après le point 1. Comme $A$ est intègre, la Proposition 9 donne $b=ua$ avec $u\\in A^\\times$. Réciproquement, si $b=ua$ avec $u$ inversible, alors $a\\mid b$ et $b\\mid a$, donc $(b)\\subseteq(a)$ et $(a)\\subseteq(b)$, d'où l'égalité."
+            },
+            {
+              "type": "remark",
+              "title": "Le sens de l'inclusion",
+              "content": "L'inclusion des idéaux renverse la divisibilité : plus $a$ est « petit » au sens de la divisibilité, plus l'idéal $(a)$ est « grand ». Dans $\\mathbb{Z}$, on a par exemple $12\\mathbb{Z}\\subseteq6\\mathbb{Z}\\subseteq2\\mathbb{Z}\\subseteq\\mathbb{Z}$, ce qui correspond à $2\\mid6\\mid12$."
+            },
+            {
+              "type": "counterexample",
+              "title": "Quand l'anneau n'est pas intègre",
+              "content": "Dans $\\mathbb{Z}/6\\mathbb{Z}$, on a $\\bar2\\neq\\bar0$ et $\\bar1\\neq\\bar4$, pourtant $\\bar2\\cdot\\bar1=\\bar2\\cdot\\bar4=\\bar2$ : on ne peut pas simplifier par $\\bar2$. C'est précisément l'intégrité qui garantit la simplification par un élément non nul et permet d'affirmer, dans la Proposition 9, que $a\\mid b$ et $b\\mid a$ entraîne $b=ua$ avec $u$ inversible."
+            }
+          ]
+        },
+        {
+          "id": "V.3",
+          "title": "Application aux polynômes",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 11,
+              "title": "Idéal associé à une racine",
+              "content": "Soient $\\mathbb{K}$ un sous-corps de $\\mathbb{C}$, $a\\in\\mathbb{K}$ et $P\\in\\mathbb{K}[X]$. Alors $P(a)=0$ si et seulement si $P\\in(X-a)\\mathbb{K}[X]$, c'est-à-dire $(X-a)\\mid P$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 11",
+              "content": "La division euclidienne de $P$ par $X-a$ s'écrit $P=(X-a)Q+R$ avec $Q\\in\\mathbb{K}[X]$ et $R\\in\\mathbb{K}$ constant. En évaluant en $a$, on obtient $P(a)=R$. Ainsi $P(a)=0$ si et seulement si $R=0$, c'est-à-dire $P=(X-a)Q\\in(X-a)\\mathbb{K}[X]$."
+            },
+            {
+              "type": "method",
+              "title": "Traduire la divisibilité en inclusion d'idéaux",
+              "content": "Pour montrer que $a\\mid b$ dans un anneau commutatif, on peut montrer l'inclusion $(b)\\subseteq(a)$ ; dans un anneau intègre, pour montrer que $a$ et $b$ sont associés, il suffit de montrer $(a)=(b)$ ou d'exhiber un inversible $u$ tel que $b=ua$. Dans $\\mathbb{K}[X]$, cette méthode prépare l'étude des idéaux et du PGCD du chapitre suivant."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Synthèse, méthodes et exercices",
+      "intro": "Cette partie rassemble les méthodes essentielles du chapitre et propose des exercices corrigés de synthèse.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Méthodes et pièges",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Calculer un ordre et utiliser Lagrange",
+              "content": "Pour déterminer l'ordre de $x\\in G$ :\n1. chercher un entier $d\\ge1$ tel que $x^d=e$ ;\n2. montrer que $x^k\\neq e$ pour $1\\le k<d$ (souvent en utilisant la minimalité ou la division euclidienne) ;\n3. si $G$ est fini, l'ordre de $x$ divise $|G|$ (Lagrange) et $x^{|G|}=e$.\nDans $\\mathbb{Z}/n\\mathbb{Z}$, on peut utiliser directement la Proposition 2 : l'ordre additif de $\\bar k$ est $n/\\gcd(n,k)$."
+            },
+            {
+              "type": "warning",
+              "title": "Trois erreurs fréquentes",
+              "content": "- Ne pas confondre l'ordre d'un élément et le cardinal du groupe : l'ordre divise le cardinal, sans réciproque.\n- Dans un groupe non abélien, $(xy)^k\\neq x^ky^k$ en général ; il faut que $x$ et $y$ commutent.\n- Pour montrer qu'une partie $A$ engendre $G$, il faut vérifier que **tout** élément de $G$ est un produit fini d'éléments de $A\\cup A^{-1}$, et pas seulement que les éléments de $A$ appartiennent à un sous-groupe donné."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Sous-groupes de ℤ/12ℤ",
+              "statement": "Déterminer tous les sous-groupes du groupe additif $\\mathbb{Z}/12\\mathbb{Z}$, leurs cardinaux et leurs générateurs.",
+              "solution": "Le morphisme surjectif $\\pi:\\mathbb{Z}\\to\\mathbb{Z}/12\\mathbb{Z}$, $k\\mapsto\\bar k$, a pour noyau $12\\mathbb{Z}$. Si $H$ est un sous-groupe de $\\mathbb{Z}/12\\mathbb{Z}$, alors $K=\\pi^{-1}(H)$ est un sous-groupe de $\\mathbb{Z}$ contenant $12\\mathbb{Z}$. D'après le Théorème 2, $K=m\\mathbb{Z}$ avec $m\\mid12$, et $H=\\pi(K)=\\{\\overline{mk}\\mid k\\in\\mathbb{Z}\\}=\\langle\\bar m\\rangle$. Les diviseurs positifs de $12$ sont $1,2,3,4,6,12$, ce qui donne les sous-groupes $\\langle\\bar1\\rangle$, $\\langle\\bar2\\rangle$, $\\langle\\bar3\\rangle$, $\\langle\\bar4\\rangle$, $\\langle\\bar6\\rangle$ et $\\{\\bar0\\}=\\langle\\overline{12}\\rangle$.\nLeurs cardinaux sont $12/\\gcd(12,m)$, soit respectivement $12,6,4,3,2,1$. Les générateurs de $\\langle\\bar m\\rangle$ sont les $\\bar{m k}$ avec $\\gcd(k,12/m)=1$ (Proposition 5) :\n- $\\mathbb{Z}/12\\mathbb{Z}$ : générateurs $\\bar1,\\bar5,\\bar7,\\overline{11}$ ;\n- $\\langle\\bar2\\rangle$ d'ordre $6$ : générateurs $\\bar2,\\overline{10}$ ;\n- $\\langle\\bar3\\rangle$ d'ordre $4$ : générateurs $\\bar3,\\bar9$ ;\n- $\\langle\\bar4\\rangle$ d'ordre $3$ : générateurs $\\bar4,\\bar8$ ;\n- $\\langle\\bar6\\rangle$ d'ordre $2$ : seul générateur $\\bar6$ ;\n- $\\{\\bar0\\}$ : aucun générateur non trivial."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Un anneau intègre fini est un corps",
+              "statement": "Soit $A$ un anneau commutatif intègre et fini. Montrer que $A$ est un corps.",
+              "solution": "Soit $a\\in A$ non nul. Considérons l'application $m_a:A\\to A$, $x\\mapsto ax$. Si $m_a(x)=m_a(y)$, alors $ax=ay$, donc $a(x-y)=0$. Comme $A$ est intègre et $a\\neq0$, on obtient $x=y$ : $m_a$ est injective. Comme $A$ est fini, une application injective de $A$ dans lui-même est bijective. En particulier, il existe $x\\in A$ tel que $m_a(x)=1$, c'est-à-dire $ax=1$. Ainsi tout élément non nul de $A$ est inversible : $A$ est un corps."
+            },
+            {
+              "type": "remark",
+              "title": "Bilan du chapitre",
+              "content": "Les notions de sous-groupe engendré, d'ordre, de groupe monogène et d'idéal seront systématiquement utilisées dans le chapitre consacré aux idéaux de $\\mathbb{Z}$, aux anneaux $\\mathbb{Z}/n\\mathbb{Z}$ et à l'arithmétique de $\\mathbb{K}[X]$. En particulier, le théorème de Lagrange permettra de démontrer le théorème d'Euler, et l'étude des idéaux de $\\mathbb{Z}$ donnera une définition intrinsèque du PGCD."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

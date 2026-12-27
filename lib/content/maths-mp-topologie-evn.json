@@ -1,0 +1,664 @@
+{
+  "introduction": "Ce chapitre construit les outils de base de l'analyse dans les espaces vectoriels normés, c'est-à-dire les espaces vectoriels munis d'une norme. On y étudie les normes usuelles, les boules et la convexité, puis la convergence des suites et la comparaison des normes. On introduit ensuite la topologie d'un espace vectoriel normé — ouverts, fermés, voisinages, intérieur, adhérence, frontière, densité, topologie relative — avant d'étudier les limites, la continuité, la continuité uniforme et le caractère lipschitzien. Les applications linéaires et multilinéaires continues sont caractérisées par une inégalité de domination, ce qui conduit à la norme subordonnée. Enfin, le cas de la dimension finie est traité : équivalence des normes, fermeture des sous-espaces de dimension finie, continuité automatique des applications linéaires, multilinéaires et polynomiales. Dans tout le chapitre, $\\mathbb{K}$ désigne $\\mathbb{R}$ ou $\\mathbb{C}$.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Normes et espaces vectoriels normés",
+      "intro": "Une norme mesure la longueur des vecteurs et induit une distance compatible avec la structure vectorielle. On présente les premières propriétés, les boules, la convexité et les normes usuelles.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Norme et distance associée",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Norme et espace vectoriel normé",
+              "content": "Soit $E$ un $\\mathbb{K}$-espace vectoriel ($\\mathbb{K}=\\mathbb{R}$ ou $\\mathbb{C}$). On appelle **norme** sur $E$ une application $\\|\\cdot\\|:E\\to\\mathbb{R}_+$ vérifiant :\n1. **séparation** : pour tout $x\\in E$, $\\|x\\|=0\\iff x=0$ ;\n2. **homogénéité** : pour tout $x\\in E$ et tout $\\lambda\\in\\mathbb{K}$, $\\|\\lambda x\\|=|\\lambda|\\,\\|x\\|$ ;\n3. **inégalité triangulaire** : pour tous $x,y\\in E$, $\\|x+y\\|\\le\\|x\\|+\\|y\\|$.\n\nLe couple $(E,\\|\\cdot\\|)$ est alors appelé **espace vectoriel normé** (en abrégé EVN). Un vecteur $x$ est dit **unitaire** si $\\|x\\|=1$."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Distance associée et inégalité triangulaire renversée",
+              "content": "Pour $x,y\\in E$, posons $d(x,y)=\\|x-y\\|$. Alors $d$ est une distance sur $E$. De plus, pour tous $x,y\\in E$,\n$$\\big|\\,\\|x\\|-\\|y\\|\\,\\big|\\le \\|x-y\\|.$$\nLa distance $d$ est invariante par translation : $d(x+a,y+a)=d(x,y)$ pour tout $a\\in E$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Vérifions les axiomes d'une distance. Pour tous $x,y,z\\in E$ :\n- $d(x,y)=\\|x-y\\|\\ge0$, et $d(x,y)=0$ équivaut à $x-y=0$, donc à $x=y$ ;\n- $d(y,x)=\\|y-x\\|=\\|(-1)(x-y)\\|=|-1|\\,\\|x-y\\|=d(x,y)$ ;\n- $d(x,z)=\\|(x-y)+(y-z)\\|\\le\\|x-y\\|+\\|y-z\\|=d(x,y)+d(y,z)$ par l'inégalité triangulaire.\n\nMontrons l'inégalité triangulaire renversée. On a $x=(x-y)+y$, donc\n$$\\|x\\|\\le\\|x-y\\|+\\|y\\|,\\qquad\\text{soit}\\qquad \\|x\\|-\\|y\\|\\le\\|x-y\\|.$$\nEn échangeant $x$ et $y$, on obtient $\\|y\\|-\\|x\\|\\le\\|y-x\\|=\\|x-y\\|$. Les deux inégalités réunies donnent $\\big|\\|x\\|-\\|y\\|\\big|\\le\\|x-y\\|$. Enfin,\n$$d(x+a,y+a)=\\|(x+a)-(y+a)\\|=\\|x-y\\|=d(x,y).$$"
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Boules, sphères et convexité",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Boules et sphère",
+              "content": "Soit $a\\in E$ et $r>0$. On définit :\n- la **boule ouverte** de centre $a$ et de rayon $r$ : $B(a,r)=\\{x\\in E:\\|x-a\\|<r\\}$ ;\n- la **boule fermée** de centre $a$ et de rayon $r$ : $B_f(a,r)=\\{x\\in E:\\|x-a\\|\\le r\\}$ ;\n- la **sphère** de centre $a$ et de rayon $r$ : $S(a,r)=\\{x\\in E:\\|x-a\\|=r\\}$.\n\nOn a donc $B_f(a,r)=B(a,r)\\cup S(a,r)$."
+            },
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Partie convexe",
+              "content": "Soit $A$ une partie d'un espace vectoriel réel $E$. On dit que $A$ est **convexe** si\n$$\\forall x,y\\in A,\\quad \\forall t\\in[0,1],\\qquad (1-t)x+ty\\in A.$$\nAutrement dit, $A$ contient tout segment joignant deux de ses points."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Convexité des boules",
+              "content": "Pour tout $a\\in E$ et tout $r>0$, les boules $B(a,r)$ et $B_f(a,r)$ sont convexes. En revanche, la sphère $S(a,r)$ n'est pas convexe lorsque $E\\ne\\{0\\}$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Soient $x,y\\in B_f(a,r)$ et $t\\in[0,1]$. Posons $z=(1-t)x+ty$. Alors\n$$z-a=(1-t)(x-a)+t(y-a),$$\ndonc, par inégalité triangulaire et homogénéité,\n$$\\|z-a\\|\\le(1-t)\\|x-a\\|+t\\|y-a\\|\\le(1-t)r+tr=r.$$\nAinsi $z\\in B_f(a,r)$ : la boule fermée est convexe. Si de plus $x,y\\in B(a,r)$, les inégalités sont strictes :\n$$\\|z-a\\|\\le(1-t)\\|x-a\\|+t\\|y-a\\|<(1-t)r+tr=r,$$\ndonc $z\\in B(a,r)$ : la boule ouverte est convexe.\n\nEnfin, si $E\\ne\\{0\\}$, choisissons $u\\in E$ avec $\\|u\\|=r$ (par exemple $u=r x/\\|x\\|$ pour $x\\ne0$). Les points $a+u$ et $a-u$ appartiennent à $S(a,r)$, mais leur milieu $a$ n'appartient pas à $S(a,r)$, car $\\|a-a\\|=0\\ne r$. La sphère n'est donc pas convexe."
+            },
+            {
+              "type": "illustration",
+              "caption": "Boules unités de $\\mathbb{R}^2$ pour les normes $\\|\\cdot\\|_1$, $\\|\\cdot\\|_2$ et $\\|\\cdot\\|_\\infty$",
+              "description": "La boule unité de la norme 1 est un losange, celle de la norme 2 un cercle, celle de la norme infinie un carré ; les trois frontières se rencontrent aux points cardinaux.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 380\" width=\"640\" height=\"380\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"380\" fill=\"#ffffff\"/>\n  <line x1=\"100\" y1=\"190\" x2=\"385\" y2=\"190\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <line x1=\"250\" y1=\"320\" x2=\"250\" y2=\"50\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <rect x=\"150\" y=\"90\" width=\"200\" height=\"200\" fill=\"#fef2f2\" stroke=\"#b91c1c\" stroke-width=\"2.4\"/>\n  <circle cx=\"250\" cy=\"190\" r=\"100\" fill=\"#ecfdf5\" stroke=\"#0f766e\" stroke-width=\"2.4\"/>\n  <polygon points=\"250,90 350,190 250,290 150,190\" fill=\"#eff6ff\" fill-opacity=\"0.85\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/>\n  <circle cx=\"250\" cy=\"190\" r=\"3.5\" fill=\"#111827\"/>\n  <text x=\"240\" y=\"210\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#111827\">0</text>\n  <line x1=\"405\" y1=\"92\" x2=\"445\" y2=\"92\" stroke=\"#1d4ed8\" stroke-width=\"3\"/>\n  <text x=\"455\" y=\"97\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#1d4ed8\">‖x‖₁ = 1  (losange)</text>\n  <line x1=\"405\" y1=\"132\" x2=\"445\" y2=\"132\" stroke=\"#0f766e\" stroke-width=\"3\"/>\n  <text x=\"455\" y=\"137\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#0f766e\">‖x‖₂ = 1  (cercle)</text>\n  <line x1=\"405\" y1=\"172\" x2=\"445\" y2=\"172\" stroke=\"#b91c1c\" stroke-width=\"3\"/>\n  <text x=\"455\" y=\"177\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#b91c1c\">‖x‖∞ = 1  (carré)</text>\n  <text x=\"405\" y=\"230\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#475569\">Boules unités dans ℝ² :</text>\n  <text x=\"405\" y=\"250\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#475569\">‖x‖₁ ≥ ‖x‖₂ ≥ ‖x‖∞</text>\n  <text x=\"405\" y=\"270\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#475569\">sur le cercle unité,</text>\n  <text x=\"405\" y=\"290\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#475569\">les trois frontières se rencontrent</text>\n  <text x=\"405\" y=\"310\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#475569\">aux quatre points cardinaux.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Normes usuelles",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Norme issue d'un produit scalaire",
+              "content": "Soit $E$ un espace préhilbertien réel, muni d'un produit scalaire $\\langle\\cdot,\\cdot\\rangle$. En posant\n$$\\|x\\|=\\sqrt{\\langle x,x\\rangle},$$\non définit une norme sur $E$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "La positivité et la séparation résultent de la définition d'un produit scalaire : $\\langle x,x\\rangle\\ge0$, avec égalité si et seulement si $x=0$. L'homogénéité vient de\n$$\\|\\lambda x\\|^2=\\langle \\lambda x,\\lambda x\\rangle=\\lambda^2\\langle x,x\\rangle,$$\ndonc $\\|\\lambda x\\|=|\\lambda|\\,\\|x\\|$ pour $\\lambda\\in\\mathbb{R}$. Enfin, par l'inégalité de Cauchy-Schwarz,\n$$\\|x+y\\|^2=\\|x\\|^2+2\\langle x,y\\rangle+\\|y\\|^2\\le\\|x\\|^2+2\\|x\\|\\,\\|y\\|+\\|y\\|^2=(\\|x\\|+\\|y\\|)^2.$$\nComme les normes sont positives, on en déduit $\\|x+y\\|\\le\\|x\\|+\\|y\\|$."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Normes usuelles sur $\\mathbb{K}^n$",
+              "content": "Pour $x=(x_1,\\dots,x_n)\\in\\mathbb{K}^n$, on pose\n$$\\|x\\|_1=\\sum_{i=1}^n|x_i|,\\qquad \\|x\\|_2=\\left(\\sum_{i=1}^n|x_i|^2\\right)^{1/2},\\qquad \\|x\\|_\\infty=\\max_{1\\le i\\le n}|x_i|.$$\nCes trois formules définissent des normes sur $\\mathbb{K}^n$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "La positivité, la séparation et l'homogénéité sont immédiates pour chacune des trois formules. Montrons l'inégalité triangulaire.\n\nPour $\\|\\cdot\\|_1$ : par inégalité triangulaire dans $\\mathbb{K}$,\n$$\\|x+y\\|_1=\\sum_{i=1}^n|x_i+y_i|\\le\\sum_{i=1}^n(|x_i|+|y_i|)=\\|x\\|_1+\\|y\\|_1.$$\n\nPour $\\|\\cdot\\|_\\infty$ : pour chaque $i$, $|x_i+y_i|\\le|x_i|+|y_i|\\le\\|x\\|_\\infty+\\|y\\|_\\infty$. En passant au maximum sur $i$, on obtient $\\|x+y\\|_\\infty\\le\\|x\\|_\\infty+\\|y\\|_\\infty$.\n\nPour $\\|\\cdot\\|_2$ : par inégalité de Cauchy-Schwarz,\n$$\\sum_{i=1}^n|x_i||y_i|\\le\\left(\\sum_{i=1}^n|x_i|^2\\right)^{1/2}\\left(\\sum_{i=1}^n|y_i|^2\\right)^{1/2}=\\|x\\|_2\\|y\\|_2.$$\nDonc\n$$\\|x+y\\|_2^2=\\sum_{i=1}^n|x_i+y_i|^2\\le\\sum_{i=1}^n(|x_i|+|y_i|)^2\\le\\|x\\|_2^2+2\\|x\\|_2\\|y\\|_2+\\|y\\|_2^2=(\\|x\\|_2+\\|y\\|_2)^2,$$\nd'où $\\|x+y\\|_2\\le\\|x\\|_2+\\|y\\|_2$."
+            },
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Autres normes usuelles",
+              "content": "**Fonctions bornées.** Soit $X$ un ensemble non vide. Sur l'espace $\\mathcal{B}(X,\\mathbb{K})$ des fonctions bornées de $X$ dans $\\mathbb{K}$, la formule\n$$\\|f\\|_\\infty=\\sup_{t\\in X}|f(t)|$$\ndéfinit une norme, appelée **norme de la convergence uniforme**.\n\n**Fonctions continues sur un segment.** Sur $E=\\mathcal{C}([a,b],\\mathbb{K})$, on définit\n$$\\|f\\|_1=\\int_a^b|f(t)|\\,\\mathrm{d}t,\\qquad \\|f\\|_2=\\left(\\int_a^b|f(t)|^2\\,\\mathrm{d}t\\right)^{1/2}.$$\nCe sont deux normes. Pour $\\|\\cdot\\|_2$, la séparation utilise la continuité de $f$ : si $\\int_a^b|f|^2=0$, alors $f$ est nulle sur $[a,b]$.\n\n**Produit fini.** Si $(E_1,\\|\\cdot\\|_1),\\dots,(E_p,\\|\\cdot\\|_p)$ sont des EVN, on munit $E_1\\times\\cdots\\times E_p$ de la norme\n$$\\|(x_1,\\dots,x_p)\\|_\\infty=\\max_{1\\le i\\le p}\\|x_i\\|_i,$$\nqui est bien une norme ; on peut aussi utiliser $\\|(x_1,\\dots,x_p)\\|_1=\\sum_{i=1}^p\\|x_i\\|_i$. Toutes ces normes sont équivalentes (voir la partie III)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Suites d'éléments d'un espace vectoriel normé",
+      "intro": "La convergence d'une suite dans un EVN se traduit par la convergence vers $0$ de la suite des normes des différences. On retrouve les propriétés classiques des suites réelles, étendues aux vecteurs, ainsi que les notions de suite extraite et de valeur d'adhérence.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Convergence et opérations",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Suite convergente et suite bornée",
+              "content": "Soit $(u_n)_{n\\in\\mathbb{N}}$ une suite d'éléments de $E$. On dit que $(u_n)$ **converge** vers $l\\in E$ si\n$$\\forall\\varepsilon>0,\\quad \\exists N\\in\\mathbb{N},\\quad \\forall n\\ge N,\\qquad \\|u_n-l\\|<\\varepsilon.$$\nOn note alors $u_n\\to l$ ou $\\lim_{n\\to+\\infty}u_n=l$. La suite est dite **divergente** si elle ne converge vers aucun élément de $E$.\n\nLa suite $(u_n)$ est dite **bornée** s'il existe $M\\in\\mathbb{R}_+$ tel que $\\|u_n\\|\\le M$ pour tout $n\\in\\mathbb{N}$."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Unicité de la limite",
+              "content": "Si une suite $(u_n)$ d'éléments de $E$ converge vers $l$ et vers $l'$, alors $l=l'$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Supposons $u_n\\to l$ et $u_n\\to l'$. Raisonnons par l'absurde en supposant $l\\ne l'$, donc $\\|l-l'\\|>0$. Posons $\\varepsilon=\\|l-l'\\|/2>0$. Il existe $N_1,N_2\\in\\mathbb{N}$ tels que\n$$\\|u_n-l\\|<\\varepsilon\\quad(n\\ge N_1),\\qquad \\|u_n-l'\\|<\\varepsilon\\quad(n\\ge N_2).$$\nPour $n\\ge\\max(N_1,N_2)$, l'inégalité triangulaire donne\n$$\\|l-l'\\|\\le\\|l-u_n\\|+\\|u_n-l'\\|<2\\varepsilon=\\|l-l'\\|,$$\nce qui est absurde. Donc $l=l'$."
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Toute suite convergente est bornée",
+              "content": "Si $(u_n)$ converge, alors $(u_n)$ est bornée."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "Soit $u_n\\to l$. Appliquons la définition de la convergence avec $\\varepsilon=1$ : il existe $N\\in\\mathbb{N}$ tel que, pour tout $n\\ge N$,\n$$\\|u_n\\|\\le\\|u_n-l\\|+\\|l\\|<1+\\|l\\|.$$\nPosons $M=\\max\\big(\\|u_0\\|,\\dots,\\|u_{N-1}\\|,1+\\|l\\|\\big)$ (si $N=0$, on omet les premiers termes). Alors $\\|u_n\\|\\le M$ pour tout $n\\in\\mathbb{N}$, donc la suite est bornée."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Opérations sur les suites convergentes",
+              "content": "Soient $(u_n),(v_n)$ des suites de $E$ convergentes, de limites respectives $u$ et $v$, et soit $(\\lambda_n)$ une suite de $\\mathbb{K}$ convergeant vers $\\lambda$. Alors :\n1. $u_n+v_n\\to u+v$ ;\n2. $\\lambda_n u_n\\to\\lambda u$ (en particulier $\\lambda u_n\\to\\lambda u$ pour $\\lambda\\in\\mathbb{K}$ fixé) ;\n3. $\\|u_n\\|\\to\\|u\\|$ ;\n4. si $E=\\mathbb{K}$, alors $u_nv_n\\to uv$ ; si de plus $v\\ne0$ et $v_n\\ne0$ pour tout $n$ à partir d'un certain rang, alors $u_n/v_n\\to u/v$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "1. Pour tout $n$,\n$$\\|(u_n+v_n)-(u+v)\\|\\le\\|u_n-u\\|+\\|v_n-v\\|\\longrightarrow0,$$\ndonc $u_n+v_n\\to u+v$.\n\n2. La suite $(\\lambda_n)$ converge donc elle est bornée : il existe $M\\ge0$ tel que $|\\lambda_n|\\le M$ pour tout $n$. Alors\n$$\\|\\lambda_n u_n-\\lambda u\\|=\\|\\lambda_n(u_n-u)+(\\lambda_n-\\lambda)u\\|\\le M\\|u_n-u\\|+|\\lambda_n-\\lambda|\\,\\|u\\|\\longrightarrow0.$$\n\n3. Par l'inégalité triangulaire renversée, $\\big|\\|u_n\\|-\\|u\\|\\big|\\le\\|u_n-u\\|\\to0$, donc $\\|u_n\\|\\to\\|u\\|$.\n\n4. Si $E=\\mathbb{K}$, la suite $(v_n)$ est bornée, disons $|v_n|\\le M$. Alors\n$$|u_nv_n-uv|\\le|u_n-u|\\,|v_n|+|u|\\,|v_n-v|\\le M|u_n-u|+|u|\\,|v_n-v|\\longrightarrow0.$$\nPour le quotient, comme $v\\ne0$, à partir d'un certain rang $|v_n|\\ge|v|/2>0$, et\n$$\\left|\\frac1{v_n}-\\frac1v\\right|=\\frac{|v_n-v|}{|v_n|\\,|v|}\\le\\frac{2}{|v|^2}|v_n-v|\\longrightarrow0.$$\nEn appliquant le résultat sur le produit, on obtient $u_n/v_n\\to u/v$."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Convergence dans un produit fini",
+              "content": "Soit $E_1,\\dots,E_p$ des EVN, munis sur le produit $E=E_1\\times\\cdots\\times E_p$ de la norme $\\|\\cdot\\|_\\infty$. Une suite $(x^{(n)})$ de $E$, où $x^{(n)}=(x_1^{(n)},\\dots,x_p^{(n)})$, converge vers $x=(x_1,\\dots,x_p)$ si et seulement si, pour chaque $i\\in\\{1,\\dots,p\\}$, la suite $(x_i^{(n)})$ converge vers $x_i$ dans $E_i$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "Notons $\\|x^{(n)}-x\\|=\\max_{1\\le i\\le p}\\|x_i^{(n)}-x_i\\|_i$.\n\nSi $x^{(n)}\\to x$, alors pour chaque $i$,\n$$\\|x_i^{(n)}-x_i\\|_i\\le\\|x^{(n)}-x\\|\\longrightarrow0,$$\ndonc $x_i^{(n)}\\to x_i$.\n\nRéciproquement, supposons que $x_i^{(n)}\\to x_i$ pour tout $i$. Soit $\\varepsilon>0$. Pour chaque $i$, il existe $N_i\\in\\mathbb{N}$ tel que $\\|x_i^{(n)}-x_i\\|_i<\\varepsilon$ pour $n\\ge N_i$. Pour $n\\ge N=\\max_{1\\le i\\le p}N_i$, on a donc\n$$\\|x^{(n)}-x\\|=\\max_{1\\le i\\le p}\\|x_i^{(n)}-x_i\\|_i<\\varepsilon.$$\nAinsi $x^{(n)}\\to x$."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Suites extraites et valeurs d'adhérence",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Suite extraite et valeur d'adhérence",
+              "content": "On appelle **suite extraite** de la suite $(u_n)$ toute suite de la forme $(u_{\\varphi(n)})_{n\\in\\mathbb{N}}$, où $\\varphi:\\mathbb{N}\\to\\mathbb{N}$ est strictement croissante.\n\nOn dit que $a\\in E$ est une **valeur d'adhérence** de la suite $(u_n)$ s'il existe une suite extraite de $(u_n)$ qui converge vers $a$."
+            },
+            {
+              "type": "proposition",
+              "number": 7,
+              "title": "Caractérisation par les boules",
+              "content": "Un élément $a\\in E$ est une valeur d'adhérence de $(u_n)$ si et seulement si\n$$\\forall\\varepsilon>0,\\quad \\forall N\\in\\mathbb{N},\\quad \\exists n\\ge N,\\qquad \\|u_n-a\\|<\\varepsilon.$$\nDe façon équivalente, pour tout $\\varepsilon>0$, l'ensemble $\\{n\\in\\mathbb{N}:\\|u_n-a\\|<\\varepsilon\\}$ est infini."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 7",
+              "content": "Supposons d'abord que $a$ soit une valeur d'adhérence : il existe $\\varphi:\\mathbb{N}\\to\\mathbb{N}$ strictement croissante telle que $u_{\\varphi(n)}\\to a$. Soit $\\varepsilon>0$ et $N\\in\\mathbb{N}$. Choisissons $n_0$ tel que $\\|u_{\\varphi(n)}-a\\|<\\varepsilon$ pour tout $n\\ge n_0$, et tel que $\\varphi(n)\\ge N$ pour $n\\ge n_0$ (c'est possible car $\\varphi$ est strictement croissante, donc $\\varphi(n)\\ge n$). Alors $n=\\varphi(n_0)\\ge N$ satisfait $\\|u_n-a\\|<\\varepsilon$. Le membre de droite de l'équivalence est donc vrai.\n\nRéciproquement, supposons la condition vraie. Construisons par récurrence une application strictement croissante $\\varphi:\\mathbb{N}\\to\\mathbb{N}$ telle que $\\|u_{\\varphi(n)}-a\\|<1/(n+1)$. Pour $n=0$, la condition avec $\\varepsilon=1$ et $N=0$ fournit $\\varphi(0)\\in\\mathbb{N}$ tel que $\\|u_{\\varphi(0)}-a\\|<1$. Si $\\varphi(n)$ est choisi, appliquons la condition avec $\\varepsilon=1/(n+2)$ et $N=\\varphi(n)+1$ : il existe $\\varphi(n+1)\\ge\\varphi(n)+1$ tel que $\\|u_{\\varphi(n+1)}-a\\|<1/(n+2)$. La suite $(u_{\\varphi(n)})$ converge alors vers $a$, donc $a$ est une valeur d'adhérence. Enfin, l'ensemble des indices est infini si et seulement si la condition $\\forall N,\\exists n\\ge N$ est vraie."
+            },
+            {
+              "type": "proposition",
+              "number": 8,
+              "title": "Limite et valeurs d'adhérence",
+              "content": "Si la suite $(u_n)$ converge vers $l$, alors toute suite extraite converge aussi vers $l$. En particulier $l$ est l'unique valeur d'adhérence de $(u_n)$. Par contraposition, toute suite possédant au moins deux valeurs d'adhérence distinctes diverge."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 8",
+              "content": "Soit $(u_n)$ une suite convergeant vers $l$ et soit $\\varphi:\\mathbb{N}\\to\\mathbb{N}$ strictement croissante. Pour $\\varepsilon>0$, il existe $N\\in\\mathbb{N}$ tel que $\\|u_n-l\\|<\\varepsilon$ pour tout $n\\ge N$. Pour $n\\ge N$, on a $\\varphi(n)\\ge n\\ge N$, donc $\\|u_{\\varphi(n)}-l\\|<\\varepsilon$. Ainsi $u_{\\varphi(n)}\\to l$. Toute valeur d'adhérence de $(u_n)$ est donc égale à $l$, par unicité de la limite (Théorème 1). Si $(u_n)$ possédait deux valeurs d'adhérence distinctes, elle ne pourrait pas converger.\n\nLa réciproque est fausse : la suite réelle définie par $u_{2n}=1$ et $u_{2n+1}=n+2$ possède l'unique valeur d'adhérence $1$ (seule la suite extraite des termes pairs peut converger, vers $1$) mais elle est non bornée, donc divergente."
+            },
+            {
+              "type": "illustration",
+              "caption": "Convergence d'une suite dans un EVN : bande de rayon $\\varepsilon$ autour de la limite",
+              "description": "À partir d'un certain rang N, tous les termes de la suite sont à distance inférieure à epsilon de la limite ℓ ; seuls un nombre fini de termes sortent de la bande.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#ffffff\"/>\n  <rect x=\"90\" y=\"130\" width=\"490\" height=\"40\" fill=\"#dbeafe\"/>\n  <line x1=\"90\" y1=\"300\" x2=\"590\" y2=\"300\" stroke=\"#64748b\" stroke-width=\"1.8\"/>\n  <line x1=\"90\" y1=\"325\" x2=\"90\" y2=\"40\" stroke=\"#64748b\" stroke-width=\"1.8\"/>\n  <line x1=\"90\" y1=\"150\" x2=\"580\" y2=\"150\" stroke=\"#1d4ed8\" stroke-width=\"1.8\" stroke-dasharray=\"7 5\"/>\n  <line x1=\"90\" y1=\"130\" x2=\"580\" y2=\"130\" stroke=\"#93c5fd\" stroke-width=\"1.4\" stroke-dasharray=\"4 4\"/>\n  <line x1=\"90\" y1=\"170\" x2=\"580\" y2=\"170\" stroke=\"#93c5fd\" stroke-width=\"1.4\" stroke-dasharray=\"4 4\"/>\n  <line x1=\"270\" y1=\"70\" x2=\"270\" y2=\"300\" stroke=\"#94a3b8\" stroke-width=\"1.4\" stroke-dasharray=\"5 4\"/>\n  <text x=\"574\" y=\"145\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#1d4ed8\">ℓ</text>\n  <text x=\"586\" y=\"126\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#1d4ed8\">ℓ+ε</text>\n  <text x=\"586\" y=\"184\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#1d4ed8\">ℓ−ε</text>\n  <text x=\"262\" y=\"322\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#475569\">N</text>\n  <text x=\"575\" y=\"321\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#475569\">n</text>\n  <text x=\"60\" y=\"55\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#475569\">uₙ</text>\n  <circle cx=\"130\" cy=\"270\" r=\"4.5\" fill=\"#0f172a\"/>\n  <circle cx=\"170\" cy=\"225\" r=\"4.5\" fill=\"#0f172a\"/>\n  <circle cx=\"210\" cy=\"198\" r=\"4.5\" fill=\"#0f172a\"/>\n  <circle cx=\"250\" cy=\"185\" r=\"4.5\" fill=\"#0f172a\"/>\n  <circle cx=\"290\" cy=\"168\" r=\"4.5\" fill=\"#0f172a\"/>\n  <circle cx=\"330\" cy=\"160\" r=\"4.5\" fill=\"#0f172a\"/>\n  <circle cx=\"370\" cy=\"155\" r=\"4.5\" fill=\"#0f172a\"/>\n  <circle cx=\"410\" cy=\"151\" r=\"4.5\" fill=\"#0f172a\"/>\n  <circle cx=\"450\" cy=\"148\" r=\"4.5\" fill=\"#0f172a\"/>\n  <circle cx=\"490\" cy=\"149\" r=\"4.5\" fill=\"#0f172a\"/>\n  <circle cx=\"530\" cy=\"150\" r=\"4.5\" fill=\"#0f172a\"/>\n  <text x=\"108\" y=\"182\" font-family=\"sans-serif\" font-size=\"12\" fill=\"#475569\">seuls les premiers termes</text>\n  <text x=\"108\" y=\"198\" font-family=\"sans-serif\" font-size=\"12\" fill=\"#475569\">sortent de la bande</text>\n  <text x=\"300\" y=\"342\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#475569\">Pour n ≥ N, ‖uₙ − ℓ‖ &lt; ε : la suite converge vers ℓ.</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Comparaison des normes",
+      "intro": "Sur un même espace vectoriel, deux normes peuvent être comparées. Lorsqu'elles sont équivalentes, elles définissent les mêmes parties bornées et les mêmes suites convergentes, avec les mêmes limites.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Normes équivalentes",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Normes équivalentes",
+              "content": "Soient $\\|\\cdot\\|_1$ et $\\|\\cdot\\|_2$ deux normes sur $E$. On dit qu'elles sont **équivalentes** s'il existe deux constantes $a,b>0$ telles que\n$$\\forall x\\in E,\\qquad a\\|x\\|_1\\le\\|x\\|_2\\le b\\|x\\|_1.$$\nCette relation est bien une relation d'équivalence sur l'ensemble des normes sur $E$."
+            },
+            {
+              "type": "proposition",
+              "number": 9,
+              "title": "Invariance des notions par équivalence des normes",
+              "content": "Supposons les normes $\\|\\cdot\\|_1$ et $\\|\\cdot\\|_2$ équivalentes. Alors :\n1. une partie $A\\subset E$ est bornée pour $\\|\\cdot\\|_1$ si et seulement si elle est bornée pour $\\|\\cdot\\|_2$ ;\n2. une suite $(u_n)$ converge vers $l$ pour $\\|\\cdot\\|_1$ si et seulement si elle converge vers $l$ pour $\\|\\cdot\\|_2$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 9",
+              "content": "Soient $a,b>0$ tels que $a\\|x\\|_1\\le\\|x\\|_2\\le b\\|x\\|_1$ pour tout $x\\in E$.\n\n1. Si $A$ est bornée pour $\\|\\cdot\\|_1$, il existe $M\\ge0$ tel que $\\|x\\|_1\\le M$ pour tout $x\\in A$. Alors $\\|x\\|_2\\le bM$ pour tout $x\\in A$, donc $A$ est bornée pour $\\|\\cdot\\|_2$. Le raisonnement symétrique (en échangeant les normes) donne l'équivalence.\n\n2. Soit $(u_n)$ une suite de $E$. Pour tout $n$,\n$$a\\|u_n-l\\|_1\\le\\|u_n-l\\|_2\\le b\\|u_n-l\\|_1.$$\nSi $u_n\\to l$ pour $\\|\\cdot\\|_1$, alors $\\|u_n-l\\|_1\\to0$, donc $\\|u_n-l\\|_2\\to0$ par encadrement ; ainsi $u_n\\to l$ pour $\\|\\cdot\\|_2$. La réciproque s'obtient en échangeant les rôles des deux normes."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Exemples et non-équivalence",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 10,
+              "title": "Inégalités entre les normes usuelles sur $\\mathbb{K}^n$",
+              "content": "Pour tout $x\\in\\mathbb{K}^n$,\n$$\\|x\\|_\\infty\\le\\|x\\|_2\\le\\|x\\|_1\\le\\sqrt n\\,\\|x\\|_2\\le n\\|x\\|_\\infty.$$\nEn particulier, les normes $\\|\\cdot\\|_1$, $\\|\\cdot\\|_2$ et $\\|\\cdot\\|_\\infty$ sont équivalentes sur $\\mathbb{K}^n$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 10",
+              "content": "Soit $x=(x_1,\\dots,x_n)\\in\\mathbb{K}^n$.\n\n- Pour tout $i$, $|x_i|^2\\le\\sum_{j=1}^n|x_j|^2=\\|x\\|_2^2$, donc $|x_i|\\le\\|x\\|_2$ et, en prenant le maximum, $\\|x\\|_\\infty\\le\\|x\\|_2$.\n- Ensuite, $\\|x\\|_2^2=\\sum_{i=1}^n|x_i|^2\\le\\left(\\sum_{i=1}^n|x_i|\\right)^2=\\|x\\|_1^2$, donc $\\|x\\|_2\\le\\|x\\|_1$.\n- Par l'inégalité de Cauchy-Schwarz appliquée aux vecteurs $(|x_1|,\\dots,|x_n|)$ et $(1,\\dots,1)$,\n$$\\|x\\|_1=\\sum_{i=1}^n|x_i|\\le\\sqrt{\\sum_{i=1}^n|x_i|^2}\\sqrt n=\\sqrt n\\,\\|x\\|_2.$$\n- Enfin, $\\|x\\|_2\\le\\sqrt n\\,\\|x\\|_\\infty$ (chaque $|x_i|\\le\\|x\\|_\\infty$, donc la somme des carrés est majorée par $n\\|x\\|_\\infty^2$), d'où $\\sqrt n\\,\\|x\\|_2\\le n\\|x\\|_\\infty$.\n\nL'encadrement $\\|x\\|_\\infty\\le\\|x\\|_2\\le n\\|x\\|_\\infty$ montre que $\\|\\cdot\\|_2$ et $\\|\\cdot\\|_\\infty$ sont équivalentes, et l'encadrement $\\|x\\|_\\infty\\le\\|x\\|_1\\le n\\|x\\|_\\infty$ montre que $\\|\\cdot\\|_1$ et $\\|\\cdot\\|_\\infty$ le sont aussi. Par transitivité, les trois normes sont équivalentes."
+            },
+            {
+              "type": "proposition",
+              "number": 11,
+              "title": "Non-équivalence des normes sur $\\mathcal{C}([0,1],\\mathbb{R})$",
+              "content": "Sur $E=\\mathcal{C}([0,1],\\mathbb{R})$, les normes $\\|\\cdot\\|_1$, $\\|\\cdot\\|_2$ et $\\|\\cdot\\|_\\infty$ ne sont pas équivalentes deux à deux."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 11",
+              "content": "Pour $n\\ge1$, posons $f_n(t)=(1-t)^n$ sur $[0,1]$. Alors\n$$\\|f_n\\|_\\infty=1,\\qquad \\|f_n\\|_1=\\int_0^1(1-t)^n\\,\\mathrm{d}t=\\frac1{n+1},\\qquad \\|f_n\\|_2=\\left(\\int_0^1(1-t)^{2n}\\,\\mathrm{d}t\\right)^{1/2}=\\frac1{\\sqrt{2n+1}}.$$\nSi $\\|\\cdot\\|_\\infty$ était équivalente à $\\|\\cdot\\|_1$, il existerait $C>0$ telle que $\\|f\\|_\\infty\\le C\\|f\\|_1$ pour tout $f\\in E$. Appliquée à $f_n$, cette inégalité donnerait $1\\le C/(n+1)$, ce qui est faux pour $n\\ge C$. Ainsi $\\|\\cdot\\|_\\infty$ et $\\|\\cdot\\|_1$ ne sont pas équivalentes. De même, si $\\|\\cdot\\|_\\infty$ était équivalente à $\\|\\cdot\\|_2$, on aurait $1\\le C/\\sqrt{2n+1}$, impossible pour $n$ assez grand.\n\nPour comparer $\\|\\cdot\\|_1$ et $\\|\\cdot\\|_2$, posons $g_n(t)=\\max(0,1-nt)$ pour $n\\ge1$. Alors\n$$\\|g_n\\|_1=\\int_0^{1/n}(1-nt)\\,\\mathrm{d}t=\\frac1{2n},\\qquad \\|g_n\\|_2=\\left(\\int_0^{1/n}(1-nt)^2\\,\\mathrm{d}t\\right)^{1/2}=\\frac1{\\sqrt{3n}}.$$\nSi $\\|\\cdot\\|_2\\le C\\|\\cdot\\|_1$, on aurait $\\frac1{\\sqrt{3n}}\\le \\frac{C}{2n}$, soit $\\frac{2\\sqrt n}{\\sqrt3}\\le C$ pour tout $n$, ce qui est impossible. Les normes $\\|\\cdot\\|_1$ et $\\|\\cdot\\|_2$ ne sont donc pas équivalentes non plus."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Topologie d'un espace vectoriel normé",
+      "intro": "La norme permet de parler de voisinages et de parties ouvertes ou fermées. On construit ici la topologie d'un espace vectoriel normé, les notions d'intérieur, d'adhérence et de frontière, ainsi que la topologie relative à une partie.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Ouverts et voisinages",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 8,
+              "title": "Partie ouverte et voisinage",
+              "content": "Soit $E$ un espace vectoriel normé et $U\\subset E$. On dit que $U$ est une **partie ouverte** de $E$ (ou un **ouvert** de $E$) si\n$$\\forall a\\in U,\\quad \\exists r>0,\\qquad B(a,r)\\subset U.$$\nUne partie $V\\subset E$ est un **voisinage** d'un point $a\\in E$ s'il existe $r>0$ tel que $B(a,r)\\subset V$. Ainsi, $U$ est ouvert si et seulement si $U$ est un voisinage de chacun de ses points."
+            },
+            {
+              "type": "proposition",
+              "number": 12,
+              "title": "Stabilité des ouverts et boules ouvertes",
+              "content": "Dans un espace vectoriel normé $E$ :\n1. $\\varnothing$ et $E$ sont des ouverts ;\n2. une réunion quelconque d'ouverts est un ouvert ;\n3. une intersection finie d'ouverts est un ouvert ;\n4. pour tout $a\\in E$ et tout $r>0$, la boule ouverte $B(a,r)$ est un ouvert ;\n5. dans un produit fini d'espaces normés, un produit d'ouverts est un ouvert."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 12",
+              "content": "1. La condition est vide pour $\\varnothing$, et pour $E$ on peut prendre $r=1$ autour de chaque point.\n2. Soit $(U_i)_{i\\in I}$ une famille d'ouverts et $a\\in U=\\bigcup_{i\\in I}U_i$. Il existe $i\\in I$ tel que $a\\in U_i$ ; comme $U_i$ est ouvert, il existe $r>0$ tel que $B(a,r)\\subset U_i\\subset U$. Donc $U$ est ouvert.\n3. Soient $U_1,\\dots,U_p$ des ouverts et $a\\in U=\\bigcap_{i=1}^pU_i$. Pour chaque $i$, il existe $r_i>0$ tel que $B(a,r_i)\\subset U_i$. Posons $r=\\min_{1\\le i\\le p}r_i>0$ ; alors $B(a,r)\\subset B(a,r_i)\\subset U_i$ pour tout $i$, donc $B(a,r)\\subset U$.\n4. Soit $x\\in B(a,r)$ ; on a $\\|x-a\\|<r$. Posons $\\rho=\\frac{r-\\|x-a\\|}{2}>0$. Pour $y\\in B(x,\\rho)$, l'inégalité triangulaire donne\n$$\\|y-a\\|\\le\\|y-x\\|+\\|x-a\\|<\\rho+\\|x-a\\|<r,$$\ndonc $B(x,\\rho)\\subset B(a,r)$ : la boule ouverte est bien un ouvert.\n5. Soient $E_1,\\dots,E_p$ des espaces normés et $U_i$ un ouvert de $E_i$. Pour $x=(x_1,\\dots,x_p)\\in\\prod_iU_i$, choisissons $r_i>0$ tel que $B(x_i,r_i)\\subset U_i$. Muni de la norme $\\|\\cdot\\|_\\infty$, le produit $\\prod_iB(x_i,r_i)$ contient la boule de centre $x$ et de rayon $r=\\min_i r_i$ ; il est donc voisinage de $x$, et le produit d'ouverts est ouvert."
+            },
+            {
+              "type": "example",
+              "title": "Une intersection infinie d'ouverts qui n'est pas ouverte",
+              "statement": "Montrer que $\\bigcap_{n\\ge1}\\left]-\\frac1n,\\frac1n\\right[=\\{0\\}$ dans $\\mathbb{R}$, et que $\\{0\\}$ n'est pas un ouvert de $\\mathbb{R}$.",
+              "solution": "Un réel $x$ appartient à tous les intervalles $\\left]-\\frac1n,\\frac1n\\right[$ si et seulement si $|x|<\\frac1n$ pour tout $n\\ge1$. Si $x\\neq0$, l'inégalité $|x|<\\frac1n$ est fausse pour $n$ assez grand (prendre $n>1/|x|$) ; donc $x=0$. Ainsi l'intersection vaut $\\{0\\}$. Or aucune boule ouverte $B(0,r)=]-r,r[$ n'est contenue dans $\\{0\\}$, puisque $r/2\\in B(0,r)$ et $r/2\\ne0$. Donc $\\{0\\}$ n'est pas ouvert : l'intersection d'une famille infinie d'ouverts n'est pas nécessairement ouverte."
+            },
+            {
+              "type": "remark",
+              "title": "Voisinages et ouverts",
+              "content": "Les voisinages ne sont pas nécessairement ouverts : $[-1,1]$ est un voisinage de $0$ dans $\\mathbb{R}$ sans être ouvert. En revanche, un ouvert est exactement une partie qui est un voisinage de chacun de ses points, et une partie $V$ est un voisinage de $a$ si et seulement si elle contient un ouvert contenant $a$."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Fermés et propriétés",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 9,
+              "title": "Partie fermée",
+              "content": "Une partie $F$ d'un espace vectoriel normé $E$ est **fermée** (ou un **fermé**) si son complémentaire $E\\setminus F$ est un ouvert de $E$."
+            },
+            {
+              "type": "proposition",
+              "number": 13,
+              "title": "Stabilité des fermés, boules fermées et sphères",
+              "content": "Dans un espace vectoriel normé $E$ :\n1. $\\varnothing$ et $E$ sont fermés ;\n2. une intersection quelconque de fermés est fermée ;\n3. une réunion finie de fermés est fermée ;\n4. pour tout $a\\in E$ et tout $r>0$, la boule fermée $B_f(a,r)=\\{x\\in E:\\|x-a\\|\\le r\\}$ et la sphère $S(a,r)=\\{x\\in E:\\|x-a\\|=r\\}$ sont fermées ;\n5. un produit fini de fermés est fermé."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 13",
+              "content": "Les points 1 à 3 s'obtiennent à partir de la proposition 12 par passage au complémentaire et les formules de De Morgan :\n$$E\\setminus\\bigcap_{i\\in I}F_i=\\bigcup_{i\\in I}(E\\setminus F_i),\\qquad E\\setminus\\bigcup_{i=1}^pF_i=\\bigcap_{i=1}^p(E\\setminus F_i).$$\n4. Montrons que $E\\setminus B_f(a,r)$ est ouvert. Soit $x$ tel que $\\|x-a\\|>r$ et posons $\\rho=\\frac{\\|x-a\\|-r}{2}>0$. Pour $y\\in B(x,\\rho)$,\n$$\\|y-a\\|\\ge\\|x-a\\|-\\|y-x\\|>\\|x-a\\|-\\rho>r,$$\ndonc $B(x,\\rho)\\subset E\\setminus B_f(a,r)$. Le complémentaire de la boule fermée est ouvert, donc $B_f(a,r)$ est fermée. Enfin\n$$E\\setminus S(a,r)=B(a,r)\\cup\\{x:\\|x-a\\|>r\\},$$\nqui est réunion de deux ouverts d'après le point 4 de la proposition 12 et ce qui précède ; donc $S(a,r)$ est fermée.\n5. Si $F_i$ est fermé dans $E_i$, alors $E\\setminus\\prod_iF_i=\\bigcup_i\\left(\\prod_{j<i}E_j\\times(E_i\\setminus F_i)\\times\\prod_{j>i}E_j\\right)$, réunion finie d'ouverts d'après le point 5 de la proposition 12 ; le produit est donc fermé."
+            },
+            {
+              "type": "example",
+              "title": "Unions de fermés",
+              "statement": "Dans $\\mathbb{R}$, montrer que $\\bigcup_{n\\ge1}\\left[\\frac1n,1\\right]=]0,1]$ n'est pas fermé, bien que chaque intervalle $\\left[\\frac1n,1\\right]$ le soit.",
+              "solution": "Chaque segment $\\left[\\frac1n,1\\right]$ est fermé comme intersection des fermés $[1/n,+\\infty[$ et $]-\\infty,1]$ (ou par la proposition 13 appliquée aux boules fermées en dimension $1$). La réunion vaut $]0,1]$ : en effet, tout $x\\in]0,1]$ vérifie $x\\ge1/n$ pour $n$ assez grand, et $0$ n'appartient à aucun des segments. Or $]0,1]$ n'est pas fermé dans $\\mathbb{R}$ car son complémentaire $]-\\infty,0]\\cup]1,+\\infty[$ n'est pas ouvert : toute boule ouverte centrée en $0$ contient des réels strictement positifs. Une réunion infinie de fermés n'est donc pas nécessairement fermée."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Intérieur, adhérence, frontière et densité",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 10,
+              "title": "Point intérieur, point adhérent, intérieur, adhérence, frontière, densité",
+              "content": "Soit $A$ une partie d'un espace vectoriel normé $E$.\n- Un point $a\\in E$ est **intérieur** à $A$ s'il existe $r>0$ tel que $B(a,r)\\subset A$. L'ensemble des points intérieurs à $A$ est l'**intérieur** de $A$, noté $\\mathring{A}$.\n- Un point $a\\in E$ est **adhérent** à $A$ si pour tout $r>0$, $B(a,r)\\cap A\\neq\\varnothing$. L'ensemble des points adhérents à $A$ est l'**adhérence** de $A$, noté $\\overline{A}$.\n- La **frontière** de $A$ est $\\operatorname{Fr}(A)=\\overline{A}\\setminus\\mathring{A}$.\n- On dit que $A$ est **dense** dans $E$ si $\\overline{A}=E$.\nOn vérifie que $\\mathring{A}$ est le plus grand ouvert contenu dans $A$ et que $\\overline{A}$ est le plus petit fermé contenant $A$ ; ainsi $A$ est ouvert si et seulement si $A=\\mathring{A}$, et fermé si et seulement si $A=\\overline{A}$."
+            },
+            {
+              "type": "proposition",
+              "number": 14,
+              "title": "Caractérisation séquentielle de l'adhérence et des fermés",
+              "content": "Soit $A\\subset E$. Un point $a\\in E$ appartient à $\\overline{A}$ si et seulement s'il existe une suite $(a_n)$ d'éléments de $A$ telle que $a_n\\to a$. En particulier, $A$ est fermé si et seulement si toute suite convergente d'éléments de $A$ a sa limite dans $A$, et $A$ est dense dans $E$ si et seulement si tout point de $E$ est limite d'une suite d'éléments de $A$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 14",
+              "content": "Si $a\\in\\overline{A}$, pour chaque $n\\ge1$ la boule $B(a,1/n)$ rencontre $A$ : choisissons $a_n\\in A\\cap B(a,1/n)$. Alors $\\|a_n-a\\|<1/n$, donc $a_n\\to a$.\nRéciproquement, si $a_n\\in A$ et $a_n\\to a$, pour tout $r>0$ il existe $n$ tel que $\\|a_n-a\\|<r$, donc $a_n\\in B(a,r)\\cap A$ et $B(a,r)\\cap A\\neq\\varnothing$ : $a\\in\\overline{A}$.\nEnfin, $A$ est fermé si et seulement si $\\overline{A}=A$ ; la caractérisation séquentielle en découle, et la densité est le cas $\\overline{A}=E$."
+            },
+            {
+              "type": "example",
+              "title": "Intérieur, adhérence et frontière de $\\mathbb{Q}$ et de $[0,1[$ dans $\\mathbb{R}$",
+              "statement": "Déterminer $\\mathring{A}$, $\\overline{A}$ et $\\operatorname{Fr}(A)$ pour $A=\\mathbb{Q}$ puis pour $A=[0,1[$ dans $\\mathbb{R}$.",
+              "solution": "Pour $A=\\mathbb{Q}$ : toute boule ouverte $]a-r,a+r[$ contient à la fois des rationnels et des irrationnels (par exemple $q\\in\\mathbb{Q}$ et $q+\\sqrt2/2\\notin\\mathbb{Q}$ pour $q$ bien choisi, ou par densité connue de $\\mathbb{Q}$ et de $\\mathbb{R}\\setminus\\mathbb{Q}$). Donc aucun point n'est intérieur à $\\mathbb{Q}$ : $\\mathring{\\mathbb{Q}}=\\varnothing$ ; tout point est adhérent à $\\mathbb{Q}$ : $\\overline{\\mathbb{Q}}=\\mathbb{R}$ ; ainsi $\\operatorname{Fr}(\\mathbb{Q})=\\mathbb{R}$. En particulier $\\mathbb{Q}$ est dense dans $\\mathbb{R}$.\nPour $A=[0,1[$ : les points de $]0,1[$ sont intérieurs (prendre $r=\\min(x,1-x)>0$), tandis que $0$ n'est pas intérieur (toute boule $B(0,r)$ contient des réels négatifs) et $1$ non plus. Donc $\\mathring{A}=]0,1[$. L'adhérence est $[0,1]$ car $0$ et $1$ sont limites de suites de $A$ (par exemple $1/n$ et $1-1/n$), et $A$ est contenu dans le fermé $[0,1]$. Enfin $\\operatorname{Fr}(A)=\\overline{A}\\setminus\\mathring{A}=\\{0,1\\}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Intérieur, adhérence et frontière d'une partie",
+              "description": "Schéma d'une partie A d'un plan : l'intérieur est la région bleue, la frontière est le bord pointillé, l'adhérence est l'intérieur réuni à la frontière.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 340\" width=\"720\" height=\"340\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"340\" fill=\"#ffffff\"/>\n  <path d=\"M190 235 C 150 160, 235 80, 335 92 C 455 106, 545 170, 505 250 C 465 320, 255 325, 190 235 Z\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2.4\" stroke-dasharray=\"8 5\"/>\n  <path d=\"M235 228 C 208 172, 268 118, 338 128 C 424 140, 480 184, 452 238 C 424 288, 278 292, 235 228 Z\" fill=\"#93c5fd\" fill-opacity=\"0.75\" stroke=\"#1d4ed8\" stroke-width=\"1.6\"/>\n  <circle cx=\"420\" cy=\"110\" r=\"5\" fill=\"#b91c1c\"/>\n  <text x=\"430\" y=\"112\" font-size=\"15\" fill=\"#b91c1c\">point frontière</text>\n  <circle cx=\"335\" cy=\"190\" r=\"5\" fill=\"#0f172a\"/>\n  <text x=\"345\" y=\"190\" font-size=\"15\" fill=\"#0f172a\">point intérieur</text>\n  <circle cx=\"610\" cy=\"270\" r=\"5\" fill=\"#334155\"/>\n  <text x=\"530\" y=\"300\" font-size=\"15\" fill=\"#334155\">point extérieur</text>\n  <text x=\"60\" y=\"48\" font-size=\"16\" fill=\"#1e293b\">A : partie de E</text>\n  <text x=\"60\" y=\"72\" font-size=\"15\" fill=\"#1d4ed8\">int(A) : plus grand ouvert contenu dans A</text>\n  <text x=\"60\" y=\"96\" font-size=\"15\" fill=\"#1d4ed8\">∂A = Adh(A) \\ int(A) : frontière</text>\n  <text x=\"60\" y=\"316\" font-size=\"14\" fill=\"#334155\">Adh(A) = plus petit fermé contenant A</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "IV.4",
+          "title": "Topologie relative à une partie",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 11,
+              "title": "Ouverts, fermés et voisinages relatifs",
+              "content": "Soit $A$ une partie d'un espace vectoriel normé $E$. Une partie $U$ de $A$ est un **ouvert relatif** de $A$ (ou est ouverte dans $A$) s'il existe un ouvert $O$ de $E$ tel que $U=A\\cap O$. De même, $F\\subset A$ est un **fermé relatif** de $A$ s'il existe un fermé $G$ de $E$ tel que $F=A\\cap G$. Enfin, $V\\subset A$ est un **voisinage relatif** de $a\\in A$ s'il existe $r>0$ tel que $A\\cap B(a,r)\\subset V$. Pour $a\\in A$ et $r>0$, on note $B_A(a,r)=A\\cap B(a,r)$."
+            },
+            {
+              "type": "proposition",
+              "number": 15,
+              "title": "Caractérisations des ouverts et fermés relatifs",
+              "content": "Soit $A\\subset E$ et $F\\subset A$. Les assertions suivantes sont équivalentes :\n1. $F$ est un fermé relatif de $A$ ;\n2. il existe un fermé $G$ de $E$ tel que $F=A\\cap G$ ;\n3. pour toute suite $(x_n)$ d'éléments de $F$ convergeant dans $E$ vers un élément $a\\in A$, on a $a\\in F$.\nDe même, $U\\subset A$ est un ouvert relatif de $A$ si et seulement si, pour tout $a\\in U$, il existe $r>0$ tel que $B_A(a,r)\\subset U$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 15",
+              "content": "L'équivalence de 1 et 2 est la définition. Montrons que 2 implique 3 : si $F=A\\cap G$ avec $G$ fermé dans $E$ et si $(x_n)$ est une suite de $F$ qui converge vers $a\\in A$, alors $x_n\\to a$ dans $E$ et $G$ est fermé, donc $a\\in G$ d'après la caractérisation séquentielle des fermés (proposition 14) ; ainsi $a\\in A\\cap G=F$.\nMontrons que 3 implique 2. Supposons 3 et montrons que $A\\setminus F$ est un ouvert relatif de $A$. Soit $a\\in A\\setminus F$. Si pour tout $r>0$, $B_A(a,r)$ rencontrait $F$, on pourrait choisir pour chaque $n\\ge1$ un élément $x_n\\in F$ tel que $\\|x_n-a\\|<1/n$. Alors $(x_n)$ converge vers $a\\in A$ et, par 3, $a\\in F$, contradiction. Il existe donc $r>0$ tel que $B_A(a,r)\\subset A\\setminus F$. Ainsi $A\\setminus F$ est un ouvert relatif de $A$, donc $F$ est un fermé relatif de $A$, ce qui redonne 1.\nEnfin, pour les ouverts : $U$ est ouvert relatif si et seulement si $A\\setminus U$ est fermé relatif. D'après ce qui précède, cela équivaut à : pour toute suite $(x_n)$ de $A\\setminus U$ convergeant vers $a\\in A$, on a $a\\notin U$. Par contraposition, cela signifie que si $a\\in U$, aucune suite de $A\\setminus U$ ne converge vers $a$, ce qui équivaut à l'existence de $r>0$ tel que $B_A(a,r)\\subset U$."
+            },
+            {
+              "type": "remark",
+              "title": "Topologie induite",
+              "content": "Les ouverts relatifs de $A$ forment une topologie sur $A$ (la **topologie induite** par celle de $E$) : réunions quelconques et intersections finies d'ouverts relatifs sont des ouverts relatifs. Si $A$ est lui-même ouvert dans $E$, alors les ouverts relatifs de $A$ sont exactement les ouverts de $E$ contenus dans $A$ ; si $A$ est fermé dans $E$, ses fermés relatifs sont les fermés de $E$ contenus dans $A$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Limites et continuité",
+      "intro": "On étend aux espaces vectoriels normés les notions de limite et de continuité, en utilisant la distance associée à la norme. La caractérisation séquentielle et la description par les images réciproques d'ouverts fournissent les outils pratiques.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Limite en un point adhérent",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 12,
+              "title": "Limite d'une application en un point adhérent",
+              "content": "Soit $A$ une partie d'un espace vectoriel normé $E$, $F$ un espace vectoriel normé, $f:A\\to F$, $a\\in\\overline{A}$ et $l\\in F$. On dit que $f(x)$ **tend vers** $l$ quand $x$ tend vers $a$ (ou que $l$ est la limite de $f$ en $a$) si\n$$\\forall\\varepsilon>0,\\quad \\exists r>0,\\quad \\forall x\\in A,\\qquad \\|x-a\\|<r\\ \\implies\\ \\|f(x)-l\\|<\\varepsilon.$$\nOn note alors $\\lim_{x\\to a}f(x)=l$ ou $f(x)\\xrightarrow[x\\to a]{}l$. On peut de même définir une limite infinie pour une application à valeurs réelles, ou une limite quand $\\|x\\|\\to+\\infty$, ou quand $x\\to\\pm\\infty$ lorsque $A\\subset\\mathbb{R}$."
+            },
+            {
+              "type": "proposition",
+              "number": 16,
+              "title": "Caractérisation séquentielle et unicité de la limite",
+              "content": "Soit $a\\in\\overline{A}$ et $l\\in F$. Alors $f(x)\\to l$ quand $x\\to a$ si et seulement si, pour toute suite $(x_n)$ d'éléments de $A$ telle que $x_n\\to a$, on a $f(x_n)\\to l$. En particulier, si $a\\in\\overline{A}$ et si $f$ admet une limite en $a$, cette limite est unique."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 16",
+              "content": "Supposons $f(x)\\to l$ quand $x\\to a$ et soit $(x_n)$ une suite de $A$ telle que $x_n\\to a$. Soit $\\varepsilon>0$ ; il existe $r>0$ tel que $\\|x-a\\|<r$ et $x\\in A$ impliquent $\\|f(x)-l\\|<\\varepsilon$. Comme $x_n\\to a$, il existe $N$ tel que $\\|x_n-a\\|<r$ pour $n\\ge N$, donc $\\|f(x_n)-l\\|<\\varepsilon$ pour $n\\ge N$. Ainsi $f(x_n)\\to l$.\nRéciproquement, supposons la condition séquentielle et montrons que $f(x)\\to l$. Si ce n'était pas le cas, il existerait $\\varepsilon>0$ tel que pour tout $r>0$, il existe $x\\in A$ avec $\\|x-a\\|<r$ et $\\|f(x)-l\\|\\ge\\varepsilon$. En prenant $r=1/n$, on obtient une suite $(x_n)$ de $A$ telle que $\\|x_n-a\\|<1/n$ et $\\|f(x_n)-l\\|\\ge\\varepsilon$. Alors $x_n\\to a$ mais $f(x_n)$ ne tend pas vers $l$, contradiction.\nPour l'unicité, si $l$ et $l'$ sont deux limites, toute suite $(x_n)$ de $A$ tendant vers $a$ (qui existe puisque $a\\in\\overline{A}$) vérifie $f(x_n)\\to l$ et $f(x_n)\\to l'$. Par unicité de la limite dans $F$, $l=l'$."
+            },
+            {
+              "type": "example",
+              "title": "Limite en l'origine d'une fonction de deux variables",
+              "statement": "Soit $f:\\mathbb{R}^2\\to\\mathbb{R}$ définie par $f(x,y)=\\dfrac{x^2y}{x^2+y^2}$ si $(x,y)\\neq(0,0)$, et $f(0,0)=0$. Montrer que $\\lim_{(x,y)\\to(0,0)}f(x,y)=0$.",
+              "solution": "Pour $(x,y)\\neq(0,0)$, on a $0\\le\\dfrac{x^2}{x^2+y^2}\\le1$, donc\n$$|f(x,y)|\\le|y|\\le\\sqrt{x^2+y^2}=\\|(x,y)\\|_2.$$\nAinsi, pour tout $\\varepsilon>0$, si $\\|(x,y)\\|_2<\\varepsilon$, alors $|f(x,y)-0|<\\varepsilon$ (et l'inégalité est aussi vraie en $(0,0)$). Donc $f(x,y)\\to0$ quand $(x,y)\\to(0,0)$."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Continuité et opérations",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 13,
+              "title": "Continuité en un point et sur une partie",
+              "content": "Soit $A\\subset E$ et $f:A\\to F$. On dit que $f$ est **continue en un point** $a\\in A$ si\n$$\\forall\\varepsilon>0,\\quad \\exists r>0,\\quad \\forall x\\in A,\\qquad \\|x-a\\|<r\\ \\implies\\ \\|f(x)-f(a)\\|<\\varepsilon,$$\nc'est-à-dire si $f(x)\\to f(a)$ quand $x\\to a$. On dit que $f$ est **continue sur $A$** si elle est continue en tout point de $A$."
+            },
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Caractérisations de la continuité",
+              "content": "Soit $f:A\\subset E\\to F$. Les assertions suivantes sont équivalentes :\n1. $f$ est continue sur $A$ ;\n2. pour toute suite $(x_n)$ d'éléments de $A$ convergeant vers $a\\in A$, on a $f(x_n)\\to f(a)$ ;\n3. pour tout ouvert $O$ de $F$, l'image réciproque $f^{-1}(O)$ est un ouvert relatif de $A$ ;\n4. pour tout fermé $G$ de $F$, l'image réciproque $f^{-1}(G)$ est un fermé relatif de $A$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "L'équivalence de 1 et 2 est la proposition 16 appliquée en chaque point $a\\in A$ (avec la suite constante ou une suite quelconque convergeant vers $a$).\nMontrons que 2 implique 3. Soit $O$ un ouvert de $F$ et $a\\in f^{-1}(O)$. Alors $f(a)\\in O$ ; comme $O$ est ouvert, il existe $\\varepsilon>0$ tel que $B_F(f(a),\\varepsilon)\\subset O$. Par continuité en $a$, il existe $r>0$ tel que $x\\in A$ et $\\|x-a\\|<r$ impliquent $\\|f(x)-f(a)\\|<\\varepsilon$, c'est-à-dire $f(x)\\in B_F(f(a),\\varepsilon)\\subset O$. Ainsi $B_A(a,r)\\subset f^{-1}(O)$, donc $f^{-1}(O)$ est un ouvert relatif de $A$.\nMontrons que 3 implique 4 par passage au complémentaire : si $G$ est fermé dans $F$, alors $F\\setminus G$ est ouvert, donc $f^{-1}(F\\setminus G)=A\\setminus f^{-1}(G)$ est ouvert relatif de $A$, et $f^{-1}(G)$ est fermé relatif de $A$.\nMontrons enfin que 4 implique 2. Soit $(x_n)$ une suite de $A$ telle que $x_n\\to a\\in A$ et supposons que $f(x_n)$ ne tende pas vers $f(a)$. Il existe alors $\\varepsilon>0$ et une suite extraite $(x_{n_k})$ telle que $\\|f(x_{n_k})-f(a)\\|\\ge\\varepsilon$ pour tout $k$. L'ensemble $G=\\{y\\in F:\\|y-f(a)\\|\\ge\\varepsilon\\}$ est fermé dans $F$ (c'est le complémentaire de la boule ouverte $B_F(f(a),\\varepsilon)$). D'après 4, $f^{-1}(G)$ est fermé relatif de $A$, donc par la proposition 15, comme $x_{n_k}\\in f^{-1}(G)$ et $x_{n_k}\\to a\\in A$, on a $a\\in f^{-1}(G)$, soit $\\|f(a)-f(a)\\|\\ge\\varepsilon$, contradiction."
+            },
+            {
+              "type": "proposition",
+              "number": 17,
+              "title": "Opérations, composition et prolongement par densité",
+              "content": "Soient $f,g:A\\subset E\\to F$ continues sur $A$, $\\lambda\\in\\mathbb{K}$ et $u:F\\to G$ une application continue.\n1. $f+g$ et $\\lambda f$ sont continues sur $A$.\n2. Si $F=\\mathbb{K}$, alors $fg$ est continue sur $A$ ; si $f$ ne s'annule pas sur $A$, $1/f$ est continue sur $A$.\n3. $u\\circ f$ est continue sur $A$.\n4. Si $f,g:A\\to F$ sont continues sur $A$ et coïncident sur une partie dense de $A$, alors $f=g$ sur $A$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 17",
+              "content": "1 et 2 résultent de la caractérisation séquentielle (théorème 3) et des propriétés algébriques des limites de suites dans un espace vectoriel normé. Pour le produit dans $\\mathbb{K}$ :\n$$|f(x)g(x)-f(a)g(a)|\\le|f(x)||g(x)-g(a)|+|g(a)||f(x)-f(a)|,$$\net $f$ est bornée au voisinage de $a$ par continuité. Pour le quotient, on utilise $1/f(x)-1/f(a)=-(f(x)-f(a))/(f(x)f(a))$ et le fait que $|f|$ est minoré par $|f(a)|/2>0$ au voisinage de $a$.\n3. Si $x_n\\to a$ dans $A$, alors $f(x_n)\\to f(a)$ par continuité de $f$, puis $u(f(x_n))\\to u(f(a))$ par continuité de $u$ ; le théorème 3 donne la continuité de $u\\circ f$.\n4. Soit $a\\in A$ et $(x_n)$ une suite de la partie dense $D$ telle que $x_n\\to a$ (une telle suite existe par la proposition 14, car $a\\in\\overline{D}$). Par continuité, $f(x_n)\\to f(a)$ et $g(x_n)\\to g(a)$. Comme $x_n\\in D$, on a $f(x_n)=g(x_n)$ pour tout $n$, donc les deux limites sont égales : $f(a)=g(a)$. Par arbitraire de $a$, $f=g$ sur $A$."
+            },
+            {
+              "type": "warning",
+              "title": "Points isolés et choix de la norme",
+              "content": "Si $a$ est un point isolé de $A$ (c'est-à-dire s'il existe $r>0$ tel que $B(a,r)\\cap A=\\{a\\}$), toute application $f:A\\to F$ est continue en $a$. Par ailleurs, en dimension finie, toutes les normes sont équivalentes et la continuité ne dépend donc pas de la norme choisie ; en dimension infinie, ce n'est plus vrai : une application linéaire peut être continue pour une norme et discontinue pour une autre."
+            }
+          ]
+        },
+        {
+          "id": "V.3",
+          "title": "Continuité uniforme et applications lipschitziennes",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 14,
+              "title": "Continuité uniforme et application lipschitzienne",
+              "content": "Soit $f:A\\subset E\\to F$.\n- On dit que $f$ est **uniformément continue** sur $A$ si\n$$\\forall\\varepsilon>0,\\quad \\exists\\delta>0,\\quad \\forall x,y\\in A,\\qquad \\|x-y\\|<\\delta\\ \\implies\\ \\|f(x)-f(y)\\|<\\varepsilon.$$\n- On dit que $f$ est **lipschitzienne** (ou $k$-lipschitzienne) sur $A$ s'il existe $k\\ge0$ tel que\n$$\\forall x,y\\in A,\\qquad \\|f(x)-f(y)\\|\\le k\\|x-y\\|.$$\nLa continuité uniforme diffère de la continuité en ce que le $\\delta$ ne dépend que de $\\varepsilon$, et non du point $a\\in A$."
+            },
+            {
+              "type": "proposition",
+              "number": 18,
+              "title": "Hiérarchie et distance à une partie",
+              "content": "1. Toute application lipschitzienne sur $A$ est uniformément continue sur $A$, et toute application uniformément continue sur $A$ est continue sur $A$.\n2. Pour toute partie non vide $A$ de $E$, la fonction $d_A:x\\mapsto\\inf_{a\\in A}\\|x-a\\|$ est $1$-lipschitzienne sur $E$ : pour tous $x,y\\in E$,\n$$|d_A(x)-d_A(y)|\\le\\|x-y\\|.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 18",
+              "content": "1. Si $f$ est $k$-lipschitzienne et $\\varepsilon>0$, on peut supposer $k>0$ (sinon $f$ est constante). Posons $\\delta=\\varepsilon/k$ : si $\\|x-y\\|<\\delta$, alors $\\|f(x)-f(y)\\|\\le k\\|x-y\\|<\\varepsilon$. Donc $f$ est uniformément continue. Si $f$ est uniformément continue et $a\\in A$, pour $\\varepsilon>0$ le $\\delta$ uniforme convient en particulier autour de $a$, donc $f$ est continue en $a$.\n2. Soient $x,y\\in E$ et $a\\in A$. Par l'inégalité triangulaire,\n$$d_A(x)\\le\\|x-a\\|\\le\\|x-y\\|+\\|y-a\\|.$$\nEn passant à la borne inférieure sur $a\\in A$ dans le membre de droite, on obtient $d_A(x)\\le\\|x-y\\|+d_A(y)$, soit $d_A(x)-d_A(y)\\le\\|x-y\\|$. En échangeant $x$ et $y$, on obtient l'inégalité inverse, d'où $|d_A(x)-d_A(y)|\\le\\|x-y\\|$."
+            },
+            {
+              "type": "example",
+              "title": "$x\\mapsto x^2$ : uniforme sur un segment, pas sur $\\mathbb{R}$",
+              "statement": "Montrer que $f(x)=x^2$ est uniformément continue sur $[0,1]$, mais ne l'est pas sur $\\mathbb{R}$.",
+              "solution": "Sur $[0,1]$, pour tous $x,y\\in[0,1]$,\n$$|x^2-y^2|=|x+y|\\,|x-y|\\le2|x-y|.$$\nDonc $f$ est $2$-lipschitzienne sur $[0,1]$, donc uniformément continue (proposition 18).\nSur $\\mathbb{R}$, considérons $x_n=n$ et $y_n=n+\\frac1n$. Alors $|x_n-y_n|=\\frac1n\\to0$, tandis que\n$$|x_n^2-y_n^2|=\\left|n^2-\\left(n+\\frac1n\\right)^2\\right|=2+\\frac1{n^2}\\ge2.$$\nPour $\\varepsilon=1$, il n'existe donc aucun $\\delta>0$ tel que $|x-y|<\\delta$ implique $|x^2-y^2|<1$ : $f$ n'est pas uniformément continue sur $\\mathbb{R}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Continuité uniforme : un même $\\delta$ pour tous les points",
+              "description": "Courbe d'une fonction uniformément continue avec deux bandes verticales de largeur 2δ : pour un même ε, le même δ contrôle la variation autour de chaque point.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 340\" width=\"720\" height=\"340\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"340\" fill=\"#ffffff\"/>\n  <line x1=\"70\" y1=\"285\" x2=\"660\" y2=\"285\" stroke=\"#334155\" stroke-width=\"1.7\"/>\n  <line x1=\"70\" y1=\"285\" x2=\"70\" y2=\"40\" stroke=\"#334155\" stroke-width=\"1.7\"/>\n  <path d=\"M85 245 C 170 225, 225 120, 320 155 C 425 192, 505 78, 635 105\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n  <rect x=\"180\" y=\"95\" width=\"46\" height=\"150\" fill=\"#fde68a\" fill-opacity=\"0.55\"/>\n  <rect x=\"440\" y=\"70\" width=\"46\" height=\"150\" fill=\"#fde68a\" fill-opacity=\"0.55\"/>\n  <line x1=\"203\" y1=\"95\" x2=\"203\" y2=\"245\" stroke=\"#b45309\" stroke-dasharray=\"4 3\"/>\n  <line x1=\"463\" y1=\"70\" x2=\"463\" y2=\"220\" stroke=\"#b45309\" stroke-dasharray=\"4 3\"/>\n  <text x=\"195\" y=\"78\" font-size=\"14\" fill=\"#b45309\">largeur 2δ</text>\n  <text x=\"455\" y=\"58\" font-size=\"14\" fill=\"#b45309\">largeur 2δ</text>\n  <text x=\"120\" y=\"325\" font-size=\"15\" fill=\"#334155\">Pour un même ε, le même δ convient autour de tous les points x₀ de A.</text>\n  <text x=\"628\" y=\"310\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">x</text>\n  <text x=\"48\" y=\"55\" font-size=\"15\" font-style=\"italic\" fill=\"#1e293b\">y</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Applications linéaires et multilinéaires continues",
+      "intro": "Pour une application linéaire entre espaces normés, la continuité se ramène à une inégalité de domination. La meilleure constante possible définit la norme subordonnée, qui rend l'espace des applications linéaires continues normé et sous-multiplicatif. On étend le critère aux applications multilinéaires.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Critère de continuité d'une application linéaire",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Critère de continuité d'une application linéaire",
+              "content": "Soient $E$ et $F$ des espaces vectoriels normés et $u\\in\\mathcal{L}(E,F)$. Les assertions suivantes sont équivalentes :\n1. $u$ est continue sur $E$ ;\n2. $u$ est continue en $0$ ;\n3. il existe $C\\ge0$ tel que, pour tout $x\\in E$,\n$$\\|u(x)\\|\\le C\\|x\\|.$$\nOn note $\\mathcal{L}_c(E,F)$ l'espace des applications linéaires continues de $E$ dans $F$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "L'implication 1 $\\Rightarrow$ 2 est immédiate. Montrons 2 $\\Rightarrow$ 3. Par continuité de $u$ en $0$ pour $\\varepsilon=1$, il existe $\\delta>0$ tel que $\\|x\\|\\le\\delta$ implique $\\|u(x)\\|\\le1$. Pour $x\\neq0$, posons $y=\\frac{\\delta}{\\|x\\|}x$ ; alors $\\|y\\|=\\delta$, donc $\\|u(y)\\|\\le1$, c'est-à-dire $\\frac{\\delta}{\\|x\\|}\\|u(x)\\|\\le1$, d'où $\\|u(x)\\|\\le\\frac1\\delta\\|x\\|$. L'inégalité est triviale pour $x=0$, donc 3 est vraie avec $C=1/\\delta$.\nMontrons 3 $\\Rightarrow$ 1. Si 3 est vraie, alors pour tous $x,y\\in E$,\n$$\\|u(x)-u(y)\\|=\\|u(x-y)\\|\\le C\\|x-y\\|,$$\ndonc $u$ est $C$-lipschitzienne, en particulier continue sur $E$ (proposition 18)."
+            },
+            {
+              "type": "example",
+              "title": "Une application linéaire discontinue",
+              "statement": "On munit $E=\\mathcal{C}^1([0,1],\\mathbb{R})$ de la norme $\\|f\\|_\\infty=\\sup_{t\\in[0,1]}|f(t)|$, et on pose $u(f)=f'(0)$. Montrer que $u$ est linéaire mais non continue sur $E$.",
+              "solution": "La dérivation en $0$ est linéaire : $u(\\lambda f+\\mu g)=(\\lambda f+\\mu g)'(0)=\\lambda f'(0)+\\mu g'(0)$. Pour $n\\ge1$, posons $f_n(t)=\\frac1n\\sin(nt)$. Alors $f_n\\in\\mathcal{C}^1([0,1])$, $\\|f_n\\|_\\infty\\le\\frac1n\\to0$, mais\n$$u(f_n)=f_n'(0)=\\cos(0)=1\\qquad\\text{pour tout }n.$$\nAinsi $u(f_n)$ ne tend pas vers $0=u(0)$ alors que $f_n\\to0$ : par la caractérisation séquentielle, $u$ n'est pas continue en $0$, donc pas continue sur $E$."
+            },
+            {
+              "type": "remark",
+              "title": "En dimension finie",
+              "content": "Lorsque $E$ est de dimension finie, toute application linéaire $u:E\\to F$ est automatiquement continue (théorème 7 du chapitre sur la compacité et la connexité). Le critère ci-dessus reste utile pour calculer la constante optimale et pour les espaces de dimension infinie."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Norme subordonnée",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 15,
+              "title": "Norme subordonnée à des normes",
+              "content": "Soit $u\\in\\mathcal{L}_c(E,F)$. On appelle **norme subordonnée** (ou norme d'opérateur) de $u$ le réel\n$$\\Vert\\vert u\\Vert\\vert=\\sup_{\\|x\\|\\le1}\\|u(x)\\|=\\sup_{x\\neq0}\\frac{\\|u(x)\\|}{\\|x\\|}=\\inf\\left\\{C\\ge0:\\ \\forall x\\in E,\\ \\|u(x)\\|\\le C\\|x\\|\\right\\}.$$\nCette quantité est finie d'après le théorème 4. On la note aussi $\\|u\\|_{\\mathrm{op}}$."
+            },
+            {
+              "type": "proposition",
+              "number": 19,
+              "title": "Propriétés de la norme subordonnée",
+              "content": "Soient $E,F,G$ des espaces vectoriels normés.\n1. L'application $u\\mapsto\\Vert\\vert u\\Vert\\vert$ est une norme sur $\\mathcal{L}_c(E,F)$ (si $F\\neq\\{0\\}$) ; en particulier $\\Vert\\vert u\\Vert\\vert=0$ si et seulement si $u=0$.\n2. Pour tout $u\\in\\mathcal{L}_c(E,F)$ et tout $x\\in E$, $\\|u(x)\\|\\le\\Vert\\vert u\\Vert\\vert\\,\\|x\\|$.\n3. Pour $u\\in\\mathcal{L}_c(F,G)$ et $v\\in\\mathcal{L}_c(E,F)$,\n$$\\Vert\\vert u\\circ v\\Vert\\vert\\le\\Vert\\vert u\\Vert\\vert\\,\\Vert\\vert v\\Vert\\vert.$$\n4. $\\Vert\\vert\\mathrm{Id}_E\\Vert\\vert=1$ lorsque $E\\neq\\{0\\}$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 19",
+              "content": "2. Si $x=0$, l'inégalité est triviale. Si $x\\neq0$, le vecteur $y=x/\\|x\\|$ vérifie $\\|y\\|=1$, donc $\\|u(y)\\|\\le\\Vert\\vert u\\Vert\\vert$, ce qui donne $\\|u(x)\\|\\le\\Vert\\vert u\\Vert\\vert\\,\\|x\\|$.\n1. La positivité est claire. Si $\\Vert\\vert u\\Vert\\vert=0$, alors par 2, $u(x)=0$ pour tout $x$, donc $u=0$. La réciproque est immédiate. Pour $\\lambda\\in\\mathbb{K}$,\n$$\\Vert\\vert\\lambda u\\Vert\\vert=\\sup_{\\|x\\|\\le1}|\\lambda|\\,\\|u(x)\\|=|\\lambda|\\,\\Vert\\vert u\\Vert\\vert.$$\nEnfin, pour $u,v\\in\\mathcal{L}_c(E,F)$ et $\\|x\\|\\le1$,\n$$\\|(u+v)(x)\\|\\le\\|u(x)\\|+\\|v(x)\\|\\le\\Vert\\vert u\\Vert\\vert+\\Vert\\vert v\\Vert\\vert,$$\ndonc en passant à la borne supérieure, $\\Vert\\vert u+v\\Vert\\vert\\le\\Vert\\vert u\\Vert\\vert+\\Vert\\vert v\\Vert\\vert$.\n3. Pour tout $x\\in E$, d'après 2,\n$$\\|u(v(x))\\|\\le\\Vert\\vert u\\Vert\\vert\\,\\|v(x)\\|\\le\\Vert\\vert u\\Vert\\vert\\,\\Vert\\vert v\\Vert\\vert\\,\\|x\\|.$$\nEn passant à la borne supérieure sur $\\|x\\|\\le1$, on obtient 3.\n4. Pour $\\|x\\|\\le1$, $\\|\\mathrm{Id}_E(x)\\|=\\|x\\|\\le1$, donc $\\Vert\\vert\\mathrm{Id}_E\\Vert\\vert\\le1$. Si $E\\neq\\{0\\}$, choisissons $x\\neq0$ et $y=x/\\|x\\|$ : alors $\\|y\\|=1$ et $\\|\\mathrm{Id}_E(y)\\|=1$, donc $\\Vert\\vert\\mathrm{Id}_E\\Vert\\vert\\ge1$. D'où l'égalité."
+            },
+            {
+              "type": "example",
+              "title": "Norme subordonnée d'une matrice",
+              "statement": "Soit $A=(a_{ij})\\in\\mathcal{M}_n(\\mathbb{K})$ et $u$ l'endomorphisme de $\\mathbb{K}^n$ canoniquement associé. Montrer que, pour la norme $\\|\\cdot\\|_\\infty$ sur $\\mathbb{K}^n$,\n$$\\Vert\\vert u\\Vert\\vert_\\infty=\\max_{1\\le i\\le n}\\sum_{j=1}^n|a_{ij}|.$$\n",
+              "solution": "Pour $x=(x_1,\\dots,x_n)$ avec $\\|x\\|_\\infty\\le1$,\n$$|(Ax)_i|=\\left|\\sum_{j=1}^na_{ij}x_j\\right|\\le\\sum_{j=1}^n|a_{ij}|\\,|x_j|\\le\\sum_{j=1}^n|a_{ij}|.$$\nDonc $\\|Ax\\|_\\infty\\le\\max_i\\sum_j|a_{ij}|$, d'où $\\Vert\\vert u\\Vert\\vert_\\infty\\le\\max_i\\sum_j|a_{ij}|$.\nRéciproquement, choisissons un indice $i_0$ pour lequel la somme est maximale et posons $x_j=1$ si $a_{i_0j}\\ge0$, $x_j=-1$ si $a_{i_0j}<0$ (et $x_j=1$ si $a_{i_0j}=0$). Alors $\\|x\\|_\\infty=1$ et\n$$|(Ax)_{i_0}|=\\sum_{j=1}^n|a_{i_0j}|=\\max_i\\sum_j|a_{ij}|.$$\nAinsi $\\Vert\\vert u\\Vert\\vert_\\infty\\ge\\max_i\\sum_j|a_{ij}|$, d'où l'égalité. Pour la norme $\\|\\cdot\\|_1$, on obtient de même $\\Vert\\vert u\\Vert\\vert_1=\\max_j\\sum_i|a_{ij}|$ (maximum des sommes de colonnes)."
+            },
+            {
+              "type": "illustration",
+              "caption": "Boule unité et norme subordonnée",
+              "description": "À gauche la boule unité de E muni de la norme infinie (un carré), à droite son image par une application linéaire continue : le rayon de la plus petite boule centrée en 0 contenant cette image est la norme subordonnée.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 340\" width=\"720\" height=\"340\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"340\" fill=\"#ffffff\"/>\n  <line x1=\"70\" y1=\"270\" x2=\"340\" y2=\"270\" stroke=\"#64748b\" stroke-width=\"1.3\"/>\n  <line x1=\"70\" y1=\"270\" x2=\"70\" y2=\"70\" stroke=\"#64748b\" stroke-width=\"1.3\"/>\n  <rect x=\"130\" y=\"130\" width=\"140\" height=\"140\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <circle cx=\"200\" cy=\"200\" r=\"70\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>\n  <text x=\"200\" y=\"298\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1e293b\">Boule unité de E (norme ∞)</text>\n  <line x1=\"430\" y1=\"270\" x2=\"660\" y2=\"270\" stroke=\"#64748b\" stroke-width=\"1.3\"/>\n  <line x1=\"430\" y1=\"270\" x2=\"430\" y2=\"70\" stroke=\"#64748b\" stroke-width=\"1.3\"/>\n  <path d=\"M470 190 L545 120 L650 195 L575 265 Z\" fill=\"#fce7f3\" stroke=\"#be185d\" stroke-width=\"2\"/>\n  <text x=\"555\" y=\"300\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1e293b\">u(Boule unité) : son rayon est |||u|||</text>\n  <text x=\"330\" y=\"165\" font-size=\"22\" fill=\"#334155\">u</text>\n  <path d=\"M310 170 L390 170\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#a8)\"/>\n  <defs><marker id=\"a8\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#334155\"/></marker></defs>\n  <text x=\"70\" y=\"38\" font-size=\"15\" fill=\"#1e293b\">|||u||| = sup { ||u(x)|| : ||x|| ≤ 1 }</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "VI.3",
+          "title": "Applications multilinéaires continues",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Critère de continuité des applications multilinéaires",
+              "content": "Soient $E_1,\\dots,E_p,F$ des espaces vectoriels normés et $M:E_1\\times\\cdots\\times E_p\\to F$ une application $p$-linéaire. Les assertions suivantes sont équivalentes :\n1. $M$ est continue sur le produit $E_1\\times\\cdots\\times E_p$ ;\n2. $M$ est continue en $(0,\\dots,0)$ ;\n3. il existe $C\\ge0$ tel que, pour tous $x_i\\in E_i$,\n$$\\|M(x_1,\\dots,x_p)\\|\\le C\\prod_{i=1}^p\\|x_i\\|.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "1 $\\Rightarrow$ 2 est immédiat. Montrons 2 $\\Rightarrow$ 3. Par continuité en $0$ pour $\\varepsilon=1$, il existe $\\delta>0$ tel que $\\|x_i\\|\\le\\delta$ pour tout $i$ implique $\\|M(x_1,\\dots,x_p)\\|\\le1$. Pour des vecteurs $x_i$ tous non nuls, posons $y_i=\\frac{\\delta}{\\|x_i\\|}x_i$ ; alors $\\|y_i\\|=\\delta$ et par $p$-linéarité,\n$$M(y_1,\\dots,y_p)=\\frac{\\delta^p}{\\prod_{i=1}^p\\|x_i\\|}M(x_1,\\dots,x_p).$$\nDonc $\\|M(x_1,\\dots,x_p)\\|\\le\\delta^{-p}\\prod_i\\|x_i\\|$. Si l'un des $x_i$ est nul, $M(x_1,\\dots,x_p)=0$ et l'inégalité est encore vraie. D'où 3 avec $C=\\delta^{-p}$.\nMontrons 3 $\\Rightarrow$ 1. Pour $x=(x_1,\\dots,x_p)$ et $a=(a_1,\\dots,a_p)$ dans le produit, la $p$-linéarité donne la formule de télescopage\n$$M(x_1,\\dots,x_p)-M(a_1,\\dots,a_p)=\\sum_{i=1}^p M(a_1,\\dots,a_{i-1},x_i-a_i,x_{i+1},\\dots,x_p).$$\nEn utilisant 3, chaque terme est majoré par $C\\|x_i-a_i\\|\\prod_{j\\neq i}\\|x_j\\|$ (avec $\\|x_j\\|\\le\\|a_j\\|+\\|x-a\\|$). Si $x$ reste dans un voisinage borné de $a$, les quantités $\\|x_j\\|$ sont bornées par une constante $R$, et l'on obtient\n$$\\|M(x)-M(a)\\|\\le C p R^{p-1}\\max_i\\|x_i-a_i\\|,$$\nce qui tend vers $0$ quand $x\\to a$. Donc $M$ est continue en $a$, et par arbitraire de $a$, sur tout le produit."
+            },
+            {
+              "type": "proposition",
+              "number": 20,
+              "title": "Continuité du déterminant et du produit matriciel",
+              "content": "Sur $\\mathcal{M}_n(\\mathbb{K})$ muni de la norme $\\|A\\|_\\infty=\\max_{i,j}|a_{ij}|$, les applications $(A,B)\\mapsto AB$ et $A\\mapsto\\det A$ sont continues. Plus précisément, si $C_j(A)$ désigne la $j$-ième colonne de $A$, alors\n$$|\\det A|\\le n!\\prod_{j=1}^n\\|C_j(A)\\|_\\infty.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 20",
+              "content": "Le produit matriciel $(A,B)\\mapsto AB$ est bilinéaire. Pour la norme $\\|\\cdot\\|_\\infty$ sur les matrices, on vérifie que $\\|AB\\|_\\infty\\le n\\|A\\|_\\infty\\|B\\|_\\infty$ : c'est le critère 3 du théorème 5 (avec la constante $C=n$), donc le produit matriciel est continu.\nLe déterminant est multilinéaire par rapport aux colonnes de $A$. En développant selon la formule\n$$\\det A=\\sum_{\\sigma\\in\\mathfrak{S}_n}\\varepsilon(\\sigma)\\prod_{j=1}^na_{\\sigma(j),j},$$\net en remarquant que $|a_{ij}|\\le\\max_{1\\le k\\le n}|a_{kj}|=\\|C_j(A)\\|_\\infty$, on obtient\n$$|\\det A|\\le\\sum_{\\sigma\\in\\mathfrak{S}_n}\\prod_{j=1}^n\\|C_j(A)\\|_\\infty=n!\\prod_{j=1}^n\\|C_j(A)\\|_\\infty.$$\nComme l'application $A\\mapsto(C_1(A),\\dots,C_n(A))$ est linéaire continue de $\\mathcal{M}_n(\\mathbb{K})$ dans $(\\mathbb{K}^n)^n$ et que le membre de droite est un produit de $n$ normes, le théorème 5 montre que $A\\mapsto\\det A$ est continue sur $\\mathcal{M}_n(\\mathbb{K})$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VII",
+      "title": "Méthodes et exercices",
+      "intro": "On rassemble les méthodes de rédaction les plus utiles du chapitre et trois exercices corrigés qui mettent en œuvre les notions d'ouvert, de fermé, de continuité et de norme subordonnée.",
+      "subsections": [
+        {
+          "id": "VII.1",
+          "title": "Méthodes et pièges",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Montrer qu'une partie est ouverte ou fermée",
+              "content": "Pour montrer qu'une partie $U$ de $E$ est **ouverte** :\n- revenir à la définition : pour tout $a\\in U$, trouver $r>0$ tel que $B(a,r)\\subset U$ ;\n- écrire $U$ comme image réciproque d'un ouvert par une application continue (théorème 3), ou comme réunion quelconque / intersection finie d'ouverts connus.\nPour montrer qu'une partie $F$ est **fermée** :\n- montrer que $E\\setminus F$ est ouvert ;\n- utiliser la caractérisation séquentielle : toute suite de $F$ qui converge dans $E$ a sa limite dans $F$ ;\n- écrire $F$ comme image réciproque d'un fermé par une application continue, ou comme intersection quelconque / réunion finie de fermés.\nEn dimension finie, les boules fermées et les sphères sont fermées ; en dimension infinie, attention aux compacts."
+            },
+            {
+              "type": "method",
+              "title": "Étudier la continuité et calculer une norme subordonnée",
+              "content": "Pour montrer qu'une application $f:A\\to F$ est continue en $a\\in A$ :\n- utiliser les opérations, la composition et la caractérisation séquentielle ;\n- majorer $\\|f(x)-f(a)\\|$ par une quantité tendant vers $0$ quand $x\\to a$ ;\n- pour une application linéaire $u$, chercher une constante $C\\ge0$ telle que $\\|u(x)\\|\\le C\\|x\\|$ (théorème 4).\nPour calculer $\\Vert\\vert u\\Vert\\vert$ :\n- majorer $\\|u(x)\\|$ par $C\\|x\\|$ pour obtenir $\\Vert\\vert u\\Vert\\vert\\le C$ ;\n- exhiber un vecteur $x_0$ de norme $1$ (ou une suite de vecteurs de norme $1$) pour lequel $\\|u(x_0)\\|\\approx C$, afin d'obtenir l'inégalité inverse.\nPour une matrice, $\\Vert\\vert A\\Vert\\vert_\\infty$ est le maximum des sommes de valeurs absolues des lignes, et $\\Vert\\vert A\\Vert\\vert_1$ le maximum des sommes des colonnes."
+            },
+            {
+              "type": "warning",
+              "title": "Pièges classiques de topologie",
+              "content": "- Une réunion infinie de fermés n'est pas nécessairement fermée, et une intersection infinie d'ouverts n'est pas nécessairement ouverte.\n- Un ensemble peut être ni ouvert ni fermé (par exemple $[0,1[$ dans $\\mathbb{R}$).\n- « Ouvert dans $A$ » ne signifie pas « ouvert dans $E$ » : il s'agit de la topologie relative (intersection avec $A$).\n- En dimension infinie, une application linéaire n'est pas nécessairement continue ; la continuité uniforme est plus forte que la continuité, et la lipschitzianité encore plus forte.\n- La continuité en un point n'est pas une propriété globale : le $\\delta$ dépend du point, sauf pour la continuité uniforme."
+            }
+          ]
+        },
+        {
+          "id": "VII.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Intérieur, adhérence et frontière dans le plan",
+              "statement": "Dans $E=\\mathbb{R}^2$ muni de la norme euclidienne, on pose\n$$A=\\{(x,y)\\in\\mathbb{R}^2:\\ x^2+y^2<1\\}\\cup\\{(2,0)\\}.$$\nDéterminer l'intérieur, l'adhérence et la frontière de $A$. $A$ est-elle ouverte ? fermée ?",
+              "solution": "Notons $D=\\{(x,y):x^2+y^2<1\\}$ le disque ouvert unité et $p=(2,0)$.\n- **Intérieur.** Le disque $D$ est ouvert : pour $(x,y)\\in D$, posons $r=\\frac{1-\\sqrt{x^2+y^2}}{2}>0$ ; si $\\|(u,v)-(x,y)\\|_2<r$, l'inégalité triangulaire donne $\\|(u,v)\\|_2<\\frac{1+\\sqrt{x^2+y^2}}{2}<1$, donc $B((x,y),r)\\subset D\\subset A$. Le point $p$ n'est pas intérieur à $A$ : toute boule ouverte centrée en $p$ contient des points de la forme $(2+\\varepsilon,0)$ qui n'appartiennent ni à $D$ (car $2+\\varepsilon>1$) ni à $\\{p\\}$. Les autres points de $A$ sont dans $D$. Donc $\\mathring{A}=D$.\n- **Adhérence.** $A$ est contenu dans le fermé $K=\\{(x,y):x^2+y^2\\le1\\}\\cup\\{p\\}$ (fermé car réunion de deux fermés : la boule fermée unité et le singleton $\\{p\\}$). Donc $\\overline{A}\\subset K$. Réciproquement, tout point de $D$ est dans $A\\subset\\overline{A}$ ; tout point du cercle unité $x^2+y^2=1$ est limite de points de $D$ (par exemple $(1-\\frac1n)(x,y)$) ; et $p\\in A\\subset\\overline{A}$. Donc $\\overline{A}=K$.\n- **Frontière.** $\\operatorname{Fr}(A)=\\overline{A}\\setminus\\mathring{A}=\\{(x,y):x^2+y^2=1\\}\\cup\\{(2,0)\\}$.\nComme $p\\in A$ mais $p\\notin\\mathring{A}$, $A$ n'est pas ouvert. Comme le cercle unité est dans $\\overline{A}$ mais pas dans $A$, $A$ n'est pas fermé."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Continuité et norme subordonnée d'une application linéaire",
+              "statement": "On munit $E=\\mathbb{R}^2$ de la norme $\\|\\cdot\\|_\\infty$. Soit $T:E\\to E$ définie par\n$$T(x,y)=(2x-y,\\ x+2y).$$\n1. Montrer que $T$ est linéaire et continue, et calculer $\\Vert\\vert T\\Vert\\vert_\\infty$.\n2. Calculer la matrice de $T^2$ et $\\Vert\\vert T^2\\Vert\\Vert_\\infty$. Comparer avec $\\Vert\\vert T\\Vert\\vert_\\infty^2$.",
+              "solution": "1. $T$ est linéaire car ses composantes sont des formes linéaires en $(x,y)$. Sa matrice dans la base canonique est\n$$A=\\begin{pmatrix}2&-1\\\\1&2\\end{pmatrix}.$$\nD'après l'exemple du cours sur la norme subordonnée d'une matrice pour la norme $\\|\\cdot\\|_\\infty$,\n$$\\Vert\\vert T\\Vert\\vert_\\infty=\\max\\bigl(|2|+|-1|,\\ |1|+|2|\\bigr)=3.$$\nEn détail : pour $\\|(x,y)\\|_\\infty\\le1$, $|2x-y|\\le3$ et $|x+2y|\\le3$, d'où $\\|T(x,y)\\|_\\infty\\le3\\|(x,y)\\|_\\infty$ ; et pour $(x,y)=(1,-1)$, $\\|(x,y)\\|_\\infty=1$ et $T(1,-1)=(3,-1)$, donc $\\|T(1,-1)\\|_\\infty=3$. Ainsi $\\Vert\\vert T\\Vert\\vert_\\infty=3$, ce qui prouve aussi la continuité (théorème 4).\n2. On a\n$$A^2=\\begin{pmatrix}2&-1\\\\1&2\\end{pmatrix}\\begin{pmatrix}2&-1\\\\1&2\\end{pmatrix}=\\begin{pmatrix}3&-4\\\\4&3\\end{pmatrix}.$$\nLes sommes de valeurs absolues des lignes valent $3+4=7$ et $4+3=7$, donc\n$$\\Vert\\vert T^2\\Vert\\Vert_\\infty=7.$$\nOr $\\Vert\\vert T\\Vert\\vert_\\infty^2=9$, donc $\\Vert\\vert T^2\\Vert\\Vert_\\infty=7<9$ : l'inégalité de sous-multiplicativité $\\Vert\\vert T^2\\Vert\\Vert_\\infty\\le\\Vert\\vert T\\Vert\\Vert_\\infty^2$ est stricte en général."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Continuité uniforme et lipschitzianité",
+              "statement": "1. Montrer que $f(x)=\\sqrt{x}$ est uniformément continue sur $[0,+\\infty[$ mais n'est pas lipschitzienne sur $[0,+\\infty[$.\n2. Montrer que $g(x)=x^2$ n'est pas uniformément continue sur $\\mathbb{R}$.",
+              "solution": "1. Pour $x,y\\ge0$, on a\n$$|\\sqrt{x}-\\sqrt{y}|^2\\le|\\sqrt{x}-\\sqrt{y}|(\\sqrt{x}+\\sqrt{y})=|x-y|,$$\ndonc $|\\sqrt{x}-\\sqrt{y}|\\le\\sqrt{|x-y|}$. Soit $\\varepsilon>0$ et posons $\\delta=\\varepsilon^2$ ; si $|x-y|<\\delta$, alors $|\\sqrt{x}-\\sqrt{y}|<\\varepsilon$. Donc $f$ est uniformément continue sur $[0,+\\infty[$.\nSi $f$ était $k$-lipschitzienne, pour tout $t>0$ on aurait, en prenant $x=t^2$ et $y=0$,\n$$t=|\\sqrt{t^2}-\\sqrt0|\\le k|t^2-0|=kt^2,$$\ndonc $k\\ge1/t$ pour tout $t>0$, ce qui est impossible. Donc $f$ n'est pas lipschitzienne.\n2. Pour $n\\ge1$, posons $x_n=n$ et $y_n=n+\\frac1n$. Alors $|x_n-y_n|=\\frac1n\\to0$, mais\n$$|g(x_n)-g(y_n)|=\\left|n^2-\\left(n+\\frac1n\\right)^2\\right|=2+\\frac1{n^2}\\ge2.$$\nPour $\\varepsilon=1$, aucun $\\delta>0$ ne peut convenir : $g$ n'est pas uniformément continue sur $\\mathbb{R}$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

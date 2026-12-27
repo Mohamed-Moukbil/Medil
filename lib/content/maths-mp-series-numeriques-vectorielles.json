@@ -1,0 +1,571 @@
+{
+  "introduction": "L'étude des séries prolonge celle des suites : une série est la suite des sommes partielles de ses termes, et sa convergence consiste en l'existence d'une limite finie pour ces sommes. En dimension finie, la convergence absolue entraîne la convergence, ce qui permet de ramener l'étude des séries vectorielles à celle des séries à termes positifs. Ce chapitre développe les critères de comparaison, la comparaison série-intégrale, la règle de d'Alembert, la sommation des relations de comparaison et le critère spécial des séries alternées, avec leurs applications au calcul de sommes, à l'estimation de restes et au théorème de Cesàro.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Séries vectorielles : convergence et restes",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Sommes partielles, convergence et linéarité",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Série, sommes partielles, somme et reste",
+              "content": "Soit $(u_n)_{n \\geqslant n_0}$ une suite d'éléments d'un espace vectoriel normé $E$. On appelle **série de terme général $u_n$**, notée $\\sum u_n$, la suite $(S_n)_{n \\geqslant n_0}$ de ses **sommes partielles** :\n$$S_n=\\sum_{k=n_0}^n u_k.$$\nLa série est dite **convergente** si la suite $(S_n)$ converge dans $E$ ; sa limite $S$ est appelée **somme** de la série et notée $\\sum_{n=n_0}^{+\\infty} u_n$. Pour $n \\geqslant n_0$, le **reste** d'ordre $n$ est $R_n=S-S_n$. Si $(S_n)$ ne converge pas, la série est dite **divergente**."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Linéarité de la convergence et de la somme",
+              "content": "Soient $\\sum u_n$ et $\\sum v_n$ deux séries convergentes d'un espace vectoriel normé $E$, de sommes $S$ et $T$, et soient $\\alpha,\\beta \\in \\mathbb{K}$. Alors la série $\\sum(\\alpha u_n+\\beta v_n)$ converge, de somme $\\alpha S+\\beta T$. De plus, ses restes vérifient $R_n(\\alpha u+\\beta v)=\\alpha R_n(u)+\\beta R_n(v)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Les sommes partielles vérifient\n$$\\sum_{k=n_0}^n(\\alpha u_k+\\beta v_k)=\\alpha \\sum_{k=n_0}^n u_k+\\beta \\sum_{k=n_0}^n v_k=\\alpha S_n(u)+\\beta S_n(v).$$\nPar opérations sur les limites, cette suite converge vers $\\alpha S+\\beta T$. En soustrayant à la limite, on obtient la formule linéaire pour les restes."
+            },
+            {
+              "type": "illustration",
+              "caption": "Convergence des sommes partielles et décroissance du reste",
+              "description": "Graphique représentant une suite croissante de sommes partielles convergeant vers une asymptote horizontale, avec la distance reste entre la somme et la somme partielle.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 290\" width=\"640\" height=\"290\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"290\" fill=\"#ffffff\"/>\n  <defs>\n    <marker id=\"arrS\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"3\" orient=\"auto\">\n      <path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#334155\"/>\n    </marker>\n  </defs>\n  <line x1=\"65\" y1=\"235\" x2=\"600\" y2=\"235\" stroke=\"#334155\" stroke-width=\"1.5\" marker-end=\"url(#arrS)\"/>\n  <line x1=\"65\" y1=\"235\" x2=\"65\" y2=\"40\" stroke=\"#334155\" stroke-width=\"1.5\" marker-end=\"url(#arrS)\"/>\n  <line x1=\"65\" y1=\"85\" x2=\"585\" y2=\"85\" stroke=\"#0f766e\" stroke-width=\"1.8\" stroke-dasharray=\"8 6\"/>\n  <text x=\"590\" y=\"80\" text-anchor=\"end\" font-size=\"14\" fill=\"#0f766e\">S = limite</text>\n  <polyline points=\"95,220 145,180 195,150 245,127 295,110 345,98 395,91 445,87 495,86 545,85\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n  <g fill=\"#1d4ed8\">\n    <circle cx=\"95\" cy=\"220\" r=\"4\"/><circle cx=\"145\" cy=\"180\" r=\"4\"/><circle cx=\"195\" cy=\"150\" r=\"4\"/>\n    <circle cx=\"245\" cy=\"127\" r=\"4\"/><circle cx=\"295\" cy=\"110\" r=\"4\"/><circle cx=\"345\" cy=\"98\" r=\"4\"/>\n    <circle cx=\"395\" cy=\"91\" r=\"4\"/><circle cx=\"445\" cy=\"87\" r=\"4\"/><circle cx=\"495\" cy=\"86\" r=\"4\"/><circle cx=\"545\" cy=\"85\" r=\"4\"/>\n  </g>\n  <line x1=\"245\" y1=\"127\" x2=\"245\" y2=\"85\" stroke=\"#b91c1c\" stroke-width=\"1.5\"/>\n  <text x=\"255\" y=\"110\" font-size=\"13\" fill=\"#b91c1c\">R(n) = S − S(n)</text>\n  <text x=\"535\" y=\"258\" text-anchor=\"middle\" font-size=\"13\" fill=\"#334155\">n</text>\n  <text x=\"80\" y=\"55\" font-size=\"13\" fill=\"#334155\">S(n)</text>\n  <text x=\"350\" y=\"278\" text-anchor=\"middle\" font-size=\"13\" fill=\"#334155\">Les sommes partielles convergent vers S et R(n) → 0</text>\n</svg>"
+            },
+            {
+              "type": "remark",
+              "title": "Le reste mesure l'erreur d'approximation",
+              "content": "Pour une série convergente, $R_n=S-S_n$ vérifie $R_n \\to 0$. La convergence d'une série ne dépend pas de ses premiers termes : modifier un nombre fini de termes ne change pas la nature de la série, mais change sa somme."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Lien suite-série, télescopage et divergence grossière",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Le terme général d'une série convergente tend vers 0",
+              "content": "Si la série $\\sum u_n$ converge, alors $u_n \\to 0$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Pour $n \\geqslant n_0+1$, on a $u_n=S_n-S_{n-1}$. Or $(S_n)$ et $(S_{n-1})$ convergent toutes deux vers la somme $S$, donc $u_n \\to S-S=0$."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Divergence grossière",
+              "content": "Si le terme général $u_n$ ne tend pas vers $0$, alors la série $\\sum u_n$ diverge. On parle de **divergence grossière**."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "C'est la contraposée du théorème précédent : si la série convergeait, alors $u_n \\to 0$, ce qui est exclu."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Séries télescopiques",
+              "content": "Soit $(a_n)_{n \\geqslant n_0}$ une suite d'éléments de $E$. La série $\\sum (a_{n+1}-a_n)$ converge si et seulement si la suite $(a_n)$ converge ; dans ce cas,\n$$\\sum_{n=n_0}^{+\\infty}(a_{n+1}-a_n)=a_\\infty-a_{n_0},$$\noù $a_\\infty=\\lim_{n \\to +\\infty} a_n$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "La somme partielle d'ordre $n$ vaut\n$$S_n=\\sum_{k=n_0}^n(a_{k+1}-a_k)=a_{n+1}-a_{n_0}.$$\nLa suite $(S_n)$ converge si et seulement si la suite $(a_{n+1})$, donc la suite $(a_n)$, converge. Dans ce cas, $S_n \\to a_\\infty-a_{n_0}$."
+            },
+            {
+              "type": "example",
+              "title": "Deux séries télescopiques",
+              "statement": "Étudier la nature des séries $\\sum_{n \\geqslant 1}\\frac{1}{n(n+1)}$ et $\\sum_{n \\geqslant 1}\\ln\\left(1+\\frac{1}{n}\\right)$.",
+              "solution": "Pour la première, $\\frac{1}{n(n+1)}=\\frac{1}{n}-\\frac{1}{n+1}$, d'où\n$$S_N=\\sum_{n=1}^N\\left(\\frac1n-\\frac1{n+1}\\right)=1-\\frac1{N+1}\\xrightarrow[N \\to +\\infty]{}1.$$\nLa série converge, de somme $1$.\nPour la seconde, $\\ln\\left(1+\\frac1n\\right)=\\ln(n+1)-\\ln n$, donc\n$$S_N=\\ln(N+1)-\\ln 1=\\ln(N+1)\\xrightarrow[N \\to +\\infty]{}+\\infty.$$\nLa série diverge."
+            },
+            {
+              "type": "warning",
+              "title": "La condition $u_n \to 0$ n'est pas suffisante",
+              "content": "La série harmonique $\\sum_{n \\geqslant 1}\\frac1n$ diverge, alors que $\\frac1n \\to 0$. Le critère de divergence grossière est donc une condition nécessaire de convergence, mais pas une condition suffisante. La divergence de la série harmonique sera établie par comparaison série-intégrale."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Convergence absolue",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Série absolument convergente",
+              "content": "On dit que la série $\\sum u_n$, à valeurs dans un espace vectoriel normé $E$, est **absolument convergente** lorsque la série numérique à termes positifs $\\sum \\lVert u_n \\rVert$ converge."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Convergence absolue et convergence en dimension finie",
+              "content": "Soit $E$ un espace vectoriel normé de dimension finie. Toute série absolument convergente d'éléments de $E$ est convergente."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Traitons d'abord le cas scalaire réel. Si $\\sum |a_n|$ converge, posons $a_n^+=\\max(a_n,0)$ et $a_n^-=\\max(-a_n,0)$. Alors $0 \\leqslant a_n^\\pm \\leqslant |a_n|$, donc les sommes partielles de $\\sum a_n^+$ et de $\\sum a_n^-$ sont croissantes et majorées par $\\sum |a_n|$ ; elles convergent. Comme $a_n=a_n^+-a_n^-$, la série $\\sum a_n$ converge. Le cas complexe s'obtient en séparant parties réelle et imaginaire.\nRevenons au cas vectoriel. Fixons une base $(e_1,\\ldots,e_d)$ de $E$ et notons $\\ell_1,\\ldots,\\ell_d$ les formes linéaires coordonnées. Comme $E$ est de dimension finie, ces formes linéaires sont continues : il existe $C>0$ tel que $|\\ell_i(x)| \\leqslant C\\lVert x \\rVert$ pour tout $x \\in E$ et tout $i$. Ainsi\n$$\\sum_{k=n_0}^n |\\ell_i(u_k)| \\leqslant C\\sum_{k=n_0}^n \\lVert u_k \\rVert \\leqslant C\\sum_{k=n_0}^{+\\infty}\\lVert u_k \\rVert,$$\ndonc la série $\\sum |\\ell_i(u_n)|$ converge par le critère de majoration des séries à termes positifs. D'après le cas scalaire, chaque série $\\sum \\ell_i(u_n)$ converge. Les sommes partielles $S_N$ ont donc des coordonnées convergentes ; en dimension finie, la convergence d'une suite équivaut à celle de ses coordonnées dans une base. Ainsi $(S_N)$ converge dans $E$."
+            },
+            {
+              "type": "warning",
+              "title": "La réciproque est fausse",
+              "content": "La série harmonique alternée $\\sum_{n \\geqslant 1}\\frac{(-1)^{n-1}}{n}$ converge d'après le critère spécial des séries alternées, mais la série $\\sum \\frac1n$ diverge : elle n'est donc pas absolument convergente. On dit qu'elle est **semi-convergente**. L'étude des séries semi-convergentes n'est pas un objectif du programme ; en pratique, on privilégie toujours l'étude de la convergence absolue lorsqu'elle est accessible."
+            },
+            {
+              "type": "example",
+              "title": "Une série vectorielle absolument convergente",
+              "statement": "Montrer que la série de terme général $u_n=\\left(\\frac{1}{2^n},\\frac{(-1)^n}{n^2}\\right)$ converge dans $\\mathbb{R}^2$.",
+              "solution": "Pour tout $n \\geqslant 1$,\n$$\\lVert u_n \\rVert_\\infty=\\max\\left(\\frac{1}{2^n},\\frac{1}{n^2}\\right) \\leqslant \\frac{1}{2^n}+\\frac{1}{n^2}.$$\nLa série géométrique $\\sum 2^{-n}$ converge, et la série $\\sum 1/n^2$ converge par comparaison avec la série télescopique $\\sum \\frac{1}{n(n-1)}$ pour $n \\geqslant 2$ puisque $\\frac{1}{n^2} \\leqslant \\frac{1}{n(n-1)}$. Ainsi $\\sum \\lVert u_n \\rVert_\\infty$ converge. En dimension finie, la convergence absolue entraîne la convergence."
+            }
+          ]
+        }
+      ],
+      "intro": "Une série est la suite de ses sommes partielles. Cette définition permet de transporter aux séries les résultats sur les suites, en particulier la linéarité de la limite et le lien suite-série."
+    },
+    {
+      "id": "II",
+      "title": "Séries à termes positifs",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Critères de comparaison",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Série à termes positifs",
+              "content": "On appelle série à termes positifs une série $\\sum u_n$ de réels telle que $u_n \\geqslant 0$ pour tout $n \\geqslant n_0$ (ou seulement à partir d'un certain rang, ce qui ne change pas la nature de la série)."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Critère de convergence par majoration",
+              "content": "Soit $\\sum u_n$ une série à termes positifs. Elle converge si et seulement si la suite de ses sommes partielles est majorée. Dans ce cas, sa somme est la borne supérieure des sommes partielles."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "La suite $(S_n)$ est croissante car $S_{n+1}-S_n=u_{n+1} \\geqslant 0$. Une suite croissante de réels converge si et seulement si elle est majorée, et sa limite est alors sa borne supérieure."
+            },
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Comparaison des séries à termes positifs",
+              "content": "Soient $\\sum u_n$ et $\\sum v_n$ deux séries à termes positifs, et supposons qu'il existe $N \\in \\mathbb{N}$ tel que $u_n \\leqslant v_n$ pour tout $n \\geqslant N$. Alors :\n- si $\\sum v_n$ converge, alors $\\sum u_n$ converge ;\n- si $\\sum u_n$ diverge, alors $\\sum v_n$ diverge.\nEn particulier, si $u_n=O(v_n)$ ou $u_n=o(v_n)$, la convergence de $\\sum v_n$ entraîne celle de $\\sum u_n$, et la divergence de $\\sum u_n$ entraîne celle de $\\sum v_n$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "Supposons $u_n \\leqslant v_n$ pour $n \\geqslant N$. Pour $n \\geqslant N$,\n$$\\sum_{k=n_0}^n u_k \\leqslant \\sum_{k=n_0}^{N-1} u_k+\\sum_{k=N}^n v_k \\leqslant \\sum_{k=n_0}^{N-1} u_k+\\sum_{k=N}^{+\\infty} v_k.$$\nSi $\\sum v_n$ converge, le membre de droite est constant, donc les sommes partielles de $\\sum u_n$, croissantes, sont majorées : la série $\\sum u_n$ converge. La seconde assertion est la contraposée de la première. Pour $u_n=O(v_n)$, il existe $C>0$ et $N$ tels que $u_n \\leqslant C v_n$ pour $n \\geqslant N$ (les termes étant positifs), et on applique ce qui précède à $(Cv_n)$. Pour $u_n=o(v_n)$, on a $u_n \\leqslant v_n$ pour $n$ assez grand."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Équivalence asymptotique de séries positives",
+              "content": "Soient $\\sum u_n$ et $\\sum v_n$ deux séries à termes strictement positifs à partir d'un certain rang, telles que $u_n \\sim v_n$. Alors les deux séries sont de même nature."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "Comme $u_n/v_n \\to 1$, il existe $N$ tel que $\\frac12 \\leqslant u_n/v_n \\leqslant 2$, donc $\\frac12 v_n \\leqslant u_n \\leqslant 2v_n$ pour tout $n \\geqslant N$. Le théorème de comparaison, appliqué dans les deux sens, donne l'équivalence des natures."
+            },
+            {
+              "type": "warning",
+              "title": "La positivité est une hypothèse essentielle",
+              "content": "Les critères de comparaison et d'équivalence ne s'appliquent pas aux séries de signe variable. Par exemple, $u_n=\\frac{(-1)^n}{\\sqrt n}$ et $v_n=\\frac{(-1)^n}{\\sqrt n}+\\frac1n$ vérifient $u_n \\sim v_n$, mais $\\sum u_n$ converge par le critère spécial des séries alternées tandis que $\\sum v_n$ diverge (sinon la différence $\\sum 1/n$ convergerait)."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Séries géométriques et méthode de comparaison",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Série géométrique",
+              "content": "Soit $q \\in \\mathbb{K}$. La série $\\sum_{n \\geqslant 0} q^n$ converge si et seulement si $|q|<1$, et sa somme vaut alors $\\frac{1}{1-q}$. Si $|q| \\geqslant 1$, elle diverge grossièrement."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "Si $q \\neq 1$, la somme partielle vaut $S_n=\\sum_{k=0}^n q^k=\\frac{1-q^{n+1}}{1-q}$. Or $q^{n+1} \\to 0$ si et seulement si $|q|<1$ ; dans ce cas $S_n \\to \\frac{1}{1-q}$. Si $|q| \\geqslant 1$, alors $|q^n| \\geqslant 1$ ne tend pas vers $0$, donc la série diverge grossièrement. Le cas $q=1$ donne $S_n=n+1 \\to +\\infty$."
+            },
+            {
+              "type": "example",
+              "title": "Comparaison avec une série géométrique",
+              "statement": "Montrer que la série $\\sum_{n \\geqslant 2}\\frac{1}{2^n-n}$ converge.",
+              "solution": "Pour $n \\geqslant 2$, on a $2^{n-1} \\geqslant n$, donc $2^n-n \\geqslant 2^{n-1}$, d'où\n$$0 \\leqslant \\frac{1}{2^n-n} \\leqslant \\frac{1}{2^{n-1}}=2\\left(\\frac12\\right)^n.$$\nLa série géométrique $\\sum 2^{-n}$ converge, donc par comparaison la série proposée converge."
+            },
+            {
+              "type": "method",
+              "title": "Choisir une série de comparaison",
+              "steps": [
+                "Vérifier que le terme général est positif (au moins à partir d'un certain rang).",
+                "Chercher un équivalent simple en conservant les termes dominants : $u_n \\sim \\frac{1}{n^\\alpha}$ ou $u_n \\sim q^n$.",
+                "Comparer à une série de référence (géométrique ou de Riemann) ou à une série dont la nature est connue (télescopique, série géométrique).",
+                "Conclure par le théorème de comparaison ou le corollaire d'équivalence ; les premiers termes n'influencent pas la nature."
+              ]
+            }
+          ]
+        }
+      ],
+      "intro": "Pour les séries à termes positifs, la suite des sommes partielles est croissante : la convergence équivaut donc à la majoration des sommes partielles, ce qui rend les comparaisons immédiates."
+    },
+    {
+      "id": "III",
+      "title": "Comparaison série-intégrale",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Théorème de comparaison série-intégrale",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Comparaison série-intégrale",
+              "content": "Soit $f : [a,+\\infty[ \\to \\mathbb{R}$ une fonction continue, positive et décroissante. Alors la série $\\sum_{n \\geqslant n_0} f(n)$ (où $n_0 \\in \\mathbb{N}$ et $n_0 \\geqslant a$) converge si et seulement si l'intégrale impropre $\\int_a^{+\\infty} f(t)\\,dt$ converge."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "Pour tout entier $k \\geqslant n_0$, la décroissance de $f$ donne, sur $[k,k+1]$,\n$$f(k+1) \\leqslant f(t) \\leqslant f(k),$$\nd'où en intégrant\n$$f(k+1) \\leqslant \\int_k^{k+1} f(t)\\,dt \\leqslant f(k).$$\nEn sommant pour $k=n_0,\\ldots,n$ (avec $n \\geqslant n_0$), on obtient\n$$\\sum_{k=n_0+1}^{n+1} f(k) \\leqslant \\int_{n_0}^{n+1} f(t)\\,dt \\leqslant \\sum_{k=n_0}^n f(k).$$\nNotons $T_n=\\sum_{k=n_0}^n f(k)$ et $F(x)=\\int_{n_0}^x f(t)\\,dt$. La première inégalité donne $\\int_{n_0}^{n+1} f \\leqslant T_n$. Pour la majoration, on utilise $f(k) \\leqslant \\int_{k-1}^k f(t)\\,dt$ pour $k=n_0+1,\\ldots,n$, d'où\n$$T_n=f(n_0)+\\sum_{k=n_0+1}^n f(k) \\leqslant f(n_0)+\\int_{n_0}^n f(t)\\,dt \\leqslant f(n_0)+\\int_{n_0}^{n+1} f(t)\\,dt.$$\nAinsi\n$$\\int_{n_0}^{n+1} f(t)\\,dt \\leqslant T_n \\leqslant f(n_0)+\\int_{n_0}^{n+1} f(t)\\,dt.$$\nComme $f \\geqslant 0$, la fonction $F$ est croissante. L'intégrale $\\int_{n_0}^{+\\infty} f(t)\\,dt$ converge si et seulement si $F$ est majorée au voisinage de $+\\infty$. Les inégalités précédentes montrent que $T_n$ est majorée si et seulement si $F(n+1)$ l'est. Or $(T_n)$ est croissante ; elle converge si et seulement si elle est majorée. D'où l'équivalence annoncée."
+            },
+            {
+              "type": "corollary",
+              "number": 3,
+              "title": "Séries de Riemann",
+              "content": "Pour $\\alpha \\in \\mathbb{R}$, la série $\\sum_{n \\geqslant 1}\\frac{1}{n^\\alpha}$ converge si et seulement si $\\alpha>1$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 3",
+              "content": "Si $\\alpha \\leqslant 0$, alors $\\frac{1}{n^\\alpha}=n^{-\\alpha} \\geqslant 1$ ne tend pas vers $0$, donc la série diverge grossièrement. Supposons $\\alpha>0$ et appliquons le théorème à $f(t)=t^{-\\alpha}$, continue, positive et décroissante sur $[1,+\\infty[$.\nPour $\\alpha \\neq 1$,\n$$\\int_1^x t^{-\\alpha}\\,dt=\\frac{x^{1-\\alpha}-1}{1-\\alpha}.$$\nCette expression admet une limite finie quand $x \\to +\\infty$ si et seulement si $1-\\alpha<0$, c'est-à-dire $\\alpha>1$. Pour $\\alpha=1$, $\\int_1^x \\frac{dt}{t}=\\ln x \\to +\\infty$. D'où le résultat."
+            },
+            {
+              "type": "illustration",
+              "caption": "Encadrement de la série harmonique par l'intégrale de $1/t$",
+              "description": "Graphique exact de la fonction 1/t sur [1,5] avec des rectangles supérieurs de largeur 1 et de hauteur f(n), illustrant l'encadrement des sommes partielles par les intégrales.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\"/>\n  <line x1=\"60\" y1=\"270\" x2=\"600\" y2=\"270\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <line x1=\"60\" y1=\"270\" x2=\"60\" y2=\"35\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <g fill=\"#dcfce7\" stroke=\"#16a34a\" fill-opacity=\"0.45\">\n    <rect x=\"160\" y=\"105\" width=\"100\" height=\"165\"/>\n    <rect x=\"260\" y=\"187.5\" width=\"100\" height=\"82.5\"/>\n    <rect x=\"360\" y=\"215\" width=\"100\" height=\"55\"/>\n    <rect x=\"460\" y=\"228.75\" width=\"100\" height=\"41.25\"/>\n  </g>\n  <polyline points=\"135,50 140,63.75 150,86.7 160,105 170,120 185,138 210,160 235,175.7 260,187.5 285,196.7 310,204 335,210 360,215 385,219.2 410,222.9 435,226 460,228.75 485,231.2 510,233.3 535,235.3 560,237\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.5\"/>\n  <line x1=\"160\" y1=\"270\" x2=\"160\" y2=\"105\" stroke=\"#16a34a\" stroke-width=\"1\"/>\n  <line x1=\"260\" y1=\"270\" x2=\"260\" y2=\"187.5\" stroke=\"#16a34a\" stroke-width=\"1\"/>\n  <line x1=\"360\" y1=\"270\" x2=\"360\" y2=\"215\" stroke=\"#16a34a\" stroke-width=\"1\"/>\n  <line x1=\"460\" y1=\"270\" x2=\"460\" y2=\"228.75\" stroke=\"#16a34a\" stroke-width=\"1\"/>\n  <text x=\"160\" y=\"292\" text-anchor=\"middle\" font-size=\"13\">1</text>\n  <text x=\"260\" y=\"292\" text-anchor=\"middle\" font-size=\"13\">2</text>\n  <text x=\"360\" y=\"292\" text-anchor=\"middle\" font-size=\"13\">3</text>\n  <text x=\"460\" y=\"292\" text-anchor=\"middle\" font-size=\"13\">4</text>\n  <text x=\"560\" y=\"292\" text-anchor=\"middle\" font-size=\"13\">5</text>\n  <text x=\"590\" y=\"292\" text-anchor=\"middle\" font-size=\"13\">t</text>\n  <text x=\"78\" y=\"52\" font-size=\"13\" fill=\"#334155\">y</text>\n  <text x=\"190\" y=\"70\" font-size=\"14\" fill=\"#dc2626\">y = 1/t</text>\n  <text x=\"410\" y=\"140\" font-size=\"13\" fill=\"#166534\">rectangle de hauteur f(n)</text>\n  <text x=\"410\" y=\"160\" font-size=\"13\" fill=\"#166534\">et de base [n, n+1]</text>\n  <text x=\"350\" y=\"312\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">Les rectangles supérieurs encadrent l'aire sous la courbe</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Estimation des restes et des sommes partielles",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Encadrement des restes et des sommes partielles",
+              "content": "Soit $f:[a,+\\infty[ \\to \\mathbb{R}$ continue, positive et décroissante, et $n_0 \\geqslant a$. Si la série $\\sum_{n \\geqslant n_0} f(n)$ converge, alors pour tout $N \\geqslant n_0$,\n$$\\int_{N+1}^{+\\infty} f(t)\\,dt \\leqslant \\sum_{n=N+1}^{+\\infty} f(n) \\leqslant \\int_N^{+\\infty} f(t)\\,dt.$$\nSi elle diverge, alors pour tout $N \\geqslant n_0$,\n$$\\int_{n_0}^{N+1} f(t)\\,dt \\leqslant \\sum_{n=n_0}^N f(n) \\leqslant f(n_0)+\\int_{n_0}^{N+1} f(t)\\,dt.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Reprenons l'encadrement $f(k+1) \\leqslant \\int_k^{k+1} f(t)\\,dt \\leqslant f(k)$ pour $k \\geqslant n_0$.\nDans le cas convergent, sommons pour $k=N+1,\\ldots,m$ puis faisons tendre $m \\to +\\infty$ :\n$$\\sum_{k=N+1}^{m} f(k+1) \\leqslant \\int_{N+1}^{m+1} f(t)\\,dt \\leqslant \\sum_{k=N+1}^m f(k).$$\nLa seconde inégalité donne, à la limite, $R_N \\geqslant \\int_{N+1}^{+\\infty} f$. La première donne $\\sum_{j=N+2}^{+\\infty} f(j) \\leqslant \\int_{N+1}^{+\\infty} f$, c'est-à-dire $R_N-f(N+1) \\leqslant \\int_{N+1}^{+\\infty} f$ ; comme $f(N+1) \\leqslant \\int_N^{N+1} f$, on obtient $R_N \\leqslant \\int_N^{+\\infty} f$.\nDans le cas divergent, on utilise $f(k+1) \\leqslant \\int_k^{k+1} f$ et $f(k) \\leqslant \\int_{k-1}^{k} f$ pour obtenir\n$$\\int_{n_0}^{N+1} f(t)\\,dt \\leqslant \\sum_{k=n_0}^N f(k) \\leqslant f(n_0)+\\int_{n_0}^{N+1} f(t)\\,dt.$$"
+            },
+            {
+              "type": "example",
+              "title": "Séries logarithmiques",
+              "statement": "Étudier la nature des séries $\\sum_{n \\geqslant 2}\\frac{1}{n\\ln n}$ et $\\sum_{n \\geqslant 2}\\frac{1}{n(\\ln n)^2}$.",
+              "solution": "La fonction $f(t)=\\frac{1}{t\\ln t}$ est continue, positive et décroissante sur $[2,+\\infty[$. Comme\n$$\\int_2^x \\frac{dt}{t\\ln t}=\\ln(\\ln x)-\\ln(\\ln 2)\\xrightarrow[x \\to +\\infty]{}+\\infty,$$\nl'intégrale diverge et donc la série $\\sum \\frac{1}{n\\ln n}$ diverge.\nPour $g(t)=\\frac{1}{t(\\ln t)^2}$, continue, positive et décroissante sur $[2,+\\infty[$,\n$$\\int_2^x \\frac{dt}{t(\\ln t)^2}=\\left[-\\frac{1}{\\ln t}\\right]_2^x=\\frac{1}{\\ln 2}-\\frac{1}{\\ln x}\\xrightarrow[x \\to +\\infty]{}\\frac{1}{\\ln 2}.$$\nL'intégrale converge, donc la série $\\sum \\frac{1}{n(\\ln n)^2}$ converge."
+            },
+            {
+              "type": "remark",
+              "title": "Comportement de la série harmonique",
+              "content": "Pour $f(t)=1/t$ et $N \\geqslant 1$, l'encadrement de la proposition donne\n$$\\ln(N+1) \\leqslant H_N \\leqslant 1+\\ln N, \\qquad H_N=\\sum_{n=1}^N \\frac1n.$$\nOn en déduit $H_N \\sim \\ln N$ et la divergence de la série harmonique."
+            },
+            {
+              "type": "warning",
+              "title": "Hypothèses du théorème",
+              "content": "La décroissance et la positivité de $f$ sont indispensables : sans elles, les encadrements par les rectangles tombent, et la nature de $\\sum f(n)$ peut différer de celle de $\\int f$. De plus, la comparaison porte sur $f(n)$ pour des entiers $n$ assez grands ; un décalage d'indice ou de borne ne change pas la nature."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Règle de d'Alembert",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Énoncé et démonstration",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Règle de d'Alembert",
+              "content": "Soit $(u_n)$ une suite de réels strictement positifs à partir d'un certain rang, et supposons que\n$$\\frac{u_{n+1}}{u_n}\\xrightarrow[n \\to +\\infty]{}\\ell \\in [0,+\\infty].$$\n- Si $\\ell<1$, alors la série $\\sum u_n$ converge.\n- Si $\\ell>1$ (y compris $\\ell=+\\infty$), alors $u_n \\to +\\infty$ et la série $\\sum u_n$ diverge grossièrement.\n- Si $\\ell=1$, on ne peut pas conclure."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "Supposons d'abord $\\ell<1$. Choisissons $q$ tel que $\\ell<q<1$. Par définition de la limite, il existe $N$ tel que, pour tout $n \\geqslant N$, $\\frac{u_{n+1}}{u_n} \\leqslant q$. Par récurrence, pour $n \\geqslant N$,\n$$0 \\leqslant u_n \\leqslant u_N q^{n-N}.$$\nLa série géométrique $\\sum q^{n-N}$ converge, donc $\\sum_{n \\geqslant N} u_n$ converge par comparaison, et donc $\\sum u_n$ converge.\nSi $\\ell>1$ (ou $\\ell=+\\infty$), choisissons $q$ tel que $1<q<\\ell$ (si $\\ell=+\\infty$, prendre par exemple $q=2$). Il existe $N$ tel que, pour tout $n \\geqslant N$, $\\frac{u_{n+1}}{u_n} \\geqslant q$, d'où par récurrence $u_n \\geqslant u_N q^{n-N}$. Comme $q>1$, $q^{n-N} \\to +\\infty$, donc $u_n \\to +\\infty$ : la série diverge grossièrement.\nLe cas $\\ell=1$ ne permet pas de conclure, comme le montre le paragraphe suivant."
+            },
+            {
+              "type": "corollary",
+              "number": 4,
+              "title": "Version absolue de la règle de d'Alembert",
+              "content": "Soit $(u_n)$ une suite d'éléments non nuls d'un espace vectoriel normé $E$ de dimension finie. Si\n$$\\frac{\\lVert u_{n+1}\\rVert}{\\lVert u_n\\rVert}\\xrightarrow[n \\to +\\infty]{}\\ell,$$\nalors $\\ell<1$ entraîne la convergence absolue (donc la convergence) de $\\sum u_n$, et $\\ell>1$ entraîne $\\lVert u_n \\rVert \\to +\\infty$ et la divergence grossière."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 4",
+              "content": "C'est l'application directe du théorème 6 à la série à termes positifs $\\sum \\lVert u_n \\rVert$. Si $\\ell<1$, cette série converge, donc $\\sum u_n$ est absolument convergente, puis convergente en dimension finie d'après le théorème 2. Si $\\ell>1$, on obtient $\\lVert u_n \\rVert \\to +\\infty$, donc $u_n$ ne tend pas vers $0$ et la série diverge grossièrement."
+            },
+            {
+              "type": "warning",
+              "title": "Le cas $\\ell=1$ est vraiment indéterminé",
+              "content": "Les séries $\\sum \\frac{1}{n^2}$ (convergente) et $\\sum \\frac{1}{n}$ (divergente) vérifient toutes deux\n$$\\frac{u_{n+1}}{u_n}\\xrightarrow[n \\to +\\infty]{}1.$$\nIl faut alors changer de méthode (comparaison, équivalent, comparaison série-intégrale)."
+            },
+            {
+              "type": "illustration",
+              "caption": "Règle de d'Alembert : encadrement du rapport par un réel $q<1$",
+              "description": "Graphique des rapports u_{n+1}/u_n convergeant vers un réel l < 1, avec une droite horizontale q entre l et 1, illustrant l'encadrement par une suite géométrique.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 270\" width=\"640\" height=\"270\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"270\" fill=\"#ffffff\"/>\n  <line x1=\"65\" y1=\"220\" x2=\"600\" y2=\"220\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <line x1=\"65\" y1=\"220\" x2=\"65\" y2=\"35\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <line x1=\"65\" y1=\"180\" x2=\"600\" y2=\"180\" stroke=\"#0f766e\" stroke-width=\"1.8\" stroke-dasharray=\"8 6\"/>\n  <line x1=\"65\" y1=\"100\" x2=\"600\" y2=\"100\" stroke=\"#b91c1c\" stroke-width=\"1.8\" stroke-dasharray=\"8 6\"/>\n  <text x=\"592\" y=\"174\" text-anchor=\"end\" font-size=\"14\" fill=\"#0f766e\">ℓ = 0,5</text>\n  <text x=\"592\" y=\"94\" text-anchor=\"end\" font-size=\"14\" fill=\"#b91c1c\">q = 0,75</text>\n  <text x=\"545\" y=\"60\" font-size=\"13\" fill=\"#334155\">rapport u(n+1)/u(n)</text>\n  <g fill=\"#1d4ed8\">\n    <circle cx=\"125\" cy=\"70\" r=\"4\"/><circle cx=\"175\" cy=\"85\" r=\"4\"/><circle cx=\"225\" cy=\"110\" r=\"4\"/>\n    <circle cx=\"275\" cy=\"135\" r=\"4\"/><circle cx=\"325\" cy=\"152\" r=\"4\"/><circle cx=\"375\" cy=\"164\" r=\"4\"/>\n    <circle cx=\"425\" cy=\"171\" r=\"4\"/><circle cx=\"475\" cy=\"176\" r=\"4\"/><circle cx=\"525\" cy=\"179\" r=\"4\"/>\n  </g>\n  <polyline points=\"125,70 175,85 225,110 275,135 325,152 375,164 425,171 475,176 525,179\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"350\" y=\"248\" text-anchor=\"middle\" font-size=\"13\" fill=\"#334155\">Pour n assez grand, u(n+1)/u(n) ≤ q &lt; 1, donc u(n) ≤ C q^n</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Exemples et méthode",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Applications de la règle de d'Alembert",
+              "statement": "Étudier la nature des séries $\\sum_{n \\geqslant 1}\\frac{n!}{n^n}$ et $\\sum_{n \\geqslant 1}\\frac{(n!)^2}{(2n)!}$.",
+              "solution": "Pour $u_n=\\frac{n!}{n^n}>0$,\n$$\\frac{u_{n+1}}{u_n}=\\frac{(n+1)!}{(n+1)^{n+1}}\\cdot\\frac{n^n}{n!}=\\left(\\frac{n}{n+1}\\right)^n=\\left(1+\\frac1n\\right)^{-n}\\xrightarrow[n \\to +\\infty]{}e^{-1}<1.$$\nLa série converge d'après la règle de d'Alembert.\nPour $v_n=\\frac{(n!)^2}{(2n)!}>0$,\n$$\\frac{v_{n+1}}{v_n}=\\frac{(n+1)^2}{(2n+2)(2n+1)}=\\frac{n+1}{2(2n+1)}\\xrightarrow[n \\to +\\infty]{}\\frac14<1.$$\nLa série converge également."
+            },
+            {
+              "type": "method",
+              "title": "Quand utiliser la règle de d'Alembert",
+              "steps": [
+                "Vérifier que les termes sont strictement positifs (ou raisonner sur les normes pour une série vectorielle).",
+                "Calculer le rapport $u_{n+1}/u_n$ en simplifiant les factorielles, puissances et produits.",
+                "Déterminer la limite $\\ell$. Si $\\ell<1$, convergence ; si $\\ell>1$, divergence grossière ; si $\\ell=1$, passer à une autre méthode.",
+                "La règle est particulièrement efficace pour les termes contenant des factorielles ou des puissances du type $n^n$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Sommation des comparaisons et théorème de Cesàro",
+      "intro": "Les relations de comparaison entre termes généraux se transmettent aux sommes partielles (cas divergent) et aux restes (cas convergent). Le théorème de Cesàro en est un cas particulier essentiel.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Sommation des relations de comparaison",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Sommation des relations de comparaison : cas convergent",
+              "content": "Soient $(u_n)$ et $(v_n)$ deux suites réelles telles que $v_n>0$ pour tout $n$ assez grand et $\\sum v_n$ converge. Alors :\n- si $u_n=O(v_n)$, alors $\\sum u_n$ est absolument convergente et le reste vérifie $R_n(u)=O(R_n(v))$ ;\n- si $u_n=o(v_n)$, alors $\\sum u_n$ est absolument convergente et $R_n(u)=o(R_n(v))$ ;\n- si $u_n \\sim v_n$, alors $\\sum u_n$ converge et $R_n(u) \\sim R_n(v)$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": "Il existe $N$ tel que $v_n>0$ pour $n \\geqslant N$. Quitte à modifier un nombre fini de termes, supposons $v_n>0$ pour tout $n \\geqslant n_0$. Pour $n \\geqslant N$ et $k \\geqslant n+1$, les restes d'ordre $n$ sont bien définis.\nSi $|u_k| \\leqslant C v_k$ pour $k \\geqslant N$, alors $\\sum |u_k|$ converge et, pour $n \\geqslant N$,\n$$|R_n(u)| \\leqslant \\sum_{k=n+1}^{+\\infty}|u_k| \\leqslant C\\sum_{k=n+1}^{+\\infty}v_k=C R_n(v).$$\nDonc $R_n(u)=O(R_n(v))$.\nSi $u_n=o(v_n)$, pour tout $\\varepsilon>0$, il existe $N_\\varepsilon$ tel que $|u_n| \\leqslant \\varepsilon v_n$ pour $n \\geqslant N_\\varepsilon$, d'où de même $|R_n(u)| \\leqslant \\varepsilon R_n(v)$ pour $n \\geqslant N_\\varepsilon$ : $R_n(u)=o(R_n(v))$.\nEnfin, si $u_n \\sim v_n$, écrivons $u_n=v_n(1+\\varepsilon_n)$ avec $\\varepsilon_n \\to 0$. La suite $(\\varepsilon_n v_n)$ vérifie $\\varepsilon_n v_n=o(v_n)$ ; le résultat précédent appliqué à sa partie positive et à sa partie négative donne $\\sum_{k=n+1}^{+\\infty}\\varepsilon_k v_k=o(R_n(v))$. Ainsi\n$$R_n(u)=R_n(v)+\\sum_{k=n+1}^{+\\infty}\\varepsilon_k v_k=R_n(v)+o(R_n(v))\\sim R_n(v).$$"
+            },
+            {
+              "type": "theorem",
+              "number": 8,
+              "title": "Sommation des relations de comparaison : cas divergent",
+              "content": "Soient $(u_n)$ et $(v_n)$ deux suites réelles telles que $v_n>0$ pour tout $n$ assez grand et $\\sum v_n$ diverge. Pour $n$ assez grand, posons $S_n(u)=\\sum_{k=1}^n u_k$ et $S_n(v)=\\sum_{k=1}^n v_k>0$. Alors :\n- si $u_n=O(v_n)$, alors $S_n(u)=O(S_n(v))$ ;\n- si $u_n=o(v_n)$, alors $S_n(u)=o(S_n(v))$ ;\n- si $u_n \\sim v_n$, alors $S_n(u) \\sim S_n(v)$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 8",
+              "content": "Supposons $|u_n| \\leqslant C v_n$ pour $n \\geqslant N$. Pour $n \\geqslant N$,\n$$\\left|\\sum_{k=1}^n u_k\\right| \\leqslant \\sum_{k=1}^{N-1}|u_k|+C\\sum_{k=N}^n v_k \\leqslant \\sum_{k=1}^{N-1}|u_k|+C S_n(v).$$\nComme $S_n(v) \\to +\\infty$, il existe $N'$ tel que $\\sum_{k=1}^{N-1}|u_k| \\leqslant S_n(v)$ pour $n \\geqslant N'$ ; ainsi $|S_n(u)| \\leqslant (C+1)S_n(v)$ pour $n$ assez grand, d'où $S_n(u)=O(S_n(v))$.\nSi $u_n=o(v_n)$, pour tout $\\varepsilon>0$, il existe $N_\\varepsilon$ tel que $|u_n| \\leqslant \\varepsilon v_n$ pour $n \\geqslant N_\\varepsilon$. Alors pour $n \\geqslant N_\\varepsilon$,\n$$\\left|\\sum_{k=1}^n u_k\\right| \\leqslant \\sum_{k=1}^{N_\\varepsilon-1}|u_k|+\\varepsilon S_n(v).$$\nLe premier terme est constant et $S_n(v) \\to +\\infty$, donc pour $n$ assez grand, $\\sum_{k=1}^{N_\\varepsilon-1}|u_k| \\leqslant \\varepsilon S_n(v)$, ce qui donne $|S_n(u)| \\leqslant 2\\varepsilon S_n(v)$. Ainsi $S_n(u)=o(S_n(v))$.\nEnfin, si $u_n \\sim v_n$, écrivons $u_n=v_n(1+\\varepsilon_n)$ avec $\\varepsilon_n \\to 0$. Alors $u_n>0$ pour $n$ assez grand et $\\varepsilon_n v_n=o(v_n)$ ; le résultat précédent donne $\\sum_{k=1}^n \\varepsilon_k v_k=o(S_n(v))$, d'où\n$$S_n(u)=S_n(v)+\\sum_{k=1}^n \\varepsilon_k v_k=S_n(v)+o(S_n(v))\\sim S_n(v).$$"
+            },
+            {
+              "type": "remark",
+              "title": "Hypothèses et portée des théorèmes de sommation",
+              "content": "La suite de référence $(v_n)$ doit être **positive à partir d'un certain rang** pour que $R_n(v)$ et $S_n(v)$ soient positifs et non nuls. Pour $u_n=O(v_n)$ ou $o(v_n)$, le signe de $u_n$ est libre : on majore $|u_n|$. Pour $u_n \\sim v_n$, le quotient $u_n/v_n \\to 1$ impose que $u_n$ soit du signe de $v_n$ à partir d'un certain rang. Ces théorèmes permettent d'obtenir l'asymptotique fine des sommes partielles ou des restes sans calcul explicite."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Théorème de Cesàro",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 9,
+              "title": "Théorème de Cesàro (limite finie)",
+              "content": "Soit $(u_n)$ une suite de réels ou de complexes qui converge vers $\\ell$. Alors la suite des moyennes de Cesàro converge vers $\\ell$ :\n$$\\frac{1}{n}\\sum_{k=1}^n u_k\\xrightarrow[n \\to +\\infty]{}\\ell.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 9",
+              "content": "Soit $\\varepsilon>0$. Comme $u_n \\to \\ell$, il existe $N \\in \\mathbb{N}$ tel que $|u_k-\\ell| \\leqslant \\varepsilon$ pour tout $k \\geqslant N$. Pour $n \\geqslant N$,\n$$\\left|\\frac1n\\sum_{k=1}^n u_k-\\ell\\right|\\leqslant \\frac1n\\sum_{k=1}^{N-1}|u_k-\\ell|+\\frac1n\\sum_{k=N}^n|u_k-\\ell| \\leqslant \\frac{C}{n}+\\varepsilon,$$\noù $C=\\sum_{k=1}^{N-1}|u_k-\\ell|$ est une constante indépendante de $n$. Pour $n$ assez grand, $C/n \\leqslant \\varepsilon$, donc l'écart est majoré par $2\\varepsilon$. Ainsi les moyennes convergent vers $\\ell$."
+            },
+            {
+              "type": "corollary",
+              "number": 5,
+              "title": "Théorème de Cesàro (limite infinie)",
+              "content": "Si une suite réelle $(u_n)$ tend vers $+\\infty$ (respectivement vers $-\\infty$), alors ses moyennes de Cesàro tendent aussi vers $+\\infty$ (respectivement vers $-\\infty$)."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 5",
+              "content": "Supposons $u_n \\to +\\infty$. Soit $M>0$. Il existe $N$ tel que $u_k \\geqslant M$ pour tout $k \\geqslant N$. Pour $n \\geqslant N$,\n$$\\frac1n\\sum_{k=1}^n u_k \\geqslant \\frac1n\\left(\\sum_{k=1}^{N-1}u_k+(n-N+1)M\\right) \\geqslant M-\\frac{C}{n},$$\navec une constante $C$ indépendante de $n$. Ainsi, pour tout $M>0$, la limite inférieure des moyennes est au moins $M$, ce qui impose que les moyennes tendent vers $+\\infty$. Le cas $u_n \\to -\\infty$ s'obtient en appliquant ce qui précède à $(-u_n)$."
+            },
+            {
+              "type": "warning",
+              "title": "La réciproque du théorème de Cesàro est fausse",
+              "content": "La suite $u_n=(-1)^n$ diverge (elle n'a pas de limite), mais ses moyennes de Cesàro tendent vers $0$. En effet, $\\sum_{k=1}^{2p}(-1)^k=0$ et $\\sum_{k=1}^{2p+1}(-1)^k=-1$, donc les moyennes d'ordre pair sont nulles et celles d'ordre impair valent $-\\frac{1}{2p+1} \\to 0$. La convergence des moyennes est strictement plus faible que la convergence de la suite."
+            },
+            {
+              "type": "illustration",
+              "caption": "Moyennes de Cesàro de la suite $(-1)^n$",
+              "description": "Graphique montrant la suite (-1)^n qui oscille entre -1 et 1, et ses moyennes de Cesàro qui oscillent en s'amortissant vers 0.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 260\" width=\"640\" height=\"260\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"260\" fill=\"#ffffff\"/>\n  <line x1=\"65\" y1=\"140\" x2=\"600\" y2=\"140\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <line x1=\"65\" y1=\"225\" x2=\"65\" y2=\"35\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <line x1=\"65\" y1=\"80\" x2=\"600\" y2=\"80\" stroke=\"#94a3b8\" stroke-width=\"1\" stroke-dasharray=\"5 5\"/>\n  <line x1=\"65\" y1=\"200\" x2=\"600\" y2=\"200\" stroke=\"#94a3b8\" stroke-width=\"1\" stroke-dasharray=\"5 5\"/>\n  <g fill=\"#dc2626\">\n    <circle cx=\"125\" cy=\"200\" r=\"4\"/><circle cx=\"175\" cy=\"80\" r=\"4\"/><circle cx=\"225\" cy=\"200\" r=\"4\"/><circle cx=\"275\" cy=\"80\" r=\"4\"/>\n    <circle cx=\"325\" cy=\"200\" r=\"4\"/><circle cx=\"375\" cy=\"80\" r=\"4\"/><circle cx=\"425\" cy=\"200\" r=\"4\"/><circle cx=\"475\" cy=\"80\" r=\"4\"/><circle cx=\"525\" cy=\"200\" r=\"4\"/>\n  </g>\n  <g fill=\"#1d4ed8\">\n    <circle cx=\"125\" cy=\"200\" r=\"3.5\"/><circle cx=\"175\" cy=\"140\" r=\"3.5\"/><circle cx=\"225\" cy=\"160\" r=\"3.5\"/><circle cx=\"275\" cy=\"140\" r=\"3.5\"/>\n    <circle cx=\"325\" cy=\"152\" r=\"3.5\"/><circle cx=\"375\" cy=\"140\" r=\"3.5\"/><circle cx=\"425\" cy=\"148.6\" r=\"3.5\"/><circle cx=\"475\" cy=\"140\" r=\"3.5\"/><circle cx=\"525\" cy=\"146.7\" r=\"3.5\"/>\n  </g>\n  <polyline points=\"125,200 175,140 225,160 275,140 325,152 375,140 425,148.6 475,140 525,146.7\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"575\" y=\"72\" text-anchor=\"end\" font-size=\"13\" fill=\"#dc2626\">u(n) = (−1)^n</text>\n  <text x=\"575\" y=\"122\" text-anchor=\"end\" font-size=\"13\" fill=\"#1d4ed8\">moyennes de Cesàro</text>\n  <text x=\"590\" y=\"152\" text-anchor=\"end\" font-size=\"12\" fill=\"#334155\">0</text>\n  <text x=\"350\" y=\"245\" text-anchor=\"middle\" font-size=\"13\" fill=\"#334155\">Les moyennes convergent vers 0, la suite u(n) diverge</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Séries alternées",
+      "intro": "Le critère spécial des séries alternées fournit une condition simple de convergence et une majoration très commode du reste, à condition de vérifier soigneusement la décroissance des valeurs absolues.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Critère spécial des séries alternées",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Série alternée",
+              "content": "On appelle **série alternée** une série de la forme $\\sum_{n \\geqslant 0}(-1)^n a_n$, où $(a_n)$ est une suite de réels positifs."
+            },
+            {
+              "type": "theorem",
+              "number": 10,
+              "title": "Critère spécial des séries alternées",
+              "content": "Soit $(a_n)_{n \\geqslant 0}$ une suite de réels positifs, décroissante et de limite nulle. Alors la série $\\sum_{n \\geqslant 0}(-1)^n a_n$ converge. De plus, si $S$ désigne sa somme et $R_N=S-\\sum_{n=0}^N(-1)^n a_n$ son reste d'ordre $N$, on a\n$$|R_N| \\leqslant a_{N+1} \\qquad \\text{et} \\qquad R_N \\text{ a le signe de } (-1)^{N+1}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 10",
+              "content": "Notons $S_N=\\sum_{n=0}^N(-1)^n a_n$. Pour $p \\geqslant 0$,\n$$S_{2p+2}-S_{2p}=-a_{2p+1}+a_{2p+2} \\leqslant 0,$$\ndonc la suite $(S_{2p})$ est décroissante. De plus,\n$$S_{2p+3}-S_{2p+1}=a_{2p+2}-a_{2p+3} \\geqslant 0,$$\ndonc la suite $(S_{2p+1})$ est croissante. Enfin, $S_{2p}-S_{2p+1}=a_{2p+1} \\geqslant 0$, donc $S_{2p+1} \\leqslant S_{2p}$ pour tout $p$. La suite $(S_{2p})$ est décroissante et minorée par $S_1$, donc converge vers une limite $L_1$ ; la suite $(S_{2p+1})$ est croissante et majorée par $S_0$, donc converge vers une limite $L_2$. Comme\n$$S_{2p}-S_{2p+1}=a_{2p+1}\\xrightarrow[p \\to +\\infty]{}0,$$\non a $L_1=L_2=L$. Les suites extraites paire et impaire convergent vers la même limite, donc $S_N \\to L$ : la série converge.\nPour $N=2p$, on a $S_{2p+1} \\leqslant L \\leqslant S_{2p}$, d'où\n$$0 \\leqslant S_{2p}-L \\leqslant S_{2p}-S_{2p+1}=a_{2p+1}=a_{N+1}.$$\nAinsi $R_{2p}=L-S_{2p} \\leqslant 0$ et $|R_{2p}| \\leqslant a_{2p+1}$.\nPour $N=2p+1$, on a $S_{2p+1} \\leqslant L \\leqslant S_{2p+2}$, d'où\n$$0 \\leqslant L-S_{2p+1} \\leqslant S_{2p+2}-S_{2p+1}=a_{2p+2}=a_{N+1}.$$\nAinsi $R_{2p+1} \\geqslant 0$ et $|R_{2p+1}| \\leqslant a_{2p+2}$. Dans les deux cas, $|R_N| \\leqslant a_{N+1}$ et $R_N$ a le signe de $(-1)^{N+1}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Encadrement des sommes partielles d'une série alternée",
+              "description": "Graphique des sommes partielles paires décroissantes et impaires croissantes d'une série alternée, encadrant la somme limite.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" width=\"640\" height=\"280\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"280\" fill=\"#ffffff\"/>\n  <line x1=\"60\" y1=\"235\" x2=\"605\" y2=\"235\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <line x1=\"60\" y1=\"235\" x2=\"60\" y2=\"35\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <line x1=\"60\" y1=\"130\" x2=\"590\" y2=\"130\" stroke=\"#0f766e\" stroke-width=\"2\" stroke-dasharray=\"8 6\"/>\n  <line x1=\"60\" y1=\"130\" x2=\"60\" y2=\"235\" stroke=\"#0f766e\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/>\n  <text x=\"595\" y=\"122\" text-anchor=\"end\" font-size=\"14\" fill=\"#0f766e\">S</text>\n  <polyline points=\"105,65 185,100 265,118 345,124 425,128 505,129\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <polyline points=\"145,205 225,165 305,145 385,137 465,134 545,132\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <g fill=\"#1d4ed8\">\n    <circle cx=\"105\" cy=\"65\" r=\"4\"/><circle cx=\"185\" cy=\"100\" r=\"4\"/><circle cx=\"265\" cy=\"118\" r=\"4\"/><circle cx=\"345\" cy=\"124\" r=\"4\"/><circle cx=\"425\" cy=\"128\" r=\"4\"/><circle cx=\"505\" cy=\"129\" r=\"4\"/>\n  </g>\n  <g fill=\"#dc2626\">\n    <circle cx=\"145\" cy=\"205\" r=\"4\"/><circle cx=\"225\" cy=\"165\" r=\"4\"/><circle cx=\"305\" cy=\"145\" r=\"4\"/><circle cx=\"385\" cy=\"137\" r=\"4\"/><circle cx=\"465\" cy=\"134\" r=\"4\"/><circle cx=\"545\" cy=\"132\" r=\"4\"/>\n  </g>\n  <text x=\"505\" y=\"55\" text-anchor=\"end\" font-size=\"13\" fill=\"#1d4ed8\">sommes d'indice pair (décroissantes)</text>\n  <text x=\"505\" y=\"215\" text-anchor=\"end\" font-size=\"13\" fill=\"#dc2626\">sommes d'indice impair (croissantes)</text>\n  <text x=\"350\" y=\"265\" text-anchor=\"middle\" font-size=\"13\" fill=\"#334155\">S(2p+1) ≤ S ≤ S(2p) et S(2p) − S(2p+1) = a(2p+1) → 0</text>\n</svg>"
+            },
+            {
+              "type": "example",
+              "title": "Série harmonique alternée",
+              "statement": "Montrer que la série $\\sum_{n \\geqslant 1}\\frac{(-1)^{n-1}}{n}$ converge, mais n'est pas absolument convergente.",
+              "solution": "La suite $a_n=\\frac1n$ est positive, décroissante et tend vers $0$. D'après le critère spécial des séries alternées, la série $\\sum_{n \\geqslant 1}\\frac{(-1)^{n-1}}{n}$ converge.\nEn revanche, la série des valeurs absolues est $\\sum_{n \\geqslant 1}\\frac1n$, qui diverge (comparaison série-intégrale avec $f(t)=1/t$). La série n'est donc pas absolument convergente : elle est semi-convergente."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Hypothèses et séries semi-convergentes",
+          "blocks": [
+            {
+              "type": "counterexample",
+              "title": "La décroissance est indispensable",
+              "content": "**Énoncé.** Construire une suite $(a_n)_{n \\geqslant 2}$ positive, de limite nulle, non décroissante, telle que la série $\\sum (-1)^n a_n$ diverge.\n\n**Solution.** Pour $k \\geqslant 1$, posons $a_{2k}=\\frac1k$ et $a_{2k+1}=\\frac1{2k}$. Alors $a_n \\geqslant 0$ et $a_n \\to 0$, mais $(a_n)$ n'est pas décroissante puisque $a_{2k+2}=\\frac{1}{k+1}>\\frac{1}{2k}=a_{2k+1}$ pour $k \\geqslant 2$.\nLa somme des termes d'indices $2k$ et $2k+1$ vaut\n$$u_{2k}+u_{2k+1}=a_{2k}-a_{2k+1}=\\frac1k-\\frac1{2k}=\\frac1{2k}.$$\nLes sommes partielles d'ordre $2K+1$ vérifient donc $S_{2K+1}=\\sum_{k=1}^K\\frac1{2k}\\to+\\infty$. La série diverge, alors que $(-1)^n a_n \\to 0$."
+            },
+            {
+              "type": "warning",
+              "title": "Séries semi-convergentes : ce qu'il faut retenir",
+              "content": "Une série convergente mais non absolument convergente est dite **semi-convergente**. L'étude des séries semi-convergentes n'est pas un objectif du programme : on se limitera aux séries alternées vérifiant le critère spécial et on privilégiera systématiquement la convergence absolue lorsqu'elle est accessible. Pour une série semi-convergente, la manipulation des termes (regroupements, permutations) est délicate et ne doit pas être entreprise sans justification."
+            },
+            {
+              "type": "example",
+              "title": "Une série alternée non absolument convergente",
+              "statement": "Montrer que la série $\\sum_{n \\geqslant 1}(-1)^n \\ln\\left(1+\\frac1n\\right)$ converge mais que la série de ses valeurs absolues diverge.",
+              "solution": "Posons $a_n=\\ln\\left(1+\\frac1n\\right)=\\ln(n+1)-\\ln n$. Alors $a_n>0$, $a_n \\to 0$, et $(a_n)$ est décroissante car la fonction $\\ln$ est croissante et $1+\\frac{1}{n+1}<1+\\frac1n$. Par le critère spécial, la série alternée converge.\nEn revanche,\n$$\\sum_{n=1}^N a_n=\\ln(N+1)-\\ln 1=\\ln(N+1)\\xrightarrow[N \\to +\\infty]{}+\\infty,$$\ndonc $\\sum a_n$ diverge : la série n'est pas absolument convergente."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VII",
+      "title": "Méthodes et exercices",
+      "subsections": [
+        {
+          "id": "VII.1",
+          "title": "Méthodes et pièges",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Déterminer la nature d'une série",
+              "steps": [
+                "Étudier le signe du terme général et vérifier d'abord la condition nécessaire $u_n \\to 0$ ; sinon, divergence grossière.",
+                "Pour une série à termes positifs, chercher un équivalent ou une majoration par une série de référence (géométrique, Riemann, télescopique).",
+                "Utiliser la règle de d'Alembert lorsque les termes contiennent des factorielles ou des puissances ; la comparaison série-intégrale lorsque le terme général est de la forme $f(n)$ avec $f$ positive décroissante.",
+                "Si la convergence absolue échoue et que la série est alternée, vérifier la décroissance de $a_n$ et $a_n \\to 0$ pour appliquer le critère spécial.",
+                "En cas de série alternée non monotone, développer le terme général en somme de séries dont la nature est connue."
+              ]
+            },
+            {
+              "type": "method",
+              "title": "Estimer un reste ou une somme partielle",
+              "steps": [
+                "Pour une série à termes positifs convergente : encadrer le reste par l'intégrale $\\int_{N+1}^{+\\infty}f(t)\\,dt \\leqslant R_N \\leqslant \\int_N^{+\\infty}f(t)\\,dt$ si $u_n=f(n)$ avec $f$ décroissante positive, ou majorer par une série géométrique.",
+                "Pour une série alternée vérifiant le critère spécial : $|R_N| \\leqslant a_{N+1}$ et le signe du reste est connu.",
+                "Pour une série absolument convergente : $\\lVert R_N \\rVert \\leqslant \\sum_{n=N+1}^{+\\infty}\\lVert u_n \\rVert$.",
+                "Pour une série divergente à termes positifs : obtenir un équivalent de la somme partielle par sommation des relations de comparaison ou par comparaison série-intégrale."
+              ]
+            },
+            {
+              "type": "warning",
+              "title": "Pièges classiques",
+              "content": "$u_n \\to 0$ n'entraîne pas la convergence (série harmonique). Les critères de comparaison et d'équivalence supposent des termes positifs. La règle de d'Alembert ne conclut pas lorsque $\\ell=1$. Le théorème de comparaison série-intégrale exige la positivité et la décroissance de $f$. Le critère spécial des séries alternées exige la décroissance de $a_n$ vers $0$. Enfin, la réciproque du théorème de Cesàro est fausse, et l'étude des séries semi-convergentes ne doit pas être un objectif en soi."
+            }
+          ]
+        },
+        {
+          "id": "VII.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Nature de trois séries",
+              "statement": "Déterminer la nature des séries suivantes, à termes positifs :\n$$a)\\ \\sum_{n \\geqslant 1}\\ln\\left(1+\\frac{1}{n^2}\\right), \\qquad b)\\ \\sum_{n \\geqslant 1}\\frac{\\sqrt{n+1}-\\sqrt n}{\\sqrt n}, \\qquad c)\\ \\sum_{n \\geqslant 1}\\left(\\frac{n}{2n+1}\\right)^n.$$",
+              "solution": "**a)** On a $\\ln(1+x) \\sim x$ quand $x \\to 0$, donc $\\ln\\left(1+\\frac{1}{n^2}\\right) \\sim \\frac{1}{n^2}>0$. La série de Riemann $\\sum \\frac1{n^2}$ converge, donc par la règle de comparaison par équivalence, la série $\\sum \\ln\\left(1+\\frac{1}{n^2}\\right)$ converge.\n**b)** On rationalise :\n$$\\sqrt{n+1}-\\sqrt n=\\frac{1}{\\sqrt{n+1}+\\sqrt n} \\sim \\frac{1}{2\\sqrt n},$$\ndonc\n$$\\frac{\\sqrt{n+1}-\\sqrt n}{\\sqrt n} \\sim \\frac{1}{2n}>0.$$\nLa série harmonique $\\sum \\frac1n$ diverge, donc par comparaison par équivalence, la série **b)** diverge.\n**c)** Pour tout $n \\geqslant 1$, on a $2n+1 \\geqslant 2n$, donc $0<\\frac{n}{2n+1} \\leqslant \\frac12$. Ainsi\n$$0 \\leqslant \\left(\\frac{n}{2n+1}\\right)^n \\leqslant \\frac{1}{2^n}.$$\nLa série géométrique $\\sum 2^{-n}$ converge, donc par comparaison la série **c)** converge."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Série alternée non immédiatement monotone",
+              "statement": "Étudier la convergence et la convergence absolue de la série\n$$\\sum_{n \\geqslant 2}\\frac{(-1)^n}{n+(-1)^n}.$$",
+              "solution": "Pour $n \\geqslant 2$, écrivons\n$$u_n=\\frac{(-1)^n}{n+(-1)^n}=\\frac{(-1)^n}{n}-\\frac{1}{n\\big(n+(-1)^n\\big)}.$$\nEn effet, en réduisant au même dénominateur,\n$$\\frac{(-1)^n}{n}-\\frac{1}{n(n+(-1)^n)}=\\frac{(-1)^nn+1-1}{n(n+(-1)^n)}=\\frac{(-1)^n}{n+(-1)^n}.$$\nLa série $\\sum_{n \\geqslant 2}\\frac{(-1)^n}{n}$ converge d'après le critère spécial des séries alternées, car $\\left(\\frac1n\\right)$ est positive, décroissante et tend vers $0$.\nPour le second terme, on a pour $n \\geqslant 2$,\n$$n+(-1)^n \\geqslant n-1 \\geqslant \\frac n2,$$\ndonc\n$$0 \\leqslant \\frac{1}{n\\big(n+(-1)^n\\big)} \\leqslant \\frac{2}{n^2}.$$\nLa série $\\sum \\frac1{n^2}$ converge, donc $\\sum \\frac{1}{n(n+(-1)^n)}$ converge absolument. Par linéarité, la série $\\sum u_n$ converge.\n\nEn revanche, pour $n \\geqslant 2$, $n+(-1)^n \\leqslant n+1 \\leqslant \\frac32 n$, donc\n$$|u_n|=\\frac{1}{n+(-1)^n} \\geqslant \\frac{2}{3n}.$$\nComme la série harmonique diverge, la série $\\sum |u_n|$ diverge. La série n'est donc pas absolument convergente : elle est semi-convergente."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Application du théorème de Cesàro",
+              "statement": "Soit $(u_n)_{n \\geqslant 1}$ une suite réelle telle que $u_{n+1}-u_n \\to \\ell \\in \\mathbb{R}$. Montrer que $\\frac{u_n}{n} \\to \\ell$.",
+              "solution": "Posons $v_n=u_{n+1}-u_n$ pour $n \\geqslant 1$. Par hypothèse $v_n \\to \\ell$. Le théorème de Cesàro appliqué à $(v_n)$ donne\n$$\\frac{1}{N}\\sum_{n=1}^N v_n\\xrightarrow[N \\to +\\infty]{}\\ell.$$\nOr la somme est télescopique :\n$$\\sum_{n=1}^N v_n=\\sum_{n=1}^N(u_{n+1}-u_n)=u_{N+1}-u_1.$$\nAinsi $\\frac{u_{N+1}-u_1}{N} \\to \\ell$. Comme $\\frac{u_1}{N} \\to 0$, on obtient\n$$\\frac{u_{N+1}}{N}=\\frac{u_{N+1}-u_1}{N}+\\frac{u_1}{N}\\xrightarrow[N \\to +\\infty]{}\\ell.$$\nEn posant $n=N+1$, on a $\\frac{N}{n} \\to 1$, donc $\\frac{u_n}{n}=\\frac{N}{n}\\cdot\\frac{u_{N+1}}{N}\\to \\ell$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

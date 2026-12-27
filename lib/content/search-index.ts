@@ -14,6 +14,10 @@ import {
 } from "./informatique-mpsi-pcsi";
 import { MATHS_LIBRARY_CHAPTERS } from "./maths-commun-library";
 import {
+  MATHS_MP_COURSE_PATH,
+  MATHS_MP_LIBRARY_CHAPTERS,
+} from "./maths-mp-library";
+import {
   MATHS_PCSI_COURSE_PATH,
   MATHS_PCSI_LIBRARY_CHAPTERS,
 } from "./maths-pcsi-library";
@@ -296,6 +300,18 @@ function collectChapters(entries: RawStaticSearchEntry[]) {
     addChapterEntry(entries, {
       courseSlug: mathsPcsiSlug,
       courseLabel: "Maths PCSI",
+      chapterId: chapter.id,
+      title: chapter.title,
+      number: chapter.number,
+      body: joinText(chapter.subtitle, `Semestre ${chapter.semester}`),
+    });
+  }
+
+  const mathsMpSlug = courseIdFromPath(MATHS_MP_COURSE_PATH);
+  for (const chapter of MATHS_MP_LIBRARY_CHAPTERS) {
+    addChapterEntry(entries, {
+      courseSlug: mathsMpSlug,
+      courseLabel: "Maths MP",
       chapterId: chapter.id,
       title: chapter.title,
       number: chapter.number,

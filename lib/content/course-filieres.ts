@@ -112,15 +112,19 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
     level: "MP",
     tagline: "maths, physique et concours",
     heroDescription:
-      "Le programme officiel MP et les annales, pour préparer les concours sans angles morts.",
+      "Le cours Medil de maths MP (20 chapitres), le programme officiel et les annales, pour préparer les concours sans angles morts.",
     metaTitle: "Cours MP : maths, physique et annales de concours",
     metaDescription:
-      "Le programme officiel MP, les cours de maths et les annales des concours : CCINP, Centrale, Mines-Ponts, X/ENS.",
+      "Le cours Medil de maths MP (20 chapitres), le programme officiel MP et les annales des concours : CCINP, Centrale, Mines-Ponts, X/ENS.",
     intro: [
       "La MP approfondit les mathématiques et la physique de première année. C’est la filière qui ouvre la plupart des concours les plus sélectifs, de CCINP à X/ENS. La réussite tient moins au volume de cours qu’à la capacité à rédiger une preuve propre et à reconnaître les questions classiques.",
-      "Cette page donne le programme officiel MP et les liens vers les annales. Les chapitres de maths de première année restent utiles pour réviser les fondations avant d’attaquer les sujets de concours.",
+      "Cette page rassemble les 20 chapitres du cours Medil de mathématiques MP, le programme officiel et les liens vers les annales. Les chapitres de maths de première année restent utiles pour réviser les fondations avant d’attaquer les sujets de concours.",
     ],
     focus: [
+      {
+        title: "Le cours de maths MP",
+        text: "20 chapitres Medil couvrant tout le programme de deuxième année : algèbre, réduction, espaces euclidiens, topologie, séries, intégration, probabilités et calcul différentiel.",
+      },
       {
         title: "Le programme officiel",
         text: "Le programme officiel MP en maths, physique-chimie, informatique, sciences de l’ingénieur et option informatique.",
@@ -128,10 +132,6 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
       {
         title: "Les annales",
         text: "CCINP, Centrale, Mines-Ponts, X/ENS : les sujets MP sont classés par école, matière et session.",
-      },
-      {
-        title: "La suite",
-        text: "La MP ouvre sur les concours les plus sélectifs. Les chapitres de MPSI restent la base : révise-les avant de te lancer dans les annales.",
       },
     ],
     related: ["mpsi", "psi", "mpi"],
@@ -142,15 +142,19 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
     level: "MPI",
     tagline: "maths, physique et informatique",
     heroDescription:
-      "Le programme officiel MPI et les ressources, pour relier maths, physique et informatique.",
+      "Le cours Medil de maths MP/MPI (20 chapitres), le programme officiel MPI et les ressources, pour relier maths, physique et informatique.",
     metaTitle: "Cours MPI : maths, physique et informatique",
     metaDescription:
-      "Le programme officiel MPI : maths, physique et informatique. Algorithmique, complexité et annales des concours.",
+      "Le cours Medil de maths MP/MPI (20 chapitres), le programme officiel MPI : maths, physique et informatique, algorithmique, complexité et annales des concours.",
     intro: [
       "La MPI est la voie maths-physique-informatique de deuxième année. L’informatique y est traitée comme une discipline à part entière : algorithmique, structures de données, complexité, programmation et architecture. Les maths et la physique restent au même niveau d’exigence qu’en MP.",
-      "Cette page rassemble le programme officiel MPI et les ressources disponibles. Elle permet de relier les trois matières et de préparer les épreuves d’informatique des concours.",
+      "Cette page rassemble le programme officiel MPI, le cours de mathématiques MP/MPI (20 chapitres) et les ressources disponibles. Elle permet de relier les trois matières et de préparer les épreuves d’informatique des concours.",
     ],
     focus: [
+      {
+        title: "Le cours de maths MP/MPI",
+        text: "20 chapitres Medil pour le programme commun MP/MPI : algèbre, réduction, espaces euclidiens, topologie, séries, intégration, probabilités et calcul différentiel.",
+      },
       {
         title: "Le programme officiel",
         text: "Maths, physique-chimie et informatique : le programme MPI complet, avec l’accent sur l’algorithmique et la complexité.",
@@ -158,10 +162,6 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
       {
         title: "Les annales",
         text: "Les sujets MPI des concours sont disponibles dans la banque, avec les corrigés lorsqu’ils existent.",
-      },
-      {
-        title: "La suite",
-        text: "La MPI mène aux concours informatique et maths-physique. Le lien avec la MP2I est direct : garde les réflexes de programmation.",
       },
     ],
     related: ["mp2i", "mp", "psi"],

@@ -118,6 +118,13 @@ describe("static search index", () => {
     const results = searchStaticContent("maths PCSI");
     expect(results.length).toBeGreaterThan(0);
     expect(results.some((result) => result.type === "chapter")).toBe(true);
+
+    const mpResults = searchStaticContent("topologie espaces vectoriels normés");
+    expect(
+      mpResults.some(
+        (result) => result.type === "chapter" && result.id === "maths-mp/topologie-evn",
+      ),
+    ).toBe(true);
   });
 
   it("sorts by score then title and respects the limit", () => {

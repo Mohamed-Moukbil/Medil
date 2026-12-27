@@ -1,0 +1,547 @@
+{
+  "introduction": "Ce chapitre étudie les endomorphismes d'un espace euclidien qui respectent sa géométrie. Les **isométries vectorielles** sont les endomorphismes conservant la norme ; elles se caractérisent aussi par la conservation du produit scalaire ou par la relation $u^*=u^{-1}$. Les **endomorphismes autoadjoints**, quant à eux, sont ceux qui vérifient $u^*=u$ : le théorème spectral affirme qu'ils sont diagonalisables dans une base orthonormée, ce qui constitue l'outil central de réduction des matrices symétriques réelles. On étudie en particulier les isométries du plan et de l'espace de dimension $3$, puis les endomorphismes autoadjoints positifs et définis positifs, caractérisés par le signe de leurs valeurs propres. Tout au long du chapitre, $E$ désigne un espace euclidien de dimension finie $n\\ge 1$, muni de son produit scalaire $\\langle\\cdot,\\cdot\\rangle$ et de la norme $\\|\\cdot\\|$ associée.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Isométries vectorielles",
+      "intro": "Une isométrie vectorielle est un endomorphisme linéaire qui conserve la norme. Cette définition géométrique se traduit par plusieurs caractérisations algébriques très utiles, faisant intervenir le produit scalaire, les bases orthonormées et l'adjoint.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Définition et exemples",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Isométrie vectorielle",
+              "content": "Soit $u\\in\\mathcal{L}(E)$. On dit que $u$ est une **isométrie vectorielle** de $E$ (ou un **automorphisme orthogonal** de $E$) si\n$$\\forall x\\in E,\\qquad \\|u(x)\\|=\\|x\\|.$$\nOn note $\\mathcal{O}(E)$ l'ensemble des isométries vectorielles de $E$."
+            },
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Symétrie orthogonale et réflexion",
+              "content": "Soit $F$ un sous-espace vectoriel de $E$ et $p_F$ le projecteur orthogonal sur $F$. On appelle **symétrie orthogonale par rapport à $F$** l'endomorphisme\n$$s_F=2p_F-\\mathrm{Id}_E.$$\nLorsque $F$ est un hyperplan de $E$, on dit que $s_F$ est une **réflexion** (symétrie orthogonale par rapport à un hyperplan)."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Les symétries orthogonales sont des isométries",
+              "content": "Pour tout sous-espace $F$ de $E$, la symétrie orthogonale $s_F$ est une isométrie vectorielle, involutive : $s_F^2=\\mathrm{Id}_E$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Tout $x\\in E$ s'écrit de manière unique $x=p_F(x)+x^\\perp$, avec $x^\\perp=x-p_F(x)\\in F^\\perp$. Par orthogonalité de $F$ et $F^\\perp$, le théorème de Pythagore donne\n$$\\|x\\|^2=\\|p_F(x)\\|^2+\\|x^\\perp\\|^2.$$\nOr $s_F(x)=2p_F(x)-x=p_F(x)-x^\\perp$, d'où, de nouveau par Pythagore,\n$$\\|s_F(x)\\|^2=\\|p_F(x)\\|^2+\\|-x^\\perp\\|^2=\\|p_F(x)\\|^2+\\|x^\\perp\\|^2=\\|x\\|^2.$$\nAinsi $s_F$ conserve la norme. Enfin, $s_F(x)=p_F(x)-x^\\perp$ et $s_F(p_F(x))=p_F(x)$, $s_F(x^\\perp)=-x^\\perp$, donc $s_F^2(x)=p_F(x)+x^\\perp=x$ : $s_F$ est involutive."
+            },
+            {
+              "type": "illustration",
+              "caption": "Réflexion orthogonale par rapport à la droite $D$ d'équation $y=x$",
+              "description": "Un vecteur x et son symétrique s_D(x) par rapport à la droite D ; ils ont la même projection orthogonale p_D(x) sur D et leurs composantes orthogonales sont opposées.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\">\n  <defs>\n    <marker id=\"aT\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#0f766e\"/></marker>\n    <marker id=\"aO\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#c2410c\"/></marker>\n    <marker id=\"aG\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#64748b\"/></marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"340\" fill=\"#ffffff\"/>\n  <line x1=\"70\" y1=\"240\" x2=\"560\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <line x1=\"180\" y1=\"315\" x2=\"180\" y2=\"25\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <line x1=\"90\" y1=\"330\" x2=\"440\" y2=\"-20\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n  <text x=\"428\" y=\"18\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#1d4ed8\">D : y = x</text>\n  <line x1=\"180\" y1=\"240\" x2=\"372\" y2=\"144\" stroke=\"#0f766e\" stroke-width=\"3\" marker-end=\"url(#aT)\"/>\n  <line x1=\"180\" y1=\"240\" x2=\"276\" y2=\"48\" stroke=\"#c2410c\" stroke-width=\"3\" marker-end=\"url(#aO)\"/>\n  <line x1=\"372\" y1=\"144\" x2=\"324\" y2=\"96\" stroke=\"#64748b\" stroke-width=\"1.8\" stroke-dasharray=\"6 5\"/>\n  <line x1=\"276\" y1=\"48\" x2=\"324\" y2=\"96\" stroke=\"#64748b\" stroke-width=\"1.8\" stroke-dasharray=\"6 5\"/>\n  <line x1=\"180\" y1=\"240\" x2=\"324\" y2=\"96\" stroke=\"#64748b\" stroke-width=\"2\" marker-end=\"url(#aG)\"/>\n  <circle cx=\"324\" cy=\"96\" r=\"3.5\" fill=\"#64748b\"/>\n  <circle cx=\"180\" cy=\"240\" r=\"4\" fill=\"#111827\"/>\n  <text x=\"188\" y=\"260\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#111827\">O</text>\n  <text x=\"365\" y=\"172\" font-family=\"sans-serif\" font-size=\"16\" fill=\"#0f766e\">x</text>\n  <text x=\"255\" y=\"38\" font-family=\"sans-serif\" font-size=\"16\" fill=\"#c2410c\">s_D(x)</text>\n  <text x=\"310\" y=\"118\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#475569\">p_D(x)</text>\n  <text x=\"430\" y=\"315\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#475569\">Les composantes orthogonales à D changent de signe.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Caractérisations",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Conservation du produit scalaire",
+              "content": "Un endomorphisme $u\\in\\mathcal{L}(E)$ est une isométrie vectorielle si et seulement si\n$$\\forall x,y\\in E,\\qquad \\langle u(x),u(y)\\rangle=\\langle x,y\\rangle.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Supposons d'abord que $u$ conserve la norme. Pour tous $x,y\\in E$, l'identité de polarisation\n$$\\|x+y\\|^2=\\|x\\|^2+\\|y\\|^2+2\\langle x,y\\rangle$$\nappliquée à $u(x)$ et $u(y)$ donne\n$$\\|u(x)+u(y)\\|^2=\\|u(x)\\|^2+\\|u(y)\\|^2+2\\langle u(x),u(y)\\rangle.$$\nComme $u$ est linéaire, $u(x)+u(y)=u(x+y)$, et $u$ conserve la norme, donc\n$$\\|u(x+y)\\|^2=\\|x+y\\|^2=\\|x\\|^2+\\|y\\|^2+2\\langle x,y\\rangle.$$\nEn comparant avec $\\|u(x)\\|^2=\\|x\\|^2$ et $\\|u(y)\\|^2=\\|y\\|^2$, on obtient $\\langle u(x),u(y)\\rangle=\\langle x,y\\rangle$.\n\nRéciproquement, si $u$ conserve le produit scalaire, alors pour tout $x\\in E$,\n$$\\|u(x)\\|^2=\\langle u(x),u(x)\\rangle=\\langle x,x\\rangle=\\|x\\|^2,$$\ndonc $\\|u(x)\\|=\\|x\\|$ (les normes sont positives), et $u$ est une isométrie vectorielle."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Caractérisations des isométries",
+              "content": "Pour $u\\in\\mathcal{L}(E)$, les assertions suivantes sont équivalentes :\n1. $u$ est une isométrie vectorielle ;\n2. il existe une base orthonormée $(e_1,\\dots,e_n)$ de $E$ telle que $(u(e_1),\\dots,u(e_n))$ soit une base orthonormée de $E$ ;\n3. pour toute base orthonormée $(e_1,\\dots,e_n)$ de $E$, la famille $(u(e_1),\\dots,u(e_n))$ est une base orthonormée de $E$ ;\n4. $u^*\\circ u=\\mathrm{Id}_E$, ce qui équivaut à dire que $u$ est inversible et $u^*=u^{-1}$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Montrons $(1)\\Rightarrow(3)\\Rightarrow(2)\\Rightarrow(1)$, puis $(1)\\Leftrightarrow(4)$.\n\n$(1)\\Rightarrow(3)$ : si $u$ est une isométrie, elle conserve le produit scalaire d'après la Proposition 2. Si $(e_i)$ est une base orthonormée, alors\n$$\\langle u(e_i),u(e_j)\\rangle=\\langle e_i,e_j\\rangle=\\delta_{ij},$$\ndonc $(u(e_1),\\dots,u(e_n))$ est une famille orthonormée, donc une base orthonormée de $E$.\n\n$(3)\\Rightarrow(2)$ est immédiat : on choisit n'importe quelle base orthonormée de $E$.\n\n$(2)\\Rightarrow(1)$ : supposons que l'image d'une base orthonormée $(e_1,\\dots,e_n)$ soit orthonormée. Pour $x=\\sum_{i=1}^n x_i e_i$, on a $u(x)=\\sum_{i=1}^n x_i u(e_i)$ et, les $u(e_i)$ étant orthonormés,\n$$\\|u(x)\\|^2=\\sum_{i=1}^n |x_i|^2=\\|x\\|^2.$$\nAinsi $u$ est une isométrie.\n\n$(1)\\Leftrightarrow(4)$ : si $u$ est une isométrie, alors pour tous $x,y\\in E$, la Proposition 2 et la définition de l'adjoint donnent\n$$\\langle u^*u(x),y\\rangle=\\langle u(x),u(y)\\rangle=\\langle x,y\\rangle.$$\nPar unicité de l'adjoint (ou en prenant $y=u^*u(x)-x$), on en déduit $u^*u=\\mathrm{Id}_E$. En dimension finie, $u$ est donc inversible et $u^*=u^{-1}$. Réciproquement, si $u^*u=\\mathrm{Id}_E$, alors pour tous $x,y$,\n$$\\langle u(x),u(y)\\rangle=\\langle u^*u(x),y\\rangle=\\langle x,y\\rangle,$$\ndonc $u$ est une isométrie d'après la Proposition 2."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Le groupe orthogonal",
+          "blocks": [
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Structure de $\\mathcal{O}(E)$ et déterminant",
+              "content": "L'ensemble $\\mathcal{O}(E)$ est un sous-groupe de $\\mathrm{GL}(E)$. Pour tout $u\\in\\mathcal{O}(E)$,\n$$\\det(u)\\in\\{1,-1\\}.$$\nL'ensemble $\\mathcal{SO}(E)=\\{u\\in\\mathcal{O}(E):\\det(u)=1\\}$ est un sous-groupe distingué de $\\mathcal{O}(E)$. Lorsque $E$ est orienté, les isométries de déterminant $+1$ sont dites **directes**, celles de déterminant $-1$ **indirectes**."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "L'identité conserve la norme. Si $u,v\\in\\mathcal{O}(E)$, alors $\\|u(v(x))\\|=\\|v(x)\\|=\\|x\\|$, donc $u\\circ v\\in\\mathcal{O}(E)$. Si $u\\in\\mathcal{O}(E)$, elle est inversible d'après le Théorème 1 et, pour $y\\in E$ que l'on écrit $y=u(x)$,\n$$\\|u^{-1}(y)\\|=\\|x\\|=\\|u(x)\\|=\\|y\\|,$$\ndonc $u^{-1}\\in\\mathcal{O}(E)$. Ainsi $\\mathcal{O}(E)$ est un sous-groupe de $\\mathrm{GL}(E)$.\n\nPour $u\\in\\mathcal{O}(E)$, on a $u^*u=\\mathrm{Id}_E$ d'après le Théorème 1. Comme $\\det(u^*)=\\det(u)$, il vient $\\det(u)^2=1$, donc $\\det(u)\\in\\{1,-1\\}$. L'application $\\det:\\mathcal{O}(E)\\to\\{1,-1\\}$ est un morphisme de groupes puisqu'il en est de même du déterminant sur $\\mathrm{GL}(E)$. Son noyau est exactement $\\mathcal{SO}(E)$, qui est donc un sous-groupe distingué de $\\mathcal{O}(E)$."
+            },
+            {
+              "type": "remark",
+              "title": "Matrice en base orthonormée",
+              "content": "Soit $\\mathcal{B}$ une base orthonormée de $E$ et $A$ la matrice de $u\\in\\mathcal{L}(E)$ dans $\\mathcal{B}$. La matrice de $u^*$ dans $\\mathcal{B}$ est $A^\\top$. Ainsi $u\\in\\mathcal{O}(E)$ si et seulement si $A^\\top A=I_n$, c'est-à-dire si et seulement si $A$ est une matrice orthogonale. Le choix d'une base orthonormée identifie donc $\\mathcal{O}(E)$ à $\\mathcal{O}_n(\\mathbb{R})$ et $\\mathcal{SO}(E)$ à $\\mathcal{SO}_n(\\mathbb{R})$."
+            },
+            {
+              "type": "warning",
+              "title": "Isométrie vectorielle et isométrie affine",
+              "content": "Dans ce chapitre, une isométrie est par définition une application **linéaire**. Une application affine qui conserve les distances, comme une translation non nulle, n'est pas linéaire et n'appartient pas à $\\mathcal{O}(E)$. De même, la condition « $\\|u(x)\\|=\\|x\\|$ » ne concerne que les vecteurs, pas les points."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Isométries vectorielles en dimension 2",
+      "intro": "En dimension $2$, les matrices orthogonales possèdent une description explicite. On en déduit la classification des isométries du plan euclidien en rotations et réflexions, ainsi qu'une paramétrisation des rotations par les angles.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Matrices orthogonales d'ordre 2",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Description de $\\mathcal{O}_2(\\mathbb{R})$",
+              "content": "Soit $A=\\begin{pmatrix}a&b\\\\ c&d\\end{pmatrix}\\in\\mathcal{M}_2(\\mathbb{R})$. Alors $A$ est orthogonale si et seulement si l'une des deux situations suivantes est réalisée :\n- $\\det(A)=1$ et il existe $a,b\\in\\mathbb{R}$ avec $a^2+b^2=1$ tels que $A=\\begin{pmatrix}a&-b\\\\ b&a\\end{pmatrix}$ ;\n- $\\det(A)=-1$ et il existe $a,b\\in\\mathbb{R}$ avec $a^2+b^2=1$ tels que $A=\\begin{pmatrix}a&b\\\\ b&-a\\end{pmatrix}$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "Dire que $A$ est orthogonale signifie que ses colonnes $C_1=(a,c)$ et $C_2=(b,d)$ forment une famille orthonormée de $\\mathbb{R}^2$ : $\\|C_1\\|=\\|C_2\\|=1$ et $\\langle C_1,C_2\\rangle=0$. La condition $\\|C_1\\|=1$ s'écrit $a^2+c^2=1$. Les vecteurs de $\\mathbb{R}^2$ orthogonaux à $C_1$ sont les multiples de $(-c,a)$ ; le fait que $C_2$ soit unitaire impose\n$$C_2=\\pm(-c,a).$$\nSi $C_2=(-c,a)$, alors $b=-c$ et $d=a$, d'où\n$$A=\\begin{pmatrix}a&-c\\\\ c&a\\end{pmatrix},\\qquad \\det(A)=a^2+c^2=1.$$\nSi $C_2=(c,-a)$, alors $b=c$ et $d=-a$, d'où\n$$A=\\begin{pmatrix}a&c\\\\ c&-a\\end{pmatrix},\\qquad \\det(A)=-(a^2+c^2)=-1.$$\nEn renommant $c$ en $b$, on obtient exactement les deux formes annoncées. La réciproque est immédiate : dans chacun des deux cas, les colonnes sont orthonormées et $a^2+b^2=1$."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Rotations et mesure des angles",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Matrice et rotation d'angle $t$",
+              "content": "Pour $t\\in\\mathbb{R}$, posons\n$$R_t=\\begin{pmatrix}\\cos t&-\\sin t\\\\ \\sin t&\\cos t\\end{pmatrix}.$$\nDans un plan euclidien orienté, la rotation d'angle $t$ est l'unique isométrie directe dont la matrice dans une base orthonormée directe est $R_t$."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Le morphisme $t\\mapsto R_t$",
+              "content": "L'application $\\varphi:\\mathbb{R}\\to\\mathcal{SO}_2(\\mathbb{R})$, $t\\mapsto R_t$, est un morphisme surjectif de groupes, de noyau $2\\pi\\mathbb{Z}$. En particulier, $\\mathcal{SO}_2(\\mathbb{R})$ est commutatif."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Les formules d'addition trigonométrique donnent, pour tous $s,t\\in\\mathbb{R}$,\n$$R_sR_t=\\begin{pmatrix}\\cos(s+t)&-\\sin(s+t)\\\\ \\sin(s+t)&\\cos(s+t)\\end{pmatrix}=R_{s+t},$$\ndonc $\\varphi$ est un morphisme de groupes et $\\varphi(0)=I_2$. De plus, les colonnes de $R_t$ sont orthonormées et $\\det(R_t)=\\cos^2 t+\\sin^2 t=1$, donc $R_t\\in\\mathcal{SO}_2(\\mathbb{R})$.\n\nDéterminons le noyau : $R_t=I_2$ équivaut à $\\sin t=0$ et $\\cos t=1$, ce qui équivaut à $t\\in 2\\pi\\mathbb{Z}$.\n\nMontrons la surjectivité. Soit $A\\in\\mathcal{SO}_2(\\mathbb{R})$. D'après la Proposition 3, comme $\\det(A)=1$, il existe $a,b\\in\\mathbb{R}$ avec $a^2+b^2=1$ tels que\n$$A=\\begin{pmatrix}a&-b\\\\ b&a\\end{pmatrix}.$$\nLe point $(a,b)$ appartient au cercle unité, donc il existe $t\\in\\mathbb{R}$ tel que $a=\\cos t$ et $b=\\sin t$ ; alors $A=R_t$. Ainsi $\\varphi$ est surjective.\n\nEnfin, $\\mathcal{SO}_2(\\mathbb{R})$ est l'image du groupe abélien $(\\mathbb{R},+)$ par un morphisme surjectif, donc il est commutatif (ou directement $R_sR_t=R_{s+t}=R_tR_s$)."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Isomorphisme entre $\\mathbb{U}$ et $\\mathcal{SO}_2(\\mathbb{R})$",
+              "content": "L'application $\\psi:\\mathbb{U}\\to\\mathcal{SO}_2(\\mathbb{R})$ définie par $\\psi(e^{it})=R_t$ est un isomorphisme de groupes. En particulier, $\\mathcal{SO}_2(\\mathbb{R})$ est isomorphe au groupe des nombres complexes de module $1$ muni de la multiplication."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "Le groupe $\\mathbb{U}=\\{z\\in\\mathbb{C}:|z|=1\\}$ est muni de la multiplication des nombres complexes. L'application $\\psi:\\mathbb{U}\\to\\mathcal{SO}_2(\\mathbb{R})$, $e^{it}\\mapsto R_t$, est bien définie : si $e^{it}=e^{is}$, alors $t-s\\in 2\\pi\\mathbb{Z}$, donc $R_t=R_s$ d'après le Théorème 2. C'est un morphisme car $e^{i(s+t)}=e^{is}e^{it}$ et $R_{s+t}=R_sR_t$. Le noyau de $\\psi$ est réduit à $1$ : si $R_t=I_2$, alors $t\\in2\\pi\\mathbb{Z}$ et $e^{it}=1$. Enfin, $\\psi$ est surjective d'après le Théorème 2. Ainsi $\\psi$ est un isomorphisme de groupes."
+            },
+            {
+              "type": "remark",
+              "title": "Mesure d'un angle orienté de vecteurs",
+              "content": "Soit $E$ un plan euclidien orienté. Pour deux vecteurs unitaires $u,v\\in E$, il existe un unique $t\\in\\mathbb{R}/2\\pi\\mathbb{Z}$ tel que $v=R_t(u)$ : c'est la mesure de l'angle orienté $(u,v)$. Cette unicité résulte du noyau $2\\pi\\mathbb{Z}$ du Théorème 2. Pour des vecteurs non nuls quelconques, on se ramène à $u/\\|u\\|$ et $v/\\|v\\|$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Rotation d'angle $\\theta$ dans le plan orienté",
+              "description": "Le cercle unité, les vecteurs de base e₁ et e₂, un vecteur v et son image R_θ(v) obtenue par rotation d'angle θ.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\">\n  <defs>\n    <marker id=\"aB\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#1d4ed8\"/></marker>\n    <marker id=\"aR\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#be123c\"/></marker>\n    <marker id=\"aP\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#475569\"/></marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"340\" fill=\"#ffffff\"/>\n  <line x1=\"130\" y1=\"180\" x2=\"525\" y2=\"180\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" marker-end=\"url(#aP)\"/>\n  <line x1=\"320\" y1=\"315\" x2=\"320\" y2=\"35\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" marker-end=\"url(#aP)\"/>\n  <circle cx=\"320\" cy=\"180\" r=\"110\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>\n  <circle cx=\"320\" cy=\"180\" r=\"4\" fill=\"#111827\"/>\n  <text x=\"304\" y=\"202\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#111827\">O</text>\n  <circle cx=\"430\" cy=\"180\" r=\"3.5\" fill=\"#1d4ed8\"/>\n  <text x=\"436\" y=\"197\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#1d4ed8\">e₁</text>\n  <circle cx=\"320\" cy=\"70\" r=\"3.5\" fill=\"#1d4ed8\"/>\n  <text x=\"328\" y=\"62\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#1d4ed8\">e₂</text>\n  <line x1=\"320\" y1=\"180\" x2=\"423.4\" y2=\"142.4\" stroke=\"#1d4ed8\" stroke-width=\"3\" marker-end=\"url(#aB)\"/>\n  <line x1=\"320\" y1=\"180\" x2=\"366.5\" y2=\"80.3\" stroke=\"#be123c\" stroke-width=\"3\" marker-end=\"url(#aR)\"/>\n  <path d=\"M 367.0 162.9 A 50 50 0 0 0 341.1 134.7\" fill=\"none\" stroke=\"#be123c\" stroke-width=\"2\"/>\n  <text x=\"356\" y=\"160\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#be123c\">θ</text>\n  <text x=\"405\" y=\"136\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#1d4ed8\">v</text>\n  <text x=\"360\" y=\"68\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#be123c\">R_θ(v)</text>\n  <text x=\"372\" y=\"312\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#475569\">La rotation R_θ conserve la norme et l'orientation.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Classification des isométries du plan",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Classification des isométries planes",
+              "content": "Soit $E$ un plan euclidien orienté et $u\\in\\mathcal{O}(E)$.\n- Si $\\det(u)=1$, alors $u$ est une rotation : dans toute base orthonormée directe, sa matrice est $R_\\theta$ pour un $\\theta\\in\\mathbb{R}$.\n- Si $\\det(u)=-1$, alors $u$ est une réflexion : il existe une droite vectorielle $D$ telle que $u|_{D}=\\mathrm{Id}_D$ et $u|_{D^\\perp}=-\\mathrm{Id}_{D^\\perp}$.\n\nEn particulier, toute isométrie vectorielle d'un plan euclidien est soit une rotation, soit une réflexion."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "Fixons une base orthonormée directe de $E$ et notons $A$ la matrice de $u$ dans cette base. D'après la Proposition 3, deux cas se présentent.\n\nSi $\\det(u)=1$, alors $A=\\begin{pmatrix}a&-b\\\\ b&a\\end{pmatrix}$ avec $a^2+b^2=1$. Il existe $\\theta\\in\\mathbb{R}$ tel que $a=\\cos\\theta$ et $b=\\sin\\theta$, donc $A=R_\\theta$ : $u$ est la rotation d'angle $\\theta$.\n\nSi $\\det(u)=-1$, alors $A=\\begin{pmatrix}a&b\\\\ b&-a\\end{pmatrix}$ avec $a^2+b^2=1$. Choisissons $\\theta\\in\\mathbb{R}$ tel que $a=\\cos\\theta$ et $b=\\sin\\theta$, et considérons le vecteur unitaire\n$$w=\\left(\\cos\\frac{\\theta}{2},\\ \\sin\\frac{\\theta}{2}\\right).$$\nLa réflexion orthogonale $s_D$ par rapport à la droite $D=\\mathbb{R}w$ a pour matrice $2ww^\\top-I_2$. Or, par les formules de l'angle double,\n$$2ww^\\top-I_2=\\begin{pmatrix}2\\cos^2(\\theta/2)-1&2\\cos(\\theta/2)\\sin(\\theta/2)\\\\ 2\\cos(\\theta/2)\\sin(\\theta/2)&2\\sin^2(\\theta/2)-1\\end{pmatrix}=\\begin{pmatrix}\\cos\\theta&\\sin\\theta\\\\ \\sin\\theta&-\\cos\\theta\\end{pmatrix}=A.$$\nAinsi $u=s_D$ est la réflexion de droite $D$ (fixée point par point) et de droite orthogonale $D^\\perp$ (sur laquelle $u$ vaut $-\\mathrm{Id}$)."
+            },
+            {
+              "type": "example",
+              "title": "Nature d'une isométrie plane donnée par sa matrice",
+              "statement": "On considère la matrice\n$$A=\\frac15\\begin{pmatrix}3&4\\\\ 4&-3\\end{pmatrix}\\in\\mathcal{M}_2(\\mathbb{R}).$$\nMontrer que $A$ est orthogonale, déterminer si l'isométrie associée est directe ou indirecte, et préciser son axe éventuel.",
+              "solution": "Les colonnes $C_1=\\frac15(3,4)$ et $C_2=\\frac15(4,-3)$ sont unitaires et orthogonales :\n$$\\|C_1\\|^2=\\frac{9+16}{25}=1,\\qquad \\|C_2\\|^2=\\frac{16+9}{25}=1,\\qquad C_1\\cdot C_2=\\frac{12-12}{25}=0.$$\nDonc $A$ est orthogonale. Son déterminant vaut\n$$\\det(A)=\\frac{3\\cdot(-3)-4\\cdot4}{25}=\\frac{-9-16}{25}=-1,$$\ndonc l'isométrie est indirecte : c'est une réflexion. Son axe est la droite des vecteurs fixes. Or\n$$Av=v\\iff \\begin{cases}3x+4y=5x\\\\ 4x-3y=5y\\end{cases}\\iff x=2y.$$\nL'axe est donc la droite vectorielle $\\mathbb{R}(2,1)$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Réduction des isométries",
+      "intro": "L'orthogonal d'un sous-espace stable par une isométrie est encore stable. Ce principe permet, par récurrence, de réduire toute isométrie en blocs de taille $1$ ou $2$ dans une base orthonormée, puis de décrire précisément les rotations de l'espace de dimension $3$.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Stabilité de l'orthogonal",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Stabilité de l'orthogonal d'un sous-espace stable",
+              "content": "Soit $u\\in\\mathcal{O}(E)$ et soit $F$ un sous-espace vectoriel de $E$ stable par $u$, c'est-à-dire tel que $u(F)\\subset F$. Alors :\n1. $u(F)=F$ et la restriction $u|_F:F\\to F$ est une isométrie vectorielle de $F$ ;\n2. $F^\\perp$ est stable par $u$ et la restriction $u|_{F^\\perp}:F^\\perp\\to F^\\perp$ est une isométrie vectorielle de $F^\\perp$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Comme $u$ est une isométrie, elle est injective : si $u(x)=0$, alors $\\|x\\|=\\|u(x)\\|=0$, donc $x=0$. La restriction $u|_F$ est donc une application linéaire injective de $F$ dans $F$. En dimension finie, $\\dim u(F)=\\dim F$, et comme $u(F)\\subset F$, on obtient $u(F)=F$. La restriction $u|_F$ est alors un endomorphisme de $F$ qui conserve la norme : c'est une isométrie.\n\nSoit $y\\in F^\\perp$. Pour tout $x\\in F$, on a $u^{-1}(x)\\in F$ (car $u(F)=F$ et $u$ est bijective sur $F$) et, puisque $u^{-1}$ est une isométrie (Corollaire 1),\n$$\\langle u(y),x\\rangle=\\langle y,u^{-1}(x)\\rangle=0.$$\nAinsi $u(y)$ est orthogonal à tout vecteur de $F$, donc $u(y)\\in F^\\perp$. La restriction $u|_{F^\\perp}$ est linéaire et conserve la norme, c'est donc une isométrie de $F^\\perp$."
+            },
+            {
+              "type": "remark",
+              "title": "Traduction matricielle",
+              "content": "Si $\\mathcal{B}$ est une base orthonormée de $F$ et $\\mathcal{C}$ une base orthonormée de $F^\\perp$, alors $\\mathcal{B}\\cup\\mathcal{C}$ est une base orthonormée de $E$ dans laquelle la matrice de $u$ est diagonale par blocs :\n$$\\mathrm{Mat}_{\\mathcal{B}\\cup\\mathcal{C}}(u)=\\begin{pmatrix}A&0_{k,n-k}\\\\ 0_{n-k,k}&B\\end{pmatrix},$$\noù $A\\in\\mathcal{O}_k(\\mathbb{R})$ et $B\\in\\mathcal{O}_{n-k}(\\mathbb{R})$. On peut donc réduire $u$ séparément sur $F$ et sur $F^\\perp$."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Réduction en base orthonormée",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Réduction d'une isométrie",
+              "content": "Soit $u\\in\\mathcal{O}(E)$. Il existe une base orthonormée de $E$ dans laquelle la matrice de $u$ est diagonale par blocs, chaque bloc étant de la forme\n$$(1),\\qquad (-1),\\qquad\\text{ou}\\qquad R_\\theta=\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\ \\sin\\theta&\\cos\\theta\\end{pmatrix}$$\npour un certain $\\theta\\in\\mathbb{R}$. Autrement dit, $E$ est somme directe orthogonale de droites stables sur lesquelles $u$ vaut $+1$ ou $-1$ et de plans stables sur lesquels $u$ induit une rotation."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "Raisonnons par récurrence sur $n=\\dim E$. Si $n=1$, une isométrie de $E$ est de la forme $u(x)=\\lambda x$ avec $|\\lambda|=1$, donc $\\lambda=\\pm1$ et sa matrice dans une base orthonormée est $(1)$ ou $(-1)$.\n\nSoit $n\\ge2$ et supposons le résultat vrai en dimension strictement inférieure à $n$. Fixons une base orthonormée de $E$ et notons $A\\in\\mathcal{O}_n(\\mathbb{R})$ la matrice de $u$ dans cette base. Le polynôme caractéristique $\\chi_A\\in\\mathbb{R}[X]$ est de degré $n\\ge1$ ; il possède donc une racine $\\lambda\\in\\mathbb{C}$. Choisissons $Z\\in\\mathbb{C}^n\\setminus\\{0\\}$ tel que $AZ=\\lambda Z$.\n\n**Premier cas : $\\lambda\\in\\mathbb{R}$.** Comme $A$ est orthogonale et réelle, $\\|AZ\\|^2=\\|Z\\|^2$, où $\\|Z\\|^2=\\sum_{j=1}^n|z_j|^2$. Mais $AZ=\\lambda Z$ donne $\\|AZ\\|^2=\\lambda^2\\|Z\\|^2$, donc $\\lambda^2=1$ et $\\lambda\\in\\{1,-1\\}$. Écrivons $Z=X+iY$ avec $X,Y\\in\\mathbb{R}^n$. En séparant parties réelle et imaginaire dans $AZ=\\lambda Z$, on obtient $AX=\\lambda X$ et $AY=\\lambda Y$. L'un au moins des vecteurs réels $X,Y$ est non nul ; notons-le $v$. Alors $v$ est un vecteur propre réel non nul de $A$ pour la valeur propre $\\varepsilon=\\pm1$, et $F=\\mathbb{R}v$ est une droite stable par $u$.\n\n**Second cas : $\\lambda\\notin\\mathbb{R}$.** Écrivons $\\lambda=a+ib$ avec $a,b\\in\\mathbb{R}$, $b\\ne0$, et $Z=X+iY$ avec $X,Y\\in\\mathbb{R}^n$. En séparant parties réelle et imaginaire dans $AZ=\\lambda Z$, il vient\n$$AX=aX-bY,\\qquad AY=bX+aY.$$\nLes vecteurs réels $X$ et $Y$ sont linéairement indépendants : si, par exemple, $Y=cX$ avec $c\\in\\mathbb{R}$, alors $Z=(1+ic)X$ et l'égalité $AZ=\\lambda Z$ donne $AX=\\lambda X$ ; comme $AX$ et $X$ sont réels et $X\\ne0$, cela impose $\\lambda\\in\\mathbb{R}$, contradiction. Posons $F=\\mathrm{Vect}_{\\mathbb{R}}(X,Y)$ ; alors $\\dim F=2$ et les relations ci-dessus montrent que $F$ est stable par $A$. De plus, comme $A$ est orthogonale,\n$$\\|AX\\|^2+\\|AY\\|^2=\\|X\\|^2+\\|Y\\|^2.$$\nOr le développement des normes dans les deux égalités précédentes donne\n$$\\|AX\\|^2+\\|AY\\|^2=(a^2+b^2)\\big(\\|X\\|^2+\\|Y\\|^2\\big).$$\nComme $X$ et $Y$ ne sont pas tous deux nuls, on obtient $a^2+b^2=1$. Ainsi $\\det\\big(A|_F\\big)=a^2+b^2=1$ (calculé dans la base $(X,Y)$ de $F$), et la restriction de $u$ à $F$ est une isométrie directe du plan euclidien $F$. D'après le Théorème 3, dans toute base orthonormée directe de $F$, sa matrice est une rotation $R_\\theta$.\n\nDans les deux cas, nous avons trouvé un sous-espace stable $F$ de dimension $d\\in\\{1,2\\}$ tel que la restriction de $u$ à $F$ admette la forme voulue dans une base orthonormée de $F$. D'après la Proposition 4, $F^\\perp$ est stable par $u$ et $\\dim F^\\perp=n-d<n$. L'hypothèse de récurrence appliquée à $u|_{F^\\perp}$ fournit une base orthonormée de $F^\\perp$ dans laquelle la matrice est diagonale par blocs de la forme voulue. En réunissant une base orthonormée adaptée de $F$ et cette base de $F^\\perp$, on obtient une base orthonormée de $E$ dans laquelle la matrice de $u$ est diagonale par blocs, avec pour seul bloc supplémentaire le bloc $(1)$, $(-1)$ ou $R_\\theta$ associé à $F$. La récurrence est achevée."
+            },
+            {
+              "type": "corollary",
+              "number": 3,
+              "title": "Interprétation matricielle",
+              "content": "Pour toute matrice $A\\in\\mathcal{O}_n(\\mathbb{R})$, il existe $Q\\in\\mathcal{O}_n(\\mathbb{R})$ et une matrice diagonale par blocs $D$, dont les blocs sont du type $(1)$, $(-1)$ ou $R_\\theta$, telles que\n$$A=QDQ^\\top=QDQ^{-1}.$$\nAutrement dit, toute matrice orthogonale est orthogonalement semblable à une matrice diagonale par blocs de ce type."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 3",
+              "content": "Considérons $A\\in\\mathcal{O}_n(\\mathbb{R})$ comme la matrice de l'isométrie $u$ de $\\mathbb{R}^n$ canoniquement muni de son produit scalaire, dans la base orthonormée canonique. Le Théorème 4 fournit une base orthonormée $\\mathcal{B}'$ dans laquelle la matrice de $u$ est une matrice diagonale par blocs $D$ du type annoncé. Notons $Q$ la matrice dont les colonnes sont les vecteurs de $\\mathcal{B}'$ exprimés dans la base canonique. Cette matrice est orthogonale, et la formule de changement de base donne $D=Q^{-1}AQ$, d'où $A=QDQ^{-1}=QDQ^\\top$."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Le cas de $\\mathcal{SO}_3(\\mathbb{R})$",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Axe et angle d'une rotation de $\\mathbb{R}^3$",
+              "content": "Soit $E$ un espace euclidien orienté de dimension $3$ et $u\\in\\mathcal{SO}(E)$. Il existe une base orthonormée directe $(e_1,e_2,e_3)$ de $E$ et un réel $\\theta$ tels que\n$$\\mathrm{Mat}_{(e_1,e_2,e_3)}(u)=\\begin{pmatrix}1&0&0\\\\ 0&\\cos\\theta&-\\sin\\theta\\\\ 0&\\sin\\theta&\\cos\\theta\\end{pmatrix}.$$\nLe vecteur $e_1$ est fixé par $u$. Si $u\\ne\\mathrm{Id}_E$, la droite $\\mathbb{R}e_1$ est l'unique droite fixée point par point par $u$ (l'**axe** de la rotation), et l'angle non orienté $|\\theta|\\in\\,]0,\\pi]$ est unique."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "Appliquons le Théorème 4 : il existe une base orthonormée de $E$ dans laquelle la matrice de $u$ est diagonale par blocs, avec des blocs $(1)$, $(-1)$ ou $R_\\varphi$. La dimension totale vaut $3$, donc deux configurations sont possibles.\n\n**Trois blocs de taille $1$.** La matrice est $\\mathrm{diag}(\\varepsilon_1,\\varepsilon_2,\\varepsilon_3)$ avec $\\varepsilon_i\\in\\{\\pm1\\}$. Son déterminant est $\\varepsilon_1\\varepsilon_2\\varepsilon_3=1$ (car $u\\in\\mathcal{SO}(E)$), donc le nombre de signes $-1$ est pair : soit aucun, soit exactement deux. Si aucun, $u=\\mathrm{Id}_E$, et le résultat est immédiat avec $\\theta=0$ et n'importe quelle base orthonormée directe. S'il y a exactement deux signes $-1$, on permute l'ordre de la base de façon à placer la valeur propre $+1$ en premier ; on obtient une matrice $\\mathrm{diag}(1,-1,-1)=\\mathrm{diag}(1,R_\\pi)$. Si la base obtenue n'est pas directe, on remplace son premier vecteur $e_1$ par $-e_1$ : comme $u(e_1)=e_1$, la matrice reste $\\mathrm{diag}(1,-1,-1)$ et la base devient directe. L'angle est alors $\\theta=\\pi$.\n\n**Un bloc de taille $1$ et un bloc de taille $2$.** La matrice est $\\mathrm{diag}(\\varepsilon,R_\\varphi)$ avec $\\varepsilon\\in\\{\\pm1\\}$ et $\\det(R_\\varphi)=1$. Son déterminant vaut $\\varepsilon$, donc $\\varepsilon=1$. Le premier vecteur de base $e_1$ est fixé par $u$ et le plan $e_1^\\perp$ est stable, la restriction de $u$ étant la rotation d'angle $\\varphi$. Si la base obtenue n'est pas directe, on remplace le premier vecteur $e_1$ par $-e_1$ : la matrice reste $\\mathrm{diag}(1,R_\\varphi)$ et la base devient directe. On obtient la forme annoncée.\n\nEnfin, si $u\\ne\\mathrm{Id}_E$, déterminons les vecteurs fixes. Dans la décomposition $E=\\mathbb{R}e_1\\oplus e_1^\\perp$ avec $u|_{e_1^\\perp}=R_\\theta$, l'équation $R_\\theta v=v$ sur $e_1^\\perp$ s'écrit\n$$(R_\\theta-I)v=0,\\qquad \\det(R_\\theta-I)=( \\cos\\theta-1)^2+\\sin^2\\theta=2-2\\cos\\theta.$$\nSi $u\\ne\\mathrm{Id}_E$, alors $\\theta\\notin2\\pi\\mathbb{Z}$, donc $\\det(R_\\theta-I)>0$ et $R_\\theta-I$ est inversible : le seul vecteur fixe dans $e_1^\\perp$ est $0$. Ainsi $\\ker(u-\\mathrm{Id}_E)=\\mathbb{R}e_1$ est bien l'unique droite fixée point par point. Enfin, le plan orienté $e_1^\\perp$ détermine $\\theta$ modulo $2\\pi$, et l'angle non orienté $|\\theta|\\in\\,]0,\\pi]$ est unique."
+            },
+            {
+              "type": "illustration",
+              "caption": "Réduction d'une isométrie directe de $\\mathbb{R}^3$ : rotation d'axe $\\mathbb{R}e_1$ et d'angle $\\theta$",
+              "description": "L'axe est conservé point par point ; le plan orthogonal à l'axe est stable et la rotation y agit comme une rotation plane d'angle θ.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <defs>\n    <marker id=\"aK\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#111827\"/></marker>\n    <marker id=\"aBl\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#1d4ed8\"/></marker>\n    <marker id=\"aRd\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#be123c\"/></marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#ffffff\"/>\n  <ellipse cx=\"320\" cy=\"195\" rx=\"195\" ry=\"58\" fill=\"#eff6ff\" stroke=\"#94a3b8\" stroke-width=\"1.8\"/>\n  <line x1=\"320\" y1=\"335\" x2=\"320\" y2=\"35\" stroke=\"#111827\" stroke-width=\"2.8\" marker-end=\"url(#aK)\"/>\n  <text x=\"330\" y=\"44\" font-family=\"sans-serif\" font-size=\"16\" fill=\"#111827\">e₁ (axe)</text>\n  <line x1=\"320\" y1=\"195\" x2=\"515\" y2=\"195\" stroke=\"#1d4ed8\" stroke-width=\"3\" marker-end=\"url(#aBl)\"/>\n  <text x=\"521\" y=\"200\" font-family=\"sans-serif\" font-size=\"16\" fill=\"#1d4ed8\">e₂</text>\n  <line x1=\"320\" y1=\"195\" x2=\"422\" y2=\"151\" stroke=\"#be123c\" stroke-width=\"3\" marker-end=\"url(#aRd)\"/>\n  <text x=\"430\" y=\"146\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#be123c\">u(e₂)</text>\n  <path d=\"M 390 195 A 70 22 0 0 0 361.2 164.8\" fill=\"none\" stroke=\"#be123c\" stroke-width=\"2.2\"/>\n  <text x=\"383\" y=\"176\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#be123c\">θ</text>\n  <circle cx=\"320\" cy=\"195\" r=\"4\" fill=\"#111827\"/>\n  <text x=\"302\" y=\"218\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#111827\">O</text>\n  <text x=\"478\" y=\"287\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#475569\">plan stable e₁⊥</text>\n  <text x=\"182\" y=\"333\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#475569\">u(e₁) = e₁ ; la restriction à e₁⊥ est une rotation plane d'angle θ.</text>\n</svg>"
+            },
+            {
+              "type": "remark",
+              "title": "Pratique du calcul",
+              "content": "La forme réduite du Théorème 5 justifie le vocabulaire de **rotation** pour un élément de $\\mathcal{SO}_3(\\mathbb{R})$. La détermination explicite de l'axe et de l'angle à partir d'une matrice donnée n'est pas un attendu du programme ; en revanche, la maîtrise de l'énoncé et de sa signification géométrique est essentielle."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Endomorphismes autoadjoints",
+      "intro": "Les endomorphismes autoadjoints généralisent les matrices symétriques réelles. Leur définition algébrique $u^*=u$ se traduit par la symétrie de leur matrice dans toute base orthonormée. Ils possèdent des propriétés spectrales remarquables qui conduisent au théorème spectral.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Définition et stabilité",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Endomorphisme autoadjoint",
+              "content": "On dit que $u\\in\\mathcal{L}(E)$ est **autoadjoint** (ou **symétrique**) si\n$$u^*=u.$$\nOn note $\\mathcal{S}(E)$ l'ensemble des endomorphismes autoadjoints de $E$."
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Caractérisation matricielle",
+              "content": "Un endomorphisme $u\\in\\mathcal{L}(E)$ est autoadjoint si et seulement si sa matrice dans une base orthonormée (et donc dans toute base orthonormée) est symétrique."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "Soit $\\mathcal{B}$ une base orthonormée de $E$ et $A$ la matrice de $u$ dans $\\mathcal{B}$. Dans une base orthonormée, la matrice de l'adjoint $u^*$ est la transposée $A^\\top$ de $A$. Ainsi $u^*=u$ si et seulement si $A^\\top=A$. Le choix de la base orthonormée étant arbitraire, la propriété équivaut à la symétrie de la matrice de $u$ dans toute base orthonormée."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Stabilité de l'orthogonal",
+              "content": "Soit $u\\in\\mathcal{S}(E)$ et soit $F$ un sous-espace vectoriel de $E$ stable par $u$. Alors $F^\\perp$ est stable par $u$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "Soit $y\\in F^\\perp$. Pour tout $x\\in F$, on a $u(x)\\in F$ par stabilité de $F$, donc $\\langle y,u(x)\\rangle=0$. Comme $u$ est autoadjoint,\n$$\\langle u(y),x\\rangle=\\langle y,u^*(x)\\rangle=\\langle y,u(x)\\rangle=0.$$\nAinsi $u(y)$ est orthogonal à tout $x\\in F$, donc $u(y)\\in F^\\perp$. Le sous-espace $F^\\perp$ est donc stable par $u$."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Projecteurs orthogonaux",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Caractérisation des projecteurs orthogonaux",
+              "content": "Soit $p\\in\\mathcal{L}(E)$. Alors $p$ est le projecteur orthogonal sur un sous-espace vectoriel $F$ de $E$ si et seulement si\n$$p^2=p\\qquad\\text{et}\\qquad p^*=p.$$\nDans ce cas, $F=\\mathrm{Im}(p)$ et $\\ker(p)=F^\\perp$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "Supposons d'abord que $p=p_F$ soit le projecteur orthogonal sur $F$. On a $p^2=p$ et $\\mathrm{Im}(p)=F$, $\\ker(p)=F^\\perp$. Pour tous $x,y\\in E$, écrivons $x=p(x)+x_\\perp$ et $y=p(y)+y_\\perp$ avec $x_\\perp,y_\\perp\\in F^\\perp$. Comme $p(x)\\in F$ et $y_\\perp\\in F^\\perp$,\n$$\\langle p(x),y\\rangle=\\langle p(x),p(y)\\rangle+\\langle p(x),y_\\perp\\rangle=\\langle p(x),p(y)\\rangle.$$\nDe même, comme $x_\\perp\\in F^\\perp$ et $p(y)\\in F$,\n$$\\langle x,p(y)\\rangle=\\langle p(x),p(y)\\rangle+\\langle x_\\perp,p(y)\\rangle=\\langle p(x),p(y)\\rangle.$$\nAinsi $\\langle p(x),y\\rangle=\\langle x,p(y)\\rangle$ pour tous $x,y\\in E$, ce qui signifie $p^*=p$.\n\nRéciproquement, supposons $p^2=p$ et $p^*=p$. L'égalité $p^2=p$ montre que $E=\\ker(p)\\oplus\\mathrm{Im}(p)$ : en effet, tout $x\\in E$ s'écrit $x=(x-p(x))+p(x)$ avec $x-p(x)\\in\\ker(p)$ et $p(x)\\in\\mathrm{Im}(p)$, et si $z\\in\\ker(p)\\cap\\mathrm{Im}(p)$, alors $z=p(w)$ et $0=p(z)=p^2(w)=p(w)=z$. De plus, pour $u\\in\\mathrm{Im}(p)$ et $v\\in\\ker(p)$, on a $u=p(u)$ et\n$$\\langle u,v\\rangle=\\langle p(u),v\\rangle=\\langle u,p^*(v)\\rangle=\\langle u,p(v)\\rangle=0.$$\nDonc $\\ker(p)\\subset(\\mathrm{Im}(p))^\\perp$. Par le théorème du rang, $\\dim\\ker(p)=n-\\dim\\mathrm{Im}(p)=\\dim(\\mathrm{Im}(p))^\\perp$, d'où l'égalité $\\ker(p)=(\\mathrm{Im}(p))^\\perp$. La décomposition $E=\\mathrm{Im}(p)\\oplus\\ker(p)$ est donc orthogonale, et $p$ est exactement le projecteur orthogonal sur $\\mathrm{Im}(p)$."
+            },
+            {
+              "type": "method",
+              "title": "Reconnaître un projecteur orthogonal",
+              "content": "Pour montrer qu'un endomorphisme $p$ est un projecteur orthogonal, on vérifie $p^2=p$ et $p^*=p$. En matrice dans une base orthonormée, cela revient à vérifier $A^2=A$ et $A^\\top=A$. Pour construire le projecteur orthogonal sur une droite $D=\\mathbb{R}v$ ($v\\ne0$), on utilise\n$$p_D(x)=\\frac{\\langle x,v\\rangle}{\\|v\\|^2}\\,v.$$\nCette formule se vérifie directement : $p_D(x)\\in D$, $x-p_D(x)\\perp v$, donc $p_D$ est le projecteur orthogonal sur $D$."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Valeurs propres d'un endomorphisme autoadjoint",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 7,
+              "title": "Réalité des valeurs propres",
+              "content": "Soit $u\\in\\mathcal{S}(E)$. Toute racine complexe du polynôme caractéristique de $u$ est réelle. En particulier, si $E\\ne\\{0\\}$, $u$ possède au moins une valeur propre réelle. De façon équivalente, toute matrice symétrique réelle possède au moins une valeur propre réelle."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 7",
+              "content": "Fixons une base orthonormée de $E$ et notons $A$ la matrice de $u$ dans cette base ; elle est symétrique réelle d'après la Proposition 5. Soit $\\lambda=a+ib\\in\\mathbb{C}$ ($a,b\\in\\mathbb{R}$) une racine complexe de $\\chi_A$. Il existe $Z\\in\\mathbb{C}^n\\setminus\\{0\\}$ tel que $AZ=\\lambda Z$. Écrivons $Z=X+iY$ avec $X,Y\\in\\mathbb{R}^n$. En séparant parties réelle et imaginaire, on obtient\n$$AX=aX-bY,\\qquad AY=bX+aY.$$\nComme $A$ est symétrique, $\\langle AX,Y\\rangle=\\langle X,AY\\rangle$. Or les deux égalités précédentes donnent\n$$\\langle AX,Y\\rangle=a\\langle X,Y\\rangle-b\\|Y\\|^2,\\qquad \\langle X,AY\\rangle=b\\|X\\|^2+a\\langle X,Y\\rangle.$$\nEn les comparant, il vient $-b\\|Y\\|^2=b\\|X\\|^2$, soit\n$$b\\big(\\|X\\|^2+\\|Y\\|^2\\big)=0.$$\nComme $Z\\ne0$, on a $\\|X\\|^2+\\|Y\\|^2>0$, donc $b=0$ et $\\lambda=a\\in\\mathbb{R}$. Ainsi $\\chi_A$ est scindé sur $\\mathbb{R}$ ou, plus précisément, toutes ses racines complexes sont réelles. Comme $\\deg\\chi_A=n\\ge1$ (si $E\\ne\\{0\\}$), il admet une racine $\\lambda\\in\\mathbb{R}$ ; alors $\\det(A-\\lambda I_n)=0$ et $A-\\lambda I_n$ est singulière sur $\\mathbb{R}$, donc $A$ possède un vecteur propre réel non nul. La traduction matricielle est immédiate."
+            },
+            {
+              "type": "proposition",
+              "number": 8,
+              "title": "Orthogonalité des sous-espaces propres",
+              "content": "Soit $u\\in\\mathcal{S}(E)$. Si $\\lambda$ et $\\mu$ sont deux valeurs propres distinctes de $u$, alors les sous-espaces propres $E_\\lambda$ et $E_\\mu$ sont orthogonaux."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 8",
+              "content": "Soit $x\\in E_\\lambda$ et $y\\in E_\\mu$. Alors\n$$\\lambda\\langle x,y\\rangle=\\langle u(x),y\\rangle=\\langle x,u^*(y)\\rangle=\\langle x,u(y)\\rangle=\\mu\\langle x,y\\rangle.$$\nAinsi $(\\lambda-\\mu)\\langle x,y\\rangle=0$. Comme $\\lambda\\ne\\mu$, on obtient $\\langle x,y\\rangle=0$. Les sous-espaces propres $E_\\lambda$ et $E_\\mu$ sont donc orthogonaux."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Théorème spectral",
+      "intro": "Le théorème spectral est le résultat central de réduction des endomorphismes autoadjoints : il assure l'existence d'une base orthonormée de vecteurs propres. On en déduit immédiatement la diagonalisation orthogonale des matrices symétriques réelles et la décomposition spectrale d'un autoadjoint.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Énoncé et démonstration",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Théorème spectral",
+              "content": "Soit $u\\in\\mathcal{L}(E)$. Les assertions suivantes sont équivalentes :\n1. $u$ est autoadjoint ;\n2. $E$ est somme directe orthogonale des sous-espaces propres de $u$ :\n$$E=\\bigoplus_{\\lambda\\in\\mathrm{Sp}(u)}{}^{\\perp} E_\\lambda ;$$\n3. il existe une base orthonormée de $E$ formée de vecteurs propres de $u$ (autrement dit, $u$ est diagonalisable dans une base orthonormée)."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": "Montrons d'abord que $(3)\\Rightarrow(1)$ et $(3)\\Leftrightarrow(2)$.\n\nSi $(3)$ est vraie, la matrice de $u$ dans une base orthonormée formée de vecteurs propres est diagonale, donc égale à sa transposée : $u$ est autoadjoint d'après la Proposition 5.\n\nSi $(3)$ est vraie, tout vecteur de $E$ est combinaison linéaire de vecteurs propres. En regroupant les vecteurs de la base par valeur propre, on écrit tout $x\\in E$ comme somme de vecteurs appartenant aux différents $E_\\lambda$ ; les sous-espaces $E_\\lambda$ sont deux à deux orthogonaux d'après la Proposition 8, donc leur somme est directe et orthogonale : c'est $(2)$. Réciproquement, si $E$ est somme directe orthogonale des $E_\\lambda$, la réunion de bases orthonormées de chaque $E_\\lambda$ (prises sur les $\\lambda$ tels que $E_\\lambda\\ne\\{0\\}$) est une base orthonormée de $E$ formée de vecteurs propres, d'où $(3)$.\n\nMontrons maintenant $(1)\\Rightarrow(3)$ par récurrence sur $n=\\dim E$. Si $n=1$, tout endomorphisme est autoadjoint et toute base orthonormée (réduite à un vecteur unitaire) est formée de vecteurs propres.\n\nSoit $n\\ge2$ et supposons le résultat vrai en dimension strictement inférieure. Soit $u\\in\\mathcal{S}(E)$. D'après la Proposition 7, $u$ possède une valeur propre réelle $\\lambda$ ; choisissons un vecteur propre non nul $v$ associé et posons $e_1=v/\\|v\\|$. La droite $F=\\mathbb{R}e_1$ est stable par $u$. D'après la Proposition 6, $H=F^\\perp$ est stable par $u$. La restriction $u|_H$ est autoadjointe : pour tous $x,y\\in H$,\n$$\\langle u|_H(x),y\\rangle=\\langle u(x),y\\rangle=\\langle x,u(y)\\rangle=\\langle x,u|_H(y)\\rangle.$$\nComme $\\dim H=n-1<n$, l'hypothèse de récurrence appliquée à $u|_H$ fournit une base orthonormée $(e_2,\\dots,e_n)$ de $H$ formée de vecteurs propres de $u|_H$, donc de $u$. Puisque $H=e_1^\\perp$, la famille $(e_1,e_2,\\dots,e_n)$ est orthonormée, donc c'est une base orthonormée de $E$, formée de vecteurs propres de $u$. La récurrence est achevée."
+            },
+            {
+              "type": "illustration",
+              "caption": "Théorème spectral : décomposition orthogonale sur les sous-espaces propres",
+              "description": "Dans un espace euclidien de dimension 2, une base orthonormée de vecteurs propres (e₁,e₂) permet de décomposer tout vecteur x en somme de ses projections orthogonales sur les deux droites propres.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <defs>\n    <marker id=\"aE1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#1d4ed8\"/></marker>\n    <marker id=\"aE2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#0f766e\"/></marker>\n    <marker id=\"aX\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#b45309\"/></marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#ffffff\"/>\n  <line x1=\"100.8\" y1=\"305\" x2=\"499.2\" y2=\"75\" stroke=\"#93c5fd\" stroke-width=\"2\"/>\n  <line x1=\"210\" y1=\"34.1\" x2=\"390\" y2=\"345.9\" stroke=\"#99f6e4\" stroke-width=\"2\"/>\n  <line x1=\"300\" y1=\"190\" x2=\"399.5\" y2=\"132.5\" stroke=\"#1d4ed8\" stroke-width=\"4\" marker-end=\"url(#aE1)\"/>\n  <line x1=\"300\" y1=\"190\" x2=\"251.8\" y2=\"106.5\" stroke=\"#0f766e\" stroke-width=\"4\" marker-end=\"url(#aE2)\"/>\n  <line x1=\"300\" y1=\"190\" x2=\"351.3\" y2=\"49\" stroke=\"#b45309\" stroke-width=\"3\" marker-end=\"url(#aX)\"/>\n  <line x1=\"351.3\" y1=\"49\" x2=\"399.5\" y2=\"132.5\" stroke=\"#64748b\" stroke-width=\"1.6\" stroke-dasharray=\"6 5\"/>\n  <line x1=\"351.3\" y1=\"49\" x2=\"251.8\" y2=\"106.5\" stroke=\"#64748b\" stroke-width=\"1.6\" stroke-dasharray=\"6 5\"/>\n  <circle cx=\"300\" cy=\"190\" r=\"4\" fill=\"#111827\"/>\n  <text x=\"276\" y=\"210\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#111827\">O</text>\n  <text x=\"482\" y=\"68\" font-family=\"sans-serif\" font-size=\"16\" fill=\"#1d4ed8\">e₁</text>\n  <text x=\"196\" y=\"24\" font-family=\"sans-serif\" font-size=\"16\" fill=\"#0f766e\">e₂</text>\n  <text x=\"358\" y=\"48\" font-family=\"sans-serif\" font-size=\"16\" fill=\"#b45309\">x</text>\n  <text x=\"410\" y=\"140\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#1d4ed8\">p₁(x)</text>\n  <text x=\"220\" y=\"100\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#0f766e\">p₂(x)</text>\n  <text x=\"128\" y=\"338\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#475569\">x = p₁(x) + p₂(x), avec p₁(x) ∈ E_{λ₁} et p₂(x) ∈ E_{λ₂}.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Interprétation matricielle et décomposition spectrale",
+          "blocks": [
+            {
+              "type": "corollary",
+              "number": 4,
+              "title": "Diagonalisation orthogonale des matrices symétriques",
+              "content": "Une matrice $A\\in\\mathcal{M}_n(\\mathbb{R})$ est symétrique si et seulement s'il existe $Q\\in\\mathcal{O}_n(\\mathbb{R})$ et une matrice diagonale $D\\in\\mathcal{M}_n(\\mathbb{R})$ telles que\n$$A=QDQ^\\top=QDQ^{-1}.$$\nOn dit alors que $A$ est **orthogonalement diagonalisable**."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 4",
+              "content": "Si $A=QDQ^\\top$ avec $Q$ orthogonale et $D$ diagonale réelle, alors\n$$A^\\top=(QDQ^\\top)^\\top=Q D^\\top Q^\\top=QDQ^\\top=A,$$\ndonc $A$ est symétrique.\n\nRéciproquement, supposons $A$ symétrique. Considérons $A$ comme la matrice dans la base orthonormée canonique d'un endomorphisme $u$ de $\\mathbb{R}^n$ muni du produit scalaire canonique. La Proposition 5 montre que $u$ est autoadjoint. D'après le Théorème 7, il existe une base orthonormée $(e_1,\\dots,e_n)$ de $\\mathbb{R}^n$ formée de vecteurs propres de $u$. Notons $D=\\mathrm{diag}(\\lambda_1,\\dots,\\lambda_n)$ la matrice diagonale des valeurs propres associées et $Q$ la matrice dont les colonnes sont les coordonnées des vecteurs $e_i$ dans la base canonique. La matrice $Q$ est orthogonale, et la formule de changement de base donne $D=Q^{-1}AQ=Q^\\top AQ$, donc $A=QDQ^\\top$."
+            },
+            {
+              "type": "proposition",
+              "number": 9,
+              "title": "Décomposition spectrale d'un endomorphisme autoadjoint",
+              "content": "Soit $u\\in\\mathcal{S}(E)$ et soient $\\lambda_1,\\dots,\\lambda_r$ ses valeurs propres distinctes. Pour chaque $i$, notons $E_i=E_{\\lambda_i}$ et $p_i$ le projecteur orthogonal sur $E_i$. Alors :\n$$u=\\sum_{i=1}^r \\lambda_i p_i,\\qquad \\mathrm{Id}_E=\\sum_{i=1}^r p_i,\\qquad p_i^2=p_i=p_i^*,\\qquad p_i\\circ p_j=0\\ \\text{si } i\\ne j.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 9",
+              "content": "D'après le Théorème 7, $E$ est somme directe orthogonale des sous-espaces propres $E_i$. Pour $x\\in E$, écrivons sa décomposition orthogonale\n$$x=\\sum_{i=1}^r x_i,\\qquad x_i\\in E_i.$$\nPar définition du projecteur orthogonal sur $E_i$, on a $p_i(x)=x_i$. Par conséquent,\n$$u(x)=\\sum_{i=1}^r u(x_i)=\\sum_{i=1}^r \\lambda_i x_i=\\sum_{i=1}^r \\lambda_i p_i(x),$$\nce qui donne $u=\\sum_i \\lambda_i p_i$. De plus, $x=\\sum_i x_i=\\sum_i p_i(x)$ pour tout $x$, donc $\\sum_i p_i=\\mathrm{Id}_E$.\n\nLes projecteurs orthogonaux $p_i$ vérifient $p_i^2=p_i=p_i^*$ d'après le Théorème 6. Enfin, si $i\\ne j$, alors pour tout $x\\in E$, $p_j(x)\\in E_j$ et $E_j\\subset (E_i)^\\perp$ (Proposition 8), donc $p_i(p_j(x))=0$ : ainsi $p_i\\circ p_j=0$."
+            },
+            {
+              "type": "remark",
+              "title": "Trace et déterminant",
+              "content": "En conservant les notations de la Proposition 9, la matrice de $u$ dans une base orthonormée adaptée est diagonale, ses coefficients diagonaux étant les valeurs propres $\\lambda$ répétées $\\dim E_\\lambda$ fois. On retrouve ainsi\n$$\\mathrm{tr}(u)=\\sum_{\\lambda\\in\\mathrm{Sp}(u)} \\lambda\\,\\dim E_\\lambda,\\qquad \\det(u)=\\prod_{\\lambda\\in\\mathrm{Sp}(u)} \\lambda^{\\dim E_\\lambda}.$$"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Endomorphismes autoadjoints positifs",
+      "intro": "La positivité d'un endomorphisme autoadjoint se lit sur le signe de la forme quadratique associée $x\\mapsto\\langle u(x),x\rangle$. Le théorème spectral permet de la caractériser simplement par le signe des valeurs propres, ce qui fournit des critères commodes en petite dimension.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Positivité et spectre",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Endomorphismes et matrices symétriques positifs",
+              "content": "Soit $u\\in\\mathcal{S}(E)$. On dit que $u$ est **positif** si\n$$\\forall x\\in E,\\qquad \\langle u(x),x\\rangle\\ge0,$$\net **défini positif** si\n$$\\forall x\\in E\\setminus\\{0\\},\\qquad \\langle u(x),x\\rangle>0.$$\nOn note $\\mathcal{S}^+(E)$ et $\\mathcal{S}^{++}(E)$ les ensembles correspondants.\n\nDe même, une matrice symétrique $A\\in\\mathcal{S}_n(\\mathbb{R})$ est dite **positive** si $X^\\top AX\\ge0$ pour tout $X\\in\\mathbb{R}^n$, et **définie positive** si $X^\\top AX>0$ pour tout $X\\in\\mathbb{R}^n\\setminus\\{0\\}$. On note $\\mathcal{S}_n^+(\\mathbb{R})$ et $\\mathcal{S}_n^{++}(\\mathbb{R})$ ces ensembles."
+            },
+            {
+              "type": "theorem",
+              "number": 8,
+              "title": "Caractérisation spectrale de la positivité",
+              "content": "Soit $u\\in\\mathcal{S}(E)$. Alors :\n- $u$ est positif si et seulement si toutes ses valeurs propres sont positives ou nulles ;\n- $u$ est défini positif si et seulement si toutes ses valeurs propres sont strictement positives.\n\nDe même, pour $A\\in\\mathcal{S}_n(\\mathbb{R})$, $A$ est positive (resp. définie positive) si et seulement si toutes ses valeurs propres sont positives ou nulles (resp. strictement positives)."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 8",
+              "content": "D'après le Théorème 7, il existe une base orthonormée $(e_1,\\dots,e_n)$ de $E$ formée de vecteurs propres de $u$. Notons $\\lambda_i$ la valeur propre associée à $e_i$, de sorte que $u(e_i)=\\lambda_i e_i$. Pour $x=\\sum_{i=1}^n x_i e_i$, on a\n$$u(x)=\\sum_{i=1}^n \\lambda_i x_i e_i,$$\net donc, par orthonormalité de la base,\n$$\\langle u(x),x\\rangle=\\sum_{i=1}^n \\lambda_i x_i^2.$$\nSi tous les $\\lambda_i$ sont positifs ou nuls, cette somme est positive ou nulle pour tout $x$, donc $u$ est positif. Si tous les $\\lambda_i$ sont strictement positifs et $x\\ne0$, au moins un coefficient $x_i$ est non nul et le terme correspondant $\\lambda_i x_i^2$ est strictement positif, les autres étant positifs ou nuls ; ainsi $\\langle u(x),x\\rangle>0$ et $u$ est défini positif.\n\nRéciproquement, si $u$ est positif, alors pour chaque vecteur de base $e_i$, qui est unitaire,\n$$\\lambda_i=\\langle u(e_i),e_i\\rangle\\ge0.$$\nSi $u$ est défini positif, alors $\\lambda_i=\\langle u(e_i),e_i\\rangle>0$ pour tout $i$. Le cas matriciel s'en déduit par le Corollaire 4 : si $A=QDQ^\\top$ avec $Q\\in\\mathcal{O}_n(\\mathbb{R})$ et $D=\\mathrm{diag}(\\lambda_1,\\dots,\\lambda_n)$, alors pour $X\\in\\mathbb{R}^n$, en posant $Y=Q^\\top X$ (bijection de $\\mathbb{R}^n$ sur lui-même),\n$$X^\\top AX=X^\\top QDQ^\\top X=Y^\\top DY=\\sum_{i=1}^n \\lambda_i y_i^2.$$\nLes mêmes arguments donnent l'équivalence annoncée."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Critères pratiques et exemples",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 10,
+              "title": "Noyau d'un endomorphisme positif",
+              "content": "Soit $u\\in\\mathcal{S}^+(E)$. Pour tout $x\\in E$, on a l'équivalence\n$$\\langle u(x),x\\rangle=0\\iff u(x)=0.$$\nAinsi le noyau de $u$ est l'ensemble des vecteurs isotropes pour la forme quadratique $x\\mapsto\\langle u(x),x\\rangle$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 10",
+              "content": "L'implication $u(x)=0\\Rightarrow\\langle u(x),x\\rangle=0$ est immédiate. Réciproquement, supposons $\\langle u(x),x\\rangle=0$. Diagonalisons $u$ dans une base orthonormée de vecteurs propres $(e_1,\\dots,e_n)$ : $u(e_i)=\\lambda_i e_i$ avec $\\lambda_i\\ge0$ d'après le Théorème 8. En écrivant $x=\\sum_i x_i e_i$, on a\n$$0=\\langle u(x),x\\rangle=\\sum_{i=1}^n \\lambda_i x_i^2.$$\nChaque terme $\\lambda_i x_i^2$ est positif ou nul ; leur somme est nulle, donc chaque terme est nul. Par conséquent, pour tout $i$, $\\lambda_i x_i=0$ (car si $x_i\\ne0$, alors $\\lambda_i=0$). Ainsi\n$$u(x)=\\sum_{i=1}^n \\lambda_i x_i e_i=0.$$"
+            },
+            {
+              "type": "example",
+              "title": "Critère de positivité en dimension 2",
+              "statement": "Soit $A=\\begin{pmatrix}a&b\\\\ b&c\\end{pmatrix}\\in\\mathcal{S}_2(\\mathbb{R})$. Montrer que\n$$A\\in\\mathcal{S}_2^+(\\mathbb{R})\\iff a\\ge0,\\ c\\ge0,\\ ac-b^2\\ge0,$$\net que\n$$A\\in\\mathcal{S}_2^{++}(\\mathbb{R})\\iff a>0\\ \\text{et}\\ ac-b^2>0.$$",
+              "solution": "Pour $(x,y)\\in\\mathbb{R}^2$, la forme quadratique vaut\n$$q(x,y)=ax^2+2bxy+cy^2.$$\nSupposons $A$ positive. Alors $q(1,0)=a\\ge0$ et $q(0,1)=c\\ge0$. Si $a>0$, on écrit\n$$q(x,y)=a\\left(x+\\frac{b}{a}y\\right)^2+\\frac{ac-b^2}{a}\\,y^2.$$\nEn prenant $x=-b/a$ et $y=1$, on obtient $(ac-b^2)/a\\ge0$, donc $ac-b^2\\ge0$. Si $a=0$, alors $q(x,1)=2bx+c\\ge0$ pour tout $x\\in\\mathbb{R}$, ce qui impose $b=0$, d'où $ac-b^2=0\\ge0$. La condition est donc nécessaire. Réciproquement, si $a\\ge0$, $c\\ge0$ et $ac-b^2\\ge0$, alors si $a>0$ la décomposition en carrés ci-dessus montre $q\\ge0$ ; si $a=0$, alors $b=0$ et $q=cy^2\\ge0$. Donc $A$ est positive.\n\nPour le cas défini positif, si $A\\in\\mathcal{S}_2^{++}(\\mathbb{R})$, alors $a=q(1,0)>0$ et, en prenant encore $x=-b/a$, $y=1$, on obtient $(ac-b^2)/a>0$, donc $ac-b^2>0$. Réciproquement, si $a>0$ et $ac-b^2>0$, la décomposition en carrés montre que $q(x,y)=0$ entraîne $y=0$ puis $x=0$ ; ainsi $q$ est strictement positive sur $\\mathbb{R}^2\\setminus\\{0\\}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Lignes de niveau d'une forme quadratique définie positive en dimension 2",
+              "description": "Les ensembles {x : q(x)=c} pour c>0 sont des ellipses centrées à l'origine ; leurs axes sont portés par les sous-espaces propres de la matrice symétrique associée.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"340\" fill=\"#ffffff\"/>\n  <line x1=\"60\" y1=\"175\" x2=\"580\" y2=\"175\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <line x1=\"320\" y1=\"315\" x2=\"320\" y2=\"30\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <g transform=\"rotate(-25 320 175)\">\n    <ellipse cx=\"320\" cy=\"175\" rx=\"178\" ry=\"94\" fill=\"#eff6ff\" stroke=\"#60a5fa\" stroke-width=\"2\"/>\n    <ellipse cx=\"320\" cy=\"175\" rx=\"128\" ry=\"67.6\" fill=\"none\" stroke=\"#3b82f6\" stroke-width=\"2\"/>\n    <ellipse cx=\"320\" cy=\"175\" rx=\"78\" ry=\"41.2\" fill=\"#bfdbfe\" fill-opacity=\"0.55\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n    <line x1=\"130\" y1=\"175\" x2=\"510\" y2=\"175\" stroke=\"#1e3a8a\" stroke-width=\"1.4\" stroke-dasharray=\"6 5\"/>\n    <line x1=\"320\" y1=\"72\" x2=\"320\" y2=\"278\" stroke=\"#1e3a8a\" stroke-width=\"1.4\" stroke-dasharray=\"6 5\"/>\n  </g>\n  <circle cx=\"320\" cy=\"175\" r=\"4\" fill=\"#111827\"/>\n  <text x=\"328\" y=\"195\" font-family=\"sans-serif\" font-size=\"15\" fill=\"#111827\">0</text>\n  <text x=\"520\" y=\"326\" font-family=\"sans-serif\" font-size=\"14\" fill=\"#475569\">q(x) = c, pour c &gt; 0</text>\n  <text x=\"78\" y=\"325\" font-family=\"sans-serif\" font-size=\"13\" fill=\"#475569\">q(x) = xᵀAx</text>\n</svg>"
+            },
+            {
+              "type": "method",
+              "title": "Étudier la positivité d'une matrice symétrique",
+              "content": "1. Vérifier que la matrice est symétrique (sinon la notion de positivité au sens des endomorphismes autoadjoints ne s'applique pas telle quelle).\n2. En petite dimension, développer directement la forme quadratique et la mettre sous forme de somme de carrés : en dimension $2$, utiliser le critère de l'exemple précédent.\n3. En dimension quelconque, déterminer le polynôme caractéristique, en déduire les valeurs propres (réelles d'après la Proposition 7) et appliquer le Théorème 8.\n4. Se souvenir que la positivité stricte équivaut à l'inversibilité de $u$ jointe à la positivité (toutes les valeurs propres sont alors strictement positives)."
+            },
+            {
+              "type": "warning",
+              "title": "Positif ne signifie pas à coefficients positifs",
+              "content": "Une matrice symétrique dont tous les coefficients sont positifs n'est pas nécessairement positive. Par exemple,\n$$A=\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$$\nest symétrique à coefficients strictement positifs, mais pour $X=(1,-1)^\\top$ on a $X^\\top AX=1-4+1=-2<0$. Ses valeurs propres sont $3$ et $-1$. Inversement, une matrice symétrique positive peut avoir des coefficients hors de la diagonale négatifs, comme $\\begin{pmatrix}2&-1\\\\-1&2\\end{pmatrix}$, dont les valeurs propres sont $1$ et $3$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VII",
+      "title": "Méthodes et exercices",
+      "intro": "Cette dernière partie rassemble les réflexes utiles pour reconnaître et réduire les isométries et les endomorphismes autoadjoints, puis propose des exercices corrigés complets.",
+      "subsections": [
+        {
+          "id": "VII.1",
+          "title": "Méthodes et pièges",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Réduire une isométrie ou un autoadjoint",
+              "content": "**Pour une isométrie en dimension $2$ :** écrire sa matrice dans une base orthonormée directe, vérifier $A^\\top A=I_2$, puis calculer $\\det A$. Si $\\det A=1$, c'est une rotation $R_\\theta$ et on lit $\\cos\\theta,\\sin\\theta$. Si $\\det A=-1$, c'est une réflexion ; son axe est la droite propre pour la valeur propre $1$, obtenue en résolvant $Av=v$.\n\n**Pour une isométrie directe en dimension $3$ :** son axe est $\\ker(u-\\mathrm{Id}_E)$ (une droite si $u\\ne\\mathrm{Id}$). L'angle $\\theta$ vérifie $\\mathrm{tr}(u)=1+2\\cos\\theta$, ce qui donne $\\cos\\theta$ ; le signe de $\\sin\\theta$ ou le calcul de $u$ sur un vecteur orthogonal à l'axe détermine l'orientation de l'angle.\n\n**Pour un endomorphisme autoadjoint :** calculer le polynôme caractéristique, dont les racines sont réelles, puis déterminer une base orthonormée de chaque sous-espace propre (par exemple par Gram-Schmidt). La réunion de ces bases donne une base orthonormée diagonalisante et la matrice de passage associée est orthogonale.\n\n**Pour la positivité :** déterminer le signe des valeurs propres, ou mettre la forme quadratique sous forme de somme de carrés en petite dimension."
+            },
+            {
+              "type": "warning",
+              "title": "Ne pas confondre autoadjoint, symétrique et isométrie",
+              "content": "Un endomorphisme autoadjoint n'est pas nécessairement une isométrie : $\\mathrm{diag}(2,1)$ est autoadjoint mais ne conserve pas la norme. Réciproquement, une isométrie n'est pas nécessairement autoadjointe : si $u^*=u^{-1}$, la condition $u^*=u$ équivaut à $u^2=\\mathrm{Id}_E$, ce qui exclut les rotations d'angle $\\theta\\notin\\pi\\mathbb{Z}$. Enfin, une matrice symétrique réelle n'est pas nécessairement positive : $\\mathrm{diag}(1,-1)$ est symétrique mais ses valeurs propres sont $1$ et $-1$."
+            }
+          ]
+        },
+        {
+          "id": "VII.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Reconnaître une rotation de $\\mathbb{R}^3$",
+              "statement": "On munit $\\mathbb{R}^3$ de son produit scalaire canonique et de son orientation canonique. On considère la matrice\n$$A=\\frac13\\begin{pmatrix}1&2&2\\\\2&1&-2\\\\-2&2&-1\\end{pmatrix}.$$\n1. Montrer que $A\\in\\mathcal{SO}_3(\\mathbb{R})$.\n2. Déterminer l'axe de la rotation $u$ canoniquement associée à $A$.\n3. Déterminer une mesure de son angle $\\theta$.",
+              "solution": "1. Calculons $A^\\top A$. On vérifie que les colonnes de $A$ sont orthonormées : en notant $C_1=\\frac13(1,2,-2)$,\n$$C_2=\\frac13(2,1,2),\\qquad C_3=\\frac13(2,-2,-1),$$\non a $\\|C_i\\|^2=1$ pour $i=1,2,3$, $C_1\\cdot C_2=(2+2-4)/9=0$, $C_1\\cdot C_3=(2-4+2)/9=0$ et $C_2\\cdot C_3=(4-2-2)/9=0$. Ainsi $A^\\top A=I_3$ et $A\\in\\mathcal{O}_3(\\mathbb{R})$. De plus,\n$$\\det(A)=\\det\\begin{pmatrix}C_1&C_2&C_3\\end{pmatrix}=\\frac1{27}(6,-6,-3)\\cdot(2,-2,-1)=\\frac{12+12+3}{27}=1,$$\ncar $C_1\\times C_2$ dans $\\mathbb{R}^3$ vaut $\\frac19(6,-6,-3)$. Donc $A\\in\\mathcal{SO}_3(\\mathbb{R})$.\n\n2. D'après le Théorème 5, $u$ est une rotation dont l'axe (si $u\\ne\\mathrm{Id}$) est $\\ker(u-\\mathrm{Id})$. Or $X=(x,y,z)^\\top$ appartient à $\\ker(A-I_3)$ si et seulement si\n$$\\begin{cases}-2x+2y+2z=0\\\\ 2x-2y-2z=0\\\\ -2x+2y-4z=0\\end{cases}\\iff\\begin{cases}-x+y+z=0\\\\ -x+y-2z=0\\end{cases}\\iff z=0,\\ x=y.$$\nL'axe est donc la droite $\\mathbb{R}(1,1,0)$.\n\n3. Dans une base orthonormée directe adaptée à la décomposition $\\mathbb{R}^3=\\mathbb{R}e_1\\oplus e_1^\\perp$, la matrice de $u$ est $\\mathrm{diag}(1,R_\\theta)$. La trace est donc\n$$\\mathrm{tr}(u)=1+2\\cos\\theta.$$\nOr, en lisant la diagonale de $A$, $\\mathrm{tr}(u)=\\frac13(1+1-1)=\\frac13$. Ainsi\n$$\\cos\\theta=\\frac{\\mathrm{tr}(u)-1}{2}=\\frac{\\frac13-1}{2}=-\\frac13.$$\nL'angle non orienté est donc $\\theta=\\arccos(-1/3)\\in\\,]0,\\pi]$. On peut vérifier que $u\\ne\\mathrm{Id}$, donc l'axe trouvé est bien l'unique droite fixée point par point et l'angle est déterminé."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Diagonalisation orthogonale et positivité",
+              "statement": "Soit $a\\in\\mathbb{R}$ et\n$$A_a=\\begin{pmatrix}1&a&a\\\\ a&1&a\\\\ a&a&1\\end{pmatrix}\\in\\mathcal{M}_3(\\mathbb{R}).$$\n1. Justifier que $A_a$ est symétrique et déterminer une base orthonormée de $\\mathbb{R}^3$ qui la diagonalise.\n2. En déduire une condition nécessaire et suffisante sur $a$ pour que $A_a$ soit positive, puis pour qu'elle soit définie positive.\n3. Pour quelles valeurs de $a$ la matrice $A_a$ est-elle positive sans être définie positive ?",
+              "solution": "1. La matrice $A_a$ est symétrique réelle. Posons\n$$u_1=\\frac1{\\sqrt3}(1,1,1),\\qquad u_2=\\frac1{\\sqrt2}(1,-1,0),\\qquad u_3=\\frac1{\\sqrt6}(1,1,-2).$$\nCes trois vecteurs sont unitaires et deux à deux orthogonaux : ils forment une base orthonormée de $\\mathbb{R}^3$. De plus,\n$$A_a u_1=(1+2a)u_1,$$\net pour $x=(x,y,z)$ tel que $x+y+z=0$, on a\n$$A_a\\begin{pmatrix}x\\\\y\\\\z\\end{pmatrix}=\\begin{pmatrix}(1-a)x+a(x+y+z)\\\\ (1-a)y+a(x+y+z)\\\\ (1-a)z+a(x+y+z)\\end{pmatrix}=(1-a)\\begin{pmatrix}x\\\\y\\\\z\\end{pmatrix}.$$\nComme $u_2$ et $u_3$ appartiennent au plan $x+y+z=0$, ils sont vecteurs propres pour la valeur propre $1-a$. Ainsi, dans la base orthonormée $(u_1,u_2,u_3)$,\n$$A_a\\sim \\mathrm{diag}(1+2a,\\ 1-a,\\ 1-a).$$\n\n2. D'après le Théorème 8, $A_a$ est positive si et seulement si $1+2a\\ge0$ et $1-a\\ge0$, soit\n$$-\\frac12\\le a\\le1.$$\nElle est définie positive si et seulement si $1+2a>0$ et $1-a>0$, soit\n$$-\\frac12<a<1.$$\n\n3. D'après ce qui précède, $A_a$ est positive sans être définie positive si et seulement si $a\\in[-1/2,1]$ et au moins une des inégalités $1+2a\\ge0$, $1-a\\ge0$ est une égalité. Cela donne exactement\n$$a=-\\frac12\\qquad\\text{ou}\\qquad a=1.$$\nDans ces deux cas, au moins une valeur propre de $A_a$ est nulle (pour $a=-1/2$ : $0,3/2,3/2$ ; pour $a=1$ : $3,0,0$), donc $A_a$ n'est pas inversible : elle est positive mais non définie positive."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

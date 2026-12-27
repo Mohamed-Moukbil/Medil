@@ -13,6 +13,10 @@ import {
 } from "@/lib/content/informatique-mpsi-pcsi";
 import { MATHS_LIBRARY_CHAPTERS } from "@/lib/content/maths-commun-library";
 import {
+  MATHS_MP_COURSE_PATH,
+  MATHS_MP_LIBRARY_CHAPTERS,
+} from "@/lib/content/maths-mp-library";
+import {
   MATHS_PCSI_COURSE_PATH,
   MATHS_PCSI_LIBRARY_CHAPTERS,
 } from "@/lib/content/maths-pcsi-library";
@@ -127,6 +131,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...MATHS_PCSI_LIBRARY_CHAPTERS.map((chapter) =>
       page(`${baseUrl}${MATHS_PCSI_COURSE_PATH}/${chapter.id}`, {
         lastModified: new Date("2026-12-10"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${MATHS_MP_COURSE_PATH}`, {
+      lastModified: new Date("2026-12-26"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...MATHS_MP_LIBRARY_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${MATHS_MP_COURSE_PATH}/${chapter.id}`, {
+        lastModified: new Date("2026-12-26"),
         changeFrequency: "monthly",
         priority: 0.7,
       }),

@@ -1,0 +1,539 @@
+{
+  "introduction": "Les séries entières sont les séries de fonctions les plus régulières de l'analyse : leur domaine de convergence est un disque (ou un intervalle) ouvert de centre $0$, sur lequel la somme est indéfiniment dérivable et calculable par dérivation terme à terme. Ce chapitre établit le lemme d'Abel et la notion de rayon de convergence, étudie les opérations algébriques (somme et produit de Cauchy), la continuité et le théorème d'Abel radial, puis la régularité $\\mathcal{C}^\\infty$ de la somme. Il se conclut par les développements en série entière usuels — exponentielle, fonctions trigonométriques et hyperboliques, logarithme, arctangente et binôme généralisé — et par leur obtention via les équations différentielles linéaires.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Rayon de convergence",
+      "intro": "Avant de parler de somme, il faut déterminer le domaine sur lequel une série entière converge. Le lemme d'Abel met en évidence le caractère radié de ce domaine : soit tout le plan complexe, soit un disque ouvert de centre $0$ (éventuellement dégénéré en $\\{0\\}$).",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Séries entières et lemme d'Abel",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Série entière",
+              "content": "On appelle **série entière** toute série de fonctions de la forme\n$$\\sum_{n\\ge 0} a_n z^n,$$\noù $(a_n)_{n\\ge 0}$ est une suite de nombres complexes (ou réels) et $z$ une variable complexe (ou réelle). Les nombres $a_n$ sont les **coefficients** de la série entière ; la série est dite de la variable complexe ou de la variable réelle selon le corpus choisi."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Lemme d'Abel",
+              "content": "Soit $(a_n)_{n\\ge 0}$ une suite de nombres complexes et $z_0\\in\\mathbb{C}^*$. Si la suite $(a_n z_0^n)_{n\\ge 0}$ est bornée, alors pour tout $z\\in\\mathbb{C}$ tel que $|z|<|z_0|$, la série $\\sum_{n\\ge 0} a_n z^n$ converge absolument."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Supposons qu'il existe $M\\ge 0$ tel que $|a_n z_0^n|\\le M$ pour tout $n\\in\\mathbb{N}$. Soit $z\\in\\mathbb{C}$ avec $|z|<|z_0|$ et posons $q=\\dfrac{|z|}{|z_0|}\\in[0,1[$. Alors, pour tout $n$,\n$$|a_n z^n|=|a_n z_0^n|\\left(\\frac{|z|}{|z_0|}\\right)^n\\le M q^n.$$\nLa série géométrique $\\sum q^n$ est convergente, donc la série $\\sum a_n z^n$ est absolument convergente par comparaison."
+            },
+            {
+              "type": "example",
+              "title": "Rayon de la série géométrique",
+              "statement": "Déterminer le domaine de convergence absolue de la série entière $\\sum_{n\\ge 0} z^n$, puis celui de $\\sum_{n\\ge 0} z^n/n!$.",
+              "solution": "Pour la première série, les coefficients sont $a_n=1$. Si $|z|<1$, la série géométrique converge absolument ; si $|z|\\ge 1$, le terme général $z^n$ ne tend pas vers $0$, donc il y a divergence grossière. Le domaine de convergence absolue est le disque ouvert $D(0,1)$.\n\nPour la seconde, $a_n=1/n!$ et\n$$\\left|\\frac{a_{n+1}}{a_n}\\right|=\\frac{1}{n+1}\\longrightarrow 0.$$\nPour tout $z\\in\\mathbb{C}$, la règle du quotient appliquée aux modules donne la convergence absolue (on peut aussi majorer $|z|^n/n!\\le |z|^n$ si $|z|$ est petit, mais le quotient montre la convergence pour tout $z$). Le domaine de convergence absolue est donc $\\mathbb{C}$ tout entier."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Rayon de convergence et domaine de convergence",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Rayon de convergence",
+              "content": "Pour une série entière $\\sum a_n z^n$, on appelle **rayon de convergence** le nombre\n$$R=\\sup\\left\\{\\,r\\in\\mathbb{R}_+\\ \\middle|\\ (a_n r^n)_{n\\ge 0}\\text{ est bornée}\\,\\right\\}\\in[0,+\\infty].$$\nL'ensemble sous le supremum est non vide car il contient $0$ (la suite $(a_n0^n)$ est nulle sauf éventuellement en $n=0$, donc bornée). On convient que $\\sup\\mathbb{R}_+=+\\infty$ et que, si la série entière est nulle, $R=+\\infty$."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Convergence dans le disque ouvert et divergence à l'extérieur",
+              "content": "Soit $\\sum a_n z^n$ une série entière de rayon de convergence $R$.\n- Pour tout $z\\in\\mathbb{C}$ tel que $|z|<R$, la série $\\sum a_n z^n$ converge absolument.\n- Pour tout $z\\in\\mathbb{C}$ tel que $|z|>R$, la suite $(a_n z^n)$ n'est pas bornée, donc la série $\\sum a_n z^n$ diverge grossièrement (son terme général ne tend pas vers $0$).\n- En particulier, si $R=+\\infty$, la série converge absolument pour tout $z\\in\\mathbb{C}$ ; si $R=0$, elle ne converge que pour $z=0$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Soit $z\\in\\mathbb{C}$ avec $|z|<R$. Par définition du supremum, il existe $s>|z|$ tel que $(a_n s^n)$ soit bornée (si $R<+\\infty$, on peut prendre $s\\in]|z|,R[$ ; si $R=+\\infty$, n'importe quel $s>|z|$ convient car $s$ appartient à l'ensemble de définition). Fixons un tel $s$ et $M\\ge 0$ tel que $|a_n s^n|\\le M$ pour tout $n$. Alors\n$$|a_n z^n|=|a_n s^n|\\left(\\frac{|z|}{s}\\right)^n\\le M\\left(\\frac{|z|}{s}\\right)^n,$$\net la série géométrique de raison $|z|/s<1$ converge. La série $\\sum a_n z^n$ converge donc absolument.\n\nSi $|z|>R$, la suite $(a_n z^n)$ ne peut pas être bornée : sinon $z$ appartiendrait à l'ensemble de définition du rayon, ce qui donnerait $|z|\\le R$. Ainsi $a_n z^n\\not\\to 0$, et la série diverge grossièrement. Les cas particuliers $R=+\\infty$ et $R=0$ en découlent immédiatement."
+            },
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Disque et intervalle ouverts de convergence",
+              "content": "Le **disque ouvert de convergence** de $\\sum a_n z^n$ est $D(0,R)=\\{z\\in\\mathbb{C}:|z|<R\\}$. Lorsque les coefficients sont réels et que l'on étudie la variable réelle, l'**intervalle ouvert de convergence** est $]-R,R[$. Sur le cercle $|z|=R$ (ou aux bornes $\\pm R$), le théorème précédent ne dit rien : la nature de la série dépend des coefficients."
+            },
+            {
+              "type": "illustration",
+              "caption": "Disque ouvert de convergence et cercle frontière",
+              "description": "Disque de centre 0 et de rayon R dans le plan complexe : convergence absolue à l'intérieur, divergence grossière à l'extérieur, comportement indéterminé sur le cercle frontière.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#ffffff\"/>\n  <line x1=\"70\" y1=\"180\" x2=\"580\" y2=\"180\" stroke=\"#64748b\" stroke-width=\"1.3\"/>\n  <line x1=\"320\" y1=\"20\" x2=\"320\" y2=\"340\" stroke=\"#64748b\" stroke-width=\"1.3\"/>\n  <polygon points=\"580,180 570,176 570,184\" fill=\"#64748b\"/>\n  <polygon points=\"320,20 316,30 324,30\" fill=\"#64748b\"/>\n  <text x=\"584\" y=\"184\" font-size=\"15\" fill=\"#334155\">Re</text>\n  <text x=\"326\" y=\"30\" font-size=\"15\" fill=\"#334155\">Im</text>\n  <circle cx=\"320\" cy=\"180\" r=\"120\" fill=\"#3b82f6\" fill-opacity=\"0.18\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/>\n  <circle cx=\"320\" cy=\"180\" r=\"72\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"1.8\" stroke-dasharray=\"6 5\"/>\n  <circle cx=\"320\" cy=\"180\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"305\" y=\"200\" font-size=\"14\" fill=\"#0f172a\">0</text>\n  <line x1=\"320\" y1=\"180\" x2=\"405\" y2=\"95\" stroke=\"#b91c1c\" stroke-width=\"1.8\"/>\n  <text x=\"368\" y=\"126\" font-size=\"14\" fill=\"#b91c1c\">R</text>\n  <text x=\"412\" y=\"88\" font-size=\"13\" fill=\"#b91c1c\">|z| = R</text>\n  <text x=\"330\" y=\"150\" font-size=\"13\" fill=\"#0f766e\">|z| &lt; R</text>\n  <text x=\"462\" y=\"122\" font-size=\"13\" fill=\"#1d4ed8\">convergence absolue</text>\n  <text x=\"430\" y=\"146\" font-size=\"13\" fill=\"#1d4ed8\">dans le disque ouvert</text>\n  <text x=\"470\" y=\"286\" font-size=\"13\" fill=\"#475569\">|z| &gt; R : divergence grossière</text>\n  <text x=\"100\" y=\"310\" font-size=\"13\" fill=\"#7c2d12\">|z| = R : cas par cas</text>\n  <circle cx=\"320\" cy=\"60\" r=\"4.5\" fill=\"#b91c1c\"/>\n  <circle cx=\"235\" cy=\"265\" r=\"4.5\" fill=\"#475569\"/>\n</svg>"
+            },
+            {
+              "type": "example",
+              "title": "Étude au bord de la série géométrique",
+              "statement": "Pour la série $\\sum z^n$, le rayon vaut $1$. Que se passe-t-il sur le cercle $|z|=1$ ?",
+              "solution": "Pour $|z|=1$, on a $|z^n|=1$ pour tout $n$, donc le terme général ne tend pas vers $0$ : la série diverge grossièrement en tout point du cercle unité. En revanche, pour la série $\\sum z^n/n^2$, on a convergence absolue au bord car $|z^n/n^2|=1/n^2$ est sommable, ce qui montre que le comportement sur le cercle frontière dépend bien des coefficients."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Calcul pratique du rayon de convergence",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Règle de la racine",
+              "content": "Soit $\\sum a_n z^n$ une série entière et supposons que $\\ell=\\lim_{n\\to+\\infty}|a_n|^{1/n}$ existe dans $[0,+\\infty]$. Alors\n$$R=\\begin{cases}+\\infty & \\text{si }\\ell=0,\\\\ \\dfrac{1}{\\ell} & \\text{si }0<\\ell<+\\infty,\\\\ 0 & \\text{si }\\ell=+\\infty.\\end{cases}$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Raisonnons par encadrement de l'ensemble de définition du rayon.\n- Si $\\ell=0$, soit $r>0$. Il existe $N$ tel que, pour $n\\ge N$, $|a_n|^{1/n}\\le \\frac{1}{2r}$, d'où $|a_n|r^n\\le (1/2)^n$. La suite $(a_n r^n)$ est donc bornée. Comme $r>0$ est arbitraire, $R=+\\infty$.\n- Si $0<\\ell<+\\infty$, soit $r\\in]0,1/\\ell[$. Choisissons $\\varepsilon>0$ tel que $(\\ell+\\varepsilon)r<1$. Pour $n$ assez grand, $|a_n|^{1/n}\\le\\ell+\\varepsilon$, donc $|a_n|r^n\\le((\\ell+\\varepsilon)r)^n\\to 0$. Ainsi $r$ appartient à l'ensemble de définition et $R\\ge r$ pour tout $r<1/\\ell$, d'où $R\\ge 1/\\ell$. Si maintenant $r>1/\\ell$, prenons $c\\in]1/r,\\ell[$. Pour $n$ assez grand, $|a_n|^{1/n}\\ge c$, donc $|a_n|r^n\\ge(cr)^n\\to+\\infty$. La suite $(a_n r^n)$ n'est pas bornée ; ainsi $r$ n'appartient pas à l'ensemble de définition pour tout $r>1/\\ell$, d'où $R\\le 1/\\ell$. On conclut $R=1/\\ell$.\n- Si $\\ell=+\\infty$, pour tout $r>0$, on a $|a_n|^{1/n}\\ge 2/r$ pour $n$ assez grand, donc $|a_n|r^n\\ge 2^n$, suite non bornée. Aucun $r>0$ n'appartient à l'ensemble de définition, donc $R=0$."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Règle du quotient",
+              "content": "Soit $\\sum a_n z^n$ une série entière telle que $a_n\\neq 0$ pour tout $n$ assez grand et que\n$$L=\\lim_{n\\to+\\infty}\\left|\\frac{a_{n+1}}{a_n}\\right|$$\nexiste dans $[0,+\\infty]$. Alors $R=1/L$, avec les conventions $1/0=+\\infty$ et $1/(+\\infty)=0$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Soit $r>0$. La règle de d'Alembert appliquée à la série $\\sum |a_n|r^n$ porte sur le rapport\n$$\\left|\\frac{a_{n+1}r^{n+1}}{a_nr^n}\\right|=\\left|\\frac{a_{n+1}}{a_n}\\right|r\\longrightarrow Lr.$$\n- Si $Lr<1$, la série $\\sum |a_n|r^n$ converge, donc $(a_n r^n)$ est bornée et $r$ appartient à l'ensemble de définition de $R$.\n- Si $Lr>1$, alors $|a_n|r^n$ tend vers $+\\infty$ (les termes finissent par croître en module), donc $r$ n'appartient pas à l'ensemble de définition.\nOn en déduit que $R$ est la borne supérieure des $r>0$ tels que $Lr<1$.\n- Si $0<L<+\\infty$, cette borne vaut $1/L$.\n- Si $L=0$, on a $Lr<1$ pour tout $r>0$, donc $R=+\\infty$.\n- Si $L=+\\infty$, on a $Lr>1$ pour tout $r>0$, donc $R=0$."
+            },
+            {
+              "type": "method",
+              "title": "Déterminer le rayon de convergence",
+              "content": "On applique dans l'ordre :\n1. la règle de la racine ou du quotient lorsque les limites existent, en travaillant sur les modules ;\n2. à défaut, la définition $R=\\sup\\{r\\ge 0:(a_nr^n)\\text{ bornée}\\}$ en majorant $|a_n|$ pour $r$ petit et en exhibant une sous-suite de $|a_n|r^n$ non bornée pour $r$ grand ;\n3. pour une série lacunaire (coefficients nuls sur une infinité d'indices), on revient à la définition ou on regroupe les termes en une nouvelle variable."
+            },
+            {
+              "type": "warning",
+              "title": "La règle du quotient peut échouer",
+              "content": "Lorsque $|a_{n+1}/a_n|$ n'admet pas de limite, la règle du quotient ne s'applique pas. Par exemple, pour $a_n=1$ si $n$ est pair et $a_n=2$ si $n$ est impair, le quotient vaut $2$ ou $1/2$ selon la parité ; le rayon vaut pourtant $1$, car $1\\le |a_n|^{1/n}\\le 2^{1/n}\\to 1$."
+            },
+            {
+              "type": "example",
+              "title": "Rayon d'une série lacunaire",
+              "statement": "Déterminer le rayon de convergence de $\\sum_{n\\ge 0} z^{2n}$ et de $\\sum_{n\\ge 0} 2^{-n}z^{3n}$.",
+              "solution": "Pour $\\sum z^{2n}$, posons $w=z^2$. La série $\\sum w^n$ a pour rayon $1$, donc la série converge absolument si $|z|^2<1$, soit $|z|<1$, et diverge grossièrement si $|z|^2>1$. Le rayon est $R=1$. De même, $\\sum 2^{-n}z^{3n}=\\sum (z^3/2)^n$ converge absolument si $|z|^3<2$, soit $|z|<2^{1/3}$, donc $R=2^{1/3}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Opérations sur les séries entières",
+      "intro": "Les séries entières se manipulent comme des séries de nombres : on peut les additionner, les multiplier par un scalaire et former leur produit de Cauchy. Le point délicat est de contrôler le rayon de convergence des séries obtenues.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Somme et produit de Cauchy",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Produit de Cauchy de deux séries entières",
+              "content": "Soient $\\sum a_n z^n$ et $\\sum b_n z^n$ deux séries entières. Leur **produit de Cauchy** est la série entière $\\sum c_n z^n$ de coefficients\n$$c_n=\\sum_{k=0}^{n} a_k b_{n-k}\\qquad (n\\ge 0).$$"
+            },
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Produit de Cauchy de deux séries absolument convergentes",
+              "content": "Soient $\\sum a_n z^n$ et $\\sum b_n z^n$ deux séries entières de rayons de convergence respectifs $R_1$ et $R_2$. Pour tout $z\\in\\mathbb{C}$ tel que $|z|<\\min(R_1,R_2)$, les séries $\\sum a_n z^n$ et $\\sum b_n z^n$ sont absolument convergentes et\n$$\\left(\\sum_{n=0}^{+\\infty} a_n z^n\\right)\\left(\\sum_{n=0}^{+\\infty} b_n z^n\\right)=\\sum_{n=0}^{+\\infty} c_n z^n,$$\noù $c_n=\\sum_{k=0}^{n}a_k b_{n-k}$. De plus, la série $\\sum c_n z^n$ est absolument convergente pour $|z|<\\min(R_1,R_2)$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "Fixons $z\\in\\mathbb{C}$ avec $|z|<\\min(R_1,R_2)$. Par le théorème 2, les séries $\\sum a_n z^n$ et $\\sum b_n z^n$ sont absolument convergentes. Pour tout $N\\ge 0$,\n$$\\left(\\sum_{k=0}^{N} a_k z^k\\right)\\left(\\sum_{m=0}^{N} b_m z^m\\right)=\\sum_{n=0}^{2N}\\left(\\sum_{\\substack{k+m=n\\\\0\\le k,m\\le N}} a_k z^k b_m z^m\\right).$$\nLorsque $N\\to+\\infty$, le membre de gauche tend vers le produit des sommes. Dans le membre de droite, pour $n\\le N$, la somme intérieure est exactement $c_n z^n$, et pour $N<n\\le 2N$ elle ne contient qu'une partie des termes. On peut donc écrire le membre de droite comme $\\sum_{n=0}^{N}c_n z^n+R_N$, où $R_N$ regroupe les termes d'indices $k+m>N$ avec $k,m\\le N$. Or\n$$|R_N|\\le \\sum_{\\substack{k,m\\ge 0\\\\k+m>N}}|a_k z^k|\\,|b_m z^m|\\le \\left(\\sum_{k>N/2}|a_k z^k|\\right)\\left(\\sum_{m\\ge 0}|b_m z^m|\\right)+\\left(\\sum_{k\\ge 0}|a_k z^k|\\right)\\left(\\sum_{m>N/2}|b_m z^m|\\right),$$\net les deux membres tendent vers $0$ lorsque $N\\to+\\infty$ par convergence absolue. Ainsi $\\sum_{n\\ge 0}c_n z^n$ converge et sa somme est le produit des sommes. Enfin,\n$$\\sum_{n=0}^{N}|c_n z^n|\\le \\sum_{n=0}^{N}\\sum_{k=0}^{n}|a_k z^k|\\,|b_{n-k}z^{n-k}|\\le \\left(\\sum_{k\\ge 0}|a_k z^k|\\right)\\left(\\sum_{m\\ge 0}|b_m z^m|\\right),$$\nbornée indépendamment de $N$, donc la série $\\sum c_n z^n$ est absolument convergente."
+            },
+            {
+              "type": "example",
+              "title": "Produit de deux séries exponentielles",
+              "statement": "On note $E(z)=\\sum_{n=0}^{+\\infty}z^n/n!$. En utilisant le produit de Cauchy, montrer que $E(z)E(w)=E(z+w)$ pour tous $z,w\\in\\mathbb{C}$.",
+              "solution": "Les séries $\\sum z^n/n!$ et $\\sum w^n/n!$ convergent absolument pour tous $z,w$. Le coefficient d'indice $n$ de leur produit de Cauchy est\n$$c_n=\\sum_{k=0}^{n}\\frac{z^k}{k!}\\frac{w^{n-k}}{(n-k)!}=\\frac{1}{n!}\\sum_{k=0}^{n}\\binom{n}{k}z^k w^{n-k}=\\frac{(z+w)^n}{n!}$$\npar la formule du binôme. Donc $E(z)E(w)=\\sum_{n\\ge 0}(z+w)^n/n!=E(z+w)$."
+            },
+            {
+              "type": "remark",
+              "title": "Produit et rayon de convergence",
+              "content": "Le théorème 3 montre que le rayon du produit de Cauchy est supérieur ou égal à $\\min(R_1,R_2)$. Il peut être strictement supérieur, comme le montre l'identité $\\frac{1}{1-z}(1-z)=1$ : les deux facteurs ont pour rayon $1$, mais le produit est la série constante de rayon $+\\infty$."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Rayon de la somme et du produit",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Rayon de la somme et du produit",
+              "content": "Soient $\\sum a_n z^n$ et $\\sum b_n z^n$ de rayons de convergence $R_1$ et $R_2$, de somme $A(z)$ et $B(z)$ sur leurs disques de convergence.\n1. La série somme $\\sum(a_n+b_n)z^n$ a un rayon $R_{A+B}\\ge\\min(R_1,R_2)$ ; si $R_1\\neq R_2$, alors $R_{A+B}=\\min(R_1,R_2)$.\n2. La série produit $\\sum c_n z^n$ a un rayon $R_{AB}\\ge\\min(R_1,R_2)$ et, pour $|z|<\\min(R_1,R_2)$, sa somme vaut $A(z)B(z)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "1. Si $0\\le r<\\min(R_1,R_2)$, alors les suites $(a_n r^n)$ et $(b_n r^n)$ sont bornées, donc $(a_n+b_n)r^n$ est bornée. Ainsi $r$ appartient à l'ensemble de définition du rayon de la somme, d'où $R_{A+B}\\ge\\min(R_1,R_2)$.\n\nSupposons $R_1<R_2$ et montrons $R_{A+B}\\le R_1$. Sinon, il existe $r$ tel que $R_1<r<\\min(R_2,R_{A+B})$. Pour ce réel $r$, les séries $\\sum(a_n+b_n)r^n$ et $\\sum b_n r^n$ convergent absolument (car $r<R_{A+B}$ et $r<R_2$). Leur différence, qui est $\\sum a_n r^n$, converge alors absolument, ce qui contredit $r>R_1$. Donc $R_{A+B}=R_1=\\min(R_1,R_2)$.\n\n2. Le théorème 3 fournit directement l'inégalité sur le rayon et l'égalité des sommes sur le disque commun."
+            },
+            {
+              "type": "method",
+              "title": "Calculer la somme d'une série entière",
+              "content": "Pour calculer $\\sum_{n\\ge 0} a_n x^n$ sur son intervalle ouvert de convergence :\n1. reconnaître une série géométrique, l'exponentielle, un développement usuel ou une combinaison linéaire de ceux-ci ;\n2. si les coefficients contiennent $n$ ou $1/(n+1)$, dériver ou intégrer terme à terme une série connue (théorème 6) ;\n3. vérifier systématiquement le rayon avant d'écrire l'égalité, et ne jamais utiliser la dérivation pour $|x|$ supérieur ou égal au rayon sans justification supplémentaire."
+            },
+            {
+              "type": "warning",
+              "title": "Deux pièges classiques sur les opérations",
+              "content": "- Lorsque $R_1=R_2$, le rayon de la somme peut être strictement supérieur au rayon commun : $\\frac{1}{1-z}+(-\\frac{1}{1-z}+1)=1$.\n- Le produit de deux séries de rayon $1$ peut avoir un rayon infini. Il ne faut donc pas écrire $R_{AB}=\\min(R_1,R_2)$ sans hypothèse supplémentaire."
+            },
+            {
+              "type": "example",
+              "title": "Somme de deux séries de rayons différents",
+              "statement": "Déterminer le rayon de $\\sum_{n\\ge 0}\\left(1+\\frac{1}{n!}\\right)z^n$.",
+              "solution": "La série $\\sum z^n$ a pour rayon $1$ et la série $\\sum z^n/n!$ a pour rayon $+\\infty$. Les rayons sont différents, donc la série somme a pour rayon $\\min(1,+\\infty)=1$. Sur $|z|<1$, sa somme vaut $\\frac{1}{1-z}+e^z$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Continuité de la somme",
+      "intro": "La convergence d'une série entière est en réalité normale sur tout compact strictement contenu dans son disque ouvert de convergence. Cette propriété renforce la convergence ponctuelle et permet d'étudier la continuité de la somme, y compris au bord réel par le théorème d'Abel radial.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Convergence normale et continuité",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Convergence normale sur les compacts du disque",
+              "content": "Soit $\\sum a_n z^n$ une série entière de rayon de convergence $R$. Pour tout réel $r$ tel que $0\\le r<R$, la série de fonctions $\\sum a_n z^n$ converge normalement sur le disque fermé $D(0,r)=\\{z\\in\\mathbb{C}:|z|\\le r\\}$, c'est-à-dire que\n$$\\sum_{n=0}^{+\\infty}\\sup_{|z|\\le r}|a_n z^n|<+\\infty.$$\nEn particulier, pour tout $r\\in]0,R[$, la série converge normalement sur le segment $[-r,r]$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "Soit $r<R$. Si $R>0$, choisissons $s$ tel que $r<s<R$ (ou $s=r+1$ si $R=+\\infty$). Par définition du rayon, la suite $(a_n s^n)$ est bornée : il existe $M\\ge 0$ tel que $|a_n s^n|\\le M$ pour tout $n$. Pour tout $z$ avec $|z|\\le r$,\n$$|a_n z^n|\\le |a_n|r^n\\le M\\left(\\frac{r}{s}\\right)^n.$$\nLa série géométrique $\\sum(r/s)^n$ converge car $r/s<1$, donc $\\sum\\sup_{|z|\\le r}|a_n z^n|\\le M\\sum(r/s)^n<+\\infty$. Si $r=0$, le résultat est immédiat. Le cas du segment $[-r,r]$ est un cas particulier du disque fermé."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Continuité de la somme sur le disque ouvert",
+              "content": "La somme $S(z)=\\sum_{n=0}^{+\\infty}a_n z^n$ d'une série entière de rayon $R>0$ est continue sur le disque ouvert $D(0,R)$. Sur la variable réelle, la fonction $S:x\\mapsto\\sum_{n=0}^{+\\infty}a_nx^n$ est continue sur $]-R,R[$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "Soit $z_0\\in D(0,R)$. Choisissons $r$ tel que $|z_0|<r<R$. Par le théorème 4, la série de fonctions continues $\\sum a_n z^n$ converge normalement, donc uniformément, sur le disque fermé $D(0,r)$ qui contient un voisinage de $z_0$. La limite uniforme de fonctions continues sur $D(0,r)$ est continue sur $D(0,r)$ ; en particulier elle est continue en $z_0$. Comme $z_0$ est arbitraire dans $D(0,R)$, la somme est continue sur $D(0,R)$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Convergence normale sur tout compact intérieur",
+              "description": "Intervalle de convergence ouvert ]−R, R[ et segment compact [−r, r] strictement intérieur sur lequel la série converge normalement.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" width=\"640\" height=\"300\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"300\" fill=\"#ffffff\"/>\n  <line x1=\"40\" y1=\"170\" x2=\"600\" y2=\"170\" stroke=\"#334155\" stroke-width=\"1.4\"/>\n  <line x1=\"70\" y1=\"70\" x2=\"70\" y2=\"250\" stroke=\"#334155\" stroke-width=\"0\"/>\n  <rect x=\"110\" y=\"128\" width=\"420\" height=\"84\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <rect x=\"175\" y=\"140\" width=\"290\" height=\"60\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <rect x=\"225\" y=\"149\" width=\"190\" height=\"42\" rx=\"5\" fill=\"#93c5fd\" stroke=\"#1e40af\" stroke-width=\"2\"/>\n  <circle cx=\"110\" cy=\"170\" r=\"4\" fill=\"#b91c1c\"/>\n  <circle cx=\"530\" cy=\"170\" r=\"4\" fill=\"#b91c1c\"/>\n  <text x=\"86\" y=\"112\" font-size=\"14\" fill=\"#b91c1c\">−R</text>\n  <text x=\"514\" y=\"112\" font-size=\"14\" fill=\"#b91c1c\">R</text>\n  <text x=\"290\" y=\"92\" font-size=\"14\" fill=\"#1e3a8a\">convergence normale sur [−r, r]</text>\n  <line x1=\"225\" y1=\"191\" x2=\"225\" y2=\"226\" stroke=\"#1e40af\" stroke-width=\"1.2\"/>\n  <line x1=\"415\" y1=\"191\" x2=\"415\" y2=\"226\" stroke=\"#1e40af\" stroke-width=\"1.2\"/>\n  <text x=\"200\" y=\"244\" font-size=\"14\" fill=\"#1e40af\">−r</text>\n  <text x=\"408\" y=\"244\" font-size=\"14\" fill=\"#1e40af\">r</text>\n  <text x=\"290\" y=\"276\" font-size=\"13\" fill=\"#475569\">0 &lt; r &lt; R : le compact [−r, r] est contenu dans ]−R, R[</text>\n  <text x=\"448\" y=\"198\" font-size=\"13\" fill=\"#334155\">rayon R</text>\n</svg>"
+            },
+            {
+              "type": "example",
+              "title": "Continuité de la somme géométrique",
+              "statement": "Retrouver la continuité de $S(x)=1/(1-x)$ sur $]-1,1[$ et discuter le comportement en $1$.",
+              "solution": "La série $\\sum x^n$ a pour rayon $1$ ; le corollaire 1 redonne la continuité de $x\\mapsto 1/(1-x)$ sur $]-1,1[$. En $x=1$, la série diverge et $1/(1-x)$ tend vers $+\\infty$ quand $x\\to 1^-$ : il y a bien divergence. En $x=-1$, la série $\\sum(-1)^n$ diverge grossièrement."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Théorème d'Abel radial",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Théorème d'Abel radial",
+              "content": "Soit $\\sum a_n x^n$ une série entière de la variable réelle, de rayon de convergence $R\\in]0,+\\infty[$. Si la série numérique $\\sum a_n R^n$ est convergente, alors\n$$\\lim_{\\substack{x\\to R\\\\x<R}}\\sum_{n=0}^{+\\infty}a_nx^n=\\sum_{n=0}^{+\\infty}a_nR^n.$$\nAutrement dit, la somme de la série entière admet une limite à gauche en $R$, égale à la somme de la série au bord."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "Posons $b_n=a_nR^n$ et $S_n=\\sum_{k=0}^{n}b_k$. Par hypothèse, $S_n$ converge vers $S=\\sum_{n=0}^{+\\infty}b_n$. Pour $x\\in[0,R[$, posons $t=x/R\\in[0,1[$. En utilisant $b_n=S_n-S_{n-1}$ avec $S_{-1}=0$, on obtient pour tout $N\\ge 0$ :\n$$\\sum_{n=0}^{N}b_nt^n=\\sum_{n=0}^{N}S_nt^n-\\sum_{n=1}^{N}S_{n-1}t^n=S_Nt^N+(1-t)\\sum_{n=0}^{N-1}S_nt^n.$$\nLa suite $(S_n)$ est bornée et $0\\le t<1$, donc $S_Nt^N\\to 0$ et la série $\\sum S_nt^n$ converge absolument. En passant à la limite $N\\to+\\infty$ :\n$$\\sum_{n=0}^{+\\infty}b_nt^n=(1-t)\\sum_{n=0}^{+\\infty}S_nt^n.$$\nÉcrivons $S_n=S+r_n$ avec $r_n\\to 0$. Comme $(1-t)\\sum_{n\\ge 0}t^n=1$, il vient\n$$\\sum_{n=0}^{+\\infty}b_nt^n-S=(1-t)\\sum_{n=0}^{+\\infty}r_nt^n.$$\nSoit $\\varepsilon>0$. Il existe $N_0$ tel que $|r_n|\\le\\varepsilon$ pour $n\\ge N_0$. Alors\n$$\\left|(1-t)\\sum_{n=N_0}^{+\\infty}r_nt^n\\right|\\le\\varepsilon(1-t)\\sum_{n=N_0}^{+\\infty}t^n\\le\\varepsilon,$$\ntandis que le début $(1-t)\\sum_{n=0}^{N_0-1}|r_n|t^n$ tend vers $0$ lorsque $t\\to 1^-$. Ainsi, pour $t$ assez proche de $1$, le membre de gauche est majoré par $2\\varepsilon$. On a donc $\\sum b_nt^n\\to S$ quand $t\\to 1^-$, ce qui est exactement l'énoncé puisque $\\sum a_nx^n=\\sum b_nt^n$."
+            },
+            {
+              "type": "warning",
+              "title": "L'hypothèse de convergence en $R$ est indispensable",
+              "content": "La série $\\sum z^n$ a pour rayon $1$, mais $\\sum 1^n$ diverge : la somme $1/(1-x)$ tend vers $+\\infty$ en $1$, il n'y a pas de limite finie égale à la somme au bord. Le théorème d'Abel radial ne s'applique pas lorsque la série diverge en $R$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Théorème d'Abel radial pour la série du logarithme",
+              "description": "Graphe de x ↦ ln(1+x) sur [0,1[ et limite ln 2 lorsque x tend vers 1 par valeurs inférieures, illustrant la convergence de la série entière au bord x=1.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"340\" fill=\"#ffffff\"/>\n  <line x1=\"80\" y1=\"270\" x2=\"580\" y2=\"270\" stroke=\"#334155\" stroke-width=\"1.4\"/>\n  <line x1=\"80\" y1=\"40\" x2=\"80\" y2=\"290\" stroke=\"#334155\" stroke-width=\"1.4\"/>\n  <polygon points=\"580,270 570,266 570,274\" fill=\"#334155\"/>\n  <polygon points=\"80,40 76,50 84,50\" fill=\"#334155\"/>\n  <text x=\"585\" y=\"276\" font-size=\"14\" fill=\"#334155\">x</text>\n  <text x=\"88\" y=\"42\" font-size=\"14\" fill=\"#334155\">y</text>\n  <text x=\"72\" y=\"286\" font-size=\"14\" fill=\"#334155\">0</text>\n  <line x1=\"500\" y1=\"270\" x2=\"500\" y2=\"48\" stroke=\"#94a3b8\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/>\n  <text x=\"494\" y=\"290\" font-size=\"14\" fill=\"#334155\">1</text>\n  <text x=\"86\" y=\"288\" font-size=\"14\" fill=\"#334155\">0</text>\n  <polyline points=\"80,270 130,252 180,236 230,222 280,210 330,199 380,190 430,182 460,177 500,172\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n  <line x1=\"92\" y1=\"172\" x2=\"500\" y2=\"172\" stroke=\"#b91c1c\" stroke-width=\"1.4\" stroke-dasharray=\"7 5\"/>\n  <circle cx=\"500\" cy=\"172\" r=\"5\" fill=\"#b91c1c\"/>\n  <text x=\"510\" y=\"176\" font-size=\"14\" fill=\"#b91c1c\">ln 2</text>\n  <text x=\"120\" y=\"120\" font-size=\"15\" fill=\"#1d4ed8\">y = ln(1+x) = ∑ (−1)^n x^(n+1)/(n+1)</text>\n  <text x=\"130\" y=\"144\" font-size=\"14\" fill=\"#1d4ed8\">sur [0, 1[</text>\n  <text x=\"352\" y=\"312\" font-size=\"13\" fill=\"#475569\">x → 1⁻ : la somme tend vers ∑ (−1)^n/(n+1) = ln 2</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Régularité de la somme",
+      "intro": "Sur l'intervalle ouvert de convergence, la somme d'une série entière réelle est indéfiniment dérivable et ses dérivées s'obtiennent terme à terme. Cette régularité entraîne l'unicité des coefficients et permet de relier une série entière aux dérivées de sa somme en $0$.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Dérivation terme à terme et primitives",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Dérivation terme à terme et classe $\\mathcal{C}^\\infty$",
+              "content": "Soit $f(x)=\\sum_{n=0}^{+\\infty}a_nx^n$ une série entière réelle de rayon de convergence $R>0$. Alors $f$ est de classe $\\mathcal{C}^\\infty$ sur $]-R,R[$ et, pour tout $k\\in\\mathbb{N}$ et tout $x\\in]-R,R[$,\n$$f^{(k)}(x)=\\sum_{n=k}^{+\\infty}a_n\\,n(n-1)\\cdots(n-k+1)\\,x^{n-k}.$$\nDe plus, la série dérivée $\\sum_{n\\ge 1}n a_nx^{n-1}$ a le même rayon de convergence $R$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "Commençons par montrer que la série dérivée $g(x)=\\sum_{n\\ge 1}n a_nx^{n-1}$ a pour rayon $R$. Soit $0<r<R$ et choisissons $s\\in]r,R[$ (ou $s=r+1$ si $R=+\\infty$). Il existe $M\\ge 0$ tel que $|a_n|s^n\\le M$ pour tout $n$. Pour tout $n\\ge 1$ et tout $x$ avec $|x|\\le r$,\n$$|n a_nx^{n-1}|\\le n|a_n|r^{n-1}\\le \\frac{M}{r}\\,n\\left(\\frac{r}{s}\\right)^n.$$\nOr la série $\\sum n(r/s)^n$ converge (par exemple par la règle du quotient), donc la série dérivée converge normalement sur $[-r,r]$ pour tout $r<R$ ; son rayon $R'$ vérifie $R'\\ge R$. Réciproquement, si $\\sum n|a_n|r^{n-1}$ converge pour un $r>0$, alors, pour $n\\ge 1$,\n$$|a_n|r^n\\le n|a_n|r^n=r\\,n|a_n|r^{n-1},$$\nsi bien que $\\sum|a_n|r^n$ converge et $r\\le R$. Si l'on avait $R'>R$, en choisissant $r$ tel que $R<r<R'$, le théorème 2 appliqué à la série dérivée donnerait la convergence absolue de $\\sum n|a_n|r^{n-1}$, d'où $r\\le R$, contradiction. On a donc $R'=R$.\n\nFixons maintenant $x_0\\in]-R,R[$ et choisissons $r$ tel que $|x_0|<r<R$. La série dérivée converge normalement sur $[-r,r]$, et la série $\\sum a_nx^n$ converge simplement sur $[-r,r]$. D'après le théorème de dérivation terme à terme des séries de fonctions, $f$ est dérivable sur $]-r,r[$ et $f'=g$. Comme $x_0$ est arbitraire, $f$ est dérivable sur $]-R,R[$ et $f'(x)=\\sum_{n\\ge1}na_nx^{n-1}$.\n\nLa série dérivée a le même rayon $R$ ; en lui appliquant le résultat précédent, on montre que $f'$ est dérivable et que $f''(x)=\\sum_{n\\ge2}n(n-1)a_nx^{n-2}$. Une récurrence immédiate donne la formule annoncée pour $f^{(k)}$ et montre que $f$ est de classe $\\mathcal{C}^\\infty$ sur $]-R,R[$."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Primitive d'une série entière",
+              "content": "Soit $f(x)=\\sum_{n=0}^{+\\infty}a_nx^n$ de rayon $R>0$. La série entière\n$$F(x)=\\sum_{n=0}^{+\\infty}\\frac{a_n}{n+1}x^{n+1}$$\na le même rayon de convergence $R$ et $F$ est l'unique primitive de $f$ sur $]-R,R[$ qui s'annule en $0$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "La série définissant $F$ a un rayon $R_F\\ge R$ car ses coefficients $a_n/(n+1)$ sont majorés en module par $|a_n|$. D'autre part, d'après le théorème 6, la série dérivée de $F$ a le même rayon que $F$, et cette série dérivée est exactement $\\sum a_nx^n=f$. Donc $R_F=R$ et $F'=f$ sur $]-R,R[$. Enfin, deux primitives de $f$ sur l'intervalle $]-R,R[$ diffèrent d'une constante ; la condition $F(0)=0$ détermine cette constante de manière unique."
+            },
+            {
+              "type": "example",
+              "title": "Somme et dérivée de la série géométrique",
+              "statement": "Calculer $\\sum_{n=1}^{+\\infty}nx^n$ et $\\sum_{n=1}^{+\\infty}n^2x^n$ pour $|x|<1$.",
+              "solution": "Partons de $\\sum_{n=0}^{+\\infty}x^n=\\frac{1}{1-x}$ sur $]-1,1[$. En dérivant terme à terme :\n$$\\sum_{n=1}^{+\\infty}nx^{n-1}=\\frac{1}{(1-x)^2},$$\ndonc $\\sum_{n=1}^{+\\infty}nx^n=\\frac{x}{(1-x)^2}$. En dérivant à nouveau la série $\\sum n x^{n-1}$ :\n$$\\sum_{n=2}^{+\\infty}n(n-1)x^{n-2}=\\frac{2}{(1-x)^3}.$$\nAinsi $\\sum_{n=1}^{+\\infty}n^2x^n=x\\sum_{n\\ge1}n(n-1)x^{n-1}+\\sum_{n\\ge1}nx^n=\\frac{2x^2}{(1-x)^3}+\\frac{x}{(1-x)^2}=\\frac{x(1+x)}{(1-x)^3}$."
+            },
+            {
+              "type": "warning",
+              "title": "La dérivation terme à terme n'est pas licite au-delà du rayon",
+              "content": "La série $\\sum x^n$ a pour rayon $1$. La formule $\\sum n x^{n-1}=1/(1-x)^2$ n'est valable que pour $|x|<1$. En $x=1$, les deux séries divergent ; en $x=-1$, la série dérivée $\\sum n(-1)^{n-1}$ diverge grossièrement. On vérifie toujours l'appartenance à l'intervalle ouvert de convergence avant de dériver."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Unicité des coefficients",
+          "blocks": [
+            {
+              "type": "corollary",
+              "number": 3,
+              "title": "Expression des coefficients par les dérivées en $0$",
+              "content": "Soit $f(x)=\\sum_{n=0}^{+\\infty}a_nx^n$ une série entière de rayon $R>0$. Alors, pour tout $k\\in\\mathbb{N}$,\n$$a_k=\\frac{f^{(k)}(0)}{k!}.$$\nEn particulier, la série de Taylor de $f$ en $0$ coïncide avec la série entière qui définit $f$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 3",
+              "content": "D'après le théorème 6, pour tout $k\\ge 0$,\n$$f^{(k)}(x)=\\sum_{n=k}^{+\\infty}a_n\\frac{n!}{(n-k)!}x^{n-k}.$$\nEn évaluant en $x=0$, seul le terme $n=k$ subsiste et vaut $a_k\\,k!$. Donc $a_k=f^{(k)}(0)/k!$."
+            },
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Unicité des coefficients",
+              "content": "Soient $\\sum a_nx^n$ et $\\sum b_nx^n$ deux séries entières de rayons de convergence strictement positifs. Si leurs sommes coïncident sur un intervalle $]-\\alpha,\\alpha[$ avec $\\alpha>0$, alors $a_n=b_n$ pour tout $n\\in\\mathbb{N}$. En particulier, si une fonction est développable en série entière sur $]-R,R[$, son développement est unique."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": "Notons $f(x)=\\sum a_nx^n$ et $g(x)=\\sum b_nx^n$ les sommes. Par hypothèse, $f(x)=g(x)$ pour tout $x\\in]-\\alpha,\\alpha[$. Les deux fonctions sont de classe $\\mathcal{C}^\\infty$ sur ce voisinage de $0$ (théorème 6), donc leurs dérivées successives en $0$ coïncident : $f^{(k)}(0)=g^{(k)}(0)$ pour tout $k\\ge 0$. D'après le corollaire 3,\n$$a_k=\\frac{f^{(k)}(0)}{k!}=\\frac{g^{(k)}(0)}{k!}=b_k.$$"
+            },
+            {
+              "type": "example",
+              "title": "Deux séries qui coïncident sur un voisinage de $0$",
+              "statement": "Que dire de deux séries entières de rayons strictement positifs dont les sommes sont égales sur $]0,\\alpha]$ avec $\\alpha>0$ ?",
+              "solution": "La continuité des sommes en $0$ (corollaire 1) donne l'égalité des sommes en $0$ également. Sur $]0,\\alpha[$, les sommes coïncident, donc leurs dérivées successives coïncident sur $]0,\\alpha[$ ; par continuité des dérivées en $0$, les dérivées successives en $0$ sont égales. Le corollaire 3 donne encore $a_n=b_n$ pour tout $n$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Développements en série entière",
+      "intro": "Une fonction est développable en série entière lorsqu'elle est la somme d'une série entière sur un voisinage de $0$. Les coefficients sont alors nécessairement ceux de sa série de Taylor. Les développements usuels s'obtiennent par dérivation, intégration ou résolution d'une équation différentielle.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Fonctions développables en série entière",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Fonction développable en série entière",
+              "content": "Soit $I$ un ouvert contenant $0$ (par exemple $]-r,r[$ ou le disque $D(0,r)$). Une fonction $f:I\\to\\mathbb{C}$ est **développable en série entière** en $0$ s'il existe une série entière $\\sum a_nz^n$ de rayon de convergence $R$ tel que $I\\subset D(0,R)$ et\n$$f(z)=\\sum_{n=0}^{+\\infty}a_nz^n\\qquad\\text{pour tout }z\\in I.$$"
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Nécessité de la série de Taylor",
+              "content": "Si $f$ est développable en série entière sur un voisinage de $0$, $f(x)=\\sum_{n=0}^{+\\infty}a_nx^n$ sur $]-r,r[$ avec $r>0$, alors $f$ est de classe $\\mathcal{C}^\\infty$ sur $]-r,r[$ et $a_n=f^{(n)}(0)/n!$ pour tout $n$. Ainsi\n$$f(x)=\\sum_{n=0}^{+\\infty}\\frac{f^{(n)}(0)}{n!}x^n\\qquad(|x|<r).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Cela résulte immédiatement du théorème 6 et du corollaire 3 : la somme d'une série entière de rayon strictement positif est de classe $\\mathcal{C}^\\infty$ sur un voisinage de $0$ et ses coefficients sont les dérivées successives en $0$ divisées par les factorielles."
+            },
+            {
+              "type": "warning",
+              "title": "La série de Taylor peut ne pas représenter la fonction",
+              "content": "La propriété précédente est nécessaire mais pas suffisante. La fonction définie par $f(x)=e^{-1/x^2}$ pour $x\\neq 0$ et $f(0)=0$ est de classe $\\mathcal{C}^\\infty$ sur $\\mathbb{R}$ et toutes ses dérivées en $0$ sont nulles : sa série de Taylor est la série nulle, qui ne coïncide avec $f$ que en $0$. La convergence de la série de Taylor vers $f$ n'est donc pas automatique ; c'est précisément l'objet des critères de développement."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Développements usuels de base",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 8,
+              "title": "Développements en série entière de l'exponentielle, de la fonction géométrique et des fonctions trigonométriques",
+              "content": "Les développements suivants sont valables sur les domaines indiqués :\n$$e^z=\\sum_{n=0}^{+\\infty}\\frac{z^n}{n!}\\qquad(z\\in\\mathbb{C}),$$\n$$\\frac{1}{1-z}=\\sum_{n=0}^{+\\infty}z^n\\qquad(|z|<1),$$\n$$\\cos x=\\sum_{n=0}^{+\\infty}(-1)^n\\frac{x^{2n}}{(2n)!},\\qquad \\sin x=\\sum_{n=0}^{+\\infty}(-1)^n\\frac{x^{2n+1}}{(2n+1)!}\\qquad(x\\in\\mathbb{R}),$$\n$$\\operatorname{ch}x=\\sum_{n=0}^{+\\infty}\\frac{x^{2n}}{(2n)!},\\qquad \\operatorname{sh}x=\\sum_{n=0}^{+\\infty}\\frac{x^{2n+1}}{(2n+1)!}\\qquad(x\\in\\mathbb{R}).$$\nLes séries de l'exponentielle, du cosinus, du sinus, du cosinus hyperbolique et du sinus hyperbolique ont pour rayon $+\\infty$ ; celle de $1/(1-z)$ a pour rayon $1$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 8",
+              "content": "- Pour $e^z$, la série $\\sum z^n/n!$ a pour rayon $+\\infty$ par la règle du quotient : $|a_{n+1}/a_n|=1/(n+1)\\to0$. Si on note $F(z)$ sa somme, le produit de Cauchy (théorème 3) et la formule du binôme donnent $F(z)F(w)=F(z+w)$ pour tous $z,w\\in\\mathbb{C}$, et $F(0)=1$. Sur $\\mathbb{R}$, la dérivation terme à terme (théorème 6) donne $F'=F$ ; par unicité de la solution de $y'=y,y(0)=1$, on a $F(x)=e^x$ pour tout $x\\in\\mathbb{R}$. Pour $z\\in\\mathbb{C}$, on définit alors $e^z=F(z)$ (ou on utilise le prolongement de l'exponentielle réelle), ce qui donne le développement annoncé.\n- Pour $\\frac{1}{1-z}$, les coefficients valent $1$, donc le rayon vaut $1$ par la règle de la racine. Pour $|z|<1$, la formule de la somme géométrique $\\sum_{k=0}^{n-1}z^k=\\frac{1-z^n}{1-z}$ et $z^n\\to0$ donnent $\\sum_{k=0}^{+\\infty}z^k=\\frac{1}{1-z}$.\n- Pour $\\cos$ et $\\sin$, posons\n$$C(x)=\\sum_{n=0}^{+\\infty}(-1)^n\\frac{x^{2n}}{(2n)!},\\qquad S(x)=\\sum_{n=0}^{+\\infty}(-1)^n\\frac{x^{2n+1}}{(2n+1)!}.$$\nLes séries convergent pour tout $x$ (on peut le voir en majorant les modules par les termes de $e^{|x|}$), et le théorème 6 donne $C'=-S$, $S'=C$ avec $C(0)=1$, $S(0)=0$. Les fonctions $\\cos$ et $\\sin$ vérifient le même système différentiel avec les mêmes conditions initiales ; par unicité de la solution d'un système linéaire, $C=\\cos$ et $S=\\sin$ sur $\\mathbb{R}$.\n- Pour $\\operatorname{ch}$ et $\\operatorname{sh}$, le même raisonnement s'applique aux séries $\\sum x^{2n}/(2n)!$ et $\\sum x^{2n+1}/(2n+1)!$, dont les sommes vérifient $C'=S$, $S'=C$ avec $C(0)=1$, $S(0)=0$, système également vérifié par $\\operatorname{ch}$ et $\\operatorname{sh}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Approximation de l'exponentielle par ses sommes partielles",
+              "description": "Graphe de exp(x) et de ses sommes partielles P₁ et P₄ sur le segment [−2, 2] : la convergence devient uniforme sur tout segment fixé.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"340\" fill=\"#ffffff\"/>\n  <line x1=\"60\" y1=\"290\" x2=\"600\" y2=\"290\" stroke=\"#334155\" stroke-width=\"1.3\"/>\n  <line x1=\"320\" y1=\"35\" x2=\"320\" y2=\"320\" stroke=\"#334155\" stroke-width=\"1.3\"/>\n  <polygon points=\"600,290 590,286 590,294\" fill=\"#334155\"/>\n  <polygon points=\"320,35 316,45 324,45\" fill=\"#334155\"/>\n  <polyline points=\"60.0,285.9 65.2,285.8 70.4,285.6 75.6,285.4 80.8,285.2 86.0,285.0 91.2,284.8 96.4,284.6 101.6,284.4 106.8,284.2 112.0,283.9 117.2,283.7 122.4,283.4 127.6,283.2 132.8,282.9 138.0,282.6 143.2,282.3 148.4,282.0 153.6,281.7 158.8,281.3 164.0,281.0 169.2,280.6 174.4,280.2 179.6,279.8 184.8,279.4 190.0,279.0 195.2,278.5 200.4,278.0 205.6,277.6 210.8,277.0 216.0,276.5 221.2,276.0 226.4,275.4 231.6,274.8 236.8,274.2 242.0,273.5 247.2,272.9 252.4,272.2 257.6,271.4 262.8,270.7 268.0,269.9 273.2,269.1 278.4,268.2 283.6,267.3 288.8,266.4 294.0,265.4 299.2,264.4 304.4,263.4 309.6,262.3 314.8,261.2 320.0,260.0 325.2,258.8 330.4,257.5 335.6,256.2 340.8,254.8 346.0,253.4 351.2,251.9 356.4,250.3 361.6,248.7 366.8,247.0 372.0,245.2 377.2,243.4 382.4,241.5 387.6,239.5 392.8,237.5 398.0,235.3 403.2,233.1 408.4,230.8 413.6,228.4 418.8,225.9 424.0,223.2 429.2,220.5 434.4,217.7 439.6,214.7 444.8,211.6 450.0,208.5 455.2,205.1 460.4,201.7 465.6,198.1 470.8,194.3 476.0,190.4 481.2,186.3 486.4,182.1 491.6,177.7 496.8,173.1 502.0,168.3 507.2,163.4 512.4,158.2 517.6,152.8 522.8,147.2 528.0,141.4 533.2,135.3 538.4,129.0 543.6,122.5 548.8,115.6 554.0,108.5 559.2,101.1 564.4,93.4 569.6,85.4 574.8,77.0 580.0,68.3\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/>\n  <polyline points=\"60.0,280.0 65.2,280.4 70.4,280.7 75.6,281.0 80.8,281.2 86.0,281.4 91.2,281.6 96.4,281.7 101.6,281.8 106.8,281.9 112.0,281.9 117.2,281.9 122.4,281.8 127.6,281.8 132.8,281.7 138.0,281.5 143.2,281.4 148.4,281.2 153.6,281.0 158.8,280.7 164.0,280.4 169.2,280.2 174.4,279.8 179.6,279.5 184.8,279.1 190.0,278.8 195.2,278.3 200.4,277.9 205.6,277.4 210.8,277.0 216.0,276.4 221.2,275.9 226.4,275.4 231.6,274.8 236.8,274.2 242.0,273.5 247.2,272.9 252.4,272.2 257.6,271.4 262.8,270.7 268.0,269.9 273.2,269.1 278.4,268.2 283.6,267.3 288.8,266.4 294.0,265.4 299.2,264.4 304.4,263.4 309.6,262.3 314.8,261.2 320.0,260.0 325.2,258.8 330.4,257.5 335.6,256.2 340.8,254.8 346.0,253.4 351.2,251.9 356.4,250.3 361.6,248.7 366.8,247.0 372.0,245.2 377.2,243.4 382.4,241.5 387.6,239.5 392.8,237.5 398.0,235.4 403.2,233.1 408.4,230.8 413.6,228.4 418.8,225.9 424.0,223.3 429.2,220.6 434.4,217.8 439.6,214.9 444.8,211.9 450.0,208.8 455.2,205.5 460.4,202.1 465.6,198.6 470.8,194.9 476.0,191.2 481.2,187.2 486.4,183.2 491.6,179.0 496.8,174.6 502.0,170.1 507.2,165.4 512.4,160.5 517.6,155.5 522.8,150.3 528.0,144.9 533.2,139.4 538.4,133.6 543.6,127.6 548.8,121.5 554.0,115.1 559.2,108.5 564.4,101.7 569.6,94.7 574.8,87.5 580.0,80.0\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.2\" stroke-dasharray=\"7 5\"/>\n  <polyline points=\"60.0,320.0 65.2,318.8 70.4,317.6 75.6,316.4 80.8,315.2 86.0,314.0 91.2,312.8 96.4,311.6 101.6,310.4 106.8,309.2 112.0,308.0 117.2,306.8 122.4,305.6 127.6,304.4 132.8,303.2 138.0,302.0 143.2,300.8 148.4,299.6 153.6,298.4 158.8,297.2 164.0,296.0 169.2,294.8 174.4,293.6 179.6,292.4 184.8,291.2 190.0,290.0 195.2,288.8 200.4,287.6 205.6,286.4 210.8,285.2 216.0,284.0 221.2,282.8 226.4,281.6 231.6,280.4 236.8,279.2 242.0,278.0 247.2,276.8 252.4,275.6 257.6,274.4 262.8,273.2 268.0,272.0 273.2,270.8 278.4,269.6 283.6,268.4 288.8,267.2 294.0,266.0 299.2,264.8 304.4,263.6 309.6,262.4 314.8,261.2 320.0,260.0 325.2,258.8 330.4,257.6 335.6,256.4 340.8,255.2 346.0,254.0 351.2,252.8 356.4,251.6 361.6,250.4 366.8,249.2 372.0,248.0 377.2,246.8 382.4,245.6 387.6,244.4 392.8,243.2 398.0,242.0 403.2,240.8 408.4,239.6 413.6,238.4 418.8,237.2 424.0,236.0 429.2,234.8 434.4,233.6 439.6,232.4 444.8,231.2 450.0,230.0 455.2,228.8 460.4,227.6 465.6,226.4 470.8,225.2 476.0,224.0 481.2,222.8 486.4,221.6 491.6,220.4 496.8,219.2 502.0,218.0 507.2,216.8 512.4,215.6 517.6,214.4 522.8,213.2 528.0,212.0 533.2,210.8 538.4,209.6 543.6,208.4 548.8,207.2 554.0,206.0 559.2,204.8 564.4,203.6 569.6,202.4 574.8,201.2 580.0,200.0\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2\" stroke-dasharray=\"3 4\"/>\n  <text x=\"72\" y=\"308\" font-size=\"14\" fill=\"#334155\">−2</text>\n  <text x=\"568\" y=\"308\" font-size=\"14\" fill=\"#334155\">2</text>\n  <text x=\"305\" y=\"306\" font-size=\"13\" fill=\"#334155\">0</text>\n  <text x=\"82\" y=\"58\" font-size=\"14\" fill=\"#1d4ed8\">exp(x)</text>\n  <text x=\"82\" y=\"80\" font-size=\"14\" fill=\"#0f766e\">P₄(x) = 1+x+x²/2+x³/6+x⁴/24</text>\n  <text x=\"82\" y=\"102\" font-size=\"14\" fill=\"#b45309\">P₁(x) = 1+x</text>\n  <text x=\"84\" y=\"332\" font-size=\"13\" fill=\"#475569\">Sur le segment [−2, 2], les sommes partielles convergent uniformément vers exp.</text>\n</svg>"
+            },
+            {
+              "type": "remark",
+              "title": "Parité des développements",
+              "content": "Les développements de $\\cos$ et $\\operatorname{ch}$ ne contiennent que des puissances paires de $x$, ceux de $\\sin$ et $\\operatorname{sh}$ que des puissances impaires. On retrouve ainsi la parité des fonctions correspondantes, et l'unicité du théorème 7 explique que les coefficients des puissances de parité opposée soient nuls."
+            }
+          ]
+        },
+        {
+          "id": "V.3",
+          "title": "Logarithme, arctangente et binôme généralisé",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 9,
+              "title": "Développements de $\\ln(1+x)$, $\\arctan x$ et $(1+x)^\\alpha$",
+              "content": "Les développements suivants sont valables pour $x\\in]-1,1[$ :\n$$\\ln(1+x)=\\sum_{n=1}^{+\\infty}(-1)^{n-1}\\frac{x^n}{n},$$\n$$\\arctan x=\\sum_{n=0}^{+\\infty}(-1)^n\\frac{x^{2n+1}}{2n+1},$$\n$$(1+x)^\\alpha=\\sum_{n=0}^{+\\infty}\\binom{\\alpha}{n}x^n,\\qquad \\binom{\\alpha}{n}=\\frac{\\alpha(\\alpha-1)\\cdots(\\alpha-n+1)}{n!}\\quad(n\\ge 1),\\ \\binom{\\alpha}{0}=1.$$\nLes séries du logarithme et de l'arctangente ont pour rayon $1$. La série binomiale a pour rayon $1$ si $\\alpha\\notin\\mathbb{N}$, et est une série polynomiale de rayon $+\\infty$ si $\\alpha\\in\\mathbb{N}$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 9",
+              "content": "- Pour le logarithme, posons $f(x)=\\sum_{n=1}^{+\\infty}(-1)^{n-1}x^n/n$. Le rayon vaut $1$ car $|a_n|^{1/n}=(1/n)^{1/n}\\to1$. Par le théorème 6, pour $|x|<1$,\n$$f'(x)=\\sum_{n=1}^{+\\infty}(-1)^{n-1}x^{n-1}=\\sum_{m=0}^{+\\infty}(-x)^m=\\frac{1}{1+x}.$$\nComme $f(0)=0=\\ln1$ et que $x\\mapsto\\ln(1+x)$ a la même dérivée sur $]-1,1[$, les deux fonctions diffèrent d'une constante nulle en $0$, donc sont égales.\n- Pour l'arctangente, posons $g(x)=\\sum_{n=0}^{+\\infty}(-1)^nx^{2n+1}/(2n+1)$. Pour tout $r\\in[0,1[$, la série des valeurs absolues est majorée par $\\sum r^{2n+1}$, donc converge ; ainsi le rayon vaut au moins $1$. Pour $r>1$, le terme général $(-1)^nr^{2n+1}/(2n+1)$ ne tend pas vers $0$, donc le rayon vaut exactement $1$. Pour $|x|<1$, la dérivation terme à terme donne\n$$g'(x)=\\sum_{n=0}^{+\\infty}(-1)^nx^{2n}=\\frac{1}{1+x^2}.$$\nComme $g(0)=0=\\arctan0$, on conclut $g=\\arctan$ sur $]-1,1[$.\n- Pour la série binomiale, si $\\alpha\\in\\mathbb{N}$, tous les coefficients sont nuls à partir de $n=\\alpha+1$ et la somme est le polynôme $(1+x)^\\alpha$ par la formule du binôme. Si $\\alpha\\notin\\mathbb{N}$, aucun coefficient n'est nul et\n$$\\left|\\frac{a_{n+1}}{a_n}\\right|=\\frac{|\\alpha-n|}{n+1}\\longrightarrow1,$$\ndonc le rayon vaut $1$ par la proposition 2. Notons $H(x)=\\sum_{n=0}^{+\\infty}\\binom{\\alpha}{n}x^n$ la somme pour $|x|<1$. La relation $(n+1)\\binom{\\alpha}{n+1}=(\\alpha-n)\\binom{\\alpha}{n}$ entraîne, par dérivation terme à terme,\n$$(1+x)H'(x)=\\alpha H(x)\\qquad(|x|<1),\\qquad H(0)=1.$$\nOr $h(x)=(1+x)^\\alpha$ vérifie la même équation différentielle $(1+x)h'=\\alpha h$ et $h(0)=1$. Sur $]-1,1[$, la fonction $H/h$ est définie et de dérivée nulle :\n$$\\left(\\frac{H}{h}\\right)'=\\frac{H'(1+x)-\\alpha H}{(1+x)h}=0,$$\ndonc $H/h$ est constante, égale à $H(0)/h(0)=1$. Ainsi $H=h=(1+x)^\\alpha$ sur $]-1,1[$."
+            },
+            {
+              "type": "example",
+              "title": "Valeurs des sommes alternées classiques",
+              "statement": "Montrer que\n$$\\sum_{n=0}^{+\\infty}\\frac{(-1)^n}{2n+1}=\\frac{\\pi}{4}\\qquad\\text{et}\\qquad\\sum_{n=1}^{+\\infty}\\frac{(-1)^{n-1}}{n}=\\ln2.$$",
+              "solution": "La série $\\sum(-1)^n x^{2n+1}/(2n+1)$ a pour rayon $1$ et sa somme vaut $\\arctan x$ sur $]-1,1[$. Au point $x=1$, la série numérique $\\sum(-1)^n/(2n+1)$ converge par le critère spécial des séries alternées (la suite $1/(2n+1)$ décroît vers $0$). Le théorème d'Abel radial s'applique donc :\n$$\\sum_{n=0}^{+\\infty}\\frac{(-1)^n}{2n+1}=\\lim_{x\\to1^-}\\arctan x=\\arctan1=\\frac{\\pi}{4}.$$\nDe même, $\\sum(-1)^{n-1}x^n/n=\\ln(1+x)$ sur $]-1,1[$ et la série $\\sum(-1)^{n-1}/n$ converge par le critère spécial des séries alternées. Le théorème d'Abel radial donne\n$$\\sum_{n=1}^{+\\infty}\\frac{(-1)^{n-1}}{n}=\\lim_{x\\to1^-}\\ln(1+x)=\\ln2.$$"
+            },
+            {
+              "type": "warning",
+              "title": "Le rayon dépend du paramètre $\\alpha$",
+              "content": "Pour $(1+x)^\\alpha$, si $\\alpha\\in\\mathbb{N}$ la série s'arrête et son rayon est $+\\infty$ ; si $\\alpha\\notin\\mathbb{N}$, le rayon vaut $1$ et le développement n'est valable que sur $]-1,1[$. Il ne faut pas énoncer « rayon $1$ » sans distinguer le cas entier naturel."
+            },
+            {
+              "type": "illustration",
+              "caption": "Rayons de convergence des développements usuels",
+              "description": "Tableau récapitulatif des rayons de convergence des développements en série entière usuels : exponentielle et fonctions trigonométriques hyperboliques pour R = +∞, fonctions géométriques, logarithme, arctangente et binôme non entier pour R = 1.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\"/>\n  <rect x=\"30\" y=\"28\" width=\"580\" height=\"264\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"320\" y=\"58\" text-anchor=\"middle\" font-size=\"17\" fill=\"#0f172a\">Rayons de convergence des développements usuels</text>\n  <text x=\"58\" y=\"98\" font-size=\"15\" fill=\"#1d4ed8\">R = +∞</text>\n  <rect x=\"180\" y=\"76\" width=\"400\" height=\"42\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#3b82f6\"/>\n  <text x=\"200\" y=\"103\" font-size=\"14\" fill=\"#1e3a8a\">exp(z), cos x, sin x, ch x, sh x</text>\n  <text x=\"58\" y=\"156\" font-size=\"15\" fill=\"#0f766e\">R = 1</text>\n  <rect x=\"180\" y=\"134\" width=\"400\" height=\"42\" rx=\"8\" fill=\"#ccfbf1\" stroke=\"#0f766e\"/>\n  <text x=\"200\" y=\"161\" font-size=\"14\" fill=\"#115e59\">1/(1−z), ln(1+x), arctan x, (1+x)^α (α ∉ ℕ)</text>\n  <text x=\"58\" y=\"214\" font-size=\"15\" fill=\"#b45309\">Cas polynôme</text>\n  <rect x=\"180\" y=\"192\" width=\"400\" height=\"42\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#b45309\"/>\n  <text x=\"200\" y=\"219\" font-size=\"14\" fill=\"#92400e\">(1+x)^α avec α ∈ ℕ : série finie, R = +∞</text>\n  <text x=\"320\" y=\"266\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">Les rayons s'obtiennent par la règle de la racine, du quotient ou par comparaison.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "V.4",
+          "title": "Équations différentielles et développements",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Obtenir un développement par équation différentielle",
+              "content": "Pour développer une fonction $f$ en série entière au voisinage de $0$ :\n1. chercher une équation différentielle linéaire vérifiée par $f$ sur un intervalle $]-r,r[$ (souvent en dérivant une expression ou en utilisant une identité connue) ;\n2. chercher une solution de la forme $\\sum_{n\\ge0}a_nx^n$ de rayon $R>0$, reporter dans l'équation et identifier les coefficients par unicité (elle fournit une récurrence et les conditions initiales) ;\n3. déterminer le rayon de convergence de la série obtenue ;\n4. conclure que sa somme vérifie la même équation différentielle avec les mêmes conditions initiales que $f$, donc coïncide avec $f$ par unicité des solutions."
+            },
+            {
+              "type": "example",
+              "title": "Développement de $e^{x^2}$",
+              "statement": "Déterminer le développement en série entière de $f(x)=e^{x^2}$ sur $\\mathbb{R}$.",
+              "solution": "La fonction $f$ vérifie $f'(x)=2xf(x)$ et $f(0)=1$. Cherchons $y(x)=\\sum_{n=0}^{+\\infty}a_nx^n$ vérifiant cette équation. On a\n$$y'(x)=\\sum_{n=0}^{+\\infty}(n+1)a_{n+1}x^n,\\qquad 2xy(x)=2\\sum_{n=1}^{+\\infty}a_{n-1}x^n.$$\nL'identification donne $(n+1)a_{n+1}=2a_{n-1}$ pour $n\\ge1$, et $a_1=0$. Comme $a_0=1$, une récurrence immédiate donne $a_{2p+1}=0$ et $a_{2p}=1/p!$ pour tout $p\\ge0$. La série $\\sum_{p\\ge0}x^{2p}/p!$ a pour rayon $+\\infty$. Sa somme vérifie $y'=2xy$ et $y(0)=1$ ; par unicité de la solution d'une équation différentielle linéaire à coefficients continus avec condition initiale, elle coïncide avec $e^{x^2}$. Ainsi\n$$e^{x^2}=\\sum_{p=0}^{+\\infty}\\frac{x^{2p}}{p!}\\qquad(x\\in\\mathbb{R}).$$"
+            },
+            {
+              "type": "remark",
+              "title": "Pourquoi vérifier le rayon et l'identification",
+              "content": "L'identification coefficient par coefficient fournit seulement une condition nécessaire sur les coefficients. La synthèse est indispensable : il faut vérifier que la série obtenue a un rayon strictement positif, puis identifier sa somme à l'aide du théorème d'unicité des solutions d'équations différentielles linéaires. Sans cette étape, on ne sait pas que la série converge ni qu'elle représente la fonction de départ."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Développement de $(1-x^2)^{-1/2}$",
+              "statement": "Montrer que la fonction $f(x)=(1-x^2)^{-1/2}$ est développable en série entière sur $]-1,1[$ et que\n$$(1-x^2)^{-1/2}=\\sum_{n=0}^{+\\infty}\\frac{\\binom{2n}{n}}{4^n}x^{2n}.$$",
+              "solution": "La fonction $f$ est de classe $\\mathcal{C}^\\infty$ sur $]-1,1[$ et vérifie\n$$f'(x)=x(1-x^2)^{-3/2}=\\frac{x}{1-x^2}f(x),$$\nd'où l'équation différentielle $(1-x^2)y'=xy$ avec $y(0)=1$. Cherchons une solution $y(x)=\\sum_{n=0}^{+\\infty}a_nx^n$. En développant :\n$$(1-x^2)y'=\\sum_{n=0}^{+\\infty}(n+1)a_{n+1}x^n-\\sum_{n=2}^{+\\infty}(n-1)a_{n-1}x^n.$$\nL'identification avec $xy=\\sum_{n=1}^{+\\infty}a_{n-1}x^n$ donne : pour $n=0$, $a_1=0$ ; pour $n=1$, $2a_2=a_0=1$, donc $a_2=1/2$ ; pour $n\\ge2$,\n$$(n+1)a_{n+1}-(n-1)a_{n-1}=a_{n-1},\\qquad\\text{soit}\\qquad (n+1)a_{n+1}=na_{n-1}.$$\nOn en déduit $a_{2p+1}=0$ et, pour $p\\ge0$,\n$$a_{2p+2}=\\frac{2p+1}{2p+2}a_{2p}.$$\nComme $a_0=1$, une récurrence donne $a_{2p}=\\dfrac{\\binom{2p}{p}}{4^p}$ : en effet, le rapport entre le terme d'indice $p+1$ et celui d'indice $p$ vaut\n$$\\frac{\\binom{2p+2}{p+1}/4^{p+1}}{\\binom{2p}{p}/4^p}=\\frac{2p+1}{2p+2},$$\nce qui correspond à la récurrence. La série obtenue a pour rayon $1$ (le rapport des modules des coefficients consécutifs tend vers $1$). Sa somme $S$ vérifie $(1-x^2)S'=xS$ et $S(0)=1$, comme $f$ ; par unicité de la solution sur $]-1,1[$ (où $1-x^2\\neq0$), on a $S=f$. Le développement annoncé en résulte."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Applications et méthodes",
+      "intro": "Les séries entières permettent de calculer des sommes de séries numériques, d'étudier des fonctions au voisinage d'un point et de résoudre certaines équations différentielles. Cette dernière partie rassemble des exemples guidés et des exercices de synthèse.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Calcul de sommes et applications",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Calculer une somme de série numérique à l'aide d'une série entière",
+              "content": "On introduit la série entière $\\sum a_nx^n$ dont la série numérique est la valeur en $x=1$ (ou en un point du cercle frontière). On calcule sa somme $S(x)$ sur l'intervalle ouvert de convergence, puis on justifie le passage à la limite en $x=1$ : soit la série converge absolument en $1$ et on peut utiliser la convergence normale sur $[0,1]$ (ou la continuité), soit elle converge seulement et on applique le théorème d'Abel radial. On vérifie enfin que la limite obtenue est bien la somme numérique cherchée."
+            },
+            {
+              "type": "example",
+              "title": "Calcul de $\\sum_{n\\ge1} n/2^n$",
+              "statement": "Calculer la somme $\\sum_{n=1}^{+\\infty}\\dfrac{n}{2^n}$.",
+              "solution": "Pour $|x|<1$, la série géométrique donne $\\sum_{n=1}^{+\\infty}nx^n=\\dfrac{x}{(1-x)^2}$ (exemple de la sous-partie IV.1). En $x=1/2$, qui est intérieur à l'intervalle de convergence $]-1,1[$, il n'y a aucune difficulté de bord :\n$$\\sum_{n=1}^{+\\infty}\\frac{n}{2^n}=\\frac{1/2}{(1-1/2)^2}=\\frac{1/2}{1/4}=2.$$"
+            },
+            {
+              "type": "example",
+              "title": "Somme d'une série entière sur son disque",
+              "statement": "Justifier que $\\sum_{n=0}^{+\\infty}\\frac{z^n}{n!}$ converge normalement sur tout disque fermé $D(0,r)$ et calculer sa somme.",
+              "solution": "La série a pour rayon $+\\infty$, donc le théorème 4 s'applique pour tout $r>0$ : elle converge normalement sur $D(0,r)$. Sa somme est $e^z$ d'après le théorème 8. En particulier, sur tout segment $[-r,r]$, la convergence est normale."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Méthodes et exercices de synthèse",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Stratégie devant une série entière",
+              "content": "1. Déterminer le rayon de convergence par la racine, le quotient ou la définition.\n2. Étudier séparément le comportement aux bornes $x=\\pm R$ ou sur le cercle $|z|=R$ (convergence absolue, semi-convergence, divergence grossière).\n3. Pour la somme, reconnaître un développement usuel, ou dériver/intégrer une série connue, ou résoudre une équation différentielle.\n4. Pour une série numérique, introduire une série entière auxiliaire et justifier soigneusement le passage à la limite au bord (théorème d'Abel radial ou convergence absolue)."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Rayon et somme d'une série entière",
+              "statement": "Déterminer le rayon de convergence et la somme de\n$$f(x)=\\sum_{n=1}^{+\\infty}\\frac{x^n}{n(n+1)}.$$\nQuelle est la valeur de $\\sum_{n=1}^{+\\infty}\\frac{1}{n(n+1)}$ ?",
+              "solution": "Les coefficients $a_n=1/(n(n+1))$ vérifient\n$$\\left|\\frac{a_{n+1}}{a_n}\\right|=\\frac{n(n+1)}{(n+1)(n+2)}=\\frac{n}{n+2}\\longrightarrow1,$$\ndonc le rayon de convergence vaut $R=1$. Pour $|x|<1$, décomposons\n$$\\frac{1}{n(n+1)}=\\frac{1}{n}-\\frac{1}{n+1}.$$\nOr, pour $|x|<1$,\n$$\\sum_{n=1}^{+\\infty}\\frac{x^n}{n}=-\\ln(1-x),\\qquad \\sum_{n=1}^{+\\infty}\\frac{x^n}{n+1}=\\frac{1}{x}\\sum_{n=1}^{+\\infty}\\frac{x^{n+1}}{n+1}.$$\nComme $\\sum_{m=2}^{+\\infty}x^m/m=-\\ln(1-x)-x$, on obtient\n$$\\sum_{n=1}^{+\\infty}\\frac{x^n}{n+1}=\\frac{-\\ln(1-x)-x}{x}\\qquad(x\\neq0),$$\net donc, pour $x\\in]-1,1[$, $x\\neq0$,\n$$f(x)=-\\ln(1-x)+\\frac{\\ln(1-x)+x}{x}=1+\\frac{1-x}{x}\\ln(1-x).$$\nCette formule se prolonge continûment en $0$ par $f(0)=0$. En $x=1$, la série $\\sum1/(n(n+1))$ converge absolument (comparaison à $1/n^2$) et la somme se calcule directement par télescopage :\n$$\\sum_{n=1}^{N}\\left(\\frac{1}{n}-\\frac{1}{n+1}\\right)=1-\\frac{1}{N+1}\\longrightarrow1.$$\nOn vérifie la cohérence avec la limite de $f(x)$ quand $x\\to1^-$ : le terme $(1-x)\\ln(1-x)/x\\to0$, donc $f(x)\\to1$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Un problème de développement via une équation différentielle",
+              "statement": "Montrer que la fonction $f(x)=\\dfrac{1}{\\sqrt{1+x}}$ est développable en série entière sur $]-1,1[$ et déterminer son développement.",
+              "solution": "La fonction $f$ est de classe $\\mathcal{C}^\\infty$ sur $]-1,1[$ et\n$$f'(x)=-\\frac12(1+x)^{-3/2}=-\\frac{1}{2(1+x)}f(x),$$\ndonc $(1+x)y'+\\frac12y=0$ avec $y(0)=1$. Cherchons $y(x)=\\sum_{n=0}^{+\\infty}a_nx^n$. Alors\n$$(1+x)y'+\\frac12y=\\sum_{n=0}^{+\\infty}\\left((n+1)a_{n+1}+na_n+\\frac12a_n\\right)x^n=0,$$\nd'où la récurrence $(n+1)a_{n+1}=-(n+\\frac12)a_n=-\\frac{2n+1}{2}a_n$. Comme $a_0=1$, on obtient\n$$a_n=(-1)^n\\frac{1\\cdot3\\cdots(2n-1)}{2^n n!}=(-1)^n\\binom{2n}{n}\\frac{1}{4^n}.$$\nEn effet, $\\binom{2n}{n}/4^n=\\frac{(2n)!}{(n!)^2 4^n}=\\frac{1\\cdot3\\cdots(2n-1)}{2^n n!}$. La série $\\sum a_nx^n$ a pour rayon $1$ puisque $|a_{n+1}/a_n|=\\frac{2n+1}{2(n+1)}\\to1$. Sa somme $S$ vérifie la même équation différentielle que $f$ et $S(0)=1$ ; par unicité de la solution sur $]-1,1[$, on a $S=f$. Ainsi\n$$(1+x)^{-1/2}=\\sum_{n=0}^{+\\infty}(-1)^n\\frac{\\binom{2n}{n}}{4^n}x^n\\qquad(|x|<1).$$"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

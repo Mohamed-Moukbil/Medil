@@ -1,0 +1,543 @@
+{
+  "introduction": "Ce chapitre prolonge la réduction des endomorphismes en remplaçant l'étude directe des vecteurs propres par celle des **polynômes annulateurs**. À tout endomorphisme $u$ d'un espace vectoriel de dimension finie sur un corps $\\mathbb{K}$ sous-corps de $\\mathbb{C}$, on associe un morphisme d'algèbres $P\\mapsto P(u)$ dont le noyau est un idéal de $\\mathbb{K}[X]$, engendré par le **polynôme minimal** $\\pi_u$. Les critères de diagonalisation et de trigonalisation, le lemme de décomposition des noyaux, le théorème de Cayley-Hamilton et la décomposition en sous-espaces caractéristiques découlent de cette étude et fournissent des méthodes de calcul effectives.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "L'algèbre des polynômes d'un endomorphisme",
+      "intro": "Dans toute la suite, $E$ désigne un espace vectoriel de dimension finie $n$ sur un corps $\\mathbb{K}$ sous-corps de $\\mathbb{C}$, et $u\\in\\mathcal{L}(E)$. On note $\\mathrm{Id}_E$ l'identité de $E$. L'évaluation des polynômes en $u$ munit l'espace des endomorphismes d'une structure d'algèbre dont l'étude est la clé de toute la réduction.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Évaluation polynomiale et algèbre $\\mathbb{K}[u]$",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Polynôme d'un endomorphisme, polynôme d'une matrice",
+              "content": "Pour $P=\\sum_{k=0}^{d}a_kX^k\\in\\mathbb{K}[X]$ et $u\\in\\mathcal{L}(E)$, on pose\n$$P(u)=\\sum_{k=0}^{d}a_k u^k, \\qquad \\text{avec } u^0=\\mathrm{Id}_E.$$\nPour $A\\in\\mathcal{M}_n(\\mathbb{K})$, on définit de même $P(A)=\\sum_{k=0}^{d}a_kA^k$ avec $A^0=I_n$."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Morphisme d'évaluation",
+              "content": "L'application $\\varphi_u:\\mathbb{K}[X]\\to\\mathcal{L}(E)$, $P\\mapsto P(u)$, est un morphisme unitaire d'algèbres : pour tous $P,Q\\in\\mathbb{K}[X]$ et $\\alpha\\in\\mathbb{K}$,\n$$(\\alpha P+Q)(u)=\\alpha P(u)+Q(u),\\qquad (PQ)(u)=P(u)\\circ Q(u),\\qquad 1(u)=\\mathrm{Id}_E.$$\nEn particulier $P(u)$ et $Q(u)$ commutent. L'image $\\mathbb{K}[u]=\\{P(u)\\mid P\\in\\mathbb{K}[X]\\}$ est une sous-algèbre commutative de $\\mathcal{L}(E)$ contenant $\\mathrm{Id}_E$ et $u$. L'énoncé analogue vaut pour les matrices."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "La linéarité et $1(u)=\\mathrm{Id}_E$ sont immédiates. Pour le produit, il suffit de le vérifier sur les monômes : $u^j\\circ u^k=u^{j+k}$ pour $j,k\\in\\mathbb{N}$ (avec $u^0=\\mathrm{Id}_E$), puis on étend par bilinéarité. Comme $\\mathbb{K}[X]$ est commutatif,\n$$P(u)\\circ Q(u)=(PQ)(u)=(QP)(u)=Q(u)\\circ P(u).$$\nLa stabilité par combinaison linéaire et par produit, la présence de $\\mathrm{Id}_E$ et de $u$ montrent que $\\mathbb{K}[u]$ est une sous-algèbre commutative de $\\mathcal{L}(E)$. Le cas matriciel est identique."
+            },
+            {
+              "type": "warning",
+              "title": "Polynôme ou fonction polynomiale ?",
+              "content": "D'une part, $P(u)$ est une **combinaison linéaire des puissances de $u$**, et non l'image de $P$ par une fonction polynomiale : deux polynômes distincts peuvent définir le même endomorphisme, c'est précisément l'objet de l'idéal annulateur. D'autre part, $\\mathbb{K}[u]$ est commutative, mais $\\mathcal{L}(E)$ ne l'est pas en général : $P(u)$ et $v$ commutent si et seulement si $v$ commute avec $u$."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Le polynôme minimal",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Idéal annulateur",
+              "content": "On appelle **idéal annulateur** de $u$ l'ensemble\n$$\\mathcal{A}_u=\\{P\\in\\mathbb{K}[X]\\mid P(u)=0\\}=\\ker\\varphi_u.$$\nC'est un idéal de $\\mathbb{K}[X]$, car c'est le noyau d'un morphisme d'anneaux."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Existence et unicité du polynôme minimal",
+              "content": "Il existe un unique polynôme unitaire $\\pi_u\\in\\mathbb{K}[X]$ tel que\n$$\\mathcal{A}_u=\\pi_u\\mathbb{K}[X]=\\{\\pi_uQ\\mid Q\\in\\mathbb{K}[X]\\}.$$\nAinsi $\\pi_u$ est l'unique polynôme unitaire de degré minimal annulant $u$, et pour tout $P\\in\\mathbb{K}[X]$,\n$$P(u)=0\\iff \\pi_u\\mid P.$$\nOn l'appelle le **polynôme minimal** de $u$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Comme $\\dim\\mathcal{L}(E)=n^2$, la famille $(\\mathrm{Id}_E,u,\\dots,u^{n^2})$ de $n^2+1$ vecteurs est liée : il existe un polynôme non nul $P$, de degré au plus $n^2$, tel que $P(u)=0$. L'ensemble des degrés des polynômes non nuls de $\\mathcal{A}_u$ est donc une partie non vide de $\\mathbb{N}$ ; soit $d$ son minimum et $P_0$ un annulateur de degré $d$. En normalisant $P_0$ par son coefficient dominant, on obtient un annulateur unitaire $\\pi_u$ de degré $d$.\nSoit $P\\in\\mathcal{A}_u$ et écrivons la division euclidienne $P=Q\\pi_u+R$ avec $\\deg R<d$. Alors $R(u)=P(u)-Q(u)\\pi_u(u)=0$. Si $R\\neq0$, son degré contredit la minimalité de $d$ ; donc $R=0$ et $\\pi_u\\mid P$.\nSi $\\widetilde{\\pi}_u$ est un autre polynôme unitaire engendrant $\\mathcal{A}_u$, alors $\\pi_u\\mid\\widetilde{\\pi}_u$ et $\\widetilde{\\pi}_u\\mid\\pi_u$ ; deux polynômes unitaires associés sont égaux, d'où $\\widetilde{\\pi}_u=\\pi_u$."
+            },
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Polynôme minimal d'une matrice",
+              "content": "Pour $A\\in\\mathcal{M}_n(\\mathbb{K})$, le **polynôme minimal** de $A$, noté $\\pi_A$ (ou $\\mu_A$), est le polynôme minimal de l'endomorphisme $u_A:X\\mapsto AX$ de $\\mathbb{K}^n$. C'est l'unique polynôme unitaire de degré minimal tel que $\\pi_A(A)=0$ ; il engendre l'idéal $\\{P\\in\\mathbb{K}[X]\\mid P(A)=0\\}$."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Base de l'algèbre $\\mathbb{K}[u]$",
+              "content": "Si $d=\\deg\\pi_u$, alors la famille $(\\mathrm{Id}_E,u,u^2,\\dots,u^{d-1})$ est une base de $\\mathbb{K}[u]$. En particulier\n$$\\dim\\mathbb{K}[u]=d.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "*Génératrice.* Soit $P\\in\\mathbb{K}[X]$ et écrivons $P=Q\\pi_u+R$ avec $\\deg R<d$. Comme $\\pi_u(u)=0$, on a $P(u)=R(u)$, combinaison linéaire des $u^k$ pour $0\\le k\\le d-1$.\n*Libre.* Si $\\sum_{k=0}^{d-1}a_k u^k=0$, le polynôme $R=\\sum_{k=0}^{d-1}a_kX^k$ annule $u$ et vérifie $\\deg R<d$. Par minimalité de $d$, $R=0$, donc tous les $a_k$ sont nuls. Ainsi $(\\mathrm{Id}_E,\\dots,u^{d-1})$ est une base de $\\mathbb{K}[u]$."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Exemples et invariance",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Polynômes minimaux d'endomorphismes usuels",
+              "statement": "Déterminer le polynôme minimal de : (1) une projection $p$ sur $F$ parallèlement à $G$, où $E=F\\oplus G$ avec $F\\neq\\{0\\}$ et $G\\neq\\{0\\}$ ; (2) une homothétie $\\lambda\\,\\mathrm{Id}_E$.",
+              "solution": "(1) On a $p^2=p$, donc $X(X-1)$ annule $p$. Comme $p\\neq0$ et $p\\neq\\mathrm{Id}_E$ (car $F$ et $G$ sont non nuls), aucun polynôme de degré $1$ n'annule $p$ : en effet $p-\\alpha\\mathrm{Id}_E$ vaut $1-\\alpha$ sur $F$ et $-\\alpha$ sur $G$, donc n'est jamais nul. Ainsi $\\pi_p=X(X-1)$.\n(2) Le polynôme $X-\\lambda$ annule $\\lambda\\,\\mathrm{Id}_E$, et aucun polynôme constant non nul n'annule $\\lambda\\,\\mathrm{Id}_E$ ; donc $\\pi_{\\lambda\\mathrm{Id}_E}=X-\\lambda$."
+            },
+            {
+              "type": "example",
+              "title": "Polynômes minimaux de matrices",
+              "statement": "Déterminer $\\pi_A$ pour $A=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}\\in\\mathcal{M}_2(\\mathbb{R})$ et $J=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$, sur $\\mathbb{R}$ puis sur $\\mathbb{C}$ pour la première.",
+              "solution": "Pour $A$, on a $A^2=-I_2$, donc $X^2+1$ annule $A$. Aucun polynôme de degré $1$ sur $\\mathbb{C}$ n'annule $A$, car $A$ n'est pas une matrice scalaire. Ainsi $\\pi_A=X^2+1$ sur $\\mathbb{R}$ comme sur $\\mathbb{C}$.\nPour $J$, on a $J\\neq I_2$ mais $(J-I_2)^2=0$ : le polynôme $(X-1)^2$ annule $J$ et aucun polynôme de degré $1$ ne l'annule. Donc $\\pi_J=(X-1)^2$."
+            },
+            {
+              "type": "remark",
+              "title": "Invariance par similitude",
+              "content": "Si $B=P^{-1}AP$ avec $P\\in\\mathrm{GL}_n(\\mathbb{K})$, alors pour tout $Q\\in\\mathbb{K}[X]$,\n$$Q(B)=Q(P^{-1}AP)=P^{-1}Q(A)P.$$\nPar conséquent $Q(B)=0\\iff Q(A)=0$, et $\\pi_B=\\pi_A$ : deux matrices semblables ont le même polynôme minimal. De même, deux endomorphismes conjugués ont le même polynôme minimal."
+            },
+            {
+              "type": "illustration",
+              "caption": "Le morphisme d'évaluation $P\\mapsto P(u)$ et l'algèbre $\\mathbb{K}[u]$",
+              "description": "Diagramme : $\\mathbb{K}[X]$ s'envoie sur la sous-algèbre commutative $\\mathbb{K}[u]$ de $\\mathcal{L}(E)$, de noyau l'idéal $(\\pi_u)$ ; le quotient $\\mathbb{K}[X]/(\\pi_u)$ est isomorphe à $\\mathbb{K}[u]$, de base $(1,u,\\dots,u^{d-1})$.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 330\" width=\"720\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"330\" fill=\"#ffffff\"/>\n  <rect x=\"30\" y=\"90\" width=\"180\" height=\"110\" rx=\"12\" fill=\"#e0ecff\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"120\" y=\"125\" text-anchor=\"middle\" font-size=\"19\" font-style=\"italic\" fill=\"#1e3a8a\">K[X]</text>\n  <text x=\"120\" y=\"158\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e3a8a\">anneau des polynômes</text>\n  <text x=\"120\" y=\"180\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e3a8a\">idéal (π_u)</text>\n  <rect x=\"490\" y=\"60\" width=\"200\" height=\"170\" rx=\"12\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/>\n  <text x=\"590\" y=\"92\" text-anchor=\"middle\" font-size=\"19\" font-style=\"italic\" fill=\"#14532d\">L(E)</text>\n  <rect x=\"515\" y=\"108\" width=\"150\" height=\"80\" rx=\"10\" fill=\"#bbf7d0\" stroke=\"#15803d\" stroke-width=\"1.8\"/>\n  <text x=\"590\" y=\"138\" text-anchor=\"middle\" font-size=\"18\" font-style=\"italic\" fill=\"#14532d\">K[u]</text>\n  <text x=\"590\" y=\"162\" text-anchor=\"middle\" font-size=\"13\" fill=\"#14532d\">sous-algèbre</text>\n  <text x=\"590\" y=\"179\" text-anchor=\"middle\" font-size=\"13\" fill=\"#14532d\">commutative</text>\n  <line x1=\"215\" y1=\"135\" x2=\"485\" y2=\"135\" stroke=\"#334155\" stroke-width=\"2.2\" marker-end=\"url(#arr5)\"/>\n  <defs><marker id=\"arr5\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#334155\"/></marker></defs>\n  <text x=\"350\" y=\"118\" text-anchor=\"middle\" font-size=\"16\" fill=\"#0f172a\">P ↦ P(u)</text>\n  <text x=\"350\" y=\"162\" text-anchor=\"middle\" font-size=\"13\" fill=\"#334155\">morphisme unitaire d'algèbres</text>\n  <text x=\"350\" y=\"183\" text-anchor=\"middle\" font-size=\"13\" fill=\"#334155\">noyau = (π_u)  ·  image = K[u]</text>\n  <rect x=\"210\" y=\"248\" width=\"300\" height=\"52\" rx=\"10\" fill=\"#fff7ed\" stroke=\"#c2410c\" stroke-width=\"1.8\"/>\n  <text x=\"360\" y=\"270\" text-anchor=\"middle\" font-size=\"14\" fill=\"#7c2d12\">K[X]/(π_u) ≅ K[u]</text>\n  <text x=\"360\" y=\"291\" text-anchor=\"middle\" font-size=\"13\" fill=\"#7c2d12\">base (1, u, u², …, u^(d−1)),  d = deg π_u</text>\n  <line x1=\"120\" y1=\"203\" x2=\"255\" y2=\"244\" stroke=\"#c2410c\" stroke-width=\"1.6\" stroke-dasharray=\"6 4\"/>\n  <line x1=\"520\" y1=\"232\" x2=\"465\" y2=\"246\" stroke=\"#c2410c\" stroke-width=\"1.6\" stroke-dasharray=\"6 4\"/>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Racines du polynôme minimal et spectre",
+      "intro": "Le polynôme minimal capte les valeurs propres : ses racines dans $\\mathbb{K}$ sont exactement les valeurs propres de $u$. Cette caracterisation permet de relier l'algèbre des polynômes à la géométrie des sous-espaces propres.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Valeurs propres et polynômes annulateurs",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Polynômes annulateurs et vecteurs propres",
+              "content": "Si $P\\in\\mathbb{K}[X]$ annule $u$, alors toute valeur propre de $u$ dans $\\mathbb{K}$ est racine de $P$. Plus précisément, si $x\\in E\\setminus\\{0\\}$ vérifie $u(x)=\\lambda x$ avec $\\lambda\\in\\mathbb{K}$, alors\n$$P(u)(x)=P(\\lambda)x \\qquad \\text{pour tout } P\\in\\mathbb{K}[X].$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "Par récurrence, $u^k(x)=\\lambda^k x$ pour tout $k\\ge0$. Si $P=\\sum_{k=0}^{d}a_kX^k$, alors\n$$P(u)(x)=\\sum_{k=0}^{d}a_k u^k(x)=\\sum_{k=0}^{d}a_k\\lambda^k x=P(\\lambda)x.$$\nSi $P(u)=0$, alors $P(\\lambda)x=0$ ; comme $x\\neq0$, $P(\\lambda)=0$."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Racines du polynôme minimal",
+              "content": "Les racines dans $\\mathbb{K}$ du polynôme minimal $\\pi_u$ sont exactement les valeurs propres de $u$ dans $\\mathbb{K}$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "L'inclusion « valeur propre $\\Rightarrow$ racine de $\\pi_u$ » résulte de la proposition 3, puisque $\\pi_u(u)=0$.\nRéciproquement, soit $\\lambda\\in\\mathbb{K}$ une racine de $\\pi_u$. On écrit $\\pi_u=(X-\\lambda)Q$ avec $Q\\in\\mathbb{K}[X]$. Par minimalité de $\\pi_u$, on a $Q(u)\\neq0$. Il existe donc $x\\in E$ tel que $y=Q(u)(x)\\neq0$. Alors\n$$(u-\\lambda\\,\\mathrm{Id}_E)(y)=(\\pi_u(u))(x)=0,$$\nc'est-à-dire $u(y)=\\lambda y$. Ainsi $\\lambda$ est valeur propre de $u$."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Critère d'inversibilité",
+              "content": "L'endomorphisme $u$ est inversible si et seulement si $\\pi_u(0)\\neq0$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "Un endomorphisme d'un espace de dimension finie est inversible si et seulement si $0$ n'est pas valeur propre (s'il est non injectif, il existe $x\\neq0$ tel que $u(x)=0$ ; réciproquement $u(x)=0$ avec $x\\neq0$ interdit l'injectivité). Par la proposition 4, cela équivaut à $\\pi_u(0)\\neq0$."
+            },
+            {
+              "type": "warning",
+              "title": "Racines d'un annulateur et valeurs propres",
+              "content": "**La réciproque est fausse pour un annulateur quelconque.** Si $P$ annule $u$, les racines de $P$ ne sont pas toutes des valeurs propres : par exemple $P=\\pi_u(X-2)$ annule $u$, mais $2$ n'est pas nécessairement valeur propre. Seules les racines du **polynôme minimal** coïncident avec les valeurs propres. De plus, sur $\\mathbb{K}=\\mathbb{R}$, une valeur propre est par définition un réel $\\lambda$ tel que $E_\\lambda\\neq\\{0\\}$ : la matrice $R=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$ n'a aucune valeur propre réelle, alors que ses valeurs propres complexes sont $\\pm i$, racines de $\\pi_R=X^2+1$ dans $\\mathbb{C}$."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Exemples et extension du corps de base",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Polynôme minimal d'une rotation",
+              "statement": "Pour $\\theta\\in\\mathbb{R}$, posons $R_\\theta=\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\ \\sin\\theta&\\cos\\theta\\end{pmatrix}$. Déterminer $\\pi_{R_\\theta}$.",
+              "solution": "Si $\\theta\\equiv0\\pmod{2\\pi}$, $R_\\theta=I_2$ et $\\pi_{R_\\theta}=X-1$. Si $\\theta\\equiv\\pi\\pmod{2\\pi}$, $R_\\theta=-I_2$ et $\\pi_{R_\\theta}=X+1$.\nSinon, $R_\\theta$ n'est pas scalaire et un calcul direct donne\n$$R_\\theta^2-2\\cos\\theta\\,R_\\theta+I_2=0.$$\nAinsi $\\pi_{R_\\theta}$ divise $X^2-2\\cos\\theta\\,X+1$. Aucun polynôme de degré $1$ n'annule la matrice non scalaire $R_\\theta$, donc\n$$\\pi_{R_\\theta}=X^2-2\\cos\\theta\\,X+1.$$\nPour $\\theta=\\pi/2$, on retrouve $\\pi=X^2+1$."
+            },
+            {
+              "type": "remark",
+              "title": "Invariance par extension du corps de base",
+              "content": "Soit $L$ un sous-corps de $\\mathbb{C}$ contenant $\\mathbb{K}$. Le polynôme minimal de $u$ calculé dans $L[X]$ est le même que dans $\\mathbb{K}[X]$, et les valeurs propres de $u$ dans $L$ sont exactement les racines de $\\pi_u$ dans $L$. En effet, si $P=\\sum_{k=0}^{d}c_kX^k\\in L[X]$ annule $u$, l'égalité $\\sum_{k=0}^{d}c_ku^k=0$ est un système linéaire homogène à coefficients dans $\\mathbb{K}$ portant sur $c_0,\\dots,c_d$ : s'il possède une solution non nulle dans $L$, son rang sur $L$ est le même que sur $\\mathbb{K}$, donc il possède une solution non nulle dans $\\mathbb{K}$. Le degré minimal d'un annulateur est ainsi le même sur $\\mathbb{K}$ et sur $L$, et l'unicité du polynôme unitaire donne l'égalité des polynômes minimaux. La seconde assertion est alors la proposition 4 appliquée sur $L$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Rotation d'angle $\\pi/2$ : absence de valeur propre réelle et racines complexes $\\pm i$",
+              "description": "Plan réel orienté avec rotation de $90^\\circ$ autour de l'origine, et représentation des racines $\\pm i$ de $X^2+1$ dans le plan complexe.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 330\" width=\"720\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"330\" fill=\"#ffffff\"/>\n  <g stroke=\"#94a3b8\" stroke-width=\"1.2\">\n    <line x1=\"60\" y1=\"200\" x2=\"300\" y2=\"200\"/><line x1=\"180\" y1=\"70\" x2=\"180\" y2=\"290\"/>\n  </g>\n  <defs>\n    <marker id=\"arr6\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#1d4ed8\"/></marker>\n    <marker id=\"arr6b\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#b91c1c\"/></marker>\n  </defs>\n  <line x1=\"180\" y1=\"200\" x2=\"265\" y2=\"200\" stroke=\"#1d4ed8\" stroke-width=\"2.4\" marker-end=\"url(#arr6)\"/>\n  <text x=\"272\" y=\"205\" font-size=\"15\" fill=\"#1d4ed8\">e₁</text>\n  <line x1=\"180\" y1=\"200\" x2=\"180\" y2=\"115\" stroke=\"#1d4ed8\" stroke-width=\"2.4\" marker-end=\"url(#arr6)\"/>\n  <text x=\"160\" y=\"108\" font-size=\"15\" fill=\"#1d4ed8\">e₂</text>\n  <path d=\"M 237 200 A 57 57 0 0 0 180 143\" fill=\"none\" stroke=\"#b91c1c\" stroke-width=\"2.2\" marker-end=\"url(#arr6b)\"/>\n  <text x=\"238\" y=\"160\" font-size=\"14\" fill=\"#b91c1c\">R(e₁) = e₂</text>\n  <text x=\"78\" y=\"222\" font-size=\"14\" fill=\"#334155\">R(x,y) = (−y, x)</text>\n  <line x1=\"360\" y1=\"165\" x2=\"700\" y2=\"165\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n  <line x1=\"530\" y1=\"55\" x2=\"530\" y2=\"295\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>\n  <text x=\"688\" y=\"185\" font-size=\"14\" fill=\"#475569\">Re</text>\n  <text x=\"540\" y=\"70\" font-size=\"14\" fill=\"#475569\">Im</text>\n  <circle cx=\"530\" cy=\"95\" r=\"5\" fill=\"#15803d\"/>\n  <text x=\"542\" y=\"100\" font-size=\"15\" fill=\"#15803d\">i</text>\n  <circle cx=\"530\" cy=\"235\" r=\"5\" fill=\"#15803d\"/>\n  <text x=\"542\" y=\"240\" font-size=\"15\" fill=\"#15803d\">−i</text>\n  <text x=\"560\" y=\"280\" font-size=\"14\" fill=\"#0f172a\">racines de X² + 1 dans ℂ</text>\n  <text x=\"60\" y=\"310\" font-size=\"14\" fill=\"#0f172a\">Sur ℝ : aucune valeur propre ;  sur ℂ : valeurs propres ±i</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Décomposition des noyaux et critères de réduction",
+      "intro": "Le lemme de décomposition des noyaux permet de scinder $E$ à partir d'une factorisation d'un polynôme annulateur en facteurs premiers entre eux. On en déduit les critères de diagonalisation et de trigonalisation par le polynôme minimal.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Le lemme de décomposition des noyaux",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Lemme de décomposition des noyaux",
+              "content": "Soient $P_1,\\dots,P_r\\in\\mathbb{K}[X]$ deux à deux premiers entre eux et $P=P_1\\cdots P_r$. Alors\n$$\\ker P(u)=\\ker(P_1(u))\\oplus\\ker(P_2(u))\\oplus\\cdots\\oplus\\ker(P_r(u)).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Traitons d'abord le cas de deux facteurs $P_1,P_2$ premiers entre eux. Par le théorème de Bézout, il existe $U,V\\in\\mathbb{K}[X]$ tels que $UP_1+VP_2=1$.\n- *Somme.* Soit $x\\in\\ker((P_1P_2)(u))$. On a $x=U(u)P_1(u)x+V(u)P_2(u)x$. Posons $x_2=U(u)P_1(u)x$ et $x_1=V(u)P_2(u)x$. Alors\n$$P_2(u)x_2=U(u)P(u)x=0,\\qquad P_1(u)x_1=V(u)P(u)x=0,$$\ndonc $x_1\\in\\ker(P_1(u))$, $x_2\\in\\ker(P_2(u))$ et $x=x_1+x_2$.\n- *Somme directe.* Si $x\\in\\ker(P_1(u))\\cap\\ker(P_2(u))$, alors $x=U(u)P_1(u)x+V(u)P_2(u)x=0$.\nDe plus, $\\ker(P_i(u))\\subset\\ker(P(u))$ car $P_i\\mid P$. D'où l'égalité pour deux facteurs.\nPour $r\\ge3$, le polynôme $P_r$ est premier avec $Q=P_1\\cdots P_{r-1}$ (il est premier avec chaque $P_i$, donc avec leur produit) ; on applique le cas à deux facteurs à $QP_r$, puis l'hypothèse de récurrence à $Q$."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Cas de deux facteurs et projecteurs associés",
+              "content": "Si $P,Q\\in\\mathbb{K}[X]$ sont premiers entre eux, alors\n$$\\ker((PQ)(u))=\\ker(P(u))\\oplus\\ker(Q(u)).$$\nLes projecteurs de cette décomposition sont des polynômes en $u$ : si $UP+VQ=1$, alors $U(u)P(u)$ est le projecteur sur $\\ker(Q(u))$ parallèlement à $\\ker(P(u))$, et $V(u)Q(u)$ est le projecteur sur $\\ker(P(u))$ parallèlement à $\\ker(Q(u))$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "L'égalité est le cas $r=2$ du théorème 2. Soit $UP+VQ=1$. Si $x\\in\\ker(Q(u))$, alors\n$$U(u)P(u)x+0=(UP+VQ)(u)x=x.$$\nSi $x\\in\\ker(P(u))$, alors $U(u)P(u)x=0$. Ainsi $U(u)P(u)$ est l'identité sur $\\ker(Q(u))$ et s'annule sur $\\ker(P(u))$ : c'est le projecteur sur $\\ker(Q(u))$ parallèlement à $\\ker(P(u))$. En échangeant $P$ et $Q$, on obtient l'autre assertion."
+            },
+            {
+              "type": "illustration",
+              "caption": "Décomposition de $\\ker P(u)$ en somme directe de noyaux",
+              "description": "Schéma : $E=\\ker P(u)$ est représenté comme somme directe de trois sous-espaces $\\ker(P_1(u))$, $\\ker(P_2(u))$, $\\ker(P_3(u))$ pour des polynômes $P_i$ deux à deux premiers entre eux de produit $P$.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 300\" width=\"720\" height=\"300\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"300\" fill=\"#ffffff\"/>\n  <rect x=\"60\" y=\"44\" width=\"600\" height=\"70\" rx=\"10\" fill=\"#f1f5f9\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <text x=\"360\" y=\"73\" text-anchor=\"middle\" font-size=\"17\" fill=\"#0f172a\">E = ker P(u)   avec   P = P₁ P₂ P₃</text>\n  <text x=\"360\" y=\"97\" text-anchor=\"middle\" font-size=\"14\" fill=\"#475569\">P₁, P₂, P₃ deux à deux premiers entre eux</text>\n  <line x1=\"360\" y1=\"114\" x2=\"150\" y2=\"172\" stroke=\"#64748b\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/>\n  <line x1=\"360\" y1=\"114\" x2=\"360\" y2=\"172\" stroke=\"#64748b\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/>\n  <line x1=\"360\" y1=\"114\" x2=\"570\" y2=\"172\" stroke=\"#64748b\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/>\n  <rect x=\"45\" y=\"176\" width=\"210\" height=\"72\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n  <text x=\"150\" y=\"205\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1e3a8a\">ker P₁(u)</text>\n  <text x=\"150\" y=\"230\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1e3a8a\">stable par u</text>\n  <text x=\"300\" y=\"218\" text-anchor=\"middle\" font-size=\"22\" fill=\"#0f172a\">⊕</text>\n  <rect x=\"255\" y=\"176\" width=\"210\" height=\"72\" rx=\"10\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.8\"/>\n  <text x=\"360\" y=\"205\" text-anchor=\"middle\" font-size=\"16\" fill=\"#14532d\">ker P₂(u)</text>\n  <text x=\"360\" y=\"230\" text-anchor=\"middle\" font-size=\"13\" fill=\"#14532d\">stable par u</text>\n  <text x=\"510\" y=\"218\" text-anchor=\"middle\" font-size=\"22\" fill=\"#0f172a\">⊕</text>\n  <rect x=\"465\" y=\"176\" width=\"210\" height=\"72\" rx=\"10\" fill=\"#ffedd5\" stroke=\"#c2410c\" stroke-width=\"1.8\"/>\n  <text x=\"570\" y=\"205\" text-anchor=\"middle\" font-size=\"16\" fill=\"#7c2d12\">ker P₃(u)</text>\n  <text x=\"570\" y=\"230\" text-anchor=\"middle\" font-size=\"13\" fill=\"#7c2d12\">stable par u</text>\n  <text x=\"360\" y=\"282\" text-anchor=\"middle\" font-size=\"14\" fill=\"#334155\">Deux à deux d'intersection nulle : la somme est directe</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Critères de diagonalisation",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Caractérisation de la diagonalisabilité",
+              "content": "L'endomorphisme $u$ est diagonalisable si et seulement s'il annule un polynôme $P\\in\\mathbb{K}[X]$ scindé à racines simples, de la forme\n$$P=\\prod_{i=1}^{r}(X-\\lambda_i)$$\noù $\\lambda_1,\\dots,\\lambda_r$ sont deux à deux distincts dans $\\mathbb{K}$. De façon équivalente, $\\pi_u$ est scindé à racines simples dans $\\mathbb{K}[X]$. La même caractérisation vaut pour une matrice carrée."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "*Sens direct.* Supposons $u$ diagonalisable et soit $(e_1,\\dots,e_n)$ une base de vecteurs propres, de valeurs propres $\\lambda_1,\\dots,\\lambda_r$ deux à deux distinctes. Le polynôme $P=\\prod_{i=1}^{r}(X-\\lambda_i)$ est scindé à racines simples. Pour chaque vecteur de base $e_j$, de valeur propre $\\lambda_{i(j)}$, le facteur $X-\\lambda_{i(j)}$ annule $e_j$ et tous les autres facteurs commutent avec $u$, donc $P(u)e_j=0$. Ainsi $P(u)=0$. D'après le théorème 1, $\\pi_u\\mid P$. Tout diviseur unitaire d'un polynôme scindé à racines simples est scindé à racines simples, donc $\\pi_u$ l'est.\n*Réciproque.* Si $\\pi_u=\\prod_{i=1}^{r}(X-\\lambda_i)$ avec les $\\lambda_i$ deux à deux distincts, les facteurs $X-\\lambda_i$ sont deux à deux premiers entre eux. Le théorème 2 donne\n$$E=\\ker(\\pi_u(u))=\\bigoplus_{i=1}^{r}\\ker((X-\\lambda_i)(u))=\\bigoplus_{i=1}^{r}E_{\\lambda_i}.$$\nAinsi $E$ est somme directe de ses sous-espaces propres : en réunissant des bases de chaque $E_{\\lambda_i}$ non nul, on obtient une base de $E$ formée de vecteurs propres, donc $u$ est diagonalisable. Si $P$ est un annulateur scindé à racines simples, $\\pi_u\\mid P$ est lui aussi scindé à racines simples."
+            },
+            {
+              "type": "example",
+              "title": "Projections, symétries et involutions",
+              "statement": "Soit $u\\in\\mathcal{L}(E)$. Montrer que si $u^2=u$ ou si $u^2=\\mathrm{Id}_E$, alors $u$ est diagonalisable, et préciser la décomposition de $E$ correspondante.",
+              "solution": "Si $u^2=u$, le polynôme $X(X-1)$, scindé à racines simples, annule $u$. Par le théorème 3, $u$ est diagonalisable ; le théorème 2 appliqué aux facteurs premiers entre eux $X$ et $X-1$ donne\n$$E=\\ker u\\oplus\\ker(u-\\mathrm{Id}_E).$$\nSi $u=0$ ou $u=\\mathrm{Id}_E$, l'un des espaces est nul et $\\pi_u$ vaut respectivement $X$ ou $X-1$.\nSi $u^2=\\mathrm{Id}_E$, le polynôme $(X-1)(X+1)$ est scindé à racines simples et annule $u$, donc $u$ est diagonalisable et $E=\\ker(u-\\mathrm{Id}_E)\\oplus\\ker(u+\\mathrm{Id}_E)$."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Critères de trigonalisation",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Caractérisation de la trigonalisabilité",
+              "content": "L'endomorphisme $u$ est trigonalisable (il existe une base de $E$ dans laquelle sa matrice est triangulaire supérieure) si et seulement s'il annule un polynôme scindé de $\\mathbb{K}[X]$, ou encore si et seulement si $\\pi_u$ est scindé dans $\\mathbb{K}[X]$. La même caractérisation vaut pour une matrice carrée."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "*Sens direct.* Supposons $u$ trigonalisable et soit $T=(t_{ij})$ sa matrice dans une base adaptée, triangulaire supérieure. Montrons que $P=\\prod_{i=1}^{n}(X-t_{ii})$ annule $T$. Notons $V_k=\\mathrm{Vect}(e_1,\\dots,e_k)$. Pour chaque $k$, on a $(T-t_{kk}I_n)(V_k)\\subset V_{k-1}$ : en effet, pour $j\\le k$, la colonne $j$ de $T-t_{kk}I_n$ a ses coefficients nuls en dehors des lignes $1,\\dots,j$, et son coefficient en ligne $j$ est $t_{jj}-t_{kk}$, nul lorsque $j=k$. Ainsi\n$$V_n\\xrightarrow{\\,T-t_{nn}I\\,}V_{n-1}\\xrightarrow{\\,T-t_{n-1,n-1}I\\,}\\cdots\\xrightarrow{\\,T-t_{11}I\\,}V_0=\\{0\\},$$\ndonc $(T-t_{11}I)\\cdots(T-t_{nn}I)=0$. Les facteurs étant des polynômes en $T$, ils commutent et $P(T)=0$. Le polynôme $P$ est scindé et annule $u$.\n*Réciproque.* Si un polynôme scindé $P$ annule $u$, alors $\\pi_u\\mid P$ par le théorème 1, donc $\\pi_u$ est scindé. Montrons, par récurrence sur $n=\\dim E$, que $\\pi_u$ scindé entraîne la trigonalisabilité de $u$. Si $n=0$, l'énoncé est trivial. Supposons $n\\ge1$ : $\\pi_u$ est non constant (sinon $1$ annulerait $u$, donc $\\mathrm{Id}_E=0$) et possède une racine $\\lambda\\in\\mathbb{K}$. D'après la proposition 4, $\\lambda$ est valeur propre : choisissons $e_1\\neq0$ tel que $u(e_1)=\\lambda e_1$. Soit $H=\\mathbb{K}e_1$, stable par $u$, et soit $\\bar u$ l'endomorphisme induit sur $\\bar E=E/H$. Comme $\\pi_u(u)=0$, on a $\\pi_u(\\bar u)=0$, donc $\\pi_{\\bar u}\\mid\\pi_u$ par le théorème 1 ; ainsi $\\pi_{\\bar u}$ est scindé. Par hypothèse de récurrence, $\\bar E$ possède une base $(\\bar e_2,\\dots,\\bar e_n)$ dans laquelle la matrice de $\\bar u$ est triangulaire supérieure. En relevant ces vecteurs en $e_2,\\dots,e_n$, la famille $(e_1,e_2,\\dots,e_n)$ est une base de $E$ ; pour $i\\ge2$, la classe de $u(e_i)$ appartient à $\\mathrm{Vect}(\\bar e_2,\\dots,\\bar e_i)$, donc $u(e_i)\\in\\mathrm{Vect}(e_1,\\dots,e_i)$, et $u(e_1)=\\lambda e_1$. La matrice de $u$ dans cette base est triangulaire supérieure."
+            },
+            {
+              "type": "warning",
+              "title": "Trigonalisable n'implique pas diagonalisable",
+              "content": "La matrice $J=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ a pour polynôme minimal $(X-1)^2$, qui est scindé : $J$ est donc trigonalisable. Elle n'est pas diagonalisable, car $E_1=\\ker(J-I_2)=\\mathrm{Vect}(e_1)$ est de dimension $1<2$. En pratique, on retient surtout les critères de trigonalisation et leurs conséquences sur la trace, le déterminant et le polynôme caractéristique."
+            }
+          ]
+        },
+        {
+          "id": "III.4",
+          "title": "Endomorphismes induits",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Polynôme minimal d'un endomorphisme induit",
+              "content": "Soit $F$ un sous-espace vectoriel de $E$ stable par $u$, et soit $u_F=u_{|F}$ l'endomorphisme induit. Alors $\\pi_{u_F}$ divise $\\pi_u$. En conséquence, si $u$ est diagonalisable, $u_F$ est diagonalisable ; si $u$ est trigonalisable, $u_F$ est trigonalisable."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "Comme $\\pi_u(u)=0$, sa restriction à $F$ donne $\\pi_u(u_F)=0$ : le polynôme $\\pi_u$ annule $u_F$, donc $\\pi_{u_F}\\mid\\pi_u$ par le théorème 1. Si $u$ est diagonalisable, $\\pi_u$ est scindé à racines simples (théorème 3) ; tout diviseur $\\pi_{u_F}$ de $\\pi_u$ l'est aussi, donc $u_F$ est diagonalisable. Si $u$ est trigonalisable, $\\pi_u$ est scindé (théorème 4) ; son diviseur $\\pi_{u_F}$ est scindé, donc $u_F$ est trigonalisable."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Le théorème de Cayley-Hamilton",
+      "intro": "Pour un endomorphisme $u$ de $E$ avec $n=\\dim E$, on rappelle que le polynôme caractéristique est $\\chi_u(X)=\\det(X\\,\\mathrm{Id}_E-u)$, polynôme unitaire de degré $n$ dont les racines dans $\\mathbb{K}$ sont les valeurs propres de $u$. Le théorème de Cayley-Hamilton affirme que $\\chi_u$ annule $u$ : il fournit un polynôme annulateur de degré $n$ sans aucun calcul de noyaux.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Énoncé et démonstration",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Théorème de Cayley-Hamilton",
+              "content": "Pour tout endomorphisme $u$ d'un espace vectoriel de dimension finie $n$ sur $\\mathbb{K}$,\n$$\\chi_u(u)=0.$$\nDe façon équivalente, pour toute matrice $A\\in\\mathcal{M}_n(\\mathbb{K})$,\n$$\\chi_A(A)=0.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "*Démonstration (non exigible au programme, donnée pour complétude).* Il suffit de traiter le cas matriciel $A\\in\\mathcal{M}_n(\\mathbb{K})$ : l'endomorphisme $u_A:X\\mapsto AX$ de $\\mathbb{K}^n$ a pour matrice $A$ dans la base canonique et pour polynôme caractéristique $\\chi_A$. Écrivons\n$$\\chi_A(X)=X^n+c_{n-1}X^{n-1}+\\cdots+c_1X+c_0.$$\nLa matrice adjointe $B(X)=\\operatorname{adj}(XI_n-A)$ vérifie l'identité\n$$(XI_n-A)B(X)=\\chi_A(X)I_n.$$\nLes coefficients de $B(X)$ sont des polynômes en $X$ de degré au plus $n-1$ : écrivons $B(X)=\\sum_{k=0}^{n-1}X^kB_k$ avec $B_k\\in\\mathcal{M}_n(\\mathbb{K})$. En développant,\n$$(XI_n-A)\\sum_{k=0}^{n-1}X^kB_k\n=X^nB_{n-1}+\\sum_{k=1}^{n-1}X^k(B_{k-1}-AB_k)-AB_0.$$\nEn identifiant les coefficients avec ceux de $\\chi_A(X)I_n$, on obtient\n$$B_{n-1}=I_n,\\qquad B_{k-1}-AB_k=c_kI_n\\quad(1\\le k\\le n-1),\\qquad -AB_0=c_0I_n.$$\nMultiplions la relation d'indice $k$ par $A^k$ pour $1\\le k\\le n-1$, la dernière par $I_n$, puis sommons :\n$$\\sum_{k=1}^{n-1}A^kB_{k-1}-\\sum_{k=1}^{n-1}A^{k+1}B_k-AB_0=\\sum_{k=1}^{n-1}c_kA^k+c_0I_n.$$\nLe membre de gauche se télescope : il vaut $-A^nB_{n-1}=-A^n$. Ainsi\n$$-A^n=c_0I_n+c_1A+\\cdots+c_{n-1}A^{n-1},$$\nc'est-à-dire $A^n+c_{n-1}A^{n-1}+\\cdots+c_0I_n=0$, soit $\\chi_A(A)=0$."
+            },
+            {
+              "type": "remark",
+              "title": "Portée de la démonstration",
+              "content": "La démonstration précédente utilise seulement le fait que $\\mathbb{K}$ est un corps et les propriétés de la comatrice ; elle ne suppose pas $\\chi_A$ scindé. Le théorème de Cayley-Hamilton fournit donc un polynôme annulateur de degré exactement $n$, ce qui permet de réduire toute puissance $u^k$ à une combinaison linéaire de $\\mathrm{Id}_E,u,\\dots,u^{n-1}$."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Conséquences",
+          "blocks": [
+            {
+              "type": "corollary",
+              "number": 3,
+              "title": "Le polynôme minimal divise le polynôme caractéristique",
+              "content": "Pour tout endomorphisme $u$ de $E$ de dimension $n$,\n$$\\pi_u\\mid\\chi_u,\\qquad \\deg\\pi_u\\le n.$$\nDe plus, $\\pi_u$ et $\\chi_u$ ont les mêmes racines dans $\\mathbb{K}$ : ce sont les valeurs propres de $u$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 3",
+              "content": "Le théorème de Cayley-Hamilton donne $\\chi_u(u)=0$, donc $\\chi_u\\in\\mathcal{A}_u=\\pi_u\\mathbb{K}[X]$ et $\\pi_u\\mid\\chi_u$. On en déduit $\\deg\\pi_u\\le\\deg\\chi_u=n$. Enfin, les racines dans $\\mathbb{K}$ de $\\chi_u$ sont les valeurs propres de $u$, et celles de $\\pi_u$ aussi d'après la proposition 4."
+            },
+            {
+              "type": "corollary",
+              "number": 4,
+              "title": "Trigonalisabilité et polynôme caractéristique",
+              "content": "L'endomorphisme $u$ est trigonalisable si et seulement si $\\chi_u$ est scindé dans $\\mathbb{K}[X]$. De même, une matrice carrée est trigonalisable si et seulement si son polynôme caractéristique est scindé."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 4",
+              "content": "Si $u$ est trigonalisable, sa matrice dans une base adaptée est triangulaire de termes diagonaux $t_1,\\dots,t_n$, et $\\chi_u(X)=\\prod_{i=1}^{n}(X-t_i)$, donc $\\chi_u$ est scindé. Réciproquement, si $\\chi_u$ est scindé, le théorème de Cayley-Hamilton assure que le polynôme scindé $\\chi_u$ annule $u$ ; le théorème 4 entraîne que $u$ est trigonalisable."
+            },
+            {
+              "type": "corollary",
+              "number": 5,
+              "title": "Réduction des puissances",
+              "content": "Pour tout entier $k\\ge n$, la puissance $u^k$ appartient à $\\mathrm{Vect}(\\mathrm{Id}_E,u,\\dots,u^{n-1})$. Autrement dit, les puissances de $u$ se réduisent à des combinaisons linéaires des $n$ premières."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 5",
+              "content": "La division euclidienne de $X^k$ par $\\chi_u$ donne $X^k=Q\\chi_u+R$ avec $\\deg R<n$. En évaluant en $u$ et en utilisant $\\chi_u(u)=0$, on obtient $u^k=R(u)\\in\\mathrm{Vect}(\\mathrm{Id}_E,u,\\dots,u^{n-1})$."
+            },
+            {
+              "type": "example",
+              "title": "Cayley-Hamilton en taille $2$",
+              "statement": "Soit $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}\\in\\mathcal{M}_2(\\mathbb{K})$. Écrire la relation de Cayley-Hamilton, en déduire $A^{-1}$ lorsque $A$ est inversible, et montrer que $\\pi_A$ peut être strictement plus petit que $\\chi_A$.",
+              "solution": "On a $\\chi_A(X)=X^2-(a+d)X+(ad-bc)=X^2-\\mathrm{tr}(A)X+\\det(A)I_2$. Cayley-Hamilton donne\n$$A^2-\\mathrm{tr}(A)A+\\det(A)I_2=0.$$\nSi $\\det(A)\\neq0$, alors $A$ est inversible et, en multipliant par $A^{-1}$,\n$$A-\\mathrm{tr}(A)I_2+\\det(A)A^{-1}=0,\\qquad\\text{d'où}\\qquad A^{-1}=\\frac{1}{\\det A}\\big(\\mathrm{tr}(A)I_2-A\\big).$$\nEnfin, pour $A=\\lambda I_2$ avec $n=2$, on a $\\chi_A=(X-\\lambda)^2$ alors que $\\pi_A=X-\\lambda$ : le polynôme minimal peut être strictement plus petit que le polynôme caractéristique."
+            },
+            {
+              "type": "illustration",
+              "caption": "Cayley-Hamilton et hiérarchie des polynômes annulateurs",
+              "description": "Diagramme : $\\pi_u$ divise $\\chi_u$, tous deux annulent $u$ ; $\\chi_u$ scindé équivaut à la trigonalisabilité, $\\pi_u$ scindé à racines simples équivaut à la diagonalisabilité.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 350\" width=\"760\" height=\"350\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"760\" height=\"350\" fill=\"#ffffff\"/>\n  <rect x=\"30\" y=\"36\" width=\"220\" height=\"96\" rx=\"12\" fill=\"#e0ecff\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n  <text x=\"140\" y=\"66\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1e3a8a\">π_u annule u</text>\n  <text x=\"140\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e3a8a\">π_u | χ_u</text>\n  <text x=\"140\" y=\"113\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e3a8a\">deg π_u ≤ n</text>\n  <rect x=\"510\" y=\"36\" width=\"220\" height=\"96\" rx=\"12\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.8\"/>\n  <text x=\"620\" y=\"66\" text-anchor=\"middle\" font-size=\"16\" fill=\"#14532d\">χ_u annule u</text>\n  <text x=\"620\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" fill=\"#14532d\">Cayley-Hamilton</text>\n  <text x=\"620\" y=\"113\" text-anchor=\"middle\" font-size=\"14\" fill=\"#14532d\">deg χ_u = n</text>\n  <line x1=\"253\" y1=\"84\" x2=\"507\" y2=\"84\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <polygon points=\"507,78 520,84 507,90\" fill=\"#334155\"/>\n  <text x=\"380\" y=\"74\" text-anchor=\"middle\" font-size=\"14\" fill=\"#0f172a\">divise</text>\n  <rect x=\"90\" y=\"184\" width=\"250\" height=\"72\" rx=\"12\" fill=\"#fef9c3\" stroke=\"#a16207\" stroke-width=\"1.8\"/>\n  <text x=\"215\" y=\"213\" text-anchor=\"middle\" font-size=\"15\" fill=\"#713f12\">π_u scindé à racines simples</text>\n  <text x=\"215\" y=\"238\" text-anchor=\"middle\" font-size=\"14\" fill=\"#713f12\">⟺ u diagonalisable</text>\n  <rect x=\"420\" y=\"184\" width=\"250\" height=\"72\" rx=\"12\" fill=\"#ffedd5\" stroke=\"#c2410c\" stroke-width=\"1.8\"/>\n  <text x=\"545\" y=\"213\" text-anchor=\"middle\" font-size=\"15\" fill=\"#7c2d12\">χ_u scindé</text>\n  <text x=\"545\" y=\"238\" text-anchor=\"middle\" font-size=\"14\" fill=\"#7c2d12\">⟺ u trigonalisable</text>\n  <line x1=\"343\" y1=\"220\" x2=\"417\" y2=\"220\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <polygon points=\"417,214 430,220 417,226\" fill=\"#334155\"/>\n  <text x=\"380\" y=\"208\" text-anchor=\"middle\" font-size=\"13\" fill=\"#334155\">implique</text>\n  <line x1=\"140\" y1=\"134\" x2=\"200\" y2=\"180\" stroke=\"#94a3b8\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/>\n  <line x1=\"590\" y1=\"134\" x2=\"555\" y2=\"180\" stroke=\"#94a3b8\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/>\n  <text x=\"380\" y=\"318\" text-anchor=\"middle\" font-size=\"14\" fill=\"#334155\">u diagonalisable ⟹ u trigonalisable  (car χ_u est un multiple de π_u)</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Sous-espaces caractéristiques",
+      "intro": "Lorsque le polynôme caractéristique est scindé, le lemme de décomposition des noyaux appliqué à la factorisation de $\\chi_u$ fournit une décomposition canonique de $E$ en sous-espaces stables, plus fine que la simple somme des sous-espaces propres.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Définition et décomposition",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Sous-espaces caractéristiques",
+              "content": "On suppose que $\\chi_u$ est scindé dans $\\mathbb{K}[X]$. On écrit alors\n$$\\chi_u(X)=\\prod_{\\lambda\\in\\mathrm{Sp}(u)}(X-\\lambda)^{m_\\lambda},$$\noù $m_\\lambda\\ge1$ est la multiplicité de la valeur propre $\\lambda$. Pour chaque valeur propre $\\lambda$ de $u$, on appelle **sous-espace caractéristique** associé à $\\lambda$ le sous-espace\n$$E_\\lambda^{\\mathrm{car}}=\\ker\\big((u-\\lambda\\,\\mathrm{Id}_E)^{m_\\lambda}\\big).$$"
+            },
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Décomposition en sous-espaces caractéristiques",
+              "content": "Sous les hypothèses de la définition 4, on a\n$$E=\\bigoplus_{\\lambda\\in\\mathrm{Sp}(u)}E_\\lambda^{\\mathrm{car}}.$$\nChaque $E_\\lambda^{\\mathrm{car}}$ est stable par $u$, contient le sous-espace propre $E_\\lambda=\\ker(u-\\lambda\\,\\mathrm{Id}_E)$, est de dimension $m_\\lambda$, et le polynôme caractéristique de l'endomorphisme induit $u_{|E_\\lambda^{\\mathrm{car}}}$ est $(X-\\lambda)^{m_\\lambda}$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "Les polynômes $P_\\lambda=(X-\\lambda)^{m_\\lambda}$ sont deux à deux premiers entre eux et leur produit est $\\chi_u$. Par Cayley-Hamilton, $\\chi_u(u)=0$, donc le théorème 2 donne\n$$E=\\ker(\\chi_u(u))=\\bigoplus_{\\lambda\\in\\mathrm{Sp}(u)}\\ker(P_\\lambda(u))=\\bigoplus_{\\lambda\\in\\mathrm{Sp}(u)}E_\\lambda^{\\mathrm{car}}.$$\nChaque $E_\\lambda^{\\mathrm{car}}$ est stable par $u$ : si $x\\in E_\\lambda^{\\mathrm{car}}$,\n$$(u-\\lambda\\mathrm{Id}_E)^{m_\\lambda}(u(x))=u\\big((u-\\lambda\\mathrm{Id}_E)^{m_\\lambda}(x)\\big)=0,$$\ncar $u$ commute avec $u-\\lambda\\mathrm{Id}_E$. Il contient $E_\\lambda$, car $(u-\\lambda\\mathrm{Id}_E)(x)=0$ entraîne $(u-\\lambda\\mathrm{Id}_E)^{m_\\lambda}(x)=0$.\nNotons $u_\\lambda$ la restriction de $u$ à $E_\\lambda^{\\mathrm{car}}$ et $d_\\lambda=\\dim E_\\lambda^{\\mathrm{car}}$. Sur $E_\\lambda^{\\mathrm{car}}$, $(u_\\lambda-\\lambda\\mathrm{Id})^{m_\\lambda}=0$. En considérant $u_\\lambda$ sur $\\mathbb{C}$ par extension des scalaires, toute valeur propre $\\mu\\in\\mathbb{C}$ vérifie $(\\mu-\\lambda)^{m_\\lambda}=0$, donc $\\mu=\\lambda$. Ainsi le polynôme caractéristique $\\chi_{u_\\lambda}$, unitaire de degré $d_\\lambda$, n'a que $\\lambda$ pour racine dans $\\mathbb{C}$ ; il vaut donc $(X-\\lambda)^{d_\\lambda}$. Dans une base adaptée à la somme directe $E=\\bigoplus_\\mu E_\\mu^{\\mathrm{car}}$, la matrice de $u$ est diagonale par blocs, de blocs les matrices de $u_\\mu$, donc\n$$\\chi_u(X)=\\prod_\\mu (X-\\mu)^{d_\\mu}.$$\nLa comparaison des multiplicités des racines dans $\\mathbb{C}$ donne $d_\\lambda=m_\\lambda$ pour tout $\\lambda$. En particulier $\\chi_{u_\\lambda}=(X-\\lambda)^{m_\\lambda}$."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Polynôme minimal et nilpotence sur les sous-espaces caractéristiques",
+              "content": "Avec les notations de la définition 4, le polynôme minimal de $u$ s'écrit\n$$\\pi_u(X)=\\prod_{\\lambda\\in\\mathrm{Sp}(u)}(X-\\lambda)^{r_\\lambda},$$\noù $r_\\lambda$ est l'indice de nilpotence de $u_{|E_\\lambda^{\\mathrm{car}}}-\\lambda\\,\\mathrm{Id}$, c'est-à-dire le plus petit entier $k\\ge1$ tel que $(u_{|E_\\lambda^{\\mathrm{car}}}-\\lambda\\,\\mathrm{Id})^k=0$. On a $1\\le r_\\lambda\\le m_\\lambda$ pour tout $\\lambda$, et $u$ est diagonalisable si et seulement si $r_\\lambda=1$ pour tout $\\lambda$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "D'après le corollaire 3, $\\pi_u\\mid\\chi_u$, donc $\\pi_u$ est scindé et ses racines sont les valeurs propres de $u$. Écrivons $\\pi_u=\\prod_\\lambda(X-\\lambda)^{s_\\lambda}$ avec $1\\le s_\\lambda\\le m_\\lambda$.\nFixons $\\lambda$ et notons $n_\\lambda=u_{|E_\\lambda^{\\mathrm{car}}}-\\lambda\\mathrm{Id}$, nilpotent d'indice $r_\\lambda$. Pour $P\\in\\mathbb{K}[X]$, écrivons $P(X)=\\sum_{k\\ge0}a_k(X-\\lambda)^k$ ; alors $P(\\lambda\\mathrm{Id}+n_\\lambda)=\\sum_k a_kn_\\lambda^k$. Cette quantité est nulle si et seulement si $a_k=0$ pour $0\\le k<r_\\lambda$ : en effet, $n_\\lambda^r=0$ annule les termes $k\\ge r_\\lambda$, et si un polynôme de degré strictement inférieur à $r_\\lambda$ annulait $n_\\lambda$, cela contredirait la définition de l'indice de nilpotence. Ainsi $P(\\lambda\\mathrm{Id}+n_\\lambda)=0\\iff (X-\\lambda)^{r_\\lambda}\\mid P$.\nComme $\\pi_u(u)=0$, sa restriction à $E_\\lambda^{\\mathrm{car}}$ est nulle, donc $(X-\\lambda)^{r_\\lambda}\\mid\\pi_u$ et $r_\\lambda\\le s_\\lambda$. Réciproquement, le polynôme $P=\\prod_\\mu(X-\\mu)^{r_\\mu}$ annule chaque $E_\\mu^{\\mathrm{car}}$ d'après ce qui précède, donc annule $u$ par la décomposition en somme directe du théorème 6 ; ainsi $\\pi_u\\mid P$, d'où $s_\\lambda\\le r_\\lambda$. Par conséquent $s_\\lambda=r_\\lambda$.\nEnfin, $u$ est diagonalisable si et seulement si $\\pi_u$ est scindé à racines simples (théorème 3), c'est-à-dire si et seulement si $r_\\lambda=1$ pour tout $\\lambda$."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Traduction matricielle et exemples",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Forme matricielle de la décomposition caractéristique",
+              "content": "Soit $A\\in\\mathcal{M}_n(\\mathbb{K})$ de polynôme caractéristique scindé. Alors $A$ est semblable à une matrice diagonale par blocs\n$$P^{-1}AP=\\begin{pmatrix}T_1&0&\\cdots&0\\\\0&T_2&\\ddots&\\vdots\\\\\\vdots&\\ddots&\\ddots&0\\\\0&\\cdots&0&T_r\\end{pmatrix},$$\noù chaque $T_i$ est une matrice triangulaire supérieure de taille $m_{\\lambda_i}$ dont tous les coefficients diagonaux sont égaux à $\\lambda_i$. Réciproquement, toute matrice semblable à une telle matrice a un polynôme caractéristique scindé."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": "Si $\\chi_A$ est scindé, appliquons le théorème 6 à l'endomorphisme $u$ de $\\mathbb{K}^n$ de matrice $A$. Pour chaque valeur propre $\\lambda$, la restriction $u_\\lambda$ de $u$ à $E_\\lambda^{\\mathrm{car}}$ annule le polynôme $(X-\\lambda)^{m_\\lambda}$, qui est scindé ; d'après le théorème 4, $u_\\lambda$ est trigonalisable. Choisissons une base de $E_\\lambda^{\\mathrm{car}}$ dans laquelle sa matrice $T_\\lambda$ est triangulaire supérieure ; ses coefficients diagonaux sont les valeurs propres de $u_\\lambda$ dans $\\mathbb{K}$, donc tous égaux à $\\lambda$ puisque $\\chi_{u_\\lambda}=(X-\\lambda)^{m_\\lambda}$. En concaténant les bases des $E_\\lambda^{\\mathrm{car}}$, on obtient une base de $E$ par somme directe dans laquelle la matrice de $u$ est diagonale par blocs, de blocs les $T_\\lambda$, d'où la similitude annoncée.\nLa réciproque suit de ce que le polynôme caractéristique d'une matrice diagonale par blocs est le produit des polynômes caractéristiques des blocs, et que celui d'une matrice triangulaire à coefficients diagonaux tous égaux à $\\lambda_i$ est $(X-\\lambda_i)^{m_{\\lambda_i}}$ ; le produit est donc scindé."
+            },
+            {
+              "type": "example",
+              "title": "Un exemple de décomposition caractéristique",
+              "statement": "Soit $A=\\begin{pmatrix}1&1&0\\\\0&1&0\\\\0&0&2\\end{pmatrix}\\in\\mathcal{M}_3(\\mathbb{R})$. Déterminer $\\chi_A$, $\\pi_A$ et les sous-espaces caractéristiques de l'endomorphisme associé.",
+              "solution": "La matrice est triangulaire supérieure, donc $\\chi_A(X)=(X-1)^2(X-2)$. Les valeurs propres sont $1$ (multiplicité $m_1=2$) et $2$ (multiplicité $m_2=1$).\nOn calcule\n$$A-I_3=\\begin{pmatrix}0&1&0\\\\0&0&0\\\\0&0&1\\end{pmatrix},\\qquad (A-I_3)^2=\\begin{pmatrix}0&0&0\\\\0&0&0\\\\0&0&1\\end{pmatrix}.$$\nAinsi\n$$E_1^{\\mathrm{car}}=\\ker((A-I_3)^2)=\\{x\\in\\mathbb{R}^3\\mid x_3=0\\}=\\mathrm{Vect}(e_1,e_2),$$\nde dimension $2=m_1$. De même, $A-2I_3=\\begin{pmatrix}-1&1&0\\\\0&-1&0\\\\0&0&0\\end{pmatrix}$, donc\n$$E_2^{\\mathrm{car}}=\\ker(A-2I_3)=\\mathrm{Vect}(e_3),$$\nde dimension $1=m_2$. On a bien $\\mathbb{R}^3=E_1^{\\mathrm{car}}\\oplus E_2^{\\mathrm{car}}$. Sur $E_1^{\\mathrm{car}}$, $u-I$ est non nul et son carré est nul : $r_1=2$. Sur $E_2^{\\mathrm{car}}$, $u-2I=0$ : $r_2=1$. Ainsi $\\pi_A=(X-1)^2(X-2)$."
+            },
+            {
+              "type": "warning",
+              "title": "Sous-espace propre ou sous-espace caractéristique ?",
+              "content": "On a toujours $E_\\lambda\\subset E_\\lambda^{\\mathrm{car}}$, mais l'inclusion est stricte dès que $u$ n'est pas diagonalisable en $\\lambda$. Pour $J=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$, on a $E_1=\\mathrm{Vect}(e_1)$ de dimension $1$ tandis que $E_1^{\\mathrm{car}}=\\ker((J-I)^2)=\\mathbb{R}^2$ de dimension $2$. Les sous-espaces caractéristiques ne sont définis que lorsque $\\chi_u$ est scindé : si $\\chi_u$ n'est pas scindé sur $\\mathbb{K}$, cette décomposition n'existe pas dans $E$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Inclusion des sous-espaces propres dans les sous-espaces caractéristiques et matrice par blocs",
+              "description": "Schéma : $E=C_{\\lambda_1}\\oplus C_{\\lambda_2}$ où chaque $C_{\\lambda_i}$ contient le sous-espace propre $E_{\\lambda_i}$ ; à droite, matrice diagonale par blocs triangulaires à diagonales constantes $\\lambda_1$ et $\\lambda_2$.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 340\" width=\"760\" height=\"340\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"760\" height=\"340\" fill=\"#ffffff\"/>\n  <rect x=\"30\" y=\"50\" width=\"330\" height=\"220\" rx=\"14\" fill=\"#f8fafc\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <text x=\"48\" y=\"76\" font-size=\"16\" font-style=\"italic\" fill=\"#0f172a\">E</text>\n  <rect x=\"55\" y=\"95\" width=\"270\" height=\"68\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n  <text x=\"190\" y=\"122\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1e3a8a\">C_λ₁ = ker((u − λ₁I)^m₁)</text>\n  <rect x=\"85\" y=\"108\" width=\"210\" height=\"34\" rx=\"8\" fill=\"#93c5fd\" stroke=\"#1d4ed8\" stroke-width=\"1.4\"/>\n  <text x=\"190\" y=\"130\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e3a8a\">E_λ₁ = ker(u − λ₁I)</text>\n  <rect x=\"55\" y=\"180\" width=\"270\" height=\"68\" rx=\"10\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.8\"/>\n  <text x=\"190\" y=\"207\" text-anchor=\"middle\" font-size=\"15\" fill=\"#14532d\">C_λ₂ = ker((u − λ₂I)^m₂)</text>\n  <rect x=\"85\" y=\"193\" width=\"210\" height=\"34\" rx=\"8\" fill=\"#86efac\" stroke=\"#15803d\" stroke-width=\"1.4\"/>\n  <text x=\"190\" y=\"215\" text-anchor=\"middle\" font-size=\"14\" fill=\"#14532d\">E_λ₂ = ker(u − λ₂I)</text>\n  <text x=\"195\" y=\"300\" text-anchor=\"middle\" font-size=\"14\" fill=\"#334155\">E = C_λ₁ ⊕ C_λ₂,  dim C_λi = m_i</text>\n  <text x=\"430\" y=\"80\" font-size=\"16\" fill=\"#0f172a\">Matrice dans une base adaptée :</text>\n  <g transform=\"translate(445,105)\">\n    <rect x=\"0\" y=\"0\" width=\"270\" height=\"60\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n    <text x=\"135\" y=\"27\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1e3a8a\">T₁ triangulaire</text>\n    <text x=\"135\" y=\"48\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e3a8a\">diagonale : λ₁, …, λ₁</text>\n    <rect x=\"0\" y=\"82\" width=\"270\" height=\"60\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.8\"/>\n    <text x=\"135\" y=\"109\" text-anchor=\"middle\" font-size=\"15\" fill=\"#14532d\">T₂ triangulaire</text>\n    <text x=\"135\" y=\"130\" text-anchor=\"middle\" font-size=\"14\" fill=\"#14532d\">diagonale : λ₂, …, λ₂</text>\n    <rect x=\"0\" y=\"64\" width=\"270\" height=\"16\" fill=\"#ffffff\"/>\n    <text x=\"285\" y=\"35\" font-size=\"14\" fill=\"#334155\">Taille m₁</text>\n    <text x=\"285\" y=\"112\" font-size=\"14\" fill=\"#334155\">Taille m₂</text>\n  </g>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "V.3",
+          "title": "Projecteurs caractéristiques",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 7,
+              "title": "Projection sur un sous-espace caractéristique",
+              "content": "Sous l'hypothèse que $\\chi_u$ est scindé, fixons $\\lambda\\in\\mathrm{Sp}(u)$ et posons $P_\\lambda=(X-\\lambda)^{m_\\lambda}$, $Q_\\lambda=\\chi_u/P_\\lambda$. Les polynômes $P_\\lambda$ et $Q_\\lambda$ sont premiers entre eux, et le projecteur de $E$ sur $E_\\lambda^{\\mathrm{car}}$ parallèlement à $\\bigoplus_{\\mu\\ne\\lambda}E_\\mu^{\\mathrm{car}}$ est un polynôme en $u$ : si $U_\\lambda P_\\lambda+V_\\lambda Q_\\lambda=1$, ce projecteur est $V_\\lambda(u)Q_\\lambda(u)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 7",
+              "content": "Les polynômes $P_\\lambda$ et $Q_\\lambda$ sont premiers entre eux, car les facteurs $(X-\\mu)^{m_\\mu}$ pour $\\mu\\ne\\lambda$ sont premiers avec $(X-\\lambda)^{m_\\lambda}$. Par le théorème 2,\n$$E=\\ker(P_\\lambda(u))\\oplus\\ker(Q_\\lambda(u))=E_\\lambda^{\\mathrm{car}}\\oplus\\bigoplus_{\\mu\\ne\\lambda}E_\\mu^{\\mathrm{car}}.$$\nSoit $U_\\lambda P_\\lambda+V_\\lambda Q_\\lambda=1$. Pour $x\\in E_\\lambda^{\\mathrm{car}}=\\ker(P_\\lambda(u))$, on a $V_\\lambda(u)Q_\\lambda(u)x=x$ ; pour $x\\in\\ker(Q_\\lambda(u))$, on a $V_\\lambda(u)Q_\\lambda(u)x=0$. Ainsi $V_\\lambda(u)Q_\\lambda(u)$ est le projecteur sur $E_\\lambda^{\\mathrm{car}}$ parallèlement à la somme des autres sous-espaces caractéristiques, et c'est un polynôme en $u$ puisque $V_\\lambda Q_\\lambda\\in\\mathbb{K}[X]$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Méthodes et exercices",
+      "intro": "Cette partie rassemble les méthodes de calcul du polynôme minimal, les critères de réduction et des exercices corrigés permettant de vérifier la maîtrise des notions du chapitre.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Méthodes",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Déterminer le polynôme minimal",
+              "content": "1. Chercher une relation de dépendance entre $\\mathrm{Id}_E,u,\\dots,u^n$ (ou $I_n,A,\\dots,A^n$) : le polynôme unitaire de plus bas degré obtenu est $\\pi_u$.\n2. Si $\\chi_u$ est connu, utiliser $\\pi_u\\mid\\chi_u$ : factoriser $\\chi_u$ dans $\\mathbb{K}[X]$ et tester les diviseurs unitaires par degré croissant, en vérifiant $P(u)=0$ (calcul matriciel direct ou calcul de noyaux).\n3. Pour une matrice $2\\times2$ non scalaire, $\\pi_A=\\chi_A$. Pour une matrice $3\\times3$ non scalaire, $\\pi_A$ est $\\chi_A$ ou un diviseur de degré $2$ ; le degré $1$ est exclu dès que $A$ n'est pas scalaire."
+            },
+            {
+              "type": "method",
+              "title": "Calculer les puissances et l'inverse",
+              "content": "Si $P(u)=0$ (en particulier $P=\\pi_u$ ou $P=\\chi_u$), la division euclidienne $X^k=QP+R$ avec $\\deg R<\\deg P$ fournit $u^k=R(u)$ : le calcul se ramène à des combinaisons linéaires de puissances inférieures à $\\deg P$. En particulier, si $n=\\dim E$, toute puissance $u^k$ avec $k\\ge n$ est combinaison linéaire de $\\mathrm{Id}_E,u,\\dots,u^{n-1}$.\nSi de plus $P(0)\\neq0$, le théorème de Bézout dans $\\mathbb{K}[X]$ donne des polynômes $U,V$ tels que $UX+VP=1$ ; en évaluant en $u$, on obtient $u^{-1}=U(u)$. On peut aussi appliquer cette méthode à $P=\\chi_u$ : si $\\det A\\neq0$, $A^{-1}$ est un polynôme en $A$ de degré au plus $n-1$."
+            },
+            {
+              "type": "method",
+              "title": "Étudier la réduction d'un endomorphisme",
+              "content": "1. Calculer $\\chi_u$ et le factoriser dans $\\mathbb{K}[X]$. Si $\\chi_u$ n'est pas scindé, $u$ n'est ni trigonalisable ni diagonalisable sur $\\mathbb{K}$.\n2. Si $\\chi_u$ est scindé, $u$ est trigonalisable (corollaire 4). Il est diagonalisable si et seulement si, pour chaque valeur propre $\\lambda$, $\\dim E_\\lambda=m_\\lambda$, ou de façon équivalente si $\\pi_u$ est scindé à racines simples (théorème 3).\n3. Pour une analyse plus fine, calculer les sous-espaces caractéristiques $E_\\lambda^{\\mathrm{car}}=\\ker((u-\\lambda\\mathrm{Id})^{m_\\lambda})$ et l'indice de nilpotence $r_\\lambda$ de $u-\\lambda\\mathrm{Id}$ sur $E_\\lambda^{\\mathrm{car}}$ : c'est l'exposant de $(X-\\lambda)$ dans $\\pi_u$ (proposition 6)."
+            },
+            {
+              "type": "warning",
+              "title": "Erreurs fréquentes",
+              "content": "- Confondre $\\pi_u$ et $\\chi_u$ : on a seulement $\\pi_u\\mid\\chi_u$ ; pour $A=\\lambda I_n$ avec $n\\ge2$, $\\pi_A=X-\\lambda$ et $\\chi_A=(X-\\lambda)^n$.\n- Croire que $\\chi_u$ scindé implique $u$ diagonalisable : c'est seulement la trigonalisabilité (exemple $J$).\n- Croire que toute racine d'un polynôme annulateur est valeur propre : seules les racines du polynôme minimal le sont.\n- Appliquer le lemme de décomposition des noyaux sans vérifier que les facteurs sont deux à deux premiers entre eux.\n- Conclure à une valeur propre réelle à partir d'une racine complexe non réelle de $\\pi_u$ ; sur $\\mathbb{R}$, les valeurs propres sont les racines réelles de $\\pi_u$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Démarche pratique de réduction d'un endomorphisme",
+              "description": "Organigramme : calcul de $\\chi_u$, test de scindage, trigonalisabilité, test des dimensions des sous-espaces propres pour la diagonalisabilité, puis calcul des sous-espaces caractéristiques et des exposants du polynôme minimal.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 380\" width=\"760\" height=\"380\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"760\" height=\"380\" fill=\"#ffffff\"/>\n  <defs><marker id=\"ar6\" markerWidth=\"9\" markerHeight=\"9\" refX=\"8\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L9,4.5 L0,9 z\" fill=\"#334155\"/></marker></defs>\n  <rect x=\"270\" y=\"22\" width=\"220\" height=\"46\" rx=\"10\" fill=\"#e0ecff\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n  <text x=\"380\" y=\"50\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1e3a8a\">Calculer et factoriser χ_u</text>\n  <line x1=\"380\" y1=\"68\" x2=\"380\" y2=\"94\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#ar6)\"/>\n  <rect x=\"270\" y=\"98\" width=\"220\" height=\"42\" rx=\"10\" fill=\"#fef9c3\" stroke=\"#a16207\" stroke-width=\"1.8\"/>\n  <text x=\"380\" y=\"124\" text-anchor=\"middle\" font-size=\"15\" fill=\"#713f12\">χ_u est-il scindé sur K ?</text>\n  <line x1=\"270\" y1=\"119\" x2=\"190\" y2=\"119\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#ar6)\"/>\n  <rect x=\"40\" y=\"98\" width=\"145\" height=\"42\" rx=\"10\" fill=\"#fee2e2\" stroke=\"#b91c1c\" stroke-width=\"1.8\"/>\n  <text x=\"112\" y=\"117\" text-anchor=\"middle\" font-size=\"13\" fill=\"#7f1d1d\">Non : ni trigonalisable</text>\n  <text x=\"112\" y=\"133\" text-anchor=\"middle\" font-size=\"13\" fill=\"#7f1d1d\">ni diagonalisable</text>\n  <line x1=\"380\" y1=\"140\" x2=\"380\" y2=\"166\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#ar6)\"/>\n  <text x=\"400\" y=\"158\" font-size=\"13\" fill=\"#334155\">Oui</text>\n  <rect x=\"270\" y=\"170\" width=\"220\" height=\"42\" rx=\"10\" fill=\"#ffedd5\" stroke=\"#c2410c\" stroke-width=\"1.8\"/>\n  <text x=\"380\" y=\"196\" text-anchor=\"middle\" font-size=\"15\" fill=\"#7c2d12\">Trigonalisable ; calculer les E_λ</text>\n  <line x1=\"380\" y1=\"212\" x2=\"380\" y2=\"238\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#ar6)\"/>\n  <rect x=\"250\" y=\"242\" width=\"260\" height=\"44\" rx=\"10\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.8\"/>\n  <text x=\"380\" y=\"263\" text-anchor=\"middle\" font-size=\"14\" fill=\"#14532d\">Pour tout λ : dim E_λ = m_λ ?</text>\n  <text x=\"380\" y=\"280\" text-anchor=\"middle\" font-size=\"12\" fill=\"#14532d\">(ou π_u scindé à racines simples)</text>\n  <line x1=\"250\" y1=\"264\" x2=\"165\" y2=\"264\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#ar6)\"/>\n  <text x=\"208\" y=\"254\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">Oui</text>\n  <rect x=\"45\" y=\"242\" width=\"115\" height=\"44\" rx=\"10\" fill=\"#bbf7d0\" stroke=\"#15803d\" stroke-width=\"1.8\"/>\n  <text x=\"102\" y=\"269\" text-anchor=\"middle\" font-size=\"14\" fill=\"#14532d\">Diagonalisable</text>\n  <line x1=\"510\" y1=\"264\" x2=\"555\" y2=\"264\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#ar6)\"/>\n  <text x=\"530\" y=\"254\" text-anchor=\"middle\" font-size=\"12\" fill=\"#334155\">Non</text>\n  <rect x=\"558\" y=\"238\" width=\"180\" height=\"100\" rx=\"10\" fill=\"#f1f5f9\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <text x=\"648\" y=\"261\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">Non diagonalisable :</text>\n  <text x=\"648\" y=\"281\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">C_λ = ker((u−λ)^m_λ)</text>\n  <text x=\"648\" y=\"301\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">r_λ = indice de nilpotence</text>\n  <text x=\"648\" y=\"321\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f172a\">π_u = ∏(X−λ)^(r_λ)</text>\n  <text x=\"380\" y=\"360\" text-anchor=\"middle\" font-size=\"14\" fill=\"#334155\">Si χ_u n'est pas scindé, on peut encore utiliser π_u et les sous-espaces stables.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Réduction et puissances d'une matrice triangulaire",
+              "statement": "Soit $A=\\begin{pmatrix}2&1&0\\\\0&2&0\\\\0&0&-1\\end{pmatrix}\\in\\mathcal{M}_3(\\mathbb{R})$. Déterminer $\\chi_A$ et $\\pi_A$, dire si $A$ est diagonalisable et trigonalisable, puis calculer $A^n$ pour tout $n\\in\\mathbb{N}$.",
+              "solution": "La matrice $A$ est triangulaire, donc $\\chi_A(X)=(X-2)^2(X+1)$. Les valeurs propres sont $2$ et $-1$. La matrice n'est pas diagonalisable : en effet\n$$A-2I_3=\\begin{pmatrix}0&1&0\\\\0&0&0\\\\0&0&-3\\end{pmatrix},\\qquad E_2=\\ker(A-2I_3)=\\mathrm{Vect}(e_1),$$\nde dimension $1<2$. Comme $\\chi_A$ est scindé, $A$ est trigonalisable (corollaire 4). D'après les théorèmes 3 et 4, $\\pi_A$ est un diviseur de $\\chi_A$ qui n'est pas scindé à racines simples ; les candidats sont donc $(X-2)(X+1)$ ou $(X-2)^2(X+1)$. Or $(A-2I_3)(A+I_3)\\neq0$ : appliqué à $e_2$, ce produit vaut $3e_1\\neq0$. En revanche, $(A-2I_3)^2(A+I_3)=0$ (calcul direct, ou conséquence de $\\chi_A(A)=0$). Donc $\\pi_A=(X-2)^2(X+1)$.\nOn vérifie que $(A-2I_3)^2=\\begin{pmatrix}0&0&0\\\\0&0&0\\\\0&0&9\\end{pmatrix}$, d'où $E_2^{\\mathrm{car}}=\\ker((A-2I_3)^2)=\\mathrm{Vect}(e_1,e_2)$, et $E_{-1}^{\\mathrm{car}}=\\ker(A+I_3)=\\mathrm{Vect}(e_3)$ : on a bien $\\mathbb{R}^3=E_2^{\\mathrm{car}}\\oplus E_{-1}^{\\mathrm{car}}$.\nEnfin, $A=\\mathrm{diag}(J,-1)$ avec $J=\\begin{pmatrix}2&1\\\\0&2\\end{pmatrix}=2I_2+N$, $N=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ et $N^2=0$. La formule du binôme donne, pour $n\\ge1$,\n$$J^n=2^nI_2+n2^{n-1}N=\\begin{pmatrix}2^n&n2^{n-1}\\\\0&2^n\\end{pmatrix}.$$\nAinsi, pour $n\\ge1$,\n$$A^n=\\begin{pmatrix}2^n&n2^{n-1}&0\\\\0&2^n&0\\\\0&0&(-1)^n\\end{pmatrix},$$\net $A^0=I_3$. La formule reste valable pour $n=0$ avec la convention $n2^{n-1}=0$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Décomposition de noyaux et traces",
+              "statement": "Soit $E$ un espace vectoriel réel de dimension $6$ et $u\\in\\mathcal{L}(E)$ tel que $u^3=u$. On suppose $\\operatorname{tr}(u)=1$ et $\\operatorname{rg}(u)=3$. Montrer que $u$ est diagonalisable, déterminer les dimensions de $\\ker u$, $\\ker(u-\\mathrm{Id}_E)$ et $\\ker(u+\\mathrm{Id}_E)$, puis calculer $\\det(u+2\\mathrm{Id}_E)$ et $\\operatorname{tr}(u^2)$.",
+              "solution": "Le polynôme $P=X^3-X=X(X-1)(X+1)$ est scindé à racines simples et annule $u$. Par le théorème 3, $u$ est diagonalisable, et le théorème 2 donne\n$$E=\\ker u\\oplus\\ker(u-\\mathrm{Id}_E)\\oplus\\ker(u+\\mathrm{Id}_E).$$\nNotons $n_0,n_1,n_{-1}$ les dimensions de ces trois espaces. La diagonalisation montre que $\\operatorname{rg}(u)=n_1+n_{-1}$ (la restriction de $u$ est nulle sur $\\ker u$ et inversible sur les deux autres espaces) et $\\operatorname{tr}(u)=n_1-n_{-1}$. On a donc\n$$n_0+n_1+n_{-1}=6,\\qquad n_1+n_{-1}=3,\\qquad n_1-n_{-1}=1.$$\nIl vient $n_0=3$, $n_1=2$ et $n_{-1}=1$. Les valeurs propres de $u+2\\mathrm{Id}_E$ sont $2$ (multiplicité $3$), $3$ (multiplicité $2$) et $1$ (multiplicité $1$), d'où\n$$\\det(u+2\\mathrm{Id}_E)=2^3\\cdot3^2\\cdot1=72.$$\nEnfin, les valeurs propres de $u^2$ sont $0$ (multiplicité $3$) et $1$ (multiplicité $3$), donc $\\operatorname{tr}(u^2)=3$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Matrice $I_n+N$ avec $N$ nilpotente",
+              "statement": "Soit $N\\in\\mathcal{M}_n(\\mathbb{R})$ nilpotente d'indice $r\\ge1$ (c'est-à-dire $N^r=0$ et $N^{r-1}\\neq0$). Montrer que $A=I_n+N$ est inversible et calculer $A^{-1}$. Déterminer $\\pi_A$ et $\\chi_A$, puis montrer que $A$ est trigonalisable et qu'elle est diagonalisable si et seulement si $N=0$.",
+              "solution": "Comme $N^r=0$, le polynôme $X^r$ annule $N$ et $X^{r-1}$ ne l'annule pas : le polynôme minimal de $N$ est $X^r$. Par conséquent $I_n,N,\\dots,N^{r-1}$ sont linéairement indépendants.\nPosons $B=\\sum_{k=0}^{r-1}(-1)^kN^k$. Alors\n$$(I_n+N)B=\\sum_{k=0}^{r-1}(-1)^kN^k+\\sum_{k=1}^{r}(-1)^{k-1}N^k=I_n+(-1)^{r-1}N^r=I_n,$$\ndonc $A$ est inversible et $A^{-1}=I_n-N+N^2-\\cdots+(-1)^{r-1}N^{r-1}$.\nSi $\\lambda\\neq1$, la matrice $A-\\lambda I_n=N+(1-\\lambda)I_n=(1-\\lambda)\\big(I_n+(1-\\lambda)^{-1}N\\big)$ est inversible d'après le calcul précédent (appliqué à la matrice nilpotente $(1-\\lambda)^{-1}N$). Donc $1$ est la seule valeur propre possible ; elle est effective car $\\ker N\\neq\\{0\\}$ : en effet, si $\\ker N=\\{0\\}$, alors $N$ serait injective, donc bijective en dimension finie, ce qui contredit $N^r=0$ (avec $r\\ge1$ et $n\\ge1$). Ainsi $\\chi_A=(X-1)^n$.\nPour $P\\in\\mathbb{R}[X]$, écrivons $P(X)=\\sum_{k\\ge0}a_k(X-1)^k$. Alors $P(A)=\\sum_ka_kN^k$. Cette matrice est nulle si et seulement si $a_k=0$ pour $0\\le k<r$, par indépendance linéaire de $I_n,N,\\dots,N^{r-1}$. Donc $\\pi_A=(X-1)^r$.\nLe polynôme $\\chi_A$ est scindé, donc $A$ est trigonalisable (corollaire 4). Elle est diagonalisable si et seulement si $\\pi_A$ est scindé à racines simples (théorème 3), c'est-à-dire si et seulement si $r=1$, ce qui équivaut à $N=0$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 4",
+              "number": 4,
+              "title": "Équation polynômiale matricielle",
+              "statement": "Soit $n\\ge1$ et $A\\in\\mathcal{M}_n(\\mathbb{C})$ telle que $A^2-3A+2I_n=0$. Montrer que $A$ est diagonalisable. On suppose $n=3$ et $\\operatorname{tr}(A)=4$ ; déterminer les dimensions des sous-espaces propres de $A$, puis $\\det(A)$ et $A^{-1}$ en fonction de $A$.",
+              "solution": "Le polynôme $P=X^2-3X+2=(X-1)(X-2)$ est scindé à racines simples et annule $A$ ; par le théorème 3, $A$ est diagonalisable. Le théorème 2 donne\n$$\\mathbb{C}^n=\\ker(A-I_n)\\oplus\\ker(A-2I_n).$$\nNotons $a=\\dim\\ker(A-I_n)$ et $b=\\dim\\ker(A-2I_n)$. La matrice $A$ est diagonalisable de valeurs propres $1$ et $2$, donc $\\operatorname{tr}(A)=a+2b$ et $a+b=n$. Pour $n=3$ et $\\operatorname{tr}(A)=4$, on obtient $a+b=3$ et $a+2b=4$, d'où $b=1$ et $a=2$. Ainsi\n$$\\det(A)=1^2\\cdot2=2.$$\nEnfin $A$ est inversible (ses valeurs propres sont non nulles) et, en multipliant $A^2-3A+2I_n=0$ par $A^{-1}$,\n$$A-3I_n+2A^{-1}=0,\\qquad\\text{d'où}\\qquad A^{-1}=\\frac12(3I_n-A).$$"
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 5",
+              "number": 5,
+              "title": "Nilpotente et sous-espaces caractéristiques",
+              "statement": "Soit $N=\\begin{pmatrix}0&1&0\\\\0&0&1\\\\0&0&0\\end{pmatrix}$ et $A=I_3+N$. Vérifier que $N^3=0$ et $N^2\\neq0$. Calculer $A^{-1}$ et $A^k$ pour $k\\in\\mathbb{N}$. Déterminer $\\chi_A$, $\\pi_A$, les sous-espaces caractéristiques de $A$ et ses sous-espaces propres.",
+              "solution": "On calcule\n$$N^2=\\begin{pmatrix}0&0&1\\\\0&0&0\\\\0&0&0\\end{pmatrix}\\neq0,\\qquad N^3=0.$$\nComme $N$ est nilpotente d'indice $3$, on a\n$$A^{-1}=I_3-N+N^2=\\begin{pmatrix}1&-1&1\\\\0&1&-1\\\\0&0&1\\end{pmatrix}.$$\nLa formule du binôme (valable car $I_3$ et $N$ commutent) donne, pour tout $k\\in\\mathbb{N}$,\n$$A^k=\\sum_{j=0}^{2}\\binom{k}{j}N^j=I_3+kN+\\frac{k(k-1)}{2}N^2\n=\\begin{pmatrix}1&k&k(k-1)/2\\\\0&1&k\\\\0&0&1\\end{pmatrix}.$$\nLa matrice $A$ est triangulaire à coefficients diagonaux égaux à $1$, donc $\\chi_A(X)=(X-1)^3$. Son unique valeur propre est $1$, de multiplicité $m_1=3$. On a\n$$E_1^{\\mathrm{car}}=\\ker((A-I_3)^3)=\\ker(N^3)=\\mathbb{R}^3,$$\net $E_1=\\ker(A-I_3)=\\ker N=\\mathrm{Vect}(e_1)$, de dimension $1<3$. D'après la proposition 6, $r_1$ est l'indice de nilpotence de $N$, soit $r_1=3$ ; ainsi $\\pi_A=(X-1)^3$. La matrice $A$ est donc trigonalisable mais non diagonalisable."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

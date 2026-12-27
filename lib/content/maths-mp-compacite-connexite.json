@@ -1,0 +1,544 @@
+{
+  "introduction": "La compacité et la connexité par arcs sont les deux notions topologiques qui prolongent l'étude des espaces vectoriels normés. Dans un espace de dimension finie, la compacité se traduit par le critère très maniable « fermé et borné », tandis que les parties connexes par arcs de $\\mathbb{R}$ coïncident avec les intervalles, ce qui éclaire le théorème des valeurs intermédiaires. Ce chapitre combine donc des critères séquentiels précis, des théorèmes d'existence d'extremums et des méthodes de construction de chemins, avec de nombreuses applications à l'analyse et à la géométrie.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Parties compactes d'un espace normé",
+      "intro": "La compacité est une propriété de « petitesse » topologique : dans un compact, toute suite possède une suite extraite convergente. Cette caractérisation séquentielle, conforme au programme, suffit pour tous les résultats de ce chapitre.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Définition et premières propriétés",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Partie compacte",
+              "content": "Soit $E$ un espace vectoriel normé. Une partie $K$ de $E$ est dite **compacte** si elle vérifie la propriété de Bolzano-Weierstrass : toute suite $(x_n)_{n \\in \\mathbb{N}}$ d'éléments de $K$ admet une suite extraite $(x_{\\varphi(n)})_{n \\in \\mathbb{N}}$ qui converge vers un élément de $K$."
+            },
+            {
+              "type": "remark",
+              "title": "Cadre de l'étude",
+              "content": "La définition a un sens dans tout espace vectoriel normé. En dimension infinie, la compacité est une propriété très restrictive et la réciproque du résultat ci-dessous est fausse. La propriété de Borel-Lebesgue n'est pas au programme : on travaille exclusivement avec la caractérisation séquentielle."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Un compact est fermé et borné",
+              "content": "Soit $K$ une partie compacte d'un espace vectoriel normé $E$. Alors $K$ est fermée dans $E$ et bornée."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "**Fermeture.** Soit $(x_n)$ une suite de $K$ qui converge dans $E$ vers $x$. Par compacité, il existe une suite extraite $(x_{\\varphi(n)})$ qui converge vers un élément $y \\in K$. Or la suite extraite converge aussi vers $x$, par unicité de la limite dans $E$. Donc $x=y \\in K$. La caractérisation séquentielle des fermés donne que $K$ est fermé.\n**Caractère borné.** Supposons $K$ non borné. Pour tout $n \\in \\mathbb{N}$, il existe $x_n \\in K$ tel que $\\lVert x_n \\rVert \\geqslant n$. Toute suite extraite $(x_{\\varphi(n)})$ vérifie $\\lVert x_{\\varphi(n)} \\rVert \\geqslant \\varphi(n) \\geqslant n \\to +\\infty$, donc ne peut pas converger, ce qui contredit la compacité de $K$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Bolzano-Weierstrass dans un intervalle compact de $\\mathbb{R}$",
+              "description": "Droite graduée représentant l'intervalle compact [0,1] et une suite de points dont une suite extraite converge vers 0.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\" width=\"640\" height=\"240\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"240\" fill=\"#ffffff\"/>\n  <defs>\n    <marker id=\"arr9\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"3\" orient=\"auto\">\n      <path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1e293b\"/>\n    </marker>\n  </defs>\n  <rect x=\"120\" y=\"104\" width=\"400\" height=\"32\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/>\n  <line x1=\"60\" y1=\"120\" x2=\"590\" y2=\"120\" stroke=\"#1e293b\" stroke-width=\"1.5\" marker-end=\"url(#arr9)\"/>\n  <line x1=\"120\" y1=\"98\" x2=\"120\" y2=\"142\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n  <line x1=\"520\" y1=\"98\" x2=\"520\" y2=\"142\" stroke=\"#1e293b\" stroke-width=\"1.5\"/>\n  <text x=\"120\" y=\"162\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1e293b\">0</text>\n  <text x=\"520\" y=\"162\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1e293b\">1</text>\n  <text x=\"320\" y=\"92\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1d4ed8\">K = [0,1] compact</text>\n  <circle cx=\"520\" cy=\"120\" r=\"4\" fill=\"#dc2626\"/>\n  <circle cx=\"320\" cy=\"120\" r=\"4\" fill=\"#dc2626\"/>\n  <circle cx=\"253\" cy=\"120\" r=\"4\" fill=\"#dc2626\"/>\n  <circle cx=\"220\" cy=\"120\" r=\"4\" fill=\"#dc2626\"/>\n  <circle cx=\"200\" cy=\"120\" r=\"4\" fill=\"#dc2626\"/>\n  <circle cx=\"187\" cy=\"120\" r=\"4\" fill=\"#dc2626\"/>\n  <circle cx=\"176\" cy=\"120\" r=\"4\" fill=\"#dc2626\"/>\n  <circle cx=\"168\" cy=\"120\" r=\"4\" fill=\"#dc2626\"/>\n  <circle cx=\"120\" cy=\"120\" r=\"6\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2.5\"/>\n  <text x=\"120\" y=\"206\" text-anchor=\"middle\" font-size=\"14\" fill=\"#0f766e\">valeur d'adhérence 0</text>\n  <path d=\"M150,190 C190,180 240,180 300,190\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"1.5\" marker-end=\"url(#arr9)\"/>\n  <text x=\"330\" y=\"206\" font-size=\"14\" fill=\"#334155\">x(n) = 1/n  (suite extraite)</text>\n  <circle cx=\"360\" cy=\"70\" r=\"4\" fill=\"#dc2626\"/>\n  <text x=\"372\" y=\"75\" font-size=\"13\" fill=\"#334155\">points de K</text>\n</svg>"
+            },
+            {
+              "type": "warning",
+              "title": "La réciproque est fausse en dimension infinie",
+              "content": "Dans $E = \\mathcal{C}([0,1], \\mathbb{R})$ muni de la norme uniforme $\\lVert f \\rVert_\\infty = \\sup_{t \\in [0,1]} |f(t)|$, considérons $f_n(t)=t^n$ pour $n \\geqslant 1$. La partie $F = \\{f_n \\mid n \\geqslant 1\\}$ est bornée (norme $1$) et fermée : toute suite convergente d'éléments de $F$ est stationnaire, car une suite extraite de $(f_n)$ convergerait uniformément, donc simplement, vers une fonction valant $0$ sur $[0,1[$ et $1$ en $1$, ce qui est impossible pour une limite uniforme de fonctions continues. Pourtant $(f_n)$ n'admet aucune suite extraite convergente dans $E$, donc $F$ n'est pas compacte."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Fermés relatifs et suites d'un compact",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Fermé relatif d'un compact",
+              "content": "Soient $K$ une partie compacte de $E$ et $F$ une partie de $K$ qui est **fermée relativement à $K$**, c'est-à-dire $F = K \\cap G$ avec $G$ fermé dans $E$. Alors $F$ est compacte. En particulier, si $G$ est un fermé de $E$, alors $K \\cap G$ est compact."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Soit $(x_n)$ une suite de $F$. C'est une suite de $K$, donc il existe une suite extraite $(x_{\\varphi(n)})$ qui converge vers $y \\in K$. La suite $(x_{\\varphi(n)})$ est à valeurs dans $G$, qui est fermé dans $E$ ; sa limite $y$ appartient donc à $G$. Ainsi $y \\in K \\cap G = F$, et $F$ est compacte."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Suites d'un compact et valeur d'adhérence",
+              "content": "Soient $K$ une partie compacte de $E$ et $(x_n)$ une suite d'éléments de $K$. Alors $(x_n)$ converge dans $E$ si et seulement si elle possède une unique valeur d'adhérence dans $E$, et cette valeur est alors sa limite."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "Si $(x_n)$ converge vers $\\ell$, toute suite extraite converge vers $\\ell$, donc $\\ell$ est l'unique valeur d'adhérence.\nRéciproquement, supposons que $(x_n)$ admette une unique valeur d'adhérence $a$, et montrons que $x_n \\to a$. Dans le cas contraire, il existe $\\varepsilon>0$ tel que pour tout $N \\in \\mathbb{N}$, il existe $n \\geqslant N$ avec $\\lVert x_n-a \\rVert \\geqslant \\varepsilon$. On construit par récurrence une suite extraite $(x_{\\varphi(n)})$ telle que $\\lVert x_{\\varphi(n)}-a \\rVert \\geqslant \\varepsilon$ pour tout $n$. Par compacité de $K$, elle admet une suite extraite $(x_{\\psi(n)})$ qui converge vers $b \\in K$. Alors $b$ est une valeur d'adhérence de $(x_n)$ et $\\lVert b-a \\rVert \\geqslant \\varepsilon$, donc $b \\neq a$, ce qui contredit l'unicité. Ainsi $x_n \\to a$."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Produits et réunions finies de compacts",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Produit fini de parties compactes",
+              "content": "Soient $K_1,\\ldots,K_p$ des parties compactes d'espaces vectoriels normés $E_1,\\ldots,E_p$. Alors $K_1 \\times \\cdots \\times K_p$ est une partie compacte de l'espace produit $E_1 \\times \\cdots \\times E_p$ muni de la norme $\\lVert (x_1,\\ldots,x_p) \\rVert_\\infty = \\max_i \\lVert x_i \\rVert$ (ou de toute norme équivalente)."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Soit $(x^{(n)})$ une suite de $K_1 \\times \\cdots \\times K_p$, écrite $x^{(n)}=(x_1^{(n)},\\ldots,x_p^{(n)})$. Par compacité de $K_1$, la suite $(x_1^{(n)})$ admet une suite extraite convergente. On extrait ensuite de cette suite extraite une sous-suite telle que $(x_2^{(n)})$ converge, et ainsi de suite jusqu'à $p$. Par composition successive d'extractions, on obtient une même suite extraite $(x^{(\\varphi(n))})$ telle que chaque $(x_i^{(\\varphi(n))})$ converge vers $a_i \\in K_i$. Alors $x^{(\\varphi(n))} \\to (a_1,\\ldots,a_p) \\in K_1 \\times \\cdots \\times K_p$."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Réunion finie de compacts",
+              "content": "Toute réunion finie de parties compactes d'un espace vectoriel normé est compacte."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Il suffit de traiter le cas de deux compacts $K_1$ et $K_2$, puis de conclure par récurrence. Soit $(x_n)$ une suite de $K_1 \\cup K_2$. L'ensemble des indices $n$ tels que $x_n \\in K_1$ ou son complémentaire est infini. Si le premier est infini, on extrait une suite d'indices strictement croissante $\\varphi$ telle que $x_{\\varphi(n)} \\in K_1$ pour tout $n$, puis une suite extraite convergente dans $K_1$ par compacité. Sinon, on raisonne dans $K_2$. Dans tous les cas, $(x_n)$ possède une suite extraite convergente dans $K_1 \\cup K_2$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Applications continues sur un compact",
+      "intro": "La compacité se transmet par image continue et permet d'obtenir des propriétés globales fortes : existence d'extrema et continuité uniforme.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Image continue et théorème des bornes atteintes",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Image continue d'un compact",
+              "content": "Soient $E$ et $F$ des espaces vectoriels normés, $K$ une partie compacte de $E$ et $f : K \\to F$ une application continue. Alors $f(K)$ est une partie compacte de $F$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Soit $(y_n)$ une suite de $f(K)$. Pour chaque $n$, il existe $x_n \\in K$ tel que $y_n=f(x_n)$. Par compacité de $K$, il existe une suite extraite $(x_{\\varphi(n)})$ qui converge vers $x \\in K$. Par continuité de $f$ en $x$, $(y_{\\varphi(n)})=(f(x_{\\varphi(n)}))$ converge vers $f(x) \\in f(K)$. Donc $f(K)$ est compacte."
+            },
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Théorème des bornes atteintes",
+              "content": "Soit $K$ une partie compacte non vide de $E$ et $f : K \\to \\mathbb{R}$ une application continue. Alors $f$ est bornée et atteint ses bornes : il existe $a,b \\in K$ tels que\n$$f(a)=\\inf_{x \\in K} f(x) \\qquad \\text{et} \\qquad f(b)=\\sup_{x \\in K} f(x).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "L'image $f(K)$ est une partie compacte non vide de $\\mathbb{R}$ d'après le théorème précédent. Elle est donc fermée et bornée. Comme elle est non vide et bornée, elle possède une borne inférieure $m$ et une borne supérieure $M$ dans $\\mathbb{R}$. Une suite de points de $f(K)$ convergeant vers $m$ (respectivement vers $M$) a sa limite dans $f(K)$ puisque $f(K)$ est fermé. Ainsi $m,M \\in f(K)$ : il existe $a,b \\in K$ tels que $f(a)=m$ et $f(b)=M$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Bornes atteintes sur un compact et échec sur un intervalle ouvert",
+              "description": "Deux panneaux : à gauche la fonction x^2 sur le segment [0,1] atteint son minimum et son maximum ; à droite la fonction x sur ]0,1[ ne les atteint pas.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 280\" width=\"640\" height=\"280\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"280\" fill=\"#ffffff\"/>\n  <g>\n    <rect x=\"20\" y=\"20\" width=\"290\" height=\"240\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n    <line x1=\"55\" y1=\"220\" x2=\"275\" y2=\"220\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n    <line x1=\"55\" y1=\"220\" x2=\"55\" y2=\"45\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n    <polyline points=\"55,220 102.5,210.6 150,182.5 197.5,135.6 245,70\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n    <circle cx=\"55\" cy=\"220\" r=\"5\" fill=\"#1d4ed8\"/>\n    <circle cx=\"245\" cy=\"70\" r=\"5\" fill=\"#1d4ed8\"/>\n    <text x=\"55\" y=\"240\" text-anchor=\"middle\" font-size=\"13\">0</text>\n    <text x=\"245\" y=\"240\" text-anchor=\"middle\" font-size=\"13\">1</text>\n    <text x=\"165\" y=\"54\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e293b\">f(x) = x² sur [0,1]</text>\n    <text x=\"165\" y=\"262\" text-anchor=\"middle\" font-size=\"13\" fill=\"#0f766e\">min et max atteints</text>\n  </g>\n  <g>\n    <rect x=\"330\" y=\"20\" width=\"290\" height=\"240\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n    <line x1=\"365\" y1=\"220\" x2=\"585\" y2=\"220\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n    <line x1=\"365\" y1=\"220\" x2=\"365\" y2=\"45\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n    <line x1=\"375\" y1=\"215\" x2=\"555\" y2=\"70\" stroke=\"#dc2626\" stroke-width=\"2.5\" stroke-dasharray=\"6 5\"/>\n    <circle cx=\"375\" cy=\"215\" r=\"5\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n    <circle cx=\"555\" cy=\"70\" r=\"5\" fill=\"#ffffff\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n    <text x=\"365\" y=\"240\" text-anchor=\"middle\" font-size=\"13\">0</text>\n    <text x=\"555\" y=\"240\" text-anchor=\"middle\" font-size=\"13\">1</text>\n    <text x=\"475\" y=\"54\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e293b\">f(x) = x sur ]0,1[</text>\n    <text x=\"475\" y=\"262\" text-anchor=\"middle\" font-size=\"13\" fill=\"#b91c1c\">bornes non atteintes</text>\n  </g>\n</svg>"
+            },
+            {
+              "type": "warning",
+              "title": "Compacité et continuité indispensables",
+              "content": "Sur $K=]0,1[$, qui n'est pas compact, la fonction continue $f(x)=x$ ne possède ni maximum ni minimum. Sur le compact $[0,1]$, la fonction définie par $f(x)=x$ si $x<1$ et $f(1)=0$, non continue en $1$, a pour image $[0,1[$ : sa borne supérieure $1$ n'est pas atteinte. Enfin, sur $]0,1]$, la fonction continue $f(x)=1/x$ n'est pas bornée."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Théorème de Heine",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Théorème de Heine",
+              "content": "Soient $E$ et $F$ des espaces vectoriels normés, $K$ une partie compacte de $E$ et $f : K \\to F$ une application continue. Alors $f$ est uniformément continue sur $K$ : pour tout $\\varepsilon>0$, il existe $\\delta>0$ tel que\n$$\\forall x,y \\in K, \\qquad \\lVert x-y \\rVert \\leqslant \\delta \\implies \\lVert f(x)-f(y) \\rVert \\leqslant \\varepsilon.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "Supposons $f$ non uniformément continue sur $K$. Il existe alors $\\varepsilon>0$ tel que pour tout $n \\in \\mathbb{N}$, on peut trouver $x_n,y_n \\in K$ vérifiant\n$$\\lVert x_n-y_n \\rVert \\leqslant \\frac{1}{n+1} \\qquad \\text{et} \\qquad \\lVert f(x_n)-f(y_n) \\rVert > \\varepsilon.$$\nLa suite $(x_n)$ est dans le compact $K$ : il existe une suite extraite $(x_{\\varphi(n)})$ convergeant vers $a \\in K$. On a\n$$\\lVert y_{\\varphi(n)}-a \\rVert \\leqslant \\lVert y_{\\varphi(n)}-x_{\\varphi(n)} \\rVert + \\lVert x_{\\varphi(n)}-a \\rVert \\xrightarrow[n \\to +\\infty]{} 0,$$\ndonc $(y_{\\varphi(n)})$ converge aussi vers $a$. Par continuité de $f$ en $a$, les suites $(f(x_{\\varphi(n)}))$ et $(f(y_{\\varphi(n)}))$ convergent toutes deux vers $f(a)$, donc $\\lVert f(x_{\\varphi(n)})-f(y_{\\varphi(n)}) \\rVert \\to 0$, ce qui contredit l'inégalité stricte $\\lVert f(x_{\\varphi(n)})-f(y_{\\varphi(n)}) \\rVert > \\varepsilon$ pour tout $n$. Ainsi $f$ est uniformément continue sur $K$."
+            },
+            {
+              "type": "remark",
+              "title": "Le théorème de Heine exige la compacité",
+              "content": "Sur $]0,1]$, la fonction $f(x)=1/x$ est continue mais non uniformément continue : pour $n \\geqslant 2$, posons $x_n=1/n$ et $y_n=2/n$. Alors $|x_n-y_n|=1/n \\to 0$ tandis que $|f(x_n)-f(y_n)|=n/2 \\to +\\infty$."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Extremums et méthode d'optimisation",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Exploiter la compacité pour un extremum",
+              "steps": [
+                "On identifie un compact non vide $K$ sur lequel le problème se ramène : segment, boule fermée, sphère ou image réciproque d'un fermé borné en dimension finie.",
+                "On vérifie la continuité de la fonction $f$ sur $K$. Le théorème des bornes atteintes assure alors l'existence de $\\min_K f$ et $\\max_K f$ sans aucun calcul.",
+                "On détermine les points d'extremum en étudiant l'intérieur (points critiques) et le bord, ou par des majorations et minorations directes."
+              ]
+            },
+            {
+              "type": "example",
+              "title": "Extremums sur le disque unité",
+              "statement": "Soit $D=\\{(x,y) \\in \\mathbb{R}^2 \\mid x^2+y^2 \\leqslant 1\\}$ et $f(x,y)=x^2+xy+y^2$. Justifier que $f$ atteint ses bornes sur $D$ et déterminer $\\max_D f$ et $\\min_D f$.",
+              "solution": "La partie $D$ est fermée et bornée dans $\\mathbb{R}^2$, donc compacte en dimension finie ; $f$ est polynomiale donc continue. Le maximum et le minimum sont donc atteints. On observe que\n$$f(x,y)=\\frac{3}{4}(x+y)^2+\\frac{1}{4}(x-y)^2 \\geqslant 0,$$\navec égalité si et seulement si $x=y=0$. Ainsi $\\min_D f=0$, atteint en $(0,0)$.\nSur le bord $x=\\cos\\theta$, $y=\\sin\\theta$, on a\n$$f(\\cos\\theta,\\sin\\theta)=1+\\sin\\theta\\cos\\theta=1+\\frac{1}{2}\\sin(2\\theta),$$\nqui varie entre $1/2$ et $3/2$. À l'intérieur du disque, le gradient $\\nabla f(x,y)=(2x+y,x+2y)$ s'annule uniquement en $(0,0)$, où $f=0$. Les extrema globaux sont donc $\\max_D f=3/2$, atteint en $\\pm\\frac{1}{\\sqrt 2}(1,1)$, et $\\min_D f=0$, atteint en $(0,0)$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Connexité par arcs",
+      "intro": "Un espace est connexe par arcs si deux points quelconques peuvent être reliés par un chemin continu. Cette notion, plus simple que la connexité générale, suffit largement en dimension finie et permet d'étendre le théorème des valeurs intermédiaires aux espaces vectoriels normés.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Chemins et relation de connexion par arcs",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Chemin et partie connexe par arcs",
+              "content": "Soit $A$ une partie de $E$. Un **chemin** (ou arc) joignant deux points $a,b \\in A$ est une application continue $\\gamma : [0,1] \\to A$ telle que $\\gamma(0)=a$ et $\\gamma(1)=b$. La partie $A$ est dite **connexe par arcs** si pour tous $a,b \\in A$, il existe un chemin dans $A$ joignant $a$ à $b$. Par convention, $\\emptyset$ est connexe par arcs."
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Relation de connexion par arcs",
+              "content": "Sur une partie non vide $A$ de $E$, la relation $\\mathcal{R}$ définie par $a \\mathcal{R} b$ si et seulement s'il existe un chemin dans $A$ joignant $a$ à $b$ est une relation d'équivalence. Ses classes d'équivalence s'appellent les **composantes connexes par arcs** de $A$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "**Réflexivité :** le chemin constant $\\gamma(t)=a$ joint $a$ à $a$.\n**Symétrie :** si $\\gamma$ joint $a$ à $b$, le chemin renversé $\\tilde\\gamma(t)=\\gamma(1-t)$ est continu et joint $b$ à $a$.\n**Transitivité :** si $\\gamma_1$ joint $a$ à $b$ et $\\gamma_2$ joint $b$ à $c$, on définit $\\gamma : [0,1] \\to A$ par\n$$\\gamma(t)=\\begin{cases}\\gamma_1(2t) & \\text{si } 0 \\leqslant t \\leqslant \\frac12,\\\\ \\gamma_2(2t-1) & \\text{si } \\frac12 \\leqslant t \\leqslant 1.\\end{cases}$$\nLes deux formules coïncident en $t=\\frac12$ car $\\gamma_1(1)=b=\\gamma_2(0)$ ; par le théorème de recollement des applications continues, $\\gamma$ est continue sur $[0,1]$ et joint $a$ à $c$."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Parties convexes et parties étoilées",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Partie convexe, partie étoilée",
+              "content": "Une partie $A$ d'un espace vectoriel réel est dite **convexe** si pour tous $a,b \\in A$ et tout $t \\in [0,1]$, le point $(1-t)a+tb$ appartient à $A$ : $A$ contient tout segment joignant deux de ses points. Elle est dite **étoilée** s'il existe $c \\in A$ tel que pour tout $x \\in A$, le segment $[c,x]=\\{(1-t)c+tx \\mid t \\in [0,1]\\}$ soit contenu dans $A$ ; on dit alors que $A$ est étoilée par rapport à $c$."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Convexes et étoilées sont connexes par arcs",
+              "content": "Toute partie convexe non vide est étoilée par rapport à n'importe lequel de ses points, et toute partie étoilée non vide est connexe par arcs. En particulier, toute partie convexe est connexe par arcs (la partie vide étant connexe par arcs par convention)."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "Soit $A$ convexe et $c \\in A$. Pour tout $x \\in A$, le segment $[c,x]$ est contenu dans $A$ : $A$ est étoilée.\nSoit maintenant $A$ étoilée par rapport à $c \\in A$, et soient $a,b \\in A$. Les applications affines\n$$\\gamma_1(t)=(1-t)a+tc \\qquad \\text{et} \\qquad \\gamma_2(t)=(1-t)c+tb$$\nsont continues, à valeurs dans $A$ par étoilement, et vérifient $\\gamma_1(0)=a$, $\\gamma_1(1)=c=\\gamma_2(0)$ et $\\gamma_2(1)=b$. Le chemin défini par $\\gamma(t)=\\gamma_1(2t)$ pour $0 \\leqslant t \\leqslant \\frac12$ et $\\gamma(t)=\\gamma_2(2t-1)$ pour $\\frac12 \\leqslant t \\leqslant 1$ est continu et joint $a$ à $b$ dans $A$. Ainsi $A$ est connexe par arcs."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Exemples géométriques et limites",
+          "blocks": [
+            {
+              "type": "illustration",
+              "caption": "Convexe, étoilée non convexe, ni convexe ni étoilée",
+              "description": "Trois domaines du plan : un convexe, un domaine en L étoilé mais non convexe, une couronne non étoilée.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 270\" width=\"720\" height=\"270\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"270\" fill=\"#ffffff\"/>\n  <g>\n    <rect x=\"15\" y=\"15\" width=\"220\" height=\"240\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n    <ellipse cx=\"125\" cy=\"115\" rx=\"75\" ry=\"52\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n    <circle cx=\"92\" cy=\"100\" r=\"4\" fill=\"#1d4ed8\"/><circle cx=\"160\" cy=\"126\" r=\"4\" fill=\"#1d4ed8\"/>\n    <line x1=\"92\" y1=\"100\" x2=\"160\" y2=\"126\" stroke=\"#1d4ed8\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>\n    <text x=\"125\" y=\"235\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e293b\">convexe</text>\n  </g>\n  <g>\n    <rect x=\"250\" y=\"15\" width=\"220\" height=\"240\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n    <path d=\"M275,190 L275,70 L315,70 L315,135 L450,135 L450,190 Z\" fill=\"#dcfce7\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n    <circle cx=\"290\" cy=\"175\" r=\"4\" fill=\"#0f766e\"/>\n    <circle cx=\"430\" cy=\"165\" r=\"4\" fill=\"#0f766e\"/><circle cx=\"300\" cy=\"90\" r=\"4\" fill=\"#0f766e\"/>\n    <line x1=\"290\" y1=\"175\" x2=\"430\" y2=\"165\" stroke=\"#0f766e\" stroke-width=\"1.5\"/>\n    <line x1=\"290\" y1=\"175\" x2=\"300\" y2=\"90\" stroke=\"#0f766e\" stroke-width=\"1.5\"/>\n    <text x=\"360\" y=\"235\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e293b\">étoilée non convexe</text>\n  </g>\n  <g>\n    <rect x=\"485\" y=\"15\" width=\"220\" height=\"240\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n    <path d=\"M595,35 A72,72 0 1,0 595,179 A72,72 0 1,0 595,35 Z M595,78 A29,29 0 1,1 595,136 A29,29 0 1,1 595,78 Z\" fill=\"#fee2e2\" fill-rule=\"evenodd\" stroke=\"#b91c1c\" stroke-width=\"2\"/>\n    <circle cx=\"652\" cy=\"107\" r=\"4\" fill=\"#b91c1c\"/>\n    <circle cx=\"538\" cy=\"107\" r=\"4\" fill=\"#b91c1c\"/>\n    <line x1=\"652\" y1=\"107\" x2=\"538\" y2=\"107\" stroke=\"#b91c1c\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>\n    <text x=\"595\" y=\"235\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1e293b\">ni convexe ni étoilée</text>\n  </g>\n</svg>"
+            },
+            {
+              "type": "remark",
+              "title": "Être étoilée n'est pas nécessaire",
+              "content": "La partie $A=\\mathbb{R}^2 \\setminus \\{(0,0)\\}$ est connexe par arcs : si le segment $[a,b]$ ne contient pas $0$, il fournit un chemin ; sinon, on choisit $c \\in A$ n'appartenant ni à la droite $(0a)$ ni à la droite $(0b)$, et les segments $[a,c]$ et $[c,b]$ évitent $0$. En revanche $A$ n'est étoilée par rapport à aucun de ses points : pour $c \\in A$, le point $x=-c$ appartient à $A$ mais $[c,-c]$ contient $0$. La connexité par arcs est donc strictement plus générale que la connexité par étoile."
+            },
+            {
+              "type": "warning",
+              "title": "Connexe par arcs n'implique pas convexe",
+              "content": "Le cercle unité $S^1$ est connexe par arcs, ainsi que nous le verrons, mais il n'est pas convexe : le segment joignant deux points diamétralement opposés passe par l'origine et sort du cercle."
+            }
+          ]
+        },
+        {
+          "id": "III.4",
+          "title": "Connexité par arcs de $\\mathbb{R}$ et image continue",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Parties connexes par arcs de $\\mathbb{R}$",
+              "content": "Les parties connexes par arcs de $\\mathbb{R}$ sont exactement les intervalles."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "**Les intervalles sont connexes par arcs.** Tout intervalle $I$ de $\\mathbb{R}$ est convexe : si $a,b \\in I$ et $t \\in [0,1]$, alors $(1-t)a+tb$ est compris entre $a$ et $b$, donc appartient à $I$. La proposition précédente donne alors la connexité par arcs.\n**Réciproquement**, soit $A$ une partie connexe par arcs de $\\mathbb{R}$. Montrons que pour tous $a,b \\in A$ avec $a<b$, on a $[a,b] \\subset A$. Soit $c \\in ]a,b[$ et supposons $c \\notin A$. Il existe un chemin $\\gamma : [0,1] \\to A$ tel que $\\gamma(0)=a$ et $\\gamma(1)=b$, et donc $\\gamma(t) \\neq c$ pour tout $t \\in [0,1]$. L'ensemble\n$$T=\\{t \\in [0,1] \\mid \\gamma(t)<c\\}$$\nest non vide (il contient $0$) et majoré par $1$ ; posons $t_0=\\sup T$. Comme $\\gamma(1)=b>c$ et que $\\gamma$ est continue en $1$, on a $\\gamma(t)>c$ sur un voisinage de $1$, donc $t_0<1$. Par définition du supremum, il existe une suite $(t_n)$ de $T$ telle que $t_n \\to t_0$ ; alors $\\gamma(t_n)<c$ pour tout $n$, donc par continuité $\\gamma(t_0) \\leqslant c$. Comme $\\gamma(t_0) \\neq c$, on a $\\gamma(t_0)<c$. La continuité de $\\gamma$ en $t_0$ fournit alors $\\delta>0$ tel que $t_0+\\delta \\leqslant 1$ et $\\gamma(t)<c$ pour tout $t \\in [t_0,t_0+\\delta]$, ce qui contredit la définition de $t_0$ comme borne supérieure de $T$. Ainsi $c \\in A$, donc $[a,b] \\subset A$, et $A$ est un intervalle."
+            },
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Image continue d'une partie connexe par arcs",
+              "content": "Soient $A$ une partie connexe par arcs de $E$ et $f : A \\to F$ une application continue. Alors $f(A)$ est une partie connexe par arcs de $F$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "Soient $y_0,y_1 \\in f(A)$. Il existe $a_0,a_1 \\in A$ tels que $y_0=f(a_0)$ et $y_1=f(a_1)$. Comme $A$ est connexe par arcs, il existe un chemin $\\gamma : [0,1] \\to A$ tel que $\\gamma(0)=a_0$ et $\\gamma(1)=a_1$. L'application composée $f \\circ \\gamma : [0,1] \\to f(A)$ est continue et prend les valeurs $y_0$ en $0$ et $y_1$ en $1$. C'est donc un chemin joignant $y_0$ à $y_1$ dans $f(A)$."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Théorème des valeurs intermédiaires",
+              "content": "Soit $f : [a,b] \\to \\mathbb{R}$ une application continue avec $a<b$. Pour tout réel $y$ compris entre $f(a)$ et $f(b)$, il existe $c \\in [a,b]$ tel que $f(c)=y$. En particulier, $f([a,b])$ est un segment contenant $f(a)$ et $f(b)$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "Le segment $[a,b]$ est convexe, donc connexe par arcs. Son image $f([a,b])$ est connexe par arcs par le théorème précédent, donc c'est un intervalle de $\\mathbb{R}$ d'après le théorème sur les parties connexes par arcs de $\\mathbb{R}$. Comme cet intervalle contient $f(a)$ et $f(b)$, il contient tout réel $y$ compris entre ces deux valeurs : il existe $c \\in [a,b]$ tel que $f(c)=y$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Un intervalle manquant empêche la connexité par arcs",
+              "description": "Droite réelle sur laquelle on a retiré l'intervalle ouvert ]1,2[ ; aucun chemin continu ne peut relier un point de [0,1] à un point de [2,3] sans passer par la zone interdite.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 240\" width=\"640\" height=\"240\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"240\" fill=\"#ffffff\"/>\n  <defs>\n    <marker id=\"arr10\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"3\" orient=\"auto\">\n      <path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1e293b\"/>\n    </marker>\n  </defs>\n  <line x1=\"50\" y1=\"130\" x2=\"600\" y2=\"130\" stroke=\"#1e293b\" stroke-width=\"1.5\" marker-end=\"url(#arr10)\"/>\n  <rect x=\"90\" y=\"116\" width=\"150\" height=\"28\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/>\n  <rect x=\"390\" y=\"116\" width=\"150\" height=\"28\" rx=\"4\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/>\n  <line x1=\"240\" y1=\"130\" x2=\"390\" y2=\"130\" stroke=\"#dc2626\" stroke-width=\"2.5\" stroke-dasharray=\"8 6\"/>\n  <circle cx=\"165\" cy=\"130\" r=\"5\" fill=\"#1d4ed8\"/>\n  <circle cx=\"465\" cy=\"130\" r=\"5\" fill=\"#1d4ed8\"/>\n  <text x=\"165\" y=\"166\" text-anchor=\"middle\" font-size=\"14\">a = 0,5</text>\n  <text x=\"465\" y=\"166\" text-anchor=\"middle\" font-size=\"14\">b = 2,5</text>\n  <text x=\"160\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1d4ed8\">[0,1] ⊂ A</text>\n  <text x=\"465\" y=\"100\" text-anchor=\"middle\" font-size=\"14\" fill=\"#1d4ed8\">[2,3] ⊂ A</text>\n  <text x=\"315\" y=\"105\" text-anchor=\"middle\" font-size=\"14\" fill=\"#b91c1c\">]1,2[ ∩ A = ∅</text>\n  <text x=\"315\" y=\"205\" text-anchor=\"middle\" font-size=\"13\" fill=\"#334155\">Aucun chemin continu de a à b dans A = [0,1] ∪ [2,3]</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "III.5",
+          "title": "Union de connexes et exemples",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 7,
+              "title": "Union de connexes par arcs ayant un point commun",
+              "content": "Si $(A_i)_{i \\in I}$ est une famille de parties connexes par arcs de $E$ telle que $\\bigcap_{i \\in I} A_i \\neq \\emptyset$, alors $A=\\bigcup_{i \\in I} A_i$ est connexe par arcs."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 7",
+              "content": "Soit $c \\in \\bigcap_{i \\in I} A_i$. Pour $a,b \\in A$, il existe $i,j \\in I$ tels que $a \\in A_i$ et $b \\in A_j$. Comme $A_i$ est connexe par arcs et contient $a$ et $c$, il existe un chemin $\\gamma_1$ dans $A_i$ de $a$ à $c$. De même, il existe un chemin $\\gamma_2$ dans $A_j$ de $c$ à $b$. La concaténation de $\\gamma_1$ et $\\gamma_2$ est un chemin dans $A$ de $a$ à $b$. Donc $A$ est connexe par arcs."
+            },
+            {
+              "type": "example",
+              "title": "Cercle unité et plan privé de l'origine",
+              "statement": "Montrer que le cercle unité $S^1=\\{(x,y) \\in \\mathbb{R}^2 \\mid x^2+y^2=1\\}$ et $\\mathbb{R}^2 \\setminus \\{(0,0)\\}$ sont connexes par arcs.",
+              "solution": "Pour $S^1$, l'application $\\theta \\mapsto (\\cos\\theta,\\sin\\theta)$ est continue sur $[0,2\\pi]$, donc son image $S^1$ est connexe par arcs comme image continue d'un intervalle. Plus explicitement, tout point de $S^1$ est joignable à $(1,0)$ par un arc de cercle.\nPour $\\mathbb{R}^2 \\setminus \\{(0,0)\\}$, soient $a,b$ deux points non nuls. Si le segment $[a,b]$ ne contient pas $0$, il fournit un chemin. Sinon, choisissons $c$ n'appartenant ni à la droite $(0a)$ ni à la droite $(0b)$ ; les segments $[a,c]$ et $[c,b]$ ne contiennent pas $0$, et leur concaténation joint $a$ à $b$ dans $\\mathbb{R}^2 \\setminus \\{(0,0)\\}$."
+            },
+            {
+              "type": "example",
+              "title": "La droite privée de l'origine n'est pas connexe par arcs",
+              "statement": "Montrer que $\\mathbb{R} \\setminus \\{0\\}$ n'est pas connexe par arcs.",
+              "solution": "Supposons qu'il existe un chemin $\\gamma:[0,1] \\to \\mathbb{R} \\setminus \\{0\\}$ tel que $\\gamma(0)=-1$ et $\\gamma(1)=1$. L'image $\\gamma([0,1])$ est connexe par arcs d'après le théorème sur l'image continue d'une partie connexe par arcs, donc c'est un intervalle de $\\mathbb{R}$ contenant $-1$ et $1$. Il contient donc $0$, ce qui contredit $\\gamma([0,1]) \\subset \\mathbb{R} \\setminus \\{0\\}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Compacité en dimension finie",
+      "intro": "En dimension finie, l'équivalence des normes rend la compacité très concrète : une partie est compacte si et seulement si elle est fermée et bornée, et les suites bornées se comportent comme dans $\\mathbb{R}$ ou $\\mathbb{C}$.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Équivalence des normes",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Équivalence des normes en dimension finie",
+              "content": "Soit $E$ un $\\mathbb{K}$-espace vectoriel de dimension finie. Toutes les normes sur $E$ sont équivalentes."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": "On fixe une base $(e_1,\\ldots,e_n)$ de $E$ et l'on note $N(x)=\\max_{1 \\leqslant i \\leqslant n}|x_i|$ si $x=\\sum_{i=1}^n x_i e_i$. Soit $\\lVert \\cdot \\rVert$ une norme quelconque sur $E$.\n**Première inégalité.** Par inégalité triangulaire,\n$$\\lVert x \\rVert \\leqslant \\sum_{i=1}^n |x_i| \\, \\lVert e_i \\rVert \\leqslant \\left(\\sum_{i=1}^n \\lVert e_i \\rVert\\right) N(x),$$\ndonc $\\lVert x \\rVert \\leqslant C N(x)$ avec $C=\\sum_{i=1}^n \\lVert e_i \\rVert$.\n**Seconde inégalité.** La fonction $\\lVert \\cdot \\rVert$ est continue sur $(E,N)$ d'après l'inégalité précédente (elle est $C$-lipschitzienne). La sphère unité $S=\\{x \\in E \\mid N(x)=1\\}$ est compacte pour $N$ : identifiée à $\\mathbb{K}^n$, c'est une partie fermée et bornée, et toute suite bornée de $\\mathbb{K}^n$ possède une suite extraite convergente coordonnée par coordonnée par Bolzano-Weierstrass dans $\\mathbb{K}$. La fonction continue $\\lVert \\cdot \\rVert$ atteint son minimum $m$ sur $S$, et $m>0$ car $0 \\notin S$. Pour tout $x \\neq 0$, le vecteur $x/N(x)$ appartient à $S$, d'où $\\lVert x \\rVert \\geqslant m N(x)$. Cette inégalité reste vraie pour $x=0$.\nAinsi $m N(x) \\leqslant \\lVert x \\rVert \\leqslant C N(x)$ pour tout $x \\in E$, ce qui prouve l'équivalence de $N$ et de $\\lVert \\cdot \\rVert$."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Invariance topologique et convergence par coordonnées",
+              "content": "En dimension finie, le choix d'une norme n'affecte ni les notions topologiques (ouverts, fermés, adhérence, continuité, compacité) ni la convergence des suites. Si $(e_1,\\ldots,e_n)$ est une base de $E$, une suite $(x^{(k)})$ converge vers $x$ si et seulement si chacune de ses coordonnées converge vers celle de $x$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "Si $N_1$ et $N_2$ sont deux normes équivalentes, il existe $\\alpha,\\beta>0$ tels que $\\alpha N_1 \\leqslant N_2 \\leqslant \\beta N_1$. Les boules de l'une sont contenues dans des boules de l'autre, donc les ouverts, les fermés et les notions topologiques associées coïncident ; la convergence d'une suite est caractérisée par la tendance à $0$ de la norme de la différence. Pour la convergence par coordonnées, on utilise la norme $\\max_i |x_i|$ et l'équivalence qui précède : $x^{(k)} \\to x$ pour cette norme équivaut à $x_i^{(k)} \\to x_i$ pour tout $i$."
+            },
+            {
+              "type": "remark",
+              "title": "Statut de la démonstration",
+              "content": "Le programme admet l'équivalence des normes en dimension finie sans exiger sa démonstration. La preuve donnée ci-dessus montre le rôle essentiel de la compacité de la sphère de $\\mathbb{K}^n$, elle-même conséquence de Bolzano-Weierstrass dans $\\mathbb{K}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Boules unités des trois normes usuelles dans $\\mathbb{R}^2$",
+              "description": "Trois panneaux comparant les boules unités des normes 1, 2 et infinie dans R^2 : losange, disque et carré.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 270\" width=\"720\" height=\"270\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"270\" fill=\"#ffffff\"/>\n  <g>\n    <rect x=\"15\" y=\"15\" width=\"220\" height=\"240\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n    <line x1=\"45\" y1=\"135\" x2=\"210\" y2=\"135\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n    <line x1=\"125\" y1=\"45\" x2=\"125\" y2=\"225\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n    <polygon points=\"125,65 195,135 125,205 55,135\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n    <text x=\"125\" y=\"242\" text-anchor=\"middle\" font-size=\"14\">‖x‖₁ ≤ 1</text>\n  </g>\n  <g>\n    <rect x=\"250\" y=\"15\" width=\"220\" height=\"240\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n    <line x1=\"280\" y1=\"135\" x2=\"445\" y2=\"135\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n    <line x1=\"360\" y1=\"45\" x2=\"360\" y2=\"225\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n    <circle cx=\"360\" cy=\"135\" r=\"70\" fill=\"#dcfce7\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n    <text x=\"360\" y=\"242\" text-anchor=\"middle\" font-size=\"14\">‖x‖₂ ≤ 1</text>\n  </g>\n  <g>\n    <rect x=\"485\" y=\"15\" width=\"220\" height=\"240\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n    <line x1=\"515\" y1=\"135\" x2=\"680\" y2=\"135\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n    <line x1=\"595\" y1=\"45\" x2=\"595\" y2=\"225\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n    <rect x=\"525\" y=\"65\" width=\"140\" height=\"140\" fill=\"#fee2e2\" stroke=\"#b91c1c\" stroke-width=\"2\"/>\n    <text x=\"595\" y=\"242\" text-anchor=\"middle\" font-size=\"14\">‖x‖∞ ≤ 1</text>\n  </g>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Caractérisation des compacts en dimension finie",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 8,
+              "title": "Compact si et seulement si fermé et borné",
+              "content": "Soit $E$ un espace vectoriel normé de dimension finie. Une partie $K$ de $E$ est compacte si et seulement si elle est fermée et bornée."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 8",
+              "content": "Le sens direct est la proposition 1. Réciproquement, supposons $K$ fermée et bornée. Identifions $E$ à $\\mathbb{K}^n$ muni de la norme $\\lVert \\cdot \\rVert_\\infty$, équivalente à la norme initiale. Soit $(x^{(k)})$ une suite de $K$. Elle est bornée, donc chaque suite de coordonnées $(x_i^{(k)})$ est bornée dans $\\mathbb{K}$. Par Bolzano-Weierstrass dans $\\mathbb{K}$, on extrait une suite extraite telle que la première coordonnée converge, puis de celle-ci une sous-suite telle que la deuxième coordonnée converge, et ainsi de suite jusqu'à $n$. On obtient une suite extraite $(x^{(\\varphi(k))})$ dont toutes les coordonnées convergent, donc qui converge dans $E$ vers un vecteur $x$. Comme $K$ est fermée et que la suite est à valeurs dans $K$, on a $x \\in K$. Donc $K$ est compacte."
+            },
+            {
+              "type": "theorem",
+              "number": 9,
+              "title": "Suite bornée et unique valeur d'adhérence",
+              "content": "Soit $E$ de dimension finie et $(x_n)$ une suite bornée de $E$. Alors $(x_n)$ converge si et seulement si elle possède une unique valeur d'adhérence."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 9",
+              "content": "Si $(x_n)$ converge, elle possède exactement une valeur d'adhérence, sa limite. Réciproquement, supposons que $(x_n)$ possède une unique valeur d'adhérence $a$. La suite étant bornée, il existe une boule fermée $B$ contenant tous les $x_n$. En dimension finie, $B$ est compacte. Si $(x_n)$ ne convergeait pas vers $a$, il existerait $\\varepsilon>0$ et une suite extraite $(x_{\\varphi(n)})$ telle que $\\lVert x_{\\varphi(n)}-a \\rVert \\geqslant \\varepsilon$ pour tout $n$. Cette suite extraite est dans le compact $B$, donc elle possède une suite extraite qui converge vers $b \\in B$. Alors $b$ est valeur d'adhérence de $(x_n)$ et $\\lVert b-a \\rVert \\geqslant \\varepsilon$, donc $b \\neq a$, contradiction. Ainsi $x_n \\to a$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Fermé et borné en dimension finie : compacité ou non",
+              "description": "Trois parties de R^2 : un disque fermé compact, un disque ouvert non fermé donc non compact, une bande verticale non bornée donc non compacte.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 270\" width=\"720\" height=\"270\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"720\" height=\"270\" fill=\"#ffffff\"/>\n  <g>\n    <rect x=\"15\" y=\"15\" width=\"220\" height=\"240\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n    <line x1=\"45\" y1=\"135\" x2=\"205\" y2=\"135\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n    <line x1=\"125\" y1=\"50\" x2=\"125\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n    <circle cx=\"125\" cy=\"135\" r=\"52\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n    <text x=\"125\" y=\"242\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1e293b\">fermé et borné : compact</text>\n  </g>\n  <g>\n    <rect x=\"250\" y=\"15\" width=\"220\" height=\"240\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n    <line x1=\"280\" y1=\"135\" x2=\"440\" y2=\"135\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n    <line x1=\"360\" y1=\"50\" x2=\"360\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n    <circle cx=\"360\" cy=\"135\" r=\"52\" fill=\"#fee2e2\" stroke=\"#b91c1c\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/>\n    <text x=\"360\" y=\"242\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1e293b\">borné, non fermé : non compact</text>\n  </g>\n  <g>\n    <rect x=\"485\" y=\"15\" width=\"220\" height=\"240\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>\n    <line x1=\"515\" y1=\"135\" x2=\"675\" y2=\"135\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n    <line x1=\"595\" y1=\"50\" x2=\"595\" y2=\"220\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n    <rect x=\"532\" y=\"20\" width=\"126\" height=\"230\" fill=\"#fef3c7\" fill-opacity=\"0.8\"/>\n    <line x1=\"532\" y1=\"20\" x2=\"532\" y2=\"250\" stroke=\"#b45309\" stroke-width=\"2\"/>\n    <line x1=\"658\" y1=\"20\" x2=\"658\" y2=\"250\" stroke=\"#b45309\" stroke-width=\"2\"/>\n    <text x=\"595\" y=\"242\" text-anchor=\"middle\" font-size=\"13\" fill=\"#1e293b\">fermé, non borné : non compact</text>\n  </g>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Sous-espaces fermés et continuité automatique",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 8,
+              "title": "Un sous-espace de dimension finie est fermé",
+              "content": "Soit $E$ un espace vectoriel normé et $F$ un sous-espace vectoriel de $E$ de dimension finie. Alors $F$ est fermé dans $E$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 8",
+              "content": "Soit $(x_n)$ une suite de $F$ qui converge vers $x \\in E$. La suite $(x_n)$ est convergente, donc bornée dans $E$ : il existe $R>0$ tel que $\\lVert x_n \\rVert \\leqslant R$ pour tout $n$. La boule fermée $B_F=\\{y \\in F \\mid \\lVert y \\rVert \\leqslant R\\}$ est fermée et bornée dans l'espace $F$ de dimension finie, donc compacte d'après le théorème 8. Il existe donc une suite extraite $(x_{\\varphi(n)})$ qui converge vers un élément $y \\in F$. Or $(x_{\\varphi(n)})$ converge aussi vers $x$ dans $E$, donc par unicité de la limite $x=y \\in F$. Ainsi $F$ est fermé."
+            },
+            {
+              "type": "proposition",
+              "number": 9,
+              "title": "Continuité automatique des applications linéaires",
+              "content": "Si $E$ est un espace vectoriel normé de dimension finie et $F$ un espace vectoriel normé quelconque, alors toute application linéaire $u : E \\to F$ est continue : $\\mathcal{L}_c(E,F)=\\mathcal{L}(E,F)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 9",
+              "content": "Soit $(e_1,\\ldots,e_n)$ une base de $E$. Pour $x=\\sum_{i=1}^n x_i e_i$, l'inégalité triangulaire donne\n$$\\lVert u(x) \\rVert \\leqslant \\sum_{i=1}^n |x_i| \\, \\lVert u(e_i) \\rVert \\leqslant C \\lVert x \\rVert_\\infty, \\qquad C=\\sum_{i=1}^n \\lVert u(e_i) \\rVert.$$\nLa norme $\\lVert \\cdot \\rVert_\\infty$ est équivalente à la norme initiale sur $E$ : il existe $M>0$ tel que $\\lVert x \\rVert_\\infty \\leqslant M \\lVert x \\rVert$ pour tout $x \\in E$. Alors $\\lVert u(x) \\rVert \\leqslant CM \\lVert x \\rVert$, donc $u$ est continue."
+            },
+            {
+              "type": "proposition",
+              "number": 10,
+              "title": "Applications polynomiales et multilinéaires",
+              "content": "Les applications polynomiales définies sur un espace vectoriel normé de dimension finie sont continues. En particulier, pour les matrices, le déterminant, la trace, le produit matriciel et la composition d'applications linéaires sont continus."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 10",
+              "content": "Une application polynomiale est combinaison linéaire de fonctions de la forme $x \\mapsto L_1(x)^{k_1}\\cdots L_r(x)^{k_r}$, où les $L_j$ sont des formes linéaires et $k_j \\in \\mathbb{N}$. Les formes linéaires sont continues car $E$ est de dimension finie, et les produits et puissances de fonctions continues sont continus. Le déterminant d'une matrice est un polynôme en ses coefficients ; le produit matriciel est une application bilinéaire sur un espace de dimension finie, donc continu ; la composition $(A,B) \\mapsto A \\circ B$ l'est également."
+            },
+            {
+              "type": "example",
+              "title": "Le groupe orthogonal est compact",
+              "statement": "Montrer que $O_n(\\mathbb{R})=\\{A \\in \\mathcal{M}_n(\\mathbb{R}) \\mid A^T A=I_n\\}$ est une partie compacte de $\\mathcal{M}_n(\\mathbb{R})$.",
+              "solution": "L'application $\\varphi : A \\mapsto A^T A$ est polynomiale donc continue sur $\\mathcal{M}_n(\\mathbb{R})$, de dimension finie. Ainsi $O_n(\\mathbb{R})=\\varphi^{-1}(\\{I_n\\})$ est fermé comme image réciproque d'un fermé par une application continue. De plus, si $A \\in O_n(\\mathbb{R})$, ses colonnes sont orthonormées : pour tout $i$, $\\sum_j a_{ji}^2=1$, donc chaque coefficient vérifie $|a_{ji}| \\leqslant 1$. Ainsi $O_n(\\mathbb{R})$ est borné dans $\\mathcal{M}_n(\\mathbb{R})$. En dimension finie, fermé et borné équivaut à compact."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Méthodes et exercices",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Méthodes et pièges",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Montrer qu'une partie est compacte",
+              "steps": [
+                "En dimension finie, on privilégie le critère « fermée et bornée » : décrire $K$ par des égalités et inégalités continues, puis majorer sa norme.",
+                "En dimension quelconque, on revient à la définition séquentielle : extraire une sous-suite convergente d'une suite quelconque de $K$ et vérifier que la limite reste dans $K$.",
+                "On peut aussi utiliser la stabilité par image continue, produit fini, réunion finie ou intersection avec un fermé."
+              ]
+            },
+            {
+              "type": "method",
+              "title": "Montrer qu'une partie est connexe par arcs",
+              "steps": [
+                "On cherche une écriture directe d'un chemin $\\gamma:[0,1] \\to A$ joignant deux points quelconques $a,b \\in A$ (segment, arc de cercle, concaténation de chemins).",
+                "On peut montrer que $A$ est convexe ou étoilée, ou qu'elle est l'image continue d'une partie connexe par arcs connue.",
+                "Pour montrer qu'une partie de $\\mathbb{R}$ est connexe par arcs, on vérifie que c'est un intervalle."
+              ]
+            },
+            {
+              "type": "method",
+              "title": "Utiliser la dimension finie",
+              "steps": [
+                "Pour une application linéaire, le contrôle par une constante $C$ est automatique ; pour une application polynomiale, la continuité l'est aussi.",
+                "Pour un problème d'optimisation, on restreint si possible l'étude à un fermé borné non vide : le théorème des bornes atteintes assure l'existence d'un minimum et d'un maximum.",
+                "On se méfie des normes choisies : on peut travailler dans la norme la plus commode ($\\lVert \\cdot \\rVert_1$, $\\lVert \\cdot \\rVert_2$ ou $\\lVert \\cdot \\rVert_\\infty$) grâce à l'équivalence des normes."
+              ]
+            },
+            {
+              "type": "warning",
+              "title": "Erreurs fréquentes",
+              "content": "Un compact est fermé et borné, mais la réciproque n'est vraie qu'en dimension finie. La connexité par arcs n'implique ni la convexité ni le caractère étoilé. Une image continue d'un ouvert n'est pas nécessairement ouverte, et l'image d'un fermé n'est pas nécessairement fermée ; en revanche, l'image continue d'un compact est compacte et l'image continue d'un connexe par arcs est connexe par arcs. Enfin, le théorème de Heine exige la compacité du domaine et la continuité sur tout ce domaine."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Continuité de l'application réciproque",
+              "statement": "Soit $K$ une partie compacte d'un espace vectoriel normé $E$, $F$ un espace vectoriel normé et $f : K \\to F$ une application continue injective. Montrer que $f$ est un homéomorphisme de $K$ sur $f(K)$, c'est-à-dire que la bijection réciproque $f^{-1} : f(K) \\to K$ est continue.",
+              "solution": "Soit $(y_n)$ une suite d'éléments de $f(K)$ qui converge vers $y \\in f(K)$. Posons $x_n=f^{-1}(y_n)$ et $x=f^{-1}(y)$. Montrons que $x_n \\to x$. \nLa suite $(x_n)$ est une suite du compact $K$ : d'après la proposition 3, il suffit de montrer que $x$ est son unique valeur d'adhérence. Soit $z$ une valeur d'adhérence de $(x_n)$. Il existe une suite extraite $(x_{\\varphi(n)})$ qui converge vers $z \\in K$. Par continuité de $f$, la suite $(y_{\\varphi(n)})=(f(x_{\\varphi(n)}))$ converge vers $f(z)$. Or $(y_{\\varphi(n)})$ est une suite extraite de $(y_n)$, donc converge aussi vers $y$. Par unicité de la limite, $f(z)=y=f(x)$, et comme $f$ est injective, $z=x$. Ainsi $(x_n)$ possède une unique valeur d'adhérence $x$, donc $x_n \\to x$ d'après la proposition 3. Cela prouve la continuité de $f^{-1}$ en $y$. Par caractérisation séquentielle, $f^{-1}$ est continue sur $f(K)$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Meilleure approximation dans un sous-espace de dimension finie",
+              "statement": "Soit $E$ un espace vectoriel normé, $F$ un sous-espace vectoriel de $E$ de dimension finie et $x \\in E$. Montrer qu'il existe $y \\in F$ tel que\n$$\\lVert x-y \\rVert = d(x,F)=\\inf_{z \\in F} \\lVert x-z \\rVert.$$",
+              "solution": "L'ensemble $F$ est non vide (il contient $0$), donc $d=d(x,F) \\in \\mathbb{R}^+$. Par définition de la borne inférieure, il existe une suite $(y_n)$ de $F$ telle que $\\lVert x-y_n \\rVert \\to d$. En particulier, la suite $(y_n)$ est bornée : fixons $n_0$ tel que $\\lVert x-y_n \\rVert \\leqslant d+1$ pour $n \\geqslant n_0$, et les $y_n$ pour $n<n_0$ sont en nombre fini. Ainsi il existe $R>0$ tel que $\\lVert y_n \\rVert \\leqslant R$ pour tout $n$.\nLa boule fermée $B=\\{z \\in F \\mid \\lVert z \\rVert \\leqslant R\\}$ est fermée et bornée dans l'espace $F$ de dimension finie, donc compacte par le théorème 8. La suite $(y_n)$ possède alors une suite extraite $(y_{\\varphi(n)})$ qui converge vers un élément $y \\in B \\subset F$. L'application $z \\mapsto \\lVert x-z \\rVert$ est continue (composée de la norme et d'une application affine), donc\n$$\\lVert x-y \\rVert = \\lim_{n \\to +\\infty} \\lVert x-y_{\\varphi(n)} \\rVert = d.$$\nAinsi $y$ réalise la meilleure approximation de $x$ dans $F$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Injectivité et monotonie sur un intervalle",
+              "statement": "Soit $I$ un intervalle de $\\mathbb{R}$ et $f : I \\to \\mathbb{R}$ une application continue injective. Montrer que $f$ est strictement monotone sur $I$.",
+              "solution": "Établissons d'abord un lemme : pour tous $u<v<w$ dans $I$, le réel $f(v)$ est strictement compris entre $f(u)$ et $f(w)$. En effet, si par exemple $f(v)>\\max(f(u),f(w))$, choisissons $y$ tel que $\\max(f(u),f(w))<y<f(v)$. Par le théorème des valeurs intermédiaires appliqué à $f$ sur $[u,v]$, il existe $s \\in ]u,v[$ tel que $f(s)=y$ ; sur $[v,w]$, il existe $t \\in ]v,w[$ tel que $f(t)=y$. Comme $s \\neq t$, cela contredit l'injectivité de $f$. Le cas $f(v)<\\min(f(u),f(w))$ est analogue. Le lemme est donc établi.\nSi $I$ possède au plus un point, le résultat est immédiat. Sinon, prenons $a<b$ dans $I$. Quitte à échanger $f$ et $-f$, supposons $f(a)<f(b)$. Montrons que $f$ est strictement croissante.\nLe lemme donne d'abord :\n- si $x<a$, alors $f(x)<f(a)$ (car $f(a)$ est strictement compris entre $f(x)$ et $f(b)$, et $f(a)<f(b)$) ;\n- si $a<x<b$, alors $f(a)<f(x)<f(b)$ ;\n- si $x>b$, alors $f(x)>f(b)$.\nEn particulier, pour tout $y>a$, on a $f(y)>f(a)$ : si $a<y<b$, c'est le deuxième point ; si $y=b$, c'est l'hypothèse $f(a)<f(b)$ ; si $y>b$, on a $f(y)>f(b)>f(a)$.\nSoient maintenant $x<y$ dans $I$.\n- Si $x<a$ : alors $f(x)<f(a)$ et $f(y)\\ge f(a)$ (avec égalité seulement si $y=a$, auquel cas $f(y)=f(a)$), donc $f(x)<f(y)$.\n- Si $x=a$ : alors $y>a$, donc $f(y)>f(a)=f(x)$.\n- Si $a<x<b$ : si $y<b$, le lemme appliqué à $a<x<y$ (ou à $x<y<b$) donne $f(x)<f(y)$ ; si $y=b$, on a $f(x)<f(b)=f(y)$ ; si $y>b$, on a $f(x)<f(b)<f(y)$.\n- Si $x=b$ : alors $y>b$, donc $f(x)=f(b)<f(y)$.\n- Si $x>b$ : alors $b<x<y$ et le lemme appliqué à $b<x<y$ place $f(x)$ entre $f(b)$ et $f(y)$ ; comme $f(x)>f(b)$, on obtient $f(x)<f(y)$.\nDans tous les cas $f(x)<f(y)$ : $f$ est strictement croissante. Si l'on avait $f(a)>f(b)$, le même raisonnement appliqué à $-f$ montre que $f$ est strictement décroissante."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

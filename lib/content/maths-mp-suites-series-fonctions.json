@@ -1,0 +1,556 @@
+{
+  "introduction": "Ce chapitre étudie la convergence des suites et des séries de fonctions définies sur une partie $A$ de $\\mathbb{R}$ (ou d'un espace vectoriel normé de dimension finie) et à valeurs dans un espace vectoriel normé de dimension finie. La convergence simple, qui se vérifie point par point, ne permet pas en général d'échanger les limites, les intégrales ou les dérivées. La convergence uniforme, qui contrôle la vitesse de convergence simultanément sur tout l'ensemble d'étude, fournit les théorèmes de transfert permettant de conserver la continuité, d'intégrer ou de dériver terme à terme. On étend ces résultats aux séries de fonctions via la convergence normale, et l'on termine par deux résultats d'approximation uniforme : les fonctions en escalier et le théorème de Weierstrass.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Convergence simple et convergence uniforme",
+      "intro": "On compare deux modes de convergence d'une suite de fonctions : la convergence en chaque point et la convergence contrôlée globalement sur tout l'ensemble.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Convergence simple",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Convergence simple",
+              "content": "Soit $A$ une partie non vide d'un ensemble et $(u_n)_{n\\in\\mathbb{N}}$ une suite de fonctions de $A$ dans un espace vectoriel normé $F$. On dit que $(u_n)$ **converge simplement** sur $A$ vers une fonction $u:A\\to F$ si, pour tout $x\\in A$, la suite $(u_n(x))_{n\\in\\mathbb{N}}$ converge vers $u(x)$ dans $F$ :\n$$\\forall x\\in A,\\quad \\forall\\varepsilon>0,\\quad \\exists N\\in\\mathbb{N},\\quad \\forall n\\geq N,\\quad \\|u_n(x)-u(x)\\|\\leq\\varepsilon.$$\nLa fonction $u$ est appelée la **limite simple** de $(u_n)$ sur $A$."
+            },
+            {
+              "type": "example",
+              "title": "La suite $(x^n)$ sur $[0,1]$",
+              "statement": "Étudier la convergence simple de $u_n(x)=x^n$ sur $[0,1]$.",
+              "solution": "Pour $x\\in[0,1[$, on a $0\\leq x^n\\leq x^{n-1}$ et $x^n\\to 0$ puisque $|x|<1$. Pour $x=1$, $u_n(1)=1$ pour tout $n$. La suite $(u_n)$ converge donc simplement sur $[0,1]$ vers la fonction $u$ définie par\n$$u(x)=\\begin{cases}0 & \\text{si } x\\in[0,1[,\\\\ 1 & \\text{si } x=1.\\end{cases}$$\nLa limite simple de fonctions continues n'est pas nécessairement continue : ici $u$ est discontinue en $1$."
+            },
+            {
+              "type": "remark",
+              "title": "Pourquoi la convergence simple ne suffit pas",
+              "content": "La convergence simple ne donne aucun contrôle de l'écart $\\|u_n(x)-u(x)\\|$ uniformément en $x$. Elle ne transmet ni la continuité, ni la dérivabilité, et ne permet en général pas d'intervertir la limite avec une intégrale ou une dérivée. Il faut introduire une notion plus forte : la convergence uniforme."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Convergence uniforme",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Convergence uniforme",
+              "content": "Soit $(u_n)_{n\\in\\mathbb{N}}$ une suite de fonctions de $A$ dans $F$. On dit que $(u_n)$ **converge uniformément** sur $A$ vers $u:A\\to F$ si\n$$\\forall\\varepsilon>0,\\quad \\exists N\\in\\mathbb{N},\\quad \\forall n\\geq N,\\quad \\forall x\\in A,\\quad \\|u_n(x)-u(x)\\|\\leq\\varepsilon.$$\nOn note alors $u_n\\xrightarrow{\\mathrm{CVU}}u$ sur $A$."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Lien avec la convergence simple et norme uniforme",
+              "content": "1. La convergence uniforme entraîne la convergence simple.\n2. Pour toute fonction $f:A\\to F$, posons $\\|f\\|_{\\infty,A}=\\sup_{x\\in A}\\|f(x)\\|\\in[0,+\\infty]$. La suite $(u_n)$ converge uniformément vers $u$ sur $A$ si et seulement si\n$$\\|u_n-u\\|_{\\infty,A}\\longrightarrow 0.$$\nEn particulier, si les $u_n$ et $u$ sont bornées sur $A$, $\\|\\cdot\\|_{\\infty,A}$ est la norme uniforme sur l'espace des fonctions bornées."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "1. Si la convergence est uniforme sur $A$, la propriété de la Définition 2 entraîne en particulier la propriété de la Définition 1 pour chaque $x\\in A$ fixé.\n2. Supposons $u_n\\to u$ uniformément. Pour tout $\\varepsilon>0$, il existe $N$ tel que, pour tout $n\\geq N$ et tout $x\\in A$, $\\|u_n(x)-u(x)\\|\\leq\\varepsilon$. Alors $\\|u_n-u\\|_{\\infty,A}=\\sup_{x\\in A}\\|u_n(x)-u(x)\\|\\leq\\varepsilon$ pour $n\\geq N$, donc $\\|u_n-u\\|_{\\infty,A}\\to 0$. Réciproquement, si $\\|u_n-u\\|_{\\infty,A}\\to 0$, pour tout $\\varepsilon>0$ il existe $N$ tel que pour $n\\geq N$, $\\|u_n-u\\|_{\\infty,A}\\leq\\varepsilon$. Pour tout $x\\in A$, $\\|u_n(x)-u(x)\\|\\leq\\|u_n-u\\|_{\\infty,A}\\leq\\varepsilon$, ce qui donne la convergence uniforme."
+            },
+            {
+              "type": "warning",
+              "title": "Quantificateurs : simple contre uniforme",
+              "content": "La différence de nature entre les deux convergences est l'ordre des quantificateurs :\n- convergence simple : $\\forall x\\in A\\ \\forall\\varepsilon>0\\ \\exists N\\ \\forall n\\geq N$ ;\n- convergence uniforme : $\\forall\\varepsilon>0\\ \\exists N\\ \\forall n\\geq N\\ \\forall x\\in A$.\nDans le premier cas, $N$ peut dépendre de $x$ ; dans le second, $N$ doit convenir simultanément à tous les $x\\in A$."
+            },
+            {
+              "type": "illustration",
+              "caption": "La suite $x^n$ converge uniformément vers $0$ sur tout segment $[0,a]$ avec $0\\leq a<1$, mais pas sur $[0,1]$ : le supremum y vaut $1$ pour tout $n$.",
+              "description": "Graphes des fonctions x^n pour n = 1, 2, 4, 8, 16 sur [0,1], avec une bande verticale indiquant le segment [0, 0,8].",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <defs>\n    <marker id=\"ax1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0 1 L9 5 L0 9 z\" fill=\"#334155\"/></marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Convergence uniforme de xⁿ sur [0, a]</text>\n  <text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#475569\">Sur [0, 0,8], le sup de xⁿ tend vers 0 ; sur [0, 1[, il reste égal à 1</text>\n  <line x1=\"60\" y1=\"280\" x2=\"605\" y2=\"280\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#ax1)\"/>\n  <line x1=\"70\" y1=\"292\" x2=\"70\" y2=\"54\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#ax1)\"/>\n  <line x1=\"70\" y1=\"20\" x2=\"590\" y2=\"20\" stroke=\"#334155\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/>\n  <text x=\"52\" y=\"24\" text-anchor=\"end\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">1</text>\n  <text x=\"56\" y=\"284\" text-anchor=\"end\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">0</text>\n  <text x=\"70\" y=\"302\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">0</text>\n  <text x=\"166\" y=\"302\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">0,2</text>\n  <text x=\"262\" y=\"302\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">0,4</text>\n  <text x=\"358\" y=\"302\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">0,6</text>\n  <text x=\"454\" y=\"302\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">0,8</text>\n  <text x=\"590\" y=\"302\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">1</text>\n  <rect x=\"70\" y=\"20\" width=\"416\" height=\"260\" fill=\"#dbeafe\" fill-opacity=\"0.35\"/>\n  <line x1=\"486\" y1=\"20\" x2=\"486\" y2=\"280\" stroke=\"#2563eb\" stroke-width=\"1.6\" stroke-dasharray=\"6 4\"/>\n  <text x=\"494\" y=\"122\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">a = 0,8</text>\n  <path d=\"M 70.0,280.0 L 75.2,277.4 L 80.4,274.8 L 85.6,272.2 L 90.8,269.6 L 96.0,267.0 L 101.2,264.4 L 106.4,261.8 L 111.6,259.2 L 116.8,256.6 L 122.0,254.0 L 127.2,251.4 L 132.4,248.8 L 137.6,246.2 L 142.8,243.6 L 148.0,241.0 L 153.2,238.4 L 158.4,235.8 L 163.6,233.2 L 168.8,230.6 L 174.0,228.0 L 179.2,225.4 L 184.4,222.8 L 189.6,220.2 L 194.8,217.6 L 200.0,215.0 L 205.2,212.4 L 210.4,209.8 L 215.6,207.2 L 220.8,204.6 L 226.0,202.0 L 231.2,199.4 L 236.4,196.8 L 241.6,194.2 L 246.8,191.6 L 252.0,189.0 L 257.2,186.4 L 262.4,183.8 L 267.6,181.2 L 272.8,178.6 L 278.0,176.0 L 283.2,173.4 L 288.4,170.8 L 293.6,168.2 L 298.8,165.6 L 304.0,163.0 L 309.2,160.4 L 314.4,157.8 L 319.6,155.2 L 324.8,152.6 L 330.0,150.0 L 335.2,147.4 L 340.4,144.8 L 345.6,142.2 L 350.8,139.6 L 356.0,137.0 L 361.2,134.4 L 366.4,131.8 L 371.6,129.2 L 376.8,126.6 L 382.0,124.0 L 387.2,121.4 L 392.4,118.8 L 397.6,116.2 L 402.8,113.6 L 408.0,111.0 L 413.2,108.4 L 418.4,105.8 L 423.6,103.2 L 428.8,100.6 L 434.0,98.0 L 439.2,95.4 L 444.4,92.8 L 449.6,90.2 L 454.8,87.6 L 460.0,85.0 L 465.2,82.4 L 470.4,79.8 L 475.6,77.2 L 480.8,74.6 L 486.0,72.0 L 491.2,69.4 L 496.4,66.8 L 501.6,64.2 L 506.8,61.6 L 512.0,59.0 L 517.2,56.4 L 522.4,53.8 L 527.6,51.2 L 532.8,48.6 L 538.0,46.0 L 543.2,43.4 L 548.4,40.8 L 553.6,38.2 L 558.8,35.6 L 564.0,33.0 L 569.2,30.4 L 574.4,27.8 L 579.6,25.2 L 584.8,22.6 L 590.0,20.0\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2.4\"/>\n  <path d=\"M 70.0,280.0 L 75.2,280.0 L 80.4,279.9 L 85.6,279.8 L 90.8,279.6 L 96.0,279.4 L 101.2,279.1 L 106.4,278.7 L 111.6,278.3 L 116.8,277.9 L 122.0,277.4 L 127.2,276.9 L 132.4,276.3 L 137.6,275.6 L 142.8,274.9 L 148.0,274.1 L 153.2,273.3 L 158.4,272.5 L 163.6,271.6 L 168.8,270.6 L 174.0,269.6 L 179.2,268.5 L 184.4,267.4 L 189.6,266.2 L 194.8,265.0 L 200.0,263.8 L 205.2,262.4 L 210.4,261.0 L 215.6,259.6 L 220.8,258.1 L 226.0,256.6 L 231.2,255.0 L 236.4,253.4 L 241.6,251.7 L 246.8,249.9 L 252.0,248.2 L 257.2,246.3 L 262.4,244.4 L 267.6,242.5 L 272.8,240.5 L 278.0,238.4 L 283.2,236.3 L 288.4,234.1 L 293.6,231.9 L 298.8,229.7 L 304.0,227.3 L 309.2,225.0 L 314.4,222.6 L 319.6,220.1 L 324.8,217.6 L 330.0,215.0 L 335.2,212.4 L 340.4,209.7 L 345.6,207.0 L 350.8,204.2 L 356.0,201.3 L 361.2,198.5 L 366.4,195.5 L 371.6,192.5 L 376.8,189.5 L 382.0,186.4 L 387.2,183.3 L 392.4,180.1 L 397.6,176.8 L 402.8,173.5 L 408.0,170.1 L 413.2,166.7 L 418.4,163.3 L 423.6,159.8 L 428.8,156.2 L 434.0,152.6 L 439.2,148.9 L 444.4,145.2 L 449.6,141.4 L 454.8,137.6 L 460.0,133.8 L 465.2,129.8 L 470.4,125.8 L 475.6,121.8 L 480.8,117.7 L 486.0,113.6 L 491.2,109.4 L 496.4,105.2 L 501.6,100.9 L 506.8,96.5 L 512.0,92.2 L 517.2,87.7 L 522.4,83.2 L 527.6,78.7 L 532.8,74.1 L 538.0,69.4 L 543.2,64.7 L 548.4,59.9 L 553.6,55.1 L 558.8,50.3 L 564.0,45.3 L 569.2,40.4 L 574.4,35.4 L 579.6,30.3 L 584.8,25.2 L 590.0,20.0\" fill=\"none\" stroke=\"#3b82f6\" stroke-width=\"2.4\"/>\n  <path d=\"M 70.0,280.0 L 75.2,280.0 L 80.4,280.0 L 85.6,280.0 L 90.8,280.0 L 96.0,280.0 L 101.2,280.0 L 106.4,280.0 L 111.6,280.0 L 116.8,280.0 L 122.0,280.0 L 127.2,280.0 L 132.4,279.9 L 137.6,279.9 L 142.8,279.9 L 148.0,279.9 L 153.2,279.8 L 158.4,279.8 L 163.6,279.7 L 168.8,279.7 L 174.0,279.6 L 179.2,279.5 L 184.4,279.4 L 189.6,279.3 L 194.8,279.1 L 200.0,279.0 L 205.2,278.8 L 210.4,278.6 L 215.6,278.4 L 220.8,278.2 L 226.0,277.9 L 231.2,277.6 L 236.4,277.3 L 241.6,276.9 L 246.8,276.5 L 252.0,276.1 L 257.2,275.6 L 262.4,275.1 L 267.6,274.6 L 272.8,274.0 L 278.0,273.3 L 283.2,272.7 L 288.4,271.9 L 293.6,271.1 L 298.8,270.3 L 304.0,269.3 L 309.2,268.4 L 314.4,267.3 L 319.6,266.2 L 324.8,265.0 L 330.0,263.8 L 335.2,262.4 L 340.4,261.0 L 345.6,259.5 L 350.8,257.9 L 356.0,256.2 L 361.2,254.4 L 366.4,252.6 L 371.6,250.6 L 376.8,248.5 L 382.0,246.3 L 387.2,244.0 L 392.4,241.6 L 397.6,239.0 L 402.8,236.4 L 408.0,233.6 L 413.2,230.7 L 418.4,227.6 L 423.6,224.4 L 428.8,221.1 L 434.0,217.6 L 439.2,213.9 L 444.4,210.1 L 449.6,206.2 L 454.8,202.0 L 460.0,197.7 L 465.2,193.3 L 470.4,188.6 L 475.6,183.8 L 480.8,178.7 L 486.0,173.5 L 491.2,168.1 L 496.4,162.4 L 501.6,156.6 L 506.8,150.6 L 512.0,144.3 L 517.2,137.8 L 522.4,131.0 L 527.6,124.1 L 532.8,116.9 L 538.0,109.4 L 543.2,101.7 L 548.4,93.7 L 553.6,85.5 L 558.8,77.0 L 564.0,68.2 L 569.2,59.2 L 574.4,49.8 L 579.6,40.2 L 584.8,30.2 L 590.0,20.0\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.4\"/>\n  <path d=\"M 70.0,280.0 L 75.2,280.0 L 80.4,280.0 L 85.6,280.0 L 90.8,280.0 L 96.0,280.0 L 101.2,280.0 L 106.4,280.0 L 111.6,280.0 L 116.8,280.0 L 122.0,280.0 L 127.2,280.0 L 132.4,280.0 L 137.6,280.0 L 142.8,280.0 L 148.0,280.0 L 153.2,280.0 L 158.4,280.0 L 163.6,280.0 L 168.8,280.0 L 174.0,280.0 L 179.2,280.0 L 184.4,280.0 L 189.6,280.0 L 194.8,280.0 L 200.0,280.0 L 205.2,280.0 L 210.4,280.0 L 215.6,280.0 L 220.8,280.0 L 226.0,280.0 L 231.2,280.0 L 236.4,280.0 L 241.6,280.0 L 246.8,280.0 L 252.0,279.9 L 257.2,279.9 L 262.4,279.9 L 267.6,279.9 L 272.8,279.9 L 278.0,279.8 L 283.2,279.8 L 288.4,279.7 L 293.6,279.7 L 298.8,279.6 L 304.0,279.6 L 309.2,279.5 L 314.4,279.4 L 319.6,279.3 L 324.8,279.1 L 330.0,279.0 L 335.2,278.8 L 340.4,278.6 L 345.6,278.4 L 350.8,278.1 L 356.0,277.8 L 361.2,277.5 L 366.4,277.1 L 371.6,276.7 L 376.8,276.2 L 382.0,275.6 L 387.2,275.0 L 392.4,274.3 L 397.6,273.5 L 402.8,272.7 L 408.0,271.7 L 413.2,270.6 L 418.4,269.4 L 423.6,268.1 L 428.8,266.6 L 434.0,265.0 L 439.2,263.2 L 444.4,261.2 L 449.6,259.0 L 454.8,256.6 L 460.0,254.0 L 465.2,251.1 L 470.4,247.9 L 475.6,244.4 L 480.8,240.6 L 486.0,236.4 L 491.2,231.8 L 496.4,226.9 L 501.6,221.4 L 506.8,215.6 L 512.0,209.2 L 517.2,202.2 L 522.4,194.7 L 527.6,186.5 L 532.8,177.6 L 538.0,168.1 L 543.2,157.7 L 548.4,146.6 L 553.6,134.5 L 558.8,121.5 L 564.0,107.5 L 569.2,92.4 L 574.4,76.2 L 579.6,58.8 L 584.8,40.1 L 590.0,20.0\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"2.4\"/>\n  <path d=\"M 70.0,280.0 L 75.2,280.0 L 80.4,280.0 L 85.6,280.0 L 90.8,280.0 L 96.0,280.0 L 101.2,280.0 L 106.4,280.0 L 111.6,280.0 L 116.8,280.0 L 122.0,280.0 L 127.2,280.0 L 132.4,280.0 L 137.6,280.0 L 142.8,280.0 L 148.0,280.0 L 153.2,280.0 L 158.4,280.0 L 163.6,280.0 L 168.8,280.0 L 174.0,280.0 L 179.2,280.0 L 184.4,280.0 L 189.6,280.0 L 194.8,280.0 L 200.0,280.0 L 205.2,280.0 L 210.4,280.0 L 215.6,280.0 L 220.8,280.0 L 226.0,280.0 L 231.2,280.0 L 236.4,280.0 L 241.6,280.0 L 246.8,280.0 L 252.0,280.0 L 257.2,280.0 L 262.4,280.0 L 267.6,280.0 L 272.8,280.0 L 278.0,280.0 L 283.2,280.0 L 288.4,280.0 L 293.6,280.0 L 298.8,280.0 L 304.0,280.0 L 309.2,280.0 L 314.4,280.0 L 319.6,280.0 L 324.8,280.0 L 330.0,280.0 L 335.2,280.0 L 340.4,280.0 L 345.6,280.0 L 350.8,280.0 L 356.0,280.0 L 361.2,280.0 L 366.4,280.0 L 371.6,280.0 L 376.8,279.9 L 382.0,279.9 L 387.2,279.9 L 392.4,279.9 L 397.6,279.8 L 402.8,279.8 L 408.0,279.7 L 413.2,279.7 L 418.4,279.6 L 423.6,279.5 L 428.8,279.3 L 434.0,279.1 L 439.2,278.9 L 444.4,278.6 L 449.6,278.3 L 454.8,277.9 L 460.0,277.4 L 465.2,276.8 L 470.4,276.0 L 475.6,275.1 L 480.8,274.0 L 486.0,272.7 L 491.2,271.1 L 496.4,269.1 L 501.6,266.8 L 506.8,264.0 L 512.0,260.7 L 517.2,256.7 L 522.4,252.0 L 527.6,246.4 L 532.8,239.7 L 538.0,231.8 L 543.2,222.5 L 548.4,211.5 L 553.6,198.6 L 558.8,183.4 L 564.0,165.6 L 569.2,144.7 L 574.4,120.3 L 579.6,91.8 L 584.8,58.6 L 590.0,20.0\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"2.4\"/>\n  <line x1=\"590\" y1=\"20\" x2=\"590\" y2=\"280\" stroke=\"#ef4444\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/>\n  <circle cx=\"590\" cy=\"20\" r=\"4\" fill=\"#ef4444\"/>\n  <text x=\"514\" y=\"64\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#b91c1c\">x = 1 : valeur 1</text>\n  <rect x=\"96\" y=\"322\" width=\"18\" height=\"5\" rx=\"2\" fill=\"#94a3b8\"/>\n  <text x=\"120\" y=\"328\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">n = 1</text>\n  <rect x=\"188\" y=\"322\" width=\"18\" height=\"5\" rx=\"2\" fill=\"#3b82f6\"/>\n  <text x=\"212\" y=\"328\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">n = 2</text>\n  <rect x=\"280\" y=\"322\" width=\"18\" height=\"5\" rx=\"2\" fill=\"#10b981\"/>\n  <text x=\"304\" y=\"328\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">n = 4</text>\n  <rect x=\"372\" y=\"322\" width=\"18\" height=\"5\" rx=\"2\" fill=\"#f59e0b\"/>\n  <text x=\"396\" y=\"328\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">n = 8</text>\n  <rect x=\"464\" y=\"322\" width=\"18\" height=\"5\" rx=\"2\" fill=\"#ef4444\"/>\n  <text x=\"488\" y=\"328\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">n = 16</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Convergence uniforme sur tout segment",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Convergence uniforme sur tout segment",
+              "content": "Soit $I$ un intervalle de $\\mathbb{R}$ et $(u_n)$ une suite de fonctions de $I$ dans $F$. On dit que $(u_n)$ **converge uniformément sur tout segment de $I$** vers $u$ si, pour tout segment $[a,b]\\subset I$, la suite $(u_n)$ converge uniformément vers $u$ sur $[a,b]$."
+            },
+            {
+              "type": "remark",
+              "title": "Convergence uniforme locale",
+              "content": "Cette notion est souvent appelée convergence uniforme locale sur $I$. Elle est strictement plus faible que la convergence uniforme sur $I$ tout entier : par exemple, $u_n(x)=x^n$ converge uniformément vers $0$ sur tout segment $[0,a]\\subset[0,1[$ (car $\\sup_{[0,a]}x^n=a^n\\to 0$), mais pas uniformément sur $[0,1[$ puisque $\\sup_{[0,1[}x^n=1$. En revanche, sur un intervalle, la convergence uniforme sur tout segment suffit à assurer la continuité en chaque point de $I$, car tout point appartient à un segment non réduit à un point contenu dans $I$."
+            },
+            {
+              "type": "method",
+              "title": "Méthode : tester la convergence uniforme",
+              "content": "Pour étudier la convergence uniforme d'une suite $(u_n)$ sur $A$ :\n1. déterminer d'abord la limite simple $u$ (si elle n'existe pas, il n'y a pas convergence uniforme) ;\n2. calculer $\\|u_n-u\\|_{\\infty,A}$ ou le majorer ;\n3. si la borne dépend de $x$ et ne tend pas vers $0$, exhiber une suite $(x_n)$ de $A$ telle que $\\|u_n(x_n)-u(x_n)\\|\\not\\to 0$ pour prouver la non-convergence uniforme ;\n4. sur un intervalle, restreindre à des segments adaptés (souvent de la forme $[0,a]$ ou $[a,M]$)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Continuité et théorème de la double limite",
+      "intro": "La convergence uniforme permet de transmettre la continuité et de commuter les passages à la limite en une variable et en l'indice de la suite.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Continuité de la limite uniforme",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Continuité de la limite uniforme",
+              "content": "Soit $A$ une partie d'un espace vectoriel normé, $a\\in A$, et $(u_n)$ une suite de fonctions de $A$ dans $F$ convergeant uniformément sur $A$ vers $u$. Si chaque $u_n$ est continue en $a$, alors $u$ est continue en $a$. En particulier, si les $u_n$ sont continues sur $A$, alors $u$ est continue sur $A$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Soit $\\varepsilon>0$. Par convergence uniforme, il existe $N\\in\\mathbb{N}$ tel que\n$$\\forall n\\geq N,\\quad \\forall x\\in A,\\quad \\|u_n(x)-u(x)\\|\\leq\\frac{\\varepsilon}{3}.$$\nFixons $n_0=N$. La fonction $u_{n_0}$ est continue en $a$, donc il existe $\\delta>0$ tel que, pour tout $x\\in A$ avec $\\|x-a\\|\\leq\\delta$, on ait\n$$\\|u_{n_0}(x)-u_{n_0}(a)\\|\\leq\\frac{\\varepsilon}{3}.$$\nPour un tel $x$, l'inégalité triangulaire donne\n$$\\|u(x)-u(a)\\|\\leq\\|u(x)-u_{n_0}(x)\\|+\\|u_{n_0}(x)-u_{n_0}(a)\\|+\\|u_{n_0}(a)-u(a)\\|\\leq\\frac{\\varepsilon}{3}+\\frac{\\varepsilon}{3}+\\frac{\\varepsilon}{3}=\\varepsilon.$$\nDonc $u$ est continue en $a$. Si les $u_n$ sont continues sur tout $A$, ce raisonnement s'applique en tout $a\\in A$."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Continuité sur un intervalle par convergence uniforme sur tout segment",
+              "content": "Soit $I$ un intervalle de $\\mathbb{R}$ et $(u_n)$ une suite de fonctions continues de $I$ dans $F$. Si $(u_n)$ converge uniformément sur tout segment de $I$ vers $u$, alors $u$ est continue sur $I$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "Soit $x_0\\in I$. Comme $I$ est un intervalle non réduit à un point, il existe un segment $[a,b]\\subset I$ non réduit à un point contenant $x_0$ (par exemple $[x_0-\\eta,x_0+\\eta]\\cap I$ pour $\\eta>0$ assez petit, ou un segment joignant $x_0$ à un autre point de $I$). La convergence est uniforme sur $[a,b]$, et les $u_n$ sont continues sur $[a,b]$. Le Théorème 1 appliqué à $A=[a,b]$ montre que $u$ est continue en $x_0$. Comme $x_0$ est arbitraire, $u$ est continue sur $I$."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Applications et limites de la convergence uniforme",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Une convergence uniforme sur $\\mathbb{R}$",
+              "statement": "Montrer que la suite $u_n(x)=\\frac{x}{1+n x^2}$ converge uniformément sur $\\mathbb{R}$ vers une fonction continue.",
+              "solution": "Pour tout $n\\geq 1$ et tout $x\\in\\mathbb{R}$, l'inégalité $(1-\\sqrt{n}|x|)^2\\geq 0$ donne $1+n x^2\\geq 2\\sqrt{n}|x|$. Pour $x\\neq 0$, on en déduit\n$$|u_n(x)|=\\frac{|x|}{1+n x^2}\\leq\\frac{1}{2\\sqrt{n}},$$\ninégalité encore vraie pour $x=0$. Ainsi $\\|u_n\\|_{\\infty,\\mathbb{R}}\\leq\\frac{1}{2\\sqrt{n}}\\to 0$. La suite converge donc uniformément vers $u=0$ sur $\\mathbb{R}$, et $u$ est continue."
+            },
+            {
+              "type": "warning",
+              "title": "La convergence uniforme est suffisante, pas nécessaire",
+              "content": "La continuité de la limite n'implique pas la convergence uniforme. Par exemple, $u_n(x)=x^n$ converge simplement sur $[0,1[$ vers la fonction nulle, qui est continue sur $[0,1[$, mais la convergence n'est pas uniforme sur $[0,1[$ car $\\sup_{[0,1[}x^n=1$. En revanche, la convergence est uniforme sur tout segment de $[0,1[$."
+            },
+            {
+              "type": "method",
+              "title": "Méthode : étudier la convergence uniforme d'une suite",
+              "content": "On commence par la convergence simple. Pour la convergence uniforme, on recherche le supremum de $\\|u_n-u\\|$ sur l'ensemble d'étude, souvent en dérivant la fonction $x\\mapsto\\|u_n(x)-u(x)\\|$ ou en utilisant une inégalité classique. Si le supremum ne tend pas vers $0$, on conclut à la non-convergence uniforme. Pour les intervalles non compacts, on distingue souvent un voisinage du bord (où la convergence n'est pas uniforme) et les segments compacts intérieurs (où elle l'est)."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Théorème de la double limite",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Théorème de la double limite",
+              "content": "Soit $A$ une partie d'un espace vectoriel normé, $a$ un point adhérent à $A$, et $(u_n)$ une suite de fonctions de $A$ dans $F$ convergeant uniformément sur $A$ vers $u$. On suppose que, pour tout $n$, $u_n$ admet une limite $l_n\\in F$ en $a$ (relativement à $A$). Alors la suite $(l_n)$ converge vers un élément $l\\in F$ et\n$$\\lim_{x\\to a}u(x)=l,\\qquad\\text{c'est-à-dire}\\qquad \\lim_{x\\to a}\\lim_{n\\to+\\infty}u_n(x)=\\lim_{n\\to+\\infty}\\lim_{x\\to a}u_n(x).$$\nSi $A\\subset\\mathbb{R}$ et $a=+\\infty$ ou $a=-\\infty$, l'énoncé s'adapte aussitôt."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "La démonstration est hors programme mais donnée ici pour compléter l'étude. Commençons par montrer que $(l_n)$ est de Cauchy. Soit $\\varepsilon>0$. Par convergence uniforme, il existe $N\\in\\mathbb{N}$ tel que, pour tous $m,n\\geq N$ et tout $x\\in A$,\n$$\\|u_m(x)-u_n(x)\\|\\leq\\|u_m(x)-u(x)\\|+\\|u(x)-u_n(x)\\|\\leq 2\\varepsilon.$$\nPour $m,n\\geq N$, en passant à la limite $x\\to a$ dans l'inégalité $\\|u_m(x)-u_n(x)\\|\\leq 2\\varepsilon$ (les limites $l_m,l_n$ existent), on obtient $\\|l_m-l_n\\|\\leq 2\\varepsilon$. Ainsi $(l_n)$ est de Cauchy dans $F$. Comme $F$ est de dimension finie, il est complet ; $(l_n)$ converge donc vers un élément $l\\in F$.\nMontrons maintenant que $u(x)\\to l$ quand $x\\to a$. Soit $\\varepsilon>0$. Choisissons $N$ tel que, pour tout $n\\geq N$ et tout $x\\in A$, $\\|u_n(x)-u(x)\\|\\leq\\varepsilon$, et tel aussi que $\\|l_n-l\\|\\leq\\varepsilon$ pour $n\\geq N$ (possible car $l_n\\to l$). Fixons $n=N$. Comme $u_N(x)\\to l_N$ en $a$, il existe un voisinage $V$ de $a$ tel que, pour tout $x\\in A\\cap V$, $\\|u_N(x)-l_N\\|\\leq\\varepsilon$. Alors pour $x\\in A\\cap V$,\n$$\\|u(x)-l\\|\\leq\\|u(x)-u_N(x)\\|+\\|u_N(x)-l_N\\|+\\|l_N-l\\|\\leq 3\\varepsilon.$$\nDonc $u(x)\\to l$ en $a$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Le théorème de la double limite exprime la commutativité des limites en $n$ et en $x$ sous l'hypothèse de convergence uniforme sur $A$.",
+              "description": "Diagramme en carré reliant u_n(x), u(x), ℓ_n et ℓ par des flèches horizontales et verticales.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 330\" width=\"640\" height=\"330\">\n  <defs>\n    <marker id=\"ax2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0 1 L9 5 L0 9 z\" fill=\"#475569\"/></marker>\n    <marker id=\"ax2b\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0 1 L9 5 L0 9 z\" fill=\"#2563eb\"/></marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"330\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Théorème de la double limite</text>\n  <text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#475569\">Sous convergence uniforme, les deux passages à la limite commutent</text>\n  <rect x=\"92\" y=\"92\" width=\"180\" height=\"82\" rx=\"10\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <text x=\"182\" y=\"126\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">uₙ(x)</text>\n  <text x=\"182\" y=\"148\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#64748b\">n grand, x proche de a</text>\n  <rect x=\"376\" y=\"92\" width=\"180\" height=\"82\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#3b82f6\"/>\n  <text x=\"466\" y=\"126\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#1e3a8a\">u(x)</text>\n  <text x=\"466\" y=\"148\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#1d4ed8\">limite uniforme sur A</text>\n  <rect x=\"92\" y=\"222\" width=\"180\" height=\"70\" rx=\"10\" fill=\"#ffffff\" stroke=\"#94a3b8\"/>\n  <text x=\"182\" y=\"254\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0f172a\">ℓₙ</text>\n  <text x=\"182\" y=\"274\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#64748b\">ℓₙ = limₓ→ₐ uₙ(x)</text>\n  <rect x=\"376\" y=\"222\" width=\"180\" height=\"70\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#10b981\"/>\n  <text x=\"466\" y=\"254\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#065f46\">ℓ</text>\n  <text x=\"466\" y=\"274\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#047857\">ℓ = limₙ ℓₙ</text>\n  <line x1=\"272\" y1=\"124\" x2=\"366\" y2=\"124\" stroke=\"#2563eb\" stroke-width=\"2.4\" marker-end=\"url(#ax2b)\"/>\n  <text x=\"320\" y=\"114\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#1d4ed8\">n → +∞ (uniforme)</text>\n  <line x1=\"272\" y1=\"258\" x2=\"366\" y2=\"258\" stroke=\"#2563eb\" stroke-width=\"2.4\" marker-end=\"url(#ax2b)\"/>\n  <text x=\"320\" y=\"248\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#1d4ed8\">n → +∞ (limites)</text>\n  <line x1=\"182\" y1=\"184\" x2=\"182\" y2=\"212\" stroke=\"#475569\" stroke-width=\"2.2\" marker-end=\"url(#ax2)\"/>\n  <text x=\"164\" y=\"202\" text-anchor=\"end\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">x → a</text>\n  <line x1=\"466\" y1=\"184\" x2=\"466\" y2=\"212\" stroke=\"#475569\" stroke-width=\"2.2\" marker-end=\"url(#ax2)\"/>\n  <text x=\"484\" y=\"202\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">x → a</text>\n  <text x=\"320\" y=\"316\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#334155\">limₓ→ₐ limₙ→+∞ uₙ(x) = limₙ→+∞ limₓ→ₐ uₙ(x) = ℓ</text>\n</svg>"
+            },
+            {
+              "type": "remark",
+              "title": "Statut et utilisation",
+              "content": "La démonstration est hors programme, mais l'énoncé est un outil puissant pour calculer des limites de limites. En pratique, on vérifie deux choses : la convergence uniforme de $(u_n)$ sur $A$ et l'existence, pour chaque $n$, de la limite $l_n$ de $u_n$ en $a$. On peut alors intervertir les passages à la limite. Attention : sans convergence uniforme, l'égalité des deux limites itérées peut être fausse."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Intégration d'une limite uniforme",
+      "intro": "Sur un segment, l'intégrale est une forme linéaire continue pour la norme uniforme ; la convergence uniforme permet donc de passer à la limite sous le signe intégral.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Intégration sur un segment",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Intégration d'une limite uniforme sur un segment",
+              "content": "Soit $(u_n)$ une suite de fonctions continues de $[a,b]$ dans $F$ ($a<b$) convergeant uniformément sur $[a,b]$ vers $u$. Alors $u$ est continue sur $[a,b]$, donc intégrable, et\n$$\\left\\|\\int_a^b u_n(t)\\,dt-\\int_a^b u(t)\\,dt\\right\\|\\leq (b-a)\\,\\|u_n-u\\|_{\\infty,[a,b]}\\longrightarrow 0.$$\nEn particulier, $\\displaystyle\\lim_{n\\to+\\infty}\\int_a^b u_n(t)\\,dt=\\int_a^b u(t)\\,dt$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "La continuité de $u$ résulte du Théorème 1. Pour tout $n$, la fonction $u_n-u$ est continue sur le segment $[a,b]$, et l'inégalité triangulaire pour l'intégrale des fonctions vectorielles continues donne\n$$\\left\\|\\int_a^b u_n(t)\\,dt-\\int_a^b u(t)\\,dt\\right\\|=\\left\\|\\int_a^b(u_n(t)-u(t))\\,dt\\right\\|\\leq\\int_a^b\\|u_n(t)-u(t)\\|\\,dt\\leq\\int_a^b\\|u_n-u\\|_{\\infty,[a,b]}\\,dt=(b-a)\\|u_n-u\\|_{\\infty,[a,b]}.$$\nOr $\\|u_n-u\\|_{\\infty,[a,b]}\\to 0$ d'après la Proposition 1, donc l'écart tend vers $0$."
+            },
+            {
+              "type": "counterexample",
+              "title": "Sans convergence uniforme, l'interversion est fausse",
+              "content": "Posons $u_n(x)=n x(1-x^2)^n$ sur $[0,1]$. Pour $x=0$, $u_n(0)=0$ ; pour $x\\in]0,1]$, $1-x^2\\in[0,1[$ donc $(1-x^2)^n\\to 0$ et $u_n(x)\\to 0$. La suite converge simplement vers $0$ sur $[0,1]$. Pourtant,\n$$\\int_0^1 u_n(x)\\,dx=n\\int_0^1 x(1-x^2)^n\\,dx=\\frac{n}{2}\\int_0^1 s^n\\,ds=\\frac{n}{2(n+1)}\\longrightarrow\\frac12,$$\ntandis que $\\int_0^1 0\\,dx=0$. La convergence n'est pas uniforme sur $[0,1]$ (le maximum de $u_n$ tend vers $+\\infty$), ce qui explique l'échec de l'interversion."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Intégrale fonction de la borne supérieure",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Convergence uniforme des intégrales partielles",
+              "content": "Soit $I$ un intervalle de $\\mathbb{R}$, $a\\in I$, et $(u_n)$ une suite de fonctions continues de $I$ dans $F$ convergeant uniformément sur tout segment de $I$ vers $u$. Pour tout $x\\in I$, posons\n$$U_n(x)=\\int_a^x u_n(t)\\,dt,\\qquad U(x)=\\int_a^x u(t)\\,dt.$$\nAlors $u$ est continue sur $I$ et $(U_n)$ converge uniformément vers $U$ sur tout segment de $I$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "La continuité de $u$ résulte du Corollaire 1. Soit $[c,d]\\subset I$ un segment. Il existe un segment $[A,B]\\subset I$ contenant $a$, $c$ et $d$ (par exemple $[\\min(a,c,d),\\max(a,c,d)]$). Pour tout $x\\in[c,d]$, on a\n$$|U_n(x)-U(x)|=\\left|\\int_a^x(u_n(t)-u(t))\\,dt\\right|\\leq |x-a|\\,\\|u_n-u\\|_{\\infty,[A,B]}.$$\nOr $\\|u_n-u\\|_{\\infty,[A,B]}\\to 0$ par convergence uniforme sur le segment $[A,B]$, et $|x-a|\\leq \\max(|c-a|,|d-a|)$ pour $x\\in[c,d]$. Ainsi\n$$\\sup_{x\\in[c,d]}|U_n(x)-U(x)|\\leq \\max(|c-a|,|d-a|)\\,\\|u_n-u\\|_{\\infty,[A,B]}\\longrightarrow 0.$$\nDonc $(U_n)$ converge uniformément vers $U$ sur $[c,d]$, et ce pour tout segment $[c,d]\\subset I$."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Exemples et applications",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Limite d'une suite d'intégrales",
+              "statement": "Calculer $\\displaystyle\\lim_{n\\to+\\infty}\\int_0^1\\frac{x}{1+n x^2}\\,dx$.",
+              "solution": "D'après l'exemple de la sous-partie II.2, la suite $u_n(x)=\\frac{x}{1+n x^2}$ converge uniformément vers $0$ sur $[0,1]$ (même sur $\\mathbb{R}$). Par le Théorème 3,\n$$\\lim_{n\\to+\\infty}\\int_0^1\\frac{x}{1+n x^2}\\,dx=\\int_0^1 0\\,dx=0.$$\nOn peut aussi le vérifier par le calcul direct : une primitive de $\\frac{x}{1+n x^2}$ est $\\frac{1}{2n}\\ln(1+n x^2)$, donc l'intégrale vaut $\\frac{\\ln(1+n)}{2n}\\to 0$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Si $u_n$ est uniformément à distance au plus $\\varepsilon$ de $u$ sur $[a,b]$, l'aire comprise entre les deux graphes est au plus $(b-a)\\varepsilon$.",
+              "description": "Graphe d'une fonction u avec bande verticale d'épaisseur 2ε autour de la courbe, illustrant la majoration de l'erreur d'intégration.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 330\" width=\"640\" height=\"330\">\n  <defs><marker id=\"ax3\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0 1 L9 5 L0 9 z\" fill=\"#334155\"/></marker></defs>\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"330\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Intégration d'une limite uniforme</text>\n  <text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#475569\">Si ‖uₙ − u‖∞ ≤ ε sur [a, b], l'aire entre les courbes est majorée par (b − a)ε</text>\n  <line x1=\"66\" y1=\"276\" x2=\"606\" y2=\"276\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#ax3)\"/>\n  <line x1=\"80\" y1=\"292\" x2=\"80\" y2=\"60\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#ax3)\"/>\n  <line x1=\"80\" y1=\"276\" x2=\"80\" y2=\"276\" stroke=\"#334155\"/>\n  <line x1=\"580\" y1=\"282\" x2=\"580\" y2=\"270\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <text x=\"80\" y=\"296\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">a</text>\n  <text x=\"580\" y=\"296\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">b</text>\n  <polygon points=\"80.0,191.4 L 86.3,191.8 L 92.5,192.2 L 98.8,192.5 L 105.0,192.8 L 111.3,193.1 L 117.5,193.3 L 123.8,193.5 L 130.0,193.6 L 136.3,193.7 L 142.5,193.7 L 148.8,193.8 L 155.0,193.7 L 161.3,193.7 L 167.5,193.6 L 173.8,193.4 L 180.0,193.2 L 186.3,193.0 L 192.5,192.8 L 198.8,192.5 L 205.0,192.1 L 211.3,191.7 L 217.5,191.3 L 223.8,190.9 L 230.0,190.4 L 236.3,189.8 L 242.5,189.3 L 248.8,188.6 L 255.0,188.0 L 261.3,187.3 L 267.5,186.5 L 273.8,185.8 L 280.0,185.0 L 286.3,184.1 L 292.5,183.2 L 298.8,182.3 L 305.0,181.3 L 311.3,180.3 L 317.5,179.2 L 323.8,178.2 L 330.0,177.0 L 336.3,175.9 L 342.5,174.6 L 348.8,173.4 L 355.0,172.1 L 361.3,170.8 L 367.5,169.4 L 373.8,168.0 L 380.0,166.6 L 386.3,165.1 L 392.5,163.5 L 398.8,162.0 L 405.0,160.4 L 411.3,158.7 L 417.5,157.1 L 423.8,155.3 L 430.0,153.6 L 436.3,151.8 L 442.5,149.9 L 448.8,148.0 L 455.0,146.1 L 461.3,144.2 L 467.5,142.2 L 473.8,140.1 L 480.0,138.0 L 486.3,135.9 L 492.5,133.8 L 498.8,131.6 L 505.0,129.3 L 511.3,127.1 L 517.5,124.7 L 523.8,122.4 L 530.0,120.0 L 536.3,117.6 L 542.5,115.1 L 548.8,112.6 L 555.0,110.0 L 561.3,107.4 L 567.5,104.8 L 573.8,102.1 L 580.0,99.4 L 580.0,135.4 L 573.8,138.1 L 567.5,140.8 L 561.3,143.4 L 555.0,146.0 L 548.8,148.6 L 542.5,151.1 L 536.3,153.6 L 530.0,156.0 L 523.8,158.4 L 517.5,160.7 L 511.3,163.1 L 505.0,165.3 L 498.8,167.6 L 492.5,169.8 L 486.3,171.9 L 480.0,174.0 L 473.8,176.1 L 467.5,178.2 L 461.3,180.2 L 455.0,182.1 L 448.8,184.0 L 442.5,185.9 L 436.3,187.8 L 430.0,189.6 L 423.8,191.3 L 417.5,193.1 L 411.3,194.7 L 405.0,196.4 L 398.8,198.0 L 392.5,199.5 L 386.3,201.1 L 380.0,202.6 L 373.8,204.0 L 367.5,205.4 L 361.3,206.8 L 355.0,208.1 L 348.8,209.4 L 342.5,210.6 L 336.3,211.9 L 330.0,213.0 L 323.8,214.2 L 317.5,215.2 L 311.3,216.3 L 305.0,217.3 L 298.8,218.3 L 292.5,219.2 L 286.3,220.1 L 280.0,221.0 L 273.8,221.8 L 267.5,222.5 L 261.3,223.3 L 255.0,224.0 L 248.8,224.6 L 242.5,225.3 L 236.3,225.8 L 230.0,226.4 L 223.8,226.9 L 217.5,227.3 L 211.3,227.7 L 205.0,228.1 L 198.8,228.5 L 192.5,228.8 L 186.3,229.0 L 180.0,229.2 L 173.8,229.4 L 167.5,229.6 L 161.3,229.7 L 155.0,229.7 L 148.8,229.8 L 142.5,229.7 L 136.3,229.7 L 130.0,229.6 L 123.8,229.5 L 117.5,229.3 L 111.3,229.1 L 105.0,228.8 L 98.8,228.5 L 92.5,228.2 L 86.3,227.8 L 80.0,227.4\" fill=\"#f59e0b\" fill-opacity=\"0.18\"/>\n  <path d=\"M 80.0,209.4 L 86.3,209.8 L 92.5,210.2 L 98.8,210.5 L 105.0,210.8 L 111.3,211.1 L 117.5,211.3 L 123.8,211.5 L 130.0,211.6 L 136.3,211.7 L 142.5,211.7 L 148.8,211.8 L 155.0,211.7 L 161.3,211.7 L 167.5,211.6 L 173.8,211.4 L 180.0,211.2 L 186.3,211.0 L 192.5,210.8 L 198.8,210.5 L 205.0,210.1 L 211.3,209.7 L 217.5,209.3 L 223.8,208.9 L 230.0,208.4 L 236.3,207.8 L 242.5,207.3 L 248.8,206.6 L 255.0,206.0 L 261.3,205.3 L 267.5,204.5 L 273.8,203.8 L 280.0,203.0 L 286.3,202.1 L 292.5,201.2 L 298.8,200.3 L 305.0,199.3 L 311.3,198.3 L 317.5,197.2 L 323.8,196.2 L 330.0,195.0 L 336.3,193.9 L 342.5,192.6 L 348.8,191.4 L 355.0,190.1 L 361.3,188.8 L 367.5,187.4 L 373.8,186.0 L 380.0,184.6 L 386.3,183.1 L 392.5,181.5 L 398.8,180.0 L 405.0,178.4 L 411.3,176.7 L 417.5,175.1 L 423.8,173.3 L 430.0,171.6 L 436.3,169.8 L 442.5,167.9 L 448.8,166.0 L 455.0,164.1 L 461.3,162.2 L 467.5,160.2 L 473.8,158.1 L 480.0,156.0 L 486.3,153.9 L 492.5,151.8 L 498.8,149.6 L 505.0,147.3 L 511.3,145.1 L 517.5,142.7 L 523.8,140.4 L 530.0,138.0 L 536.3,135.6 L 542.5,133.1 L 548.8,130.6 L 555.0,128.0 L 561.3,125.4 L 567.5,122.8 L 573.8,120.1 L 580.0,117.4\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/>\n  <path d=\"M 80.0,191.4 L 86.3,191.8 L 92.5,192.2 L 98.8,192.5 L 105.0,192.8 L 111.3,193.1 L 117.5,193.3 L 123.8,193.5 L 130.0,193.6 L 136.3,193.7 L 142.5,193.7 L 148.8,193.8 L 155.0,193.7 L 161.3,193.7 L 167.5,193.6 L 173.8,193.4 L 180.0,193.2 L 186.3,193.0 L 192.5,192.8 L 198.8,192.5 L 205.0,192.1 L 211.3,191.7 L 217.5,191.3 L 223.8,190.9 L 230.0,190.4 L 236.3,189.8 L 242.5,189.3 L 248.8,188.6 L 255.0,188.0 L 261.3,187.3 L 267.5,186.5 L 273.8,185.8 L 280.0,185.0 L 286.3,184.1 L 292.5,183.2 L 298.8,182.3 L 305.0,181.3 L 311.3,180.3 L 317.5,179.2 L 323.8,178.2 L 330.0,177.0 L 336.3,175.9 L 342.5,174.6 L 348.8,173.4 L 355.0,172.1 L 361.3,170.8 L 367.5,169.4 L 373.8,168.0 L 380.0,166.6 L 386.3,165.1 L 392.5,163.5 L 398.8,162.0 L 405.0,160.4 L 411.3,158.7 L 417.5,157.1 L 423.8,155.3 L 430.0,153.6 L 436.3,151.8 L 442.5,149.9 L 448.8,148.0 L 455.0,146.1 L 461.3,144.2 L 467.5,142.2 L 473.8,140.1 L 480.0,138.0 L 486.3,135.9 L 492.5,133.8 L 498.8,131.6 L 505.0,129.3 L 511.3,127.1 L 517.5,124.7 L 523.8,122.4 L 530.0,120.0 L 536.3,117.6 L 542.5,115.1 L 548.8,112.6 L 555.0,110.0 L 561.3,107.4 L 567.5,104.8 L 573.8,102.1 L 580.0,99.4\" fill=\"none\" stroke=\"#d97706\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>\n  <path d=\"M 80.0,227.4 L 86.3,227.8 L 92.5,228.2 L 98.8,228.5 L 105.0,228.8 L 111.3,229.1 L 117.5,229.3 L 123.8,229.5 L 130.0,229.6 L 136.3,229.7 L 142.5,229.7 L 148.8,229.8 L 155.0,229.7 L 161.3,229.7 L 167.5,229.6 L 173.8,229.4 L 180.0,229.2 L 186.3,229.0 L 192.5,228.8 L 198.8,228.5 L 205.0,228.1 L 211.3,227.7 L 217.5,227.3 L 223.8,226.9 L 230.0,226.4 L 236.3,225.8 L 242.5,225.3 L 248.8,224.6 L 255.0,224.0 L 261.3,223.3 L 267.5,222.5 L 273.8,221.8 L 280.0,221.0 L 286.3,220.1 L 292.5,219.2 L 298.8,218.3 L 305.0,217.3 L 311.3,216.3 L 317.5,215.2 L 323.8,214.2 L 330.0,213.0 L 336.3,211.9 L 342.5,210.6 L 348.8,209.4 L 355.0,208.1 L 361.3,206.8 L 367.5,205.4 L 373.8,204.0 L 380.0,202.6 L 386.3,201.1 L 392.5,199.5 L 398.8,198.0 L 405.0,196.4 L 411.3,194.7 L 417.5,193.1 L 423.8,191.3 L 430.0,189.6 L 436.3,187.8 L 442.5,185.9 L 448.8,184.0 L 455.0,182.1 L 461.3,180.2 L 467.5,178.2 L 473.8,176.1 L 480.0,174.0 L 486.3,171.9 L 492.5,169.8 L 498.8,167.6 L 505.0,165.3 L 511.3,163.1 L 517.5,160.7 L 523.8,158.4 L 530.0,156.0 L 536.3,153.6 L 542.5,151.1 L 548.8,148.6 L 555.0,146.0 L 561.3,143.4 L 567.5,140.8 L 573.8,138.1 L 580.0,135.4\" fill=\"none\" stroke=\"#d97706\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>\n  <text x=\"500\" y=\"118\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1d4ed8\">u</text>\n  <text x=\"526\" y=\"80\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#b45309\">u ± ε</text>\n  <line x1=\"594\" y1=\"120\" x2=\"594\" y2=\"156\" stroke=\"#d97706\" stroke-width=\"1.4\"/>\n  <text x=\"608\" y=\"142\" text-anchor=\"end\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#b45309\">ε</text>\n  <text x=\"330\" y=\"315\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#334155\">‖∫ₐᵇ uₙ − ∫ₐᵇ u‖ ≤ ∫ₐᵇ ‖uₙ − u‖ ≤ (b − a)‖uₙ − u‖∞ → 0</text>\n</svg>"
+            },
+            {
+              "type": "method",
+              "title": "Méthode : intervertir limite et intégrale",
+              "content": "Pour calculer $\\lim_{n\\to+\\infty}\\int_a^b u_n(t)\\,dt$, on identifie la limite simple $u$ de $(u_n)$, puis on démontre la convergence uniforme sur le segment $[a,b]$ (par exemple en majorant $\\|u_n-u\\|_{\\infty,[a,b]}$). On peut alors appliquer le Théorème 3. Si la convergence n'est que sur tout segment intérieur et que l'intégrale porte sur un intervalle quelconque, on découpe ou on utilise un autre théorème d'intégration."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Dérivation d'une suite de fonctions",
+      "intro": "La convergence uniforme de la suite des dérivées, jointe à la convergence simple de la suite elle-même, permet de dériver terme à terme et d'affirmer que la limite est de classe $\\mathcal{C}^1$.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Théorème de dérivation",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Dérivation d'une suite de fonctions",
+              "content": "Soit $I$ un intervalle de $\\mathbb{R}$ et $(u_n)$ une suite de fonctions de classe $\\mathcal{C}^1$ sur $I$ à valeurs dans $F$. On suppose que :\n1. $(u_n)$ converge simplement sur $I$ vers une fonction $u$ ;\n2. la suite des dérivées $(u_n')$ converge uniformément sur tout segment de $I$ vers une fonction $v$.\nAlors $(u_n)$ converge uniformément vers $u$ sur tout segment de $I$, la fonction $u$ est de classe $\\mathcal{C}^1$ sur $I$, et $u'=v$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "Commençons par la continuité de $v$. Chaque $u_n'$ est continue sur $I$, et $(u_n')$ converge uniformément sur tout segment de $I$ vers $v$. D'après le Corollaire 1, $v$ est continue sur $I$.\nSoit $x_0\\in I$. Pour tout $n$ et tout $x\\in I$, le théorème fondamental de l'analyse donne\n$$u_n(x)-u_n(x_0)=\\int_{x_0}^x u_n'(t)\\,dt.$$\nFixons un segment $[a,b]\\subset I$ contenant $x_0$. D'après le Théorème 4 appliqué à $(u_n')$ sur $I$ (avec la borne $x_0$), la suite de fonctions $x\\mapsto u_n(x_0)+\\int_{x_0}^x u_n'(t)\\,dt$ converge uniformément sur $[a,b]$ vers\n$$W(x)=u(x_0)+\\int_{x_0}^x v(t)\\,dt,$$\ncar $u_n(x_0)\\to u(x_0)$ (convergence simple) et les intégrales convergent uniformément. Mais pour chaque $x\\in[a,b]$, $u_n(x)\\to u(x)$ par convergence simple, et $u_n(x)=u_n(x_0)+\\int_{x_0}^x u_n'(t)\\,dt\\to W(x)$. Par unicité de la limite, $u(x)=W(x)$ pour tout $x\\in[a,b]$. Comme $v$ est continue, $W$ est de classe $\\mathcal{C}^1$ sur $[a,b]$ et $W'=v$. Ainsi $u$ est de classe $\\mathcal{C}^1$ sur $I$ et $u'=v$. Enfin, $(u_n)$ converge uniformément vers $u=W$ sur chaque segment $[a,b]\\subset I$."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Extension aux classes $\\mathcal{C}^k$",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Dérivation d'ordre $k$",
+              "content": "Soit $I$ un intervalle de $\\mathbb{R}$, $k\\geq 1$, et $(u_n)$ une suite de fonctions de classe $\\mathcal{C}^k$ sur $I$ à valeurs dans $F$. On suppose que :\n1. pour chaque $j\\in\\{0,\\dots,k-1\\}$, la suite $(u_n^{(j)})$ converge simplement sur $I$ vers une fonction $u_j$ (avec $u_0=u$) ;\n2. la suite $(u_n^{(k)})$ converge uniformément sur tout segment de $I$ vers une fonction $v$.\nAlors, pour chaque $j\\in\\{0,\\dots,k-1\\}$, la suite $(u_n^{(j)})$ converge uniformément sur tout segment de $I$ vers $u_j$ ; la fonction $u=u_0$ est de classe $\\mathcal{C}^k$ sur $I$, et $u^{(j)}=u_j$ pour $j\\leq k-1$, $u^{(k)}=v$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "On procède par récurrence sur $k\\geq 1$. Pour $k=1$, c'est exactement le Théorème 5. Supposons le résultat vrai pour $k-1$ et considérons une suite satisfaisant les hypothèses pour $k$. Posons $v_n=u_n^{(k-1)}$. Chaque $v_n$ est de classe $\\mathcal{C}^1$ sur $I$, $v_n'=u_n^{(k)}$ converge uniformément sur tout segment vers $v$, et $v_n$ converge simplement vers $u_{k-1}$. Par le Théorème 5, $u_{k-1}$ est de classe $\\mathcal{C}^1$ sur $I$, $u_{k-1}'=v$, et $(v_n)$ converge uniformément sur tout segment vers $u_{k-1}$.\nAppliquons maintenant l'hypothèse de récurrence à la suite $(u_n)$ pour l'ordre $k-1$ : pour $j\\leq k-2$, $u_n^{(j)}$ converge simplement vers $u_j$ ; et pour $j=k-1$, nous venons d'établir que $u_n^{(k-1)}$ converge uniformément sur tout segment vers $u_{k-1}$. L'hypothèse de récurrence donne que $u_0$ est de classe $\\mathcal{C}^{k-1}$, $u_0^{(j)}=u_j$ pour $j\\leq k-2$, $u_0^{(k-1)}=u_{k-1}$, et que les $u_n^{(j)}$ convergent uniformément sur tout segment vers $u_j$ pour $j\\leq k-1$. Comme $u_{k-1}$ est de classe $\\mathcal{C}^1$ et $u_{k-1}'=v$, on obtient que $u_0$ est de classe $\\mathcal{C}^k$ et $u_0^{(k)}=v$."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Exemples et contre-exemples",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Dérivation terme à terme d'une suite",
+              "statement": "Montrer que la suite $u_n(x)=\\frac{1}{n}\\arctan(nx)$ converge uniformément sur $[0,1]$ vers $0$, mais que sa suite de dérivées ne converge pas uniformément sur $[0,1]$. Est-ce contradictoire avec le Théorème 5 ?",
+              "solution": "On a $|u_n(x)|\\leq\\frac{\\pi}{2n}\\to 0$, donc $(u_n)$ converge uniformément vers $0$ sur $[0,1]$. En revanche,\n$$u_n'(x)=\\frac{1}{1+n^2x^2},$$\nqui converge simplement vers $1$ en $x=0$ et vers $0$ en $x>0$. La convergence n'est pas uniforme sur $[0,1]$ (la limite simple est discontinue). Il n'y a aucune contradiction : le Théorème 5 exige la convergence uniforme des dérivées, qui n'a pas lieu ici, et l'on vérifie seulement que la convergence uniforme de $(u_n)$ ne suffit pas à dériver."
+            },
+            {
+              "type": "counterexample",
+              "title": "Convergence uniforme sans convergence des dérivées",
+              "content": "Sur $\\mathbb{R}$, posons $u_n(x)=\\frac{\\sin(nx)}{n}$. Pour tout $x$, $|u_n(x)|\\leq\\frac1n$, donc $(u_n)$ converge uniformément vers $0$ sur $\\mathbb{R}$. Pourtant $u_n'(x)=\\cos(nx)$ ne converge pas simplement sur $\\mathbb{R}$ : par exemple en $x=\\pi$, $\\cos(n\\pi)=(-1)^n$ n'a pas de limite. La limite $0$ est pourtant de classe $\\mathcal{C}^\\infty$ ; on ne peut donc pas conclure que $u'=\\lim u_n'$ sans hypothèse sur les dérivées."
+            },
+            {
+              "type": "warning",
+              "title": "Vérifier toutes les hypothèses",
+              "content": "Pour appliquer le Théorème 5, il faut :\n1. la convergence simple de $(u_n)$ sur $I$ (ou au moins en un point, ce qui suffit pour une série, voir Théorème 11) ;\n2. la convergence uniforme de $(u_n')$ sur tout segment de $I$ ;\n3. la classe $\\mathcal{C}^1$ de chaque $u_n$ sur $I$.\nLa convergence uniforme de $(u_n)$ seule ne permet pas de dériver. De même, la convergence simple des dérivées ne suffit pas en général."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Séries de fonctions",
+      "intro": "Une série de fonctions est la suite de ses sommes partielles ; les résultats précédents s'appliquent donc aux séries, et la convergence normale fournit un critère commode de convergence uniforme.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Convergence simple et uniforme d'une série de fonctions",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Série de fonctions : convergence simple",
+              "content": "Soit $(f_n)_{n\\in\\mathbb{N}}$ une suite de fonctions de $A$ dans $F$. On considère la série de fonctions $\\sum_{n\\geq 0}f_n$, de sommes partielles $S_n=\\sum_{k=0}^n f_k$. On dit que la série **converge simplement** sur $A$ si, pour tout $x\\in A$, la série numérique $\\sum_{n\\geq 0}f_n(x)$ converge. On note alors\n$$S(x)=\\sum_{n=0}^{+\\infty}f_n(x),\\qquad R_n(x)=\\sum_{k=n+1}^{+\\infty}f_k(x)$$\nla somme et le reste d'ordre $n$ en $x$."
+            },
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Convergence uniforme d'une série de fonctions",
+              "content": "On dit que la série de fonctions $\\sum_{n\\geq 0}f_n$ **converge uniformément** sur $A$ si la suite de ses sommes partielles $(S_n)$ converge uniformément sur $A$ vers une fonction $S$. Dans ce cas, $S=\\sum_{n=0}^{+\\infty}f_n$ est la somme de la série."
+            },
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Caractérisation par le reste",
+              "content": "Une série de fonctions $\\sum_{n\\geq 0}f_n$ converge uniformément sur $A$ si et seulement si elle converge simplement sur $A$ et la suite de ses restes $(R_n)$ converge uniformément vers $0$ sur $A$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": "Supposons la série uniformément convergente sur $A$, de somme $S$. Alors elle converge simplement sur $A$. De plus, pour tout $x\\in A$, $R_n(x)=S(x)-S_n(x)$, donc\n$$\\|R_n(x)\\|\\leq\\|S(x)-S_n(x)\\|.$$\nEn passant au supremum sur $A$, $\\|R_n\\|_{\\infty,A}\\leq\\|S-S_n\\|_{\\infty,A}\\to 0$ par convergence uniforme des sommes partielles. Donc $R_n\\to 0$ uniformément sur $A$.\nRéciproquement, supposons la série simplement convergente de somme $S$ et $R_n\\to 0$ uniformément sur $A$. Alors pour tout $x\\in A$, $S_n(x)=S(x)-R_n(x)$, donc\n$$\\|S_n(x)-S(x)\\|=\\|R_n(x)\\|\\leq\\|R_n\\|_{\\infty,A}\\longrightarrow 0$$\nuniformément en $x\\in A$. Donc $S_n\\to S$ uniformément sur $A$."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Convergence normale",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Convergence normale",
+              "content": "Soit $(f_n)$ une suite de fonctions de $A$ dans $F$. On dit que la série $\\sum f_n$ **converge normalement** sur $A$ si la série numérique\n$$\\sum_{n=0}^{+\\infty}\\|f_n\\|_{\\infty,A}=\\sum_{n=0}^{+\\infty}\\left(\\sup_{x\\in A}\\|f_n(x)\\|\\right)$$\nest convergente."
+            },
+            {
+              "type": "theorem",
+              "number": 8,
+              "title": "Convergence normale et convergence uniforme",
+              "content": "Si la série de fonctions $\\sum f_n$ converge normalement sur $A$, alors elle converge uniformément sur $A$. En particulier, elle converge absolument en tout point de $A$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 8",
+              "content": "Pour tout $x\\in A$, on a $\\|f_n(x)\\|\\leq\\|f_n\\|_{\\infty,A}$, donc la série numérique $\\sum f_n(x)$ est absolument convergente. Comme $F$ est de dimension finie, il est complet et la série $\\sum f_n(x)$ converge ; notons $S(x)$ sa somme. Pour tout $n$ et tout $x\\in A$,\n$$\\left\\|S(x)-S_n(x)\\right\\|=\\left\\|\\sum_{k=n+1}^{+\\infty}f_k(x)\\right\\|\\leq\\sum_{k=n+1}^{+\\infty}\\|f_k(x)\\|\\leq\\sum_{k=n+1}^{+\\infty}\\|f_k\\|_{\\infty,A}.$$\nCette majoration est indépendante de $x$, et le membre de droite tend vers $0$ quand $n\\to+\\infty$ par convergence de la série $\\sum\\|f_k\\|_{\\infty,A}$. Donc $\\|S-S_n\\|_{\\infty,A}\\to 0$, ce qui prouve la convergence uniforme de la série."
+            },
+            {
+              "type": "illustration",
+              "caption": "La convergence normale majore chaque terme par $M_n=\\|f_n\\|_\\infty$ ; la convergence de $\\sum M_n$ assure celle du reste uniforme.",
+              "description": "Histogramme des majorations décroissantes M_n = 1/n², avec une zone de queue majorée par ε.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 330\" width=\"640\" height=\"330\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"330\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Convergence normale d'une série de fonctions</text>\n  <text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#475569\">Les majorations uniformes Mₙ = ‖fₙ‖∞ forment une série convergente</text>\n  <line x1=\"72\" y1=\"256\" x2=\"580\" y2=\"256\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <line x1=\"72\" y1=\"256\" x2=\"72\" y2=\"74\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <rect x=\"92\" y=\"76.0\" width=\"34\" height=\"180.0\" rx=\"3\" fill=\"#3b82f6\" fill-opacity=\"0.8\"/>\n  <text x=\"109\" y=\"274\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#334155\">1</text>\n  <rect x=\"148\" y=\"211.0\" width=\"34\" height=\"45.0\" rx=\"3\" fill=\"#3b82f6\" fill-opacity=\"0.8\"/>\n  <text x=\"165\" y=\"274\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#334155\">2</text>\n  <rect x=\"204\" y=\"236.0\" width=\"34\" height=\"20.0\" rx=\"3\" fill=\"#3b82f6\" fill-opacity=\"0.8\"/>\n  <text x=\"221\" y=\"274\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#334155\">3</text>\n  <rect x=\"260\" y=\"244.8\" width=\"34\" height=\"11.3\" rx=\"3\" fill=\"#3b82f6\" fill-opacity=\"0.8\"/>\n  <text x=\"277\" y=\"274\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#334155\">4</text>\n  <rect x=\"316\" y=\"248.8\" width=\"34\" height=\"7.2\" rx=\"3\" fill=\"#3b82f6\" fill-opacity=\"0.8\"/>\n  <text x=\"333\" y=\"274\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#334155\">5</text>\n  <rect x=\"372\" y=\"251.0\" width=\"34\" height=\"5.0\" rx=\"3\" fill=\"#3b82f6\" fill-opacity=\"0.8\"/>\n  <text x=\"389\" y=\"274\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#334155\">6</text>\n  <rect x=\"428\" y=\"252.3\" width=\"34\" height=\"3.7\" rx=\"3\" fill=\"#3b82f6\" fill-opacity=\"0.8\"/>\n  <text x=\"445\" y=\"274\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#334155\">7</text>\n  <rect x=\"484\" y=\"253.2\" width=\"34\" height=\"2.8\" rx=\"3\" fill=\"#3b82f6\" fill-opacity=\"0.8\"/>\n  <text x=\"501\" y=\"274\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#334155\">8</text>\n  <line x1=\"540\" y1=\"74\" x2=\"540\" y2=\"256\" stroke=\"#ef4444\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>\n  <text x=\"548\" y=\"104\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#b91c1c\">queue ≤ ε</text>\n  <rect x=\"408\" y=\"116\" width=\"154\" height=\"78\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"420\" y=\"138\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">Hypothèse</text>\n  <text x=\"420\" y=\"158\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#1e3a8a\">Σₙ ‖fₙ‖∞ &lt; +∞</text>\n  <text x=\"420\" y=\"180\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#059669\">⇒ convergence uniforme</text>\n  <text x=\"320\" y=\"308\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#334155\">Exemple : Mₙ = 1/n², dont la série somme vaut π²/6 &lt; +∞</text>\n</svg>"
+            },
+            {
+              "type": "counterexample",
+              "title": "Convergence uniforme sans convergence normale",
+              "content": "Sur $A=[0,1]$, considérons les fonctions constantes $f_n(x)=\\frac{(-1)^n}{n+1}$. La série $\\sum f_n$ converge uniformément sur $[0,1]$ car ses sommes partielles sont constantes et convergent vers $\\sum_{n=0}^{+\\infty}\\frac{(-1)^n}{n+1}$. En revanche, $\\sum\\|f_n\\|_{\\infty}=\\sum\\frac{1}{n+1}=+\\infty$, donc la convergence n'est pas normale. La convergence normale est une condition suffisante, non nécessaire."
+            }
+          ]
+        },
+        {
+          "id": "V.3",
+          "title": "Adaptation des théorèmes d'analyse",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 9,
+              "title": "Continuité de la somme d'une série de fonctions",
+              "content": "Soit $(f_n)$ une suite de fonctions continues de $A$ dans $F$. Si la série $\\sum f_n$ converge uniformément sur $A$, alors sa somme $S$ est continue sur $A$. Plus généralement, si les $f_n$ sont continues sur un intervalle $I$ et si la série converge uniformément sur tout segment de $I$, alors $S$ est continue sur $I$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 9",
+              "content": "Les sommes partielles $S_n=\\sum_{k=0}^n f_k$ sont continues (sommes finies de fonctions continues) et convergent uniformément vers $S$ sur $A$. Le Théorème 1 donne la continuité de $S$ sur $A$. Dans le cas où la convergence est uniforme sur tout segment de $I$, on applique le Corollaire 1 aux sommes partielles $S_n$, qui sont continues sur $I$."
+            },
+            {
+              "type": "theorem",
+              "number": 10,
+              "title": "Intégration terme à terme",
+              "content": "Soit $(f_n)$ une suite de fonctions continues de $[a,b]$ dans $F$. Si la série $\\sum f_n$ converge uniformément sur $[a,b]$ vers $S$, alors\n$$\\int_a^b S(t)\\,dt=\\sum_{n=0}^{+\\infty}\\int_a^b f_n(t)\\,dt,$$\nla série du membre de droite étant convergente."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 10",
+              "content": "Les sommes partielles $S_n$ sont continues sur $[a,b]$ et convergent uniformément vers $S$. Par le Théorème 3,\n$$\\int_a^b S_n(t)\\,dt\\longrightarrow\\int_a^b S(t)\\,dt.$$\nOr $\\int_a^b S_n(t)\\,dt=\\sum_{k=0}^n\\int_a^b f_k(t)\\,dt$ par linéarité de l'intégrale. La convergence de cette suite de sommes partielles signifie exactement que la série $\\sum_n\\int_a^b f_n(t)\\,dt$ converge et a pour somme $\\int_a^b S(t)\\,dt$."
+            },
+            {
+              "type": "theorem",
+              "number": 11,
+              "title": "Dérivation terme à terme",
+              "content": "Soit $I$ un intervalle de $\\mathbb{R}$ et $(f_n)$ une suite de fonctions de classe $\\mathcal{C}^1$ sur $I$. On suppose que :\n1. la série $\\sum f_n$ converge simplement sur $I$ vers $S$ ;\n2. la série des dérivées $\\sum f_n'$ converge uniformément sur tout segment de $I$ vers une fonction $v$.\nAlors $S$ est de classe $\\mathcal{C}^1$ sur $I$, $S'=v$, et la série $\\sum f_n$ converge uniformément sur tout segment de $I$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 11",
+              "content": "Considérons les sommes partielles $S_n=\\sum_{k=0}^n f_k$. Chaque $S_n$ est de classe $\\mathcal{C}^1$ sur $I$, converge simplement vers $S$ sur $I$, et $S_n'=\\sum_{k=0}^n f_k'$ converge uniformément sur tout segment de $I$ vers $v$ par hypothèse. Le Théorème 5 appliqué à la suite $(S_n)$ donne que $S$ est de classe $\\mathcal{C}^1$ sur $I$, que $S'=v$ et que $(S_n)$ converge uniformément vers $S$ sur tout segment de $I$."
+            },
+            {
+              "type": "example",
+              "title": "Étude de $\\sum e^{-nx}$ sur $]0,+\\infty[$",
+              "statement": "Justifier que $f(x)=\\sum_{n=1}^{+\\infty}e^{-nx}$ est bien définie et continue sur $]0,+\\infty[$, et que la convergence n'est pas uniforme sur $]0,+\\infty[$.",
+              "solution": "Pour $x>0$, $0<e^{-x}<1$, donc la série géométrique $\\sum_{n\\geq 1}e^{-nx}$ converge et\n$$f(x)=\\frac{e^{-x}}{1-e^{-x}}=\\frac{1}{e^x-1}.$$\nPour tout $a>0$, sur $[a,+\\infty[$, on a $|e^{-nx}|\\leq e^{-na}$ et $\\sum_{n\\geq 1}e^{-na}<+\\infty$ : la série converge normalement sur $[a,+\\infty[$, donc uniformément sur tout segment de $]0,+\\infty[$ (tout segment est contenu dans un $[a,+\\infty[$ avec $a>0$). La somme $f$ est donc continue sur $]0,+\\infty[$, ce que confirme l'expression $\\frac{1}{e^x-1}$.\nEn revanche, si la série convergeait uniformément sur $]0,+\\infty[$, alors son terme général $e^{-nx}$ convergerait uniformément vers $0$, ce qui est faux car $\\sup_{x>0}e^{-nx}=1$. La convergence n'est donc pas uniforme sur $]0,+\\infty[$."
+            },
+            {
+              "type": "remark",
+              "title": "Schéma pratique pour une série de fonctions",
+              "content": "Pour une série de fonctions $\\sum f_n$, l'ordre d'étude est le suivant : déterminer le domaine de convergence simple ; chercher la convergence normale sur des parties adaptées (segments du domaine) ; en déduire la convergence uniforme locale ; appliquer les théorèmes de continuité, d'intégration terme à terme ou de dérivation terme à terme. La convergence normale est l'outil le plus simple, mais elle n'est pas nécessaire."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Approximation uniforme",
+      "intro": "Deux résultats d'approximation uniforme complètent l'étude : les fonctions continues par morceaux sont limites uniformes de fonctions en escalier, et les fonctions continues sur un segment sont limites uniformes de polynômes.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Approximation par des fonctions en escalier",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Fonction en escalier",
+              "content": "Une fonction $\\varphi:[a,b]\\to F$ est dite **en escalier** s'il existe une subdivision $a=t_0<t_1<\\cdots<t_p=b$ telle que $\\varphi$ soit constante sur chaque intervalle ouvert $]t_i,t_{i+1}[$ pour $0\\leq i\\leq p-1$. Les valeurs aux points $t_i$ sont arbitraires."
+            },
+            {
+              "type": "definition",
+              "number": 8,
+              "title": "Fonction continue par morceaux",
+              "content": "Une fonction $f:[a,b]\\to F$ est dite **continue par morceaux** s'il existe une subdivision $a=t_0<t_1<\\cdots<t_p=b$ telle que, sur chaque intervalle ouvert $]t_i,t_{i+1}[$, $f$ soit continue et admette des limites finies aux bornes $t_i^+$ et $t_{i+1}^-$."
+            },
+            {
+              "type": "theorem",
+              "number": 12,
+              "title": "Approximation uniforme par des fonctions en escalier",
+              "content": "Toute fonction $f:[a,b]\\to F$ continue par morceaux est limite uniforme de fonctions en escalier sur $[a,b]$ : pour tout $\\varepsilon>0$, il existe une fonction en escalier $\\varphi$ telle que\n$$\\|f-\\varphi\\|_{\\infty,[a,b]}\\leq\\varepsilon.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 12",
+              "content": "La démonstration n'est pas exigible, mais nous la donnons pour un segment où $f$ est continue. Commençons par le cas où $f$ est continue sur $[a,b]$. Par le théorème de Heine, $f$ est uniformément continue sur le segment $[a,b]$ : pour $\\varepsilon>0$, il existe $\\delta>0$ tel que, pour tous $x,y\\in[a,b]$, $|x-y|\\leq\\delta$ entraîne $\\|f(x)-f(y)\\|\\leq\\varepsilon$. Choisissons une subdivision $a=t_0<t_1<\\cdots<t_p=b$ de pas inférieur ou égal à $\\delta$, et définissons la fonction en escalier $\\varphi$ par $\\varphi(x)=f(t_i)$ pour $x\\in[t_i,t_{i+1}[$ et $\\varphi(b)=f(b)$. Pour tout $x\\in[t_i,t_{i+1}]$, on a $|x-t_i|\\leq\\delta$, donc $\\|f(x)-\\varphi(x)\\|\\leq\\varepsilon$ si $x<b$ (et pour $x=b$ l'égalité est immédiate). Ainsi $\\|f-\\varphi\\|_{\\infty,[a,b]}\\leq\\varepsilon$.\nDans le cas général où $f$ est continue par morceaux, on découpe $[a,b]$ selon une subdivision adaptée en intervalles où $f$ est continue et prolongeable par continuité aux bornes. Sur chaque intervalle fermé $[t_i,t_{i+1}]$, on applique le cas continu au prolongement continu de $f$ (qui coïncide avec $f$ sur l'intérieur) ; on recolle les fonctions en escalier obtenues, en ajustant éventuellement leurs valeurs aux points de subdivision, pour obtenir une fonction en escalier définie sur tout $[a,b]$ à distance uniforme au plus $\\varepsilon$ de $f$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Sur un segment, une fonction continue est approchée uniformément par une fonction en escalier dès que le pas de la subdivision est assez fin.",
+              "description": "Graphe d'une fonction continue croissante et d'une fonction en escalier à six paliers l'approchant, avec légende des deux courbes.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\">\n  <defs><marker id=\"ax5\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0 1 L9 5 L0 9 z\" fill=\"#334155\"/></marker></defs>\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"320\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Approximation uniforme par une fonction en escalier</text>\n  <text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#475569\">Subdivision fine de [a, b] : l'écart vertical reste contrôlé par ε</text>\n  <line x1=\"70\" y1=\"262\" x2=\"600\" y2=\"262\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#ax5)\"/>\n  <line x1=\"86\" y1=\"276\" x2=\"86\" y2=\"64\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#ax5)\"/>\n  <text x=\"86\" y=\"294\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">a</text>\n  <text x=\"576\" y=\"294\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">b</text>\n  <path d=\"M 86.0,210.6 L 92.1,210.6 L 98.3,210.5 L 104.4,210.4 L 110.5,210.2 L 116.6,210.0 L 122.8,209.8 L 128.9,209.5 L 135.0,209.2 L 141.1,208.8 L 147.3,208.4 L 153.4,207.9 L 159.5,207.4 L 165.6,206.8 L 171.8,206.2 L 177.9,205.6 L 184.0,204.9 L 190.1,204.2 L 196.3,203.4 L 202.4,202.6 L 208.5,201.7 L 214.6,200.8 L 220.8,199.8 L 226.9,198.8 L 233.0,197.8 L 239.1,196.7 L 245.3,195.5 L 251.4,194.4 L 257.5,193.1 L 263.6,191.9 L 269.8,190.5 L 275.9,189.2 L 282.0,187.8 L 288.1,186.3 L 294.3,184.8 L 300.4,183.3 L 306.5,181.7 L 312.6,180.1 L 318.8,178.4 L 324.9,176.7 L 331.0,174.9 L 337.1,173.1 L 343.3,171.3 L 349.4,169.4 L 355.5,167.5 L 361.6,165.5 L 367.8,163.5 L 373.9,161.4 L 380.0,159.3 L 386.1,157.1 L 392.3,154.9 L 398.4,152.6 L 404.5,150.4 L 410.6,148.0 L 416.8,145.6 L 422.9,143.2 L 429.0,140.7 L 435.1,138.2 L 441.3,135.6 L 447.4,133.0 L 453.5,130.4 L 459.6,127.7 L 465.8,125.0 L 471.9,122.2 L 478.0,119.3 L 484.1,116.5 L 490.3,113.5 L 496.4,110.6 L 502.5,107.6 L 508.6,104.5 L 514.8,101.4 L 520.9,98.3 L 527.0,95.1 L 533.1,91.9 L 539.3,88.6 L 545.4,85.3 L 551.5,81.9 L 557.6,78.5 L 563.8,75.0 L 569.9,71.5 L 576.0,68.0\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/>\n  <line x1=\"86.0\" y1=\"210.6\" x2=\"167.7\" y2=\"210.6\" stroke=\"#f59e0b\" stroke-width=\"2.6\"/>\n  <line x1=\"167.7\" y1=\"210.6\" x2=\"167.7\" y2=\"206.6\" stroke=\"#f59e0b\" stroke-width=\"1.4\" stroke-dasharray=\"3 3\"/>\n  <line x1=\"167.7\" y1=\"206.6\" x2=\"249.3\" y2=\"206.6\" stroke=\"#f59e0b\" stroke-width=\"2.6\"/>\n  <line x1=\"249.3\" y1=\"206.6\" x2=\"249.3\" y2=\"194.8\" stroke=\"#f59e0b\" stroke-width=\"1.4\" stroke-dasharray=\"3 3\"/>\n  <line x1=\"249.3\" y1=\"194.8\" x2=\"331.0\" y2=\"194.8\" stroke=\"#f59e0b\" stroke-width=\"2.6\"/>\n  <line x1=\"331.0\" y1=\"194.8\" x2=\"331.0\" y2=\"174.9\" stroke=\"#f59e0b\" stroke-width=\"1.4\" stroke-dasharray=\"3 3\"/>\n  <line x1=\"331.0\" y1=\"174.9\" x2=\"412.7\" y2=\"174.9\" stroke=\"#f59e0b\" stroke-width=\"2.6\"/>\n  <line x1=\"412.7\" y1=\"174.9\" x2=\"412.7\" y2=\"147.2\" stroke=\"#f59e0b\" stroke-width=\"1.4\" stroke-dasharray=\"3 3\"/>\n  <line x1=\"412.7\" y1=\"147.2\" x2=\"494.3\" y2=\"147.2\" stroke=\"#f59e0b\" stroke-width=\"2.6\"/>\n  <line x1=\"494.3\" y1=\"147.2\" x2=\"494.3\" y2=\"111.6\" stroke=\"#f59e0b\" stroke-width=\"1.4\" stroke-dasharray=\"3 3\"/>\n  <line x1=\"494.3\" y1=\"111.6\" x2=\"576.0\" y2=\"111.6\" stroke=\"#f59e0b\" stroke-width=\"2.6\"/>\n\n  <rect x=\"420\" y=\"76\" width=\"180\" height=\"70\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <line x1=\"432\" y1=\"96\" x2=\"458\" y2=\"96\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n  <text x=\"466\" y=\"100\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">fonction continue f</text>\n  <line x1=\"432\" y1=\"116\" x2=\"458\" y2=\"116\" stroke=\"#f59e0b\" stroke-width=\"2.5\"/>\n  <text x=\"466\" y=\"120\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">fonction en escalier φ</text>\n  <text x=\"432\" y=\"138\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#64748b\">‖f − φ‖∞ ≤ ε</text>\n  <text x=\"320\" y=\"308\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#334155\">On choisit une subdivision de pas assez fin pour que l'oscillation de f sur chaque morceau soit ≤ ε.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Théorème de Weierstrass",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 13,
+              "title": "Théorème de Weierstrass",
+              "content": "Toute fonction $f:[a,b]\\to\\mathbb{K}$ continue sur un segment $[a,b]$ est limite uniforme sur $[a,b]$ d'une suite de fonctions polynomiales à coefficients dans $\\mathbb{K}$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 13",
+              "content": "La démonstration n'est pas exigible ; voici une esquisse complète par les polynômes de Bernstein. Par transformation affine, on se ramène à $[a,b]=[0,1]$. Pour $n\\geq 1$, posons\n$$B_n(f)(x)=\\sum_{k=0}^n f\\left(\\frac{k}{n}\\right)\\binom{n}{k}x^k(1-x)^{n-k}.$$\nChaque $B_n(f)$ est un polynôme. Montrons que $\\|B_n(f)-f\\|_{\\infty,[0,1]}\\to 0$. Soit $\\varepsilon>0$. Comme $f$ est continue sur le segment $[0,1]$, elle y est uniformément continue : il existe $\\delta>0$ tel que $|x-y|\\leq\\delta$ entraîne $|f(x)-f(y)|\\leq\\varepsilon$. Posons $M=\\|f\\|_\\infty$ (si $M=0$, le résultat est immédiat). Pour $x\\in[0,1]$, en utilisant $\\sum_{k=0}^n\\binom{n}{k}x^k(1-x)^{n-k}=1$, on écrit\n$$|B_n(f)(x)-f(x)|\\leq\\sum_{k=0}^n\\binom{n}{k}x^k(1-x)^{n-k}\\left|f\\left(\\frac{k}{n}\\right)-f(x)\\right|.$$\nOn sépare les indices tels que $|k/n-x|\\leq\\delta$, pour lesquels le terme est majoré par $\\varepsilon$, et les autres, pour lesquels il est majoré par $2M$. Ainsi\n$$|B_n(f)(x)-f(x)|\\leq\\varepsilon+2M\\sum_{|k/n-x|>\\delta}\\binom{n}{k}x^k(1-x)^{n-k}.$$\nPour les indices de la somme restante, $(k-nx)^2>n^2\\delta^2$, donc\n$$\\sum_{|k/n-x|>\\delta}\\binom{n}{k}x^k(1-x)^{n-k}\\leq\\frac{1}{n^2\\delta^2}\\sum_{k=0}^n(k-nx)^2\\binom{n}{k}x^k(1-x)^{n-k}.$$\nL'identité classique $\\sum_{k=0}^n(k-nx)^2\\binom{n}{k}x^k(1-x)^{n-k}=nx(1-x)\\leq\\frac n4$ (obtenue par la formule du binôme et deux dérivations de $t\\mapsto(t+1-x)^n$) donne alors\n$$|B_n(f)(x)-f(x)|\\leq\\varepsilon+\\frac{M}{2n\\delta^2}.$$\nEn choisissant $n$ assez grand pour que $\\frac{M}{2n\\delta^2}\\leq\\varepsilon$, on obtient $\\|B_n(f)-f\\|_{\\infty,[0,1]}\\leq 2\\varepsilon$. Donc $B_n(f)\\to f$ uniformément sur $[0,1]$. Le changement de variable affine $t=a+(b-a)x$ transporte le résultat à $[a,b]$."
+            },
+            {
+              "type": "example",
+              "title": "Approximation de la valeur absolue",
+              "statement": "Justifier qu'il existe une suite de polynômes convergeant uniformément vers $x\\mapsto|x|$ sur $[-1,1]$.",
+              "solution": "La fonction $f(x)=|x|$ est continue sur le segment $[-1,1]$. D'après le Théorème de Weierstrass, il existe une suite de polynômes à coefficients réels qui converge uniformément vers $f$ sur $[-1,1]$. On peut par exemple utiliser les polynômes de Bernstein associés à $|x|$ sur $[-1,1]$."
+            },
+            {
+              "type": "remark",
+              "title": "Portée du théorème de Weierstrass",
+              "content": "Le théorème de Weierstrass exprime que l'espace des fonctions polynomiales est dense dans l'espace $\\mathcal{C}([a,b],\\mathbb{K})$ muni de la norme uniforme. Il ne fournit pas de vitesse de convergence uniforme en fonction du degré ; les polynômes de Bernstein donnent cependant une estimation explicite. Le résultat s'étend aux fonctions continues à valeurs dans un espace vectoriel normé de dimension finie en appliquant le théorème à chaque composante dans une base."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VII",
+      "title": "Méthodes et exercices",
+      "intro": "Synthèse des méthodes d'étude et exercices corrigés.",
+      "subsections": [
+        {
+          "id": "VII.1",
+          "title": "Méthodes",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Étudier la convergence d'une suite de fonctions",
+              "content": "1. Déterminer la convergence simple en fixant $x$ et en calculant la limite $u(x)$.\n2. Calculer ou majorer $\\|u_n-u\\|_{\\infty,A}$ pour la convergence uniforme.\n3. Pour prouver la non-convergence uniforme, exhiber une suite $(x_n)$ telle que $\\|u_n(x_n)-u(x_n)\\|$ ne tende pas vers $0$, ou montrer que $\\|u_n-u\\|_{\\infty,A}$ ne tend pas vers $0$.\n4. Pour un intervalle ouvert, étudier la convergence uniforme sur tout segment $[a,b]$ compact, puis utiliser les théorèmes de continuité ou d'intégration."
+            },
+            {
+              "type": "method",
+              "title": "Utiliser la convergence normale d'une série de fonctions",
+              "content": "Pour une série $\\sum f_n$ sur $A$, chercher une majoration $\\|f_n\\|_{\\infty,A}\\leq M_n$ avec $M_n\\geq 0$ et $\\sum M_n<+\\infty$. Alors la série converge normalement, donc uniformément, et absolument en tout point. On peut ensuite appliquer la continuité, l'intégration terme à terme ou la dérivation terme à terme. Sur un intervalle, on établit souvent la convergence normale sur tout segment $[a,b]\\subset I$ plutôt que sur $I$ entier."
+            },
+            {
+              "type": "method",
+              "title": "Justifier une régularité terme à terme",
+              "content": "- **Continuité** : convergence uniforme (ou normale) de la série de fonctions sur tout segment, chaque $f_n$ continue.\n- **Intégration** : convergence uniforme sur $[a,b]$, chaque $f_n$ continue ; alors $\\int_a^b\\sum f_n=\\sum\\int_a^b f_n$.\n- **Dérivation** : chaque $f_n$ est $\\mathcal{C}^1$ ; la série $\\sum f_n$ converge simplement ; la série $\\sum f_n'$ converge uniformément sur tout segment ; alors $(\\sum f_n)'=\\sum f_n'$.\nOn vérifie toujours les hypothèses avant d'écrire l'égalité."
+            }
+          ]
+        },
+        {
+          "id": "VII.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Convergence simple et uniforme d'une suite",
+              "statement": "Pour $n\\geq 1$, posons $f_n(x)=n x(1-x)^n$ sur $[0,1]$.\n1. Étudier la convergence simple de $(f_n)$ sur $[0,1]$.\n2. La convergence est-elle uniforme sur $[0,1]$ ?",
+              "solution": "1. Pour $x=0$, $f_n(0)=0$. Pour $x=1$, $f_n(1)=0$. Pour $x\\in]0,1[$, on a $0<1-x<1$, donc $(1-x)^n\\to 0$ et $n(1-x)^n\\to 0$ (croissance comparée des suites géométriques et polynomiales), donc $f_n(x)\\to 0$. Ainsi $(f_n)$ converge simplement sur $[0,1]$ vers la fonction nulle.\n2. Étudions le maximum de $f_n$ sur $[0,1]$. Pour $x\\in]0,1[$,\n$$f_n'(x)=n(1-x)^{n-1}\\bigl((1-x)-nx\\bigr)=n(1-x)^{n-1}\\bigl(1-(n+1)x\\bigr).$$\nLe signe de $f_n'$ est celui de $1-(n+1)x$, donc $f_n$ croît sur $[0,\\frac{1}{n+1}]$ et décroît sur $[\\frac{1}{n+1},1]$. Son maximum est atteint en $x_n=\\frac{1}{n+1}$ et vaut\n$$\\|f_n\\|_{\\infty,[0,1]}=f_n\\left(\\frac{1}{n+1}\\right)=\\frac{n}{n+1}\\left(\\frac{n}{n+1}\\right)^n=\\left(\\frac{n}{n+1}\\right)^{n+1}=\\frac{1}{\\left(1+\\frac1n\\right)^{n+1}}\\longrightarrow e^{-1}\\neq 0.$$\nDonc $\\|f_n\\|_{\\infty,[0,1]}\\not\\to 0$ : la convergence n'est pas uniforme sur $[0,1]$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Série de fonctions et convergence normale locale",
+              "statement": "Soit $f(x)=\\sum_{n=1}^{+\\infty}e^{-nx}$.\n1. Déterminer le domaine de convergence simple et expliciter $f(x)$.\n2. Montrer que la série converge normalement sur tout intervalle $[a,+\\infty[$ avec $a>0$, mais pas uniformément sur $]0,+\\infty[$.\n3. En déduire que $f$ est de classe $\\mathcal{C}^1$ sur $]0,+\\infty[$ et calculer $f'(x)$.",
+              "solution": "1. Pour $x>0$, $e^{-x}\\in]0,1[$, donc la série géométrique converge et\n$$f(x)=\\sum_{n=1}^{+\\infty}(e^{-x})^n=\\frac{e^{-x}}{1-e^{-x}}=\\frac{1}{e^x-1}.$$\nPour $x\\leq 0$, $e^{-x}\\geq 1$, donc le terme général ne tend pas vers $0$ et la série diverge. Le domaine de convergence simple est donc $]0,+\\infty[$.\n2. Soit $a>0$. Pour $x\\geq a$, $0<e^{-nx}\\leq e^{-na}$, donc $\\|e^{-nx}\\|_{\\infty,[a,+\\infty[}=e^{-na}$. Or $\\sum_{n\\geq 1}e^{-na}<+\\infty$ (série géométrique de raison $e^{-a}\\in]0,1[$). La série converge donc normalement sur $[a,+\\infty[$, donc uniformément sur tout segment de $]0,+\\infty[$.\nElle ne converge pas uniformément sur $]0,+\\infty[$ : si c'était le cas, son terme général $e^{-nx}$ tendrait uniformément vers $0$, mais $\\sup_{x>0}e^{-nx}=1$ ne tend pas vers $0$.\n3. Pour $a>0$, la série des dérivées $\\sum_{n\\geq 1}(-n e^{-nx})$ converge normalement sur $[a,+\\infty[$ car $\\sup_{x\\geq a}n e^{-nx}=n e^{-na}$ et $\\sum n e^{-na}<+\\infty$ (série géométrique dérivée). La série initiale converge simplement sur $]0,+\\infty[$. Le Théorème 11 (dérivation terme à terme) appliqué sur tout segment de $]0,+\\infty[$ montre que $f$ est de classe $\\mathcal{C}^1$ sur $]0,+\\infty[$ et\n$$f'(x)=-\\sum_{n=1}^{+\\infty}n e^{-nx}=-\\frac{e^{-x}}{(1-e^{-x})^2}=-\\frac{e^x}{(e^x-1)^2}.$$"
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Une série entière vue comme série de fonctions",
+              "statement": "Pour $x\\in]-1,1[$, posons $S(x)=\\sum_{n=1}^{+\\infty}\\frac{x^n}{n}$.\n1. Montrer que $S$ est de classe $\\mathcal{C}^1$ sur $]-1,1[$ et calculer $S'(x)$.\n2. En déduire $S(x)$.",
+              "solution": "1. Soit $r\\in]0,1[$. Pour $|x|\\leq r$, $\\left|\\frac{x^n}{n}\\right|\\leq r^n$ et $\\sum r^n<+\\infty$ : la série converge normalement sur $[-r,r]$. La série des dérivées $\\sum_{n\\geq 1}x^{n-1}$ converge normalement sur $[-r,r]$ car $\\sum_{n\\geq 1}r^{n-1}<+\\infty$. La série initiale converge simplement sur $]-1,1[$ (elle converge absolument pour $|x|<1$). Par le Théorème 11, $S$ est de classe $\\mathcal{C}^1$ sur tout segment $[-r,r]$, donc sur $]-1,1[$, et\n$$S'(x)=\\sum_{n=1}^{+\\infty}x^{n-1}=\\frac{1}{1-x}.$$\n2. Comme $S(0)=0$, le théorème fondamental de l'analyse donne pour $x\\in]-1,1[$ :\n$$S(x)=S(0)+\\int_0^x S'(t)\\,dt=\\int_0^x\\frac{dt}{1-t}=-\\ln(1-x).$$\nOn vérifie ainsi que $S(x)=-\\ln(1-x)$ sur $]-1,1[$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

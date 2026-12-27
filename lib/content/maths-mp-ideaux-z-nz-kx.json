@@ -1,0 +1,570 @@
+{
+  "introduction": "Ce chapitre développe l'arithmétique des anneaux principaux $\\mathbb{Z}$ et $\\mathbb{K}[X]$ à travers le prisme des idéaux. Après avoir défini le PGCD de plusieurs entiers par la somme des idéaux qu'ils engendrent, on construit l'anneau $\\mathbb{Z}/n\\mathbb{Z}$, on caractérise ses éléments inversibles et ses corps, puis on établit le théorème chinois, l'indicatrice d'Euler et les théorèmes d'Euler et de Fermat. La seconde partie transpose ces méthodes à $\\mathbb{K}[X]$, étudie la factorisation en irréductibles sur $\\mathbb{C}$ et $\\mathbb{R}$, et introduit la notion d'algèbre et de morphisme d'algèbres.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Idéaux de ℤ et PGCD",
+      "intro": "L'étude des idéaux de $\\mathbb{Z}$ permet de donner une définition intrinsèque du PGCD et de la relation de Bézout, sans recourir à la décomposition en facteurs premiers.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Idéaux de ℤ",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Idéaux de ℤ",
+              "content": "Les idéaux de $\\mathbb{Z}$ sont exactement les parties $n\\mathbb{Z}$ pour $n\\in\\mathbb{N}$. L'entier $n$ est alors unique."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Comme un idéal est en particulier un sous-groupe additif, le Théorème 2 du chapitre précédent montre que tout idéal $I$ de $\\mathbb{Z}$ est de la forme $n\\mathbb{Z}$ avec $n\\in\\mathbb{N}$ unique. Réciproquement, $n\\mathbb{Z}$ est un sous-groupe de $(\\mathbb{Z},+)$ et, pour tout $a\\in\\mathbb{Z}$ et tout $x=nk\\in n\\mathbb{Z}$, on a $ax=n(ak)\\in n\\mathbb{Z}$ : c'est donc un idéal."
+            },
+            {
+              "type": "illustration",
+              "caption": "Idéaux de ℤ contenant 12ℤ",
+              "description": "Diagramme de Hasse des idéaux 12Z, 6Z, 4Z, 3Z, 2Z et Z, ordonnés par inclusion.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"26\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Idéaux de ℤ contenant 12ℤ</text>\n  <line x1=\"320\" y1=\"300\" x2=\"200\" y2=\"220\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"320\" y1=\"300\" x2=\"440\" y2=\"220\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"200\" y1=\"220\" x2=\"140\" y2=\"140\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"200\" y1=\"220\" x2=\"390\" y2=\"140\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"440\" y1=\"220\" x2=\"390\" y2=\"140\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"140\" y1=\"140\" x2=\"320\" y2=\"60\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <line x1=\"390\" y1=\"140\" x2=\"320\" y2=\"60\" stroke=\"#64748b\" stroke-width=\"2\"/>\n  <g>\n    <rect x=\"270\" y=\"276\" width=\"100\" height=\"48\" rx=\"12\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><rect x=\"150\" y=\"196\" width=\"100\" height=\"48\" rx=\"12\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><rect x=\"390\" y=\"196\" width=\"100\" height=\"48\" rx=\"12\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><rect x=\"90\" y=\"116\" width=\"100\" height=\"48\" rx=\"12\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><rect x=\"340\" y=\"116\" width=\"100\" height=\"48\" rx=\"12\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><rect x=\"270\" y=\"36\" width=\"100\" height=\"48\" rx=\"12\" fill=\"#e0f2fe\" stroke=\"#0369a1\" stroke-width=\"2\"/>\n  </g>\n  <g font-size=\"19\" fill=\"#0f172a\" text-anchor=\"middle\">\n    <text x=\"320\" y=\"307\">12ℤ</text><text x=\"200\" y=\"227\">6ℤ</text><text x=\"440\" y=\"227\">4ℤ</text><text x=\"140\" y=\"147\">3ℤ</text><text x=\"390\" y=\"147\">2ℤ</text><text x=\"320\" y=\"67\">ℤ</text>\n  </g>\n  <text x=\"320\" y=\"345\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">Les idéaux de ℤ sont les nℤ ; ceux qui contiennent 12ℤ correspondent aux diviseurs de 12.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "PGCD et relation de Bézout",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "PGCD de n entiers",
+              "content": "Soient $n\\ge2$ et $a_1,\\dots,a_n\\in\\mathbb{Z}$. L'ensemble\n$$a_1\\mathbb{Z}+\\cdots+a_n\\mathbb{Z}=\\{a_1k_1+\\cdots+a_nk_n\\mid k_i\\in\\mathbb{Z}\\}$$\nest un idéal de $\\mathbb{Z}$ d'après la Proposition 8 du chapitre précédent. D'après le Théorème 1, il existe un unique $d\\in\\mathbb{N}$ tel que $a_1\\mathbb{Z}+\\cdots+a_n\\mathbb{Z}=d\\mathbb{Z}$. On appelle **PGCD** de $a_1,\\dots,a_n$ cet entier $d$, noté $d=a_1\\wedge\\cdots\\wedge a_n=\\gcd(a_1,\\dots,a_n)$. Si tous les $a_i$ sont nuls, $d=0$ ; sinon $d>0$."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Relation de Bézout et caractérisation du PGCD",
+              "content": "Soient $a_1,\\dots,a_n\\in\\mathbb{Z}$ et $d=\\gcd(a_1,\\dots,a_n)$. Alors :\n1. il existe $u_1,\\dots,u_n\\in\\mathbb{Z}$ tels que $a_1u_1+\\cdots+a_nu_n=d$ ;\n2. $d$ divise chacun des $a_i$ ;\n3. tout diviseur commun $c$ des $a_i$ divise $d$.\nSi $d>0$, les propriétés 2 et 3 caractérisent $d$ parmi les entiers strictement positifs."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "1. Par définition, $d\\in d\\mathbb{Z}=a_1\\mathbb{Z}+\\cdots+a_n\\mathbb{Z}$, donc il existe $u_i\\in\\mathbb{Z}$ tels que $d=\\sum_{i=1}^n a_iu_i$.\n2. Pour chaque $i$, on a $a_i\\in a_i\\mathbb{Z}\\subseteq d\\mathbb{Z}$, donc $d\\mid a_i$.\n3. Si $c\\mid a_i$ pour tout $i$, écrivons $a_i=c b_i$. Alors $d=\\sum a_iu_i=c\\sum b_iu_i$, donc $c\\mid d$.\nEnfin, si $d'>0$ vérifie 2 et 3, alors $d$, qui est un diviseur commun des $a_i$, vérifie $d\\mid d'$ par 3 appliqué à $d'$ ; de même $d'$ est un diviseur commun des $a_i$, donc $d'\\mid d$. Comme $d,d'>0$, on en déduit $d=d'$."
+            },
+            {
+              "type": "method",
+              "title": "Calculer un PGCD et des coefficients de Bézout",
+              "content": "Pour deux entiers $a,b$ non nuls, l'algorithme d'Euclide, fondé sur la division euclidienne et sur l'égalité $\\gcd(a,b)=\\gcd(b,r)$ lorsque $a=bq+r$, calcule le PGCD en un nombre fini d'étapes. En remontant les divisions, on obtient une relation de Bézout $au+bv=d$. Pour $n\\ge3$ entiers, on calcule récursivement $\\gcd(a_1,\\dots,a_n)=\\gcd(\\gcd(a_1,\\dots,a_{n-1}),a_n)$, puis on combine les relations de Bézout."
+            },
+            {
+              "type": "example",
+              "title": "PGCD de 84, 36 et 60",
+              "statement": "Déterminer le PGCD de $84$, $36$ et $60$ et exhiber une relation de Bézout.",
+              "solution": "On a $84=2^2\\cdot3\\cdot7$, $36=2^2\\cdot3^2$ et $60=2^2\\cdot3\\cdot5$, donc $d=2^2\\cdot3=12$. De plus $84-60=24$ et $36-24=12=36-84+60$. Ainsi $-84+36+60=12$, d'où une relation de Bézout : $\\gcd(84,36,60)=12$."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Nombres premiers entre eux",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Nombres premiers entre eux",
+              "content": "Deux entiers $a,b\\in\\mathbb{Z}$ sont **premiers entre eux** si $\\gcd(a,b)=1$. D'après le Théorème 1 et la définition du PGCD, cela équivaut à $a\\mathbb{Z}+b\\mathbb{Z}=\\mathbb{Z}$, ou encore à l'existence de $u,v\\in\\mathbb{Z}$ tels que $au+bv=1$."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Lemme de Gauss",
+              "content": "Si $a,b,c\\in\\mathbb{Z}$ vérifient $a\\mid bc$ et $\\gcd(a,b)=1$, alors $a\\mid c$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Comme $\\gcd(a,b)=1$, il existe $u,v\\in\\mathbb{Z}$ tels que $au+bv=1$. En multipliant par $c$, on obtient $c=auc+bvc$. Or $a\\mid auc$ et $a\\mid bvc$ (car $a\\mid bc$), donc $a\\mid c$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "L'anneau ℤ/nℤ",
+      "intro": "On munit $\\mathbb{Z}/n\\mathbb{Z}$ d'une structure d'anneau, puis on caractérise les éléments inversibles et les valeurs de $n$ pour lesquelles cet anneau est un corps.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Construction de l'anneau ℤ/nℤ",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Multiplication dans ℤ/nℤ",
+              "content": "Soit $n\\ge2$. Sur l'ensemble $\\mathbb{Z}/n\\mathbb{Z}$ des classes modulo $n$, on définit l'addition et la multiplication par\n$$\\bar x+\\bar y=\\overline{x+y}\\qquad\\text{et}\\qquad \\bar x\\,\\bar y=\\overline{xy}.$$\nLa multiplication est bien définie : si $x\\equiv x'$ et $y\\equiv y'\\pmod n$, alors\n$$xy-x'y'=(x-x')y+x'(y-y')\\in n\\mathbb{Z}.$$\nL'addition est bien définie par le même argument, déjà vu pour le groupe additif."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Structure de l'anneau ℤ/nℤ",
+              "content": "Muni de ces opérations, $\\mathbb{Z}/n\\mathbb{Z}$ est un anneau commutatif unitaire de cardinal $n$, de neutre $\\bar0$ et d'unité $\\bar1$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "L'addition est bien définie et fait de $\\mathbb{Z}/n\\mathbb{Z}$ un groupe abélien. La multiplication est bien définie d'après la définition précédente. Les axiomes d'anneau (associativité, commutativité, distributivité, neutralité de $\\bar1$) s'héritent de ceux de $\\mathbb{Z}$ : par exemple,\n$$(\\bar x\\,\\bar y)\\bar z=\\overline{(xy)z}=\\overline{x(yz)}=\\bar x(\\bar y\\,\\bar z).$$\nEnfin, la division euclidienne par $n$ montre que chaque classe possède un unique représentant dans $\\{0,1,\\dots,n-1\\}$, donc $|\\mathbb{Z}/n\\mathbb{Z}|=n$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Inversibles et diviseurs de zéro dans ℤ/6ℤ",
+              "description": "Cercle des six classes de Z/6Z ; les classes inversibles 1 et 5 sont en vert, les diviseurs de zéro non nuls 2, 3, 4 en rouge.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 370\" width=\"640\" height=\"370\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"370\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">L'anneau ℤ/6ℤ : inversibles et diviseurs de zéro</text>\n  <circle cx=\"320\" cy=\"195\" r=\"125\" fill=\"none\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n  <g>\n    <circle cx=\"320.0\" cy=\"70.0\" r=\"22\" fill=\"#ffffff\" stroke=\"#1f2937\" stroke-width=\"2\"/>\n    <circle cx=\"428.3\" cy=\"132.5\" r=\"22\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"3\"/>\n    <circle cx=\"428.3\" cy=\"257.5\" r=\"22\" fill=\"#fee2e2\" stroke=\"#b91c1c\" stroke-width=\"3\"/>\n    <circle cx=\"320.0\" cy=\"320.0\" r=\"22\" fill=\"#fee2e2\" stroke=\"#b91c1c\" stroke-width=\"3\"/>\n    <circle cx=\"211.7\" cy=\"257.5\" r=\"22\" fill=\"#fee2e2\" stroke=\"#b91c1c\" stroke-width=\"3\"/>\n    <circle cx=\"211.7\" cy=\"132.5\" r=\"22\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"3\"/>\n  </g>\n  <g font-size=\"19\" text-anchor=\"middle\" fill=\"#0f172a\">\n    <text x=\"320.0\" y=\"76.0\">0</text>\n    <text x=\"428.3\" y=\"138.5\">1</text>\n    <text x=\"428.3\" y=\"263.5\">2</text>\n    <text x=\"320.0\" y=\"326.0\">3</text>\n    <text x=\"211.7\" y=\"263.5\">4</text>\n    <text x=\"211.7\" y=\"138.5\">5</text>\n  </g>\n  <text x=\"320\" y=\"342\" text-anchor=\"middle\" font-size=\"14\" fill=\"#15803d\">Vert : éléments inversibles 1 et 5 (on a 5·5 = 1)</text>\n  <text x=\"320\" y=\"360\" text-anchor=\"middle\" font-size=\"14\" fill=\"#b91c1c\">Rouge : diviseurs de zéro 2, 3 et 4 (on a 2·3 = 0)</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Inversibles et corps",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Éléments inversibles de ℤ/nℤ",
+              "content": "Soient $n\\ge2$ et $x\\in\\mathbb{Z}$. La classe $\\bar x$ est inversible dans $\\mathbb{Z}/n\\mathbb{Z}$ si et seulement si $\\gcd(x,n)=1$. Dans ce cas, l'inverse de $\\bar x$ est $\\bar u$, où $u\\in\\mathbb{Z}$ vérifie $xu\\equiv1\\pmod n$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Si $\\bar x$ est inversible, il existe $y\\in\\mathbb{Z}$ tel que $xy\\equiv1\\pmod n$, donc $n\\mid(xy-1)$. Tout diviseur commun $d$ de $x$ et $n$ divise alors $xy$ et $n$, donc divise $xy-nq=1$ pour un certain $q$ : ainsi $\\gcd(x,n)=1$.\nRéciproquement, si $\\gcd(x,n)=1$, la relation de Bézout (Proposition 1) donne $u,v\\in\\mathbb{Z}$ tels que $xu+nv=1$. Alors $xu\\equiv1\\pmod n$, donc $\\bar u$ est l'inverse de $\\bar x$."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Quand ℤ/nℤ est-il un corps ?",
+              "content": "Pour $n\\ge2$, l'anneau $\\mathbb{Z}/n\\mathbb{Z}$ est un corps si et seulement si $n$ est un nombre premier."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Si $n$ est premier, soit $\\bar x\\neq\\bar0$ dans $\\mathbb{Z}/n\\mathbb{Z}$. Alors $n\\nmid x$, donc $\\gcd(x,n)=1$ car les seuls diviseurs positifs de $n$ sont $1$ et $n$. La Proposition 4 montre que $\\bar x$ est inversible. Tout élément non nul étant inversible, $\\mathbb{Z}/n\\mathbb{Z}$ est un corps.\nSi $n$ n'est pas premier, il s'écrit $n=ab$ avec $1<a<n$ et $1<b<n$. Alors $\\bar a\\neq\\bar0$ et $\\bar b\\neq\\bar0$, mais $\\bar a\\,\\bar b=\\bar n=\\bar0$. Un corps est intègre : si $uv=0$ avec $u\\neq0$, alors $v=u^{-1}uv=0$. Donc $\\mathbb{Z}/n\\mathbb{Z}$ n'est pas un corps."
+            },
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Le corps fini F_p",
+              "content": "Lorsque $p$ est un nombre premier, on note $\\mathbb{F}_p=\\mathbb{Z}/p\\mathbb{Z}$. D'après le Théorème 2, $\\mathbb{F}_p$ est un corps de cardinal $p$, dont les éléments sont $\\bar0,\\bar1,\\dots,\\overline{p-1}$. On écrit aussi $\\mathbb{F}_2$, $\\mathbb{F}_3$, etc."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Résolution d'équations dans ℤ/nℤ",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Équation ax ≡ b modulo n",
+              "content": "Soient $n\\ge2$, $a,b\\in\\mathbb{Z}$ et $d=\\gcd(a,n)$. L'équation $ax\\equiv b\\pmod n$ admet une solution entière si et seulement si $d\\mid b$. Dans ce cas, si $x_0$ est une solution, les solutions modulo $n$ sont exactement $x_0+k(n/d)$ pour $k\\in\\{0,\\dots,d-1\\}$ ; il y en a donc $d$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "L'équation équivaut à l'existence de $y\\in\\mathbb{Z}$ tel que $ax+ny=b$, c'est-à-dire $b\\in a\\mathbb{Z}+n\\mathbb{Z}=d\\mathbb{Z}$. D'après la définition du PGCD, cela équivaut à $d\\mid b$.\nSupposons $d\\mid b$ et écrivons $a=da'$, $b=db'$, $n=dn'$ avec $\\gcd(a',n')=1$. L'équation devient $a'x\\equiv b'\\pmod{n'}$. Comme $\\gcd(a',n')=1$, la Proposition 4 appliquée modulo $n'$ donne une solution $x_0$ modulo $n'$, et toutes les solutions sont $x\\equiv x_0\\pmod{n'}$. Modulo $n=dn'$, cette condition définit exactement $d$ classes distinctes : $x_0$, $x_0+n'$, ..., $x_0+(d-1)n'$."
+            },
+            {
+              "type": "example",
+              "title": "Résolution de 6x ≡ 3 et 6x ≡ 4 modulo 9",
+              "statement": "Résoudre les congruences $6x\\equiv3\\pmod9$ et $6x\\equiv4\\pmod9$.",
+              "solution": "Pour $6x\\equiv3\\pmod9$, on a $d=\\gcd(6,9)=3$, qui divise $3$. En divisant par $3$, on obtient $2x\\equiv1\\pmod3$, d'où $x\\equiv2\\pmod3$ (car $2\\cdot2=4\\equiv1$). Modulo $9$, il y a donc $3$ solutions : $x\\equiv2,5,8\\pmod9$.\nPour $6x\\equiv4\\pmod9$, on a encore $d=3$, mais $3\\nmid4$ : l'équation n'a aucune solution."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Théorème chinois et indicatrice d'Euler",
+      "intro": "Le théorème chinois décompose $\\mathbb{Z}/n\\mathbb{Z}$ en produit d'anneaux plus petits lorsque $n$ est un produit de facteurs premiers entre eux. Il permet de calculer l'indicatrice d'Euler et de résoudre des systèmes de congruences.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Théorème chinois",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Théorème chinois",
+              "content": "Soient $m,n\\ge2$ premiers entre eux. L'application\n$$\\varphi:\\mathbb{Z}/mn\\mathbb{Z}\\to\\mathbb{Z}/m\\mathbb{Z}\\times\\mathbb{Z}/n\\mathbb{Z},\\qquad \\bar x\\mapsto(\\bar x\\bmod m,\\ \\bar x\\bmod n)$$\nest un isomorphisme d'anneaux."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "L'application est bien définie : si $x\\equiv y\\pmod{mn}$, alors $mn\\mid(x-y)$, donc $m\\mid(x-y)$ et $n\\mid(x-y)$, d'où $x\\equiv y\\pmod m$ et $x\\equiv y\\pmod n$. C'est un morphisme d'anneaux car les opérations sont définies composante par composante et $1\\mapsto(1,1)$.\nInjectivité : si $\\varphi(\\bar x)=\\varphi(\\bar0)$, alors $m\\mid x$ et $n\\mid x$. Écrivons $x=mk$ ; comme $n\\mid mk$ et $\\gcd(m,n)=1$, le lemme de Gauss donne $n\\mid k$, donc $mn\\mid x$ et $\\bar x=\\bar0$ dans $\\mathbb{Z}/mn\\mathbb{Z}$.\nLes deux anneaux ont pour cardinal $mn$ : l'application est injective entre ensembles finis de même cardinal, donc bijective. Ainsi $\\varphi$ est un isomorphisme d'anneaux."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Extension à plusieurs facteurs",
+              "content": "Soient $n_1,\\dots,n_k\\ge2$ des entiers deux à deux premiers entre eux. Alors l'application naturelle\n$$\\mathbb{Z}/(n_1\\cdots n_k)\\mathbb{Z}\\to\\prod_{i=1}^k\\mathbb{Z}/n_i\\mathbb{Z},\\qquad \\bar x\\mapsto(\\bar x\\bmod n_i)_{1\\le i\\le k}$$\nest un isomorphisme d'anneaux."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "On procède par récurrence sur $k\\ge2$. Le cas $k=2$ est le Théorème 3. Supposons le résultat vrai pour $k-1$ facteurs et posons $N=n_1\\cdots n_{k-1}$. Comme $n_k$ est premier avec chacun des $n_i$, il est premier avec leur produit $N$ : en effet, tout diviseur premier de $N$ divise l'un des $n_i$ et ne peut donc diviser $n_k$. Le Théorème 3 appliqué à $N$ et $n_k$ donne $\\mathbb{Z}/(Nn_k)\\mathbb{Z}\\cong\\mathbb{Z}/N\\mathbb{Z}\\times\\mathbb{Z}/n_k\\mathbb{Z}$, et l'hypothèse de récurrence donne $\\mathbb{Z}/N\\mathbb{Z}\\cong\\prod_{i=1}^{k-1}\\mathbb{Z}/n_i\\mathbb{Z}$. En composant ces isomorphismes, on obtient le résultat."
+            },
+            {
+              "type": "example",
+              "title": "Résolution d'un système de congruences",
+              "statement": "Résoudre le système $x\\equiv2\\pmod3$, $x\\equiv3\\pmod5$, $x\\equiv2\\pmod7$.",
+              "solution": "Les deux premières congruences donnent $x\\equiv8\\pmod{15}$ : en effet $8\\equiv2\\pmod3$ et $8\\equiv3\\pmod5$, et le théorème chinois assure l'unicité modulo $15$. Posons $x=8+15k$. La troisième congruence devient $8+15k\\equiv2\\pmod7$, soit $1+k\\equiv2\\pmod7$ (car $8\\equiv1$ et $15\\equiv1$), donc $k\\equiv1\\pmod7$. Ainsi $x\\equiv8+15=23\\pmod{105}$. L'unique solution modulo $105$ est $\\overline{23}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Grille du théorème chinois pour ℤ/6ℤ",
+              "description": "Tableau à deux lignes et trois colonnes associant chaque couple de résidus modulo 2 et modulo 3 à une classe modulo 6.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 330\" width=\"640\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"330\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Isomorphisme chinois ℤ/6ℤ ≅ ℤ/2ℤ × ℤ/3ℤ</text>\n  <text x=\"255\" y=\"62\" text-anchor=\"middle\" font-size=\"15\" fill=\"#475569\">mod 3 = 0</text>\n  <text x=\"365\" y=\"62\" text-anchor=\"middle\" font-size=\"15\" fill=\"#475569\">mod 3 = 1</text>\n  <text x=\"475\" y=\"62\" text-anchor=\"middle\" font-size=\"15\" fill=\"#475569\">mod 3 = 2</text>\n  <text x=\"135\" y=\"130\" text-anchor=\"middle\" font-size=\"15\" fill=\"#475569\">mod 2 = 0</text>\n  <text x=\"135\" y=\"235\" text-anchor=\"middle\" font-size=\"15\" fill=\"#475569\">mod 2 = 1</text>\n  <g stroke=\"#64748b\" stroke-width=\"1.5\">\n    <rect x=\"200\" y=\"75\" width=\"110\" height=\"75\" fill=\"#eff6ff\"/>\n    <rect x=\"310\" y=\"75\" width=\"110\" height=\"75\" fill=\"#dbeafe\"/>\n    <rect x=\"420\" y=\"75\" width=\"110\" height=\"75\" fill=\"#eff6ff\"/>\n    <rect x=\"200\" y=\"180\" width=\"110\" height=\"75\" fill=\"#e0f2fe\"/>\n    <rect x=\"310\" y=\"180\" width=\"110\" height=\"75\" fill=\"#f0fdf4\"/>\n    <rect x=\"420\" y=\"180\" width=\"110\" height=\"75\" fill=\"#fff7ed\"/>\n  </g>\n  <g font-size=\"18\" text-anchor=\"middle\" fill=\"#0f172a\">\n    <text x=\"255\" y=\"104\">(0, 0)</text><text x=\"255\" y=\"130\" font-size=\"22\" fill=\"#1d4ed8\">0</text>\n    <text x=\"365\" y=\"104\">(0, 1)</text><text x=\"365\" y=\"130\" font-size=\"22\" fill=\"#1d4ed8\">4</text>\n    <text x=\"475\" y=\"104\">(0, 2)</text><text x=\"475\" y=\"130\" font-size=\"22\" fill=\"#1d4ed8\">2</text>\n    <text x=\"255\" y=\"209\">(1, 0)</text><text x=\"255\" y=\"235\" font-size=\"22\" fill=\"#1d4ed8\">3</text>\n    <text x=\"365\" y=\"209\">(1, 1)</text><text x=\"365\" y=\"235\" font-size=\"22\" fill=\"#1d4ed8\">1</text>\n    <text x=\"475\" y=\"209\">(1, 2)</text><text x=\"475\" y=\"235\" font-size=\"22\" fill=\"#1d4ed8\">5</text>\n  </g>\n  <text x=\"320\" y=\"290\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">Chaque case associe le couple (x mod 2, x mod 3) à l'unique classe x mod 6.</text>\n  <text x=\"320\" y=\"312\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">Addition et multiplication se font composante par composante.</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Indicatrice d'Euler",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Indicatrice d'Euler",
+              "content": "Pour tout $n\\ge1$, on appelle **indicatrice d'Euler** l'entier\n$$\\varphi(n)=\\operatorname{card}\\{k\\in\\{1,\\dots,n\\}\\mid \\gcd(k,n)=1\\}.$$\nOn a $\\varphi(1)=1$. Pour $n\\ge2$, $\\varphi(n)$ est aussi le nombre d'éléments inversibles de $\\mathbb{Z}/n\\mathbb{Z}$ : d'après la Proposition 4, les classes inversibles sont celles des entiers premiers avec $n$, et chaque classe possède un unique représentant dans $\\{1,\\dots,n\\}$."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Valeur de φ sur les puissances premiers",
+              "content": "Soit $p$ un nombre premier et $k\\ge1$. Alors $\\varphi(p^k)=p^k-p^{k-1}=p^{k-1}(p-1)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "Parmi les entiers $1,\\dots,p^k$, ceux qui ne sont pas premiers avec $p^k$ sont exactement les multiples de $p$, car les seuls diviseurs premiers de $p^k$ sont $p$. Ces multiples sont $p,2p,\\dots,p^{k-1}p$, au nombre de $p^{k-1}$. Il reste donc $p^k-p^{k-1}=p^{k-1}(p-1)$ entiers premiers avec $p^k$."
+            },
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Multiplicativité de φ",
+              "content": "Si $m,n\\ge1$ sont premiers entre eux, alors $\\varphi(mn)=\\varphi(m)\\varphi(n)$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "Supposons d'abord $m,n\\ge2$. Le théorème chinois (Théorème 3) donne un isomorphisme d'anneaux $\\mathbb{Z}/mn\\mathbb{Z}\\cong\\mathbb{Z}/m\\mathbb{Z}\\times\\mathbb{Z}/n\\mathbb{Z}$. Il induit une bijection entre les éléments inversibles : un couple $(\\bar a,\\bar b)$ est inversible dans le produit si et seulement si $\\bar a$ et $\\bar b$ le sont, l'inverse étant $(\\bar a^{-1},\\bar b^{-1})$. Ainsi $|(\\mathbb{Z}/mn\\mathbb{Z})^\\times|=|(\\mathbb{Z}/m\\mathbb{Z})^\\times|\\cdot|(\\mathbb{Z}/n\\mathbb{Z})^\\times|$, ce qui s'écrit $\\varphi(mn)=\\varphi(m)\\varphi(n)$.\nSi $m=1$ ou $n=1$, l'égalité est immédiate car $\\varphi(1)=1$."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Formule générale",
+              "content": "Si $n=\\prod_{i=1}^r p_i^{\\alpha_i}$ est la décomposition de $n\\ge1$ en produit de nombres premiers distincts, alors\n$$\\varphi(n)=\\prod_{i=1}^r p_i^{\\alpha_i-1}(p_i-1)=n\\prod_{i=1}^r\\left(1-\\frac1{p_i}\\right).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "Les nombres $p_i^{\\alpha_i}$ sont deux à deux premiers entre eux. Par multiplicativité (Théorème 4) et la Proposition 6,\n$$\\varphi(n)=\\prod_{i=1}^r\\varphi(p_i^{\\alpha_i})=\\prod_{i=1}^r p_i^{\\alpha_i-1}(p_i-1).$$\nEn écrivant $p_i^{\\alpha_i-1}(p_i-1)=p_i^{\\alpha_i}(1-\\frac1{p_i})$ et en utilisant $n=\\prod p_i^{\\alpha_i}$, on obtient la seconde formule."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Théorèmes d'Euler et de Fermat",
+          "blocks": [
+            {
+              "type": "illustration",
+              "caption": "Calcul de φ(12)",
+              "description": "Grille des entiers de 1 à 12 ; les quatre entiers premiers avec 12, à savoir 1, 5, 7 et 11, sont mis en évidence.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 330\" width=\"640\" height=\"330\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"330\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Indicatrice d'Euler : φ(12) = 4</text>\n  <g font-size=\"20\" text-anchor=\"middle\" fill=\"#0f172a\">\n    <rect x=\"108\" y=\"70\" width=\"100\" height=\"65\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"158\" y=\"110\">1</text><rect x=\"216\" y=\"70\" width=\"100\" height=\"65\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"266\" y=\"110\">2</text><rect x=\"324\" y=\"70\" width=\"100\" height=\"65\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"374\" y=\"110\">3</text><rect x=\"432\" y=\"70\" width=\"100\" height=\"65\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"482\" y=\"110\">4</text><rect x=\"108\" y=\"143\" width=\"100\" height=\"65\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"158\" y=\"183\">5</text><rect x=\"216\" y=\"143\" width=\"100\" height=\"65\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"266\" y=\"183\">6</text><rect x=\"324\" y=\"143\" width=\"100\" height=\"65\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"374\" y=\"183\">7</text><rect x=\"432\" y=\"143\" width=\"100\" height=\"65\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"482\" y=\"183\">8</text><rect x=\"108\" y=\"216\" width=\"100\" height=\"65\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"158\" y=\"256\">9</text><rect x=\"216\" y=\"216\" width=\"100\" height=\"65\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"266\" y=\"256\">10</text><rect x=\"324\" y=\"216\" width=\"100\" height=\"65\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"374\" y=\"256\">11</text><rect x=\"432\" y=\"216\" width=\"100\" height=\"65\" fill=\"#f1f5f9\" stroke=\"#94a3b8\" stroke-width=\"2\"/><text x=\"482\" y=\"256\">12</text>\n  </g>\n  <text x=\"320\" y=\"315\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">En vert : les entiers de 1 à 12 premiers avec 12, soit 1, 5, 7 et 11.</text>\n</svg>"
+            },
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Théorème d'Euler",
+              "content": "Soient $n\\ge2$ et $a\\in\\mathbb{Z}$ avec $\\gcd(a,n)=1$. Alors\n$$a^{\\varphi(n)}\\equiv1\\pmod n.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "D'après la Proposition 4, $\\bar a$ est un élément du groupe multiplicatif $G=(\\mathbb{Z}/n\\mathbb{Z})^\\times$ des inversibles, de cardinal $\\varphi(n)$. D'après le théorème de Lagrange (Théorème 4 du chapitre précédent), l'ordre de $\\bar a$ dans $G$ divise $|G|=\\varphi(n)$, donc $\\bar a^{\\varphi(n)}=\\bar1$. Autrement dit $a^{\\varphi(n)}\\equiv1\\pmod n$."
+            },
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Petit théorème de Fermat",
+              "content": "Soit $p$ un nombre premier. Pour tout $a\\in\\mathbb{Z}$, on a $a^p\\equiv a\\pmod p$. Si de plus $p\\nmid a$, alors $a^{p-1}\\equiv1\\pmod p$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "Si $p\\mid a$, alors $p\\mid a^p$ et $p\\mid a$, donc $a^p\\equiv a\\equiv0\\pmod p$.\nSi $p\\nmid a$, alors $\\gcd(a,p)=1$. Comme $p$ est premier, $\\varphi(p)=p-1$ (Proposition 6 avec $k=1$). Le théorème d'Euler donne $a^{p-1}\\equiv1\\pmod p$, et en multipliant par $a$ on obtient $a^p\\equiv a\\pmod p$."
+            },
+            {
+              "type": "example",
+              "title": "Applications numériques",
+              "statement": "Calculer $2^{1000}\\bmod 13$ et $3^{2026}\\bmod 7$.",
+              "solution": "On a $\\varphi(13)=12$ et $1000=12\\cdot83+4$, donc par le théorème d'Euler, $2^{12}\\equiv1\\pmod{13}$ et $2^{1000}\\equiv2^4=16\\equiv3\\pmod{13}$.\nDe même $\\varphi(7)=6$ et $2026=6\\cdot337+4$, donc $3^{2026}\\equiv3^4=81\\equiv4\\pmod7$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Arithmétique de K[X]",
+      "intro": "L'anneau $\\mathbb{K}[X]$ possède une arithmétique analogue à celle de $\\mathbb{Z}$ : tous ses idéaux sont principaux, ce qui permet de définir le PGCD, la relation de Bézout et la factorisation unique en irréductibles.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Idéaux de K[X]",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Idéaux de K[X]",
+              "content": "Soit $\\mathbb{K}$ un sous-corps de $\\mathbb{C}$. Tout idéal $I$ de $\\mathbb{K}[X]$ est principal : soit $I=\\{0\\}$, soit il existe un unique polynôme unitaire $P\\in\\mathbb{K}[X]$ tel que $I=(P)$. Plus précisément, si $I\\neq\\{0\\}$, $P$ est l'unique polynôme unitaire de degré minimal appartenant à $I$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": "Le cas $I=\\{0\\}$ est immédiat. Supposons $I\\neq\\{0\\}$. L'ensemble des degrés des polynômes non nuls de $I$ est une partie non vide de $\\mathbb{N}$ ; notons $d$ son minimum. Choisissons $P\\in I$ non nul de degré $d$ et divisons-le par son coefficient dominant pour le rendre unitaire : comme $I$ est stable par multiplication par un scalaire, ce polynôme unitaire, encore noté $P$, appartient à $I$. On a alors $(P)\\subseteq I$.\nSoit $A\\in I$. La division euclidienne de $A$ par $P$ donne $A=QP+R$ avec $\\deg R<d$. Comme $QP\\in I$ et $A\\in I$, on a $R=A-QP\\in I$. Si $R\\neq0$, son degré serait strictement inférieur à $d$, ce qui contredit la minimalité de $d$. Donc $R=0$ et $A=QP\\in(P)$. Ainsi $I=(P)$.\nSi $P'$ est un autre polynôme unitaire tel que $I=(P')$, alors $P'$ divise $P$ et $P$ divise $P'$ dans $\\mathbb{K}[X]$. Comme $\\mathbb{K}[X]$ est intègre et que les inversibles de $\\mathbb{K}[X]$ sont les constantes non nulles, il existe $\\lambda\\in\\mathbb{K}^*$ tel que $P'=\\lambda P$ ; la comparaison des coefficients dominants, tous deux égaux à $1$, donne $\\lambda=1$, donc $P'=P$."
+            },
+            {
+              "type": "example",
+              "title": "Idéal engendré par X²+1 et X+1",
+              "statement": "Montrer que l'idéal $I=(X^2+1,X+1)$ de $\\mathbb{R}[X]$ est égal à $\\mathbb{R}[X]$.",
+              "solution": "On a $X^2+1=(X+1)(X-1)+2$, donc $2\\in I$. Or $2$ est inversible dans $\\mathbb{R}[X]$, d'inverse $1/2$, donc $1=\\frac12\\cdot2\\in I$. Pour tout $A\\in\\mathbb{R}[X]$, on a alors $A=A\\cdot1\\in I$. Ainsi $I=\\mathbb{R}[X]$."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "PGCD et Bézout dans K[X]",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "PGCD de polynômes",
+              "content": "Soient $A_1,\\dots,A_n\\in\\mathbb{K}[X]$ ($n\\ge2$). L'idéal $A_1\\mathbb{K}[X]+\\cdots+A_n\\mathbb{K}[X]$ est principal d'après le Théorème 7. S'il est non nul, il existe un unique polynôme unitaire $P\\in\\mathbb{K}[X]$ tel que $A_1\\mathbb{K}[X]+\\cdots+A_n\\mathbb{K}[X]=(P)$ ; on appelle $P$ le **PGCD** de $A_1,\\dots,A_n$ et on note $P=\\gcd(A_1,\\dots,A_n)$. Par convention, $\\gcd(0,\\dots,0)=0$. Le PGCD est donc toujours choisi unitaire."
+            },
+            {
+              "type": "proposition",
+              "number": 7,
+              "title": "Relation de Bézout dans K[X]",
+              "content": "Soient $A_1,\\dots,A_n\\in\\mathbb{K}[X]$ et $P=\\gcd(A_1,\\dots,A_n)$. Alors :\n1. il existe $U_1,\\dots,U_n\\in\\mathbb{K}[X]$ tels que $U_1A_1+\\cdots+U_nA_n=P$ ;\n2. $P$ divise chacun des $A_i$ ;\n3. tout diviseur commun $Q$ des $A_i$ divise $P$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 7",
+              "content": "1. Par définition, $P\\in(P)=A_1\\mathbb{K}[X]+\\cdots+A_n\\mathbb{K}[X]$, d'où l'existence de $U_i\\in\\mathbb{K}[X]$ tels que $P=\\sum U_iA_i$.\n2. Pour chaque $i$, $A_i\\in A_i\\mathbb{K}[X]\\subseteq(P)$, donc $P\\mid A_i$.\n3. Si $Q\\in\\mathbb{K}[X]$ divise tous les $A_i$, écrivons $A_i=QB_i$. Alors $P=\\sum U_iA_i=Q\\sum U_iB_i$, donc $Q\\mid P$."
+            },
+            {
+              "type": "method",
+              "title": "Algorithme d'Euclide dans K[X]",
+              "content": "Comme dans $\\mathbb{Z}$, on calcule le PGCD de deux polynômes par divisions euclidiennes successives : si $A=BQ+R$, alors $\\gcd(A,B)=\\gcd(B,R)$, car les idéaux $(A,B)$ et $(B,R)$ sont égaux. On s'arrête lorsqu'un reste est nul ; le dernier reste non nul, rendu unitaire, est le PGCD. En remontant les divisions, on obtient une relation de Bézout. Pour plusieurs polynômes, on procède par associativité : $\\gcd(A_1,\\dots,A_n)=\\gcd(\\gcd(A_1,\\dots,A_{n-1}),A_n)$."
+            },
+            {
+              "type": "example",
+              "title": "PGCD de X³−1 et X²−1",
+              "statement": "Déterminer le PGCD de $A=X^3-1$ et $B=X^2-1$ dans $\\mathbb{R}[X]$ et une relation de Bézout.",
+              "solution": "On a $A-XB=(X^3-1)-X(X^2-1)=X-1$. Donc $X-1$ divise $A$ et $B$, et il s'écrit comme combinaison de $A$ et $B$. Comme il est unitaire, c'est le PGCD : $\\gcd(A,B)=X-1$, avec la relation de Bézout $A\\cdot1+B\\cdot(-X)=X-1$."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Irréductibles et factorisation unique",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Polynôme irréductible",
+              "content": "Soit $A\\in\\mathbb{K}[X]$ non constant. On dit que $A$ est **irréductible** dans $\\mathbb{K}[X]$ si, pour tous $B,C\\in\\mathbb{K}[X]$, la relation $A=BC$ implique que $B$ ou $C$ est un polynôme constant non nul (c'est-à-dire inversible dans $\\mathbb{K}[X]$). Autrement dit, $A$ n'admet pas de factorisation en deux polynômes de degrés strictement inférieurs au sien."
+            },
+            {
+              "type": "proposition",
+              "number": 8,
+              "title": "Lemme d'Euclide polynomial",
+              "content": "Si $A$ est irréductible dans $\\mathbb{K}[X]$ et si $A\\mid BC$ avec $B,C\\in\\mathbb{K}[X]$, alors $A\\mid B$ ou $A\\mid C$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 8",
+              "content": "Si $A\\mid B$, il n'y a rien à démontrer. Sinon, posons $D=\\gcd(A,B)$. Comme $D\\mid A$ et que $A$ est irréductible, $D$ est soit une constante non nulle (donc $D=1$ car unitaire), soit associé à $A$ (donc $D=A$ car unitaire). Le cas $D=A$ signifierait $A\\mid B$, exclu. Donc $D=1$. La Proposition 7 donne $U,V\\in\\mathbb{K}[X]$ tels que $UA+VB=1$. En multipliant par $C$, on obtient $C=UAC+VBC$. Or $A\\mid UAC$ et $A\\mid VBC$ (car $A\\mid BC$), donc $A\\mid C$."
+            },
+            {
+              "type": "theorem",
+              "number": 8,
+              "title": "Décomposition en facteurs irréductibles",
+              "content": "Tout polynôme $A\\in\\mathbb{K}[X]$ non nul s'écrit de manière unique, à l'ordre des facteurs près,\n$$A=c\\prod_{i=1}^r P_i^{\\alpha_i},$$\noù $c\\in\\mathbb{K}^*$ est le coefficient dominant de $A$, les $P_i$ sont des polynômes irréductibles unitaires deux à deux distincts et $\\alpha_i\\ge1$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 8",
+              "content": "Existence : on raisonne par récurrence sur le degré de $A$. Si $A$ est constant non nul, le produit est vide. Si $\\deg A\\ge1$, ou bien $A$ est irréductible et $A=c(c^{-1}A)$ avec $c^{-1}A$ unitaire irréductible, ou bien $A=BC$ avec $B,C$ non constants de degrés strictement inférieurs à $\\deg A$. Par hypothèse de récurrence, $B$ et $C$ se décomposent, et en regroupant les facteurs irréductibles égaux (car unitaires) on obtient la décomposition de $A$.\nUnicité : soient $c\\prod P_i^{\\alpha_i}=d\\prod Q_j^{\\beta_j}$ deux décompositions. La comparaison des coefficients dominants donne $c=d$. On procède par récurrence sur le nombre total de facteurs. Le polynôme $P_1$ divise $\\prod Q_j$ ; par le lemme d'Euclide (Proposition 8) appliqué successivement, $P_1$ divise l'un des $Q_j$, disons $Q_1$. Comme $P_1$ et $Q_1$ sont unitaires irréductibles et que $P_1\\mid Q_1$, on a $Q_1=\\lambda P_1$ avec $\\lambda\\in\\mathbb{K}^*$, et la comparaison des coefficients dominants donne $\\lambda=1$, donc $P_1=Q_1$. On simplifie par $P_1$ (possible car $\\mathbb{K}[X]$ est intègre) et on applique l'hypothèse de récurrence aux facteurs restants. On obtient $r=s$, et après réindexation $P_i=Q_i$ et $\\alpha_i=\\beta_i$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Irréductibles sur ℂ et sur ℝ",
+      "intro": "La connaissance des irréductibles de $\\mathbb{C}[X]$ et de $\\mathbb{R}[X]$ découle du théorème de d'Alembert-Gauss. Elle permet de factoriser complètement tout polynôme à coefficients réels ou complexes.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Polynômes irréductibles sur ℂ",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 9,
+              "title": "Théorème de d'Alembert-Gauss (admis)",
+              "content": "Tout polynôme non constant de $\\mathbb{C}[X]$ possède au moins une racine dans $\\mathbb{C}$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 9",
+              "content": "La démonstration de ce théorème est explicitement hors programme ; nous l'admettons. À titre d'idée, si un polynôme non constant $P\\in\\mathbb{C}[X]$ n'avait aucune racine, la fonction $z\\mapsto1/P(z)$ serait définie et holomorphe sur $\\mathbb{C}$, et bornée car $|P(z)|\\to+\\infty$ lorsque $|z|\\to+\\infty$. Un théorème d'analyse complexe (hors programme) affirme qu'une fonction holomorphe bornée sur $\\mathbb{C}$ est constante, ce qui contredirait le fait que $P$ n'est pas constant."
+            },
+            {
+              "type": "corollary",
+              "number": 3,
+              "title": "Irréductibles de C[X]",
+              "content": "Les polynômes irréductibles de $\\mathbb{C}[X]$ sont exactement les polynômes de degré $1$. Plus précisément, tout polynôme $A\\in\\mathbb{C}[X]$ non constant de degré $n$ s'écrit\n$$A=c\\prod_{k=1}^n(X-z_k),$$\noù $c\\in\\mathbb{C}^*$ est son coefficient dominant et $z_1,\\dots,z_n\\in\\mathbb{C}$ sont ses racines comptées avec multiplicité."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 3",
+              "content": "Un polynôme de degré $1$ est clairement irréductible. Soit $A\\in\\mathbb{C}[X]$ de degré $n\\ge2$. D'après le théorème de d'Alembert-Gauss, $A$ possède une racine $z\\in\\mathbb{C}$. La division euclidienne par $X-z$ donne $A=(X-z)Q$ avec $Q\\in\\mathbb{C}[X]$ de degré $n-1\\ge1$. Comme $X-z$ et $Q$ ne sont pas constants, $A$ n'est pas irréductible. Ainsi les irréductibles de $\\mathbb{C}[X]$ sont les polynômes de degré $1$.\nEn itérant la factorisation par un facteur linéaire, ou en appliquant le Théorème 8 et la caractérisation précédente, on obtient la décomposition annoncée en facteurs de degré $1$ ; le coefficient $c$ est le coefficient dominant et les $z_k$ sont les racines comptées avec multiplicité, uniques à l'ordre près."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Polynômes irréductibles sur ℝ",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 10,
+              "title": "Irréductibles de R[X]",
+              "content": "Les polynômes irréductibles de $\\mathbb{R}[X]$ sont exactement :\n- les polynômes de degré $1$ ;\n- les polynômes de degré $2$ de discriminant strictement négatif (c'est-à-dire sans racine réelle)."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 10",
+              "content": "Les polynômes de degré $1$ sont irréductibles. Soit $A\\in\\mathbb{R}[X]$ de degré $2$ avec $\\Delta<0$. Si $A=BC$ avec $B,C\\in\\mathbb{R}[X]$ non constants, alors $\\deg B=\\deg C=1$ ; un polynôme réel de degré $1$ possède une racine réelle, qui serait aussi racine de $A$, contradiction. Donc $A$ est irréductible.\nRéciproquement, soit $A\\in\\mathbb{R}[X]$ irréductible de degré au moins $2$. Vu comme polynôme de $\\mathbb{C}[X]$, $A$ possède une racine $z\\in\\mathbb{C}$ par le théorème de d'Alembert-Gauss. Si $z\\in\\mathbb{R}$, alors $X-z$ divise $A$ dans $\\mathbb{R}[X]$, ce qui contredit l'irréductibilité de $A$ puisque $\\deg A\\ge2$. Donc $z\\notin\\mathbb{R}$. Comme $A$ est à coefficients réels, $\\bar z$ est aussi racine de $A$ : $A(\\bar z)=\\overline{A(z)}=0$. Posons\n$$Q=(X-z)(X-\\bar z)=X^2-2\\operatorname{Re}(z)X+|z|^2\\in\\mathbb{R}[X].$$\nEffectuons la division euclidienne de $A$ par $Q$ dans $\\mathbb{R}[X]$ : $A=BQ+R$ avec $\\deg R<2$ et $R\\in\\mathbb{R}[X]$. En évaluant en $z$, on obtient $R(z)=A(z)-B(z)Q(z)=0$. Or $R$ est un polynôme réel de degré au plus $1$ ; s'il n'était pas nul, son degré serait $1$ et sa unique racine serait réelle, ce qui contredit $R(z)=0$ avec $z\\notin\\mathbb{R}$. Donc $R=0$ et $Q\\mid A$. Comme $A$ est irréductible et $Q$ non constant, $A$ est associé à $Q$ ; en particulier $\\deg A=2$. Enfin, le discriminant de $Q$ vaut\n$$\\Delta=4\\operatorname{Re}(z)^2-4|z|^2=-4(\\operatorname{Im}z)^2<0$$\ncar $z\\notin\\mathbb{R}$."
+            },
+            {
+              "type": "example",
+              "title": "Factorisation de X⁴+1",
+              "statement": "Factoriser $X^4+1$ en produits de facteurs irréductibles unitaires dans $\\mathbb{R}[X]$, puis dans $\\mathbb{C}[X]$.",
+              "solution": "Sur $\\mathbb{R}$, on a\n$$X^4+1=(X^2+\\sqrt2\\,X+1)(X^2-\\sqrt2\\,X+1),$$\ncar le développement donne $(X^2+1)^2-2X^2=X^4+1$. Les deux facteurs quadratiques ont pour discriminant $2-4=-2<0$ : ils sont donc irréductibles sur $\\mathbb{R}$ d'après le Théorème 10.\nSur $\\mathbb{C}$, les racines de $X^4+1$ sont les $e^{i(2k+1)\\pi/4}$ pour $k=0,1,2,3$, d'où\n$$X^4+1=\\prod_{k=0}^{3}\\left(X-e^{i(2k+1)\\pi/4}\\right),$$\nles racines non réelles s'appariant en paires conjuguées $\\{e^{i\\pi/4},e^{-i\\pi/4}\\}$ et $\\{e^{3i\\pi/4},e^{-3i\\pi/4}\\}$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Racines de X⁴ + 1 et paires conjuguées",
+              "description": "Cercle unité portant les quatre racines de X^4+1 ; les paires conjuguées sont reliées par des segments verticaux.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 370\" width=\"640\" height=\"370\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"370\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Racines de X⁴ + 1 dans le plan complexe</text>\n  <line x1=\"110\" y1=\"205\" x2=\"530\" y2=\"205\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <line x1=\"320\" y1=\"55\" x2=\"320\" y2=\"345\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <circle cx=\"320\" cy=\"205\" r=\"125\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.6\"/>\n  <g stroke=\"#94a3b8\" stroke-width=\"1.2\" stroke-dasharray=\"5 5\">\n    <line x1=\"408\" y1=\"117\" x2=\"232\" y2=\"293\"/>\n    <line x1=\"232\" y1=\"117\" x2=\"408\" y2=\"293\"/>\n  </g>\n  <g stroke=\"#15803d\" stroke-width=\"1.8\">\n    <line x1=\"408\" y1=\"117\" x2=\"408\" y2=\"293\"/>\n    <line x1=\"232\" y1=\"117\" x2=\"232\" y2=\"293\"/>\n  </g>\n  <g fill=\"#38bdf8\" stroke=\"#0369a1\" stroke-width=\"2\">\n    <circle cx=\"232\" cy=\"117\" r=\"8\"/><circle cx=\"232\" cy=\"293\" r=\"8\"/>\n  </g>\n  <g fill=\"#f59e0b\" stroke=\"#92400e\" stroke-width=\"2\">\n    <circle cx=\"408\" cy=\"117\" r=\"8\"/><circle cx=\"408\" cy=\"293\" r=\"8\"/>\n  </g>\n  <g font-size=\"14\" fill=\"#0f172a\">\n    <text x=\"418\" y=\"108\">e^{iπ/4}</text>\n    <text x=\"245\" y=\"314\">e^{5iπ/4}</text>\n    <text x=\"120\" y=\"108\">e^{3iπ/4}</text>\n    <text x=\"418\" y=\"314\">e^{7iπ/4}</text>\n  </g>\n  <text x=\"480\" y=\"200\" font-size=\"14\" fill=\"#0f172a\">1</text>\n  <text x=\"150\" y=\"200\" font-size=\"14\" fill=\"#0f172a\">−1</text>\n  <text x=\"326\" y=\"75\" font-size=\"14\" fill=\"#0f172a\">i</text>\n  <text x=\"326\" y=\"340\" font-size=\"14\" fill=\"#0f172a\">−i</text>\n  <text x=\"320\" y=\"362\" text-anchor=\"middle\" font-size=\"13\" fill=\"#475569\">Les paires conjuguées donnent les facteurs réels X² ± √2X + 1.</text>\n</svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Algèbres et synthèse",
+      "intro": "Cette dernière partie introduit la notion d'algèbre et de morphisme d'algèbres, puis rassemble les méthodes et des exercices de synthèse sur l'arithmétique de $\\mathbb{Z}$ et de $\\mathbb{K}[X]$.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Algèbres et morphismes",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 8,
+              "title": "Algèbre sur un corps",
+              "content": "Soit $\\mathbb{K}$ un corps. Une **$\\mathbb{K}$-algèbre** (unitaire, non nécessairement commutative) est un ensemble $A$ muni d'une structure de $\\mathbb{K}$-espace vectoriel et d'une structure d'anneau unitaire telles que la multiplication soit $\\mathbb{K}$-bilinéaire : pour tous $x,y,z\\in A$ et tout $\\lambda\\in\\mathbb{K}$,\n$$x(y+z)=xy+xz,\\quad (x+y)z=xz+yz,\\quad \\lambda(xy)=(\\lambda x)y=x(\\lambda y).$$\nLe neutre multiplicatif est noté $1_A$."
+            },
+            {
+              "type": "definition",
+              "number": 9,
+              "title": "Sous-algèbre et morphisme d'algèbres",
+              "content": "Soit $A$ une $\\mathbb{K}$-algèbre. Une **sous-algèbre** de $A$ est une partie $B\\subseteq A$ qui est un $\\mathbb{K}$-sous-espace vectoriel, contient $1_A$ et est stable par multiplication.\nUn **morphisme de $\\mathbb{K}$-algèbres** $f:A\\to B$ est une application $\\mathbb{K}$-linéaire qui est un morphisme d'anneaux unitaire, c'est-à-dire telle que $f(1_A)=1_B$."
+            },
+            {
+              "type": "examples",
+              "items": [
+                "$\\mathbb{K}[X]$ est une $\\mathbb{K}$-algèbre commutative, ainsi que $\\mathcal{F}(X,\\mathbb{K})$, l'ensemble des fonctions d'un ensemble $X$ dans $\\mathbb{K}$, pour la somme et le produit point par point.",
+                "Pour un $\\mathbb{K}$-espace vectoriel $E$, l'algèbre $\\mathcal{L}(E)$ des endomorphismes et l'algèbre $\\mathcal{M}_n(\\mathbb{K})$ des matrices carrées sont des $\\mathbb{K}$-algèbres (non commutatives en général).",
+                "Si $u\\in\\mathcal{L}(E)$, l'ensemble $\\mathbb{K}[u]=\\{P(u)\\mid P\\in\\mathbb{K}[X]\\}$ est une sous-algèbre commutative de $\\mathcal{L}(E)$.",
+                "L'évaluation $P\\mapsto P(a)$ définit un morphisme de $\\mathbb{K}$-algèbres de $\\mathbb{K}[X]$ dans $\\mathbb{K}$."
+              ]
+            },
+            {
+              "type": "proposition",
+              "number": 9,
+              "title": "Noyau et image d'un morphisme d'algèbres",
+              "content": "Soit $f:A\\to B$ un morphisme de $\\mathbb{K}$-algèbres. Alors $\\ker f$ est un idéal de $A$ et un $\\mathbb{K}$-sous-espace vectoriel de $A$ ; de plus, $f$ est injectif si et seulement si $\\ker f=\\{0_A\\}$. Enfin, $\\operatorname{Im}f$ est une sous-algèbre de $B$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 9",
+              "content": "Comme $f$ est un morphisme d'anneaux, $\\ker f$ est un idéal de $A$ (Théorème 5 du chapitre précédent) et $f$ est injectif si et seulement si $\\ker f=\\{0_A\\}$. Comme $f$ est $\\mathbb{K}$-linéaire, $\\ker f$ est aussi un $\\mathbb{K}$-sous-espace vectoriel.\nPour l'image : $\\operatorname{Im}f$ est un $\\mathbb{K}$-sous-espace vectoriel par linéarité, contient $1_B=f(1_A)$, et est stable par produit car $f(x)f(y)=f(xy)$. C'est donc une sous-algèbre de $B$."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Méthodes et pièges",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Stratégie de résolution en arithmétique",
+              "content": "1. Pour calculer un PGCD dans $\\mathbb{Z}$ ou $\\mathbb{K}[X]$, utiliser l'algorithme d'Euclide puis normaliser le résultat (positif dans $\\mathbb{Z}$, unitaire dans $\\mathbb{K}[X]$).\n2. Pour résoudre un système de congruences, vérifier que les modules sont deux à deux premiers entre eux, puis utiliser le théorème chinois, éventuellement de façon itérative.\n3. Pour calculer $a^N\\bmod n$, vérifier $\\gcd(a,n)=1$ puis réduire l'exposant modulo $\\varphi(n)$ grâce au théorème d'Euler ; si $n=p$ est premier, utiliser le petit théorème de Fermat.\n4. Pour factoriser un polynôme sur $\\mathbb{R}$ ou $\\mathbb{C}$, déterminer les racines complexes, regrouper les racines conjuguées et vérifier le signe du discriminant des facteurs quadratiques."
+            },
+            {
+              "type": "warning",
+              "title": "Pièges classiques",
+              "content": "- Le théorème chinois exige que les modules soient deux à deux premiers entre eux ; sans cette hypothèse, l'application naturelle n'est pas nécessairement un isomorphisme.\n- Le théorème d'Euler suppose $\\gcd(a,n)=1$ : par exemple $2^{\\varphi(8)}=2^4=16\\equiv0\\pmod8$, et non $1$.\n- Sur $\\mathbb{R}$, un polynôme de degré au moins $3$ sans racine réelle est réductible : les irréductibles de $\\mathbb{R}[X]$ sont seulement de degré $1$ ou $2$ (à discriminant négatif).\n- Sur $\\mathbb{C}$, les seuls irréductibles sont les polynômes de degré $1$."
+            }
+          ]
+        },
+        {
+          "id": "VI.3",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Puissance modulo 35",
+              "statement": "Déterminer le reste de la division euclidienne de $2^{1234}$ par $35$.",
+              "solution": "On a $35=5\\cdot7$, donc $\\varphi(35)=\\varphi(5)\\varphi(7)=4\\cdot6=24$, et $\\gcd(2,35)=1$. Le théorème d'Euler donne $2^{24}\\equiv1\\pmod{35}$. Or $1234=24\\cdot51+10$ (car $24\\cdot51=1224$), donc\n$$2^{1234}\\equiv2^{10}=1024\\pmod{35}.$$\nEnfin $1024=35\\cdot29+9$, d'où $2^{1234}\\equiv9\\pmod{35}$. Le reste cherché est $9$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "PGCD et factorisation de polynômes",
+              "statement": "Dans $\\mathbb{R}[X]$, on pose $A=X^4-1$ et $B=X^3-1$. Déterminer $\\gcd(A,B)$, une relation de Bézout, puis factoriser $A$ et $B$ en produits de facteurs irréductibles unitaires dans $\\mathbb{R}[X]$ et dans $\\mathbb{C}[X]$.",
+              "solution": "On a $A-XB=(X^4-1)-X(X^3-1)=X-1$. Donc $X-1$ divise $A$ et $B$, et il s'écrit comme combinaison de $A$ et $B$. Comme il est unitaire, $\\gcd(A,B)=X-1$, avec la relation de Bézout $A-XB=X-1$.\nDe plus,\n$$A=(X-1)(X+1)(X^2+1),\\qquad B=(X-1)(X^2+X+1).$$\nLe facteur $X+1$ est de degré $1$ ; $X^2+1$ a pour discriminant $-4<0$ et $X^2+X+1$ a pour discriminant $-3<0$ : ces deux facteurs quadratiques sont irréductibles sur $\\mathbb{R}$ d'après le Théorème 10. Les décompositions dans $\\mathbb{R}[X]$ sont donc celles écrites ci-dessus.\nDans $\\mathbb{C}[X]$, on factorise les facteurs quadratiques :\n$$A=(X-1)(X+1)(X-i)(X+i),\\qquad B=(X-1)\\left(X-e^{2i\\pi/3}\\right)\\left(X-e^{-2i\\pi/3}\\right).$$"
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Solutions de x² ≡ 1 modulo 40",
+              "statement": "Déterminer le nombre de solutions de la congruence $x^2\\equiv1\\pmod{40}$, puis expliciter les classes solutions modulo $40$.",
+              "solution": "Comme $40=8\\cdot5$ avec $\\gcd(8,5)=1$, le théorème chinois donne un isomorphisme $\\mathbb{Z}/40\\mathbb{Z}\\cong\\mathbb{Z}/8\\mathbb{Z}\\times\\mathbb{Z}/5\\mathbb{Z}$. L'équation équivaut donc au système $x^2\\equiv1\\pmod8$ et $x^2\\equiv1\\pmod5$.\nModulo $8$, les carrés des classes $0,\\dots,7$ sont $0,1,4,1,0,1,4,1$ : les solutions sont $x\\equiv1,3,5,7\\pmod8$, soit les classes impaires (quatre solutions).\nModulo $5$, on a $x^2\\equiv1\\iff x\\equiv1$ ou $x\\equiv4\\pmod5$ (deux solutions).\nChaque couple de solutions modulo $8$ et modulo $5$ donne une unique solution modulo $40$, donc il y a $4\\cdot2=8$ solutions. Pour les expliciter, on cherche $x\\equiv a\\pmod8$ et $x\\equiv b\\pmod5$ : comme $5\\cdot5=25\\equiv1\\pmod8$ et $8\\cdot2=16\\equiv1\\pmod5$, on a $x\\equiv25a+16b\\pmod{40}$. En faisant varier $a\\in\\{1,3,5,7\\}$ et $b\\in\\{1,4\\}$, on obtient les classes\n$$1,\\ 9,\\ 11,\\ 19,\\ 21,\\ 29,\\ 31,\\ 39\\pmod{40}.$$"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

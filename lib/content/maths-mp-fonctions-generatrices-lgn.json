@@ -1,0 +1,511 @@
+{
+  "introduction": "Ce chapitre complète l'étude des variables aléatoires discrètes par deux familles d'outils essentiels. D'une part, les inégalités de Markov et de Bienaymé-Tchebychev permettent de majorer des probabilités de queue à partir des seuls moments, et conduisent à la loi faible des grands nombres pour une suite i.i.d. de variance finie. D'autre part, la fonction génératrice $G_X(t)=E(t^X)=\\sum_{k\\geqslant 0}P(X=k)t^k$ encode toute la loi d'une variable à valeurs dans $\\mathbb{N}$ ; on montre qu'elle est déterminée par ses coefficients, qu'elle se comporte bien vis-à-vis des sommes indépendantes et qu'elle permet de calculer espérance et variance. L'ensemble est illustré par les lois de Bernoulli, binomiale, géométrique et de Poisson, et par des exercices corrigés.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Rappels et inégalités probabilistes",
+      "intro": "Avant d'énoncer la loi faible des grands nombres, on rappelle les propriétés de la variance utilisées dans les majorations, puis on établit les deux inégalités fondamentales du programme : Markov et Bienaymé-Tchebychev.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Rappels sur l'espérance, la variance et l'indépendance",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Moments d'une variable aléatoire réelle",
+              "content": "Soit $X$ une variable aléatoire réelle sur un espace probabilisé.\n- On dit que $X$ admet une espérance finie, et on note $X \\in L^1$, si la famille $(xP(X=x))_{x \\in X(\\Omega)}$ est sommable ; on note alors $E(X)$ sa somme.\n- On dit que $X$ est de carré intégrable, et on note $X \\in L^2$, si $E(X^2)<+\\infty$.\n- Lorsque $X \\in L^2$, sa **variance** est\n$$V(X)=E\\big((X-E(X))^2\\big)=E(X^2)-E(X)^2,$$\net son **écart type** est $\\sigma(X)=\\sqrt{V(X)}$.\n- Pour $X,Y \\in L^2$, la **covariance** est $\\mathrm{Cov}(X,Y)=E(XY)-E(X)E(Y)$."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Variance d'une somme de variables indépendantes",
+              "content": "Soient $X_1,\\dots,X_n$ des variables aléatoires réelles de carré intégrable, deux à deux indépendantes. Alors $S_n=\\sum_{k=1}^n X_k \\in L^2$ et\n$$V(S_n)=\\sum_{k=1}^n V(X_k).$$\nEn particulier, si les $X_k$ sont indépendantes et ont toutes la même loi, de variance $\\sigma^2$, alors $V(S_n)=n\\sigma^2$ et $V\\left(\\frac{S_n}{n}\\right)=\\frac{\\sigma^2}{n}$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Si $X,Y \\in L^2$, alors $X+Y \\in L^2$ par l'inégalité $(X+Y)^2 \\leqslant 2X^2+2Y^2$. Par linéarité de l'espérance,\n$$V(X+Y)=V(X)+V(Y)+2\\,\\mathrm{Cov}(X,Y).$$\nOr, si $X \\perp\\!\\!\\!\\perp Y$, alors $E(XY)=E(X)E(Y)$ d'après le cours sur l'espérance, donc $\\mathrm{Cov}(X,Y)=0$. Une récurrence sur $n$ donne alors\n$$V(X_1+\\cdots+X_n)=\\sum_{k=1}^n V(X_k),$$\ncar une famille indépendante est en particulier deux à deux indépendante. Enfin, pour $a \\in \\mathbb{R}$, $V(aX)=a^2V(X)$, d'où $V(S_n/n)=V(S_n)/n^2=\\sigma^2/n$."
+            },
+            {
+              "type": "remark",
+              "title": "Variables centrées et variance",
+              "content": "Pour toute variable $X \\in L^2$, la variable $X-E(X)$ est centrée et $V(X)=E\\big((X-E(X))^2\\big)$. On retiendra que $V(X)=0$ si et seulement si $X$ est presque sûrement constante, égale à $E(X)$."
+            },
+            {
+              "type": "example",
+              "title": "Variance d'une loi binomiale",
+              "statement": "Soit $X \\sim \\mathcal{B}(n,p)$. Retrouver $V(X)=np(1-p)$ à l'aide de la proposition 1.",
+              "solution": "On écrit $X=\\sum_{k=1}^n X_k$ où $X_1,\\dots,X_n$ sont des variables indépendantes de loi de Bernoulli de paramètre $p$. Pour $X_k \\sim \\mathcal{B}(1,p)$, on a $E(X_k)=p$ et $E(X_k^2)=E(X_k)=p$, donc $V(X_k)=p-p^2=p(1-p)$. D'après la proposition 1, $V(X)=\\sum_{k=1}^n p(1-p)=np(1-p)$."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Inégalité de Markov",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Inégalité de Markov",
+              "content": "Soit $X$ une variable aléatoire réelle positive d'espérance finie, et soit $a>0$. Alors\n$$P(X \\geqslant a) \\leqslant \\frac{E(X)}{a}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Puisque $X \\geqslant 0$, on a presque sûrement\n$$X \\geqslant X\\,\\mathbf{1}_{(X \\geqslant a)} \\geqslant a\\,\\mathbf{1}_{(X \\geqslant a)}.$$\nEn prenant l'espérance et en utilisant la positivité et la linéarité de l'espérance, on obtient\n$$E(X) \\geqslant a\\,E\\big(\\mathbf{1}_{(X \\geqslant a)}\\big)=a\\,P(X \\geqslant a).$$\nComme $a>0$, on en déduit l'inégalité annoncée."
+            },
+            {
+              "type": "remark",
+              "title": "Optimalité de la borne",
+              "content": "Pour $0<\\mu<a$, la variable $X$ telle que $P(X=a)=\\mu/a$ et $P(X=0)=1-\\mu/a$ vérifie $E(X)=\\mu$ et $P(X \\geqslant a)=\\mu/a$ : l'inégalité de Markov est donc optimale sans hypothèse supplémentaire."
+            },
+            {
+              "type": "example",
+              "title": "Majoration pour une loi de Poisson",
+              "statement": "Soit $X \\sim \\mathcal{P}(\\lambda)$ avec $\\lambda>0$. Montrer que pour tout entier $k \\geqslant 1$, $P(X \\geqslant k) \\leqslant \\lambda/k$.",
+              "solution": "La variable $X$ est positive et $E(X)=\\lambda$. L'inégalité de Markov avec $a=k>0$ donne immédiatement $P(X \\geqslant k) \\leqslant \\lambda/k$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Inégalité de Markov : l'aire de la queue $P(X \\geqslant a)$ est majorée par $E(X)/a$.",
+              "description": "Histogramme d'une variable positive : la queue au-delà du seuil a est colorée, et une ligne horizontale matérialise la borne E(X)/a.",
+              "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 320' width='680' height='320' font-family='Georgia, serif'><rect width='680' height='320' fill='#ffffff'/><line x1='70' y1='270' x2='630' y2='270' stroke='#334155' stroke-width='2'/><line x1='70' y1='270' x2='70' y2='40' stroke='#334155' stroke-width='2'/><text x='622' y='294' font-size='16' font-style='italic' fill='#334155'>x</text><text x='40' y='50' font-size='15' fill='#334155'>P(X = x)</text><g fill='#93c5fd' stroke='#1d4ed8' stroke-width='1.5'><rect x='100' y='220' width='44' height='50'/><rect x='156' y='190' width='44' height='80'/><rect x='212' y='145' width='44' height='125'/><rect x='268' y='175' width='44' height='95'/><rect x='324' y='215' width='44' height='55'/><rect x='380' y='235' width='44' height='35'/></g><g fill='#fca5a5' stroke='#b91c1c' stroke-width='1.5'><rect x='436' y='248' width='44' height='22'/><rect x='492' y='256' width='44' height='14'/><rect x='548' y='262' width='44' height='8'/></g><line x1='436' y1='40' x2='436' y2='270' stroke='#b91c1c' stroke-width='2' stroke-dasharray='6 5'/><text x='444' y='58' font-size='15' fill='#b91c1c'>seuil a</text><line x1='70' y1='105' x2='630' y2='105' stroke='#0f766e' stroke-width='2'/><text x='470' y='96' font-size='15' fill='#0f766e'>E(X) / a</text><path d='M 360 55 C 410 55, 420 95, 480 102' fill='none' stroke='#0f766e' stroke-width='1.5'/><text x='180' y='302' font-size='15' fill='#1e293b'>P(X ≥ a) ≤ E(X)/a</text></svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Inégalité de Bienaymé-Tchebychev",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Inégalité de Bienaymé-Tchebychev",
+              "content": "Soit $X \\in L^2$ une variable aléatoire réelle, d'espérance $m=E(X)$ et de variance $V(X)$. Pour tout $\\varepsilon>0$,\n$$P\\big(|X-E(X)| \\geqslant \\varepsilon\\big) \\leqslant \\frac{V(X)}{\\varepsilon^2}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "La variable $Y=(X-E(X))^2$ est positive et d'espérance finie égale à $V(X)$. L'inégalité de Markov appliquée à $Y$ avec $a=\\varepsilon^2>0$ donne\n$$P\\big((X-E(X))^2 \\geqslant \\varepsilon^2\\big) \\leqslant \\frac{V(X)}{\\varepsilon^2}.$$\nOr $(X-E(X))^2 \\geqslant \\varepsilon^2$ équivaut à $|X-E(X)| \\geqslant \\varepsilon$, d'où le résultat."
+            },
+            {
+              "type": "remark",
+              "title": "Forme en nombre d'écarts types",
+              "content": "Si $\\sigma=\\sigma(X)>0$, l'inégalité s'écrit, pour tout $k>0$,\n$$P\\big(|X-E(X)| \\geqslant k\\sigma\\big) \\leqslant \\frac{1}{k^2}.$$\nElle est optimale : pour $k \\geqslant 1$, la loi prenant les valeurs $m-k\\sigma$ et $m+k\\sigma$ avec la probabilité $\\frac{1}{2k^2}$ chacune, et $m$ avec la probabilité $1-\\frac{1}{k^2}$, a pour espérance $m$, pour variance $\\sigma^2$, et réalise l'égalité."
+            },
+            {
+              "type": "warning",
+              "title": "Bien vérifier les hypothèses",
+              "content": "L'inégalité de Bienaymé-Tchebychev exige que $X$ soit de carré intégrable, donc en particulier que $V(X)$ soit finie. Elle majore une probabilité de queue et ne fournit pas un encadrement exact : elle reste valable mais souvent grossière. Enfin, l'événement considéré est $|X-E(X)| \\geqslant \\varepsilon$, et non $|X| \\geqslant \\varepsilon$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Inégalité de Bienaymé-Tchebychev : probabilité hors de l'intervalle $[m-\\varepsilon,m+\\varepsilon]$.",
+              "description": "Distribution centrée en m, intervalle de rayon epsilon autour de la moyenne et queues colorées dont la somme est majorée par V(X)/epsilon^2.",
+              "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 320' width='680' height='320' font-family='Georgia, serif'><rect width='680' height='320' fill='#ffffff'/><line x1='60' y1='270' x2='640' y2='270' stroke='#334155' stroke-width='2'/><line x1='60' y1='270' x2='60' y2='40' stroke='#334155' stroke-width='2'/><g fill='#fca5a5' stroke='#b91c1c' stroke-width='1.4'><rect x='100' y='238' width='34' height='32'/><rect x='140' y='224' width='34' height='46'/><rect x='180' y='244' width='34' height='26'/><rect x='466' y='230' width='34' height='40'/><rect x='506' y='212' width='34' height='58'/><rect x='546' y='240' width='34' height='30'/></g><g fill='#93c5fd' stroke='#1d4ed8' stroke-width='1.4'><rect x='220' y='190' width='34' height='80'/><rect x='260' y='132' width='34' height='138'/><rect x='300' y='86' width='34' height='184'/><rect x='340' y='132' width='34' height='138'/><rect x='380' y='190' width='34' height='80'/><rect x='420' y='230' width='34' height='40'/></g><line x1='324' y1='55' x2='324' y2='270' stroke='#0f172a' stroke-width='2' stroke-dasharray='5 4'/><text x='316' y='48' font-size='15' font-style='italic' fill='#0f172a'>m</text><line x1='210' y1='68' x2='210' y2='270' stroke='#b91c1c' stroke-width='2' stroke-dasharray='5 4'/><line x1='438' y1='68' x2='438' y2='270' stroke='#b91c1c' stroke-width='2' stroke-dasharray='5 4'/><text x='170' y='62' font-size='14' fill='#b91c1c'>m − ε</text><text x='430' y='62' font-size='14' fill='#b91c1c'>m + ε</text><text x='175' y='300' font-size='15' fill='#1e293b'>P(|X − m| ≥ ε) ≤ V(X)/ε²</text></svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Loi faible des grands nombres",
+      "intro": "La loi faible des grands nombres quantifie la concentration de la moyenne empirique $S_n/n$ autour de l'espérance commune. Dans le cadre du programme, elle se démontre entièrement à partir de l'inégalité de Bienaymé-Tchebychev, sans introduire de notion de convergence aléatoire.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Énoncé et démonstration",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Loi faible des grands nombres",
+              "content": "Soit $(X_n)_{n \\geqslant 1}$ une suite de variables aléatoires réelles indépendantes, de même loi, admettant une espérance finie $m$ et une variance finie $\\sigma^2$. On pose $S_n=X_1+\\cdots+X_n$. Alors, pour tout $\\varepsilon>0$,\n$$\\lim_{n \\to +\\infty} P\\left(\\left|\\frac{S_n}{n}-m\\right| \\geqslant \\varepsilon\\right)=0,$$\net plus précisément\n$$P\\left(\\left|\\frac{S_n}{n}-m\\right| \\geqslant \\varepsilon\\right) \\leqslant \\frac{\\sigma^2}{n\\varepsilon^2}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "Par linéarité de l'espérance, $E(S_n)=nm$, donc $E(S_n/n)=m$. Comme les $X_k$ sont indépendantes et de variance $\\sigma^2$, la proposition 1 donne $V(S_n)=n\\sigma^2$, puis\n$$V\\left(\\frac{S_n}{n}\\right)=\\frac{1}{n^2}V(S_n)=\\frac{\\sigma^2}{n}.$$\nL'inégalité de Bienaymé-Tchebychev appliquée à $S_n/n$, centrée en $m$ et de variance $\\sigma^2/n$, fournit, pour tout $\\varepsilon>0$,\n$$P\\left(\\left|\\frac{S_n}{n}-m\\right| \\geqslant \\varepsilon\\right) \\leqslant \\frac{\\sigma^2}{n\\varepsilon^2}.$$\nLe membre de droite tend vers $0$ quand $n \\to +\\infty$, d'où la conclusion."
+            },
+            {
+              "type": "remark",
+              "title": "Forme équivalente de l'énoncé",
+              "content": "De façon équivalente, pour tous $\\varepsilon>0$ et $\\eta>0$, il existe un entier $N$ tel que, pour tout $n \\geqslant N$,\n$$P\\left(\\left|\\frac{S_n}{n}-m\\right|<\\varepsilon\\right) \\geqslant 1-\\eta.$$\nSi $\\sigma=0$, alors chaque $X_k$ est presque sûrement égale à $m$, donc $S_n/n=m$ presque sûrement et l'inégalité est triviale."
+            },
+            {
+              "type": "warning",
+              "title": "Statut dans le programme",
+              "content": "L'énoncé est formulé uniquement à l'aide de limites de probabilités et de l'inégalité de Bienaymé-Tchebychev : aucune notion de convergence aléatoire n'est introduite. Les hypothèses sont essentielles : indépendance (ou au moins décorrélation deux à deux), même loi, et variance finie. Enfin, $\\varepsilon>0$ est fixé avant de faire tendre $n$ vers $+\\infty$."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Applications et interprétation",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Fréquence empirique et approximation d'une probabilité",
+              "statement": "Soit $(X_n)_{n \\geqslant 1}$ une suite i.i.d. de loi de Bernoulli de paramètre $p \\in ]0,1[$. On pose $F_n=\\frac{1}{n}\\sum_{k=1}^n X_k$. Montrer que pour tout $\\varepsilon>0$, $P(|F_n-p| \\geqslant \\varepsilon) \\leqslant \\frac{1}{4n\\varepsilon^2}$.",
+              "solution": "Ici $m=p$ et $\\sigma^2=p(1-p)$. On a $p(1-p)=1/4-(p-1/2)^2 \\leqslant 1/4$, donc l'inégalité de la loi faible des grands nombres donne\n$$P(|F_n-p| \\geqslant \\varepsilon) \\leqslant \\frac{p(1-p)}{n\\varepsilon^2} \\leqslant \\frac{1}{4n\\varepsilon^2}.$$"
+            },
+            {
+              "type": "example",
+              "title": "Taille d'échantillon pour une précision donnée",
+              "statement": "Avec les notations précédentes, déterminer un entier $n$ suffisant pour que $P(|F_n-p| \\geqslant 0{,}05) \\leqslant 0{,}05$, uniformément en $p \\in ]0,1[$.",
+              "solution": "La majoration $\\frac{1}{4n\\varepsilon^2}$ avec $\\varepsilon=0{,}05=1/20$ vaut $\\frac{1}{4n/400}=\\frac{100}{n}$. Elle est $\\leqslant 0{,}05$ dès que $n \\geqslant 2000$. Ainsi $n=2000$ convient."
+            },
+            {
+              "type": "method",
+              "title": "Choisir entre Markov, Tchebychev et la loi faible des grands nombres",
+              "content": "1. Pour majorer $P(X \\geqslant a)$ avec $X \\geqslant 0$ et $E(X)$ connue, utiliser Markov.\n2. Pour majorer $P(|X-E(X)| \\geqslant \\varepsilon)$, utiliser Bienaymé-Tchebychev, qui exige la variance.\n3. Pour une moyenne $S_n/n$ de variables i.i.d., calculer $E(S_n/n)=m$ et $V(S_n/n)=\\sigma^2/n$, puis appliquer Tchebychev : c'est la démonstration de la loi faible des grands nombres.\n4. Toujours vérifier les hypothèses (positivité, moment fini, indépendance) avant d'appliquer une inégalité."
+            },
+            {
+              "type": "illustration",
+              "caption": "Décroissance de la majoration $\\sigma^2/(n\\varepsilon^2)$ de la loi faible des grands nombres.",
+              "description": "Courbe hyperbolique représentant la borne de Tchebychev en fonction de n, pour sigma=1 et epsilon=0,5 ; la borne tend vers zéro.",
+              "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 320' width='680' height='320' font-family='Georgia, serif'><rect width='680' height='320' fill='#ffffff'/><line x1='70' y1='270' x2='640' y2='270' stroke='#334155' stroke-width='2'/><line x1='70' y1='270' x2='70' y2='40' stroke='#334155' stroke-width='2'/><text x='620' y='294' font-size='16' font-style='italic' fill='#334155'>n</text><text x='28' y='56' font-size='14' fill='#334155'>borne</text><line x1='70' y1='62' x2='640' y2='62' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='6 5'/><text x='540' y='54' font-size='13' fill='#64748b'>1</text><path d='M 85 70 C 100 145, 110 180, 130 200 C 180 230, 240 245, 320 252 C 420 258, 520 260, 630 262' fill='none' stroke='#2563eb' stroke-width='2.5'/><line x1='190' y1='270' x2='190' y2='222' stroke='#b91c1c' stroke-width='1.4' stroke-dasharray='4 4'/><text x='160' y='292' font-size='13' fill='#b91c1c'>n₀</text><circle cx='190' cy='222' r='4' fill='#b91c1c'/><text x='210' y='222' font-size='13' fill='#1e293b'>seuil ε²/σ²</text><text x='310' y='150' font-size='15' fill='#2563eb'>σ²/(nε²)</text></svg>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Fonctions génératrices : définition et propriétés générales",
+      "intro": "La fonction génératrice encode toute la loi d'une variable à valeurs dans $\\mathbb{N}$ sous la forme d'une série entière. On étudie son domaine de convergence, sa continuité, puis le lien entre ses dérivées en $1$ et les moments de la variable.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Définition, rayon de convergence et continuité",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Fonction génératrice",
+              "content": "Soit $X$ une variable aléatoire à valeurs dans $\\mathbb{N}$. On pose $p_k=P(X=k)$ pour $k \\in \\mathbb{N}$. La **fonction génératrice** de $X$ est la fonction\n$$G_X : t \\longmapsto E(t^X)=\\sum_{k=0}^{+\\infty} p_k t^k,$$\ndéfinie au moins pour $|t| \\leqslant 1$ (et en particulier sur $[-1,1]$)."
+            },
+            {
+              "type": "remark",
+              "title": "Premières valeurs",
+              "content": "On a toujours $G_X(1)=\\sum_{k=0}^{+\\infty} p_k=1$ et $G_X(0)=p_0=P(X=0)$. Pour $t \\in [-1,1]$, la série est absolument convergente car $|p_k t^k| \\leqslant p_k$ et $\\sum p_k=1$. La fonction génératrice est donc bien définie sur le disque fermé unité $\\overline{D}(0,1)$."
+            },
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Rayon de convergence et continuité",
+              "content": "Soit $X$ à valeurs dans $\\mathbb{N}$ et $G_X(t)=\\sum_{k=0}^{+\\infty} p_k t^k$. Alors :\n1. le rayon de convergence $R$ de cette série entière vérifie $R \\geqslant 1$ ;\n2. la série converge normalement sur le disque fermé $\\overline{D}(0,1)$ ;\n3. $G_X$ est continue sur $\\overline{D}(0,1)$, et en particulier sur $[-1,1]$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "Comme la série $\\sum p_k$ converge (sa somme vaut $1$), le rayon de convergence vérifie $R \\geqslant 1$ ; en effet, une série entière convergente en $1$ a un rayon au moins égal à $1$.\nPour $|t| \\leqslant 1$, on a $|p_k t^k| \\leqslant p_k$. Or $\\sum_{k=0}^{+\\infty} p_k=1<+\\infty$, donc\n$$\\sup_{|t| \\leqslant 1}|p_k t^k| \\leqslant p_k \\quad \\text{et} \\quad \\sum_{k=0}^{+\\infty} \\sup_{|t| \\leqslant 1}|p_k t^k| \\leqslant 1.$$\nLa série de fonctions $\\sum p_k t^k$ converge donc normalement sur $\\overline{D}(0,1)$. Chaque fonction $t \\mapsto p_k t^k$ est continue sur $\\overline{D}(0,1)$ et la convergence est uniforme sur ce disque (la convergence normale implique la convergence uniforme) ; la somme $G_X$ est donc continue sur $\\overline{D}(0,1)$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Disque de convergence de la fonction génératrice : le disque unité fermé est contenu dans le disque de convergence.",
+              "description": "Disque de centre 0 et de rayon R supérieur ou égal à 1, contenant le disque unité fermé sur lequel la série converge normalement.",
+              "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 340' width='640' height='340' font-family='Georgia, serif'><rect width='640' height='340' fill='#ffffff'/><g transform='translate(320,170)'><line x1='-270' y1='0' x2='270' y2='0' stroke='#334155' stroke-width='1.8'/><line x1='0' y1='145' x2='0' y2='-145' stroke='#334155' stroke-width='1.8'/><circle cx='0' cy='0' r='128' fill='#eff6ff' stroke='#2563eb' stroke-width='2.2' stroke-dasharray='7 5'/><circle cx='0' cy='0' r='84' fill='#bfdbfe' fill-opacity='0.65' stroke='#1d4ed8' stroke-width='2.5'/><circle cx='0' cy='0' r='3' fill='#0f172a'/><text x='-10' y='14' font-size='13' fill='#0f172a'>0</text><text x='88' y='-8' font-size='14' fill='#1d4ed8'>1</text><text x='132' y='-10' font-size='14' fill='#2563eb'>R ≥ 1</text><text x='-108' y='-108' font-size='15' fill='#1e293b'>D(0,1)</text><text x='70' y='112' font-size='13' fill='#2563eb'>convergence normale</text></g></svg>"
+            },
+            {
+              "type": "example",
+              "title": "Loi uniforme sur $\\{1,\\dots,N\\}$",
+              "statement": "Soit $X$ uniforme sur $\\{1,\\dots,N\\}$, c'est-à-dire $P(X=k)=1/N$ pour $1 \\leqslant k \\leqslant N$. Calculer $G_X$.",
+              "solution": "On a\n$$G_X(t)=\\frac{1}{N}\\sum_{k=1}^N t^k=\\frac{t(1-t^N)}{N(1-t)} \\quad (t \\neq 1), \\qquad G_X(1)=1.$$\nC'est un polynôme, donc de rayon de convergence $+\\infty$."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Détermination de la loi par la fonction génératrice",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Injectivité de la fonction génératrice",
+              "content": "Soient $X$ et $Y$ deux variables aléatoires à valeurs dans $\\mathbb{N}$. Alors $X$ et $Y$ ont la même loi si et seulement si $G_X=G_Y$ sur $[-1,1]$ (ou, de façon équivalente, sur un intervalle ouvert contenant $0$, ou sur $\\overline{D}(0,1)$). De plus, pour tout $k \\in \\mathbb{N}$,\n$$P(X=k)=\\frac{G_X^{(k)}(0)}{k!}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "Si $X$ et $Y$ ont la même loi, alors $P(X=k)=P(Y=k)$ pour tout $k$ et $G_X=G_Y$.\nRéciproquement, supposons $G_X=G_Y$ sur $[-1,1]$. Les deux séries entières $\\sum p_k t^k$ et $\\sum q_k t^k$ ont un rayon de convergence au moins $1$ et coïncident sur l'intervalle ouvert $]-1,1[$. D'après le théorème d'unicité du développement en série entière, leurs coefficients sont égaux : $p_k=q_k$ pour tout $k \\in \\mathbb{N}$. Donc $X$ et $Y$ ont la même loi.\nEn dérivant $k$ fois la série entière sur l'intervalle ouvert de convergence, on obtient $G_X^{(k)}(0)=k!\\,p_k$, d'où la formule annoncée."
+            },
+            {
+              "type": "method",
+              "title": "Reconnaître une loi à partir de sa fonction génératrice",
+              "content": "On développe $G_X(t)$ en série entière en $0$, ou on l'identifie à une expression connue (puissance d'un binôme, exponentielle, fraction rationnelle). Le coefficient de $t^k$ est alors $P(X=k)$, et l'identification avec une fonction génératrice du catalogue permet de conclure que $X$ suit la loi correspondante."
+            },
+            {
+              "type": "example",
+              "title": "Reconnaissance d'une loi binomiale",
+              "statement": "Soit $X$ à valeurs dans $\\mathbb{N}$ telle que $G_X(t)=\\left(\\frac{3}{4}+\\frac{t}{4}\\right)^4$. Reconnaître la loi de $X$ et calculer $P(X=2)$.",
+              "solution": "Par la formule du binôme,\n$$G_X(t)=\\sum_{k=0}^4 \\binom{4}{k}\\left(\\frac{3}{4}\\right)^{4-k}\\left(\\frac{t}{4}\\right)^k.$$\nAinsi $P(X=k)=\\binom{4}{k}(1/4)^k(3/4)^{4-k}$ pour $0 \\leqslant k \\leqslant 4$ : donc $X \\sim \\mathcal{B}(4,1/4)$. En particulier,\n$$P(X=2)=\\binom{4}{2}\\left(\\frac{1}{4}\\right)^2\\left(\\frac{3}{4}\\right)^2=\\frac{6\\cdot 9}{256}=\\frac{27}{128}.$$"
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Dérivation en $1$ et espérance",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Espérance et dérivée en $1$",
+              "content": "Soit $X$ une variable aléatoire à valeurs dans $\\mathbb{N}$. Alors $X$ admet une espérance finie si et seulement si $G_X$ est dérivable à gauche en $1$. Dans ce cas,\n$$E(X)=G_X'(1)=\\lim_{t \\to 1^-}\\frac{G_X(t)-G_X(1)}{t-1}.$$\nDe plus, pour tout $t \\in ]-1,1[$,\n$$G_X'(t)=\\sum_{k=1}^{+\\infty} k\\,P(X=k)\\,t^{k-1}.$$\nLa réciproque (dérivabilité en $1$ entraîne $E(X)<+\\infty$) n'est pas exigible au programme ; elle est démontrée ci-dessous à titre de complément."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "Notons $p_k=P(X=k)$ et $G_X(1)=1$. Pour $t=1-h$ avec $h \\in ]0,1[$, on a\n$$\\frac{G_X(1)-G_X(1-h)}{h}=\\sum_{k=1}^{+\\infty} p_k\\,\\frac{1-(1-h)^k}{h}=\\sum_{k=1}^{+\\infty} p_k\\sum_{j=0}^{k-1}(1-h)^j.$$\nPosons $a_k(h)=\\sum_{j=0}^{k-1}(1-h)^j$. Pour tout $k \\geqslant 1$, on a $0 \\leqslant a_k(h) \\leqslant k$ et $\\lim_{h \\to 0^+}a_k(h)=k$.\n- Si $E(X)=\\sum_{k=1}^{+\\infty} k p_k<+\\infty$ : soit $\\varepsilon>0$. Choisissons $N$ tel que $\\sum_{k>N} k p_k<\\varepsilon$. La queue de la série est majorée par $\\varepsilon$, et la partie finie $\\sum_{k=1}^N p_k(a_k(h)-k)$ tend vers $0$ quand $h \\to 0^+$ (somme finie de termes tendant vers $0$). Ainsi la différence entre le quotient et $E(X)$ tend vers $0$, donc $G_X$ est dérivable à gauche en $1$ et $G_X'(1)=E(X)$.\n- Réciproquement, supposons $G_X$ dérivable à gauche en $1$, de dérivée finie $L$. Alors le quotient $Q(h)=\\sum_{k=1}^{+\\infty} p_k a_k(h)$ tend vers $L$ quand $h \\to 0^+$ ; il est donc borné par un réel $M$ pour $h$ assez petit. Pour tout $N \\geqslant 1$, comme les termes sont positifs,\n$$\\sum_{k=1}^N k p_k=\\lim_{h \\to 0^+}\\sum_{k=1}^N p_k a_k(h) \\leqslant M.$$\nLes sommes partielles de la série à termes positifs $\\sum k p_k$ sont bornées, donc cette série converge : $E(X)<+\\infty$. Le premier point donne alors $L=E(X)$.\nEnfin, pour $t \\in ]-1,1[$, la série $\\sum k p_k t^{k-1}$ est absolument convergente (car $|t|<1$ et $p_k \\leqslant 1$), donc $G_X$ est dérivable sur $]-1,1[$ et la dérivation terme à terme donne la formule annoncée."
+            },
+            {
+              "type": "remark",
+              "title": "Dérivée à gauche et rayon de convergence",
+              "content": "Si le rayon de convergence est strictement supérieur à $1$, $G_X$ est dérivable au voisinage de $1$ et la notion de dérivée à gauche coïncide avec la dérivée ordinaire. Si $R=1$, la série peut ne pas être dérivable terme à terme en $1$ ; l'énoncé ci-dessus utilise donc uniquement la dérivée à gauche, ce qui suffit pour $E(X)=G_X'(1)$."
+            },
+            {
+              "type": "method",
+              "title": "Calculer l'espérance à l'aide de $G_X$",
+              "content": "1. Écrire $G_X(t)=\\sum_{k\\geqslant 0} p_k t^k$ (souvent à l'aide d'une somme géométrique ou de l'exponentielle).\n2. Justifier que $X \\in L^1$ (par exemple en reconnaissant une série convergente $\\sum k p_k$).\n3. Dériver la série terme à terme sur $]-1,1[$, puis passer à la limite $t \\to 1^-$ ou évaluer $G_X'(1)$ si le rayon est $>1$.\n4. En cas de doute, vérifier la convergence de $\\sum k p_k$ avant d'écrire $E(X)=G_X'(1)$."
+            },
+            {
+              "type": "warning",
+              "title": "Ne pas dériver aveuglément en $1$",
+              "content": "La formule $E(X)=\\sum_{k\\geqslant 1} k p_k$ peut diverger : dans ce cas $G_X$ n'est pas dérivable à gauche en $1$ et $E(X)=+\\infty$. Il faut donc toujours vérifier l'hypothèse d'intégrabilité avant d'écrire $E(X)=G_X'(1)$."
+            },
+            {
+              "type": "example",
+              "title": "Espérance d'une variable à trois valeurs",
+              "statement": "Soit $X$ telle que $P(X=0)=\\frac14$, $P(X=1)=\\frac14$ et $P(X=2)=\\frac12$. Calculer $G_X$ et $E(X)$.",
+              "solution": "On a $G_X(t)=\\frac14+\\frac14 t+\\frac12 t^2$. Donc $G_X'(t)=\\frac14+t$ et $E(X)=G_X'(1)=\\frac14+1=\\frac54$. On vérifie directement : $E(X)=0\\cdot\\frac14+1\\cdot\\frac14+2\\cdot\\frac12=\\frac54$."
+            }
+          ]
+        },
+        {
+          "id": "III.4",
+          "title": "Variance via la fonction génératrice",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Moments d'ordre deux et variance",
+              "content": "Soit $X$ une variable aléatoire à valeurs dans $\\mathbb{N}$, de fonction génératrice $G_X$. Si $E(X^2)<+\\infty$, alors $G_X$ est deux fois dérivable à gauche en $1$ et\n$$G_X''(1)=E\\big(X(X-1)\\big), \\qquad E(X^2)=G_X''(1)+G_X'(1),$$\n$$V(X)=G_X''(1)+G_X'(1)-\\big(G_X'(1)\\big)^2.$$\nPlus généralement, pour $t \\in ]-1,1[$,\n$$G_X''(t)=\\sum_{k=2}^{+\\infty} k(k-1)\\,P(X=k)\\,t^{k-2}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Si $E(X^2)<+\\infty$, alors $E(X)<+\\infty$ car $k \\leqslant (1+k^2)/2$. Pour $t \\in ]-1,1[$, la série $\\sum k(k-1)p_k t^{k-2}$ est absolument convergente (car $|t|<1$ et $\\sum k(k-1)p_k <+\\infty$), donc $G_X$ est deux fois dérivable sur $]-1,1[$ et la dérivation terme à terme donne la formule.\nEn $1$, on reprend l'argument du théorème 6 pour la série dérivée. Pour $h \\in ]0,1[$, en utilisant $G_X'(1)=\\sum_{k\\geqslant 1} k p_k$,\n$$\\frac{G_X'(1)-G_X'(1-h)}{h}=\\sum_{k=2}^{+\\infty} k p_k\\,\\frac{1-(1-h)^{k-1}}{h}=\\sum_{k=2}^{+\\infty} k p_k\\sum_{j=0}^{k-2}(1-h)^j.$$\nChaque terme intérieur est compris entre $0$ et $k-1$ et tend vers $k-1$ quand $h \\to 0^+$. La série $\\sum k(k-1)p_k=E(X^2)-E(X)$ est convergente, donc le même argument de troncature $\\varepsilon$-$N$ que dans la preuve du théorème 6 montre que ce quotient tend vers $\\sum k(k-1)p_k=E(X(X-1))$. Ainsi $G_X''(1)=E(X(X-1))$.\nEnfin $X^2=X(X-1)+X$, donc $E(X^2)=G_X''(1)+G_X'(1)$, puis\n$$V(X)=E(X^2)-E(X)^2=G_X''(1)+G_X'(1)-G_X'(1)^2.$$"
+            },
+            {
+              "type": "remark",
+              "title": "Moments factoriels",
+              "content": "Plus généralement, si $E(X^r)<+\\infty$, les dérivées successives en $1$ donnent les moments factoriels $G_X^{(r)}(1)=E\\big(X(X-1)\\cdots(X-r+1)\\big)$. Pour $r=2$, on retrouve $E(X^2)=G_X''(1)+G_X'(1)$."
+            },
+            {
+              "type": "method",
+              "title": "Calculer la variance à l'aide de $G_X$",
+              "content": "1. Calculer $G_X(t)$, puis $G_X'(t)$ et $G_X''(t)$.\n2. Vérifier que $E(X^2)<+\\infty$ (pour les lois usuelles du programme, c'est toujours le cas).\n3. Évaluer $G_X'(1)$ et $G_X''(1)$ par passage à la limite ou directement si le rayon est $>1$.\n4. Appliquer $V(X)=G_X''(1)+G_X'(1)-G_X'(1)^2$."
+            },
+            {
+              "type": "example",
+              "title": "Variance de la variable à trois valeurs",
+              "statement": "Reprendre $X$ de l'exemple précédent, avec $G_X(t)=\\frac14+\\frac14 t+\\frac12 t^2$, et calculer $V(X)$ par la proposition 2.",
+              "solution": "On a $G_X'(1)=\\frac54$ et $G_X''(t)=1$, donc $G_X''(1)=1$. Ainsi\n$$V(X)=1+\\frac54-\\left(\\frac54\\right)^2=\\frac{16+20-25}{16}=\\frac{11}{16}.$$\nVérification directe : $E(X^2)=\\frac14+2=\\frac94$, donc $V(X)=\\frac94-\\frac{25}{16}=\\frac{36-25}{16}=\\frac{11}{16}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Sommes indépendantes et lois usuelles",
+      "intro": "La propriété essentielle de la fonction génératrice est de transformer les sommes de variables indépendantes en produits. On en déduit la stabilité de certaines lois et les fonctions génératrices des quatre lois usuelles du programme.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Produit des fonctions génératrices",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Fonction génératrice d'une somme indépendante",
+              "content": "Soient $X$ et $Y$ deux variables aléatoires indépendantes à valeurs dans $\\mathbb{N}$. Alors, pour tout $t \\in [-1,1]$,\n$$G_{X+Y}(t)=G_X(t)\\,G_Y(t).$$\nPlus généralement, si $X_1,\\dots,X_n$ sont indépendantes à valeurs dans $\\mathbb{N}$, alors\n$$G_{X_1+\\cdots+X_n}(t)=\\prod_{k=1}^n G_{X_k}(t).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": "Pour $t \\in [-1,1]$, les variables $t^X$ et $t^Y$ sont bornées (de module au plus $1$), donc intégrables. Comme $X$ et $Y$ sont indépendantes, les variables $f(X)=t^X$ et $g(Y)=t^Y$ le sont aussi, et la propriété de l'espérance d'un produit de variables indépendantes donne\n$$G_{X+Y}(t)=E\\big(t^{X+Y}\\big)=E\\big(t^X\\,t^Y\\big)=E\\big(t^X\\big)E\\big(t^Y\\big)=G_X(t)\\,G_Y(t).$$\nLe cas d'une somme finie s'obtient par récurrence sur $n$, en utilisant le lemme des coalitions : $X_1+\\cdots+X_{n-1}$ et $X_n$ sont indépendantes."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Cas de variables i.i.d.",
+              "content": "Si $X_1,\\dots,X_n$ sont indépendantes et de même loi, de fonction génératrice $G$, alors $S_n=X_1+\\cdots+X_n$ a pour fonction génératrice\n$$G_{S_n}(t)=G(t)^n.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "C'est une conséquence immédiate du théorème 7 : le produit de $n$ facteurs égaux à $G(t)$ vaut $G(t)^n$."
+            },
+            {
+              "type": "warning",
+              "title": "L'indépendance est indispensable",
+              "content": "Sans hypothèse d'indépendance, la formule devient fausse. Par exemple, si $X \\sim \\mathcal{B}(1/2)$ et $Y=X$, alors $X+Y$ vaut $0$ avec probabilité $1/2$ et $2$ avec probabilité $1/2$, donc $G_{X+Y}(t)=\\frac{1+t^2}{2}$, tandis que $G_X(t)^2=\\left(\\frac{1+t}{2}\\right)^2=\\frac{1+2t+t^2}{4}$. Les deux fonctions sont différentes."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Fonctions génératrices des lois usuelles",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 8,
+              "title": "Fonctions génératrices, espérances et variances usuelles",
+              "content": "Pour les lois usuelles à valeurs dans $\\mathbb{N}$ (la loi géométrique étant prise sur $\\mathbb{N}^*$), on a :\n- $X \\sim \\mathcal{B}(p)$ : $G_X(t)=1-p+pt$, $E(X)=p$, $V(X)=p(1-p)$ ;\n- $X \\sim \\mathcal{B}(n,p)$ : $G_X(t)=(1-p+pt)^n$, $E(X)=np$, $V(X)=np(1-p)$ ;\n- $X \\sim \\mathcal{G}(p)$ avec $p \\in ]0,1[$ : $G_X(t)=\\dfrac{pt}{1-(1-p)t}$, $E(X)=\\dfrac1p$, $V(X)=\\dfrac{1-p}{p^2}$ ;\n- $X \\sim \\mathcal{P}(\\lambda)$ avec $\\lambda>0$ : $G_X(t)=e^{\\lambda(t-1)}$, $E(X)=\\lambda$, $V(X)=\\lambda$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 8",
+              "content": "Pour la loi de Bernoulli, $G_X(t)=(1-p)+pt$. Comme $G_X'(t)=p$ et $G_X''(t)=0$, on obtient $E(X)=p$ et $V(X)=0+p-p^2=p(1-p)$.\nPour la loi binomiale $\\mathcal{B}(n,p)$, on écrit $X=\\sum_{k=1}^n X_k$ avec les $X_k$ indépendantes de loi $\\mathcal{B}(p)$ ; le théorème 7 et le corollaire 1 donnent $G_X(t)=(1-p+pt)^n$. On calcule $G_X'(t)=np(1-p+pt)^{n-1}$ et $G_X''(t)=n(n-1)p^2(1-p+pt)^{n-2}$, d'où $E(X)=np$ et\n$$V(X)=n(n-1)p^2+np-(np)^2=np(1-p).$$\nPour la loi géométrique sur $\\mathbb{N}^*$, $P(X=k)=p(1-p)^{k-1}$ pour $k \\geqslant 1$, donc, pour $|t|<1/(1-p)$,\n$$G_X(t)=\\sum_{k=1}^{+\\infty}p(1-p)^{k-1}t^k=pt\\sum_{j=0}^{+\\infty}\\big((1-p)t\\big)^j=\\frac{pt}{1-(1-p)t}.$$\nPosons $q=1-p$. Alors $G_X'(t)=\\frac{p}{(1-qt)^2}$ et $G_X''(t)=\\frac{2pq}{(1-qt)^3}$. Comme $1-q=p$, on obtient $G_X'(1)=1/p$ et $G_X''(1)=2q/p^2$, puis\n$$E(X)=\\frac1p, \\qquad V(X)=\\frac{2q}{p^2}+\\frac1p-\\frac1{p^2}=\\frac{2(1-p)+p-1}{p^2}=\\frac{1-p}{p^2}.$$\nPour la loi de Poisson de paramètre $\\lambda>0$,\n$$G_X(t)=\\sum_{k=0}^{+\\infty}e^{-\\lambda}\\frac{\\lambda^k}{k!}t^k=e^{-\\lambda}e^{\\lambda t}=e^{\\lambda(t-1)}.$$\nAlors $G_X'(t)=\\lambda e^{\\lambda(t-1)}$ et $G_X''(t)=\\lambda^2 e^{\\lambda(t-1)}$, d'où $E(X)=\\lambda$ et $V(X)=\\lambda^2+\\lambda-\\lambda^2=\\lambda$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Fonctions génératrices de Bernoulli(1/2), Binomiale(4,1/2) et Poisson(2) sur $[0,1]$.",
+              "description": "Trois courbes croissantes sur [0,1], toutes égales à 1 en t=1, illustrant les fonctions génératrices de trois lois usuelles.",
+              "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 340' width='680' height='340' font-family='Georgia, serif'><rect width='680' height='340' fill='#ffffff'/><line x1='90' y1='280' x2='635' y2='280' stroke='#334155' stroke-width='2'/><line x1='90' y1='280' x2='90' y2='45' stroke='#334155' stroke-width='2'/><line x1='90' y1='60' x2='625' y2='60' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='5 5'/><line x1='620' y1='280' x2='620' y2='55' stroke='#94a3b8' stroke-width='1.4' stroke-dasharray='5 5'/><text x='626' y='300' font-size='15' font-style='italic' fill='#334155'>t</text><text x='60' y='48' font-size='14' fill='#334155'>G(t)</text><text x='614' y='300' font-size='13' fill='#475569'>1</text><text x='52' y='64' font-size='13' fill='#475569'>1</text><text x='55' y='286' font-size='13' fill='#475569'>0</text><path d='M 90.0 170.0 L 103.2 167.2 L 116.5 164.5 L 129.8 161.8 L 143.0 159.0 L 156.2 156.2 L 169.5 153.5 L 182.8 150.8 L 196.0 148.0 L 209.2 145.2 L 222.5 142.5 L 235.8 139.8 L 249.0 137.0 L 262.2 134.2 L 275.5 131.5 L 288.8 128.8 L 302.0 126.0 L 315.2 123.2 L 328.5 120.5 L 341.8 117.8 L 355.0 115.0 L 368.2 112.2 L 381.5 109.5 L 394.8 106.8 L 408.0 104.0 L 421.2 101.2 L 434.5 98.5 L 447.8 95.8 L 461.0 93.0 L 474.2 90.2 L 487.5 87.5 L 500.8 84.8 L 514.0 82.0 L 527.2 79.2 L 540.5 76.5 L 553.8 73.8 L 567.0 71.0 L 580.2 68.2 L 593.5 65.5 L 606.8 62.8 L 620.0 60.0' fill='none' stroke='#2563eb' stroke-width='2.8'/><path d='M 90.0 266.2 L 103.2 264.8 L 116.5 263.3 L 129.8 261.6 L 143.0 259.9 L 156.2 258.0 L 169.5 256.0 L 182.8 253.8 L 196.0 251.5 L 209.2 249.0 L 222.5 246.4 L 235.8 243.7 L 249.0 240.7 L 262.2 237.6 L 275.5 234.3 L 288.8 230.9 L 302.0 227.2 L 315.2 223.3 L 328.5 219.2 L 341.8 214.9 L 355.0 210.4 L 368.2 205.6 L 381.5 200.6 L 394.8 195.4 L 408.0 189.9 L 421.2 184.1 L 434.5 178.1 L 447.8 171.8 L 461.0 165.2 L 474.2 158.3 L 487.5 151.0 L 500.8 143.5 L 514.0 135.7 L 527.2 127.5 L 540.5 118.9 L 553.8 110.1 L 567.0 100.8 L 580.2 91.2 L 593.5 81.2 L 606.8 70.8 L 620.0 60.0' fill='none' stroke='#0f766e' stroke-width='2.8'/><path d='M 90.0 250.2 L 103.2 248.7 L 116.5 247.1 L 129.8 245.4 L 143.0 243.6 L 156.2 241.8 L 169.5 239.8 L 182.8 237.7 L 196.0 235.6 L 209.2 233.3 L 222.5 230.9 L 235.8 228.4 L 249.0 225.7 L 262.2 223.0 L 275.5 220.0 L 288.8 217.0 L 302.0 213.7 L 315.2 210.3 L 328.5 206.8 L 341.8 203.0 L 355.0 199.1 L 368.2 194.9 L 381.5 190.6 L 394.8 186.0 L 408.0 181.1 L 421.2 176.1 L 434.5 170.8 L 447.8 165.1 L 461.0 159.3 L 474.2 153.1 L 487.5 146.6 L 500.8 139.7 L 514.0 132.5 L 527.2 125.0 L 540.5 117.0 L 553.8 108.7 L 567.0 99.9 L 580.2 90.6 L 593.5 80.9 L 606.8 70.7 L 620.0 60.0' fill='none' stroke='#b91c1c' stroke-width='2.8'/><g font-size='14'><line x1='400' y1='38' x2='430' y2='38' stroke='#2563eb' stroke-width='3'/><text x='438' y='43' fill='#1e293b'>Bernoulli(1/2)</text><line x1='400' y1='60' x2='430' y2='60' stroke='#0f766e' stroke-width='3'/><text x='438' y='65' fill='#1e293b'>Binomiale(4,1/2)</text><line x1='400' y1='82' x2='430' y2='82' stroke='#b91c1c' stroke-width='3'/><text x='438' y='87' fill='#1e293b'>Poisson(2)</text></g></svg>"
+            },
+            {
+              "type": "remark",
+              "title": "Conventions et rayons de convergence",
+              "content": "Pour la loi géométrique sur $\\mathbb{N}^*$, le rayon de convergence vaut $\\frac{1}{1-p}>1$ (car $p>0$). Si l'on définit la loi géométrique comme le nombre d'échecs avant le premier succès, à valeurs dans $\\mathbb{N}$, sa fonction génératrice est $\\frac{p}{1-(1-p)t}$. Les deux conventions donnent le même $E(X)=1/p$ et la même variance, mais des fonctions génératrices différentes : il faut préciser la convention choisie. Les lois de Bernoulli, binomiale et de Poisson ont un rayon de convergence infini (polynôme ou série entière)."
+            },
+            {
+              "type": "example",
+              "title": "Calculs pour $\\mathcal{G}(1/3)$ et $\\mathcal{P}(2)$",
+              "statement": "Donner $G_X$, $E(X)$ et $V(X)$ pour $X \\sim \\mathcal{G}(1/3)$ puis pour $X \\sim \\mathcal{P}(2)$.",
+              "solution": "Pour $p=1/3$ et $q=2/3$, $G_X(t)=\\frac{(1/3)t}{1-(2/3)t}=\\frac{t}{3-2t}$, $E(X)=3$ et $V(X)=\\frac{2/3}{(1/3)^2}=6$.\nPour $\\lambda=2$, $G_X(t)=e^{2(t-1)}$, $E(X)=2$ et $V(X)=2$."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Stabilité des lois binomiale et de Poisson",
+              "content": "Soient $X_1,\\dots,X_r$ des variables aléatoires indépendantes.\n1. Si $X_i \\sim \\mathcal{B}(n_i,p)$ avec le même $p \\in ]0,1[$, alors $\\sum_i X_i \\sim \\mathcal{B}(\\sum_i n_i,p)$.\n2. Si $X_i \\sim \\mathcal{P}(\\lambda_i)$ avec $\\lambda_i>0$, alors $\\sum_i X_i \\sim \\mathcal{P}(\\sum_i \\lambda_i)$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "D'après le théorème 7,\n$$G_{\\sum X_i}(t)=\\prod_{i=1}^r (1-p+pt)^{n_i}=(1-p+pt)^{\\sum n_i},$$\nqui est la fonction génératrice de $\\mathcal{B}(\\sum n_i,p)$. D'après le théorème 5, on en déduit la loi de $\\sum X_i$.\nDe même,\n$$G_{\\sum X_i}(t)=\\prod_{i=1}^r e^{\\lambda_i(t-1)}=e^{(\\sum \\lambda_i)(t-1)},$$\nqui est la fonction génératrice de $\\mathcal{P}(\\sum \\lambda_i)$ ; l'unicité de la loi (théorème 5) donne la conclusion."
+            },
+            {
+              "type": "warning",
+              "title": "Ce que la stabilité ne dit pas",
+              "content": "La somme de deux variables binomiales n'est binomiale que si elles ont le même paramètre $p$ et sont indépendantes. La somme de deux variables géométriques indépendantes n'est pas géométrique : une variable géométrique sur $\\mathbb{N}^*$ est non nulle presque sûrement, donc sa somme est $\\geqslant 2$ presque sûrement. Enfin, l'indépendance est requise dans le corollaire 2."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Exemples de synthèse",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Somme de deux dés",
+              "statement": "Soient $X,Y$ indépendantes, de loi uniforme sur $\\{1,\\dots,6\\}$. Calculer $G_{X+Y}$ et en déduire $P(X+Y=7)$.",
+              "solution": "On a $G_X(t)=\\frac16(t+t^2+\\cdots+t^6)$, donc\n$$G_{X+Y}(t)=G_X(t)^2=\\frac{(t+t^2+\\cdots+t^6)^2}{36}.$$\nLe coefficient de $t^7$ dans $(t+\\cdots+t^6)^2$ compte les couples $(i,j)\\in\\{1,\\dots,6\\}^2$ tels que $i+j=7$ : il y en a $6$. Ainsi $P(X+Y=7)=\\frac6{36}=\\frac16$."
+            },
+            {
+              "type": "example",
+              "title": "Reconnaissance via une égalité de fonctions génératrices",
+              "statement": "Soient $X,Y$ indépendantes avec $X \\sim \\mathcal{P}(1)$ et $Y \\sim \\mathcal{P}(1)$. Montrer que $X+Y \\sim \\mathcal{P}(2)$, puis que $P(X+Y=2)=2e^{-2}$.",
+              "solution": "On a $G_{X+Y}(t)=e^{t-1}\\cdot e^{t-1}=e^{2(t-1)}$, fonction génératrice de $\\mathcal{P}(2)$. Par unicité, $X+Y \\sim \\mathcal{P}(2)$, donc\n$$P(X+Y=2)=e^{-2}\\frac{2^2}{2!}=2e^{-2}.$$"
+            },
+            {
+              "type": "method",
+              "title": "Décomposer une variable en somme de variables indépendantes",
+              "content": "Pour calculer la loi, l'espérance ou la variance d'une somme, on identifie chaque terme comme une variable de loi usuelle indépendante, on écrit $G_{X+Y}=G_X G_Y$, puis on reconnaît éventuellement une loi du catalogue. Cette méthode fournit aussi $E(X+Y)=E(X)+E(Y)$ et $V(X+Y)=V(X)+V(Y)$ lorsque $X$ et $Y$ sont indépendantes."
+            },
+            {
+              "type": "remark",
+              "title": "Interprétation probabiliste",
+              "content": "La stabilité binomiale traduit l'addition de succès obtenus dans deux séries d'épreuves de Bernoulli indépendantes de même paramètre. La stabilité de Poisson traduit l'addition de comptages d'événements rares indépendants. Dans les deux cas, la fonction génératrice remplace l'étude complète de la loi somme par un simple produit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Méthodes et exercices",
+      "intro": "Cette partie rassemble les méthodes de résolution des exercices du chapitre et propose des exercices corrigés complets, mêlant inégalités probabilistes et fonctions génératrices.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Méthodes de résolution",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Calculer une fonction génératrice et ses moments",
+              "content": "1. Exprimer $P(X=k)$ pour tout $k \\in \\mathbb{N}$ (ou reconnaître une loi usuelle).\n2. Sommer $\\sum_{k\\geqslant 0} p_k t^k$ : somme géométrique, théorème du binôme ou série exponentielle.\n3. Pour $E(X)$, vérifier $X \\in L^1$ puis évaluer $G_X'(1)$ (dérivée à gauche).\n4. Pour $V(X)$, vérifier $X \\in L^2$ puis utiliser $V(X)=G_X''(1)+G_X'(1)-(G_X'(1))^2$.\n5. Contrôler les résultats sur $G_X(1)=1$ et, si possible, par un calcul direct."
+            },
+            {
+              "type": "method",
+              "title": "Reconnaître la loi d'une somme indépendante",
+              "content": "Si $X_1,\\dots,X_n$ sont indépendantes à valeurs dans $\\mathbb{N}$, calculer $G_{X_1+\\cdots+X_n}=\\prod G_{X_i}$, puis l'identifier à une fonction génératrice du catalogue (binomiale, Poisson, etc.). L'unicité (théorème 5) garantit alors l'identification complète de la loi."
+            },
+            {
+              "type": "method",
+              "title": "Majorer une probabilité",
+              "content": "Pour majorer $P(X \\geqslant a)$ avec $X \\geqslant 0$, penser à Markov : $P(X \\geqslant a) \\leqslant E(X)/a$. Pour majorer $P(|X-E(X)| \\geqslant \\varepsilon)$, penser à Bienaymé-Tchebychev : $P \\leqslant V(X)/\\varepsilon^2$. Pour une moyenne $S_n/n$ de variables i.i.d., la majoration est $\\sigma^2/(n\\varepsilon^2)$, ce qui donne la loi faible des grands nombres."
+            },
+            {
+              "type": "remark",
+              "title": "Synthèse du chapitre",
+              "content": "Les inégalités de Markov et de Bienaymé-Tchebychev sont des outils universels de majoration de queues, tandis que la fonction génératrice est un outil algébrique de détermination de lois et de calcul de moments. Les deux volets se rejoignent dans la loi faible des grands nombres, où la variance de la moyenne empirique diminue en $1/n$."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Majoration de Tchebychev pour une loi binomiale",
+              "statement": "Soit $X \\sim \\mathcal{B}(100,1/2)$. Montrer que\n$$P(|X-50| \\geqslant 10) \\leqslant \\frac14, \\qquad P(|X-50|<10) \\geqslant \\frac34.$$\nComparer avec la majoration fournie par l'inégalité de Markov pour $P(X \\geqslant 70)$.",
+              "solution": "On a $E(X)=np=50$ et $V(X)=np(1-p)=100\\cdot\\frac12\\cdot\\frac12=25$, donc $\\sigma(X)=5$. L'inégalité de Bienaymé-Tchebychev avec $\\varepsilon=10$ donne\n$$P(|X-50| \\geqslant 10) \\leqslant \\frac{25}{10^2}=\\frac14.$$\nPar passage à l'événement contraire,\n$$P(|X-50|<10)=1-P(|X-50| \\geqslant 10) \\geqslant 1-\\frac14=\\frac34.$$\nPour $P(X \\geqslant 70)$, l'inégalité de Markov donne $P(X \\geqslant 70) \\leqslant \\frac{E(X)}{70}=\\frac{50}{70}=\\frac57$, ce qui est beaucoup moins précis que Tchebychev appliqué aux queues de la loi (on peut aussi écrire $P(X \\geqslant 70) \\leqslant P(|X-50| \\geqslant 20) \\leqslant 25/400=1/16$)."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Somme de deux variables géométriques indépendantes",
+              "statement": "Soit $p \\in ]0,1[$. Soient $X,Y$ deux variables aléatoires indépendantes de loi géométrique de paramètre $p$ sur $\\mathbb{N}^*$. On pose $S=X+Y$.\n1. Déterminer $G_S$, puis $E(S)$ et $V(S)$.\n2. Calculer $P(S=n)$ pour tout entier $n \\geqslant 2$.",
+              "solution": "On a $G_X(t)=G_Y(t)=\\frac{pt}{1-(1-p)t}$ pour $|t|\\leqslant 1$. Comme $X$ et $Y$ sont indépendantes, le théorème 7 donne\n$$G_S(t)=\\frac{p^2t^2}{\\big(1-(1-p)t\\big)^2}.$$\nOn en déduit, par additivité de l'espérance et de la variance pour des variables indépendantes,\n$$E(S)=E(X)+E(Y)=\\frac2p, \\qquad V(S)=V(X)+V(Y)=\\frac{2(1-p)}{p^2}.$$\nPour $n \\geqslant 2$, le coefficient de $t^n$ dans $G_S(t)$ est $p^2$ fois le coefficient de $t^{n-2}$ dans $(1-(1-p)t)^{-2}$. Or\n$$(1-u)^{-2}=\\sum_{m=0}^{+\\infty}(m+1)u^m \\quad (|u|<1),$$\ndonc, en posant $q=1-p$,\n$$P(S=n)=p^2(n-1)q^{n-2} \\quad (n \\geqslant 2), \\qquad P(S=n)=0 \\text{ sinon}.$$\nOn vérifie que $\\sum_{n\\geqslant 2}p^2(n-1)q^{n-2}=p^2/(1-q)^2=1$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Loi de Poisson et loi faible des grands nombres",
+              "statement": "Soit $\\lambda>0$ et $(X_n)_{n\\geqslant 1}$ une suite de variables aléatoires indépendantes de loi $\\mathcal{P}(\\lambda)$. On pose $S_n=X_1+\\cdots+X_n$.\n1. Montrer que $S_n \\sim \\mathcal{P}(n\\lambda)$.\n2. En déduire que, pour tout $\\varepsilon>0$, $P\\left(\\left|\\frac{S_n}{n}-\\lambda\\right|\\geqslant \\varepsilon\\right)\\leqslant \\frac{\\lambda}{n\\varepsilon^2}$.\n3. Pour $\\lambda=2$ et $\\varepsilon=0{,}1$, déterminer un entier $n$ tel que cette probabilité soit majorée par $0{,}05$.",
+              "solution": "1. Pour chaque $X_k \\sim \\mathcal{P}(\\lambda)$, $G_{X_k}(t)=e^{\\lambda(t-1)}$. Comme les variables sont indépendantes, le théorème 7 donne\n$$G_{S_n}(t)=\\prod_{k=1}^n e^{\\lambda(t-1)}=e^{n\\lambda(t-1)},$$\nqui est la fonction génératrice de $\\mathcal{P}(n\\lambda)$. Par unicité (théorème 5), $S_n \\sim \\mathcal{P}(n\\lambda)$.\n2. On a $E(S_n/n)=\\lambda$ et, par indépendance, $V(S_n)=n\\lambda$, donc $V(S_n/n)=\\lambda/n$. L'inégalité de Bienaymé-Tchebychev donne\n$$P\\left(\\left|\\frac{S_n}{n}-\\lambda\\right|\\geqslant \\varepsilon\\right)\\leqslant \\frac{\\lambda/n}{\\varepsilon^2}=\\frac{\\lambda}{n\\varepsilon^2}.$$\n3. Avec $\\lambda=2$ et $\\varepsilon=0{,}1$, la borne vaut $\\frac{2}{n(0{,}1)^2}=\\frac{200}{n}$. On veut $\\frac{200}{n}\\leqslant 0{,}05$, soit $n\\geqslant \\frac{200}{0{,}05}=4000$. Ainsi $n=4000$ convient."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 4",
+              "number": 4,
+              "title": "Optimalité de l'inégalité de Bienaymé-Tchebychev",
+              "statement": "Soit $\\sigma>0$ et $k\\geqslant 1$. Construire une variable aléatoire réelle $X$ d'espérance $0$, de variance $\\sigma^2$, telle que $P(|X|\\geqslant k\\sigma)=\\frac{1}{k^2}$. Que montre cet exemple ?",
+              "solution": "Posons $\\alpha=\\frac{1}{2k^2}$ et définissons $X$ par\n$$P(X=k\\sigma)=P(X=-k\\sigma)=\\alpha, \\qquad P(X=0)=1-2\\alpha=1-\\frac{1}{k^2}.$$\nCette loi est bien définie car $k\\geqslant 1$ entraîne $0<\\alpha\\leqslant \\frac12$ et $1-2\\alpha\\geqslant 0$. Par symétrie, $E(X)=0$, et\n$$V(X)=E(X^2)=(k\\sigma)^2\\cdot 2\\alpha+0\\cdot\\left(1-\\frac{1}{k^2}\\right)=k^2\\sigma^2\\cdot\\frac{1}{k^2}=\\sigma^2.$$\nEnfin, $|X|\\geqslant k\\sigma$ si et seulement si $X=\\pm k\\sigma$, donc\n$$P(|X|\\geqslant k\\sigma)=2\\alpha=\\frac{1}{k^2}.$$\nL'inégalité de Bienaymé-Tchebychev est donc une égalité pour cette loi : sans hypothèse supplémentaire sur la loi de $X$, on ne peut pas améliorer la borne $1/k^2$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

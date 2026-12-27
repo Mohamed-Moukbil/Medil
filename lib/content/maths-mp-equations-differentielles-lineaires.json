@@ -1,0 +1,540 @@
+{
+  "introduction": "Une équation différentielle linéaire décrit l'évolution d'un vecteur d'état $x(t)$ lorsque sa dérivée dépend linéairement de $x(t)$ et d'un terme d'excitation $b(t)$. Ce cadre recouvre aussi bien les équations scalaires d'ordre $n$ que les systèmes différentiels issus de la physique. Le théorème de Cauchy linéaire assure l'existence et l'unicité globale des solutions sur tout intervalle, et confère à l'ensemble des solutions homogènes une structure d'espace vectoriel de dimension finie. L'exponentielle d'endomorphisme fournit alors l'outil décisif pour résoudre les systèmes à coefficients constants, tandis que le wronskien et la variation des constantes permettent d'aborder les équations scalaires d'ordre $2$ à coefficients variables.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Généralités et problème de Cauchy",
+      "intro": "On fixe un intervalle $I$ de $\\mathbb{R}$, un corps $\\mathbb{K}$ égal à $\\mathbb{R}$ ou $\\mathbb{C}$, et un espace vectoriel $E$ de dimension finie sur $\\mathbb{K}$, muni d'une norme. On note $\\mathcal L(E)$ l'algèbre des endomorphismes de $E$.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Équations linéaires vectorielles et forme matricielle",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Équation différentielle linéaire vectorielle",
+              "content": "Soient $a\\in\\mathcal C^0(I,\\mathcal L(E))$ et $b\\in\\mathcal C^0(I,E)$. On appelle **équation différentielle linéaire** l'équation\n$$x'(t)=a(t)x(t)+b(t)\\qquad (E)$$\nd'inconnue $x\\in\\mathcal C^1(I,E)$. L'équation **homogène associée** est\n$$x'(t)=a(t)x(t).\\qquad (E_0)$$\nSi l'on choisit une base de $E$, en notant $X(t)$ le vecteur colonne des coordonnées de $x(t)$, $A(t)\\in\\mathcal M_n(\\mathbb K)$ la matrice de $a(t)$ et $B(t)$ celui de $b(t)$, l'équation prend la **forme matricielle** $X'=A(t)X+B(t)$."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Forme intégrale",
+              "content": "Soit $t_0\\in I$. Une application $x\\in\\mathcal C^0(I,E)$ est solution de $(E)$ vérifiant $x(t_0)=x_0$ si et seulement si, pour tout $t\\in I$,\n$$x(t)=x_0+\\int_{t_0}^t\\bigl(a(s)x(s)+b(s)\\bigr)\\,ds.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Si $x$ est solution de $(E)$ avec $x(t_0)=x_0$, le théorème fondamental du calcul intégral appliqué aux fonctions continues $s\\mapsto a(s)x(s)+b(s)$ donne la formule annoncée. Réciproquement, si $x$ vérifie l'équation intégrale, l'intégrande est continue donc $t\\mapsto x(t)$ est de classe $\\mathcal C^1$ et sa dérivée vaut $a(t)x(t)+b(t)$ ; de plus $x(t_0)=x_0$."
+            },
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Problème de Cauchy",
+              "content": "On appelle **problème de Cauchy** la recherche d'une solution de $(E)$ sur $I$ satisfaisant la condition initiale $x(t_0)=x_0$, où $t_0\\in I$ et $x_0\\in E$ sont donnés."
+            },
+            {
+              "type": "illustration",
+              "caption": "Champ des directions de $y'=y-x$ et quelques courbes intégrales.",
+              "description": "Un repère orthonormé représente le champ de directions de l'équation $y'=y-x$ ; les solutions sont les courbes $y=x+1+Ce^x$, qui se déduisent les unes des autres par translation verticale. La droite $y=x$ est l'isocline de pente nulle.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"340\" fill=\"#fbfcfe\"/><line x1=\"140\" y1=\"20\" x2=\"140\" y2=\"320\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"176\" y1=\"20\" x2=\"176\" y2=\"320\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"212\" y1=\"20\" x2=\"212\" y2=\"320\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"248\" y1=\"20\" x2=\"248\" y2=\"320\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"284\" y1=\"20\" x2=\"284\" y2=\"320\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"320\" y1=\"20\" x2=\"320\" y2=\"320\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"356\" y1=\"20\" x2=\"356\" y2=\"320\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"392\" y1=\"20\" x2=\"392\" y2=\"320\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"428\" y1=\"20\" x2=\"428\" y2=\"320\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"464\" y1=\"20\" x2=\"464\" y2=\"320\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"500\" y1=\"20\" x2=\"500\" y2=\"320\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"40\" y1=\"50\" x2=\"600\" y2=\"50\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"40\" y1=\"80\" x2=\"600\" y2=\"80\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"40\" y1=\"110\" x2=\"600\" y2=\"110\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"40\" y1=\"140\" x2=\"600\" y2=\"140\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"40\" y1=\"170\" x2=\"600\" y2=\"170\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"40\" y1=\"200\" x2=\"600\" y2=\"200\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"40\" y1=\"230\" x2=\"600\" y2=\"230\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"40\" y1=\"260\" x2=\"600\" y2=\"260\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"40\" y1=\"290\" x2=\"600\" y2=\"290\" stroke=\"#e6ebf2\" stroke-width=\"1\"/><line x1=\"132.9\" y1=\"295.9\" x2=\"147.1\" y2=\"284.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"135.5\" y1=\"267.5\" x2=\"144.5\" y2=\"252.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"136.8\" y1=\"238.0\" x2=\"143.2\" y2=\"222.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"137.6\" y1=\"208.1\" x2=\"142.4\" y2=\"191.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"138.0\" y1=\"178.2\" x2=\"142.0\" y2=\"161.8\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"138.3\" y1=\"148.3\" x2=\"141.7\" y2=\"131.7\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"138.6\" y1=\"118.3\" x2=\"141.4\" y2=\"101.7\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"138.7\" y1=\"88.3\" x2=\"141.3\" y2=\"71.7\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"138.9\" y1=\"58.3\" x2=\"141.1\" y2=\"41.7\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"165.9\" y1=\"290.0\" x2=\"186.1\" y2=\"290.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"168.9\" y1=\"265.9\" x2=\"183.1\" y2=\"254.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"171.5\" y1=\"237.5\" x2=\"180.5\" y2=\"222.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"172.8\" y1=\"208.0\" x2=\"179.2\" y2=\"192.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"173.6\" y1=\"178.1\" x2=\"178.4\" y2=\"161.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"174.0\" y1=\"148.2\" x2=\"178.0\" y2=\"131.8\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"174.3\" y1=\"118.3\" x2=\"177.7\" y2=\"101.7\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"174.6\" y1=\"88.3\" x2=\"177.4\" y2=\"71.7\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"174.7\" y1=\"58.3\" x2=\"177.3\" y2=\"41.7\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"204.9\" y1=\"284.1\" x2=\"219.1\" y2=\"295.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"201.9\" y1=\"260.0\" x2=\"222.1\" y2=\"260.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"204.9\" y1=\"235.9\" x2=\"219.1\" y2=\"224.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"207.5\" y1=\"207.5\" x2=\"216.5\" y2=\"192.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"208.8\" y1=\"178.0\" x2=\"215.2\" y2=\"162.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"209.6\" y1=\"148.1\" x2=\"214.4\" y2=\"131.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"210.0\" y1=\"118.2\" x2=\"214.0\" y2=\"101.8\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"210.3\" y1=\"88.3\" x2=\"213.7\" y2=\"71.7\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"210.6\" y1=\"58.3\" x2=\"213.4\" y2=\"41.7\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"243.5\" y1=\"282.5\" x2=\"252.5\" y2=\"297.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"240.9\" y1=\"254.1\" x2=\"255.1\" y2=\"265.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"237.9\" y1=\"230.0\" x2=\"258.1\" y2=\"230.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"240.9\" y1=\"205.9\" x2=\"255.1\" y2=\"194.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"243.5\" y1=\"177.5\" x2=\"252.5\" y2=\"162.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"244.8\" y1=\"148.0\" x2=\"251.2\" y2=\"132.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"245.6\" y1=\"118.1\" x2=\"250.4\" y2=\"101.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"246.0\" y1=\"88.2\" x2=\"250.0\" y2=\"71.8\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"246.3\" y1=\"58.3\" x2=\"249.7\" y2=\"41.7\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"280.8\" y1=\"282.0\" x2=\"287.2\" y2=\"298.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"279.5\" y1=\"252.5\" x2=\"288.5\" y2=\"267.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"276.9\" y1=\"224.1\" x2=\"291.1\" y2=\"235.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"273.9\" y1=\"200.0\" x2=\"294.1\" y2=\"200.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"276.9\" y1=\"175.9\" x2=\"291.1\" y2=\"164.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"279.5\" y1=\"147.5\" x2=\"288.5\" y2=\"132.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"280.8\" y1=\"118.0\" x2=\"287.2\" y2=\"102.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"281.6\" y1=\"88.1\" x2=\"286.4\" y2=\"71.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"282.0\" y1=\"58.2\" x2=\"286.0\" y2=\"41.8\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"317.6\" y1=\"281.9\" x2=\"322.4\" y2=\"298.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"316.8\" y1=\"252.0\" x2=\"323.2\" y2=\"268.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"315.5\" y1=\"222.5\" x2=\"324.5\" y2=\"237.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"312.9\" y1=\"194.1\" x2=\"327.1\" y2=\"205.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"309.9\" y1=\"170.0\" x2=\"330.1\" y2=\"170.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"312.9\" y1=\"145.9\" x2=\"327.1\" y2=\"134.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"315.5\" y1=\"117.5\" x2=\"324.5\" y2=\"102.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"316.8\" y1=\"88.0\" x2=\"323.2\" y2=\"72.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"317.6\" y1=\"58.1\" x2=\"322.4\" y2=\"41.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"354.0\" y1=\"281.8\" x2=\"358.0\" y2=\"298.2\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"353.6\" y1=\"251.9\" x2=\"358.4\" y2=\"268.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"352.8\" y1=\"222.0\" x2=\"359.2\" y2=\"238.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"351.5\" y1=\"192.5\" x2=\"360.5\" y2=\"207.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"348.9\" y1=\"164.1\" x2=\"363.1\" y2=\"175.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"345.9\" y1=\"140.0\" x2=\"366.1\" y2=\"140.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"348.9\" y1=\"115.9\" x2=\"363.1\" y2=\"104.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"351.5\" y1=\"87.5\" x2=\"360.5\" y2=\"72.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"352.8\" y1=\"58.0\" x2=\"359.2\" y2=\"42.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"390.3\" y1=\"281.7\" x2=\"393.7\" y2=\"298.3\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"390.0\" y1=\"251.8\" x2=\"394.0\" y2=\"268.2\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"389.6\" y1=\"221.9\" x2=\"394.4\" y2=\"238.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"388.8\" y1=\"192.0\" x2=\"395.2\" y2=\"208.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"387.5\" y1=\"162.5\" x2=\"396.5\" y2=\"177.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"384.9\" y1=\"134.1\" x2=\"399.1\" y2=\"145.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"381.9\" y1=\"110.0\" x2=\"402.1\" y2=\"110.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"384.9\" y1=\"85.9\" x2=\"399.1\" y2=\"74.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"387.5\" y1=\"57.5\" x2=\"396.5\" y2=\"42.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"426.6\" y1=\"281.7\" x2=\"429.4\" y2=\"298.3\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"426.3\" y1=\"251.7\" x2=\"429.7\" y2=\"268.3\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"426.0\" y1=\"221.8\" x2=\"430.0\" y2=\"238.2\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"425.6\" y1=\"191.9\" x2=\"430.4\" y2=\"208.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"424.8\" y1=\"162.0\" x2=\"431.2\" y2=\"178.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"423.5\" y1=\"132.5\" x2=\"432.5\" y2=\"147.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"420.9\" y1=\"104.1\" x2=\"435.1\" y2=\"115.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"417.9\" y1=\"80.0\" x2=\"438.1\" y2=\"80.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"420.9\" y1=\"55.9\" x2=\"435.1\" y2=\"44.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"462.7\" y1=\"281.7\" x2=\"465.3\" y2=\"298.3\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"462.6\" y1=\"251.7\" x2=\"465.4\" y2=\"268.3\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"462.3\" y1=\"221.7\" x2=\"465.7\" y2=\"238.3\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"462.0\" y1=\"191.8\" x2=\"466.0\" y2=\"208.2\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"461.6\" y1=\"161.9\" x2=\"466.4\" y2=\"178.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"460.8\" y1=\"132.0\" x2=\"467.2\" y2=\"148.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"459.5\" y1=\"102.5\" x2=\"468.5\" y2=\"117.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"456.9\" y1=\"74.1\" x2=\"471.1\" y2=\"85.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"453.9\" y1=\"50.0\" x2=\"474.1\" y2=\"50.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"498.9\" y1=\"281.7\" x2=\"501.1\" y2=\"298.3\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"498.7\" y1=\"251.7\" x2=\"501.3\" y2=\"268.3\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"498.6\" y1=\"221.7\" x2=\"501.4\" y2=\"238.3\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"498.3\" y1=\"191.7\" x2=\"501.7\" y2=\"208.3\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"498.0\" y1=\"161.8\" x2=\"502.0\" y2=\"178.2\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"497.6\" y1=\"131.9\" x2=\"502.4\" y2=\"148.1\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"496.8\" y1=\"102.0\" x2=\"503.2\" y2=\"118.0\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"495.5\" y1=\"72.5\" x2=\"504.5\" y2=\"87.5\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"492.9\" y1=\"44.1\" x2=\"507.1\" y2=\"55.9\" stroke=\"#b8c4d6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"158\" y1=\"305\" x2=\"482\" y2=\"35\" stroke=\"#d9a441\" stroke-width=\"1.8\" stroke-dasharray=\"7 6\"/><polyline points=\"158.0,275.5 159.1,274.6 160.2,273.8 161.2,272.9 162.3,272.0 163.4,271.1 164.5,270.2 165.6,269.4 166.6,268.5 167.7,267.6 168.8,266.7 169.9,265.8 171.0,265.0 172.0,264.1 173.1,263.2 174.2,262.3 175.3,261.5 176.4,260.6 177.4,259.7 178.5,258.8 179.6,258.0 180.7,257.1 181.8,256.2 182.8,255.4 183.9,254.5 185.0,253.6 186.1,252.8 187.2,251.9 188.2,251.0 189.3,250.2 190.4,249.3 191.5,248.5 192.6,247.6 193.6,246.7 194.7,245.9 195.8,245.0 196.9,244.2 198.0,243.3 199.0,242.5 200.1,241.6 201.2,240.8 202.3,239.9 203.4,239.1 204.4,238.2 205.5,237.4 206.6,236.6 207.7,235.7 208.8,234.9 209.8,234.1 210.9,233.2 212.0,232.4 213.1,231.6 214.2,230.7 215.2,229.9 216.3,229.1 217.4,228.3 218.5,227.5 219.6,226.6 220.6,225.8 221.7,225.0 222.8,224.2 223.9,223.4 225.0,222.6 226.0,221.8 227.1,221.0 228.2,220.2 229.3,219.5 230.4,218.7 231.4,217.9 232.5,217.1 233.6,216.4 234.7,215.6 235.8,214.8 236.8,214.1 237.9,213.3 239.0,212.6 240.1,211.8 241.2,211.1 242.2,210.3 243.3,209.6 244.4,208.9 245.5,208.2 246.6,207.4 247.6,206.7 248.7,206.0 249.8,205.3 250.9,204.6 252.0,204.0 253.0,203.3 254.1,202.6 255.2,201.9 256.3,201.3 257.4,200.6 258.4,200.0 259.5,199.3 260.6,198.7 261.7,198.1 262.8,197.5 263.8,196.9 264.9,196.3 266.0,195.7 267.1,195.1 268.2,194.6 269.2,194.0 270.3,193.5 271.4,192.9 272.5,192.4 273.6,191.9 274.6,191.4 275.7,190.9 276.8,190.5 277.9,190.0 279.0,189.6 280.0,189.1 281.1,188.7 282.2,188.3 283.3,187.9 284.4,187.5 285.4,187.2 286.5,186.8 287.6,186.5 288.7,186.2 289.8,185.9 290.8,185.7 291.9,185.4 293.0,185.2 294.1,185.0 295.2,184.8 296.2,184.6 297.3,184.5 298.4,184.3 299.5,184.2 300.6,184.2 301.6,184.1 302.7,184.1 303.8,184.1 304.9,184.1 306.0,184.2 307.0,184.3 308.1,184.4 309.2,184.6 310.3,184.7 311.4,185.0 312.4,185.2 313.5,185.5 314.6,185.8 315.7,186.2 316.8,186.6 317.8,187.0 318.9,187.5 320.0,188.0 321.1,188.6 322.2,189.2 323.2,189.8 324.3,190.5 325.4,191.3 326.5,192.1 327.6,192.9 328.6,193.8 329.7,194.8 330.8,195.8 331.9,196.9 333.0,198.0 334.0,199.2 335.1,200.5 336.2,201.8 337.3,203.2 338.4,204.6 339.4,206.2 340.5,207.8 341.6,209.5 342.7,211.2 343.8,213.1 344.8,215.0 345.9,217.0 347.0,219.1 348.1,221.3 349.2,223.6 350.2,226.0 351.3,228.5 352.4,231.1 353.5,233.8 354.6,236.6 355.6,239.5 356.7,242.5 357.8,245.7 358.9,248.9 360.0,252.3 361.0,255.9 362.1,259.6 363.2,263.4 364.3,267.3 365.4,271.4 366.4,275.7 367.5,280.1 368.6,284.7 369.7,289.4 370.8,294.3\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.4\"/><polyline points=\"158.0,275.0 159.1,274.1 160.2,273.2 161.2,272.3 162.3,271.4 163.4,270.5 164.5,269.6 165.6,268.7 166.6,267.8 167.7,266.9 168.8,266.0 169.9,265.1 171.0,264.2 172.0,263.3 173.1,262.4 174.2,261.5 175.3,260.6 176.4,259.7 177.4,258.8 178.5,257.9 179.6,257.0 180.7,256.1 181.8,255.2 182.8,254.3 183.9,253.4 185.0,252.5 186.1,251.6 187.2,250.7 188.2,249.8 189.3,248.9 190.4,248.0 191.5,247.1 192.6,246.2 193.6,245.3 194.7,244.4 195.8,243.5 196.9,242.6 198.0,241.7 199.0,240.8 200.1,239.9 201.2,239.0 202.3,238.1 203.4,237.2 204.4,236.3 205.5,235.4 206.6,234.5 207.7,233.6 208.8,232.7 209.8,231.8 210.9,230.9 212.0,230.0 213.1,229.1 214.2,228.2 215.2,227.3 216.3,226.4 217.4,225.5 218.5,224.6 219.6,223.7 220.6,222.8 221.7,221.9 222.8,221.0 223.9,220.1 225.0,219.2 226.0,218.3 227.1,217.4 228.2,216.5 229.3,215.6 230.4,214.7 231.4,213.8 232.5,212.9 233.6,212.0 234.7,211.1 235.8,210.2 236.8,209.3 237.9,208.4 239.0,207.5 240.1,206.6 241.2,205.7 242.2,204.8 243.3,203.9 244.4,203.0 245.5,202.1 246.6,201.2 247.6,200.3 248.7,199.4 249.8,198.5 250.9,197.6 252.0,196.7 253.0,195.8 254.1,194.9 255.2,194.0 256.3,193.1 257.4,192.2 258.4,191.3 259.5,190.4 260.6,189.5 261.7,188.6 262.8,187.7 263.8,186.8 264.9,185.9 266.0,185.0 267.1,184.1 268.2,183.2 269.2,182.3 270.3,181.4 271.4,180.5 272.5,179.6 273.6,178.7 274.6,177.8 275.7,176.9 276.8,176.0 277.9,175.1 279.0,174.2 280.0,173.3 281.1,172.4 282.2,171.5 283.3,170.6 284.4,169.7 285.4,168.8 286.5,167.9 287.6,167.0 288.7,166.1 289.8,165.2 290.8,164.3 291.9,163.4 293.0,162.5 294.1,161.6 295.2,160.7 296.2,159.8 297.3,158.9 298.4,158.0 299.5,157.1 300.6,156.2 301.6,155.3 302.7,154.4 303.8,153.5 304.9,152.6 306.0,151.7 307.0,150.8 308.1,149.9 309.2,149.0 310.3,148.1 311.4,147.2 312.4,146.3 313.5,145.4 314.6,144.5 315.7,143.6 316.8,142.7 317.8,141.8 318.9,140.9 320.0,140.0 321.1,139.1 322.2,138.2 323.2,137.3 324.3,136.4 325.4,135.5 326.5,134.6 327.6,133.7 328.6,132.8 329.7,131.9 330.8,131.0 331.9,130.1 333.0,129.2 334.0,128.3 335.1,127.4 336.2,126.5 337.3,125.6 338.4,124.7 339.4,123.8 340.5,122.9 341.6,122.0 342.7,121.1 343.8,120.2 344.8,119.3 345.9,118.4 347.0,117.5 348.1,116.6 349.2,115.7 350.2,114.8 351.3,113.9 352.4,113.0 353.5,112.1 354.6,111.2 355.6,110.3 356.7,109.4 357.8,108.5 358.9,107.6 360.0,106.7 361.0,105.8 362.1,104.9 363.2,104.0 364.3,103.1 365.4,102.2 366.4,101.3 367.5,100.4 368.6,99.5 369.7,98.6 370.8,97.7 371.8,96.8 372.9,95.9 374.0,95.0 375.1,94.1 376.2,93.2 377.2,92.3 378.3,91.4 379.4,90.5 380.5,89.6 381.6,88.7 382.6,87.8 383.7,86.9 384.8,86.0 385.9,85.1 387.0,84.2 388.0,83.3 389.1,82.4 390.2,81.5 391.3,80.6 392.4,79.7 393.4,78.8 394.5,77.9 395.6,77.0 396.7,76.1 397.8,75.2 398.8,74.3 399.9,73.4 401.0,72.5 402.1,71.6 403.2,70.7 404.2,69.8 405.3,68.9 406.4,68.0 407.5,67.1 408.6,66.2 409.6,65.3 410.7,64.4 411.8,63.5 412.9,62.6 414.0,61.7 415.0,60.8 416.1,59.9 417.2,59.0 418.3,58.1 419.4,57.2 420.4,56.3 421.5,55.4 422.6,54.5 423.7,53.6 424.8,52.7 425.8,51.8 426.9,50.9 428.0,50.0 429.1,49.1 430.2,48.2 431.2,47.3 432.3,46.4 433.4,45.5 434.5,44.6\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.4\"/><polyline points=\"158.0,274.3 159.1,273.3 160.2,272.4 161.2,271.5 162.3,270.6 163.4,269.6 164.5,268.7 165.6,267.8 166.6,266.9 167.7,265.9 168.8,265.0 169.9,264.1 171.0,263.1 172.0,262.2 173.1,261.3 174.2,260.4 175.3,259.4 176.4,258.5 177.4,257.5 178.5,256.6 179.6,255.7 180.7,254.7 181.8,253.8 182.8,252.8 183.9,251.9 185.0,250.9 186.1,250.0 187.2,249.1 188.2,248.1 189.3,247.1 190.4,246.2 191.5,245.2 192.6,244.3 193.6,243.3 194.7,242.4 195.8,241.4 196.9,240.4 198.0,239.5 199.0,238.5 200.1,237.5 201.2,236.6 202.3,235.6 203.4,234.6 204.4,233.6 205.5,232.7 206.6,231.7 207.7,230.7 208.8,229.7 209.8,228.7 210.9,227.7 212.0,226.7 213.1,225.7 214.2,224.7 215.2,223.7 216.3,222.7 217.4,221.7 218.5,220.7 219.6,219.6 220.6,218.6 221.7,217.6 222.8,216.6 223.9,215.5 225.0,214.5 226.0,213.4 227.1,212.4 228.2,211.3 229.3,210.3 230.4,209.2 231.4,208.2 232.5,207.1 233.6,206.0 234.7,204.9 235.8,203.8 236.8,202.7 237.9,201.6 239.0,200.5 240.1,199.4 241.2,198.3 242.2,197.2 243.3,196.1 244.4,194.9 245.5,193.8 246.6,192.6 247.6,191.5 248.7,190.3 249.8,189.1 250.9,187.9 252.0,186.7 253.0,185.5 254.1,184.3 255.2,183.1 256.3,181.9 257.4,180.6 258.4,179.4 259.5,178.1 260.6,176.8 261.7,175.5 262.8,174.2 263.8,172.9 264.9,171.6 266.0,170.3 267.1,168.9 268.2,167.6 269.2,166.2 270.3,164.8 271.4,163.4 272.5,162.0 273.6,160.5 274.6,159.1 275.7,157.6 276.8,156.1 277.9,154.6 279.0,153.1 280.0,151.5 281.1,150.0 282.2,148.4 283.3,146.8 284.4,145.2 285.4,143.5 286.5,141.9 287.6,140.2 288.7,138.4 289.8,136.7 290.8,134.9 291.9,133.1 293.0,131.3 294.1,129.5 295.2,127.6 296.2,125.7 297.3,123.7 298.4,121.8 299.5,119.8 300.6,117.7 301.6,115.7 302.7,113.6 303.8,111.4 304.9,109.2 306.0,107.0 307.0,104.8 308.1,102.5 309.2,100.1 310.3,97.7 311.4,95.3 312.4,92.8 313.5,90.3 314.6,87.7 315.7,85.1 316.8,82.4 317.8,79.6 318.9,76.9 320.0,74.0 321.1,71.1 322.2,68.1 323.2,65.1 324.3,62.0 325.4,58.8 326.5,55.6 327.6,52.3 328.6,48.9 329.7,45.4\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2.4\"/><line x1=\"30\" y1=\"170\" x2=\"610\" y2=\"170\" stroke=\"#334155\" stroke-width=\"1.8\"/><line x1=\"320\" y1=\"20\" x2=\"320\" y2=\"320\" stroke=\"#334155\" stroke-width=\"1.8\"/><polygon points=\"610,170 600,165 600,175\" fill=\"#334155\"/><polygon points=\"320,20 315,30 325,30\" fill=\"#334155\"/><text x=\"596\" y=\"192\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#334155\">t</text><text x=\"330\" y=\"34\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#334155\">y</text><text x=\"472\" y=\"54\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#2563eb\">y = x + 1 + Ce^t</text><text x=\"456\" y=\"286\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#b45309\">y = x (isocline nulle)</text></svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Équation scalaire linéaire d'ordre n",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Équation scalaire normalisée d'ordre n",
+              "content": "Soient $n\\in\\mathbb N^*$ et $a_0,\\dots,a_n\\in\\mathcal C^0(I,\\mathbb K)$ avec $a_n(t)\\neq 0$ pour tout $t\\in I$. Une équation scalaire linéaire d'ordre $n$ est\n$$a_n(t)x^{(n)}(t)+\\cdots+a_1(t)x'(t)+a_0(t)x(t)=d(t),\\qquad (E_{\\mathrm{sc}})$$\noù $d\\in\\mathcal C^0(I,\\mathbb K)$ et $x$ est cherchée de classe $\\mathcal C^n$ sur $I$. Le système associé dans $E=\\mathbb K^n$ s'écrit, avec le vecteur $X=(x,x',\\dots,x^{(n-1)})^{\\mathsf T}$,\n$$X'=A(t)X+B(t),\\quad A(t)=\\begin{pmatrix}0&1&&0\\\\ \\vdots&&\\ddots&\\\\ 0&&&1\\\\ -a_0/a_n&\\cdots&\\cdots&-a_{n-1}/a_n\\end{pmatrix},\\quad B(t)=\\begin{pmatrix}0\\\\ \\vdots\\\\0\\\\ d(t)/a_n(t)\\end{pmatrix}.$$"
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Équivalence avec un système du premier ordre",
+              "content": "L'application $x\\mapsto (x,x',\\dots,x^{(n-1)})$ est une bijection entre les solutions de $(E_{\\mathrm{sc}})$ sur $I$ et les solutions du système $X'=A(t)X+B(t)$. Elle transforme le problème de Cauchy $x(t_0)=x_0,\\dots,x^{(n-1)}(t_0)=x_{n-1}$ en $X(t_0)=(x_0,\\dots,x_{n-1})$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Si $x$ est solution de $(E_{\\mathrm{sc}})$, le vecteur $X$ est de classe $\\mathcal C^1$ et ses $n-1$ premières composantes satisfont $X_i'=X_{i+1}$, tandis que $X_{n-1}'=x^{(n)}=(-a_0x-\\cdots-a_{n-1}x^{(n-1)}+d)/a_n$. Réciproquement, si $X=(x_0,\\dots,x_{n-1})$ est solution du système, on a $x_{i+1}=x_i'$ pour $i\\le n-2$, donc $X=(x,x',\\dots,x^{(n-1)})$ où $x=X_0$, et la dernière équation donne $(E_{\\mathrm{sc}})$. Les conditions initiales se correspondent composante par composante."
+            },
+            {
+              "type": "example",
+              "title": "Équation du second ordre",
+              "statement": "Mettre l'équation $y''+p(t)y'+q(t)y=r(t)$ sous forme d'un système du premier ordre.",
+              "solution": "Avec $X=(y,y')^{\\mathsf T}$ et $A(t)=\\begin{pmatrix}0&1\\\\-q(t)&-p(t)\\end{pmatrix}$, $B(t)=\\begin{pmatrix}0\\\\r(t)\\end{pmatrix}$, on obtient $X'=A(t)X+B(t)$."
+            },
+            {
+              "type": "warning",
+              "title": "Équations non normalisées",
+              "content": "Lorsque le coefficient de la dérivée d'ordre le plus élevé s'annule sur $I$, on ne peut pas appliquer le théorème de Cauchy sur tout $I$ : on travaille séparément sur les intervalles où il ne s'annule pas. Par exemple, $ty'+y=0$ équivaut à $y'=-y/t$ sur $]0,+\\infty[$ comme sur $]-\\infty,0[$, et ses solutions sont $y=C/t$ sur chacun de ces intervalles : aucune solution non nulle ne se prolonge en $0$. De même, l'équation du second ordre $t\\,y''+y'=0$ n'est normalisée que sur $]0,+\\infty[$ et $]-\\infty,0[$ ; sur chacun de ces intervalles, ses solutions sont $y=C_1\\ln|t|+C_2$."
+            },
+            {
+              "type": "example",
+              "title": "Recherche d'une solution développable en série entière",
+              "statement": "Déterminer une solution de $y''+y=0$ développable en série entière, vérifiant $y(0)=1$ et $y'(0)=0$.",
+              "solution": "Cherchons $y(t)=\\sum_{n=0}^{+\\infty}a_nt^n$ sur un intervalle $]-R,R[$ avec $R>0$. Alors $y''(t)=\\sum_{n=0}^{+\\infty}(n+2)(n+1)a_{n+2}t^n$, et l'équation $y''+y=0$ donne, par unicité des coefficients d'une série entière,\n$$(n+2)(n+1)a_{n+2}+a_n=0\\qquad(n\\ge0).$$\nLes conditions initiales donnent $a_0=1$ et $a_1=0$. La récurrence donne $a_{2k+1}=0$ et\n$$a_{2k}=\\frac{(-1)^k}{(2k)!}\\qquad(k\\ge0).$$\nLa série obtenue a un rayon de convergence infini et sa somme est $\\cos t$. Par unicité du problème de Cauchy (Théorème 2), c'est l'unique solution vérifiant les conditions initiales."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Structure des solutions",
+      "intro": "La linéarité de l'équation entraîne à la fois l'existence globale des solutions, la structure vectorielle des solutions homogènes et la description affine des solutions avec second membre.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Théorème de Cauchy linéaire",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Théorème de Cauchy linéaire",
+              "content": "Pour tout $t_0\\in I$ et tout $x_0\\in E$, le problème de Cauchy\n$$x'(t)=a(t)x(t)+b(t),\\qquad x(t_0)=x_0$$\npossède une unique solution définie sur tout l'intervalle $I$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "*Esquisse (démonstration non exigible au programme).* Pour tout segment $J=[\\alpha,\\beta]\\subset I$ contenant $t_0$, les fonctions continues $a$ et $b$ sont bornées sur $J$ : posons $M=\\sup_J\\|a(t)\\|$ et $N=\\sup_J\\|b(t)\\|$. Définissons par récurrence les itérées de Picard\n$$\\varphi_0(t)=x_0,\\qquad \\varphi_{n+1}(t)=x_0+\\int_{t_0}^t\\bigl(a(s)\\varphi_n(s)+b(s)\\bigr)\\,ds.$$\nUne récurrence utilisant $\\|a(s)\\|\\le M$ donne, pour $t\\in J$,\n$$\\|\\varphi_{n+1}(t)-\\varphi_n(t)\\|\\le \\frac{(M|t-t_0|)^n}{(n+1)!}\\bigl(M\\|x_0\\|+N\\bigr)|t-t_0|,$$\ndonc la série de fonctions $\\sum(\\varphi_{n+1}-\\varphi_n)$ converge uniformément sur $J$. Sa somme $\\varphi$ est continue, satisfait l'équation intégrale de la Proposition 1 et donc le problème de Cauchy. Si $x$ et $y$ sont deux solutions sur $J$ coïncidant en $t_0$, alors $z=x-y$ vérifie $\\|z(t)\\|\\le M\\bigl|\\int_{t_0}^t\\|z(s)\\|\\,ds\\bigr|$ ; en itérant cette inégalité on obtient $\\|z(t)\\|\\le M^n|t-t_0|^n\\|z\\|_\\infty/n!$ pour tout $n$, d'où $z=0$. Comme tout point de $I$ appartient à un segment contenu dans $I$ et contenant $t_0$, la solution existe et est unique sur $I$ tout entier."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Cas des équations scalaires d'ordre n",
+              "content": "Pour tout $t_0\\in I$ et tout $(x_0,\\dots,x_{n-1})\\in\\mathbb K^n$, l'équation $(E_{\\mathrm{sc}})$ possède une unique solution $x\\in\\mathcal C^n(I,\\mathbb K)$ telle que $x^{(k)}(t_0)=x_k$ pour $0\\le k\\le n-1$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "D'après la Proposition 2, le problème scalaire équivaut au problème de Cauchy vectoriel $X'=A(t)X+B(t)$, $X(t_0)=(x_0,\\dots,x_{n-1})$, avec $A,B$ continues sur $I$. Le Théorème 1 fournit une unique solution $X\\in\\mathcal C^1(I,\\mathbb K^n)$, et la Proposition 2 donne la solution scalaire correspondante, de classe $\\mathcal C^n$."
+            },
+            {
+              "type": "remark",
+              "title": "Linéarité et existence globale",
+              "content": "L'existence globale sur $I$ est propre au cas linéaire. Pour l'équation non linéaire $y'=y^2$, la solution $y(t)=1/(1-t)$ explose en $t=1$ : le théorème de Cauchy ne garantit pas un intervalle de définition aussi grand que l'intervalle de travail."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Espace des solutions de l'équation homogène",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Structure et dimension de l'espace des solutions homogènes",
+              "content": "L'ensemble $\\mathcal H=\\{x\\in\\mathcal C^1(I,E): x'=a(t)x\\}$ est un sous-espace vectoriel de $\\mathcal C^1(I,E)$. Pour tout $t_0\\in I$, l'application d'évaluation\n$$\\mathrm{ev}_{t_0}:\\mathcal H\\longrightarrow E,\\qquad x\\longmapsto x(t_0)$$\nest un isomorphisme. En particulier, $\\dim\\mathcal H=\\dim E$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "Si $x,y\\in\\mathcal H$ et $\\lambda,\\mu\\in\\mathbb K$, alors $\\lambda x+\\mu y$ est de classe $\\mathcal C^1$ et $(\\lambda x+\\mu y)'=\\lambda a(t)x+\\mu a(t)y=a(t)(\\lambda x+\\mu y)$ : $\\mathcal H$ est un sous-espace vectoriel. L'application $\\mathrm{ev}_{t_0}$ est linéaire. Son noyau est réduit à $\\{0\\}$ car si $x\\in\\mathcal H$ vérifie $x(t_0)=0$, $x$ est solution de l'équation homogène avec donnée initiale nulle, donc $x=0$ par l'unicité du Théorème 1. Elle est surjective car pour tout $x_0\\in E$, le Théorème 1 appliqué à $b=0$ fournit $x\\in\\mathcal H$ telle que $x(t_0)=x_0$. C'est donc un isomorphisme, et $\\dim\\mathcal H=\\dim E$."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Principe d'unicité",
+              "content": "Si deux solutions de la même équation $x'=a(t)x+b(t)$ coïncident en un point de $I$, elles coïncident sur tout $I$. En particulier, une solution de l'équation homogène qui s'annule en un point est identiquement nulle."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "Si $x$ et $y$ sont solutions et $x(t_0)=y(t_0)$, alors $z=x-y$ est solution de l'équation homogène et $z(t_0)=0$. L'injectivité de $\\mathrm{ev}_{t_0}$ établie dans la Proposition 3 donne $z=0$."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Équation homogène scalaire du premier ordre",
+              "content": "Soient $a\\in\\mathcal C^0(I,\\mathbb K)$, $t_0\\in I$ et $y_0\\in\\mathbb K$. L'unique solution de $y'=a(t)y$ vérifiant $y(t_0)=y_0$ est\n$$y(t)=y_0\\exp\\!\\left(\\int_{t_0}^t a(s)\\,ds\\right).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Posons $A(t)=\\int_{t_0}^t a(s)\\,ds$ et $y(t)=y_0e^{A(t)}$. La fonction $A$ est de classe $\\mathcal C^1$ de dérivée $a$, donc $y$ est $\\mathcal C^1$ et $y'=y_0a(t)e^{A(t)}=a(t)y(t)$ ; de plus $y(t_0)=y_0$. L'unicité découle du Théorème 1."
+            },
+            {
+              "type": "example",
+              "title": "Un calcul direct",
+              "statement": "Résoudre $y'=2ty$ sur $\\mathbb R$.",
+              "solution": "Ici $a(t)=2t$ et $A(t)=t^2-t_0^2$, d'où $y(t)=Ce^{t^2}$ avec $C=y(0)\\in\\mathbb R$."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Équations avec second membre et superposition",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Structure affine des solutions avec second membre",
+              "content": "Si $x_p$ est une solution particulière de $(E)$ sur $I$, alors l'ensemble $\\mathcal S$ des solutions de $(E)$ est\n$$\\mathcal S=x_p+\\mathcal H=\\{x_p+h:\\ h\\in\\mathcal H\\}.$$\nEn particulier, deux solutions de $(E)$ diffèrent d'une solution de $(E_0)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "Si $x\\in\\mathcal S$, alors $h=x-x_p$ vérifie $h'=x'-x_p'=a(t)(x-x_p)$ : $h\\in\\mathcal H$. Réciproquement, si $h\\in\\mathcal H$, alors $(x_p+h)'=a(t)x_p+b(t)+a(t)h=a(t)(x_p+h)+b(t)$."
+            },
+            {
+              "type": "method",
+              "title": "Principe de superposition",
+              "content": "L'application qui à une solution associe son second membre est linéaire : si $x_1$ solve $x'=a(t)x+b_1(t)$ et $x_2$ solve $x'=a(t)x+b_2(t)$, alors $\\lambda x_1+\\mu x_2$ solve $x'=a(t)x+\\lambda b_1(t)+\\mu b_2(t)$. Pour résoudre $(E)$ avec $b=b_1+b_2$, on peut donc chercher une solution particulière de chaque équation puis les additionner, et ajouter la solution générale de l'équation homogène."
+            },
+            {
+              "type": "warning",
+              "title": "L'ensemble des solutions n'est pas un espace vectoriel",
+              "content": "Lorsque $b\\ne0$, l'ensemble $\\mathcal S$ des solutions de $(E)$ n'est pas un sous-espace vectoriel : la somme de deux solutions de $y'=a(t)y+b(t)$ vérifie $y'=a(t)y+2b(t)$ et non l'équation initiale, et la fonction nulle n'est pas solution. C'est seulement un espace affine, dirigé par l'espace vectoriel $\\mathcal H$ des solutions de l'équation homogène."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Équation scalaire du premier ordre avec second membre",
+              "content": "Soient $a,b\\in\\mathcal C^0(I,\\mathbb K)$, $t_0\\in I$ et $y_0\\in\\mathbb K$. L'unique solution de $y'=a(t)y+b(t)$ telle que $y(t_0)=y_0$ est\n$$y(t)=e^{A(t)}\\left(y_0+\\int_{t_0}^t b(s)e^{-A(s)}\\,ds\\right),\\qquad A(t)=\\int_{t_0}^t a(u)\\,du.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "La fonction $y$ ainsi définie est de classe $\\mathcal C^1$ et $y(t_0)=y_0$. En dérivant le produit, et en utilisant $A'=a$ et le théorème fondamental du calcul intégral,\n$$y'(t)=a(t)e^{A(t)}\\left(y_0+\\int_{t_0}^t b(s)e^{-A(s)}\\,ds\\right)+e^{A(t)}b(t)e^{-A(t)}=a(t)y(t)+b(t).$$\nL'unicité est celle du Théorème 1."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Équation du premier ordre avec condition initiale",
+              "statement": "Résoudre sur $]0,+\\infty[$ l'équation $y'+\\dfrac{1}{t}y=\\dfrac{1}{t^2}$, puis déterminer la solution vérifiant $y(1)=2$.",
+              "solution": "On écrit $y'=-\\dfrac1t y+\\dfrac{1}{t^2}$, donc $a(t)=-1/t$ et $b(t)=1/t^2$. Avec $t_0=1$, $A(t)=-\\ln t$ et la formule de la Proposition 6 donne\n$$y(t)=\\frac1t\\left(y(1)+\\int_1^t \\frac{1}{s^2}\\,s\\,ds\\right)=\\frac1t\\left(y(1)+\\ln t\\right).$$\nPlus directement, l'équation équivaut à $(ty)'=\\dfrac1t$, d'où $ty=\\ln t+C$ et $y(t)=\\dfrac{\\ln t+C}{t}$. La condition $y(1)=2$ impose $C=2$, donc\n$$y(t)=\\frac{2+\\ln t}{t},\\qquad t>0.$$\nVérification : $y'(t)=\\dfrac{1-2-\\ln t}{t^2}$ et $y'(t)+y(t)/t=-\\dfrac{1+\\ln t}{t^2}+\\dfrac{2+\\ln t}{t^2}=\\dfrac{1}{t^2}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Exponentielle d'endomorphisme et de matrice",
+      "intro": "L'exponentielle d'une matrice prolonge la fonction exponentielle réelle et fournit la solution des systèmes différentiels linéaires homogènes à coefficients constants. Elle est définie par une série absolument convergente dans l'algèbre de dimension finie $\\mathcal L(E)$.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Définition et premières propriétés",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Exponentielle d'un endomorphisme ou d'une matrice",
+              "content": "Pour $a\\in\\mathcal L(E)$, la série $\\sum_{k\\ge 0}a^k/k!$ converge absolument dans $\\mathcal L(E)$ muni d'une norme d'algèbre, car $\\|a^k/k!\\|\\le\\|a\\|^k/k!$ et $\\sum\\|a\\|^k/k!=e^{\\|a\\|}<+\\infty$. On définit l'**exponentielle** de $a$ par\n$$\\exp(a)=\\sum_{k=0}^{+\\infty}\\frac{a^k}{k!}.$$\nPour $A\\in\\mathcal M_n(\\mathbb K)$, identifiée à un endomorphisme de $\\mathbb K^n$, on note de même $\\exp(A)=e^A=\\sum_{k\\ge0}A^k/k!$."
+            },
+            {
+              "type": "proposition",
+              "number": 7,
+              "title": "Propriétés algébriques et majoration",
+              "content": "Pour tous $a,b\\in\\mathcal L(E)$ :\n- $\\exp(a)$ commute avec $a$ et $\\exp(0)=\\mathrm{Id}_E$ ;\n- si $ab=ba$, alors $\\exp(a+b)=\\exp(a)\\exp(b)$ ;\n- $\\exp(a)\\exp(-a)=\\mathrm{Id}_E$, donc $\\exp(a)\\in GL(E)$ d'inverse $\\exp(-a)$ ;\n- $\\|\\exp(a)\\|\\le e^{\\|a\\|}$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 7",
+              "content": "La commutation de $a$ avec $\\exp(a)$ et $\\exp(0)=\\mathrm{Id}_E$ résultent immédiatement de la définition. Si $ab=ba$, la série double $\\sum_{p,q\\ge0}a^pb^q/(p!q!)$ est absolument convergente et l'on peut regrouper les termes par $p+q=n$ : comme $a$ et $b$ commutent, la formule du binôme donne\n$$\\sum_{p+q=n}\\frac{a^pb^q}{p!q!}=\\frac{(a+b)^n}{n!},$$\nd'où $\\exp(a)\\exp(b)=\\exp(a+b)$. En prenant $b=-a$, qui commute avec $a$, on obtient $\\exp(a)\\exp(-a)=\\exp(0)=\\mathrm{Id}_E$. Enfin $\\|\\exp(a)\\|\\le\\sum\\|a\\|^k/k!=e^{\\|a\\|}$."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Matrices diagonales, similitude et spectre",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 8,
+              "title": "Diagonale et matrices semblables",
+              "content": "Soient $A\\in\\mathcal M_n(\\mathbb K)$ et $P\\in GL_n(\\mathbb K)$.\n- Si $A=\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)$, alors $\\exp(A)=\\operatorname{diag}(e^{\\lambda_1},\\dots,e^{\\lambda_n})$.\n- $\\exp(PAP^{-1})=P\\exp(A)P^{-1}$.\nDe façon plus générale, si $u,v\\in\\mathcal L(E)$ sont semblables, $\\exp(u)$ et $\\exp(v)$ le sont par la même matrice de passage."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 8",
+              "content": "Pour une matrice diagonale, $A^k=\\operatorname{diag}(\\lambda_1^k,\\dots,\\lambda_n^k)$ et la série donne la diagonale des exponentielles. Pour la similitude, $(PAP^{-1})^k=PA^kP^{-1}$ pour tout $k\\ge0$ ; en passant à la limite sur les sommes partielles et en utilisant la continuité de $M\\mapsto PMP^{-1}$, il vient $\\exp(PAP^{-1})=P\\exp(A)P^{-1}$."
+            },
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Spectre de l'exponentielle",
+              "content": "Soit $A\\in\\mathcal M_n(\\mathbb C)$. Alors, comptées avec multiplicité,\n$$\\operatorname{Sp}(\\exp(A))=\\{\\,e^\\lambda:\\ \\lambda\\in\\operatorname{Sp}(A)\\,\\}.$$\nSi $A\\in\\mathcal M_n(\\mathbb R)$, le même énoncé vaut pour le spectre complexe de la matrice réelle $\\exp(A)$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "Toute matrice complexe est trigonalisable : il existe $P\\in GL_n(\\mathbb C)$ et $T$ triangulaire supérieure de diagonale $(\\lambda_1,\\dots,\\lambda_n)$ telles que $A=PTP^{-1}$. Les puissances de $T$ restent triangulaires supérieures, de diagonale $\\lambda_i^k$, et la série converge : $\\exp(T)$ est triangulaire supérieure de diagonale $(e^{\\lambda_1},\\dots,e^{\\lambda_n})$ par la Proposition 8. Or $\\exp(A)=P\\exp(T)P^{-1}$ est semblable à $\\exp(T)$, donc a le même spectre. Le cas réel s'obtient en considérant $A$ comme matrice complexe."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Déterminant de l'exponentielle",
+              "content": "Pour tout $A\\in\\mathcal M_n(\\mathbb C)$ (ou $\\mathbb R$),\n$$\\det(\\exp(A))=e^{\\operatorname{tr}(A)}.$$\nEn particulier $\\exp(A)\\in GL_n(\\mathbb C)$ et, si $A$ est réelle, $\\exp(A)\\in GL_n(\\mathbb R)$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "Avec la trigonalisation du Théorème 3, $\\det(\\exp(A))=\\det(\\exp(T))=\\prod_{i=1}^n e^{\\lambda_i}=e^{\\sum\\lambda_i}=e^{\\operatorname{tr}(T)}=e^{\\operatorname{tr}(A)}$ car le déterminant et la trace sont invariants par similitude. Ce déterminant est non nul, donc $\\exp(A)$ est inversible."
+            },
+            {
+              "type": "illustration",
+              "caption": "Action de l'exponentielle complexe sur le spectre d'une matrice.",
+              "description": "Le plan complexe de gauche représente trois valeurs propres $\\lambda$ dans la bande $\\lvert\\operatorname{Im}\\lambda\\rvert<\\pi$ ; le plan de droite représente leurs images $e^\\lambda$. La bande horizontale bleu clair est une bande de largeur $2\\pi$ où l'exponentielle est injective.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"320\" fill=\"#fbfcfe\"/><line x1=\"45\" y1=\"165\" x2=\"285\" y2=\"165\" stroke=\"#334155\" stroke-width=\"1.5\"/><line x1=\"165\" y1=\"45\" x2=\"165\" y2=\"285\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"267\" y=\"185\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#334155\">Re</text><text x=\"173\" y=\"60\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#334155\">Im</text><rect x=\"65\" y=\"65\" width=\"200\" height=\"200\" fill=\"#dbeafe\" opacity=\"0.55\"/><line x1=\"65\" y1=\"65\" x2=\"265\" y2=\"65\" stroke=\"#3b82f6\" stroke-width=\"1.4\" stroke-dasharray=\"5 4\"/><line x1=\"65\" y1=\"265\" x2=\"265\" y2=\"265\" stroke=\"#3b82f6\" stroke-width=\"1.4\" stroke-dasharray=\"5 4\"/><circle cx=\"181.0\" cy=\"136.2\" r=\"5\" fill=\"#dc2626\"/><text x=\"189.0\" y=\"129.2\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#dc2626\">λ</text><circle cx=\"152.2\" cy=\"149.0\" r=\"5\" fill=\"#16a34a\"/><text x=\"160.2\" y=\"142.0\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#16a34a\">λ</text><circle cx=\"171.4\" cy=\"177.8\" r=\"5\" fill=\"#7c3aed\"/><text x=\"179.4\" y=\"170.8\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#7c3aed\">λ</text><text x=\"75\" y=\"32\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#1e3a8a\">Plan des λ</text><path d=\"M 320 165 H 385\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arr)\"/><defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M0,0 L8,4 L0,8 Z\" fill=\"#475569\"/></marker></defs><text x=\"330\" y=\"150\" font-family=\"Georgia, serif\" font-size=\"15\" fill=\"#475569\">z ↦ e^z</text><line x1=\"400\" y1=\"165\" x2=\"620\" y2=\"165\" stroke=\"#334155\" stroke-width=\"1.5\"/><line x1=\"510\" y1=\"45\" x2=\"510\" y2=\"285\" stroke=\"#334155\" stroke-width=\"1.5\"/><circle cx=\"510\" cy=\"165\" r=\"70\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.6\"/><text x=\"602\" y=\"185\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#334155\">Re</text><text x=\"518\" y=\"60\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#334155\">Im</text><circle cx=\"581.7\" cy=\"74.6\" r=\"5\" fill=\"#dc2626\"/><circle cx=\"551.2\" cy=\"142.5\" r=\"5\" fill=\"#16a34a\"/><circle cx=\"588.7\" cy=\"198.3\" r=\"5\" fill=\"#7c3aed\"/><text x=\"430\" y=\"32\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#1e3a8a\">Plan des e^λ</text></svg>"
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Continuité et dérivation",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Continuité de l'exponentielle",
+              "content": "L'application $\\exp:\\mathcal L(E)\\to\\mathcal L(E)$ est continue. Pour tout $a\\in\\mathcal L(E)$, il existe $C>0$ telle que, pour tout $h$ vérifiant $\\|h\\|\\le1$,\n$$\\|\\exp(a+h)-\\exp(a)\\|\\le C\\|h\\|.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "Pour $k\\ge1$, la formule de télescopage\n$$(a+h)^k-a^k=\\sum_{j=0}^{k-1}(a+h)^{k-1-j}ha^j$$\ndonne, si $\\|h\\|\\le1$, $\\|(a+h)^k-a^k\\|\\le k\\|h\\|(\\|a\\|+1)^{k-1}$. En divisant par $k!$ et en sommant,\n$$\\|\\exp(a+h)-\\exp(a)\\|\\le\\|h\\|\\sum_{k=1}^{+\\infty}\\frac{(\\|a\\|+1)^{k-1}}{(k-1)!}=\\|h\\|e^{\\|a\\|+1}.$$\nAinsi $\\exp$ est localement lipschitzienne, donc continue."
+            },
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Dérivation de $t\\mapsto\\exp(ta)$",
+              "content": "Pour $a\\in\\mathcal L(E)$, l'application $t\\mapsto\\exp(ta)$ est de classe $\\mathcal C^1$ sur $\\mathbb R$ et\n$$\\frac{d}{dt}\\exp(ta)=a\\exp(ta)=\\exp(ta)\\,a.$$\nDe même, pour $A\\in\\mathcal M_n(\\mathbb K)$, $\\frac{d}{dt}\\exp(tA)=A\\exp(tA)=\\exp(tA)A$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "Comme $ta$ et $ha$ commutent, la Proposition 7 donne $\\exp((t+h)a)=\\exp(ta)\\exp(ha)$. Or\n$$\\exp(ha)-\\mathrm{Id}_E-ha=\\sum_{k=2}^{+\\infty}\\frac{h^ka^k}{k!}=O(h^2)$$\nquand $h\\to0$, car la norme du reste est majorée par $h^2\\|a\\|^2e^{|h|\\|a\\|}/2$. Ainsi\n$$\\frac{\\exp((t+h)a)-\\exp(ta)}{h}=\\exp(ta)a+\\exp(ta)\\,\\frac{O(h^2)}{h}\\longrightarrow \\exp(ta)a.$$\nComme $a$ commute avec $\\exp(ta)$, on a aussi $\\exp(ta)a=a\\exp(ta)$."
+            },
+            {
+              "type": "example",
+              "title": "Rotation et matrices nilpotentes",
+              "statement": "Calculer $\\exp(tA)$ pour $A=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$ et pour $N=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$.",
+              "solution": "On a $A^2=-I$, donc\n$$\\exp(tA)=\\left(\\sum_{k\\ge0}\\frac{(-1)^kt^{2k}}{(2k)!}\\right)I+\\left(\\sum_{k\\ge0}\\frac{(-1)^kt^{2k+1}}{(2k+1)!}\\right)A=(\\cos t)I+(\\sin t)A=\\begin{pmatrix}\\cos t&-\\sin t\\\\ \\sin t&\\cos t\\end{pmatrix}.$$\nPour $N$, on a $N^2=0$, donc la série s'arrête : $\\exp(tN)=I+tN=\\begin{pmatrix}1&t\\\\0&1\\end{pmatrix}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Systèmes homogènes à coefficients constants",
+      "intro": "Lorsque $a\\in\\mathcal L(E)$ est indépendant de $t$, la solution du problème de Cauchy s'exprime directement à l'aide de l'exponentielle de $a$. La pratique explicite se limite aux deux cas prévus par le programme : $a$ diagonalisable, ou $\\dim E\\le3$.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Résolution par l'exponentielle",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 9,
+              "title": "Solution du système homogène à coefficients constants",
+              "content": "Soient $a\\in\\mathcal L(E)$, $t_0\\in\\mathbb R$ et $x_0\\in E$. L'unique solution sur $\\mathbb R$ du problème de Cauchy\n$$x'(t)=a\\,x(t),\\qquad x(t_0)=x_0$$\nest\n$$x(t)=\\exp\\bigl((t-t_0)a\\bigr)x_0.$$\nSous forme matricielle, la solution de $X'=AX$, $X(t_0)=X_0$ est $X(t)=e^{(t-t_0)A}X_0$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 9",
+              "content": "Posons $x(t)=\\exp((t-t_0)a)x_0$. D'après le Théorème 5, $x$ est $\\mathcal C^1$ et $x'(t)=a\\exp((t-t_0)a)x_0=ax(t)$ ; de plus $x(t_0)=\\exp(0)x_0=x_0$. L'unicité est celle du Théorème 1."
+            },
+            {
+              "type": "example",
+              "title": "Système diagonal",
+              "statement": "Résoudre $X'=\\begin{pmatrix}1&0\\\\0&2\\end{pmatrix}X$ avec $X(0)=\\begin{pmatrix}1\\\\-1\\end{pmatrix}$.",
+              "solution": "L'exponentielle de la matrice diagonale est $\\operatorname{diag}(e^t,e^{2t})$, donc $X(t)=(e^t,-e^{2t})^{\\mathsf T}$. On vérifie $X'(0)=(1,-2)^{\\mathsf T}=AX(0)$."
+            },
+            {
+              "type": "remark",
+              "title": "Matrice fondamentale",
+              "content": "L'application $\\Phi(t)=\\exp(ta)$ vérifie $\\Phi(0)=I_n$, $\\Phi(t+s)=\\Phi(t)\\Phi(s)$ et $\\Phi(t)^{-1}=\\Phi(-t)$. Ses colonnes forment une base de l'espace des solutions du système $X'=AX$ ; toute solution s'écrit $X(t)=\\Phi(t)C$ avec $C\\in\\mathbb K^n$."
+            },
+            {
+              "type": "illustration",
+              "caption": "Portrait de phase du système $x_1'=x_2$, $x_2'=-x_1$.",
+              "description": "Les trajectoires dans le plan $(x_1,x_2)$ sont les cercles centrés à l'origine, parcourus dans le sens trigonométrique. Elles correspondent aux solutions $(x_1(t),x_2(t))=(R\\cos(t+\\varphi),-R\\sin(t+\\varphi))$, c'est-à-dire à une matrice de rotation.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"340\" fill=\"#fbfcfe\"/><defs><marker id=\"ar2\" markerWidth=\"7\" markerHeight=\"7\" refX=\"5\" refY=\"3.5\" orient=\"auto\"><path d=\"M0,0 L7,3.5 L0,7 Z\" fill=\"#475569\"/></marker></defs><circle cx=\"320\" cy=\"170\" r=\"33.6\" fill=\"none\" stroke=\"#60a5fa\" stroke-width=\"2\"/><circle cx=\"320\" cy=\"170\" r=\"63.0\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><circle cx=\"320\" cy=\"170\" r=\"96.6\" fill=\"none\" stroke=\"#60a5fa\" stroke-width=\"2\"/><circle cx=\"320\" cy=\"170\" r=\"130.2\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"/><line x1=\"320\" y1=\"107\" x2=\"336.0\" y2=\"107.0\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#ar2)\"/><line x1=\"383\" y1=\"170\" x2=\"383.0\" y2=\"186.0\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#ar2)\"/><line x1=\"320\" y1=\"233\" x2=\"304.0\" y2=\"233.0\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#ar2)\"/><line x1=\"257\" y1=\"170\" x2=\"257.0\" y2=\"154.0\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#ar2)\"/><line x1=\"320\" y1=\"39.79999999999998\" x2=\"336.0\" y2=\"39.8\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#ar2)\"/><line x1=\"450.20000000000005\" y1=\"170\" x2=\"450.2\" y2=\"186.0\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#ar2)\"/><line x1=\"320\" y1=\"300.20000000000005\" x2=\"304.0\" y2=\"300.2\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#ar2)\"/><line x1=\"189.79999999999998\" y1=\"170\" x2=\"189.8\" y2=\"154.0\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#ar2)\"/><line x1=\"70\" y1=\"170\" x2=\"590\" y2=\"170\" stroke=\"#334155\" stroke-width=\"1.8\"/><line x1=\"320\" y1=\"20\" x2=\"320\" y2=\"320\" stroke=\"#334155\" stroke-width=\"1.8\"/><text x=\"578\" y=\"192\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#334155\">x₁</text><text x=\"330\" y=\"34\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#334155\">x₂</text><text x=\"430\" y=\"58\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#1e3a8a\">x₁' = x₂, x₂' = −x₁</text></svg>"
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Cas d'un endomorphisme diagonalisable",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 10,
+              "title": "Solutions lorsque $a$ est diagonalisable",
+              "content": "On suppose $a\\in\\mathcal L(E)$ diagonalisable, de valeurs propres $\\lambda_1,\\dots,\\lambda_n$ (comptées avec multiplicité) et de base de vecteurs propres $(v_1,\\dots,v_n)$. Les solutions de $x'=ax$ sur $\\mathbb R$ sont exactement les fonctions\n$$x(t)=\\sum_{i=1}^n c_i e^{\\lambda_i t}v_i,\\qquad c_1,\\dots,c_n\\in\\mathbb K.$$\nLa solution vérifiant $x(t_0)=x_0$ correspond aux coefficients $c_i=e^{-\\lambda_i t_0}\\alpha_i$, où les $\\alpha_i$ sont les coordonnées de $x_0$ dans la base $(v_i)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 10",
+              "content": "Si $x(t)=\\sum c_ie^{\\lambda_it}v_i$, alors $x'(t)=\\sum c_i\\lambda_ie^{\\lambda_it}v_i=a\\bigl(\\sum c_ie^{\\lambda_it}v_i\\bigr)=ax(t)$. Réciproquement, si $x$ est solution, on l'écrit dans la base de vecteurs propres : $x(t)=\\sum y_i(t)v_i$. Comme $a$ est linéaire, $x'=ax$ équivaut au système scalaire découplé $y_i'=\\lambda_i y_i$ pour tout $i$. La Proposition 4 donne $y_i(t)=c_ie^{\\lambda_it}$, d'où la forme annoncée ; la condition initiale donne $c_ie^{\\lambda_it_0}=\\alpha_i$."
+            },
+            {
+              "type": "method",
+              "title": "Mise en œuvre pratique",
+              "content": "1. Calculer le polynôme caractéristique de $A$ et ses valeurs propres.\n2. Pour chaque valeur propre $\\lambda$, déterminer une base de $\\ker(A-\\lambda I_n)$ ; si la somme des dimensions vaut $n$, la matrice est diagonalisable.\n3. Écrire $A=PDP^{-1}$ avec $D=\\operatorname{diag}(\\lambda_i)$ et $P$ la matrice des vecteurs propres : $e^{tA}=P\\operatorname{diag}(e^{\\lambda_it})P^{-1}$.\n4. Si $A$ est réelle et possède des valeurs propres complexes conjuguées $\\alpha\\pm i\\beta$, on peut soit travailler dans $\\mathbb C$, soit prendre les parties réelles et imaginaires des solutions complexes pour obtenir une base réelle de l'espace des solutions."
+            },
+            {
+              "type": "example",
+              "title": "Valeurs propres complexes et solutions réelles",
+              "statement": "Résoudre $X'=AX$ sur $\\mathbb R$ pour $A=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$ et $X(0)=\\begin{pmatrix}1\\\\0\\end{pmatrix}$.",
+              "solution": "Les valeurs propres de $A$ sont $\\pm i$, de vecteurs propres associés $(1,-i)^{\\mathsf T}$ et $(1,i)^{\\mathsf T}$. L'exponentielle calculée plus haut donne directement\n$$e^{tA}=\\begin{pmatrix}\\cos t&-\\sin t\\\\ \\sin t&\\cos t\\end{pmatrix},$$\ndonc $X(t)=e^{tA}X(0)=(\\cos t,\\sin t)^{\\mathsf T}$. On vérifie $X(0)=(1,0)^{\\mathsf T}$ et $X'(0)=(0,1)^{\\mathsf T}=AX(0)$."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Dimension au plus 3 et exemples non diagonalisables",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Stratégie en dimension $n\\le3$",
+              "content": "En petite dimension, on détermine les valeurs propres par le polynôme caractéristique. Si $A$ est diagonalisable, on applique la Proposition 10. Si $A$ possède une unique valeur propre $\\lambda$ et n'est pas diagonale, on écrit $A=\\lambda I_n+N$ avec $N$ nilpotente et $N^n=0$ (en dimension $2$, $N^2=0$ ; en dimension $3$, $N^3=0$) ; comme $\\lambda I_n$ et $N$ commutent,\n$$e^{tA}=e^{\\lambda t}e^{tN}=e^{\\lambda t}\\sum_{k=0}^{n-1}\\frac{t^kN^k}{k!}.$$\nEn dimension $2$, on obtient ainsi $e^{tA}=e^{\\lambda t}(I_2+tN)$. En dimension $3$ avec deux valeurs propres distinctes, on peut réduire par blocs ou trigonaliser la matrice."
+            },
+            {
+              "type": "example",
+              "title": "Système $2\\times2$ non diagonalisable",
+              "statement": "Résoudre $X'=AX$ avec $A=\\begin{pmatrix}3&1\\\\-1&1\\end{pmatrix}$ et $X(0)=\\begin{pmatrix}1\\\\0\\end{pmatrix}$.",
+              "solution": "Le polynôme caractéristique est $(3-\\lambda)(1-\\lambda)+1=(\\lambda-2)^2$. La matrice $N=A-2I_2=\\begin{pmatrix}1&1\\\\-1&-1\\end{pmatrix}$ vérifie $N^2=0$. Ainsi\n$$e^{tA}=e^{2t}(I_2+tN)=e^{2t}\\begin{pmatrix}1+t&t\\\\-t&1-t\\end{pmatrix},$$\net la solution est $X(t)=e^{2t}\\begin{pmatrix}1+t\\\\-t\\end{pmatrix}$. On vérifie $X(0)=(1,0)^{\\mathsf T}$ et $X'(0)=(3,-1)^{\\mathsf T}=AX(0)$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Système diagonalisable et condition initiale",
+              "statement": "Résoudre le système $X'=AX$ avec $A=\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$ et $X(0)=\\begin{pmatrix}1\\\\0\\end{pmatrix}$.",
+              "solution": "Les valeurs propres de $A$ sont $3$ (vecteur propre $(1,1)^{\\mathsf T}$) et $-1$ (vecteur propre $(1,-1)^{\\mathsf T}$). On décompose $X(0)=\\frac12(1,1)^{\\mathsf T}+\\frac12(1,-1)^{\\mathsf T}$, donc\n$$X(t)=\\frac12e^{3t}\\begin{pmatrix}1\\\\1\\end{pmatrix}+\\frac12e^{-t}\\begin{pmatrix}1\\\\-1\\end{pmatrix}\n=\\frac12\\begin{pmatrix}e^{3t}+e^{-t}\\\\ e^{3t}-e^{-t}\\end{pmatrix}.$$\nVérification : $X(0)=(1,0)^{\\mathsf T}$ et $X'(0)=\\frac12(3-1,3+1)^{\\mathsf T}=(1,2)^{\\mathsf T}=AX(0)$."
+            },
+            {
+              "type": "warning",
+              "title": "La commutation est indispensable",
+              "content": "L'identité $\\exp(A+B)=\\exp(A)\\exp(B)$ est fausse en général si $AB\\ne BA$. Par exemple, pour $A=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ et $B=\\begin{pmatrix}0&0\\\\1&0\\end{pmatrix}$, on a $AB\\ne BA$ et $\\exp(A+B)\\ne \\exp(A)\\exp(B)$ : le terme d'ordre $1$ coïncide, mais le terme d'ordre $2$ fait apparaître $(A+B)^2/2$ contre $(A^2+2AB+B^2)/2$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Wronskien et variation des constantes",
+      "intro": "Pour une équation scalaire homogène d'ordre $2$ à coefficients variables, l'espace des solutions est de dimension $2$. Le wronskien mesure l'indépendance linéaire de deux solutions, et la méthode de variation des constantes fournit une solution particulière de l'équation avec second membre.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Wronskien d'un couple de solutions",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Wronskien",
+              "content": "Soient $p,q\\in\\mathcal C^0(I,\\mathbb K)$ et $(E_0): y''+p(t)y'+q(t)y=0$. Pour deux solutions $y_1,y_2$ de $(E_0)$, on appelle **wronskien** du couple $(y_1,y_2)$ la fonction\n$$W(t)=\\begin{vmatrix}y_1(t)&y_2(t)\\\\ y_1'(t)&y_2'(t)\\end{vmatrix}=y_1(t)y_2'(t)-y_1'(t)y_2(t).$$"
+            },
+            {
+              "type": "proposition",
+              "number": 11,
+              "title": "Formule de Liouville et caractérisation des bases",
+              "content": "Pour deux solutions $y_1,y_2$ de $(E_0)$, le wronskien est de classe $\\mathcal C^1$ et vérifie\n$$W'(t)=-p(t)W(t),\\qquad\\text{donc}\\qquad W(t)=W(t_0)\\exp\\!\\left(-\\int_{t_0}^t p(s)\\,ds\\right).$$\nEn particulier, ou bien $W$ ne s'annule jamais sur $I$, ou bien $W$ est identiquement nul. Le couple $(y_1,y_2)$ est une base de l'espace $\\mathcal S_0$ des solutions de $(E_0)$ si et seulement si $W(t_0)\\ne0$ pour un $t_0$ (et donc pour tout $t$) dans $I$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 11",
+              "content": "Dérivons $W$ : $W'=y_1'y_2'+y_1y_2''-y_1''y_2-y_1'y_2'=y_1y_2''-y_1''y_2$. Or $y_i''=-p y_i'-q y_i$, donc\n$$W'=y_1(-py_2'-qy_2)-(-py_1'-qy_1)y_2=-p(y_1y_2'-y_1'y_2)=-pW.$$\nLa résolution de cette équation linéaire du premier ordre donne la formule annoncée, et le facteur exponentiel est strictement positif, d'où l'alternative. Enfin, l'application $y\\mapsto (y(t_0),y'(t_0))$ est une bijection linéaire de $\\mathcal S_0$ sur $\\mathbb K^2$ (cas $n=2$ du Théorème 2 et de la Proposition 3). Le déterminant des images de $y_1,y_2$ est précisément $W(t_0)$ : le couple est une base de $\\mathcal S_0$ si et seulement si ces images forment une base de $\\mathbb K^2$, c'est-à-dire $W(t_0)\\ne0$."
+            },
+            {
+              "type": "warning",
+              "title": "Le wronskien seul ne suffit pas pour des fonctions quelconques",
+              "content": "La caractérisation précédente utilise le fait que $y_1,y_2$ sont solutions de la même équation linéaire. Pour deux fonctions $\\mathcal C^1$ quelconques, un wronskien identiquement nul n'entraîne pas la dépendance linéaire : sur $\\mathbb R$, les fonctions $x^2$ et $x|x|$ sont $\\mathcal C^1$ et indépendantes, pourtant $W=x^2\\cdot2|x|-2x\\cdot x|x|=0$."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Variation des constantes",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Variation des constantes pour l'équation d'ordre 2",
+              "content": "Soient $p,q,r\\in\\mathcal C^0(I,\\mathbb K)$, $(y_1,y_2)$ une base de solutions de $y''+p(t)y'+q(t)y=0$ et $W$ leur wronskien. Pour tout $t_0\\in I$, une solution particulière de\n$$y''+p(t)y'+q(t)y=r(t)$$\nest donnée par\n$$y_p(t)=-y_1(t)\\int_{t_0}^t\\frac{y_2(s)r(s)}{W(s)}\\,ds+y_2(t)\\int_{t_0}^t\\frac{y_1(s)r(s)}{W(s)}\\,ds.$$\nLes solutions générales sont $\\lambda y_1+\\mu y_2+y_p$, avec $\\lambda,\\mu\\in\\mathbb K$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "Posons $A(t)=\\displaystyle-\\int_{t_0}^t\\frac{y_2(s)r(s)}{W(s)}\\,ds$ et $B(t)=\\displaystyle\\int_{t_0}^t\\frac{y_1(s)r(s)}{W(s)}\\,ds$, de sorte que $y_p=Ay_1+By_2$. Alors $A'=-y_2r/W$, $B'=y_1r/W$, donc\n$$A'y_1+B'y_2=\\frac{-y_1y_2+y_2y_1}{W}r=0.$$\nAinsi $y_p'=Ay_1'+By_2'$ et\n$$y_p''=Ay_1''+By_2''+A'y_1'+B'y_2'=Ay_1''+By_2''+\\frac{-y_2y_1'+y_1y_2'}{W}r=Ay_1''+By_2''+r.$$\nIl vient\n$$y_p''+py_p'+qy_p=A\\underbrace{(y_1''+py_1'+qy_1)}_{=0}+B\\underbrace{(y_2''+py_2'+qy_2)}_{=0}+r=r.$$\nLa description de toutes les solutions découle de la Proposition 5."
+            },
+            {
+              "type": "method",
+              "title": "Trouver une seconde solution à partir d'une solution connue",
+              "content": "Si $y_1$ est une solution non nulle de $y''+p(t)y'+q(t)y=0$, on cherche $y_2=y_1z$ avec $z$ non constante. En reportant dans l'équation, les termes en $z$ s'annulent puisqu'il s'agit de l'équation vérifiée par $y_1$, et l'on obtient\n$$y_1z''+(2y_1'+py_1)z'=0.$$\nEn posant $w=z'$, on a $w'/w=-2y_1'/y_1-p$, d'où en choisissant la constante égale à $1$ :\n$$w(t)=\\frac{1}{y_1(t)^2}\\exp\\!\\left(-\\int_{t_0}^t p(s)\\,ds\\right),\\qquad z(t)=\\int_{t_0}^t w(u)\\,du.$$\nAlors $W(y_1,y_2)=y_1^2z'=\\exp(-\\int p)\\ne0$, donc $(y_1,y_2)$ est une base."
+            },
+            {
+              "type": "example",
+              "title": "Équation d'Euler simplifiée",
+              "statement": "Résoudre $y''-\\dfrac{2}{t^2}y=0$ sur $]0,+\\infty[$.",
+              "solution": "Ici $p=0$ et $q=-2/t^2$. La fonction $y_1(t)=t^2$ est solution. La méthode précédente donne $w(t)=1/y_1(t)^2=t^{-4}$, donc $z(t)=-\\frac{1}{3}t^{-3}$, et $y_2(t)=y_1(t)z(t)=-\\frac{1}{3t}$ est une seconde solution. Ainsi les solutions sont\n$$y(t)=C_1t^2+\\frac{C_2}{t},\\qquad C_1,C_2\\in\\mathbb K.$$"
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Variation des constantes avec condition initiale",
+              "statement": "Résoudre sur $]-\\pi/2,\\pi/2[$ l'équation $y''+y=\\dfrac{1}{\\cos t}$, puis déterminer la solution vérifiant $y(0)=1$ et $y'(0)=0$.",
+              "solution": "Une base de solutions de $y''+y=0$ est $y_1=\\cos$, $y_2=\\sin$, de wronskien $W=\\cos^2+\\sin^2=1$. Le Théorème 6 donne\n$$y_p(t)=-\\cos t\\int_0^t\\frac{\\sin s}{\\cos s}\\,ds+\\sin t\\int_0^t\\frac{\\cos s}{\\cos s}\\,ds\n=\\cos t\\ln(\\cos t)+t\\sin t.$$\nLes solutions générales sur $]-\\pi/2,\\pi/2[$ sont donc\n$$y(t)=C\\cos t+D\\sin t+\\cos t\\ln(\\cos t)+t\\sin t.$$\nEn $t=0$, $y(0)=C$, donc $C=1$. De plus $y_p'(t)=-\\sin t\\ln(\\cos t)+t\\cos t$ (les termes en $\\sin t$ se compensent), et la dérivée de $C\\cos t+D\\sin t$ en $0$ vaut $D$. Ainsi $y'(0)=D=0$, et la solution cherchée est\n$$y(t)=\\cos t\\bigl(1+\\ln(\\cos t)\\bigr)+t\\sin t.$$\nVérification directe : $y'(t)=-\\sin t\\ln(\\cos t)+t\\cos t$ et $y''(t)=-\\cos t\\ln(\\cos t)+\\sin t\\tan t+\\cos t-t\\sin t$, d'où $y''+y=\\sin^2t/\\cos t+\\cos t=1/\\cos t$, avec $y(0)=1$ et $y'(0)=0$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Méthodes et exercices de synthèse",
+      "intro": "Cette dernière partie propose un bilan méthodologique et des exercices combinant plusieurs notions du chapitre.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Bilan méthodologique",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Choisir une méthode de résolution",
+              "content": "- **Équation scalaire du premier ordre** $y'=a(t)y+b(t)$ : appliquer directement la formule de la Proposition 6, ou intégrer le facteur intégrant $e^{-A(t)}$.\n- **Système homogène à coefficients constants** $X'=AX$ : calculer les valeurs propres. Si $A$ est diagonalisable, utiliser la Proposition 10. Si $\\dim\\le3$, que $A$ ait une unique valeur propre (décomposer $A=\\lambda I+N$ avec $N$ nilpotente) ou plusieurs valeurs propres (travailler par blocs ou trigonaliser), on se ramène à des blocs de taille au plus $3$ et à la formule $e^{tA}=e^{\\lambda t}\\sum_{k=0}^{n-1}t^kN^k/k!$.\n- **Équation scalaire homogène d'ordre 2 à coefficients variables** : chercher une solution évidente $y_1$, puis une seconde par la méthode de réduction de l'ordre ou le wronskien.\n- **Équation scalaire d'ordre 2 avec second membre** : trouver une base $(y_1,y_2)$ de l'équation homogène, puis appliquer la variation des constantes du Théorème 6.\n- **Problème de Cauchy** : ne jamais oublier de déterminer les constantes à l'aide des conditions initiales, et vérifier le domaine de validité lorsque l'équation n'est pas normalisée."
+            },
+            {
+              "type": "remark",
+              "title": "Périmètre du programme",
+              "content": "Le programme n'a pas pour objectif la pratique de la résolution explicite des systèmes linéaires à coefficients constants en dimension quelconque : on se limite à une matrice diagonalisable ou à une dimension inférieure ou égale à $3$. Pour une matrice non diagonalisable de taille $3$, on peut écrire $A=D+N$ avec $D$ diagonalisable, $N$ nilpotente et $DN=ND$, puis utiliser $e^{tA}=e^{tD}e^{tN}$, mais une résolution systématique est hors objectif."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Exercices de synthèse",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 4",
+              "number": 4,
+              "title": "Équation du second ordre avec second membre constant",
+              "statement": "Résoudre sur $\\mathbb R$ l'équation $y''-3y'+2y=e^{3t}$, puis déterminer la solution vérifiant $y(0)=1$ et $y'(0)=1$.",
+              "solution": "L'équation homogène a pour polynôme caractéristique $r^2-3r+2=(r-1)(r-2)$, donc une base de solutions est $(e^t,e^{2t})$. Cherchons une solution particulière de la forme $y_p=Ae^{3t}$ : on obtient $(9-9+2)Ae^{3t}=2Ae^{3t}=e^{3t}$, d'où $A=1/2$. Les solutions générales sont donc\n$$y(t)=C_1e^t+C_2e^{2t}+\\frac12e^{3t}.$$\nLes conditions initiales donnent $C_1+C_2+\\frac12=1$ et $C_1+2C_2+\\frac32=1$, soit $C_1+C_2=\\frac12$ et $C_1+2C_2=-\\frac12$. On en déduit $C_2=-1$ et $C_1=\\frac32$. Ainsi\n$$y(t)=\\frac32e^t-e^{2t}+\\frac12e^{3t}.$$\nVérification : $y(0)=\\frac32-1+\\frac12=1$, $y'(0)=\\frac32-2+\\frac32=1$, et $y''-3y'+2y=e^{3t}$ par construction."
+            },
+            {
+              "type": "illustration",
+              "caption": "Solutions fondamentales de l'équation $y''+y=0$ et combinaison linéaire.",
+              "description": "Le graphique trace sur $[-2\\pi,2\\pi]$ les courbes $y=\\cos t$ (bleu), $y=\\sin t$ (vert) et une combinaison linéaire $y=\\cos t+0{,}5\\sin t$ (rouge). Les deux premières forment une base de l'espace des solutions, de dimension $2$.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\"><rect x=\"0\" y=\"0\" width=\"640\" height=\"320\" fill=\"#fbfcfe\"/><line x1=\"44\" y1=\"22\" x2=\"44\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"90\" y1=\"22\" x2=\"90\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"136\" y1=\"22\" x2=\"136\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"182\" y1=\"22\" x2=\"182\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"228\" y1=\"22\" x2=\"228\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"274\" y1=\"22\" x2=\"274\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"320\" y1=\"22\" x2=\"320\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"366\" y1=\"22\" x2=\"366\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"412\" y1=\"22\" x2=\"412\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"458\" y1=\"22\" x2=\"458\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"504\" y1=\"22\" x2=\"504\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"550\" y1=\"22\" x2=\"550\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"596\" y1=\"22\" x2=\"596\" y2=\"298\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"36\" y1=\"256\" x2=\"604\" y2=\"256\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"36\" y1=\"208\" x2=\"604\" y2=\"208\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"36\" y1=\"160\" x2=\"604\" y2=\"160\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"36\" y1=\"112\" x2=\"604\" y2=\"112\" stroke=\"#e8edf4\" stroke-width=\"1\"/><line x1=\"36\" y1=\"64\" x2=\"604\" y2=\"64\" stroke=\"#e8edf4\" stroke-width=\"1\"/><polyline points=\"81.2,64.0 82.6,64.1 83.9,64.2 85.2,64.5 86.5,64.9 87.9,65.5 89.2,66.1 90.5,66.9 91.9,67.7 93.2,68.7 94.5,69.8 95.8,71.0 97.2,72.3 98.5,73.7 99.8,75.2 101.1,76.9 102.5,78.6 103.8,80.4 105.1,82.3 106.4,84.4 107.8,86.5 109.1,88.7 110.4,90.9 111.7,93.3 113.1,95.8 114.4,98.3 115.7,100.9 117.1,103.6 118.4,106.3 119.7,109.1 121.0,112.0 122.4,114.9 123.7,117.9 125.0,121.0 126.3,124.0 127.7,127.2 129.0,130.3 130.3,133.5 131.6,136.8 133.0,140.0 134.3,143.3 135.6,146.6 136.9,150.0 138.3,153.3 139.6,156.6 140.9,160.0 142.3,163.4 143.6,166.7 144.9,170.0 146.2,173.4 147.6,176.7 148.9,180.0 150.2,183.2 151.5,186.5 152.9,189.7 154.2,192.8 155.5,196.0 156.8,199.0 158.2,202.1 159.5,205.1 160.8,208.0 162.2,210.9 163.5,213.7 164.8,216.4 166.1,219.1 167.5,221.7 168.8,224.2 170.1,226.7 171.4,229.1 172.8,231.3 174.1,233.5 175.4,235.6 176.7,237.7 178.1,239.6 179.4,241.4 180.7,243.1 182.0,244.8 183.4,246.3 184.7,247.7 186.0,249.0 187.4,250.2 188.7,251.3 190.0,252.3 191.3,253.1 192.7,253.9 194.0,254.5 195.3,255.1 196.6,255.5 198.0,255.8 199.3,255.9 200.6,256.0 201.9,255.9 203.3,255.8 204.6,255.5 205.9,255.1 207.3,254.5 208.6,253.9 209.9,253.1 211.2,252.3 212.6,251.3 213.9,250.2 215.2,249.0 216.5,247.7 217.9,246.3 219.2,244.8 220.5,243.1 221.8,241.4 223.2,239.6 224.5,237.7 225.8,235.6 227.1,233.5 228.5,231.3 229.8,229.1 231.1,226.7 232.5,224.2 233.8,221.7 235.1,219.1 236.4,216.4 237.8,213.7 239.1,210.9 240.4,208.0 241.7,205.1 243.1,202.1 244.4,199.0 245.7,196.0 247.0,192.8 248.4,189.7 249.7,186.5 251.0,183.2 252.4,180.0 253.7,176.7 255.0,173.4 256.3,170.0 257.7,166.7 259.0,163.4 260.3,160.0 261.6,156.6 263.0,153.3 264.3,150.0 265.6,146.6 266.9,143.3 268.3,140.0 269.6,136.8 270.9,133.5 272.2,130.3 273.6,127.2 274.9,124.0 276.2,121.0 277.6,117.9 278.9,114.9 280.2,112.0 281.5,109.1 282.9,106.3 284.2,103.6 285.5,100.9 286.8,98.3 288.2,95.8 289.5,93.3 290.8,90.9 292.1,88.7 293.5,86.5 294.8,84.4 296.1,82.3 297.5,80.4 298.8,78.6 300.1,76.9 301.4,75.2 302.8,73.7 304.1,72.3 305.4,71.0 306.7,69.8 308.1,68.7 309.4,67.7 310.7,66.9 312.0,66.1 313.4,65.5 314.7,64.9 316.0,64.5 317.3,64.2 318.7,64.1 320.0,64.0 321.3,64.1 322.7,64.2 324.0,64.5 325.3,64.9 326.6,65.5 328.0,66.1 329.3,66.9 330.6,67.7 331.9,68.7 333.3,69.8 334.6,71.0 335.9,72.3 337.2,73.7 338.6,75.2 339.9,76.9 341.2,78.6 342.5,80.4 343.9,82.3 345.2,84.4 346.5,86.5 347.9,88.7 349.2,90.9 350.5,93.3 351.8,95.8 353.2,98.3 354.5,100.9 355.8,103.6 357.1,106.3 358.5,109.1 359.8,112.0 361.1,114.9 362.4,117.9 363.8,121.0 365.1,124.0 366.4,127.2 367.8,130.3 369.1,133.5 370.4,136.8 371.7,140.0 373.1,143.3 374.4,146.6 375.7,150.0 377.0,153.3 378.4,156.6 379.7,160.0 381.0,163.4 382.3,166.7 383.7,170.0 385.0,173.4 386.3,176.7 387.6,180.0 389.0,183.2 390.3,186.5 391.6,189.7 393.0,192.8 394.3,196.0 395.6,199.0 396.9,202.1 398.3,205.1 399.6,208.0 400.9,210.9 402.2,213.7 403.6,216.4 404.9,219.1 406.2,221.7 407.5,224.2 408.9,226.7 410.2,229.1 411.5,231.3 412.9,233.5 414.2,235.6 415.5,237.7 416.8,239.6 418.2,241.4 419.5,243.1 420.8,244.8 422.1,246.3 423.5,247.7 424.8,249.0 426.1,250.2 427.4,251.3 428.8,252.3 430.1,253.1 431.4,253.9 432.7,254.5 434.1,255.1 435.4,255.5 436.7,255.8 438.1,255.9 439.4,256.0 440.7,255.9 442.0,255.8 443.4,255.5 444.7,255.1 446.0,254.5 447.3,253.9 448.7,253.1 450.0,252.3 451.3,251.3 452.6,250.2 454.0,249.0 455.3,247.7 456.6,246.3 458.0,244.8 459.3,243.1 460.6,241.4 461.9,239.6 463.3,237.7 464.6,235.6 465.9,233.5 467.2,231.3 468.6,229.1 469.9,226.7 471.2,224.2 472.5,221.7 473.9,219.1 475.2,216.4 476.5,213.7 477.8,210.9 479.2,208.0 480.5,205.1 481.8,202.1 483.2,199.0 484.5,196.0 485.8,192.8 487.1,189.7 488.5,186.5 489.8,183.2 491.1,180.0 492.4,176.7 493.8,173.4 495.1,170.0 496.4,166.7 497.7,163.4 499.1,160.0 500.4,156.6 501.7,153.3 503.1,150.0 504.4,146.6 505.7,143.3 507.0,140.0 508.4,136.8 509.7,133.5 511.0,130.3 512.3,127.2 513.7,124.0 515.0,121.0 516.3,117.9 517.6,114.9 519.0,112.0 520.3,109.1 521.6,106.3 522.9,103.6 524.3,100.9 525.6,98.3 526.9,95.8 528.3,93.3 529.6,90.9 530.9,88.7 532.2,86.5 533.6,84.4 534.9,82.3 536.2,80.4 537.5,78.6 538.9,76.9 540.2,75.2 541.5,73.7 542.8,72.3 544.2,71.0 545.5,69.8 546.8,68.7 548.1,67.7 549.5,66.9 550.8,66.1 552.1,65.5 553.5,64.9 554.8,64.5 556.1,64.2 557.4,64.1 558.8,64.0\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.6\"/><polyline points=\"81.2,160.0 82.6,156.6 83.9,153.3 85.2,150.0 86.5,146.6 87.9,143.3 89.2,140.0 90.5,136.8 91.9,133.5 93.2,130.3 94.5,127.2 95.8,124.0 97.2,121.0 98.5,117.9 99.8,114.9 101.1,112.0 102.5,109.1 103.8,106.3 105.1,103.6 106.4,100.9 107.8,98.3 109.1,95.8 110.4,93.3 111.7,90.9 113.1,88.7 114.4,86.5 115.7,84.4 117.1,82.3 118.4,80.4 119.7,78.6 121.0,76.9 122.4,75.2 123.7,73.7 125.0,72.3 126.3,71.0 127.7,69.8 129.0,68.7 130.3,67.7 131.6,66.9 133.0,66.1 134.3,65.5 135.6,64.9 136.9,64.5 138.3,64.2 139.6,64.1 140.9,64.0 142.3,64.1 143.6,64.2 144.9,64.5 146.2,64.9 147.6,65.5 148.9,66.1 150.2,66.9 151.5,67.7 152.9,68.7 154.2,69.8 155.5,71.0 156.8,72.3 158.2,73.7 159.5,75.2 160.8,76.9 162.2,78.6 163.5,80.4 164.8,82.3 166.1,84.4 167.5,86.5 168.8,88.7 170.1,90.9 171.4,93.3 172.8,95.8 174.1,98.3 175.4,100.9 176.7,103.6 178.1,106.3 179.4,109.1 180.7,112.0 182.0,114.9 183.4,117.9 184.7,121.0 186.0,124.0 187.4,127.2 188.7,130.3 190.0,133.5 191.3,136.8 192.7,140.0 194.0,143.3 195.3,146.6 196.6,150.0 198.0,153.3 199.3,156.6 200.6,160.0 201.9,163.4 203.3,166.7 204.6,170.0 205.9,173.4 207.3,176.7 208.6,180.0 209.9,183.2 211.2,186.5 212.6,189.7 213.9,192.8 215.2,196.0 216.5,199.0 217.9,202.1 219.2,205.1 220.5,208.0 221.8,210.9 223.2,213.7 224.5,216.4 225.8,219.1 227.1,221.7 228.5,224.2 229.8,226.7 231.1,229.1 232.5,231.3 233.8,233.5 235.1,235.6 236.4,237.7 237.8,239.6 239.1,241.4 240.4,243.1 241.7,244.8 243.1,246.3 244.4,247.7 245.7,249.0 247.0,250.2 248.4,251.3 249.7,252.3 251.0,253.1 252.4,253.9 253.7,254.5 255.0,255.1 256.3,255.5 257.7,255.8 259.0,255.9 260.3,256.0 261.6,255.9 263.0,255.8 264.3,255.5 265.6,255.1 266.9,254.5 268.3,253.9 269.6,253.1 270.9,252.3 272.2,251.3 273.6,250.2 274.9,249.0 276.2,247.7 277.6,246.3 278.9,244.8 280.2,243.1 281.5,241.4 282.9,239.6 284.2,237.7 285.5,235.6 286.8,233.5 288.2,231.3 289.5,229.1 290.8,226.7 292.1,224.2 293.5,221.7 294.8,219.1 296.1,216.4 297.5,213.7 298.8,210.9 300.1,208.0 301.4,205.1 302.8,202.1 304.1,199.0 305.4,196.0 306.7,192.8 308.1,189.7 309.4,186.5 310.7,183.2 312.0,180.0 313.4,176.7 314.7,173.4 316.0,170.0 317.3,166.7 318.7,163.4 320.0,160.0 321.3,156.6 322.7,153.3 324.0,150.0 325.3,146.6 326.6,143.3 328.0,140.0 329.3,136.8 330.6,133.5 331.9,130.3 333.3,127.2 334.6,124.0 335.9,121.0 337.2,117.9 338.6,114.9 339.9,112.0 341.2,109.1 342.5,106.3 343.9,103.6 345.2,100.9 346.5,98.3 347.9,95.8 349.2,93.3 350.5,90.9 351.8,88.7 353.2,86.5 354.5,84.4 355.8,82.3 357.1,80.4 358.5,78.6 359.8,76.9 361.1,75.2 362.4,73.7 363.8,72.3 365.1,71.0 366.4,69.8 367.8,68.7 369.1,67.7 370.4,66.9 371.7,66.1 373.1,65.5 374.4,64.9 375.7,64.5 377.0,64.2 378.4,64.1 379.7,64.0 381.0,64.1 382.3,64.2 383.7,64.5 385.0,64.9 386.3,65.5 387.6,66.1 389.0,66.9 390.3,67.7 391.6,68.7 393.0,69.8 394.3,71.0 395.6,72.3 396.9,73.7 398.3,75.2 399.6,76.9 400.9,78.6 402.2,80.4 403.6,82.3 404.9,84.4 406.2,86.5 407.5,88.7 408.9,90.9 410.2,93.3 411.5,95.8 412.9,98.3 414.2,100.9 415.5,103.6 416.8,106.3 418.2,109.1 419.5,112.0 420.8,114.9 422.1,117.9 423.5,121.0 424.8,124.0 426.1,127.2 427.4,130.3 428.8,133.5 430.1,136.8 431.4,140.0 432.7,143.3 434.1,146.6 435.4,150.0 436.7,153.3 438.1,156.6 439.4,160.0 440.7,163.4 442.0,166.7 443.4,170.0 444.7,173.4 446.0,176.7 447.3,180.0 448.7,183.2 450.0,186.5 451.3,189.7 452.6,192.8 454.0,196.0 455.3,199.0 456.6,202.1 458.0,205.1 459.3,208.0 460.6,210.9 461.9,213.7 463.3,216.4 464.6,219.1 465.9,221.7 467.2,224.2 468.6,226.7 469.9,229.1 471.2,231.3 472.5,233.5 473.9,235.6 475.2,237.7 476.5,239.6 477.8,241.4 479.2,243.1 480.5,244.8 481.8,246.3 483.2,247.7 484.5,249.0 485.8,250.2 487.1,251.3 488.5,252.3 489.8,253.1 491.1,253.9 492.4,254.5 493.8,255.1 495.1,255.5 496.4,255.8 497.7,255.9 499.1,256.0 500.4,255.9 501.7,255.8 503.1,255.5 504.4,255.1 505.7,254.5 507.0,253.9 508.4,253.1 509.7,252.3 511.0,251.3 512.3,250.2 513.7,249.0 515.0,247.7 516.3,246.3 517.6,244.8 519.0,243.1 520.3,241.4 521.6,239.6 522.9,237.7 524.3,235.6 525.6,233.5 526.9,231.3 528.3,229.1 529.6,226.7 530.9,224.2 532.2,221.7 533.6,219.1 534.9,216.4 536.2,213.7 537.5,210.9 538.9,208.0 540.2,205.1 541.5,202.1 542.8,199.0 544.2,196.0 545.5,192.8 546.8,189.7 548.1,186.5 549.5,183.2 550.8,180.0 552.1,176.7 553.5,173.4 554.8,170.0 556.1,166.7 557.4,163.4 558.8,160.0\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"2.6\"/><polyline points=\"81.2,64.0 82.6,62.4 83.9,60.9 85.2,59.5 86.5,58.3 87.9,57.1 89.2,56.1 90.5,55.2 91.9,54.5 93.2,53.9 94.5,53.4 95.8,53.0 97.2,52.8 98.5,52.7 99.8,52.7 101.1,52.9 102.5,53.2 103.8,53.6 105.1,54.1 106.4,54.8 107.8,55.6 109.1,56.5 110.4,57.6 111.7,58.8 113.1,60.1 114.4,61.5 115.7,63.1 117.1,64.7 118.4,66.5 119.7,68.4 121.0,70.4 122.4,72.5 123.7,74.8 125.0,77.1 126.3,79.5 127.7,82.1 129.0,84.7 130.3,87.4 131.6,90.2 133.0,93.1 134.3,96.1 135.6,99.1 136.9,102.2 138.3,105.4 139.6,108.7 140.9,112.0 142.3,115.4 143.6,118.8 144.9,122.3 146.2,125.8 147.6,129.4 148.9,133.0 150.2,136.7 151.5,140.3 152.9,144.0 154.2,147.7 155.5,151.5 156.8,155.2 158.2,158.9 159.5,162.7 160.8,166.4 162.2,170.2 163.5,173.9 164.8,177.6 166.1,181.3 167.5,184.9 168.8,188.6 170.1,192.2 171.4,195.7 172.8,199.2 174.1,202.7 175.4,206.1 176.7,209.5 178.1,212.7 179.4,216.0 180.7,219.1 182.0,222.2 183.4,225.2 184.7,228.2 186.0,231.0 187.4,233.8 188.7,236.5 190.0,239.1 191.3,241.5 192.7,243.9 194.0,246.2 195.3,248.4 196.6,250.5 198.0,252.4 199.3,254.3 200.6,256.0 201.9,257.6 203.3,259.1 204.6,260.5 205.9,261.7 207.3,262.9 208.6,263.9 209.9,264.8 211.2,265.5 212.6,266.1 213.9,266.6 215.2,267.0 216.5,267.2 217.9,267.3 219.2,267.3 220.5,267.1 221.8,266.8 223.2,266.4 224.5,265.9 225.8,265.2 227.1,264.4 228.5,263.5 229.8,262.4 231.1,261.2 232.5,259.9 233.8,258.5 235.1,256.9 236.4,255.3 237.8,253.5 239.1,251.6 240.4,249.6 241.7,247.5 243.1,245.2 244.4,242.9 245.7,240.5 247.0,237.9 248.4,235.3 249.7,232.6 251.0,229.8 252.4,226.9 253.7,223.9 255.0,220.9 256.3,217.8 257.7,214.6 259.0,211.3 260.3,208.0 261.6,204.6 263.0,201.2 264.3,197.7 265.6,194.2 266.9,190.6 268.3,187.0 269.6,183.3 270.9,179.7 272.2,176.0 273.6,172.3 274.9,168.5 276.2,164.8 277.6,161.1 278.9,157.3 280.2,153.6 281.5,149.8 282.9,146.1 284.2,142.4 285.5,138.7 286.8,135.1 288.2,131.4 289.5,127.8 290.8,124.3 292.1,120.8 293.5,117.3 294.8,113.9 296.1,110.5 297.5,107.3 298.8,104.0 300.1,100.9 301.4,97.8 302.8,94.8 304.1,91.8 305.4,89.0 306.7,86.2 308.1,83.5 309.4,80.9 310.7,78.5 312.0,76.1 313.4,73.8 314.7,71.6 316.0,69.5 317.3,67.6 318.7,65.7 320.0,64.0 321.3,62.4 322.7,60.9 324.0,59.5 325.3,58.3 326.6,57.1 328.0,56.1 329.3,55.2 330.6,54.5 331.9,53.9 333.3,53.4 334.6,53.0 335.9,52.8 337.2,52.7 338.6,52.7 339.9,52.9 341.2,53.2 342.5,53.6 343.9,54.1 345.2,54.8 346.5,55.6 347.9,56.5 349.2,57.6 350.5,58.8 351.8,60.1 353.2,61.5 354.5,63.1 355.8,64.7 357.1,66.5 358.5,68.4 359.8,70.4 361.1,72.5 362.4,74.8 363.8,77.1 365.1,79.5 366.4,82.1 367.8,84.7 369.1,87.4 370.4,90.2 371.7,93.1 373.1,96.1 374.4,99.1 375.7,102.2 377.0,105.4 378.4,108.7 379.7,112.0 381.0,115.4 382.3,118.8 383.7,122.3 385.0,125.8 386.3,129.4 387.6,133.0 389.0,136.7 390.3,140.3 391.6,144.0 393.0,147.7 394.3,151.5 395.6,155.2 396.9,158.9 398.3,162.7 399.6,166.4 400.9,170.2 402.2,173.9 403.6,177.6 404.9,181.3 406.2,184.9 407.5,188.6 408.9,192.2 410.2,195.7 411.5,199.2 412.9,202.7 414.2,206.1 415.5,209.5 416.8,212.7 418.2,216.0 419.5,219.1 420.8,222.2 422.1,225.2 423.5,228.2 424.8,231.0 426.1,233.8 427.4,236.5 428.8,239.1 430.1,241.5 431.4,243.9 432.7,246.2 434.1,248.4 435.4,250.5 436.7,252.4 438.1,254.3 439.4,256.0 440.7,257.6 442.0,259.1 443.4,260.5 444.7,261.7 446.0,262.9 447.3,263.9 448.7,264.8 450.0,265.5 451.3,266.1 452.6,266.6 454.0,267.0 455.3,267.2 456.6,267.3 458.0,267.3 459.3,267.1 460.6,266.8 461.9,266.4 463.3,265.9 464.6,265.2 465.9,264.4 467.2,263.5 468.6,262.4 469.9,261.2 471.2,259.9 472.5,258.5 473.9,256.9 475.2,255.3 476.5,253.5 477.8,251.6 479.2,249.6 480.5,247.5 481.8,245.2 483.2,242.9 484.5,240.5 485.8,237.9 487.1,235.3 488.5,232.6 489.8,229.8 491.1,226.9 492.4,223.9 493.8,220.9 495.1,217.8 496.4,214.6 497.7,211.3 499.1,208.0 500.4,204.6 501.7,201.2 503.1,197.7 504.4,194.2 505.7,190.6 507.0,187.0 508.4,183.3 509.7,179.7 511.0,176.0 512.3,172.3 513.7,168.5 515.0,164.8 516.3,161.1 517.6,157.3 519.0,153.6 520.3,149.8 521.6,146.1 522.9,142.4 524.3,138.7 525.6,135.1 526.9,131.4 528.3,127.8 529.6,124.3 530.9,120.8 532.2,117.3 533.6,113.9 534.9,110.5 536.2,107.3 537.5,104.0 538.9,100.9 540.2,97.8 541.5,94.8 542.8,91.8 544.2,89.0 545.5,86.2 546.8,83.5 548.1,80.9 549.5,78.5 550.8,76.1 552.1,73.8 553.5,71.6 554.8,69.5 556.1,67.6 557.4,65.7 558.8,64.0\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"1.9\"/><line x1=\"30\" y1=\"160\" x2=\"610\" y2=\"160\" stroke=\"#334155\" stroke-width=\"1.8\"/><line x1=\"320\" y1=\"20\" x2=\"320\" y2=\"300\" stroke=\"#334155\" stroke-width=\"1.8\"/><text x=\"588\" y=\"182\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#334155\">t</text><text x=\"330\" y=\"34\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#334155\">y</text><text x=\"64\" y=\"42\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#2563eb\">cos t</text><text x=\"216\" y=\"42\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#16a34a\">sin t</text><text x=\"400\" y=\"42\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#dc2626\">cos t + 0,5 sin t</text><line x1=\"81.23895832717574\" y1=\"155\" x2=\"81.23895832717574\" y2=\"165\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"73.23895832717574\" y=\"180\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#475569\">−2π</text><line x1=\"200.61947916358787\" y1=\"155\" x2=\"200.61947916358787\" y2=\"165\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"192.61947916358787\" y=\"180\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#475569\">−1π</text><line x1=\"439.38052083641213\" y1=\"155\" x2=\"439.38052083641213\" y2=\"165\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"431.38052083641213\" y=\"180\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#475569\">1π</text><line x1=\"558.7610416728243\" y1=\"155\" x2=\"558.7610416728243\" y2=\"165\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"550.7610416728243\" y=\"180\" font-family=\"Georgia, serif\" font-size=\"12\" fill=\"#475569\">2π</text></svg>"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

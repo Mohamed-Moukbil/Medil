@@ -1,0 +1,535 @@
+{
+  "introduction": "La réduction d'un endomorphisme consiste à chercher une base de l'espace vectoriel dans laquelle sa matrice possède une forme aussi simple que possible, en particulier diagonale ou triangulaire. Avant d'aborder la diagonalisation et la trigonalisation, il faut disposer d'un vocabulaire solide : sommes directes, projecteurs associés, bases adaptées, sous-espaces stables et endomorphismes induits. Ce chapitre introduit ensuite les éléments propres — valeurs propres, vecteurs propres, sous-espaces propres et spectre — puis le polynôme caractéristique $\\chi_u(X)=\\det(X\\mathrm{Id}_E-u)$, outil algébrique qui contient l'essentiel de l'information spectrale. On établit la finitude du spectre, la majoration de la dimension d'un sous-espace propre par la multiplicité de la valeur propre, et de nombreux critères qui seront exploités dans le chapitre suivant. Toute cette partie est traitée sur un sous-corps $\\mathbb{K}$ de $\\mathbb{C}$, en pratique $\\mathbb{R}$ ou $\\mathbb{C}$.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Compléments d'algèbre linéaire",
+      "intro": "Les notions de somme directe, de projecteur et de matrice par blocs sont les outils géométriques et matriciels indispensables à la réduction. On en rappelle les définitions et on démontre les critères utiles.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Sommes directes de sous-espaces vectoriels",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Somme directe d'une famille finie de sous-espaces",
+              "content": "Soient $F_1,\\dots,F_p$ des sous-espaces vectoriels de $E$. La somme $F_1+\\dots+F_p$ est l'ensemble des vecteurs $x_1+\\dots+x_p$ avec $x_i\\in F_i$. On dit que la somme est **directe** si tout vecteur $x\\in F_1+\\dots+F_p$ s'écrit de manière unique sous la forme $x=x_1+\\dots+x_p$ avec $x_i\\in F_i$ ; on note alors $F_1\\oplus\\dots\\oplus F_p$. Pour $p=2$, $F+G$ est directe si et seulement si $F\\cap G=\\{0\\}$."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Caractérisation d'une somme directe",
+              "content": "La somme $F_1+\\dots+F_p$ est directe si et seulement si, pour tout $i\\in\\{1,\\dots,p\\}$,\n$$F_i\\cap\\sum_{j\\ne i}F_j=\\{0\\}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Si la somme est directe et si $x\\in F_i\\cap\\sum_{j\\ne i}F_j$, écrivons $x=\\sum_{j\\ne i}x_j$ avec $x_j\\in F_j$. Alors $0=x+\\sum_{j\\ne i}(-x_j)$ est un vecteur nul écrit comme somme d'éléments de $F_1,\\dots,F_p$, tout comme $0=0+\\dots+0$ ; l'unicité de la décomposition impose $x=0$.\nRéciproquement, supposons la condition d'intersection vérifiée et soit $\\sum_{i=1}^p x_i=\\sum_{i=1}^p y_i$ avec $x_i,y_i\\in F_i$. Pour chaque $i$,\n$$x_i-y_i=\\sum_{j\\ne i}(y_j-x_j)\\in F_i\\cap\\sum_{j\\ne i}F_j=\\{0\\},$$\ndonc $x_i=y_i$ pour tout $i$, ce qui prouve l'unicité de la décomposition."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Dimension d'une somme de sous-espaces",
+              "content": "Si $F_1,\\dots,F_p$ sont de dimension finie, alors\n$$\\dim(F_1+\\dots+F_p)\\leqslant\\sum_{i=1}^p\\dim F_i,$$\navec égalité si et seulement si la somme $F_1+\\dots+F_p$ est directe."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "On procède par récurrence sur $p$. Pour $p=1$, l'énoncé est trivial. Pour $p\\geqslant 2$, posons $G=F_1+\\dots+F_{p-1}$. La formule de Grassmann pour deux sous-espaces donne\n$$\\dim(G+F_p)=\\dim G+\\dim F_p-\\dim(G\\cap F_p)\\leqslant\\dim G+\\dim F_p.$$\nPar hypothèse de récurrence, $\\dim G\\leqslant\\sum_{i=1}^{p-1}\\dim F_i$, d'où l'inégalité. Il y a égalité dans la chaîne précédente si et seulement si $\\dim G=\\sum_{i=1}^{p-1}\\dim F_i$ et $G\\cap F_p=\\{0\\}$. Par hypothèse de récurrence, $\\dim G=\\sum_{i=1}^{p-1}\\dim F_i$ équivaut à la directité de $F_1+\\dots+F_{p-1}$. Enfin, si ces deux conditions sont réunies, pour tout $i\\leqslant p-1$ on a $F_i\\cap\\sum_{j\\ne i,j\\leqslant p}F_j\\subseteq G\\cap F_p=\\{0\\}$, et pour $i=p$ on a $F_p\\cap G=\\{0\\}$, donc $F_1+\\dots+F_p$ est directe par la Proposition 1. La réciproque suit du même critère."
+            },
+            {
+              "type": "illustration",
+              "caption": "Décomposition unique d'un vecteur dans $E=Foplus G$",
+              "description": "Dans le plan, la droite $D_1$ des abscisses et la droite $D_2$ des ordonnées sont supplémentaires : tout vecteur se décompose de façon unique en une composante horizontale et une composante verticale.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\">\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\"/>\n  <line x1=\"70\" y1=\"240\" x2=\"590\" y2=\"240\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <line x1=\"250\" y1=\"30\" x2=\"250\" y2=\"300\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <line x1=\"80\" y1=\"240\" x2=\"580\" y2=\"240\" stroke=\"#dc2626\" stroke-width=\"3\"/>\n  <line x1=\"250\" y1=\"40\" x2=\"250\" y2=\"300\" stroke=\"#16a34a\" stroke-width=\"3\"/>\n  <line x1=\"250\" y1=\"240\" x2=\"470\" y2=\"100\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/>\n  <polygon points=\"470,100 452,106 458,120\" fill=\"#1d4ed8\"/>\n  <line x1=\"470\" y1=\"100\" x2=\"470\" y2=\"240\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"6 5\"/>\n  <line x1=\"470\" y1=\"100\" x2=\"250\" y2=\"100\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"6 5\"/>\n  <circle cx=\"470\" cy=\"240\" r=\"5\" fill=\"#dc2626\"/>\n  <circle cx=\"250\" cy=\"100\" r=\"5\" fill=\"#16a34a\"/>\n  <circle cx=\"250\" cy=\"240\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"264\" y=\"262\" font-family=\"Georgia, serif\" font-size=\"17\" fill=\"#0f172a\">O</text>\n  <text x=\"490\" y=\"132\" font-family=\"Georgia, serif\" font-size=\"18\" fill=\"#1d4ed8\">x</text>\n  <text x=\"486\" y=\"232\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#dc2626\">x₁</text>\n  <text x=\"212\" y=\"122\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#16a34a\">x₂</text>\n  <text x=\"540\" y=\"232\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#dc2626\">D₁</text>\n  <text x=\"260\" y=\"58\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#16a34a\">D₂</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Projecteurs et bases adaptées",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Projecteur associé à une somme directe",
+              "content": "Si $E=F\\oplus G$, tout $x\\in E$ s'écrit de façon unique $x=x_F+x_G$ avec $x_F\\in F$ et $x_G\\in G$. L'application $p:E\\to E$ définie par $p(x)=x_F$ est appelée **projecteur sur $F$ parallèlement à $G$**. Plus généralement, si $E=\\bigoplus_{i=1}^p E_i$, on définit les projections $p_i:E\\to E_i\\subseteq E$ par $p_i(x)=x_i$, où $x=\\sum_{i=1}^p x_i$ est la décomposition unique de $x$."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Caractérisation des projecteurs",
+              "content": "Soit $p\\in\\mathcal{L}(E)$. Les conditions suivantes sont équivalentes :\n- $p$ est le projecteur associé à une décomposition $E=\\ker p\\oplus\\operatorname{Im}p$ ;\n- $p^2=p$.\nDe plus, si $p^2=p$, alors $E=\\ker p\\oplus\\operatorname{Im}p$ et $p$ est la projection sur $\\operatorname{Im}p$ parallèlement à $\\ker p$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "Si $p^2=p$, pour tout $x\\in E$ posons $x=p(x)+(x-p(x))$. On a $p(x)\\in\\operatorname{Im}p$ et $p(x-p(x))=p(x)-p^2(x)=0$, donc $x-p(x)\\in\\ker p$. Ainsi $E=\\ker p+\\operatorname{Im}p$. Si $y\\in\\ker p\\cap\\operatorname{Im}p$, écrivons $y=p(z)$ ; alors $0=p(y)=p^2(z)=p(z)=y$, donc l'intersection est nulle et la somme est directe. Enfin, pour $x=x_F+x_G$ avec $x_F\\in\\operatorname{Im}p$ et $x_G\\in\\ker p$, on a $p(x)=p(x_F)+p(x_G)=x_F$ car $x_F\\in\\operatorname{Im}p$ s'écrit $p(z)$ et $p^2(z)=p(z)$. Donc $p$ est la projection sur $\\operatorname{Im}p$ parallèlement à $\\ker p$.\nRéciproquement, si $p$ est le projecteur sur $F$ parallèlement à $G$, pour $x=x_F+x_G$ on a $p(2x_F)=2x_F=p(x_F)$ et par linéarité évidente $p$ est linéaire (la décomposition de $\\lambda x+\\mu y$ s'obtient composante par composante). De plus $p(x)=x_F\\in F$ et $p(p(x))=p(x_F)=x_F=p(x)$, donc $p^2=p$. L'équivalence et l'unicité en découlent."
+            },
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Base adaptée à une décomposition en somme directe",
+              "content": "Si $E=\\bigoplus_{i=1}^p E_i$ et si $\\mathcal{B}_i$ est une base de $E_i$ pour chaque $i$, alors la famille concaténée $\\mathcal{B}=\\mathcal{B}_1\\cup\\dots\\cup\\mathcal{B}_p$ est une base de $E$, dite **adaptée** à la décomposition. Plus généralement, une base de $E$ est adaptée à un sous-espace $F$ si ses premiers vecteurs (autant que $\\dim F$) forment une base de $F$."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Recollement d'applications linéaires définies sur les facteurs",
+              "content": "Soit $E=\\bigoplus_{i=1}^p E_i$, soit $F$ un espace vectoriel et soient $u_i\\in\\mathcal{L}(E_i,F)$. Il existe une unique application linéaire $u\\in\\mathcal{L}(E,F)$ telle que $u_{\\mid E_i}=u_i$ pour tout $i$. Pour $x=\\sum_{i=1}^p x_i$ avec $x_i\\in E_i$, on a $u(x)=\\sum_{i=1}^p u_i(x_i)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "L'unicité est immédiate : si $u$ convient, la linéarité impose $u\\left(\\sum x_i\\right)=\\sum u_i(x_i)$ pour tout $x=\\sum x_i$. Pour l'existence, définissons $u(x)=\\sum_{i=1}^p u_i(x_i)$ pour $x=\\sum x_i$ ; la décomposition étant unique, $u$ est bien définie. Si $x=\\sum x_i$ et $y=\\sum y_i$, alors $\\lambda x+\\mu y=\\sum(\\lambda x_i+\\mu y_i)$, donc\n$$u(\\lambda x+\\mu y)=\\sum_{i=1}^p u_i(\\lambda x_i+\\mu y_i)=\\lambda\\sum_{i=1}^p u_i(x_i)+\\mu\\sum_{i=1}^p u_i(y_i)=\\lambda u(x)+\\mu u(y),$$\nce qui montre $u\\in\\mathcal{L}(E,F)$. Enfin $u_{\\mid E_i}=u_i$ car pour $x\\in E_i$ la décomposition est $x=x+\\sum_{j\\ne i}0$."
+            },
+            {
+              "type": "remark",
+              "title": "Interprétation matricielle",
+              "content": "Si $E=\\bigoplus_{j=1}^q E_j$ et $F=\\bigoplus_{i=1}^p F_i$, une application linéaire $u:E\\to F$ est déterminée par les blocs $u_{ij}=\\pi_i\\circ u_{\\mid E_j}\\in\\mathcal{L}(E_j,F_i)$ ; dans des bases adaptées à ces décompositions, la matrice de $u$ est la matrice par blocs $(A_{ij})$ où $A_{ij}$ est la matrice de $u_{ij}$. Pour $p=q=2$ et $u$ laissant stable chaque facteur, la matrice est diagonale par blocs."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Matrices par blocs et déterminant triangulaire par blocs",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Matrices par blocs",
+              "content": "Soit $A\\in\\mathcal{M}_{m,n}(\\mathbb{K})$. En partitionnant les lignes en blocs de tailles $m_1,\\dots,m_p$ et les colonnes en blocs de tailles $n_1,\\dots,n_q$, on écrit $A=(A_{ij})_{1\\leqslant i\\leqslant p,\\;1\\leqslant j\\leqslant q}$ avec $A_{ij}\\in\\mathcal{M}_{m_i,n_j}(\\mathbb{K})$. Lorsque les tailles sont compatibles, l'addition, la multiplication par un scalaire, la transposition $(A^T)_{ij}=(A_{ji})^T$ et le produit par blocs se calculent bloc par bloc."
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Produit de matrices par blocs",
+              "content": "Soient $A\\in\\mathcal{M}_{m,n}(\\mathbb{K})$ et $B\\in\\mathcal{M}_{n,q}(\\mathbb{K})$, partitionnées de sorte que le nombre de colonnes de $A_{ik}$ égale le nombre de lignes de $B_{kj}$. Alors le bloc $(i,j)$ de $AB$ est\n$$(AB)_{ij}=\\sum_{k=1}^s A_{ik}B_{kj},$$\noù $s$ est le nombre de blocs communs."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "Notons $m_i$ les tailles des blocs de lignes de $A$, $n_k$ celles des blocs de colonnes de $A$ (donc des blocs de lignes de $B$), et $q_j$ celles des blocs de colonnes de $B$. Pour $1\\leqslant r\\leqslant m_i$ et $1\\leqslant s\\leqslant q_j$, le coefficient de $(AB)_{ij}$ à la position $(r,s)$ est\n$$(AB)_{R+r,S+s}=\\sum_{k=1}^s\\sum_{u=1}^{n_k}A_{R+r,N_k+u}B_{N_k+u,S+s},$$\noù $R,N_k,S$ sont les décalages cumulés des blocs. La somme interne est exactement le coefficient $(r,s)$ de $A_{ik}B_{kj}$, d'où la formule annoncée."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Déterminant d'une matrice triangulaire par blocs",
+              "content": "Soit $A=\\begin{pmatrix}A_{11}&A_{12}\\\\0&A_{22}\\end{pmatrix}\\in\\mathcal{M}_{p+q}(\\mathbb{K})$ avec $A_{11}\\in\\mathcal{M}_p(\\mathbb{K})$ et $A_{22}\\in\\mathcal{M}_q(\\mathbb{K})$. Alors\n$$\\det A=\\det A_{11}\\det A_{22}.$$\nPlus généralement, le déterminant d'une matrice triangulaire par blocs (supérieure ou inférieure) est le produit des déterminants de ses blocs diagonaux ; en particulier, pour une matrice diagonale par blocs, $\\det A=\\prod_i\\det A_{ii}$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Utilisons la formule du déterminant par les permutations :\n$$\\det A=\\sum_{\\sigma\\in\\mathfrak{S}_{p+q}}\\varepsilon(\\sigma)\\prod_{i=1}^{p+q}a_{i,\\sigma(i)}.$$\nSi $\\sigma$ est une permutation telle que $\\sigma(i)\\in\\{1,\\dots,p\\}$ pour un certain $i\\geqslant p+1$, alors $a_{i,\\sigma(i)}=0$ car le bloc inférieur gauche est nul. Les seules permutations contribuant vérifient donc $\\sigma(\\{p+1,\\dots,p+q\\})\\subseteq\\{p+1,\\dots,p+q\\}$ ; par bijectivité, il y a égalité, et donc aussi $\\sigma(\\{1,\\dots,p\\})=\\{1,\\dots,p\\}$. Une telle permutation s'écrit $\\sigma=\\sigma_1\\oplus\\sigma_2$ avec $\\sigma_1\\in\\mathfrak{S}_p$ et $\\sigma_2\\in\\mathfrak{S}_q$, et sa signature vaut $\\varepsilon(\\sigma)=\\varepsilon(\\sigma_1)\\varepsilon(\\sigma_2)$. Le produit correspondant se factorise en\n$$\\prod_{i=1}^p a_{i,\\sigma_1(i)}\\cdot\\prod_{r=1}^q a_{p+r,p+\\sigma_2(r)}.$$\nEn sommant sur $\\sigma_1$ et $\\sigma_2$ indépendamment, on obtient $\\det A=\\det A_{11}\\det A_{22}$. Le cas triangulaire inférieur s'en déduit par transposition, puisque $\\det(A^T)=\\det A$, et le cas général par récurrence en regroupant les blocs."
+            },
+            {
+              "type": "remark",
+              "title": "Transvections par blocs",
+              "content": "En particulier, une matrice de la forme $\\begin{pmatrix}I_p&C\\\\0&I_q\\end{pmatrix}$ a pour déterminant $1$. Multiplier une matrice par une telle transvection par blocs ne modifie donc pas son déterminant, ce qui fournit une méthode de calcul et une interprétation géométrique des opérations élémentaires par blocs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Sous-espaces stables et éléments propres",
+      "intro": "Un endomorphisme agit naturellement sur certains sous-espaces. Les sous-espaces stables permettent de décomposer l'étude de $u$ en sous-problèmes, tandis que les vecteurs propres sont les vecteurs dont la direction est conservée par $u$.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Sous-espaces stables et endomorphisme induit",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Sous-espace stable et endomorphisme induit",
+              "content": "Soit $F$ un sous-espace vectoriel de $E$. On dit que $F$ est **stable par $u$** si $u(F)\\subseteq F$. Dans ce cas, la restriction $u_{\\mid F}:F\\to F$ est un endomorphisme de $F$, appelé **endomorphisme induit** par $u$ sur $F$."
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Traduction matricielle de la stabilité",
+              "content": "Soit $F$ un sous-espace de $E$ de dimension $p$ et soit $\\mathcal{B}$ une base de $E$ adaptée à $F$. Alors $F$ est stable par $u$ si et seulement si la matrice de $u$ dans $\\mathcal{B}$ est de la forme\n$$\\begin{pmatrix}A&B\\\\0&C\\end{pmatrix},$$\navec $A\\in\\mathcal{M}_p(\\mathbb{K})$. Dans ce cas, $A$ est la matrice de l'endomorphisme induit $u_{\\mid F}$ dans la base de $F$ extraite de $\\mathcal{B}$, et cette forme triangulaire par blocs vaut dans toute base adaptée à $F$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "Notons $e_1,\\dots,e_n$ les vecteurs de $\\mathcal{B}$, les $p$ premiers formant une base de $F$. La $j$-ième colonne de la matrice de $u$ est la colonne des coordonnées de $u(e_j)$ dans $\\mathcal{B}$. Si $F$ est stable, pour $j\\leqslant p$ on a $u(e_j)\\in F$, donc les coordonnées de $u(e_j)$ sur $e_{p+1},\\dots,e_n$ sont nulles : le bloc inférieur gauche est nul. Le bloc supérieur gauche $A$ contient les coordonnées dans $(e_1,\\dots,e_p)$ de $u(e_j)$ pour $j\\leqslant p$, c'est-à-dire la matrice de $u_{\\mid F}$. Réciproquement, si le bloc inférieur gauche est nul, pour $j\\leqslant p$ on a $u(e_j)\\in\\operatorname{Vect}(e_1,\\dots,e_p)=F$, donc par linéarité $u(F)\\subseteq F$."
+            },
+            {
+              "type": "remark",
+              "title": "Exemples de sous-espaces stables",
+              "content": "Pour tout $u\\in\\mathcal{L}(E)$, les sous-espaces $\\{0\\}$ et $E$ sont stables, ainsi que $\\ker u$ (car $u(\\ker u)=\\{0\\}$) et $\\operatorname{Im}u$ (car $u(\\operatorname{Im}u)\\subseteq\\operatorname{Im}u$). Dès qu'ils sont définis, tout sous-espace propre $E_\\lambda(u)$ est stable par $u$. Si $F$ et $G$ sont stables et $E=F\\oplus G$, la matrice de $u$ dans une base adaptée est diagonale par blocs."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Valeurs propres, vecteurs propres et sous-espaces propres",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Valeur propre, vecteur propre, sous-espace propre et spectre",
+              "content": "Soit $\\lambda\\in\\mathbb{K}$. On dit que $\\lambda$ est une **valeur propre** de $u$ s'il existe $x\\in E$, $x\\ne 0$, tel que $u(x)=\\lambda x$. Un tel vecteur $x$ est un **vecteur propre** de $u$ associé à $\\lambda$. L'ensemble\n$$E_\\lambda(u)=\\ker(u-\\lambda\\mathrm{Id}_E)=\\{x\\in E:u(x)=\\lambda x\\}$$\nest un sous-espace vectoriel de $E$, appelé **sous-espace propre** de $u$ associé à $\\lambda$. Le **spectre** de $u$, noté $\\operatorname{Sp}(u)$, est l'ensemble des valeurs propres de $u$ dans $\\mathbb{K}$."
+            },
+            {
+              "type": "examples",
+              "items": [
+                "Si $u=\\lambda\\mathrm{Id}_E$, alors $\\operatorname{Sp}(u)=\\{\\lambda\\}$ et $E_\\lambda(u)=E$.",
+                "Si $p$ est un projecteur non nul et différent de $\\mathrm{Id}_E$, alors $\\operatorname{Sp}(p)=\\{0,1\\}$, $E_1(p)=\\operatorname{Im}p$ et $E_0(p)=\\ker p$.",
+                "Si $u=0$, alors $\\operatorname{Sp}(u)=\\{0\\}$ et $E_0(u)=E$.",
+                "Le vecteur nul n'est jamais un vecteur propre ; en revanche $0\\in E_\\lambda(u)$ toujours, et $\\lambda\\in\\operatorname{Sp}(u)$ si et seulement si $E_\\lambda(u)\\ne\\{0\\}$."
+              ]
+            },
+            {
+              "type": "illustration",
+              "caption": "Droites propres et action par homothétie",
+              "description": "Sur chaque droite propre $E_{\\lambda_i}$, l'endomorphisme $u$ agit comme une homothétie de rapport $\\lambda_i$ : il dilate ou contracte les vecteurs sans changer leur direction.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\">\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\"/>\n  <line x1=\"70\" y1=\"210\" x2=\"590\" y2=\"210\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n  <line x1=\"280\" y1=\"30\" x2=\"280\" y2=\"300\" stroke=\"#e2e8f0\" stroke-width=\"1\"/>\n  <line x1=\"120\" y1=\"280\" x2=\"480\" y2=\"100\" stroke=\"#2563eb\" stroke-width=\"2\"/>\n  <line x1=\"170\" y1=\"70\" x2=\"430\" y2=\"290\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <line x1=\"280\" y1=\"210\" x2=\"400\" y2=\"150\" stroke=\"#2563eb\" stroke-width=\"3\"/>\n  <polygon points=\"400,150 382,153 388,168\" fill=\"#2563eb\"/>\n  <line x1=\"280\" y1=\"210\" x2=\"520\" y2=\"90\" stroke=\"#1d4ed8\" stroke-width=\"3\"/>\n  <polygon points=\"520,90 502,93 508,108\" fill=\"#1d4ed8\"/>\n  <line x1=\"280\" y1=\"210\" x2=\"350\" y2=\"255\" stroke=\"#dc2626\" stroke-width=\"3\"/>\n  <polygon points=\"350,255 333,250 341,238\" fill=\"#dc2626\"/>\n  <circle cx=\"280\" cy=\"210\" r=\"5\" fill=\"#0f172a\"/>\n  <text x=\"220\" y=\"122\" font-family=\"Georgia, serif\" font-size=\"17\" fill=\"#2563eb\">Eλ₁</text>\n  <text x=\"360\" y=\"108\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#1d4ed8\">u(x₁)</text>\n  <text x=\"392\" y=\"142\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#2563eb\">x₁</text>\n  <text x=\"330\" y=\"292\" font-family=\"Georgia, serif\" font-size=\"17\" fill=\"#dc2626\">Eλ₂</text>\n  <text x=\"354\" y=\"266\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#dc2626\">x₂</text>\n  <text x=\"262\" y=\"232\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#0f172a\">O</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Éléments propres d'une matrice et matrices semblables",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Éléments propres d'une matrice carrée",
+              "content": "Soit $A\\in\\mathcal{M}_n(\\mathbb{K})$. Une matrice colonne $X\\in\\mathcal{M}_{n,1}(\\mathbb{K})$, $X\\ne 0$, est un vecteur propre de $A$ associé à $\\lambda\\in\\mathbb{K}$ si $AX=\\lambda X$. Le sous-espace propre associé est $E_\\lambda(A)=\\ker(A-\\lambda I_n)\\subseteq\\mathcal{M}_{n,1}(\\mathbb{K})$, et le spectre $\\operatorname{Sp}(A)$ est l'ensemble des $\\lambda\\in\\mathbb{K}$ tels que $E_\\lambda(A)\\ne\\{0\\}$. Ces notions coïncident avec celles de l'endomorphisme $u_A:\\mathbb{K}^n\\to\\mathbb{K}^n$, $X\\mapsto AX$, dans la base canonique."
+            },
+            {
+              "type": "proposition",
+              "number": 7,
+              "title": "Invariance des éléments propres par similitude",
+              "content": "Soient $A,B\\in\\mathcal{M}_n(\\mathbb{K})$ semblables : il existe $P\\in\\operatorname{GL}_n(\\mathbb{K})$ telle que $B=P^{-1}AP$. Alors $\\operatorname{Sp}(A)=\\operatorname{Sp}(B)$ et, pour tout $\\lambda\\in\\mathbb{K}$,\n$$E_\\lambda(B)=P^{-1}E_\\lambda(A).$$\nEn particulier deux matrices semblables ont des sous-espaces propres de mêmes dimensions."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 7",
+              "content": "Soit $X\\in\\mathcal{M}_{n,1}(\\mathbb{K})$ et posons $Y=P^{-1}X$. On a\n$$BX=\\lambda X\\iff P^{-1}APX=\\lambda X\\iff A(PX)=\\lambda(PX)\\iff AY=\\lambda Y,$$\nen multipliant à gauche par $P$ et en utilisant $X=PY$. L'application $X\\mapsto P^{-1}X$ est un isomorphisme de $\\mathbb{K}^n$, donc $A-\\lambda I_n$ et $B-\\lambda I_n$ ont des noyaux de même dimension et $E_\\lambda(B)=P^{-1}E_\\lambda(A)$. En particulier $E_\\lambda(A)\\ne\\{0\\}$ si et seulement si $E_\\lambda(B)\\ne\\{0\\}$, d'où l'égalité des spectres."
+            },
+            {
+              "type": "remark",
+              "title": "Extension du corps de base",
+              "content": "Si $\\mathbb{K}$ est un sous-corps de $\\mathbb{K}'$ et $A\\in\\mathcal{M}_n(\\mathbb{K})$, le spectre de $A$ dans $\\mathbb{K}$ est contenu dans le spectre de $A$ dans $\\mathbb{K}'$, l'inclusion pouvant être stricte. Par exemple, la matrice de rotation $R=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}\\in\\mathcal{M}_2(\\mathbb{R})$ n'a aucune valeur propre réelle car $R^2=-I_2$ interdit $RX=\\lambda X$ avec $X\\ne 0$ réel et $\\lambda\\in\\mathbb{R}$, mais elle a pour valeurs propres $i$ et $-i$ dans $\\mathbb{C}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Spectre et somme directe des sous-espaces propres",
+      "intro": "Les sous-espaces propres associés à des valeurs propres distinctes sont en position très favorable : leur somme est toujours directe. Cette propriété entraîne la finitude du spectre en dimension finie et éclaire le comportement des endomorphismes qui commutent.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Somme directe des sous-espaces propres",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 8,
+              "title": "Somme directe de sous-espaces propres et liberté des vecteurs propres",
+              "content": "Soient $\\lambda_1,\\dots,\\lambda_r\\in\\mathbb{K}$ des scalaires deux à deux distincts. Alors la somme $E_{\\lambda_1}(u)+\\dots+E_{\\lambda_r}(u)$ est directe. En particulier, toute famille de vecteurs propres non nuls associés à des valeurs propres deux à deux distinctes est libre."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 8",
+              "content": "Montrons d'abord la liberté. Soient $x_1,\\dots,x_r$ des vecteurs propres non nuls avec $u(x_i)=\\lambda_i x_i$ et supposons $\\sum_{i=1}^r\\alpha_i x_i=0$. Procédons par récurrence sur $r$. Pour $r=1$, $\\alpha_1x_1=0$ et $x_1\\ne0$ donnent $\\alpha_1=0$. Pour $r\\geqslant2$, appliquons $u$ à la relation : $\\sum_{i=1}^r\\alpha_i\\lambda_i x_i=0$. En retranchant $\\lambda_r$ fois la relation initiale, on obtient\n$$\\sum_{i=1}^{r-1}\\alpha_i(\\lambda_i-\\lambda_r)x_i=0.$$\nC'est une relation linéaire entre $r-1$ vecteurs propres de valeurs propres distinctes ; par hypothèse de récurrence, $\\alpha_i(\\lambda_i-\\lambda_r)=0$ pour $i<r$. Comme $\\lambda_i\\ne\\lambda_r$, on a $\\alpha_i=0$ pour $i<r$, et la relation initiale donne $\\alpha_rx_r=0$, donc $\\alpha_r=0$. Enfin, la somme des $E_{\\lambda_i}$ est directe : si $\\sum x_i=0$ avec $x_i\\in E_{\\lambda_i}$, seuls les $x_i$ non nuls figurent dans une relation linéaire entre vecteurs propres associés à des valeurs propres distinctes, donc tous sont nuls."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Finitude du spectre",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Finitude et cardinal du spectre",
+              "content": "Si $E$ est de dimension finie $n\\geqslant1$, alors le spectre de $u$ est fini et\n$$\\operatorname{card}\\operatorname{Sp}(u)\\leqslant n.$$\nDe même, une matrice $A\\in\\mathcal{M}_n(\\mathbb{K})$ possède au plus $n$ valeurs propres dans $\\mathbb{K}$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "Pour chaque valeur propre $\\lambda\\in\\operatorname{Sp}(u)$, choisissons un vecteur propre non nul $x_\\lambda\\in E_\\lambda(u)$. Les vecteurs $(x_\\lambda)_{\\lambda\\in\\operatorname{Sp}(u)}$ sont associés à des valeurs propres deux à deux distinctes ; d'après la Proposition 8, la famille est libre. En dimension $n$, une famille libre a au plus $n$ éléments, donc $\\operatorname{Sp}(u)$ est fini et $|\\operatorname{Sp}(u)|\\leqslant n$. Le cas matriciel en découle en considérant $u_A$."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Commutation et stabilité",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 9,
+              "title": "Stabilité des espaces propres, du noyau et de l'image",
+              "content": "Soient $u,v\\in\\mathcal{L}(E)$ tels que $uv=vu$. Alors tout sous-espace propre de $u$ est stable par $v$ ; en particulier, $\\ker u$ et $\\operatorname{Im}u$ sont stables par $v$. Plus généralement, pour tout $P\\in\\mathbb{K}[X]$, les espaces $\\ker P(u)$ et $\\operatorname{Im}P(u)$ sont stables par $v$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 9",
+              "content": "Soit $\\lambda\\in\\mathbb{K}$ et $x\\in E_\\lambda(u)$. Alors\n$$u(v(x))=v(u(x))=v(\\lambda x)=\\lambda v(x),$$\ndonc $v(x)\\in E_\\lambda(u)$ : le sous-espace propre $E_\\lambda(u)$ est stable par $v$. Pour le noyau : si $x\\in\\ker u$, alors $u(v(x))=v(u(x))=0$, donc $v(x)\\in\\ker u$. Pour l'image : si $y=u(x)\\in\\operatorname{Im}u$, alors $v(y)=v(u(x))=u(v(x))\\in\\operatorname{Im}u$.\nPlus généralement, si $uv=vu$, alors $v$ commute avec $P(u)$ pour tout polynôme $P$, et le même raisonnement s'applique à l'endomorphisme $P(u)$ en remplaçant $u$ par $P(u)$."
+            },
+            {
+              "type": "remark",
+              "title": "Conséquence pour les sous-espaces propres",
+              "content": "Ainsi, si $u$ et $v$ commutent, $v$ induit un endomorphisme sur chaque sous-espace propre $E_\\lambda(u)$. Ce résultat interviendra pour étudier les polynômes d'endomorphismes et la diagonalisation simultanée dans des cadres adaptés."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Polynôme caractéristique",
+      "intro": "Le polynôme caractéristique est un polynôme de degré $n$ qui encode toutes les valeurs propres dans $\\mathbb{K}$ et, plus généralement, dans toute extension de $\\mathbb{K}$. Il se calcule à partir de n'importe quelle matrice de $u$ et se comporte bien par restriction à un sous-espace stable.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Définition et premiers exemples",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 8,
+              "title": "Polynôme caractéristique",
+              "content": "Soit $u\\in\\mathcal{L}(E)$ avec $\\dim E=n$, et soit $A$ la matrice de $u$ dans une base de $E$. On appelle **polynôme caractéristique** de $u$ le polynôme\n$$\\chi_u(X)=\\det(X\\mathrm{Id}_E-u)=\\det(XI_n-A)\\in\\mathbb{K}[X].$$\nPour une matrice $A\\in\\mathcal{M}_n(\\mathbb{K})$, on pose $\\chi_A(X)=\\det(XI_n-A)$. Par convention, le polynôme caractéristique est pris **unitaire**."
+            },
+            {
+              "type": "remark",
+              "title": "Indépendance de la base et degré",
+              "content": "Si $A$ et $B$ sont deux matrices de $u$ dans deux bases, elles sont semblables : $B=P^{-1}AP$. Alors $XI_n-B=P^{-1}(XI_n-A)P$, donc $\\det(XI_n-B)=\\det(XI_n-A)$ : $\\chi_u$ est bien défini de façon intrinsèque. Comme $\\det(XI_n-A)$ est un déterminant dont les coefficients sont des polynômes de degré $1$ en $X$, $\\chi_A$ est de degré $n$ et de coefficient dominant $1$. Son coefficient constant vaut $\\det(-A)=(-1)^n\\det A$."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Coefficients de degré $n-1$ et $0$, cas triangulaire",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 10,
+              "title": "Trace et déterminant dans le polynôme caractéristique",
+              "content": "Soit $A\\in\\mathcal{M}_n(\\mathbb{K})$. Alors\n$$\\chi_A(X)=X^n-\\operatorname{Tr}(A)X^{n-1}+\\dots+(-1)^n\\det A.$$\nAinsi, le coefficient de $X^{n-1}$ est $-\\operatorname{Tr}(A)$ et le coefficient constant est $(-1)^n\\det A$. Pour un endomorphisme $u$, ces coefficients sont ceux de la trace et du déterminant de $u$ (indépendants de la base)."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 10",
+              "content": "Écrivons\n$$\\chi_A(X)=\\sum_{\\sigma\\in\\mathfrak{S}_n}\\varepsilon(\\sigma)\\prod_{i=1}^n\\bigl(X\\delta_{i,\\sigma(i)}-a_{i,\\sigma(i)}\\bigr).$$\nLe terme $\\sigma=\\mathrm{id}$ vaut $\\prod_{i=1}^n(X-a_{ii})=X^n-\\bigl(\\sum_i a_{ii}\\bigr)X^{n-1}+\\dots$. Si $\\sigma\\ne\\mathrm{id}$, alors $\\sigma$ déplace au moins deux éléments, donc au plus $n-2$ indices $i$ vérifient $\\sigma(i)=i$ ; le produit correspondant est de degré au plus $n-2$ en $X$. Ainsi le coefficient de $X^n$ est $1$ et celui de $X^{n-1}$ est $-\\sum_i a_{ii}=-\\operatorname{Tr}(A)$. En évaluant en $X=0$, on obtient $\\chi_A(0)=\\det(-A)=(-1)^n\\det A$."
+            },
+            {
+              "type": "proposition",
+              "number": 11,
+              "title": "Polynôme caractéristique d'une matrice triangulaire",
+              "content": "Si $T=(t_{ij})\\in\\mathcal{M}_n(\\mathbb{K})$ est triangulaire supérieure (ou inférieure), alors\n$$\\chi_T(X)=\\prod_{i=1}^n(X-t_{ii}).$$\nEn particulier, les valeurs propres de $T$ sont exactement ses coefficients diagonaux."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 11",
+              "content": "La matrice $XI_n-T$ est triangulaire de même type que $T$, et sa diagonale est $X-t_{11},\\dots,X-t_{nn}$. Le déterminant d'une matrice triangulaire est le produit de ses coefficients diagonaux, d'où $\\chi_T(X)=\\prod_{i=1}^n(X-t_{ii})$. Les racines de ce polynôme sont les $t_{ii}$, qui sont donc exactement les valeurs propres de $T$ d'après le théorème établi ci-dessous."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Racines, endomorphisme induit et similitudes",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Les racines du polynôme caractéristique sont les valeurs propres",
+              "content": "Soit $u\\in\\mathcal{L}(E)$ avec $\\dim E=n$ et $\\lambda\\in\\mathbb{K}$. Alors\n$$\\lambda\\in\\operatorname{Sp}(u)\\iff\\chi_u(\\lambda)=0.$$\nAutrement dit, le spectre de $u$ est exactement l'ensemble des racines dans $\\mathbb{K}$ de son polynôme caractéristique."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "On a $\\chi_u(\\lambda)=\\det(\\lambda\\mathrm{Id}_E-u)$. Or un endomorphisme d'un espace de dimension finie est de déterminant nul si et seulement s'il n'est pas inversible. Ainsi\n$$\\chi_u(\\lambda)=0\\iff \\lambda\\mathrm{Id}_E-u\\text{ n'est pas inversible}\\iff \\ker(\\lambda\\mathrm{Id}_E-u)\\ne\\{0\\}\\iff\\exists x\\ne0,\\;u(x)=\\lambda x,$$\nce qui signifie exactement $\\lambda\\in\\operatorname{Sp}(u)$."
+            },
+            {
+              "type": "proposition",
+              "number": 12,
+              "title": "Polynôme caractéristique d'un endomorphisme induit",
+              "content": "Soit $F$ un sous-espace vectoriel de $E$ stable par $u$, de dimension $p$. Alors le polynôme caractéristique de l'endomorphisme induit $u_{\\mid F}$ divise $\\chi_u$ :\n$$\\chi_u(X)=\\chi_{u_{\\mid F}}(X)\\,\\chi_C(X)$$\npour un certain polynôme unitaire $\\chi_C\\in\\mathbb{K}[X]$ de degré $n-p$. En particulier, toute valeur propre de $u_{\\mid F}$ est une valeur propre de $u$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 12",
+              "content": "Choisissons une base de $E$ adaptée à $F$. D'après la Proposition 6, la matrice de $u$ dans cette base est $\\begin{pmatrix}A&B\\\\0&C\\end{pmatrix}$, où $A$ est la matrice de $u_{\\mid F}$. Alors\n$$XI_n-\\begin{pmatrix}A&B\\\\0&C\\end{pmatrix}=\\begin{pmatrix}XI_p-A&-B\\\\0&XI_{n-p}-C\\end{pmatrix}.$$\nD'après le Théorème 1 sur le déterminant triangulaire par blocs,\n$$\\chi_u(X)=\\det(XI_p-A)\\det(XI_{n-p}-C)=\\chi_{u_{\\mid F}}(X)\\,\\chi_C(X).$$\nLe polynôme $\\chi_C$ est unitaire de degré $n-p$, d'où l'assertion."
+            },
+            {
+              "type": "proposition",
+              "number": 13,
+              "title": "Invariance du polynôme caractéristique par similitude",
+              "content": "Deux matrices semblables ont le même polynôme caractéristique. Plus généralement, deux endomorphismes conjugués (c'est-à-dire représentant le même endomorphisme dans deux bases) ont le même polynôme caractéristique."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 13",
+              "content": "Si $B=P^{-1}AP$ avec $P\\in\\operatorname{GL}_n(\\mathbb{K})$, alors\n$$XI_n-B=P^{-1}(XI_n-A)P.$$\nLe déterminant d'un produit de matrices carrées est multiplicatif et $\\det P^{-1}=(\\det P)^{-1}$, donc\n$$\\chi_B(X)=\\det(P^{-1})\\det(XI_n-A)\\det(P)=\\chi_A(X).$$"
+            },
+            {
+              "type": "illustration",
+              "caption": "Racines réelles d'un polynôme caractéristique",
+              "description": "Le polynôme $\\chi(X)=(X-1)(X-3)=X^2-4X+3$ est le polynôme caractéristique d'une matrice $2\\times2$ de trace $4$ et de déterminant $3$ ; ses deux racines réelles $1$ et $3$ sont les valeurs propres.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\">\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\"/>\n  <line x1=\"60\" y1=\"230\" x2=\"600\" y2=\"230\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <line x1=\"220\" y1=\"35\" x2=\"220\" y2=\"295\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <path d=\"M 220 50 Q 340 530 460 50\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"3\"/>\n  <line x1=\"280\" y1=\"230\" x2=\"280\" y2=\"242\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <line x1=\"400\" y1=\"230\" x2=\"400\" y2=\"242\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <circle cx=\"280\" cy=\"230\" r=\"6\" fill=\"#dc2626\"/>\n  <circle cx=\"400\" cy=\"230\" r=\"6\" fill=\"#dc2626\"/>\n  <text x=\"275\" y=\"256\" font-family=\"Georgia, serif\" font-size=\"17\" fill=\"#dc2626\">1</text>\n  <text x=\"395\" y=\"256\" font-family=\"Georgia, serif\" font-size=\"17\" fill=\"#dc2626\">3</text>\n  <text x=\"476\" y=\"42\" font-family=\"Georgia, serif\" font-size=\"17\" fill=\"#2563eb\">χ(X)</text>\n  <text x=\"598\" y=\"250\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#334155\">X</text>\n  <text x=\"234\" y=\"34\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#334155\">Y</text>\n  <text x=\"88\" y=\"42\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#334155\">χ(X) = (X − 1)(X − 3)</text>\n</svg>"
+            },
+            {
+              "type": "example",
+              "title": "Calculs explicites de polynômes caractéristiques",
+              "statement": "Calculer le polynôme caractéristique de $A=\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$ et de $B=\\begin{pmatrix}1&2&0\\\\0&3&1\\\\0&0&2\\end{pmatrix}$.",
+              "solution": "Pour $A$, la Proposition 10 donne $\\chi_A(X)=X^2-\\operatorname{Tr}(A)X+\\det(A)=X^2-5X-2$. On vérifie directement : $\\det\\begin{pmatrix}X-1&-2\\\\-3&X-4\\end{pmatrix}=(X-1)(X-4)-6=X^2-5X-2$.\nPour $B$, triangulaire supérieure de diagonale $1,3,2$, la Proposition 11 donne $\\chi_B(X)=(X-1)(X-3)(X-2)$. Ses valeurs propres sont $1,2,3$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Multiplicité et dimension des sous-espaces propres",
+      "intro": "La multiplicité d'une valeur propre mesure la répétition de celle-ci comme racine du polynôme caractéristique. Elle majore toujours la dimension du sous-espace propre associé, avec égalité dans certains cas seulement.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Multiplicité d'une valeur propre et inégalité fondamentale",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 9,
+              "title": "Multiplicité d'une valeur propre",
+              "content": "Soit $\\lambda\\in\\operatorname{Sp}(u)$. La **multiplicité** de $\\lambda$, notée $m_\\lambda$, est l'ordre de multiplicité de $\\lambda$ comme racine du polynôme caractéristique $\\chi_u$, c'est-à-dire l'unique entier $m\\geqslant1$ tel que\n$$\\chi_u(X)=(X-\\lambda)^m Q(X)\\quad\\text{avec}\\quad Q(\\lambda)\\ne0.$$\nOn dit aussi que $m_\\lambda$ est la multiplicité algébrique de $\\lambda$."
+            },
+            {
+              "type": "proposition",
+              "number": 14,
+              "title": "Majoration de la dimension du sous-espace propre",
+              "content": "Pour toute valeur propre $\\lambda\\in\\operatorname{Sp}(u)$,\n$$\\dim E_\\lambda(u)\\leqslant m_\\lambda.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 14",
+              "content": "Posons $p=\\dim E_\\lambda(u)$ et choisissons une base $(e_1,\\dots,e_p)$ de $E_\\lambda(u)$, complétée en une base $(e_1,\\dots,e_n)$ de $E$. Comme $E_\\lambda(u)$ est stable par $u$ et que $u_{\\mid E_\\lambda(u)}=\\lambda\\mathrm{Id}$, la matrice de $u$ dans cette base est de la forme\n$$\\begin{pmatrix}\\lambda I_p&B\\\\0&C\\end{pmatrix}.$$\nLe polynôme caractéristique de $u$ vaut alors, par déterminant triangulaire par blocs,\n$$\\chi_u(X)=(X-\\lambda)^p\\,\\chi_C(X).$$\nAinsi $(X-\\lambda)^p$ divise $\\chi_u(X)$, donc $p\\leqslant m_\\lambda$."
+            },
+            {
+              "type": "proposition",
+              "number": 15,
+              "title": "Somme des multiplicités",
+              "content": "Les multiplicités prises sur $\\operatorname{Sp}(u)$ vérifient\n$$\\sum_{\\lambda\\in\\operatorname{Sp}(u)}m_\\lambda\\leqslant n.$$\nIl y a égalité si et seulement si le polynôme caractéristique $\\chi_u$ est scindé sur $\\mathbb{K}$, c'est-à-dire produit de facteurs de degré $1$ dans $\\mathbb{K}[X]$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 15",
+              "content": "Pour chaque $\\lambda\\in\\operatorname{Sp}(u)$, on peut écrire $\\chi_u(X)=(X-\\lambda)^{m_\\lambda}Q_\\lambda(X)$ avec $Q_\\lambda(\\lambda)\\ne0$. En raisonnant par récurrence sur le nombre de valeurs propres et en utilisant que $\\chi_u$ est unitaire, on obtient une factorisation\n$$\\chi_u(X)=\\left(\\prod_{\\lambda\\in\\operatorname{Sp}(u)}(X-\\lambda)^{m_\\lambda}\\right)R(X),$$\noù $R\\in\\mathbb{K}[X]$ n'a aucune racine dans $\\mathbb{K}$ (sinon cette racine serait une valeur propre supplémentaire) et est unitaire. En comparant les degrés, $n=\\sum_\\lambda m_\\lambda+\\deg R$ avec $\\deg R\\geqslant0$, d'où l'inégalité. L'égalité équivaut à $\\deg R=0$, c'est-à-dire $R=1$ et $\\chi_u=\\prod_\\lambda(X-\\lambda)^{m_\\lambda}$ scindé."
+            },
+            {
+              "type": "remark",
+              "title": "Cas d'une matrice triangulaire ou triangulaire par blocs",
+              "content": "Si $T$ est triangulaire supérieure, ses valeurs propres sont ses coefficients diagonaux et la multiplicité $m_\\lambda$ est le nombre de fois que $\\lambda$ apparaît sur la diagonale. De même, si une matrice est triangulaire par blocs, son polynôme caractéristique est le produit des polynômes caractéristiques des blocs diagonaux : les multiplicités s'additionnent."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Exemples, cas d'égalité et stricte inégalité",
+          "blocks": [
+            {
+              "type": "illustration",
+              "caption": "Inégalité stricte : valeur propre double et sous-espace propre de dimension $1$",
+              "description": "Pour la matrice $N=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$, le polynôme caractéristique est $(X-1)^2$ : la valeur propre $1$ est double, mais l'équation $NX=X$ impose $y=0$, donc $E_1=\\operatorname{Vect}(e_1)$ est de dimension $1<2$.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\">\n  <rect width=\"640\" height=\"320\" fill=\"#ffffff\"/>\n  <line x1=\"80\" y1=\"240\" x2=\"560\" y2=\"240\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <line x1=\"300\" y1=\"50\" x2=\"300\" y2=\"290\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n  <line x1=\"100\" y1=\"240\" x2=\"540\" y2=\"240\" stroke=\"#dc2626\" stroke-width=\"3\"/>\n  <line x1=\"360\" y1=\"240\" x2=\"360\" y2=\"110\" stroke=\"#1d4ed8\" stroke-width=\"3\"/>\n  <polygon points=\"360,110 353,126 367,126\" fill=\"#1d4ed8\"/>\n  <line x1=\"360\" y1=\"110\" x2=\"420\" y2=\"110\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"6 5\"/>\n  <line x1=\"420\" y1=\"110\" x2=\"420\" y2=\"240\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"6 5\"/>\n  <line x1=\"360\" y1=\"240\" x2=\"430\" y2=\"240\" stroke=\"#16a34a\" stroke-width=\"3\"/>\n  <polygon points=\"430,240 414,235 414,245\" fill=\"#16a34a\"/>\n  <circle cx=\"300\" cy=\"240\" r=\"4\" fill=\"#0f172a\"/>\n  <text x=\"266\" y=\"260\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#0f172a\">O</text>\n  <text x=\"545\" y=\"248\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#dc2626\">E₁</text>\n  <text x=\"344\" y=\"102\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#1d4ed8\">x</text>\n  <text x=\"426\" y=\"230\" font-family=\"Georgia, serif\" font-size=\"15\" fill=\"#16a34a\">Nx</text>\n  <text x=\"388\" y=\"180\" font-family=\"Georgia, serif\" font-size=\"15\" fill=\"#64748b\">x + y</text>\n  <text x=\"80\" y=\"40\" font-family=\"Georgia, serif\" font-size=\"16\" fill=\"#334155\">N(x, y) = (x + y, y)</text>\n</svg>"
+            },
+            {
+              "type": "counterexample",
+              "title": "Multiplicité algébrique et dimension géométrique",
+              "content": "La matrice $N=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ vérifie $\\chi_N(X)=(X-1)^2$, donc $m_1=2$, alors que $E_1(N)=\\ker(N-I_2)=\\ker\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}=\\operatorname{Vect}(1,0)$ est de dimension $1$. L'inégalité de la Proposition 14 est donc stricte en général : la multiplicité algébrique ne détermine pas la dimension du sous-espace propre."
+            },
+            {
+              "type": "remark",
+              "title": "Critère d'égalité pour une valeur propre",
+              "content": "Pour une valeur propre $\\lambda$ de multiplicité $m_\\lambda$, l'égalité $\\dim E_\\lambda=m_\\lambda$ signifie que le sous-espace propre est aussi grand que le polynôme caractéristique l'autorise. Elle sera le critère décisif de diagonalisation au chapitre suivant. Si $\\dim E_\\lambda=m_\\lambda$ pour toute valeur propre et si $\\chi_u$ est scindé, alors $u$ est diagonalisable."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Méthodes et exercices",
+      "intro": "Cette partie synthétise les procédures de calcul des éléments propres et propose des exercices corrigés de niveaux progressifs.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Méthodes de calcul",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Déterminer les éléments propres d'un endomorphisme ou d'une matrice",
+              "content": "1. Si $u$ est donné par une matrice $A$ dans une base, calculer $\\chi_A(X)=\\det(XI_n-A)$ (ou utiliser la trace, le déterminant, ou une forme triangulaire/bloc déjà visible).\n2. Factoriser $\\chi_A$ dans $\\mathbb{K}[X]$ pour trouver les valeurs propres $\\lambda$ : ce sont les racines de $\\chi_A$ dans $\\mathbb{K}$.\n3. Pour chaque valeur propre $\\lambda$, résoudre le système linéaire $(A-\\lambda I_n)X=0$ pour obtenir une base de $E_\\lambda(A)$.\n4. Ne jamais oublier que $0$ n'est pas un vecteur propre et que $E_\\lambda$ est toujours un sous-espace vectoriel. Vérifier la cohérence : $\\dim E_\\lambda\\leqslant m_\\lambda$ et $\\sum_\\lambda\\dim E_\\lambda\\leqslant n$."
+            },
+            {
+              "type": "method",
+              "title": "Calculer un polynôme caractéristique",
+              "content": " Pour $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$, on a $\\chi_A(X)=X^2-(a+d)X+(ad-bc)$. Pour $n=3$, développer $\\det(XI_3-A)$ par rapport à une ligne ou une colonne, ou utiliser la règle de Sarrus. Si $A$ est triangulaire (ou triangulaire par blocs), utiliser directement le produit des termes diagonaux (resp. des polynômes caractéristiques des blocs diagonaux). Deux contrôles rapides : $\\chi_A$ est unitaire de degré $n$, son coefficient de $X^{n-1}$ vaut $-\\operatorname{Tr}(A)$ et son coefficient constant vaut $(-1)^n\\det(A)$."
+            },
+            {
+              "type": "warning",
+              "title": "Pièges classiques",
+              "content": "- Une valeur propre est un **scalaire** $\\lambda\\in\\mathbb{K}$ ; un vecteur propre est un **vecteur non nul**. Écrire $u(x)=\\lambda x$ avec $x=0$ ne prouve rien.\n- Les racines de $\\chi_A$ dans $\\mathbb{C}$ qui ne sont pas dans $\\mathbb{K}$ ne sont pas des valeurs propres de $u$ comme endomorphisme de $E$.\n- Deux endomorphismes qui ont le même polynôme caractéristique ne sont pas nécessairement conjugués : par exemple $\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$ et $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ ont tous deux pour polynôme caractéristique $(X-1)^2$.\n- La multiplicité d'une valeur propre ne majore pas $\\dim E_\\lambda$ par défaut : c'est $\\dim E_\\lambda\\leqslant m_\\lambda$, pas l'inverse."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Projection sur une droite parallèlement à un plan dans $\\mathbb{R}^3$",
+              "statement": "On pose $E=\\mathbb{R}^3$, $D=\\operatorname{Vect}(1,1,1)$ et $F=\\{(x,y,z)\\in\\mathbb{R}^3:x+y+z=0\\}$.\n1. Montrer que $E=D\\oplus F$.\n2. Déterminer le projecteur $p$ sur $D$ parallèlement à $F$ et vérifier que $p^2=p$.\n3. Donner la matrice de $p$ dans la base canonique et retrouver $\\operatorname{Sp}(p)$, $E_1(p)$, $E_0(p)$.",
+              "solution": "1. Si $x\\in D\\cap F$, écrivons $x=t(1,1,1)$ ; la condition $x\\in F$ donne $3t=0$, donc $t=0$ et $D\\cap F=\\{0\\}$. De plus $\\dim D+\\dim F=1+2=3=\\dim E$, donc $E=D+F$ et la somme est directe par la formule de Grassmann.\n2. Pour $x=(x,y,z)$, cherchons la décomposition $x=td+f$ avec $t\\in\\mathbb{R}$, $d=(1,1,1)$ et $f\\in F$. La condition $f=x-td\\in F$ s'écrit $(x+y+z)-3t=0$, d'où $t=(x+y+z)/3$ et\n$$p(x)=\\frac{x+y+z}{3}(1,1,1)=\\frac13\\begin{pmatrix}1&1&1\\\\1&1&1\\\\1&1&1\\end{pmatrix}\\begin{pmatrix}x\\\\y\\\\z\\end{pmatrix}.$$\nOn vérifie $p(x)\\in D$, $x-p(x)\\in F$ car la somme de ses coordonnées vaut $(x+y+z)-3t=0$, et $p(td)=td$, donc $p^2=p$.\n3. La matrice de $p$ dans la base canonique est $P=\\frac13 J$, où $J$ est la matrice dont tous les coefficients valent $1$. Comme $J^2=3J$, on a $P^2=P$. De plus $p$ est non nul et $p\\ne\\mathrm{Id}$, donc $\\operatorname{Sp}(p)=\\{0,1\\}$. On a $E_1(p)=\\operatorname{Im}p=D$ et $E_0(p)=\\ker p=F$, conformément à la Proposition 3."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Étude spectrale d'une matrice $3\\times3$",
+              "statement": "Soit $A=\\begin{pmatrix}2&-1&-1\\\\-1&2&-1\\\\-1&-1&2\\end{pmatrix}\\in\\mathcal{M}_3(\\mathbb{R})$.\n1. Calculer $\\chi_A$ et ses racines.\n2. Déterminer une base et la dimension de chaque sous-espace propre.\n3. Vérifier que $\\dim E_\\lambda\\leqslant m_\\lambda$ pour chaque valeur propre.",
+              "solution": "1. Posons $J$ la matrice dont tous les coefficients valent $1$ : $A=3I_3-J$. Pour $X\\ne0$, on a $JX=0$ si et seulement si la somme des coordonnées de $X$ est nulle, ce qui définit un sous-espace de dimension $2$. De plus $J(1,1,1)=3(1,1,1)$. Ainsi les valeurs propres de $J$ sont $3$ (multiplicité $1$) et $0$ (multiplicité $2$). Comme $A=3I_3-J$, les valeurs propres de $A$ sont $3-3=0$ (multiplicité $1$) et $3-0=3$ (multiplicité $2$). On vérifie la trace : $\\operatorname{Tr}(A)=6=0+3+3$. Comme $A$ est de taille $3$ et possède les valeurs propres $0,3,3$, son polynôme caractéristique est $\\chi_A(X)=X(X-3)^2$.\n2. Pour $\\lambda=0$ : $AX=0\\iff (3I_3-J)X=0\\iff JX=3X\\iff x=y=z$, donc $E_0(A)=\\operatorname{Vect}(1,1,1)$ est de dimension $1$. Pour $\\lambda=3$ : $AX=3X\\iff JX=0\\iff x+y+z=0$, donc $E_3(A)=\\{(x,y,z)\\in\\mathbb{R}^3:x+y+z=0\\}$ est un plan de dimension $2$, de base $(1,-1,0),(1,0,-1)$.\n3. On a $m_0=1$ et $\\dim E_0=1\\leqslant1$, $m_3=2$ et $\\dim E_3=2\\leqslant2$ : il y a égalité pour les deux valeurs propres."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Endomorphisme $P\\mapsto XP'$ sur les polynômes",
+              "statement": "Soit $n\\geqslant1$ et $E=\\mathbb{R}_n[X]$ l'espace des polynômes de degré au plus $n$. On définit $u:E\\to E$ par $u(P)=XP'$.\n1. Justifier que $u\\in\\mathcal{L}(E)$.\n2. Déterminer les valeurs propres de $u$ et les sous-espaces propres correspondants.\n3. En déduire $\\chi_u$, ainsi que la trace et le déterminant de $u$.",
+              "solution": "1. Pour $P\\in\\mathbb{R}_n[X]$, le polynôme $P'$ est de degré au plus $n-1$, donc $XP'$ est de degré au plus $n$ : $u$ est bien à valeurs dans $E$. La dérivation et la multiplication par $X$ étant linéaires, $u\\in\\mathcal{L}(E)$.\n2. Soit $\\lambda\\in\\mathbb{R}$ et $P=\\sum_{k=0}^n a_kX^k\\in E$ non nul tel que $u(P)=\\lambda P$. Comme $u(P)=\\sum_{k=1}^n k a_kX^k$, l'identification des coefficients donne\n$$(k-\\lambda)a_k=0\\quad\\text{pour tout }k\\in\\{0,\\dots,n\\}.$$\nSi $P\\ne0$, il existe $k$ tel que $a_k\\ne0$, donc $\\lambda=k\\in\\{0,\\dots,n\\}$. Réciproquement, pour $k\\in\\{0,\\dots,n\\}$, le monôme $X^k$ est non nul et vérifie $u(X^k)=kX^k$. Ainsi $\\operatorname{Sp}(u)=\\{0,1,\\dots,n\\}$ et, pour chaque $k$, $E_k(u)=\\mathbb{R}X^k$ est de dimension $1$ (en effet la relation ci-dessus impose $a_j=0$ pour $j\\ne k$).\n3. On a $n+1$ valeurs propres distinctes dans un espace de dimension $n+1$, donc $u$ est diagonalisable dans la base $(1,X,\\dots,X^n)$ : sa matrice dans cette base est $\\operatorname{diag}(0,1,\\dots,n)$. Par conséquent\n$$\\chi_u(X)=\\prod_{k=0}^n(X-k),\\qquad \\operatorname{Tr}(u)=\\sum_{k=0}^n k=\\frac{n(n+1)}2,\\qquad \\det(u)=\\prod_{k=0}^n k=0.$$\nOn retrouve aussi que chaque $\\dim E_k=1=m_k$."
+            }
+          ]
+        },
+        {
+          "id": "VI.3",
+          "title": "Synthèse",
+          "blocks": [
+            {
+              "type": "illustration",
+              "caption": "Schéma de résolution d'un problème d'éléments propres",
+              "description": "Les étapes usuelles du calcul des éléments propres : calcul du polynôme caractéristique, factorisation dans le corps de base, résolution des systèmes $(A-\\lambda I)X=0$, puis comparaison des dimensions avec les multiplicités.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 300\" width=\"640\" height=\"300\">\n  <rect width=\"640\" height=\"300\" fill=\"#ffffff\"/>\n  <defs>\n    <marker id=\"arr\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\">\n      <path d=\"M0,0 L8,3 L0,6 z\" fill=\"#475569\"/>\n    </marker>\n  </defs>\n  <rect x=\"25\" y=\"30\" width=\"145\" height=\"56\" rx=\"8\" fill=\"#dbeafe\" stroke=\"#2563eb\" stroke-width=\"1.5\"/>\n  <text x=\"97\" y=\"63\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#1e3a8a\">Calculer χ_u(X)</text>\n  <rect x=\"205\" y=\"30\" width=\"165\" height=\"56\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#16a34a\" stroke-width=\"1.5\"/>\n  <text x=\"287\" y=\"63\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#14532d\">Factoriser dans K[X]</text>\n  <rect x=\"405\" y=\"30\" width=\"205\" height=\"56\" rx=\"8\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"507\" y=\"55\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#78350f\">Pour chaque racine λ :</text>\n  <text x=\"507\" y=\"73\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#78350f\">résoudre (u − λ Id)(x) = 0</text>\n  <rect x=\"150\" y=\"170\" width=\"180\" height=\"56\" rx=\"8\" fill=\"#fce7f3\" stroke=\"#db2777\" stroke-width=\"1.5\"/>\n  <text x=\"240\" y=\"195\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#831843\">Obtenir dim Eλ</text>\n  <text x=\"240\" y=\"213\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#831843\">et une base de Eλ</text>\n  <rect x=\"385\" y=\"170\" width=\"215\" height=\"56\" rx=\"8\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"1.5\"/>\n  <text x=\"492\" y=\"195\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-size=\"14\" fill=\"#4c1d95\">Comparer dim Eλ ≤ mλ</text>\n  <text x=\"492\" y=\"213\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-size=\"13\" fill=\"#4c1d95\">et ∑ dim Eλ ≤ n</text>\n  <line x1=\"170\" y1=\"58\" x2=\"200\" y2=\"58\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n  <line x1=\"370\" y1=\"58\" x2=\"400\" y2=\"58\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n  <path d=\"M 507 86 L 507 130 L 240 130 L 240 165\" fill=\"none\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n  <line x1=\"330\" y1=\"198\" x2=\"380\" y2=\"198\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n</svg>"
+            },
+            {
+              "type": "remark",
+              "title": "À retenir",
+              "content": "En dimension finie, les éléments propres se calculent toujours par la même chaîne : polynôme caractéristique, racines dans le corps de base, noyaux de $u-\\lambda\\mathrm{Id}$, puis contrôle des dimensions. Les inégalités $\\dim E_\\lambda\\leqslant m_\\lambda$ et $\\sum_\\lambda m_\\lambda\\leqslant n$ sont les garde-fous universels ; l'égalité dans la première est le mécanisme de la diagonalisation, étudiée au chapitre suivant."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

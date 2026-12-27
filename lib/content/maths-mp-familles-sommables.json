@@ -1,0 +1,534 @@
+{
+  "introduction": "Ce chapitre étudie deux notions de cardinalité et de sommation indispensables à l'analyse : les ensembles dénombrables, qui permettent d'énumérer les supports d'une somme infinie, et les familles sommables, qui généralisent la notion de série absolument convergente en autorisant un ordre de sommation arbitraire. On y établit en particulier que $\\mathbb{Q}$ est dénombrable tandis que $\\mathbb{R}$ ne l'est pas, puis que la sommabilité des familles de réels positifs se caractérise par un supremum sur les parties finies et obéit à la sommation par paquets et au théorème de Fubini positif. Enfin, la sommabilité absolue des familles complexes rend possible le regroupement et la permutation des termes, et conduit au théorème de convergence absolue du produit de Cauchy.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Ensembles dénombrables",
+      "intro": "La notion d'ensemble dénombrable formalise l'idée d'ensemble infini dont on peut « faire la liste » par une suite indexée par $\\mathbb{N}$.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Ensembles finis, infinis et dénombrables",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Ensemble dénombrable",
+              "content": "Un ensemble $E$ est dit **dénombrable** s'il est en bijection avec $\\mathbb{N}$. Il est dit **au plus dénombrable** s'il est fini ou dénombrable. Un ensemble $E$ est fini s'il existe $n\\in\\mathbb{N}$ et une bijection de $\\{1,\\dots,n\\}$ sur $E$ (avec la convention $\\{1,\\dots,0\\}=\\emptyset$)."
+            },
+            {
+              "type": "examples",
+              "title": "Premiers exemples",
+              "items": [
+                "$\\mathbb{N}$ est dénombrable (application identité).",
+                "$\\mathbb{N}^*$ est dénombrable : l'application $n\\mapsto n+1$ est une bijection de $\\mathbb{N}$ sur $\\mathbb{N}^*$.",
+                "L'ensemble des entiers pairs $2\\mathbb{N}$ est dénombrable via $n\\mapsto 2n$.",
+                "Si $E$ est au plus dénombrable, toute partie de $E$ l'est aussi (voir Proposition 1).",
+                "Un ensemble fini n'est pas dénombrable au sens adopté ici, mais il est au plus dénombrable."
+              ]
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Parties d'un ensemble au plus dénombrable",
+              "content": "Soit $E$ un ensemble au plus dénombrable. Toute partie $A\\subset E$ est au plus dénombrable. En particulier, toute partie infinie de $\\mathbb{N}$ est dénombrable."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Si $E$ est fini, toute partie $A$ est finie. Supposons $E$ dénombrable et soit $\\varphi:\\mathbb{N}\\to E$ une bijection. Par transport par $\\varphi$, il suffit de montrer que toute partie infinie $B\\subset\\mathbb{N}$ est dénombrable (on applique ensuite à $B=\\varphi^{-1}(A)$). Soit $B\\subset\\mathbb{N}$ infinie. On construit une suite $(b_n)_{n\\in\\mathbb{N}}$ d'éléments de $B$ en posant\n$$b_0=\\min B,\\qquad b_{n+1}=\\min\\bigl(B\\setminus\\{b_0,\\dots,b_n\\}\\bigr).$$\nL'ensemble $B\\setminus\\{b_0,\\dots,b_n\\}$ est non vide car $B$ est infinie et $\\{b_0,\\dots,b_n\\}$ fini. La suite $(b_n)$ est strictement croissante, donc injective. Montrons qu'elle est surjective sur $B$. Soit $a\\in B$. Comme $b_0\\leq a$ et que $(b_n)$ est strictement croissante, l'ensemble $\\{n\\in\\mathbb{N}: b_n<a\\}$ est fini : en effet ses éléments sont des entiers distincts de $\\{0,\\dots,a-1\\}$. Si ce n'est pas vide, notons $n$ son plus grand élément ; alors $b_n<a$ et, par définition de $b_{n+1}$, on a $b_n<b_{n+1}\\leq a$ puisque $a\\in B\\setminus\\{b_0,\\dots,b_n\\}$. Par maximalité de $n$, $b_{n+1}\\not<a$, donc $b_{n+1}=a$. Si l'ensemble est vide, alors $b_0\\geq a$, et comme $b_0=\\min B\\leq a$, on a $b_0=a$. Ainsi $a$ est atteint. Donc $n\\mapsto b_n$ est une bijection de $\\mathbb{N}$ sur $B$."
+            },
+            {
+              "type": "remark",
+              "title": "Convention de vocabulaire",
+              "content": "Dans ce cours, « dénombrable » signifie infini et en bijection avec $\\mathbb{N}$, tandis que « au plus dénombrable » englobe les ensembles finis. Certains ouvrages emploient « dénombrable » pour « au plus dénombrable » ; les énoncés ci-dessous précisent toujours le sens retenu."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Caractérisations et stabilité",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Caractérisation des ensembles au plus dénombrables",
+              "content": "Pour un ensemble $E$, les assertions suivantes sont équivalentes :\n1. $E$ est au plus dénombrable ;\n2. il existe une injection de $E$ dans $\\mathbb{N}$ ;\n3. $E$ est vide ou il existe une surjection de $\\mathbb{N}$ sur $E$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "$(1)\\Rightarrow(2)$ : si $E$ est fini de cardinal $m$, une bijection de $E$ sur $\\{1,\\dots,m\\}$ suivie de l'inclusion dans $\\mathbb{N}$ donne une injection. Si $E$ est dénombrable, il existe une bijection $\\varphi:\\mathbb{N}\\to E$ ; alors $\\varphi^{-1}$ est une injection de $E$ dans $\\mathbb{N}$.\n$(2)\\Rightarrow(3)$ : supposons $i:E\\hookrightarrow\\mathbb{N}$ injective. Si $E=\\emptyset$, c'est terminé. Sinon choisissons $e_0\\in E$ et définissons $s:\\mathbb{N}\\to E$ par $s(n)=i^{-1}(n)$ si $n\\in i(E)$, et $s(n)=e_0$ sinon. Pour tout $e\\in E$, on a $i(e)\\in i(E)$ et $s(i(e))=e$, donc $s$ est surjective.\n$(3)\\Rightarrow(1)$ : supposons $E$ non vide et soit $s:\\mathbb{N}\\to E$ surjective. Pour chaque $e\\in E$, l'ensemble $s^{-1}(\\{e\\})$ est une partie non vide de $\\mathbb{N}$ ; posons $i(e)=\\min s^{-1}(\\{e\\})$. Si $i(e)=i(e')$, alors $e=s(i(e))=s(i(e'))=e'$, donc $i$ est injective. Ainsi $E$ s'injecte dans $\\mathbb{N}$. Si $E$ est fini, il est au plus dénombrable. Si $E$ est infini, $i(E)$ est une partie infinie de $\\mathbb{N}$, donc dénombrable d'après la Proposition 1 : il existe une bijection $\\psi:\\mathbb{N}\\to i(E)$. Alors $i^{-1}\\circ\\psi$ est une bijection de $\\mathbb{N}$ sur $E$, donc $E$ est dénombrable."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Produit et réunion",
+              "content": "1. $\\mathbb{N}^2$ est dénombrable.\n2. Le produit cartésien d'un nombre fini d'ensembles au plus dénombrables est au plus dénombrable.\n3. La réunion d'une famille finie ou dénombrable d'ensembles au plus dénombrables est au plus dénombrable."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "1. Considérons l'application $\\Phi:\\mathbb{N}^2\\to\\mathbb{N}$ définie par\n$$\\Phi(p,q)=\\frac{(p+q)(p+q+1)}{2}+q.$$\nPour $n=p+q$ fixé, lorsque $q$ parcourt $\\{0,\\dots,n\\}$, les valeurs de $\\Phi$ sont exactement les $n+1$ entiers consécutifs\n$$\\frac{n(n+1)}{2},\\ \\frac{n(n+1)}{2}+1,\\ \\dots,\\ \\frac{n(n+1)}{2}+n=\\frac{(n+1)(n+2)}{2}-1.$$\nCes intervalles d'entiers, indexés par $n\\in\\mathbb{N}$, sont deux à deux disjoints et leur réunion est $\\mathbb{N}$ puisque $\\frac{n(n+1)}{2}\\to+\\infty$. Ainsi $\\Phi$ est bijective : $\\mathbb{N}^2$ est dénombrable.\n2. Soient $E_1,\\dots,E_p$ des ensembles au plus dénombrables. D'après le Théorème 1, il existe des injections $i_k:E_k\\hookrightarrow\\mathbb{N}$. L'application $x=(x_1,\\dots,x_p)\\mapsto(i_1(x_1),\\dots,i_p(x_p))$ injecte $E_1\\times\\cdots\\times E_p$ dans $\\mathbb{N}^p$. Par récurrence sur $p$ à partir du point 1, $\\mathbb{N}^p$ est dénombrable (le produit de deux ensembles dénombrables étant dénombrable via une bijection avec $\\mathbb{N}^2$). Le produit fini s'injecte donc dans $\\mathbb{N}$, et il est au plus dénombrable par le Théorème 1.\n3. Soit $(E_k)_{k\\in K}$ une famille finie ou dénombrable d'ensembles au plus dénombrables, et $E=\\bigcup_{k\\in K}E_k$. Si $K$ est fini, on se ramène à une réunion finie en complétant par des ensembles vides, ou par récurrence : la réunion de deux ensembles au plus dénombrables s'injecte dans $\\mathbb{N}^2$ via les injections du point 2. Si $K$ est dénombrable, on peut le supposer égal à $\\mathbb{N}$ (ou à une partie de $\\mathbb{N}$). Pour chaque $k\\in\\mathbb{N}$ tel que $E_k\\neq\\emptyset$, le Théorème 1 fournit une surjection $s_k:\\mathbb{N}\\to E_k$ ; pour les $k$ tels que $E_k=\\emptyset$, on peut ignorer l'indice. L'application\n$$(k,n)\\longmapsto s_k(n)$$\nest une surjection de $\\mathbb{N}^2$ (restreinte aux indices utiles) sur $E$. Comme $\\mathbb{N}^2$ est dénombrable, il existe une bijection $\\psi:\\mathbb{N}\\to\\mathbb{N}^2$, et la composée donne une surjection de $\\mathbb{N}$ sur $E$. Par le Théorème 1, $E$ est au plus dénombrable."
+            },
+            {
+              "type": "warning",
+              "title": "Limites de la stabilité",
+              "content": "La réunion d'une famille **dénombrable** de parties au plus dénombrables reste au plus dénombrable, mais la réunion d'une famille quelconque de parties dénombrables ne l'est pas : par exemple $\\mathbb{R}=\\bigcup_{x\\in\\mathbb{R}}\\{x\\}$ est une réunion non dénombrable de singletons. De même, l'ensemble des parties de $\\mathbb{N}$, noté $\\mathcal{P}(\\mathbb{N})$, n'est pas dénombrable."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "$\\mathbb{N}^p$, $\\mathbb{Z}$, $\\mathbb{Q}$ dénombrables et $\\mathbb{R}$ non dénombrable",
+          "blocks": [
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "$\\mathbb{N}^p$, $\\mathbb{Z}$ et $\\mathbb{Q}$ sont dénombrables",
+              "content": "Pour tout entier $p\\geq 1$, $\\mathbb{N}^p$ est dénombrable. Les ensembles $\\mathbb{Z}$ et $\\mathbb{Q}$ sont dénombrables."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 1",
+              "content": "Le cas de $\\mathbb{N}^p$ résulte du Théorème 2 par récurrence sur $p$. Pour $\\mathbb{Z}$, considérons l'application $f:\\mathbb{N}\\to\\mathbb{Z}$ définie par $f(0)=0$, $f(2k-1)=k$ et $f(2k)=-k$ pour $k\\geq 1$. Elle est bijective : les entiers strictement positifs sont les images des indices impairs, les entiers strictement négatifs celles des indices pairs non nuls, et $0$ a pour unique antécédent $0$. Ainsi $\\mathbb{Z}$ est dénombrable. Enfin, l'application $(p,q)\\mapsto p/q$ est une surjection de $\\mathbb{Z}\\times\\mathbb{N}^*$ sur $\\mathbb{Q}$. Le produit $\\mathbb{Z}\\times\\mathbb{N}^*$ est dénombrable d'après le Théorème 2, donc il existe une bijection $\\psi:\\mathbb{N}\\to\\mathbb{Z}\\times\\mathbb{N}^*$ ; la composée $\\mathbb{N}\\to\\mathbb{Z}\\times\\mathbb{N}^*\\to\\mathbb{Q}$ est surjective. Par le Théorème 1, $\\mathbb{Q}$ est au plus dénombrable. Comme $\\mathbb{Q}$ contient $\\mathbb{N}$, il est infini, donc dénombrable."
+            },
+            {
+              "type": "illustration",
+              "caption": "Énumération diagonale de $\\mathbb{N}^2$ : la diagonale $p+q=n$ contient $n+1$ points, numérotés consécutivement par $\\Phi(p,q)=\\frac{n(n+1)}{2}+q$.",
+              "description": "Grille de points (p,q) pour 0 ≤ p,q ≤ 4, colorés par diagonales p+q = n et étiquetés par leur rang dans l'énumération de Cantor.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 380\" width=\"640\" height=\"380\">\n  <defs>\n    <marker id=\"a1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0 1 L9 5 L0 9 z\" fill=\"#334155\"/></marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"380\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Énumération diagonale de N²</text>\n  <text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#475569\">Chaque diagonale p + q = n est parcourue de q = 0 à q = n</text>\n  <line x1=\"72\" y1=\"330\" x2=\"560\" y2=\"330\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#a1)\"/>\n  <line x1=\"72\" y1=\"330\" x2=\"72\" y2=\"62\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#a1)\"/>\n  <text x=\"565\" y=\"335\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#334155\">p</text>\n  <text x=\"58\" y=\"60\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#334155\">q</text>\n  <g font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">\n    <text x=\"128\" y=\"352\">0</text><text x=\"216\" y=\"352\">1</text><text x=\"304\" y=\"352\">2</text><text x=\"392\" y=\"352\">3</text><text x=\"480\" y=\"352\">4</text>\n    <text x=\"52\" y=\"284\">0</text><text x=\"52\" y=\"226\">1</text><text x=\"52\" y=\"168\">2</text><text x=\"52\" y=\"110\">3</text><text x=\"52\" y=\"52\">4</text>\n  </g>\n  <!-- diagonales -->\n  <g stroke-width=\"2\" fill=\"none\" opacity=\"0.55\">\n    <line x1=\"128\" y1=\"280\" x2=\"480\" y2=\"48\" stroke=\"#94a3b8\"/>\n    <line x1=\"216\" y1=\"280\" x2=\"480\" y2=\"106\" stroke=\"#3b82f6\"/>\n    <line x1=\"304\" y1=\"280\" x2=\"480\" y2=\"164\" stroke=\"#10b981\"/>\n    <line x1=\"392\" y1=\"280\" x2=\"480\" y2=\"222\" stroke=\"#f59e0b\"/>\n  </g>\n  <!-- points et rangs -->\n  <g font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">\n    <!-- n=0 -->\n    <circle cx=\"128\" cy=\"280\" r=\"17\" fill=\"#64748b\"/><text x=\"128\" y=\"284\" fill=\"#fff\">0</text>\n    <!-- n=1 -->\n    <circle cx=\"216\" cy=\"280\" r=\"17\" fill=\"#3b82f6\"/><text x=\"216\" y=\"284\" fill=\"#fff\">1</text>\n    <circle cx=\"128\" cy=\"222\" r=\"17\" fill=\"#3b82f6\"/><text x=\"128\" y=\"226\" fill=\"#fff\">2</text>\n    <!-- n=2 -->\n    <circle cx=\"304\" cy=\"280\" r=\"17\" fill=\"#10b981\"/><text x=\"304\" y=\"284\" fill=\"#fff\">3</text>\n    <circle cx=\"216\" cy=\"222\" r=\"17\" fill=\"#10b981\"/><text x=\"216\" y=\"226\" fill=\"#fff\">4</text>\n    <circle cx=\"128\" cy=\"164\" r=\"17\" fill=\"#10b981\"/><text x=\"128\" y=\"168\" fill=\"#fff\">5</text>\n    <!-- n=3 -->\n    <circle cx=\"392\" cy=\"280\" r=\"17\" fill=\"#f59e0b\"/><text x=\"392\" y=\"284\" fill=\"#fff\">6</text>\n    <circle cx=\"304\" cy=\"222\" r=\"17\" fill=\"#f59e0b\"/><text x=\"304\" y=\"226\" fill=\"#fff\">7</text>\n    <circle cx=\"216\" cy=\"164\" r=\"17\" fill=\"#f59e0b\"/><text x=\"216\" y=\"168\" fill=\"#fff\">8</text>\n    <circle cx=\"128\" cy=\"106\" r=\"17\" fill=\"#f59e0b\"/><text x=\"128\" y=\"110\" fill=\"#fff\">9</text>\n    <!-- n=4 -->\n    <circle cx=\"480\" cy=\"280\" r=\"17\" fill=\"#ef4444\"/><text x=\"480\" y=\"284\" fill=\"#fff\">10</text>\n    <circle cx=\"392\" cy=\"222\" r=\"17\" fill=\"#ef4444\"/><text x=\"392\" y=\"226\" fill=\"#fff\">11</text>\n    <circle cx=\"304\" cy=\"164\" r=\"17\" fill=\"#ef4444\"/><text x=\"304\" y=\"168\" fill=\"#fff\">12</text>\n    <circle cx=\"216\" cy=\"106\" r=\"17\" fill=\"#ef4444\"/><text x=\"216\" y=\"110\" fill=\"#fff\">13</text>\n    <circle cx=\"128\" cy=\"48\" r=\"17\" fill=\"#ef4444\"/><text x=\"128\" y=\"52\" fill=\"#fff\">14</text>\n  </g>\n  <rect x=\"442\" y=\"292\" width=\"170\" height=\"62\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"454\" y=\"313\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">Diagonale n : n + 1 points</text>\n  <text x=\"454\" y=\"332\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">Rangs de n(n+1)/2</text>\n  <text x=\"454\" y=\"348\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">à (n+1)(n+2)/2 − 1</text>\n</svg>"
+            },
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "$\\mathbb{R}$ n'est pas dénombrable",
+              "content": "L'ensemble $\\mathbb{R}$ n'est pas dénombrable. Plus précisément, aucun intervalle de $\\mathbb{R}$ non réduit à un point n'est dénombrable."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "On donne ici la démonstration par l'argument diagonal, bien qu'elle ne soit pas exigible. Considérons l'application $\\Psi:\\{0,1\\}^{\\mathbb{N}^*}\\to\\mathbb{R}$ définie par\n$$\\Psi(\\varepsilon)=\\sum_{n=1}^{+\\infty}\\frac{2\\varepsilon_n}{3^n}.$$\nLa série converge car $0\\leq 2\\varepsilon_n/3^n\\leq 2/3^n$. Montrons que $\\Psi$ est injective. Soient $\\varepsilon\\neq\\eta$ deux suites de $\\{0,1\\}^{\\mathbb{N}^*}$, et notons $n_0$ le plus petit indice tel que $\\varepsilon_{n_0}\\neq\\eta_{n_0}$. Quitte à échanger, supposons $\\varepsilon_{n_0}=1$ et $\\eta_{n_0}=0$. Alors\n$$\\Psi(\\varepsilon)-\\Psi(\\eta)\\geq \\frac{2}{3^{n_0}}-\\sum_{n>n_0}\\frac{2}{3^n}.$$\nOr $\\sum_{n>n_0}\\frac{2}{3^n}=\\frac{2}{3^{n_0+1}}\\cdot\\frac{1}{1-1/3}=\\frac{1}{3^{n_0}}$. Donc $\\Psi(\\varepsilon)-\\Psi(\\eta)\\geq \\frac{1}{3^{n_0}}>0$, d'où l'injectivité.\nMontrons maintenant que $\\{0,1\\}^{\\mathbb{N}^*}$ n'est pas dénombrable. Supposons qu'il existe une surjection $f:\\mathbb{N}\\to\\{0,1\\}^{\\mathbb{N}^*}$ et notons $f(n)=(\\varepsilon^{(n)}_k)_{k\\geq 1}$. Définissons la suite $\\delta\\in\\{0,1\\}^{\\mathbb{N}^*}$ par $\\delta_n=1-\\varepsilon^{(n)}_n$. Pour tout $n\\in\\mathbb{N}$, on a $\\delta_n\\neq \\varepsilon^{(n)}_n$, donc $\\delta\\neq f(n)$. Ainsi aucun $f(n)$ n'est égal à $\\delta$, contradiction avec la surjectivité.\nIl existe donc une partie non dénombrable de $\\mathbb{R}$, à savoir $\\Psi(\\{0,1\\}^{\\mathbb{N}^*})$. Si $\\mathbb{R}$ était dénombrable, toute partie de $\\mathbb{R}$ serait au plus dénombrable par la Proposition 1, contradiction. Donc $\\mathbb{R}$ n'est pas dénombrable. Le même argument s'applique, après translation et homothétie, à tout intervalle non réduit à un point."
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "$\\mathbb{R}\\setminus\\mathbb{Q}$ n'est pas dénombrable",
+              "content": "Il existe des nombres irrationnels, et l'ensemble $\\mathbb{R}\\setminus\\mathbb{Q}$ n'est pas dénombrable."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "Comme $\\mathbb{Q}$ est dénombrable et $\\mathbb{R}\\setminus\\mathbb{Q}\\subset\\mathbb{R}$ est non vide (sinon $\\mathbb{R}=\\mathbb{Q}$), supposons par l'absurde $\\mathbb{R}\\setminus\\mathbb{Q}$ au plus dénombrable. Alors $\\mathbb{R}=\\mathbb{Q}\\cup(\\mathbb{R}\\setminus\\mathbb{Q})$ serait une réunion finie d'ensembles au plus dénombrables, donc au plus dénombrable d'après le Théorème 2, ce qui contredit le Théorème 3."
+            },
+            {
+              "type": "remark",
+              "title": "Densité et cardinalité",
+              "content": "La dénombrabilité est une propriété de cardinal, indépendante de la densité : $\\mathbb{Q}$ est dense dans $\\mathbb{R}$ et dénombrable, tandis que $\\mathbb{N}$ est dénombrable et non dense dans $\\mathbb{R}$. À l'opposé, $\\mathbb{R}$ et $\\mathbb{R}\\setminus\\mathbb{Q}$ sont denses dans $\\mathbb{R}$ et non dénombrables."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Familles sommables de réels positifs",
+      "intro": "Pour des réels positifs, la somme d'une famille infinie se définit comme un supremum sur les parties finies ; aucune question de convergence conditionnelle n'apparaît, ce qui rend les regroupements toujours licites.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Définition, somme et premiers critères",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Famille sommable de réels positifs",
+              "content": "Soit $(x_i)_{i\\in I}$ une famille de réels positifs. On appelle **somme** de la famille $(x_i)_{i\\in I}$ l'élément de $[0,+\\infty]$ défini par\n$$\\sum_{i\\in I}x_i=\\sup\\left\\{\\sum_{i\\in F}x_i\\ \\middle|\\ F\\subset I,\\ F\\ \\text{fini}\\right\\}.$$\nLa famille est dite **sommable** lorsque cette somme est finie."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Cas d'une famille indexée par $\\mathbb{N}$",
+              "content": "Soit $(x_n)_{n\\in\\mathbb{N}}$ une suite de réels positifs. Alors\n$$\\sum_{n\\in\\mathbb{N}}x_n=\\sup_{N\\in\\mathbb{N}}\\sum_{n=0}^N x_n=\\sum_{n=0}^{+\\infty}x_n,$$\nau sens où les deux membres sont égaux dans $[0,+\\infty]$. La famille est sommable si et seulement si la série $\\sum x_n$ converge."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "Notons $S$ le supremum sur les parties finies et $T=\\sup_{N\\in\\mathbb{N}}\\sum_{n=0}^N x_n$. Pour toute partie finie $F\\subset\\mathbb{N}$, en posant $N=\\max F$ (ou $N=0$ si $F=\\emptyset$), on a $\\sum_{i\\in F}x_i\\leq \\sum_{n=0}^N x_n\\leq T$ par positivité des termes, d'où $S\\leq T$. Réciproquement, chaque somme partielle $\\sum_{n=0}^N x_n$ est la somme sur la partie finie $\\{0,\\dots,N\\}$, donc $T\\leq S$. D'où l'égalité. La dernière assertion en découle : la série à termes positifs converge si et seulement si ses sommes partielles sont majorées, c'est-à-dire si et seulement si $S<+\\infty$."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Contrôle du reste et support dénombrable",
+              "content": "Soit $(x_i)_{i\\in I}$ une famille de réels positifs de somme $S<+\\infty$.\n1. Pour tout $\\varepsilon>0$, il existe une partie finie $F_0\\subset I$ telle que, pour toute partie finie $F\\subset I\\setminus F_0$, on ait $\\sum_{i\\in F}x_i\\leq \\varepsilon$.\n2. L'ensemble $\\{i\\in I\\mid x_i>0\\}$ est au plus dénombrable (et même dénombrable s'il est infini)."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "1. Fixons $\\varepsilon>0$. Par définition du supremum, il existe une partie finie $F_0\\subset I$ telle que $\\sum_{i\\in F_0}x_i>S-\\varepsilon$. Pour toute partie finie $F\\subset I\\setminus F_0$, la partie $F_0\\cup F$ est finie et disjointe, donc\n$$\\sum_{i\\in F_0}x_i+\\sum_{i\\in F}x_i=\\sum_{i\\in F_0\\cup F}x_i\\leq S.$$\nOn en déduit $\\sum_{i\\in F}x_i\\leq S-\\sum_{i\\in F_0}x_i<\\varepsilon$.\n2. Pour tout $n\\geq 1$, posons $A_n=\\{i\\in I\\mid x_i\\geq 1/n\\}$. Si $F$ est une partie finie de $A_n$, alors $\\frac{1}{n}|F|\\leq \\sum_{i\\in F}x_i\\leq S$, donc $|F|\\leq nS$. Il en résulte que $A_n$ est fini (sinon on pourrait choisir des parties finies de cardinal arbitrairement grand). Or\n$$\\{i\\in I\\mid x_i>0\\}=\\bigcup_{n\\geq 1}A_n,$$\nréunion dénombrable d'ensembles finis, donc au plus dénombrable d'après le Théorème 2."
+            },
+            {
+              "type": "warning",
+              "title": "Opérations interdites sur les sommes infinies",
+              "content": "On ne peut pas soustraire deux quantités infinies : l'écriture $\\sum (x_i-y_i)=\\sum x_i-\\sum y_i$ n'a de sens que si les deux sommes sont finies. De même, pour une famille de réels de signe quelconque, l'existence d'une limite de sommes partielles ne suffit pas à garantir la sommabilité au sens de la section III : c'est la somme des valeurs absolues qui doit être finie."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Sommation par paquets",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Sommation par paquets (cas positif)",
+              "content": "Soit $(x_i)_{i\\in I}$ une famille de réels positifs et soit $(I_k)_{k\\in K}$ une partition de $I$ (c'est-à-dire que les $I_k$ sont deux à deux disjoints et que $I=\\bigcup_{k\\in K}I_k$), avec $K$ au plus dénombrable. Alors\n$$\\sum_{i\\in I}x_i=\\sum_{k\\in K}\\left(\\sum_{i\\in I_k}x_i\\right),$$\nl'égalité ayant lieu dans $[0,+\\infty]$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "Notons $S=\\sum_{i\\in I}x_i$ et, pour chaque $k\\in K$, $S_k=\\sum_{i\\in I_k}x_i$, puis $T=\\sum_{k\\in K}S_k=\\sup_{L\\subset K\\ \\mathrm{fini}}\\sum_{k\\in L}S_k$.\nMontrons $S\\leq T$. Soit $F\\subset I$ finie. L'ensemble $L=\\{k\\in K\\mid F\\cap I_k\\neq\\emptyset\\}$ est fini, et\n$$\\sum_{i\\in F}x_i=\\sum_{k\\in L}\\sum_{i\\in F\\cap I_k}x_i\\leq \\sum_{k\\in L}S_k\\leq T.$$\nEn passant au supremum sur $F$, on obtient $S\\leq T$.\nMontrons $T\\leq S$. Il suffit de prouver que $\\sum_{k\\in L}S_k\\leq S$ pour toute partie finie $L\\subset K$. Fixons une telle partie $L$. Si l'un des $S_k$ est infini, alors $S\\geq S_k=+\\infty$ d'après l'inégalité précédente appliquée aux parties finies de $I_k$, donc l'inégalité est vraie. Sinon tous les $S_k$ sont finis. Pour $\\varepsilon>0$, choisissons pour chaque $k\\in L$ une partie finie $F_k\\subset I_k$ telle que $\\sum_{i\\in F_k}x_i\\geq S_k-\\varepsilon/|L|$ (si $L=\\emptyset$, il n'y a rien à montrer). La réunion $F=\\bigcup_{k\\in L}F_k$ est finie et\n$$\\sum_{k\\in L}S_k\\leq \\sum_{k\\in L}\\left(\\sum_{i\\in F_k}x_i+\\frac{\\varepsilon}{|L|}\\right)=\\sum_{i\\in F}x_i+\\varepsilon\\leq S+\\varepsilon.$$\nComme $\\varepsilon>0$ est arbitraire, on obtient $\\sum_{k\\in L}S_k\\leq S$, puis $T\\leq S$. Ainsi $S=T$."
+            },
+            {
+              "type": "corollary",
+              "number": 3,
+              "title": "Indépendance de l'ordre pour les familles positives",
+              "content": "Soit $(x_i)_{i\\in I}$ une famille de réels positifs avec $I$ dénombrable, et soit $\\sigma:\\mathbb{N}\\to I$ une bijection. Alors\n$$\\sum_{i\\in I}x_i=\\sum_{n=0}^{+\\infty}x_{\\sigma(n)}.$$\nEn particulier, toute permutation des termes d'une famille positive indexée par $\\mathbb{N}$ conserve la somme."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 3",
+              "content": "On applique le Théorème 4 à la partition $I=\\bigsqcup_{n\\in\\mathbb{N}}\\{\\sigma(n)\\}$. Les paquets sont des singletons de somme $x_{\\sigma(n)}$, donc $\\sum_{i\\in I}x_i=\\sum_{n\\in\\mathbb{N}}x_{\\sigma(n)}$, ce qui s'identifie à la série $\\sum_{n=0}^{+\\infty}x_{\\sigma(n)}$ par la Proposition 2."
+            },
+            {
+              "type": "example",
+              "title": "Regroupement par parité",
+              "statement": "Justifier et calculer $\\sum_{n=0}^{+\\infty}2^{-n}$ en regroupant les termes d'indice pair et d'indice impair.",
+              "solution": "Tous les termes sont positifs, donc le Théorème 4 s'applique à la partition $\\mathbb{N}=2\\mathbb{N}\\sqcup(2\\mathbb{N}+1)$ :\n$$\\sum_{n=0}^{+\\infty}2^{-n}=\\sum_{k=0}^{+\\infty}2^{-2k}+\\sum_{k=0}^{+\\infty}2^{-(2k+1)}=\\frac{1}{1-\\frac14}+\\frac{\\frac12}{1-\\frac14}=\\frac43+\\frac23=2.$$\nOn vérifie bien $\\frac{1}{1-\\frac12}=2$."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Théorème de Fubini positif",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Fubini pour les familles positives",
+              "content": "Soit $(x_{m,n})_{(m,n)\\in I\\times J}$ une famille de réels positifs, avec $I$ et $J$ au plus dénombrables. Alors\n$$\\sum_{(m,n)\\in I\\times J}x_{m,n}=\\sum_{m\\in I}\\left(\\sum_{n\\in J}x_{m,n}\\right)=\\sum_{n\\in J}\\left(\\sum_{m\\in I}x_{m,n}\\right),$$\nles trois membres appartenant à $[0,+\\infty]$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "C'est une application directe du Théorème 4. L'ensemble $I\\times J$ est partitionné par les « lignes » $\\{m\\}\\times J$ indexées par $m\\in I$ (ou par les « colonnes » $I\\times\\{n\\}$ indexées par $n\\in J$). La sommation par paquets donne\n$$\\sum_{(m,n)\\in I\\times J}x_{m,n}=\\sum_{m\\in I}\\left(\\sum_{n\\in J}x_{m,n}\\right).$$\nEn utilisant la partition par colonnes, on obtient de même l'égalité avec $\\sum_{n\\in J}(\\sum_{m\\in I}x_{m,n})$."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Produit de deux sommes positives",
+              "content": "Soient $(x_m)_{m\\in I}$ et $(y_n)_{n\\in J}$ deux familles de réels positifs. Alors\n$$\\sum_{(m,n)\\in I\\times J}x_m y_n=\\left(\\sum_{m\\in I}x_m\\right)\\left(\\sum_{n\\in J}y_n\\right),$$\navec la convention $0\\cdot(+\\infty)=0$ lorsque l'un des facteurs est nul."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Pour $m$ fixé, la somme $\\sum_{n\\in J}x_m y_n$ vaut $x_m\\sum_{n\\in J}y_n$ : c'est immédiat si $x_m=0$ (tous les termes sont nuls), et sinon on factorise $x_m$ dans le supremum sur les parties finies, ce qui est licite par positivité. Le Théorème 5 donne alors\n$$\\sum_{(m,n)\\in I\\times J}x_m y_n=\\sum_{m\\in I}x_m\\left(\\sum_{n\\in J}y_n\\right)=\\left(\\sum_{m\\in I}x_m\\right)\\left(\\sum_{n\\in J}y_n\\right),$$\nla dernière égalité résultant à nouveau de la factorisation d'un réel positif $C=\\sum_{n\\in J}y_n$ dans le supremum sur les parties finies de $I$ (avec la convention annoncée si $C=+\\infty$ et $x_m=0$)."
+            },
+            {
+              "type": "illustration",
+              "caption": "Une famille positive sur $\\mathbb{N}^2$ : la somme totale peut être calculée par lignes ou par colonnes, et les deux résultats coïncident, même si la somme est infinie.",
+              "description": "Grille 5 × 5 de cellules colorées selon l'intensité décroissante des termes, avec flèches vers les sommes de lignes, de colonnes et la somme totale.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 380\" width=\"640\" height=\"380\">\n  <defs>\n    <marker id=\"a2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0 1 L9 5 L0 9 z\" fill=\"#2563eb\"/></marker>\n    <marker id=\"a3\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0 1 L9 5 L0 9 z\" fill=\"#059669\"/></marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"380\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Fubini positif : sommer par lignes ou par colonnes</text>\n  <text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#475569\">Plus la cellule est foncée, plus le terme est grand</text>\n  <g stroke=\"#94a3b8\" stroke-width=\"1\">\n    <rect x=\"100\" y=\"78\" width=\"52\" height=\"46\" fill=\"#1d4ed8\" fill-opacity=\"0.85\"/>\n    <rect x=\"152\" y=\"78\" width=\"52\" height=\"46\" fill=\"#2563eb\" fill-opacity=\"0.62\"/>\n    <rect x=\"204\" y=\"78\" width=\"52\" height=\"46\" fill=\"#3b82f6\" fill-opacity=\"0.46\"/>\n    <rect x=\"256\" y=\"78\" width=\"52\" height=\"46\" fill=\"#60a5fa\" fill-opacity=\"0.34\"/>\n    <rect x=\"308\" y=\"78\" width=\"52\" height=\"46\" fill=\"#93c5fd\" fill-opacity=\"0.26\"/>\n    <rect x=\"100\" y=\"124\" width=\"52\" height=\"46\" fill=\"#2563eb\" fill-opacity=\"0.62\"/>\n    <rect x=\"152\" y=\"124\" width=\"52\" height=\"46\" fill=\"#3b82f6\" fill-opacity=\"0.46\"/>\n    <rect x=\"204\" y=\"124\" width=\"52\" height=\"46\" fill=\"#60a5fa\" fill-opacity=\"0.34\"/>\n    <rect x=\"256\" y=\"124\" width=\"52\" height=\"46\" fill=\"#93c5fd\" fill-opacity=\"0.26\"/>\n    <rect x=\"308\" y=\"124\" width=\"52\" height=\"46\" fill=\"#bfdbfe\" fill-opacity=\"0.42\"/>\n    <rect x=\"100\" y=\"170\" width=\"52\" height=\"46\" fill=\"#3b82f6\" fill-opacity=\"0.46\"/>\n    <rect x=\"152\" y=\"170\" width=\"52\" height=\"46\" fill=\"#60a5fa\" fill-opacity=\"0.34\"/>\n    <rect x=\"204\" y=\"170\" width=\"52\" height=\"46\" fill=\"#93c5fd\" fill-opacity=\"0.26\"/>\n    <rect x=\"256\" y=\"170\" width=\"52\" height=\"46\" fill=\"#bfdbfe\" fill-opacity=\"0.42\"/>\n    <rect x=\"308\" y=\"170\" width=\"52\" height=\"46\" fill=\"#dbeafe\" fill-opacity=\"0.70\"/>\n    <rect x=\"100\" y=\"216\" width=\"52\" height=\"46\" fill=\"#60a5fa\" fill-opacity=\"0.34\"/>\n    <rect x=\"152\" y=\"216\" width=\"52\" height=\"46\" fill=\"#93c5fd\" fill-opacity=\"0.26\"/>\n    <rect x=\"204\" y=\"216\" width=\"52\" height=\"46\" fill=\"#bfdbfe\" fill-opacity=\"0.42\"/>\n    <rect x=\"256\" y=\"216\" width=\"52\" height=\"46\" fill=\"#dbeafe\" fill-opacity=\"0.70\"/>\n    <rect x=\"308\" y=\"216\" width=\"52\" height=\"46\" fill=\"#eff6ff\" fill-opacity=\"0.95\"/>\n    <rect x=\"100\" y=\"262\" width=\"52\" height=\"46\" fill=\"#93c5fd\" fill-opacity=\"0.26\"/>\n    <rect x=\"152\" y=\"262\" width=\"52\" height=\"46\" fill=\"#bfdbfe\" fill-opacity=\"0.42\"/>\n    <rect x=\"204\" y=\"262\" width=\"52\" height=\"46\" fill=\"#dbeafe\" fill-opacity=\"0.70\"/>\n    <rect x=\"256\" y=\"262\" width=\"52\" height=\"46\" fill=\"#eff6ff\" fill-opacity=\"0.95\"/>\n    <rect x=\"308\" y=\"262\" width=\"52\" height=\"46\" fill=\"#ffffff\" fill-opacity=\"1\"/>\n  </g>\n  <g font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">\n    <text x=\"126\" y=\"340\" text-anchor=\"middle\">n = 0</text>\n    <text x=\"178\" y=\"340\" text-anchor=\"middle\">1</text>\n    <text x=\"230\" y=\"340\" text-anchor=\"middle\">2</text>\n    <text x=\"282\" y=\"340\" text-anchor=\"middle\">3</text>\n    <text x=\"334\" y=\"340\" text-anchor=\"middle\">4</text>\n    <text x=\"82\" y=\"105\" text-anchor=\"end\">m = 0</text>\n    <text x=\"82\" y=\"151\" text-anchor=\"end\">1</text>\n    <text x=\"82\" y=\"197\" text-anchor=\"end\">2</text>\n    <text x=\"82\" y=\"243\" text-anchor=\"end\">3</text>\n    <text x=\"82\" y=\"289\" text-anchor=\"end\">4</text>\n  </g>\n  <line x1=\"360\" y1=\"170\" x2=\"430\" y2=\"170\" stroke=\"#2563eb\" stroke-width=\"2\" marker-end=\"url(#a2)\"/>\n  <line x1=\"230\" y1=\"308\" x2=\"230\" y2=\"346\" stroke=\"#059669\" stroke-width=\"2\" marker-end=\"url(#a3)\"/>\n  <text x=\"444\" y=\"152\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">somme des lignes :</text>\n  <text x=\"444\" y=\"170\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#1e3a8a\">Σₘ ( Σₙ xₘ,ₙ )</text>\n  <text x=\"444\" y=\"202\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"14\" font-weight=\"bold\" fill=\"#0f172a\">= S</text>\n  <rect x=\"440\" y=\"228\" width=\"178\" height=\"60\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"452\" y=\"250\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#047857\">somme des colonnes :</text>\n  <text x=\"452\" y=\"268\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#065f46\">Σₙ ( Σₘ xₘ,ₙ ) = S</text>\n  <text x=\"452\" y=\"282\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#64748b\">Tonelli : aucune hypothèse de convergence</text>\n  <text x=\"460\" y=\"342\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#047857\">= S par Fubini positif</text>\n</svg>"
+            },
+            {
+              "type": "remark",
+              "title": "Tonelli ne demande aucune hypothèse de convergence",
+              "content": "Le Théorème 5 est valable pour toute famille de réels positifs, y compris lorsque la somme vaut $+\\infty$. C'est précisément ce qui le rend si utile pour majorer et démontrer la sommabilité : on peut calculer une somme double positive dans l'ordre le plus commode sans vérification préalable."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Familles sommables de nombres complexes ou vectoriels",
+      "intro": "Pour des termes de signe quelconque ou vectoriels, la somme sur une partie infinie n'est pas intrinsèquement définie : on impose une condition de sommabilité absolue qui garantit l'existence et l'unicité de la somme indépendamment de tout ordre.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Sommabilité absolue et somme",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Famille sommable de vecteurs",
+              "content": "Soit $E$ un espace vectoriel normé de dimension finie sur $\\mathbb{K}=\\mathbb{R}$ ou $\\mathbb{C}$, et soit $(u_i)_{i\\in I}$ une famille de vecteurs de $E$. On dit que $(u_i)_{i\\in I}$ est **sommable** lorsque la famille de réels positifs $(\\|u_i\\|)_{i\\in I}$ est sommable :\n$$\\sum_{i\\in I}\\|u_i\\|<+\\infty.$$\nOn appelle alors **somme** de la famille l'unique vecteur $S\\in E$ tel que, pour tout $\\varepsilon>0$, il existe une partie finie $F_0\\subset I$ telle que, pour toute partie finie $F\\supset F_0$,\n$$\\left\\|\\sum_{i\\in F}u_i-S\\right\\|\\leq\\varepsilon.$$\nL'existence et l'unicité de $S$ font l'objet du Théorème 6."
+            },
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Existence et unicité de la somme",
+              "content": "Soit $(u_i)_{i\\in I}$ une famille de vecteurs de $E$ telle que $\\sum_{i\\in I}\\|u_i\\|<+\\infty$. Alors :\n1. il existe un unique $S\\in E$ vérifiant la propriété de la Définition 3 ;\n2. le support $\\{i\\in I\\mid u_i\\neq 0\\}$ est au plus dénombrable ; si ce support est infini et si $(i_n)_{n\\in\\mathbb{N}}$ est une énumération de celui-ci, la série $\\sum u_{i_n}$ est absolument convergente et $S=\\sum_{n=0}^{+\\infty}u_{i_n}$ ; si le support est fini, $S=\\sum_{i\\in\\operatorname{supp}(u)}u_i$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "D'après la Proposition 3 appliquée à $x_i=\\|u_i\\|$, le support de $(u_i)$ est au plus dénombrable. Quitte à supprimer les termes nuls, on se ramène au cas où $I$ est dénombrable et tous les $u_i$ sont non nuls (le cas fini est inclus en complétant par des termes nuls). Si $I$ est fini, la somme est simplement $\\sum_{i\\in I}u_i$ et la propriété est immédiate. Supposons donc $I$ infini et fixons une énumération $i_0,i_1,\\dots$ de $I$. Posons $S_n=\\sum_{k=0}^n u_{i_k}$.\nLa série $\\sum u_{i_k}$ est absolument convergente car $\\sum_{k=0}^{+\\infty}\\|u_{i_k}\\|=\\sum_{i\\in I}\\|u_i\\|<+\\infty$ (Proposition 2). Comme $E$ est de dimension finie, il est complet ; pour $q>p$, on a\n$$\\|S_q-S_p\\|=\\left\\|\\sum_{k=p+1}^q u_{i_k}\\right\\|\\leq\\sum_{k=p+1}^q\\|u_{i_k}\\|,$$\ndonc $(S_n)$ est de Cauchy et converge vers un vecteur $S\\in E$. Pour tout $\\varepsilon>0$, choisissons $N$ tel que $\\sum_{k>N}\\|u_{i_k}\\|\\leq\\varepsilon$ (possible car la série positive converge). Si $F\\supset\\{i_0,\\dots,i_N\\}$ est finie, écrivons $F=\\{i_0,\\dots,i_N\\}\\cup\\{i_k\\mid k\\in G\\}$ avec $G\\subset\\{k>N\\}$ fini. Alors\n$$S-\\sum_{i\\in F}u_i=\\sum_{k>N}u_{i_k}-\\sum_{k\\in G}u_{i_k},$$\nd'où\n$$\\left\\|S-\\sum_{i\\in F}u_i\\right\\|\\leq\\sum_{k>N}\\|u_{i_k}\\|+\\sum_{k\\in G}\\|u_{i_k}\\|\\leq 2\\varepsilon.$$\nAinsi $S$ satisfait la propriété de la Définition 3. Si $S'$ en est un autre, pour tout $\\varepsilon>0$ et pour une partie finie $F$ contenant les deux parties finies intervenant dans les définitions de $S$ et $S'$, on a $\\|S-S'\\|\\leq\\|S-\\sum_F u_i\\|+\\|\\sum_F u_i-S'\\|\\leq 2\\varepsilon$ ; donc $S'=S$. Enfin, les sommes partielles $S_n$ sont des parties finies contenant $\\{i_0,\\dots,i_N\\}$ pour $n\\geq N$, donc convergent vers $S$."
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Cas d'une famille indexée par $\\mathbb{N}$",
+              "content": "Une famille $(u_n)_{n\\in\\mathbb{N}}$ de vecteurs de $E$ est sommable si et seulement si la série $\\sum u_n$ est absolument convergente, c'est-à-dire si et seulement si $\\sum_{n=0}^{+\\infty}\\|u_n\\|<+\\infty$. Dans ce cas, sa somme est $\\sum_{n=0}^{+\\infty}u_n$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "C'est une reformulation de la Proposition 2 et du Théorème 6 : la sommabilité de $(u_n)$ signifie par définition $\\sum_{n\\in\\mathbb{N}}\\|u_n\\|<+\\infty$, et ce membre est égal à $\\sum_{n=0}^{+\\infty}\\|u_n\\|$ par la Proposition 2. L'égalité de la somme avec la somme de la série résulte du Théorème 6 appliqué à l'énumération identité."
+            },
+            {
+              "type": "example",
+              "title": "Une série convergente non sommable",
+              "statement": "La famille $(u_n)_{n\\geq 1}$ définie par $u_n=(-1)^{n-1}/n$ est-elle sommable ? Sa série est-elle convergente ?",
+              "solution": "La série $\\sum u_n$ converge d'après le critère spécial des séries alternées. En revanche, $\\sum_{n\\geq 1}|u_n|=\\sum_{n\\geq 1}\\frac1n=+\\infty$, donc la famille n'est pas sommable. Ainsi la convergence d'une série ne suffit pas à la sommabilité au sens de la Définition 3 : c'est la convergence absolue qui est requise."
+            },
+            {
+              "type": "illustration",
+              "caption": "Contrôle de la queue d'une famille sommable : une partie finie $F_0$ capture toute la masse moins $\\varepsilon$, et toute partie finie hors de $F_0$ a une somme des normes inférieure à $\\varepsilon$.",
+              "description": "Diagramme en barres décroissantes représentant les normes des termes, avec un cadre autour des premiers termes et une zone de queue étiquetée ε.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"320\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Approximation d'une somme par des parties finies</text>\n  <text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#475569\">Les normes ‖uᵢ‖ sont rangées par ordre décroissant</text>\n  <line x1=\"70\" y1=\"250\" x2=\"590\" y2=\"250\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <line x1=\"70\" y1=\"250\" x2=\"70\" y2=\"72\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <g fill=\"#3b82f6\">\n    <rect x=\"86\" y=\"100\" width=\"30\" height=\"150\"/>\n    <rect x=\"124\" y=\"134\" width=\"30\" height=\"116\"/>\n    <rect x=\"162\" y=\"158\" width=\"30\" height=\"92\"/>\n    <rect x=\"200\" y=\"176\" width=\"30\" height=\"74\"/>\n    <rect x=\"238\" y=\"190\" width=\"30\" height=\"60\"/>\n    <rect x=\"276\" y=\"201\" width=\"30\" height=\"49\"/>\n    <rect x=\"314\" y=\"210\" width=\"30\" height=\"40\"/>\n    <rect x=\"352\" y=\"217\" width=\"30\" height=\"33\"/>\n  </g>\n  <g fill=\"#f59e0b\">\n    <rect x=\"390\" y=\"225\" width=\"30\" height=\"25\"/>\n    <rect x=\"428\" y=\"232\" width=\"30\" height=\"18\"/>\n    <rect x=\"466\" y=\"238\" width=\"30\" height=\"12\"/>\n    <rect x=\"504\" y=\"243\" width=\"30\" height=\"7\"/>\n    <rect x=\"542\" y=\"246\" width=\"30\" height=\"4\"/>\n  </g>\n  <rect x=\"78\" y=\"84\" width=\"312\" height=\"178\" rx=\"10\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n  <text x=\"234\" y=\"78\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#1d4ed8\">partie finie F₀</text>\n  <rect x=\"382\" y=\"214\" width=\"198\" height=\"48\" rx=\"8\" fill=\"#fff7ed\" stroke=\"#d97706\" stroke-width=\"1.5\"/>\n  <text x=\"481\" y=\"235\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#b45309\">queue : somme des normes ≤ ε</text>\n  <text x=\"481\" y=\"253\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#92400e\">pour toute partie finie hors de F₀</text>\n  <text x=\"330\" y=\"288\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#334155\">La somme sur F₀ approche S à ε près ; les termes restants sont négligeables en norme.</text>\n</svg>"
+            },
+            {
+              "type": "warning",
+              "title": "La convergence absolue est indispensable",
+              "content": "Une famille non sommable peut voir sa somme changer si l'on modifie l'ordre des termes, ou ne pas avoir de somme du tout. Même lorsque la série converge, changer l'ordre peut modifier la somme ; c'est pourquoi tous les théorèmes de réarrangement de ce chapitre supposent la sommabilité absolue."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Linéarité, inégalité triangulaire et permutations",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Linéarité et inégalité triangulaire",
+              "content": "Soient $(u_i)_{i\\in I}$ et $(v_i)_{i\\in I}$ deux familles sommables de vecteurs de $E$, et soient $\\lambda,\\mu\\in\\mathbb{K}$.\n1. Toute sous-famille de $(u_i)$ est sommable.\n2. La famille $(\\lambda u_i+\\mu v_i)_{i\\in I}$ est sommable et\n$$\\sum_{i\\in I}(\\lambda u_i+\\mu v_i)=\\lambda\\sum_{i\\in I}u_i+\\mu\\sum_{i\\in I}v_i.$$\n3. On a l'inégalité triangulaire\n$$\\left\\|\\sum_{i\\in I}u_i\\right\\|\\leq\\sum_{i\\in I}\\|u_i\\|.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "1. Si $I'\\subset I$, alors pour toute partie finie $F\\subset I'$, $\\sum_{i\\in F}\\|u_i\\|\\leq\\sum_{i\\in I}\\|u_i\\|$, donc la somme sur $I'$ est finie.\n2. On a $\\|\\lambda u_i+\\mu v_i\\|\\leq|\\lambda|\\,\\|u_i\\|+|\\mu|\\,\\|v_i\\|$. Par linéarité et positivité de la somme sur les familles positives (Proposition 4 et sommation par paquets), $\\sum(\\|\\lambda u_i+\\mu v_i\\|)\\leq|\\lambda|\\sum\\|u_i\\|+|\\mu|\\sum\\|v_i\\|<+\\infty$. Donc la famille est sommable. Pour la somme, choisissons une énumération commune des supports de $(u_i)$ et $(v_i)$ (leur réunion est au plus dénombrable par le Théorème 2). Les séries correspondantes sont absolument convergentes, donc la linéarité de la somme d'une série absolument convergente donne le résultat, en utilisant le Théorème 6.\n3. Pour toute partie finie $F\\subset I$, l'inégalité triangulaire finie donne\n$$\\left\\|\\sum_{i\\in F}u_i\\right\\|\\leq\\sum_{i\\in F}\\|u_i\\|\\leq\\sum_{i\\in I}\\|u_i\\|.$$\nSoit $\\varepsilon>0$ et choisissons $F_0$ fini tel que $\\|S-\\sum_{i\\in F}u_i\\|\\leq\\varepsilon$ pour toute partie finie $F\\supset F_0$. Alors\n$$\\|S\\|\\leq\\left\\|S-\\sum_{i\\in F_0}u_i\\right\\|+\\left\\|\\sum_{i\\in F_0}u_i\\right\\|\\leq\\varepsilon+\\sum_{i\\in I}\\|u_i\\|.$$\nEn faisant tendre $\\varepsilon$ vers $0$, on obtient l'inégalité annoncée."
+            },
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Invariance par permutation",
+              "content": "Soit $(u_i)_{i\\in I}$ une famille sommable de vecteurs de $E$ et soit $\\sigma:I\\to I$ une bijection. Alors $(u_{\\sigma(i)})_{i\\in I}$ est sommable et\n$$\\sum_{i\\in I}u_{\\sigma(i)}=\\sum_{i\\in I}u_i.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": "La famille $(\\|u_{\\sigma(i)}\\|)_{i\\in I}$ a la même somme que $(\\|u_i\\|)_{i\\in I}$ d'après le Corollaire 3 ou, plus directement, parce que l'application $F\\mapsto\\sigma(F)$ est une bijection de l'ensemble des parties finies de $I$ sur lui-même et conserve les sommes de normes. Donc $(u_{\\sigma(i)})$ est sommable. Notons $S$ la somme de $(u_i)$ et $S'$ celle de $(u_{\\sigma(i)})$. Soit $\\varepsilon>0$. Par définition de la somme, il existe une partie finie $F_0\\subset I$ telle que, pour toute partie finie $F\\supset F_0$, $\\|\\sum_{i\\in F}u_i-S\\|\\leq\\varepsilon$. Posons $F_0'=\\sigma^{-1}(F_0)$. Pour toute partie finie $G\\supset F_0'$, l'ensemble $\\sigma(G)$ est fini et contient $F_0$, donc\n$$\\left\\|\\sum_{i\\in G}u_{\\sigma(i)}-S\\right\\|=\\left\\|\\sum_{j\\in\\sigma(G)}u_j-S\\right\\|\\leq\\varepsilon.$$\nD'autre part, il existe une partie finie $F_1\\subset I$ telle que, pour toute partie finie $G\\supset F_1$, $\\|\\sum_{i\\in G}u_{\\sigma(i)}-S'\\|\\leq\\varepsilon$. Choisissons une partie finie $G$ contenant $F_0'\\cup F_1$ : alors\n$$\\|S-S'\\|\\leq\\left\\|S-\\sum_{i\\in G}u_{\\sigma(i)}\\right\\|+\\left\\|\\sum_{i\\in G}u_{\\sigma(i)}-S'\\right\\|\\leq 2\\varepsilon.$$\nComme $\\varepsilon>0$ est arbitraire, $S'=S$."
+            },
+            {
+              "type": "remark",
+              "title": "Choisir une énumération",
+              "content": "Le Théorème 7 et le Théorème 6 assurent que, pour une famille sommable, la somme ne dépend pas de l'énumération du support choisie. En pratique, on commence donc par démontrer la sommabilité absolue, puis on choisit l'ordre de sommation le plus commode pour le calcul."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Sommation par paquets et Fubini (cas général)",
+      "intro": "Les résultats de la section II s'étendent aux familles sommables de vecteurs, à condition d'utiliser la sommabilité absolue pour justifier la convergence des sommes regroupées.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Sommation par paquets pour les familles sommables",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 8,
+              "title": "Sommation par paquets (cas sommable)",
+              "content": "Soit $(u_i)_{i\\in I}$ une famille sommable de vecteurs de $E$, et soit $(I_k)_{k\\in K}$ une partition de $I$ avec $K$ au plus dénombrable. Alors :\n1. pour tout $k\\in K$, la famille $(u_i)_{i\\in I_k}$ est sommable, de somme $S_k$ ;\n2. la famille $(S_k)_{k\\in K}$ est sommable ;\n3. $\\displaystyle S=\\sum_{i\\in I}u_i=\\sum_{k\\in K}S_k$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 8",
+              "content": "1. Pour chaque $k$, la sous-famille de $(u_i)_{i\\in I_k}$ est sommable d'après la Proposition 6, donc $S_k=\\sum_{i\\in I_k}u_i$ est bien défini.\n2. L'inégalité triangulaire (Proposition 6) donne pour tout $k$\n$$\\|S_k\\|\\leq\\sum_{i\\in I_k}\\|u_i\\|.$$\nEn sommant sur $k$ et en appliquant le Théorème 4 à la famille positive $(\\|u_i\\|)_{i\\in I}$ partitionnée par les $I_k$, on obtient\n$$\\sum_{k\\in K}\\|S_k\\|\\leq\\sum_{k\\in K}\\sum_{i\\in I_k}\\|u_i\\|=\\sum_{i\\in I}\\|u_i\\|<+\\infty.$$\nDonc $(S_k)_{k\\in K}$ est sommable ; notons $T=\\sum_{k\\in K}S_k$.\n3. Montrons $S=T$. Soit $\\varepsilon>0$. D'après le Théorème 6, il existe une partie finie $F_0\\subset I$ telle que, pour toute partie finie $F\\supset F_0$,\n$$\\left\\|\\sum_{i\\in F}u_i-S\\right\\|\\leq\\varepsilon.$$\nL'ensemble $L_0=\\{k\\in K\\mid I_k\\cap F_0\\neq\\emptyset\\}$ est fini. Fixons une partie finie $L\\subset K$ contenant $L_0$ et non vide. Pour chaque $k\\in L$, la famille $(u_i)_{i\\in I_k}$ est sommable ; il existe donc une partie finie $F_k\\subset I_k$ contenant $I_k\\cap F_0$ telle que\n$$\\left\\|S_k-\\sum_{i\\in F_k}u_i\\right\\|\\leq\\frac{\\varepsilon}{|L|}.$$\nLa partie $F=\\bigcup_{k\\in L}F_k$ est finie et contient $F_0$ (car $L\\supset L_0$). De plus,\n$$\\sum_{k\\in L}\\sum_{i\\in F_k}u_i=\\sum_{i\\in F}u_i.$$\nAinsi\n$$\\left\\|\\sum_{k\\in L}S_k-S\\right\\|\\leq\\sum_{k\\in L}\\left\\|S_k-\\sum_{i\\in F_k}u_i\\right\\|+\\left\\|\\sum_{i\\in F}u_i-S\\right\\|\\leq 2\\varepsilon.$$\nCela montre que les sommes finies sur les $L$ convergent vers $S$ au sens de la définition de la somme. Par unicité de la somme de la famille sommable $(S_k)$ (Théorème 6), on conclut $T=S$."
+            },
+            {
+              "type": "counterexample",
+              "title": "La réciproque est fausse sans sommabilité absolue",
+              "content": "Indexons $\\mathbb{N}$ et regroupons par paires $\\{2k,2k+1\\}$ en posant $u_{2k}=\\frac{1}{k+1}$ et $u_{2k+1}=-\\frac{1}{k+1}$ pour $k\\geq 0$. La somme de chaque paquet est nulle, donc la famille regroupée est sommable de somme $0$. En revanche, $\\sum_{n=0}^{+\\infty}|u_n|=\\sum_{k=0}^{+\\infty}\\frac{2}{k+1}=+\\infty$, donc la famille $(u_n)$ n'est pas sommable. On ne peut donc pas regrouper impunément des termes sans sommabilité absolue."
+            },
+            {
+              "type": "remark",
+              "title": "Bilan",
+              "content": "Pour une famille de réels positifs, l'égalité $\\sum_{i\\in I}x_i=\\sum_{k\\in K}\\sum_{i\\in I_k}x_i$ est toujours vraie dans $[0,+\\infty]$. Pour une famille de vecteurs, elle est vraie dès que la famille totale est sommable, et la sommation par paquets permet alors de choisir le découpage adapté au calcul."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Théorème de Fubini pour les familles sommables",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 9,
+              "title": "Fubini pour les familles sommables",
+              "content": "Soit $(u_{m,n})_{(m,n)\\in I\\times J}$ une famille sommable de vecteurs de $E$, avec $I$ et $J$ au plus dénombrables. Pour tout $m\\in I$, la famille $(u_{m,n})_{n\\in J}$ est sommable ; posons $a_m=\\sum_{n\\in J}u_{m,n}$. De même, pour tout $n\\in J$, posons $b_n=\\sum_{m\\in I}u_{m,n}$. Alors les familles $(a_m)_{m\\in I}$ et $(b_n)_{n\\in J}$ sont sommables et\n$$\\sum_{(m,n)\\in I\\times J}u_{m,n}=\\sum_{m\\in I}a_m=\\sum_{n\\in J}b_n.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 9",
+              "content": "En appliquant le Théorème 5 à la famille positive $(\\|u_{m,n}\\|)$ et en utilisant la sommabilité de $(u_{m,n})$, on a\n$$\\sum_{m\\in I}\\sum_{n\\in J}\\|u_{m,n}\\|=\\sum_{n\\in J}\\sum_{m\\in I}\\|u_{m,n}\\|=\\sum_{(m,n)\\in I\\times J}\\|u_{m,n}\\|<+\\infty.$$\nEn particulier, pour chaque $m\\in I$, $\\sum_{n\\in J}\\|u_{m,n}\\|<+\\infty$, donc $(u_{m,n})_{n\\in J}$ est sommable et $a_m$ est bien défini. De même pour $b_n$. De plus, par l'inégalité triangulaire,\n$$\\sum_{m\\in I}\\|a_m\\|\\leq\\sum_{m\\in I}\\sum_{n\\in J}\\|u_{m,n}\\|<+\\infty,$$\ndonc $(a_m)_{m\\in I}$ est sommable ; de même $(b_n)_{n\\in J}$ est sommable. Enfin, appliquons le Théorème 8 à la partition de $I\\times J$ par les lignes $\\{m\\}\\times J$ ($m\\in I$) : on obtient\n$$\\sum_{(m,n)\\in I\\times J}u_{m,n}=\\sum_{m\\in I}\\left(\\sum_{n\\in J}u_{m,n}\\right)=\\sum_{m\\in I}a_m.$$\nEn partitionnant par les colonnes $I\\times\\{n\\}$, on obtient de même l'égalité avec $\\sum_{n\\in J}b_n$."
+            },
+            {
+              "type": "proposition",
+              "number": 7,
+              "title": "Critère pratique de sommabilité par itération",
+              "content": "Soit $(u_{m,n})_{(m,n)\\in I\\times J}$ une famille de vecteurs de $E$. Si\n$$\\sum_{m\\in I}\\left(\\sum_{n\\in J}\\|u_{m,n}\\|\\right)<+\\infty,$$\nalors la famille $(u_{m,n})$ est sommable et le théorème de Fubini s'applique."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 7",
+              "content": "D'après le Théorème 5 (Fubini positif), l'hypothèse équivaut à\n$$\\sum_{(m,n)\\in I\\times J}\\|u_{m,n}\\|=\\sum_{m\\in I}\\sum_{n\\in J}\\|u_{m,n}\\|<+\\infty,$$\nce qui est exactement la définition de la sommabilité de $(u_{m,n})$. Le Théorème 9 permet alors d'intervertir les sommes."
+            },
+            {
+              "type": "illustration",
+              "caption": "Fubini pour une famille sommable de signes quelconques : les sommes par lignes et par colonnes sont sommables et donnent la même somme totale $S$.",
+              "description": "Grille 5 × 5 de termes colorés en bleu (positifs) et rouge (négatifs), avec sommes marginales de lignes et de colonnes convergeant vers la même somme S.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 370\" width=\"640\" height=\"370\">\n  <defs>\n    <marker id=\"a4\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0 1 L9 5 L0 9 z\" fill=\"#475569\"/></marker>\n  </defs>\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"370\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Fubini pour les familles sommables</text>\n  <text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#475569\">Termes positifs en bleu, termes négatifs en rouge</text>\n  <g stroke=\"#94a3b8\" stroke-width=\"1\">\n    <rect x=\"100\" y=\"78\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.75\"/>\n    <rect x=\"148\" y=\"78\" width=\"48\" height=\"42\" fill=\"#ef4444\" fill-opacity=\"0.35\"/>\n    <rect x=\"196\" y=\"78\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.45\"/>\n    <rect x=\"244\" y=\"78\" width=\"48\" height=\"42\" fill=\"#ef4444\" fill-opacity=\"0.22\"/>\n    <rect x=\"292\" y=\"78\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.28\"/>\n    <rect x=\"100\" y=\"120\" width=\"48\" height=\"42\" fill=\"#ef4444\" fill-opacity=\"0.42\"/>\n    <rect x=\"148\" y=\"120\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.55\"/>\n    <rect x=\"196\" y=\"120\" width=\"48\" height=\"42\" fill=\"#ef4444\" fill-opacity=\"0.30\"/>\n    <rect x=\"244\" y=\"120\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.35\"/>\n    <rect x=\"292\" y=\"120\" width=\"48\" height=\"42\" fill=\"#ef4444\" fill-opacity=\"0.18\"/>\n    <rect x=\"100\" y=\"162\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.42\"/>\n    <rect x=\"148\" y=\"162\" width=\"48\" height=\"42\" fill=\"#ef4444\" fill-opacity=\"0.28\"/>\n    <rect x=\"196\" y=\"162\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.40\"/>\n    <rect x=\"244\" y=\"162\" width=\"48\" height=\"42\" fill=\"#ef4444\" fill-opacity=\"0.20\"/>\n    <rect x=\"292\" y=\"162\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.22\"/>\n    <rect x=\"100\" y=\"204\" width=\"48\" height=\"42\" fill=\"#ef4444\" fill-opacity=\"0.26\"/>\n    <rect x=\"148\" y=\"204\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.30\"/>\n    <rect x=\"196\" y=\"204\" width=\"48\" height=\"42\" fill=\"#ef4444\" fill-opacity=\"0.16\"/>\n    <rect x=\"244\" y=\"204\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.26\"/>\n    <rect x=\"292\" y=\"204\" width=\"48\" height=\"42\" fill=\"#ef4444\" fill-opacity=\"0.14\"/>\n    <rect x=\"100\" y=\"246\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.20\"/>\n    <rect x=\"148\" y=\"246\" width=\"48\" height=\"42\" fill=\"#ef4444\" fill-opacity=\"0.14\"/>\n    <rect x=\"196\" y=\"246\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.18\"/>\n    <rect x=\"244\" y=\"246\" width=\"48\" height=\"42\" fill=\"#ef4444\" fill-opacity=\"0.10\"/>\n    <rect x=\"292\" y=\"246\" width=\"48\" height=\"42\" fill=\"#3b82f6\" fill-opacity=\"0.12\"/>\n  </g>\n  <text x=\"60\" y=\"102\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">m=0</text>\n  <text x=\"60\" y=\"144\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">m=1</text>\n  <text x=\"60\" y=\"186\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">m=2</text>\n  <text x=\"60\" y=\"228\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">m=3</text>\n  <text x=\"60\" y=\"270\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">m=4</text>\n  <text x=\"124\" y=\"310\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">n=0</text>\n  <text x=\"172\" y=\"310\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">1</text>\n  <text x=\"220\" y=\"310\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">2</text>\n  <text x=\"268\" y=\"310\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">3</text>\n  <text x=\"316\" y=\"310\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">4</text>\n  <line x1=\"350\" y1=\"180\" x2=\"410\" y2=\"180\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#a4)\"/>\n  <text x=\"422\" y=\"150\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">Σₘ aₘ = S</text>\n  <text x=\"422\" y=\"170\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">avec aₘ = Σₙ uₘ,ₙ</text>\n  <text x=\"422\" y=\"198\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e3a8a\">Σₙ bₙ = S</text>\n  <text x=\"422\" y=\"218\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">avec bₙ = Σₘ uₘ,ₙ</text>\n  <rect x=\"414\" y=\"238\" width=\"200\" height=\"56\" rx=\"8\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"426\" y=\"260\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">Hypothèse : Σ‖uₘ,ₙ‖ &lt; +∞</text>\n  <text x=\"426\" y=\"278\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">Conclusion : les deux sommes existent</text>\n</svg>"
+            },
+            {
+              "type": "example",
+              "title": "Une somme double avec signes",
+              "statement": "Justifier la sommabilité et calculer\n$$S=\\sum_{(m,n)\\in\\mathbb{N}^2}\\frac{(-1)^{m+n}}{3^{m+n}}.$$",
+              "solution": "Posons $u_{m,n}=\\frac{(-1)^{m+n}}{3^{m+n}}$. On a\n$$\\sum_{(m,n)\\in\\mathbb{N}^2}|u_{m,n}|=\\sum_{(m,n)\\in\\mathbb{N}^2}3^{-(m+n)}=\\left(\\sum_{m=0}^{+\\infty}3^{-m}\\right)\\left(\\sum_{n=0}^{+\\infty}3^{-n}\\right)=\\left(\\frac32\\right)^2=\\frac94<+\\infty,$$\npar la Proposition 4. La famille est donc sommable. Le Théorème 9 donne\n$$S=\\sum_{m=0}^{+\\infty}\\sum_{n=0}^{+\\infty}\\frac{(-1)^m}{3^m}\\frac{(-1)^n}{3^n}=\\left(\\sum_{k=0}^{+\\infty}\\left(-\\frac13\\right)^k\\right)^2=\\left(\\frac{1}{1+\\frac13}\\right)^2=\\left(\\frac34\\right)^2=\\frac{9}{16}.$$"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Produit de Cauchy",
+      "intro": "Le produit de deux séries numériques n'est pas en général le produit de leurs sommes terme à terme ; le produit de Cauchy regroupe les produits par diagonale, et la sommabilité absolue assure la convergence et l'égalité.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Définition et convergence absolue",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Produit de Cauchy de deux séries",
+              "content": "Soient $\\sum_{n\\geq 0}a_n$ et $\\sum_{n\\geq 0}b_n$ deux séries de nombres réels ou complexes. On appelle **produit de Cauchy** de ces deux séries la série $\\sum_{n\\geq 0}c_n$ définie par\n$$c_n=\\sum_{p=0}^n a_p b_{n-p}.$$"
+            },
+            {
+              "type": "theorem",
+              "number": 10,
+              "title": "Convergence absolue du produit de Cauchy",
+              "content": "Si les séries $\\sum_{n\\geq 0}a_n$ et $\\sum_{n\\geq 0}b_n$ sont absolument convergentes, alors leur produit de Cauchy $\\sum_{n\\geq 0}c_n$ est absolument convergent et\n$$\\sum_{n=0}^{+\\infty}c_n=\\left(\\sum_{n=0}^{+\\infty}a_n\\right)\\left(\\sum_{n=0}^{+\\infty}b_n\\right).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 10",
+              "content": "Considérons la famille $(a_p b_q)_{(p,q)\\in\\mathbb{N}^2}$. Par la Proposition 4,\n$$\\sum_{(p,q)\\in\\mathbb{N}^2}|a_p b_q|=\\left(\\sum_{p=0}^{+\\infty}|a_p|\\right)\\left(\\sum_{q=0}^{+\\infty}|b_q|\\right)<+\\infty,$$\ndonc cette famille est sommable. D'après le Théorème 9 (Fubini),\n$$\\sum_{(p,q)\\in\\mathbb{N}^2}a_p b_q=\\sum_{p=0}^{+\\infty}\\left(\\sum_{q=0}^{+\\infty}a_p b_q\\right)=\\sum_{p=0}^{+\\infty}a_p\\left(\\sum_{q=0}^{+\\infty}b_q\\right)=\\left(\\sum_{p=0}^{+\\infty}a_p\\right)\\left(\\sum_{q=0}^{+\\infty}b_q\\right),$$\nles deux dernières égalités utilisant la linéarité de la somme des séries absolument convergentes et la convergence absolue de $\\sum a_p$.\nAppliquons maintenant le Théorème 8 à la partition de $\\mathbb{N}^2$ par les diagonales $D_n=\\{(p,q)\\in\\mathbb{N}^2\\mid p+q=n\\}$ pour $n\\in\\mathbb{N}$. Chaque $D_n$ est fini et\n$$\\sum_{(p,q)\\in D_n}a_p b_q=\\sum_{p=0}^n a_p b_{n-p}=c_n.$$\nLa sommation par paquets montre que la famille $(c_n)_{n\\in\\mathbb{N}}$ est sommable, c'est-à-dire que $\\sum|c_n|<+\\infty$, et que\n$$\\sum_{n=0}^{+\\infty}c_n=\\sum_{(p,q)\\in\\mathbb{N}^2}a_p b_q=\\left(\\sum_{p=0}^{+\\infty}a_p\\right)\\left(\\sum_{q=0}^{+\\infty}b_q\\right).$$"
+            },
+            {
+              "type": "illustration",
+              "caption": "Le produit de Cauchy regroupe les termes $a_p b_q$ selon les diagonales $p+q=n$ : le coefficient $c_n$ est la somme des termes de la $n$-ième diagonale.",
+              "description": "Grille de paires (p,q) pour p,q ≤ 4, colorées par diagonales p+q = n, avec la formule c_n = somme des a_p b_{n−p}.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\">\n  <rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"16\" font-weight=\"bold\" fill=\"#0f172a\">Produit de Cauchy : regroupement par diagonales</text>\n  <text x=\"320\" y=\"48\" text-anchor=\"middle\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" fill=\"#475569\">cₙ = Σₚ₌₀ⁿ aₚ bₙ₋ₚ : tous les couples (p,q) avec p + q = n</text>\n  <g font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#475569\">\n    <text x=\"130\" y=\"338\" text-anchor=\"middle\">p=0</text>\n    <text x=\"194\" y=\"338\" text-anchor=\"middle\">1</text>\n    <text x=\"258\" y=\"338\" text-anchor=\"middle\">2</text>\n    <text x=\"322\" y=\"338\" text-anchor=\"middle\">3</text>\n    <text x=\"386\" y=\"338\" text-anchor=\"middle\">4</text>\n    <text x=\"92\" y=\"114\" text-anchor=\"end\">q=0</text>\n    <text x=\"92\" y=\"178\" text-anchor=\"end\">1</text>\n    <text x=\"92\" y=\"242\" text-anchor=\"end\">2</text>\n    <text x=\"92\" y=\"306\" text-anchor=\"end\">3</text>\n  </g>\n  <g stroke=\"#94a3b8\" stroke-width=\"1\">\n    <rect x=\"108\" y=\"82\" width=\"55\" height=\"55\" fill=\"#3b82f6\" fill-opacity=\"0.80\"/>\n    <rect x=\"172\" y=\"82\" width=\"55\" height=\"55\" fill=\"#ef4444\" fill-opacity=\"0.75\"/>\n    <rect x=\"236\" y=\"82\" width=\"55\" height=\"55\" fill=\"#10b981\" fill-opacity=\"0.70\"/>\n    <rect x=\"108\" y=\"146\" width=\"55\" height=\"55\" fill=\"#ef4444\" fill-opacity=\"0.75\"/>\n    <rect x=\"172\" y=\"146\" width=\"55\" height=\"55\" fill=\"#10b981\" fill-opacity=\"0.70\"/>\n    <rect x=\"108\" y=\"210\" width=\"55\" height=\"55\" fill=\"#10b981\" fill-opacity=\"0.70\"/>\n    <rect x=\"236\" y=\"82\" width=\"0\" height=\"0\"/>\n  </g>\n  <g font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" font-weight=\"bold\" fill=\"#ffffff\" text-anchor=\"middle\">\n    <text x=\"135\" y=\"114\">n=0</text>\n    <text x=\"199\" y=\"114\">n=1</text>\n    <text x=\"263\" y=\"114\">n=2</text>\n    <text x=\"135\" y=\"178\">n=1</text>\n    <text x=\"199\" y=\"178\">n=2</text>\n    <text x=\"135\" y=\"242\">n=2</text>\n  </g>\n  <rect x=\"420\" y=\"96\" width=\"190\" height=\"150\" rx=\"10\" fill=\"#ffffff\" stroke=\"#cbd5e1\"/>\n  <text x=\"432\" y=\"122\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"12\" font-weight=\"bold\" fill=\"#0f172a\">Diagonales</text>\n  <text x=\"432\" y=\"146\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#1e3a8a\">n = 0 : (0,0)</text>\n  <text x=\"432\" y=\"166\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#991b1b\">n = 1 : (1,0), (0,1)</text>\n  <text x=\"432\" y=\"186\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#065f46\">n = 2 : (2,0), (1,1), (0,2)</text>\n  <text x=\"432\" y=\"210\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"11\" fill=\"#334155\">cₙ = Σ_{p+q=n} aₚ b_q</text>\n  <text x=\"432\" y=\"230\" font-family=\"DejaVu Sans, Arial, sans-serif\" font-size=\"10\" fill=\"#64748b\">Somme totale = (Σaₚ)(Σb_q)</text>\n</svg>"
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Exemples et limites de l'hypothèse",
+          "blocks": [
+            {
+              "type": "example",
+              "title": "Produit de Cauchy de séries géométriques",
+              "statement": "Pour $x\\in\\mathbb{C}$ avec $|x|<1$, calculer le produit de Cauchy de $\\sum_{n\\geq 0}x^n$ avec elle-même.",
+              "solution": "Les deux séries sont absolument convergentes car $\\sum|x|^n=\\frac{1}{1-|x|}<+\\infty$. Le produit de Cauchy a pour coefficient\n$$c_n=\\sum_{p=0}^n x^p x^{n-p}=(n+1)x^n.$$\nD'après le Théorème 10,\n$$\\sum_{n=0}^{+\\infty}(n+1)x^n=\\left(\\sum_{n=0}^{+\\infty}x^n\\right)^2=\\frac{1}{(1-x)^2}.$$\nCette identité redonne en particulier le développement de $(1-x)^{-2}$."
+            },
+            {
+              "type": "counterexample",
+              "title": "Le produit de Cauchy de deux séries convergentes peut diverger",
+              "content": "Prenons $a_n=b_n=\\frac{(-1)^n}{\\sqrt{n+1}}$. Les séries $\\sum a_n$ et $\\sum b_n$ convergent par le critère spécial des séries alternées, car $\\frac{1}{\\sqrt{n+1}}$ décroît vers $0$. En revanche, le coefficient du produit de Cauchy vaut\n$$c_n=(-1)^n\\sum_{p=0}^n\\frac{1}{\\sqrt{(p+1)(n-p+1)}}.$$\nOr, par inégalité arithmético-géométrique, $\\sqrt{(p+1)(n-p+1)}\\leq\\frac{p+1+n-p+1}{2}=\\frac{n+2}{2}$, donc chaque terme de la somme est au moins $\\frac{2}{n+2}$, et\n$$|c_n|\\geq\\frac{2(n+1)}{n+2}\\longrightarrow 2.$$\nAinsi $c_n$ ne tend pas vers $0$, donc la série $\\sum c_n$ diverge grossièrement, alors que les deux séries facteurs convergent. La convergence absolue est donc une hypothèse essentielle du Théorème 10."
+            },
+            {
+              "type": "remark",
+              "title": "Stratégie de calcul",
+              "content": "Pour calculer la somme d'une série de la forme $\\sum c_n$ où $c_n$ est une somme de produits, on cherche à l'écrire comme produit de Cauchy de deux séries absolument convergentes, ou comme somme d'une famille sommable regroupée par diagonales. La vérification de la sommabilité absolue précède toujours le regroupement."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Méthodes et exercices",
+      "intro": "Cette section synthétise les réflexes à acquérir et propose des exercices corrigés complets.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Méthodes",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Établir la sommabilité d'une famille",
+              "content": "Pour une famille de réels positifs, il suffit de majorer sa somme sur les parties finies par une quantité finie. Pour une famille de vecteurs ou de complexes, on majore $\\sum\\|u_i\\|$ : on peut utiliser une comparaison terme à terme, le théorème de Fubini positif, la sommation par paquets positive, ou montrer que la somme des normes se ramène à des séries géométriques ou de Riemann convergentes. Pour une famille indexée par $\\mathbb{N}$, on revient à la convergence absolue de la série."
+            },
+            {
+              "type": "method",
+              "title": "Calculer une somme double",
+              "content": "1. Vérifier la sommabilité absolue (pour des signes quelconques) ou remarquer que tous les termes sont positifs.\n2. Choisir l'ordre de sommation le plus commode : sommer d'abord sur l'indice qui donne une série géométrique ou télescopique.\n3. Utiliser le théorème de Fubini (Théorème 5 ou 9) pour écrire $\\sum_{(m,n)}u_{m,n}=\\sum_m(\\sum_n u_{m,n})$.\n4. Factoriser si la famille est un produit $u_{m,n}=a_m b_n$."
+            },
+            {
+              "type": "method",
+              "title": "Reconnaître un produit de Cauchy",
+              "content": "Si une série a pour terme général $c_n=\\sum_{p=0}^n a_p b_{n-p}$, elle est le produit de Cauchy des séries $\\sum a_n$ et $\\sum b_n$. Si celles-ci sont absolument convergentes, alors $\\sum c_n$ converge absolument et sa somme vaut le produit des sommes. On vérifie la convergence absolue des séries facteurs (par exemple séries géométriques ou comparaison à une série de Riemann) avant d'appliquer le théorème."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "label": "Exercice 1",
+              "number": 1,
+              "title": "Calcul d'une série par Fubini positif",
+              "statement": "Calculer, en justifiant rigoureusement, la somme\n$$S=\\sum_{n=1}^{+\\infty}\\frac{n}{2^n}.$$",
+              "solution": "Considérons la famille positive $(u_{p,q})_{(p,q)\\in\\mathbb{N}^2}$ définie par $u_{p,q}=2^{-(p+q)}$. Sa somme est finie d'après la Proposition 4 :\n$$\\sum_{(p,q)\\in\\mathbb{N}^2}2^{-(p+q)}=\\left(\\sum_{p=0}^{+\\infty}2^{-p}\\right)\\left(\\sum_{q=0}^{+\\infty}2^{-q}\\right)=2\\cdot 2=4.$$\nRegroupons par diagonales $p+q=n$ (Théorème 4). La diagonale $n$ contient $n+1$ couples et chacun contribue $2^{-n}$, donc\n$$4=\\sum_{n=0}^{+\\infty}\\frac{n+1}{2^n}=1+\\sum_{n=1}^{+\\infty}\\frac{n+1}{2^n}.$$\nAinsi $\\sum_{n=1}^{+\\infty}\\frac{n+1}{2^n}=3$. Or\n$$\\frac{n+1}{2^n}=\\frac{n}{2^n}+\\frac{1}{2^n},$$\net $\\sum_{n=1}^{+\\infty}2^{-n}=1$. Par linéarité de la somme des séries convergentes à termes positifs,\n$$S=3-1=2.$$\nOn peut vérifier directement : $\\sum_{n\\geq 1}n x^n=\\frac{x}{(1-x)^2}$ pour $x=\\frac12$ donne $\\frac{1/2}{1/4}=2$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 2",
+              "number": 2,
+              "title": "Produit de Cauchy et série géométrique",
+              "statement": "Justifier la convergence absolue et calculer\n$$T=\\sum_{n=0}^{+\\infty}(n+1)\\left(-\\frac13\\right)^n.$$",
+              "solution": "Posons $a_n=b_n=\\left(-\\frac13\\right)^n$. La série $\\sum a_n$ est absolument convergente car $\\sum|a_n|=\\sum 3^{-n}=\\frac32<+\\infty$. Le produit de Cauchy de $\\sum a_n$ avec elle-même a pour terme général\n$$c_n=\\sum_{p=0}^n a_p a_{n-p}=\\sum_{p=0}^n\\left(-\\frac13\\right)^p\\left(-\\frac13\\right)^{n-p}=(n+1)\\left(-\\frac13\\right)^n.$$\nPar le Théorème 10, la série $\\sum c_n$ est absolument convergente et\n$$T=\\left(\\sum_{n=0}^{+\\infty}\\left(-\\frac13\\right)^n\\right)^2=\\left(\\frac{1}{1+\\frac13}\\right)^2=\\left(\\frac34\\right)^2=\\frac{9}{16}.$$\nLa convergence absolue résulte aussi de $|c_n|=(n+1)3^{-n}$ et de la convergence de $\\sum(n+1)3^{-n}$."
+            },
+            {
+              "type": "exercise",
+              "label": "Exercice 3",
+              "number": 3,
+              "title": "Regroupement et perte de sommabilité",
+              "statement": "Soit $(u_n)_{n\\in\\mathbb{N}}$ la suite définie par $u_{2k}=\\frac{1}{k+1}$ et $u_{2k+1}=-\\frac{1}{k+1}$ pour $k\\geq 0$.\n1. La famille $(u_n)$ est-elle sommable ?\n2. Montrer que la série obtenue en regroupant les termes par paires $\\{2k,2k+1\\}$ converge.\n3. Que peut-on en conclure sur la réciproque de la sommation par paquets ?",
+              "solution": "1. On a $|u_{2k}|=|u_{2k+1}|=\\frac{1}{k+1}$, donc\n$$\\sum_{n=0}^{+\\infty}|u_n|=2\\sum_{k=0}^{+\\infty}\\frac{1}{k+1}=+\\infty.$$\nLa famille $(u_n)$ n'est donc pas sommable.\n2. Pour chaque $k$, $u_{2k}+u_{2k+1}=0$. La série regroupée par paires est donc la série nulle, qui converge vers $0$.\n3. La série regroupée converge alors que la famille initiale n'est pas sommable : la sommation par paquets ne se réverse pas sans hypothèse de sommabilité absolue. C'est exactement ce qu'illustre le contre-exemple précédent."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
