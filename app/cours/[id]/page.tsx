@@ -7,6 +7,8 @@ import { SaveButton } from "@/components/save-button";
 import { CompleteButton } from "@/components/complete-button";
 import { ReadingProgress } from "@/components/reading-progress";
 import { CoverArt } from "@/components/content/cover-art";
+import { CourseReferenceExercises } from "@/components/content/course-reference-exercises";
+import { COURSE_LEVELS, type CourseLevel } from "@/lib/content/course-filter-state";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getCourse } from "@/lib/content/public";
 import { userCompleted, userSaves } from "@/db/schema";
@@ -41,6 +43,10 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const course = await getCourse(id);
   if (!course) notFound();
+  const foldedLevel = course.level.replace(/\*+$/, "");
+  const referenceLevel = COURSE_LEVELS.includes(foldedLevel as CourseLevel)
+    ? (foldedLevel as CourseLevel)
+    : null;
 
   let completed = false;
   let saved = false;
@@ -271,6 +277,14 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
                     <Icon name="sparkles" /> Voir la réponse
                   </button>
                 </div>
+              ) : null}
+
+              {referenceLevel ? (
+                <CourseReferenceExercises
+                  subject={course.subject}
+                  level={referenceLevel}
+                  courseTitle={course.title}
+                />
               ) : null}
 
               <div className="reader-pager">

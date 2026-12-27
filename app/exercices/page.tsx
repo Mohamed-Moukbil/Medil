@@ -1,19 +1,29 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
-import { ExerciseFiltersBar } from "@/components/content/exercise-filters";
-import { HenriIvExerciseLibrary } from "@/components/content/henri-iv-exercise-library";
-import { HENRI_IV_EXERCISE_SHEETS } from "@/lib/content/henri-iv-exercises";
+import { ExerciseCatalogFiltersBar } from "@/components/content/exercise-catalog-filters";
+import { PracticeExerciseLibrary } from "@/components/content/practice-exercise-library";
+import { PracticeParcours } from "@/components/content/practice-parcours";
 import {
-  countActiveExerciseFilters,
-  matchesExerciseFilterItem,
-  parseExerciseFilters,
-} from "@/lib/content/exercise-filter-state";
+  computeExerciseCatalogFacetCounts,
+  countActiveExerciseCatalogFilters,
+  exerciseCatalogFilterHref,
+  parseExerciseCatalogFilters,
+  type ExerciseCatalogFilters,
+} from "@/lib/content/exercise-catalog-filter";
 import {
-  getExerciseFilterItems,
-  getFilteredHenriIvSheets,
-  isMedilOnly,
-} from "@/lib/content/exercise-library";
+  getFilteredPracticeExercises,
+  getPracticeExerciseChapterOptions,
+  getPracticeExerciseFilterItems,
+} from "@/lib/content/practice-exercises";
+import {
+  PRACTICE_DIFFICULTIES,
+  PRACTICE_DIFFICULTY_META,
+  PRACTICE_SOURCES,
+  getPracticeSource,
+  type PracticeDifficulty,
+  type PracticeSourceId,
+} from "@/lib/content/practice-types";
 import { buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -22,15 +32,50 @@ export async function generateMetadata({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const params = await searchParams;
-  const filters = parseExerciseFilters(params);
+  const filters = parseExerciseCatalogFilters(params);
 
   return buildMetadata({
-    title: "Exercices de prépa : fiches Henri-IV et exercices Medil",
+    title: "Exercices corrigés MPSI, MP, PCSI, PSI, MP2I, MPI, PC — Medil",
     description:
-      "Les fiches d’exercices de Christophe Bertault (Henri-IV) rattachées aux chapitres du cours Medil de maths MPSI / MP2I, filtrables par source, matière et filière. Les exercices corrigés Medil arrivent bientôt.",
+      "Banque d’exercices de maths, physique et informatique alignée sur les cours Medil : MPSI, MP2I, PCSI, MP, MPI, PSI et PC. Sources Medil, Henri-IV, Bibmath, Exo7, Maths-France, Troesch, CPGE Paradise et Dupuy de Lôme, filtres par difficulté et chapitre.",
     path: "/exercices",
-    noindex: countActiveExerciseFilters(filters) > 0,
+    noindex: countActiveExerciseCatalogFilters(filters) > 0,
   });
+}
+
+function QuickChip({
+  href,
+  label,
+  count,
+  active,
+  mark,
+  tone,
+}: {
+  href: string;
+  label: string;
+  count: number;
+  active: boolean;
+  mark?: string;
+  tone?: string;
+}) {
+  return (
+    <Link
+      className={`practice-quick-chip ${active ? "is-active" : ""} ${count === 0 && !active ? "is-zero" : ""}`}
+      href={href}
+    >
+      {mark ? (
+        <span className={`practice-quick-mark practice-quick-mark--${tone}`} aria-hidden="true">
+          {mark}
+        </span>
+      ) : null}
+      <span>{label}</span>
+      <span className="practice-quick-count">{count}</span>
+    </Link>
+  );
+}
+
+function nextSingle<T>(current: readonly T[], value: T): T[] {
+  return current.length === 1 && current[0] === value ? [] : [value];
 }
 
 export default async function ExercisesPage({
@@ -39,49 +84,72 @@ export default async function ExercisesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const filters = parseExerciseFilters(params);
-  const items = getExerciseFilterItems();
-  const filteredCount = items.filter((item) =>
-    matchesExerciseFilterItem(item, filters),
-  ).length;
-  const sheets = getFilteredHenriIvSheets(filters);
-  const medilOnly = isMedilOnly(filters);
+  const filters = parseExerciseCatalogFilters(params);
+  const items = getPracticeExerciseFilterItems();
+  const chapters = getPracticeExerciseChapterOptions();
+  const exercises = getFilteredPracticeExercises(filters);
+  const facetCounts = computeExerciseCatalogFacetCounts(items, filters);
+
+  const quickSourceHref = (source: PracticeSourceId) =>
+    exerciseCatalogFilterHref({ ...filters, sources: nextSingle(filters.sources, source) });
+  const quickDifficultyHref = (difficulty: PracticeDifficulty) =>
+    exerciseCatalogFilterHref({
+      ...filters,
+      difficulties: nextSingle(filters.difficulties, difficulty),
+    });
+
+  const sourceCounts = Object.fromEntries(
+    PRACTICE_SOURCES.map((source) => [source.id, facetCounts.bySource[source.id] ?? 0]),
+  ) as Record<PracticeSourceId, number>;
+  const difficultyCounts = Object.fromEntries(
+    PRACTICE_DIFFICULTIES.map((difficulty) => [
+      difficulty,
+      facetCounts.byDifficulty[difficulty] ?? 0,
+    ]),
+  ) as Record<PracticeDifficulty, number>;
+
+  const totalSources = PRACTICE_SOURCES.length;
+  const filteredSource =
+    filters.sources.length === 1 ? getPracticeSource(filters.sources[0]) : null;
 
   return (
     <>
-      <section className="page-hero page-hero--exercises">
+      <section className="page-hero page-hero--exercises practice-hero">
         <div className="page-hero-glow" aria-hidden="true" />
         <div className="container">
           <div className="page-hero-inner reveal">
             <p className="eyebrow eyebrow--light">
               <span className="eyebrow-dot" />
-              Exercices · Sup
+              Exercices · MPSI · PCSI · MP · PSI · MP2I · MPI · PC
             </p>
             <h1>
-              Les exercices
+              Un exercice,
               <br />
-              <span className="serif-italic">qui font mal.</span>
+              <span className="serif-italic">le bon chapitre.</span>
             </h1>
             <p className="page-hero-description">
-              Les fiches d’Henri-IV, chapitre par chapitre du cours Medil de maths MPSI / MP2I,
-              avec énoncés et indications officiels en PDF. Filtre par source, matière et filière
-              pour tomber directement sur le cours qui t’intéresse.
+              Maths, physique et informatique : des exercices corrigés pas à pas, alignés sur les
+              cours Medil et filtrés par source, filière, difficulté et chapitre. Medil, Henri-IV,
+              Bibmath, Exo7, Maths-France, Troesch, CPGE Paradise et Dupuy de Lôme réunis dans un
+              même parcours.
             </p>
             <div className="page-hero-meta">
               <span className="hero-meta-pill">
-                <Icon name="file" /> {HENRI_IV_EXERCISE_SHEETS.length} fiches Henri-IV
+                <Icon name="target" /> {items.length} exercices
               </span>
               <span className="hero-meta-pill">
-                <Icon name="target" /> 2 sources
+                <Icon name="users" /> {totalSources} sources
               </span>
               <span className="hero-meta-pill">
-                <Icon name="layers" /> Maths MPSI · MP2I
+                <Icon name="layers" /> 7 filières
               </span>
               <span className="hero-meta-pill">
-                <Icon name="lightbulb" /> Énoncés + indications
+                <Icon name="flame" /> Difficulté 1 → 5
               </span>
             </div>
-            <div className="page-hero-deco page-hero-deco--sigma" aria-hidden="true">∫</div>
+            <div className="page-hero-deco page-hero-deco--sigma" aria-hidden="true">
+              ∫
+            </div>
             <div className="page-hero-deco page-hero-deco--stars" aria-hidden="true">
               ★<br />★<br />★
             </div>
@@ -89,41 +157,111 @@ export default async function ExercisesPage({
         </div>
       </section>
 
-      <section className="section exercises-library">
+      <section className="section practice-section">
         <div className="container">
-          <ExerciseFiltersBar filters={filters} items={items} exerciseCount={filteredCount} />
+          <PracticeParcours mode="exercices" />
 
-          {sheets.length > 0 ? (
-            <HenriIvExerciseLibrary sheets={sheets} />
-          ) : medilOnly ? (
-            <div className="empty-state exercise-medil-empty">
-              <span className="empty-icon">
-                <Icon name="target" />
+          <div className="practice-quick reveal" aria-label="Accès rapide aux filtres">
+            <div className="practice-quick-row">
+              <span className="practice-quick-label">Source</span>
+              <div className="practice-quick-chips">
+                <QuickChip
+                  href={exerciseCatalogFilterHref({ ...filters, sources: [] })}
+                  label="Toutes"
+                  count={facetCounts.totals.sources}
+                  active={filters.sources.length === 0}
+                />
+                {PRACTICE_SOURCES.map((source) => (
+                  <QuickChip
+                    key={source.id}
+                    href={quickSourceHref(source.id)}
+                    label={source.shortName}
+                    count={sourceCounts[source.id]}
+                    active={filters.sources.includes(source.id)}
+                    mark={source.mark}
+                    tone={source.tone}
+                  />
+                ))}
+              </div>
+            </div>
+            <div className="practice-quick-row">
+              <span className="practice-quick-label">Difficulté</span>
+              <div className="practice-quick-chips">
+                <QuickChip
+                  href={exerciseCatalogFilterHref({ ...filters, difficulties: [] })}
+                  label="Toutes"
+                  count={facetCounts.totals.difficulties}
+                  active={filters.difficulties.length === 0}
+                />
+                {PRACTICE_DIFFICULTIES.map((difficulty) => (
+                  <QuickChip
+                    key={difficulty}
+                    href={quickDifficultyHref(difficulty)}
+                    label={`${difficulty}/5 · ${PRACTICE_DIFFICULTY_META[difficulty].label}`}
+                    count={difficultyCounts[difficulty]}
+                    active={filters.difficulties.includes(difficulty)}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <ExerciseCatalogFiltersBar
+            filters={filters}
+            items={items}
+            chapters={chapters}
+            exerciseCount={exercises.length}
+          />
+
+          {filteredSource?.description ? (
+            <div className="practice-source-note reveal">
+              <span className={`practice-source-mark practice-source-mark--${filteredSource.tone}`}>
+                {filteredSource.mark}
               </span>
-              <h3>Les exercices Medil arrivent bientôt.</h3>
               <p>
-                Des exercices corrigés pas à pas, écrits pour le programme Medil de maths MPSI /
-                MP2I, avec méthodes, pièges et rédaction. La bibliothèque est en préparation.
+                <strong>{filteredSource.name}.</strong> {filteredSource.description}{" "}
+                {filteredSource.url.startsWith("http") ? (
+                  <a href={filteredSource.url} target="_blank" rel="noopener noreferrer">
+                    Site source <Icon name="arrowUpRight" />
+                  </a>
+                ) : null}
               </p>
-              <Link className="btn btn--dark" href="/cours/maths-mpsi-mp2i">
-                Réviser le cours en attendant <Icon name="arrowRight" />
+            </div>
+          ) : null}
+
+          <PracticeExerciseLibrary
+            exercises={exercises}
+            selectedLevels={filters.levels}
+            emptyHref={exerciseCatalogFilterHref({
+              sources: [],
+              subjects: [],
+              levels: [],
+              difficulties: [],
+              chapters: [],
+              q: "",
+            })}
+          />
+
+          <div className="resources-footer practice-footer reveal">
+            <div className="resources-footer-icon" aria-hidden="true">
+              <Icon name="file" />
+            </div>
+            <div className="resources-footer-copy">
+              <h3>Envie d’un vrai problème, plus long ?</h3>
+              <p>
+                Les problèmes Medil, Troesch, Bibmath, Exo7 et les annales de concours prolongent
+                chaque chapitre avec des durées de 1h à 4h.
+              </p>
+            </div>
+            <div className="resources-footer-actions">
+              <Link className="btn btn--dark" href="/problemes">
+                Les problèmes <Icon name="target" />
+              </Link>
+              <Link className="btn btn--outline" href="/cours">
+                Les cours alignés <Icon name="book" />
               </Link>
             </div>
-          ) : (
-            <div className="empty-state exercise-medil-empty">
-              <span className="empty-icon">
-                <Icon name="search" />
-              </span>
-              <h3>Aucun exercice ne correspond.</h3>
-              <p>
-                Change de source, de matière ou de filière : les fiches sont rattachées aux cours
-                Medil qu’elles traitent.
-              </p>
-              <Link className="btn btn--dark" href="/exercices">
-                Réinitialiser les filtres <Icon name="arrowRight" />
-              </Link>
-            </div>
-          )}
+          </div>
         </div>
       </section>
     </>

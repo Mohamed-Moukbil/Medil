@@ -89,6 +89,8 @@ import {
 import { CONCOURS_PAGES } from "@/lib/content/concours-pages";
 import { ECOLE_PAGES } from "@/lib/content/ecoles";
 import { TROESCH_PROBLEMS } from "@/lib/content/troesch-problems";
+import { PRACTICE_EXERCISES } from "@/lib/content/practice-exercises";
+import { PRACTICE_PROBLEMS } from "@/lib/content/practice-problems";
 import { getSiteUrl } from "@/lib/site-url";
 
 /**
@@ -491,6 +493,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       page(`${baseUrl}/problemes/${encodeURIComponent(problem.id)}`, {
         changeFrequency: "yearly",
         priority: 0.5,
+      }),
+    );
+  }
+
+  for (const exercise of PRACTICE_EXERCISES) {
+    entries.push(
+      page(`${baseUrl}/exercices/${encodeURIComponent(exercise.id)}`, {
+        lastModified: new Date("2026-12-27"),
+        changeFrequency: "monthly",
+        priority: 0.55,
+      }),
+    );
+  }
+
+  for (const problem of PRACTICE_PROBLEMS) {
+    if (problem.source === "troesch") continue;
+    entries.push(
+      page(`${baseUrl}/problemes/${encodeURIComponent(problem.id)}`, {
+        lastModified: new Date("2026-12-27"),
+        changeFrequency: "monthly",
+        priority: 0.55,
       }),
     );
   }

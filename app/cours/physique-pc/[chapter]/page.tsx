@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { MathsRichCourse } from "@/components/content/maths-rich-course";
+import { ChapterReferenceExercises } from "@/components/content/chapter-reference-exercises";
 import { ReadingProgress } from "@/components/reading-progress";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
@@ -146,6 +147,13 @@ export default async function PhysiquePCChapterPage({ params }: ChapterPageProps
               </section>
             ))
           )}
+
+          <ChapterReferenceExercises
+            chapterId={chapter.id}
+            subject="Physique"
+            level="PC"
+            courseLabel="Physique PC"
+          />
 
           <nav className="maths-course-pager" aria-label="Navigation entre les chapitres">
             {previous ? (

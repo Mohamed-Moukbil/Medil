@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 import { Tex } from "@/components/tex";
 import { MathsFigure } from "@/components/content/maths-figures";
 import { MathsRichCourse } from "@/components/content/maths-rich-course";
+import { ChapterReferenceExercises } from "@/components/content/chapter-reference-exercises";
 import { ChapterExercises } from "@/components/content/chapter-exercises";
 import { ReadingProgress } from "@/components/reading-progress";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -161,6 +162,13 @@ export default async function MathsChapterPage({ params }: ChapterPageProps) {
           )}
 
           <ChapterExercises chapterId={chapter.id} />
+
+          <ChapterReferenceExercises
+            chapterId={chapter.id}
+            subject="Maths"
+            level="MPSI"
+            courseLabel="Maths MPSI / MP2I"
+          />
 
           <nav className="maths-course-pager" aria-label="Navigation entre les chapitres">
             {previous ? (

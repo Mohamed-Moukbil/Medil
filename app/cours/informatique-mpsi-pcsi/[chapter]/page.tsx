@@ -13,6 +13,7 @@ import {
   informatiqueChapterPath,
 } from "@/lib/content/informatique-mpsi-pcsi";
 import { MathsRichCourse } from "@/components/content/maths-rich-course";
+import { ChapterReferenceExercises } from "@/components/content/chapter-reference-exercises";
 import { loadInformatiqueRichChapter } from "@/lib/content/informatique-rich-chapters";
 import { renderRichText } from "@/lib/content/rich-text";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
@@ -174,6 +175,13 @@ export default async function InformatiqueChapterPage({ params }: ChapterPagePro
             </section>
             ))
           )}
+
+          <ChapterReferenceExercises
+            chapterId={chapter.id}
+            subject="Informatique"
+            level="MPSI"
+            courseLabel="Informatique MPSI / PCSI"
+          />
 
           <nav className="maths-course-pager" aria-label="Navigation entre les chapitres">
             {previous ? (

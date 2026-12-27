@@ -6,7 +6,7 @@ export type FilterChoice = {
   count: number;
   logo?: string;
   mark?: string;
-  tone?: "lime" | "sky" | "peach";
+  tone?: "lime" | "sky" | "peach" | "butter" | "mint" | "lilac";
 };
 
 export function normalizeFilterText(value: string) {
@@ -17,7 +17,7 @@ export function normalizeFilterText(value: string) {
     .trim();
 }
 
-export function toggleFilterValue<T extends string>(
+export function toggleFilterValue<T extends string | number>(
   values: T[],
   value: T,
   order: readonly T[],

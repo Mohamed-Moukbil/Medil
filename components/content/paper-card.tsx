@@ -1,18 +1,23 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { getPaperSchoolLogo } from "@/lib/content/schools";
+import { COURSE_LEVELS, type CourseLevel } from "@/lib/content/course-filter-state";
+import { PracticeAlignedCourse } from "./practice-badges";
 import type { Paper } from "@/lib/content/types";
 
+function paperLevel(track: string | null): CourseLevel | null {
+  if (!track) return null;
+  const folded = track.replace(/\*+$/, "");
+  return COURSE_LEVELS.includes(folded as CourseLevel) ? (folded as CourseLevel) : null;
+}
+
 /**
- * Carte d’un sujet de concours.
- *
- * Le lien couvre toute la carte et mène à la fiche du sujet. Les informations
- * affichées (concours, session, filière, matière, durée, nombre de parties,
- * corrigé disponible) sont celles de la fiche : aucune métadonnée n’est
- * complétée par défaut.
+ * Carte d’un sujet de concours, alignée sur le cours et les exercices de sa
+ * filière et de sa matière.
  */
 export function PaperCard({ paper }: { paper: Paper }) {
   const logo = getPaperSchoolLogo(paper.school);
+  const level = paperLevel(paper.track);
   const details = [
     paper.track ?? "Toutes filières",
     paper.subject,
@@ -82,6 +87,17 @@ export function PaperCard({ paper }: { paper: Paper }) {
           </span>
         </span>
       </Link>
+      {level ? (
+        <div className="paper-card-aligned">
+          <PracticeAlignedCourse subject={paper.subject} levels={[level]} chapters={[]} compact />
+          <Link
+            className="paper-card-exercises"
+            href={`/exercices?subject=${encodeURIComponent(paper.subject)}&level=${encodeURIComponent(level)}`}
+          >
+            Exercices <Icon name="arrowRight" />
+          </Link>
+        </div>
+      ) : null}
     </article>
   );
 }

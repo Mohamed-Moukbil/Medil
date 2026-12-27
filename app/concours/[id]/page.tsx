@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getPaper } from "@/lib/content/public";
+import { PracticeAlignedCourse } from "@/components/content/practice-badges";
+import { COURSE_LEVELS, type CourseLevel } from "@/lib/content/course-filter-state";
 import { safeHttpUrl } from "@/lib/format";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -38,6 +40,11 @@ export default async function PaperDetailPage({ params }: { params: Promise<{ id
   const sourcePageUrl = safeHttpUrl(source?.pageUrl);
   const sourceLicenseUrl = safeHttpUrl(source?.licenseUrl);
   const sourceLabel = source?.provider ?? source?.school ?? paper.school;
+  const foldedTrack = paper.track?.replace(/\*+$/, "") ?? null;
+  const alignedLevel =
+    foldedTrack && COURSE_LEVELS.includes(foldedTrack as CourseLevel)
+      ? (foldedTrack as CourseLevel)
+      : null;
 
   return (
     <>
@@ -153,6 +160,45 @@ export default async function PaperDetailPage({ params }: { params: Promise<{ id
               </Link>
             </div>
           )}
+
+          {alignedLevel ? (
+            <div className="concours-aligned-card">
+              <div>
+                <p className="eyebrow">
+                  <span className="eyebrow-dot" /> Parcours aligné
+                </p>
+                <h2>Réviser ce sujet avec le cours {alignedLevel}.</h2>
+                <p>
+                  Le cours, les exercices et les problèmes de la même matière et de la même
+                  filière sont reliés à cette annale.
+                </p>
+              </div>
+              <div className="concours-aligned-actions">
+                <PracticeAlignedCourse
+                  subject={paper.subject}
+                  levels={[alignedLevel]}
+                  chapters={[]}
+                />
+                <div className="concours-aligned-links">
+                  <Link
+                    className="btn btn--dark"
+                    href={`/exercices?subject=${encodeURIComponent(paper.subject)}&level=${encodeURIComponent(alignedLevel)}`}
+                  >
+                    <Icon name="target" /> Exercices {alignedLevel}
+                  </Link>
+                  <Link
+                    className="btn btn--outline"
+                    href={`/problemes?subject=${encodeURIComponent(paper.subject)}&level=${encodeURIComponent(alignedLevel)}`}
+                  >
+                    <Icon name="layers" /> Problèmes {alignedLevel}
+                  </Link>
+                  <Link className="btn btn--outline" href="/cours">
+                    <Icon name="book" /> Tous les cours
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ) : null}
 
           {paper.correction ? (
             <div className="paper-sheet paper-sheet--solution" style={{ background: "var(--white)", borderRadius: 20, padding: 32, boxShadow: "var(--shadow-card)", marginTop: 24 }}>

@@ -14,6 +14,7 @@ import {
   physiqueChimieChapterPath,
 } from "@/lib/content/physique-chimie-mpsi";
 import { MathsRichCourse } from "@/components/content/maths-rich-course";
+import { ChapterReferenceExercises } from "@/components/content/chapter-reference-exercises";
 import { loadPhysiqueRichChapter } from "@/lib/content/physique-rich-chapters";
 import { renderRichText } from "@/lib/content/rich-text";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
@@ -221,6 +222,13 @@ export default async function PhysiqueChimieChapterPage({ params }: ChapterPageP
               </ol>
             </section>
           ) : null}
+
+          <ChapterReferenceExercises
+            chapterId={chapter.id}
+            subject="Physique"
+            level="MPSI"
+            courseLabel="Physique-chimie MPSI"
+          />
 
           <nav className="maths-course-pager" aria-label="Navigation entre les chapitres">
             {previous ? (

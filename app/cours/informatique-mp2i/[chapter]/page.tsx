@@ -13,6 +13,7 @@ import {
   informatiqueMp2iChapterPath,
 } from "@/lib/content/informatique-mp2i";
 import { MathsRichCourse } from "@/components/content/maths-rich-course";
+import { ChapterReferenceExercises } from "@/components/content/chapter-reference-exercises";
 import { loadInformatiqueMp2iRichChapter } from "@/lib/content/informatique-mp2i-rich-chapters";
 import { renderRichText } from "@/lib/content/rich-text";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
@@ -174,6 +175,13 @@ export default async function InformatiqueMp2iChapterPage({ params }: ChapterPag
             </section>
             ))
           )}
+
+          <ChapterReferenceExercises
+            chapterId={chapter.id}
+            subject="Informatique"
+            level="MP2I"
+            courseLabel="Informatique MP2I"
+          />
 
           <nav className="maths-course-pager" aria-label="Navigation entre les chapitres">
             {previous ? (
