@@ -5,16 +5,8 @@ import { getCourses, getExercises, getPapers, getThreads, getSiteStats, getDaily
 import { FILIERE_COUNT, FILIERE_PATHS, isStarLevel, STAR_LEVELS } from "@/lib/content/taxonomy";
 import { Icon } from "@/components/icons";
 import { Tex } from "@/components/tex";
-import { CourseSourceCard } from "@/components/content/course-source-card";
 import { ThreadRow } from "@/components/content/thread-row";
-import {
-  COURSE_SOURCES,
-  COURSE_TOTAL_CHAPTERS,
-  EMPTY_COURSE_FILTERS,
-  getCourseFilterItems,
-  getCourseFilterSources,
-  getCourseSource,
-} from "@/lib/content/course-library";
+import { COURSE_TOTAL_CHAPTERS, getCourseSource } from "@/lib/content/course-library";
 import { AvatarStack } from "@/components/content/avatar-stack";
 import { formatRating } from "@/lib/format";
 import { buildMetadata, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
@@ -47,8 +39,6 @@ export default async function HomePage() {
   const heroChapters = medilMaths?.chapters.length ?? 0;
   const heroDocuments =
     medilMaths?.chapters.reduce((total, chapter) => total + chapter.documents.length, 0) ?? 0;
-  const filterItems = getCourseFilterItems();
-  const filterSources = getCourseFilterSources();
   // Sujet mis en avant : une annale X/ENS complète (PDF + corrigé), jamais un
   // sujet sans PDF. La session 2025 en MPI sert de choix éditorial par défaut.
   const heroPaper =
@@ -422,17 +412,6 @@ export default async function HomePage() {
                 Voir les {COURSE_TOTAL_CHAPTERS} chapitres <Icon name="arrowUpRight" />
               </Link>
             </div>
-          </div>
-          <div className="course-source-grid course-source-grid--home">
-            {COURSE_SOURCES.map((source) => (
-              <CourseSourceCard
-                key={source.id}
-                source={source}
-                filters={EMPTY_COURSE_FILTERS}
-                filterItems={filterItems}
-                filterSources={filterSources}
-              />
-            ))}
           </div>
           <div className="bento-resources">
             <Link className="bento bento--latex reveal" href="/cours/maths-mpsi-mp2i">

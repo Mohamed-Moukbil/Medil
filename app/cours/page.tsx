@@ -3,17 +3,13 @@ import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
 import { CourseCatalog } from "@/components/content/course-catalog";
 import { CourseFiltersBar } from "@/components/content/course-filters";
-import { CourseSourceCard } from "@/components/content/course-source-card";
 import {
   COURSE_PUBLISHED_SOURCES,
-  COURSE_SOURCES,
   COURSE_TOTAL_CHAPTERS,
   COURSE_TOTAL_DOCUMENTS,
   countActiveCourseFilters,
   countFilteredChapters,
   getCourseCatalogs,
-  getCourseFilterItems,
-  getCourseFilterSources,
   parseCourseFilters,
 } from "@/lib/content/course-library";
 import { buildMetadata } from "@/lib/seo";
@@ -51,8 +47,6 @@ export default async function CoursesPage({
   const filters = parseCourseFilters(params);
   const catalogs = getCourseCatalogs(filters);
   const chapterCount = countFilteredChapters(filters);
-  const filterItems = getCourseFilterItems();
-  const filterSources = getCourseFilterSources();
 
   return (
     <>
@@ -96,36 +90,6 @@ export default async function CoursesPage({
             <div className="page-hero-deco page-hero-deco--atom" aria-hidden="true">
               <span />
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="course-sources-section courses-index">
-        <div className="container">
-          <div className="course-sources-head">
-            <div>
-              <p className="eyebrow">
-                <span className="eyebrow-dot" />
-                Les sources
-              </p>
-              <h2>Choisis ton cours.</h2>
-            </div>
-            <p>
-              Les cours Medil et les programmes officiels, réunis dans une même bibliothèque.
-              Clique sur la carte pour filtrer par matière et par filière, ou combine les filtres
-              dans le panneau.
-            </p>
-          </div>
-          <div className="course-source-grid">
-            {COURSE_SOURCES.map((source) => (
-              <CourseSourceCard
-                key={source.id}
-                source={source}
-                filters={filters}
-                filterItems={filterItems}
-                filterSources={filterSources}
-              />
-            ))}
           </div>
         </div>
       </section>
