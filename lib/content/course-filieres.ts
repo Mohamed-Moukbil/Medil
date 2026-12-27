@@ -172,18 +172,18 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
     level: "PC",
     tagline: "physique, chimie et concours",
     heroDescription:
-      "Le programme officiel PC et les annales, pour préparer physique et chimie.",
-    metaTitle: "Cours PC : physique, chimie et annales",
+      "Les cours Medil de maths PC (19 chapitres), de physique PC (21 chapitres) et d’informatique PC (18 chapitres), le programme officiel et les annales, pour préparer les concours.",
+    metaTitle: "Cours PC : maths, physique, informatique et annales",
     metaDescription:
-      "Le programme officiel PC : maths, physique et chimie. Cours et annales des concours PC.",
+      "Le cours Medil de maths PC (19 chapitres), le cours de physique PC (21 chapitres), le cours d’informatique PC (18 chapitres), le programme officiel PC : maths, physique et chimie. Annales des concours PC.",
     intro: [
       "La PC combine physique et chimie, avec des mathématiques appliquées et une place importante aux montages et aux raisonnements expérimentaux. Le programme de chimie est particulièrement dense : il faut le découper et le réviser régulièrement.",
-      "Cette page donne le programme officiel PC et les liens vers les annales. Les cours de première année PCSI restent une bonne base pour reprendre les notions fondamentales.",
+      "Cette page rassemble les cours Medil de maths PC, de physique PC et d’informatique PC, le programme officiel et les liens vers les annales. Les cours de première année PCSI restent une bonne base pour reprendre les notions fondamentales.",
     ],
     focus: [
       {
-        title: "Le programme officiel",
-        text: "Maths, physique, chimie et informatique : les textes officiels de la filière PC.",
+        title: "Les cours disponibles",
+        text: "19 chapitres de maths PC, 21 chapitres de physique PC et 18 chapitres d’informatique PC, à travailler en ligne chapitre par chapitre.",
       },
       {
         title: "Les annales",

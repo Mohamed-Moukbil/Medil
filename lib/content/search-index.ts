@@ -15,6 +15,7 @@ import {
 import { INFORMATIQUE_MP_CHAPTERS } from "./informatique-mp";
 import { INFORMATIQUE_PSI_CHAPTERS } from "./informatique-psi";
 import { INFORMATIQUE_MPI_CHAPTERS } from "./informatique-mpi";
+import { INFORMATIQUE_PC_CHAPTERS } from "./informatique-pc";
 import { MATHS_LIBRARY_CHAPTERS } from "./maths-commun-library";
 import {
   MATHS_MP_COURSE_PATH,
@@ -32,9 +33,14 @@ import {
   MATHS_MPI_COURSE_PATH,
   MATHS_MPI_LIBRARY_CHAPTERS,
 } from "./maths-mpi-library";
+import {
+  MATHS_PC_COURSE_PATH,
+  MATHS_PC_LIBRARY_CHAPTERS,
+} from "./maths-pc-library";
 import { PHYSIQUE_MP_CHAPTERS } from "./physique-mp";
 import { PHYSIQUE_PSI_CHAPTERS } from "./physique-psi";
 import { PHYSIQUE_MPI_CHAPTERS } from "./physique-mpi";
+import { PHYSIQUE_PC_CHAPTERS } from "./physique-pc";
 import {
   PHYSIQUE_CHIMIE_MP2I_CHAPTERS,
   PHYSIQUE_CHIMIE_MP2I_COURSE,
@@ -357,9 +363,22 @@ function collectChapters(entries: RawStaticSearchEntry[]) {
     });
   }
 
+  const mathsPcSlug = courseIdFromPath(MATHS_PC_COURSE_PATH);
+  for (const chapter of MATHS_PC_LIBRARY_CHAPTERS) {
+    addChapterEntry(entries, {
+      courseSlug: mathsPcSlug,
+      courseLabel: "Maths PC",
+      chapterId: chapter.id,
+      title: chapter.title,
+      number: chapter.number,
+      body: joinText(chapter.subtitle, `Semestre ${chapter.semester}`),
+    });
+  }
+
   addPhysicsChapters(entries, PHYSIQUE_MP_CHAPTERS, "/cours/physique-mp", "Physique MP");
   addPhysicsChapters(entries, PHYSIQUE_PSI_CHAPTERS, "/cours/physique-psi", "Physique PSI");
   addPhysicsChapters(entries, PHYSIQUE_MPI_CHAPTERS, "/cours/physique-mpi", "Physique MPI");
+  addPhysicsChapters(entries, PHYSIQUE_PC_CHAPTERS, "/cours/physique-pc", "Physique PC");
 
   addPhysicsChapters(
     entries,
@@ -404,6 +423,7 @@ function collectChapters(entries: RawStaticSearchEntry[]) {
     "/cours/informatique-mpi",
     "Informatique MPI",
   );
+  addInfoChapters(entries, INFORMATIQUE_PC_CHAPTERS, "/cours/informatique-pc", "Informatique PC");
 }
 
 function buildStaticEntries(): StaticSearchEntry[] {

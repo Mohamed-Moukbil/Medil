@@ -26,6 +26,11 @@ import {
   INFORMATIQUE_MPI_COURSE,
   informatiqueMPIChapterPath,
 } from "@/lib/content/informatique-mpi";
+import {
+  INFORMATIQUE_PC_CHAPTERS,
+  INFORMATIQUE_PC_COURSE,
+  informatiquePCChapterPath,
+} from "@/lib/content/informatique-pc";
 import { MATHS_LIBRARY_CHAPTERS } from "@/lib/content/maths-commun-library";
 import {
   MATHS_MP_COURSE_PATH,
@@ -44,6 +49,10 @@ import {
   MATHS_MPI_LIBRARY_CHAPTERS,
 } from "@/lib/content/maths-mpi-library";
 import {
+  MATHS_PC_COURSE_PATH,
+  MATHS_PC_LIBRARY_CHAPTERS,
+} from "@/lib/content/maths-pc-library";
+import {
   PHYSIQUE_MP_CHAPTERS,
   PHYSIQUE_MP_COURSE,
   physiqueMPChapterPath,
@@ -58,6 +67,11 @@ import {
   PHYSIQUE_MPI_COURSE,
   physiqueMPIChapterPath,
 } from "@/lib/content/physique-mpi";
+import {
+  PHYSIQUE_PC_CHAPTERS,
+  PHYSIQUE_PC_COURSE,
+  physiquePCChapterPath,
+} from "@/lib/content/physique-pc";
 import {
   PHYSIQUE_CHIMIE_MPSI_CHAPTERS,
   physiqueChimieChapterPath,
@@ -252,6 +266,42 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
     ...INFORMATIQUE_MPI_CHAPTERS.map((chapter) =>
       page(`${baseUrl}${informatiqueMPIChapterPath(chapter)}`, {
+        lastModified: new Date("2026-12-27"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${MATHS_PC_COURSE_PATH}`, {
+      lastModified: new Date("2026-12-27"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...MATHS_PC_LIBRARY_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${MATHS_PC_COURSE_PATH}/${chapter.id}`, {
+        lastModified: new Date("2026-12-27"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${PHYSIQUE_PC_COURSE.path}`, {
+      lastModified: new Date("2026-12-27"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...PHYSIQUE_PC_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${physiquePCChapterPath(chapter)}`, {
+        lastModified: new Date("2026-12-27"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${INFORMATIQUE_PC_COURSE.path}`, {
+      lastModified: new Date("2026-12-27"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...INFORMATIQUE_PC_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${informatiquePCChapterPath(chapter)}`, {
         lastModified: new Date("2026-12-27"),
         changeFrequency: "monthly",
         priority: 0.7,

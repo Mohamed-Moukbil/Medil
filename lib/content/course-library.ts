@@ -3,14 +3,17 @@ import { INFORMATIQUE_MPSI_PCSI_CHAPTERS, INFORMATIQUE_MPSI_PCSI_COURSE } from "
 import { INFORMATIQUE_MP_CHAPTERS } from "./informatique-mp";
 import { INFORMATIQUE_PSI_CHAPTERS } from "./informatique-psi";
 import { INFORMATIQUE_MPI_CHAPTERS } from "./informatique-mpi";
+import { INFORMATIQUE_PC_CHAPTERS } from "./informatique-pc";
 import { MATHS_LIBRARY_CHAPTERS } from "./maths-commun-library";
 import { MATHS_MP_COURSE_PATH, MATHS_MP_LIBRARY_CHAPTERS } from "./maths-mp-library";
 import { MATHS_PCSI_COURSE_PATH, MATHS_PCSI_LIBRARY_CHAPTERS } from "./maths-pcsi-library";
 import { MATHS_PSI_COURSE_PATH, MATHS_PSI_LIBRARY_CHAPTERS } from "./maths-psi-library";
 import { MATHS_MPI_COURSE_PATH, MATHS_MPI_LIBRARY_CHAPTERS } from "./maths-mpi-library";
+import { MATHS_PC_COURSE_PATH, MATHS_PC_LIBRARY_CHAPTERS } from "./maths-pc-library";
 import { PHYSIQUE_MP_CHAPTERS } from "./physique-mp";
 import { PHYSIQUE_PSI_CHAPTERS } from "./physique-psi";
 import { PHYSIQUE_MPI_CHAPTERS } from "./physique-mpi";
+import { PHYSIQUE_PC_CHAPTERS } from "./physique-pc";
 import {
   PHYSIQUE_CHIMIE_MPSI_CHAPTERS,
   PHYSIQUE_CHIMIE_MPSI_COURSE,
@@ -478,6 +481,23 @@ const MEDIL_MATHS_MPI_CHAPTERS: CourseChapter[] = MATHS_MPI_LIBRARY_CHAPTERS.map
   ],
 }));
 
+const MEDIL_MATHS_PC_CHAPTERS: CourseChapter[] = MATHS_PC_LIBRARY_CHAPTERS.map((chapter, index) => ({
+  id: `maths-pc-${chapter.id}`,
+  number: index + 1,
+  eyebrow: `Semestre ${chapter.semester} · Chapitre ${chapter.number}`,
+  title: chapter.title,
+  subtitle: chapter.subtitle,
+  levels: ["PC"],
+  subjects: ["Maths"],
+  documents: [
+    {
+      kind: "course",
+      label: "Cours Medil",
+      url: `${MATHS_PC_COURSE_PATH}/${chapter.id}`,
+    },
+  ],
+}));
+
 const MEDIL_PHYSIQUE_MP_CHAPTERS: CourseChapter[] = PHYSIQUE_MP_CHAPTERS.map(
   (chapter, index) => ({
     id: `physique-mp-${chapter.id}`,
@@ -592,6 +612,25 @@ const MEDIL_PHYSIQUE_MPI_CHAPTERS: CourseChapter[] = PHYSIQUE_MPI_CHAPTERS.map(
   }),
 );
 
+const MEDIL_PHYSIQUE_PC_CHAPTERS: CourseChapter[] = PHYSIQUE_PC_CHAPTERS.map(
+  (chapter, index) => ({
+    id: `physique-pc-${chapter.id}`,
+    number: index + 1,
+    eyebrow: `Semestre ${chapter.semester} · Thème ${chapter.theme}`,
+    title: chapter.title,
+    subtitle: `Chapitre ${chapter.number} · ${chapter.themeTitle}`,
+    levels: ["PC"],
+    subjects: ["Physique"],
+    documents: [
+      {
+        kind: "course",
+        label: "Cours Medil",
+        url: `/cours/physique-pc/${chapter.id}`,
+      },
+    ],
+  }),
+);
+
 const MEDIL_INFORMATIQUE_CHAPTERS: CourseChapter[] = INFORMATIQUE_MPSI_PCSI_CHAPTERS.map(
   (chapter, index) => ({
     id: `informatique-${chapter.id}`,
@@ -687,6 +726,25 @@ const MEDIL_INFORMATIQUE_MPI_CHAPTERS: CourseChapter[] = INFORMATIQUE_MPI_CHAPTE
   }),
 );
 
+const MEDIL_INFORMATIQUE_PC_CHAPTERS: CourseChapter[] = INFORMATIQUE_PC_CHAPTERS.map(
+  (chapter, index) => ({
+    id: `informatique-pc-${chapter.id}`,
+    number: index + 1,
+    eyebrow: `Semestre ${chapter.semester} · Thème ${chapter.theme}`,
+    title: chapter.title,
+    subtitle: `Chapitre ${chapter.number} · ${chapter.themeTitle}`,
+    levels: ["PC"],
+    subjects: ["Informatique"],
+    documents: [
+      {
+        kind: "course",
+        label: "Cours Medil",
+        url: `/cours/informatique-pc/${chapter.id}`,
+      },
+    ],
+  }),
+);
+
 export const COURSE_SOURCES: readonly CourseSource[] = [
   {
     id: "medil",
@@ -700,7 +758,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
     subjects: COURSE_SUBJECTS,
     levels: COURSE_LEVELS,
     description:
-      "Les cours Medil de maths MPSI / MP2I, PCSI, MP, PSI et MPI, de physique-chimie MPSI, PCSI et MP2I, de physique MP, PSI et MPI et d’informatique MPSI / PCSI, MP2I, MP, PSI et MPI, avec les programmes officiels des filières scientifiques, du sup à la spé.",
+      "Les cours Medil de maths MPSI / MP2I, PCSI, MP, PSI, MPI et PC, de physique-chimie MPSI, PCSI et MP2I, de physique MP, PSI, MPI et PC et d’informatique MPSI / PCSI, MP2I, MP, PSI, MPI et PC, avec les programmes officiels des filières scientifiques, du sup à la spé.",
     sourceUrl: PREPAS_PROGRAMMES_URL,
     sourceLabel: "prepas.org",
     attribution: {
@@ -708,7 +766,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
       name: "ministère de l’Enseignement supérieur et de la Recherche",
       url: MINISTRY_PROGRAMMES_URL,
       suffix:
-        ", puis rassemblés par prepas.org. Les cours de maths MPSI / MP2I, PCSI, MP, PSI et MPI, de physique-chimie MPSI, MP2I et PCSI, de physique MP, PSI et MPI et d’informatique MPSI / PCSI, MP2I, MP, PSI et MPI sont des rédactions Medil. Les versions en vigueur des programmes restent celles du ministère.",
+        ", puis rassemblés par prepas.org. Les cours de maths MPSI / MP2I, PCSI, MP, PSI, MPI et PC, de physique-chimie MPSI, MP2I et PCSI, de physique MP, PSI, MPI et PC et d’informatique MPSI / PCSI, MP2I, MP, PSI, MPI et PC sont des rédactions Medil. Les versions en vigueur des programmes restent celles du ministère.",
       siteLabel: "education.gouv.fr",
     },
     status: "published",
@@ -754,6 +812,12 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
         chapters: MEDIL_MATHS_MPI_CHAPTERS,
       },
       {
+        id: "maths-pc",
+        title: "Maths · programme PC",
+        href: "/cours/maths-pc",
+        chapters: MEDIL_MATHS_PC_CHAPTERS,
+      },
+      {
         id: "physique-chimie-mpsi",
         title: "Physique-chimie · programme MPSI",
         href: "/cours/physique-chimie-mpsi",
@@ -790,6 +854,12 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
         chapters: MEDIL_PHYSIQUE_MPI_CHAPTERS,
       },
       {
+        id: "physique-pc",
+        title: "Physique · programme PC",
+        href: "/cours/physique-pc",
+        chapters: MEDIL_PHYSIQUE_PC_CHAPTERS,
+      },
+      {
         id: "informatique-mpsi-pcsi",
         title: "Informatique · tronc commun MPSI / PCSI",
         href: "/cours/informatique-mpsi-pcsi",
@@ -818,6 +888,12 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
         title: "Informatique · programme MPI",
         href: "/cours/informatique-mpi",
         chapters: MEDIL_INFORMATIQUE_MPI_CHAPTERS,
+      },
+      {
+        id: "informatique-pc",
+        title: "Informatique · programme PC",
+        href: "/cours/informatique-pc",
+        chapters: MEDIL_INFORMATIQUE_PC_CHAPTERS,
       },
     ],
   },
