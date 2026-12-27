@@ -286,7 +286,79 @@ const RICH_CHAPTER_LOADERS: Record<
       },
     };
   },
+  /* ---------------------------------------------------------------- */
+  /* Chapitres des cours de physique MP et PSI                        */
+  /* ---------------------------------------------------------------- */
+  "changement-de-referentiel": async () => ({
+    content: (await import("./physique-changement-referentiel"))
+      .PHYSIQUE_CHANGEMENT_REFERENTIEL_CONTENT,
+  }),
+  "electromagnetisme-maxwell": async () => ({
+    content: (await import("./physique-electromagnetisme-maxwell"))
+      .PHYSIQUE_ELECTROMAGNETISME_MAXWELL_CONTENT,
+  }),
+  "ondes-electromagnetiques": async () => ({
+    content: (await import("./physique-ondes-electromagnetiques"))
+      .PHYSIQUE_ONDES_ELECTROMAGNETIQUES_CONTENT,
+  }),
+  "optique-ondulatoire": async () => ({
+    content: (await import("./physique-optique-ondulatoire"))
+      .PHYSIQUE_OPTIQUE_ONDULATOIRE_CONTENT,
+  }),
+  "mecanique-des-fluides": async () => ({
+    content: (await import("./physique-mecanique-des-fluides"))
+      .PHYSIQUE_MECANIQUE_DES_FLUIDES_CONTENT,
+  }),
+  "transferts-thermiques": async () => ({
+    content: (await import("./physique-transferts-thermiques"))
+      .PHYSIQUE_TRANSFERTS_THERMIQUES_CONTENT,
+  }),
+  "thermodynamique-avancee": async () => ({
+    content: (await import("./physique-thermodynamique-avancee"))
+      .PHYSIQUE_THERMODYNAMIQUE_AVANCEE_CONTENT,
+  }),
+  "physique-quantique-avancee": async () => ({
+    content: (await import("./physique-physique-quantique-avancee"))
+      .PHYSIQUE_PHYSIQUE_QUANTIQUE_AVANCEE_CONTENT,
+  }),
+  // Alias des chapitres MP / PSI vers les contenus riches déjà rédigés.
+  "dynamique-solide": async () => ({
+    content: (await import("./physique-mouvement-solide")).PHYSIQUE_MOUVEMENT_SOLIDE_CONTENT,
+  }),
+  "champ-force-centrale": async () => ({
+    content: (await import("./physique-champ-central-conservatif"))
+      .PHYSIQUE_CHAMP_CENTRAL_CONSERVATIF_CONTENT,
+  }),
+  "magnetostatique": async () => ({
+    content: (await import("./physique-champ-magnetique")).PHYSIQUE_CHAMP_MAGNETIQUE_CONTENT,
+  }),
+  "induction-electromagnetique": async () => ({
+    content: (await import("./physique-lois-induction")).PHYSIQUE_LOIS_INDUCTION_CONTENT,
+  }),
+  "ondes-mecaniques": async () => ({
+    content: (await import("./physique-propagation-signal"))
+      .PHYSIQUE_PROPAGATION_SIGNAL_CONTENT,
+  }),
+  oscillateurs: async () => ({
+    content: (await import("./physique-oscillateurs")).PHYSIQUE_OSCILLATEURS_CONTENT,
+  }),
+  "premier-principe": async () => ({
+    content: (await import("./physique-energie-echangee"))
+      .PHYSIQUE_PREMIER_PRINCIPE_CONTENT,
+  }),
+  "deuxieme-principe": async () => ({
+    content: (await import("./physique-deuxieme-principe"))
+      .PHYSIQUE_DEUXIEME_PRINCIPE_CONTENT,
+  }),
+  "signaux-electriques": async () => ({
+    content: (await import("./physique-signaux-arqs")).PHYSIQUE_SIGNAUX_ARQS_CONTENT,
+  }),
+  "circuits-premier-ordre": async () => ({
+    content: (await import("./physique-circuits-premier-ordre"))
+      .PHYSIQUE_CIRCUITS_PREMIER_ORDRE_CONTENT,
+  }),
 };
+
 
 /** Contenu riche du chapitre, ou `null` pour les chapitres au format compact. */
 export async function loadPhysiqueRichChapter(

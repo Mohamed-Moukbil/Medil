@@ -22,6 +22,12 @@ import {
   MATHS_PCSI_LIBRARY_CHAPTERS,
 } from "./maths-pcsi-library";
 import {
+  MATHS_PSI_COURSE_PATH,
+  MATHS_PSI_LIBRARY_CHAPTERS,
+} from "./maths-psi-library";
+import { PHYSIQUE_MP_CHAPTERS } from "./physique-mp";
+import { PHYSIQUE_PSI_CHAPTERS } from "./physique-psi";
+import {
   PHYSIQUE_CHIMIE_MP2I_CHAPTERS,
   PHYSIQUE_CHIMIE_MP2I_COURSE,
 } from "./physique-chimie-mp2i";
@@ -318,6 +324,21 @@ function collectChapters(entries: RawStaticSearchEntry[]) {
       body: joinText(chapter.subtitle, `Semestre ${chapter.semester}`),
     });
   }
+
+  const mathsPsiSlug = courseIdFromPath(MATHS_PSI_COURSE_PATH);
+  for (const chapter of MATHS_PSI_LIBRARY_CHAPTERS) {
+    addChapterEntry(entries, {
+      courseSlug: mathsPsiSlug,
+      courseLabel: "Maths PSI",
+      chapterId: chapter.id,
+      title: chapter.title,
+      number: chapter.number,
+      body: joinText(chapter.subtitle, `Semestre ${chapter.semester}`),
+    });
+  }
+
+  addPhysicsChapters(entries, PHYSIQUE_MP_CHAPTERS, "/cours/physique-mp", "Physique MP");
+  addPhysicsChapters(entries, PHYSIQUE_PSI_CHAPTERS, "/cours/physique-psi", "Physique PSI");
 
   addPhysicsChapters(
     entries,

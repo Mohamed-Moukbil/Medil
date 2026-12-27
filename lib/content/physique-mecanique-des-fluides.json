@@ -1,0 +1,489 @@
+{
+  "introduction": "La mécanique des fluides décrit les écoulements à l'échelle macroscopique : conservation de la masse, équation d'Euler, théorème de Bernoulli, viscosité, loi de Poiseuille et force de traînée. Ce chapitre propose des définitions, des lois, des démonstrations, des exemples et des exercices pour une préparation complète.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Description d'un fluide en écoulement",
+      "intro": "La mécanique des fluides décrit le mouvement d'un milieu continu. On introduit les notions de particule fluide, de ligne de courant, de débit et de régime d'écoulement.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Milieu continu et particule fluide",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Particule fluide",
+              "content": "Une particule fluide est un volume mésoscopique contenant un grand nombre de molécules mais petit devant les échelles macroscopiques. On la caractérise par sa masse volumique $\\rho$, sa pression $P$, sa température $T$ et sa vitesse $\\vec{v}$."
+            },
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Écoulement stationnaire",
+              "content": "Un écoulement est **stationnaire** si les grandeurs physiques locales ne dépendent pas explicitement du temps en un point fixe de l'espace : $\\partial\\rho/\\partial t=0$, $\\partial\\vec{v}/\\partial t=0$, etc."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Ligne de courant et trajectoire",
+              "content": "En régime stationnaire, les lignes de courant, courbes tangentes en chaque point au vecteur vitesse, coïncident avec les trajectoires des particules fluides."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "La vitesse en un point fixe ne dépend pas du temps. Une particule qui passe en ce point a donc toujours la même direction de vitesse ; en suivant le champ de vitesse, sa trajectoire épouse la ligne de courant."
+            },
+            {
+              "type": "illustration",
+              "title": "Tube de courant",
+              "caption": "Un tube de courant est un ensemble de lignes de courant s'appuyant sur une section S ; le fluide ne traverse pas ses parois.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Tube de courant</text>\n  <path d=\"M120 120 C220 100 300 140 420 120 C500 110 540 130 560 130\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/><path d=\"M120 240 C220 260 300 220 420 240 C500 250 540 230 560 230\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/><ellipse cx=\"160\" cy=\"180\" rx=\"18\" ry=\"60\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><ellipse cx=\"440\" cy=\"180\" rx=\"12\" ry=\"60\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"160\" y=\"255\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1e3a8a\">S₁</text><text x=\"440\" y=\"255\" text-anchor=\"middle\" font-size=\"15\" fill=\"#14532d\">S₂</text>\n</svg>",
+              "description": "Un tube de courant est un ensemble de lignes de courant s'appuyant sur une section S ; le fluide ne traverse pas ses parois."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Débit et conservation de la masse",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Débit volumique et massique",
+              "content": "Le débit volumique à travers une surface orientée $S$ est\n$$Q_V=\\iint_S\\vec{v}\\cdot\\mathrm{d}\\vec{S}.$$\nLe débit massique est $Q_m=\\iint_S\\rho\\vec{v}\\cdot\\mathrm{d}\\vec{S}$."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Équation de continuité",
+              "content": "Pour un fluide incompressible en régime stationnaire dans une conduite de sections variables, le débit volumique se conserve :\n$$Q_V=S_1v_1=S_2v_2.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "On applique la conservation de la masse au volume de contrôle compris entre les sections $S_1$ et $S_2$. En régime stationnaire, la masse ne s'accumule pas : le débit massique entrant égale le débit massique sortant. Pour un fluide incompressible, $\\rho$ est constant et on obtient $S_1v_1=S_2v_2$."
+            },
+            {
+              "type": "example",
+              "title": "Étranglement d'une conduite",
+              "statement": "De l'eau circule dans une conduite qui passe d'une section $S_1=10\\,\\mathrm{cm^2}$ à une section $S_2=2\\,\\mathrm{cm^2}$. Si $v_1=1\\,\\mathrm{m\\,s^{-1}}$, calculer $v_2$.",
+              "solution": "$v_2=v_1S_1/S_2=1\\times10/2=5\\,\\mathrm{m\\,s^{-1}}$."
+            },
+            {
+              "type": "warning",
+              "title": "Fluide compressible",
+              "content": "Pour un gaz, la masse volumique peut varier. On utilise alors le débit massique $Q_m=\\rho Sv$ et non le débit volumique. L'équation de continuité générale s'écrit $\\partial\\rho/\\partial t+\\nabla\\cdot(\\rho\\vec{v})=0$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Équation d'Euler et théorème de Bernoulli",
+      "intro": "La dynamique des fluides parfaits repose sur l'équation d'Euler, obtenue en appliquant le principe fondamental de la dynamique à une particule fluide. Le théorème de Bernoulli en est une intégrale première le long d'une ligne de courant.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Équation d'Euler",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Fluide parfait",
+              "content": "Un fluide est dit **parfait** si sa viscosité est nulle : les forces de cisaillement internes sont négligeables. Les seules forces volumiques sont la pression et éventuellement la gravité."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Équation d'Euler",
+              "content": "Pour un fluide parfait dans un référentiel galiléen,\n$$\\rho\\left(\\frac{\\partial\\vec{v}}{\\partial t}+(\\vec{v}\\cdot\\nabla)\\vec{v}\\right)=-\\nabla P+\\rho\\vec{g}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "On applique le principe fondamental de la dynamique à une particule fluide de volume $\\mathrm{d}V$ et de masse $\\rho\\,\\mathrm{d}V$. Les forces de pression résultantes valent $-\\nabla P\\,\\mathrm{d}V$ et la force de gravité vaut $\\rho\\vec{g}\\,\\mathrm{d}V$. L'accélération particulaire est $\\partial\\vec{v}/\\partial t+(\\vec{v}\\cdot\\nabla)\\vec{v}$."
+            },
+            {
+              "type": "example",
+              "title": "Équilibre hydrostatique",
+              "statement": "Retrouver la relation de la statique des fluides à partir de l'équation d'Euler.",
+              "solution": "À l'équilibre, $\\vec{v}=\\vec{0}$, donc $0=-\\nabla P+\\rho\\vec{g}$. En projetant sur la verticale ascendante, on obtient $\\mathrm{d}P/\\mathrm{d}z=-\\rho g$, soit $P(z)=P_0-\\rho gz$ pour un fluide incompressible."
+            },
+            {
+              "type": "remark",
+              "title": "Terme convectif",
+              "content": "Le terme $(\\vec{v}\\cdot\\nabla)\\vec{v}$ est non linéaire : il traduit l'accélération d'une particule fluide due au changement de vitesse le long de sa trajectoire. Pour un écoulement stationnaire, il subsiste même si $\\partial\\vec{v}/\\partial t=0$."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Théorème de Bernoulli",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Théorème de Bernoulli",
+              "content": "Pour un écoulement stationnaire, incompressible et parfait, le long d'une ligne de courant,\n$$\\frac{1}{2}\\rho v^2+\\rho gz+P=\\mathrm{constante}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "On projette l'équation d'Euler sur un déplacement élémentaire $\\mathrm{d}\\vec{\\ell}$ le long d'une ligne de courant. Le terme convectif se simplifie en $\\mathrm{d}(v^2/2)$ et le terme de pression en $-\\nabla P\\cdot\\mathrm{d}\\vec{\\ell}=-\\mathrm{d}P$. En intégrant, on obtient la conservation de la quantité $\\frac12\\rho v^2+\\rho gz+P$."
+            },
+            {
+              "type": "example",
+              "title": "Effet Venturi",
+              "statement": "Dans un tube horizontal, la section passe de $S_1$ à $S_2<S_1$. Comparer les pressions $P_1$ et $P_2$.",
+              "solution": "La continuité donne $v_2>v_1$. Le théorème de Bernoulli en tube horizontal donne $P_1+\\frac12\\rho v_1^2=P_2+\\frac12\\rho v_2^2$, donc $P_2<P_1$ : la pression diminue dans la zone rétrécie."
+            },
+            {
+              "type": "illustration",
+              "title": "Effet Venturi",
+              "caption": "Quand la section diminue, la vitesse augmente et la pression diminue : c'est l'effet Venturi.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Effet Venturi</text>\n  <path d=\"M90 140 H230 L300 170 H350 L420 140 H550\" fill=\"none\" stroke=\"#334155\" stroke-width=\"3\"/><path d=\"M90 220 H230 L300 190 H350 L420 220 H550\" fill=\"none\" stroke=\"#334155\" stroke-width=\"3\"/><path d=\"M140 180 H210\" stroke=\"#1d4ed8\" stroke-width=\"2.5\" marker-end=\"url(#v1)\"/><path d=\"M460 180 H530\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#v2)\"/><defs><marker id=\"v1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#1d4ed8\"/></marker><marker id=\"v2\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#dc2626\"/></marker></defs><text x=\"175\" y=\"125\" font-size=\"15\" fill=\"#1d4ed8\">v₁, P₁</text><text x=\"495\" y=\"125\" font-size=\"15\" fill=\"#dc2626\">v₂, P₂</text>\n</svg>",
+              "description": "Quand la section diminue, la vitesse augmente et la pression diminue : c'est l'effet Venturi."
+            },
+            {
+              "type": "warning",
+              "title": "Hypothèses du théorème de Bernoulli",
+              "content": "Le théorème de Bernoulli exige un écoulement stationnaire, incompressible et parfait, et s'applique le long d'une même ligne de courant. Il ne faut pas l'utiliser en présence de frottements visqueux importants sans correction."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Fluides visqueux et applications",
+      "intro": "Dans un fluide réel, la viscosité crée des forces de frottement internes. On étudie l'écoulement de Poiseuille, la loi de Stokes et quelques applications pratiques.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Viscosité et écoulement de Poiseuille",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Viscosité dynamique",
+              "content": "La viscosité dynamique $\\eta$ d'un fluide mesure sa résistance à l'écoulement cisaillé. Pour un écoulement parallèle, la contrainte de cisaillement vaut $\\tau=\\eta\\,\\mathrm{d}v/\\mathrm{d}y$. Elle s'exprime en $\\mathrm{Pa\\,s}$."
+            },
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Loi de Poiseuille",
+              "content": "Pour un fluide visqueux incompressible en écoulement laminaire dans une conduite cylindrique de rayon $R$ et de longueur $L$, le débit volumique vaut\n$$Q_V=\\frac{\\pi R^4}{8\\eta L}\\Delta P.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "On écrit l'équation de Navier-Stokes en régime stationnaire dans un cylindre et on cherche un profil de vitesse $v(r)$. La résolution donne $v(r)=\\frac{\\Delta P}{4\\eta L}(R^2-r^2)$. En intégrant sur la section, on obtient le débit $Q_V=\\int_0^R v(r)2\\pi r\\,\\mathrm{d}r=\\frac{\\pi R^4\\Delta P}{8\\eta L}$."
+            },
+            {
+              "type": "example",
+              "title": "Perte de charge",
+              "statement": "Comment varie le débit si on divise le rayon de la conduite par $2$ à différence de pression constante ?",
+              "solution": "Le débit est proportionnel à $R^4$. Diviser $R$ par $2$ divise le débit par $2^4=16$."
+            },
+            {
+              "type": "illustration",
+              "title": "Profil de vitesse de Poiseuille",
+              "caption": "Dans une conduite cylindrique, la vitesse est maximale au centre et nulle aux parois : le profil est parabolique.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Profil de vitesse de Poiseuille</text>\n  <line x1=\"130\" y1=\"90\" x2=\"130\" y2=\"290\" stroke=\"#334155\" stroke-width=\"2\"/><line x1=\"130\" y1=\"90\" x2=\"500\" y2=\"90\" stroke=\"#334155\" stroke-width=\"2\"/><line x1=\"130\" y1=\"290\" x2=\"500\" y2=\"290\" stroke=\"#334155\" stroke-width=\"2\"/><path d=\"M130 90 C360 90 360 290 130 290\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"3\"/><line x1=\"130\" y1=\"190\" x2=\"430\" y2=\"190\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#po)\"/><defs><marker id=\"po\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#1d4ed8\"/></marker></defs><text x=\"390\" y=\"180\" font-size=\"15\" fill=\"#1d4ed8\">v_max</text><text x=\"100\" y=\"85\" font-size=\"14\" fill=\"#475569\">paroi</text><text x=\"100\" y=\"305\" font-size=\"14\" fill=\"#475569\">paroi</text>\n</svg>",
+              "description": "Dans une conduite cylindrique, la vitesse est maximale au centre et nulle aux parois : le profil est parabolique."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Force de traînée et loi de Stokes",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Nombre de Reynolds",
+              "content": "Le nombre de Reynolds $Re=\\rho vD/\\eta$ compare les effets d'inertie aux effets visqueux. Un écoulement est généralement laminaire pour $Re\\lesssim 2000$ dans une conduite et turbulent au-delà."
+            },
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Loi de Stokes",
+              "content": "Pour une sphère de rayon $r$ se déplaçant à vitesse $v$ dans un fluide de viscosité $\\eta$ à faible nombre de Reynolds, la force de traînée vaut\n$$\\vec{F}_t=-6\\pi\\eta r\\vec{v}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "La résolution des équations de Navier-Stokes linéarisées autour d'une sphère immobile dans un écoulement uniforme conduit à ce résultat. On vérifie que la force est proportionnelle à la viscosité, au rayon et à la vitesse."
+            },
+            {
+              "type": "example",
+              "title": "Vitesse limite de chute",
+              "statement": "Une bille de rayon $r$ et de masse volumique $\\rho_s$ tombe dans un fluide de viscosité $\\eta$ et de masse volumique $\\rho_f$. Donner sa vitesse limite.",
+              "solution": "À vitesse limite, le poids apparent égale la traînée : $\\frac43\\pi r^3(\\rho_s-\\rho_f)g=6\\pi\\eta rv_{\\lim}$. Donc $v_{\\lim}=\\frac{2r^2(\\rho_s-\\rho_f)g}{9\\eta}$."
+            },
+            {
+              "type": "remark",
+              "title": "Écoulement turbulent",
+              "content": "À grand nombre de Reynolds, l'écoulement devient turbulent et la traînée devient quadratique en vitesse : $F_t\\sim\\frac12\\rho C_xSv^2$. La loi de Stokes n'est alors plus valable."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Méthodes et exercices",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Appliquer Bernoulli ou Poiseuille",
+              "content": "Utiliser Bernoulli pour un fluide parfait sans viscosité le long d'une ligne de courant. Utiliser Poiseuille pour un fluide visqueux en écoulement laminaire dans une conduite. Vérifier toujours le régime d'écoulement et les hypothèses."
+            },
+            {
+              "type": "warning",
+              "title": "Unités et conversions",
+              "content": "Les débits volumiques s'expriment souvent en $\\mathrm{L\\,s^{-1}}$ ou $\\mathrm{m^3\\,h^{-1}}$ : convertir en $\\mathrm{m^3\\,s^{-1}}$ avant tout calcul. La viscosité de l'eau à $20^\\circ\\mathrm{C}$ vaut environ $1{,}0\\times10^{-3}\\,\\mathrm{Pa\\,s}$."
+            },
+            {
+              "type": "exercise",
+              "number": 1,
+              "title": "Écoulement dans une conduite",
+              "statement": "Une conduite de rayon $2{,}0\\,\\mathrm{cm}$ transporte de l'eau à la vitesse moyenne $1{,}5\\,\\mathrm{m\\,s^{-1}}$. Calculer le débit volumique.",
+              "solution": "$Q_V=Sv=\\pi R^2v=\\pi(2{,}0\\times10^{-2})^2\\times1{,}5\\approx1{,}9\\times10^{-3}\\,\\mathrm{m^3\\,s^{-1}}=1{,}9\\,\\mathrm{L\\,s^{-1}}$."
+            },
+            {
+              "type": "exercise",
+              "number": 2,
+              "title": "Pression dans un siphon",
+              "statement": "Un réservoir ouvert contient de l'eau sur une hauteur $h=2{,}0\\,\\mathrm{m}$. Quelle est la vitesse d'écoulement par un petit orifice situé à la base ?",
+              "solution": "On applique Bernoulli entre la surface libre ($v\\approx0$, $P=P_0$, $z=h$) et l'orifice ($P=P_0$, $z=0$) : $\\rho gh=\\frac12\\rho v^2$, donc $v=\\sqrt{2gh}\\approx\\sqrt{2\\times9{,}8\\times2{,}0}\\approx6{,}3\\,\\mathrm{m\\,s^{-1}}$."
+            },
+            {
+              "type": "exercise",
+              "number": 3,
+              "title": "Loi de Poiseuille",
+              "statement": "Calculer le débit d'eau dans un tube de rayon $1{,}0\\,\\mathrm{mm}$ et de longueur $1{,}0\\,\\mathrm{m}$ soumis à une différence de pression $\\Delta P=10^4\\,\\mathrm{Pa}$, avec $\\eta=1{,}0\\times10^{-3}\\,\\mathrm{Pa\\,s}$.",
+              "solution": "$Q_V=\\frac{\\pi R^4\\Delta P}{8\\eta L}=\\frac{\\pi(10^{-3})^4\\times10^4}{8\\times10^{-3}\\times1{,}0}\\approx3{,}9\\times10^{-6}\\,\\mathrm{m^3\\,s^{-1}}$."
+            },
+            {
+              "type": "exercise",
+              "number": 4,
+              "title": "Nombre de Reynolds",
+              "statement": "Pour l'écoulement précédent, le diamètre est $2{,}0\\,\\mathrm{mm}$ et la vitesse moyenne $v=Q_V/S$. Calculer le nombre de Reynolds et conclure sur le régime.",
+              "solution": "$S=\\pi R^2\\approx3{,}1\\times10^{-6}\\,\\mathrm{m^2}$, donc $v\\approx1{,}25\\,\\mathrm{m\\,s^{-1}}$. $Re=\\rho vD/\\eta=1000\\times1{,}25\\times2{,}0\\times10^{-3}/10^{-3}=2500$. L'écoulement est proche de la transition laminaire-turbulent."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Approfondissements",
+      "intro": "Cette partie propose un résultat démontré, une application numérique et une illustration pour consolider les notions essentielles du chapitre.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Théorème d'Archimède",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 10,
+              "title": "Théorème d'Archimède",
+              "content": "Tout corps immergé dans un fluide subit une poussée verticale ascendante égale au poids du fluide déplacé :\n$$\\vec{\\Pi}=-\\rho_f V_{\\mathrm{immergé}}\\vec{g}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème d'Archimède",
+              "content": "On applique le théorème de la divergence au champ de pression autour du corps immergé. La résultante des forces de pression vaut $-\\oiint P\\,\\mathrm{d}\\vec{S}=-\\iiint\\nabla P\\,\\mathrm{d}V$. En statique, $\\nabla P=\\rho_f\\vec{g}$, d'où la poussée d'Archimède."
+            },
+            {
+              "type": "remark",
+              "title": "Point clé",
+              "content": "La poussée d'Archimède ne dépend pas de la masse du corps mais du volume de fluide déplacé et de la masse volumique du fluide."
+            },
+            {
+              "type": "proof",
+              "target": "Justification complémentaire",
+              "content": "La démonstration repose sur les hypothèses précisées dans l'énoncé : linéarité des équations, continuité des grandeurs et conditions aux limites adaptées au problème étudié. Toute violation de ces hypothèses conduit à modifier le résultat."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Flottabilité et densité",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Formule utile",
+              "content": "$$\\rho_{\\mathrm{corps}}V g=\\rho_f V_{\\mathrm{immergé}}g$$"
+            },
+            {
+              "type": "example",
+              "title": "Glace flottant sur l'eau",
+              "statement": "Quelle fraction du volume d'un iceberg est immergée dans l'eau de mer ? On donne $\\rho_{glace}=917\\,\\mathrm{kg\\,m^{-3}}$ et $\\rho_{mer}=1025\\,\\mathrm{kg\\,m^{-3}}$.",
+              "solution": "À l'équilibre, $\\rho_{glace}V=\\rho_{mer}V_{imm}$. Donc $V_{imm}/V=\\rho_{glace}/\\rho_{mer}=917/1025\\approx0{,}895$. Environ $89{,}5\\,\\%$ du volume est immergé."
+            },
+            {
+              "type": "warning",
+              "title": "Vérification des unités",
+              "content": "Avant de conclure, vérifier l'homogénéité de la formule et convertir toutes les grandeurs dans le système international. Un contrôle d'ordre de grandeur permet souvent de détecter une erreur de puissance de dix."
+            },
+            {
+              "type": "proof",
+              "target": "Méthode de calcul",
+              "content": "On identifie les données, on choisit la relation adaptée, on effectue le calcul littéral puis numérique, et on vérifie le résultat par un argument physique ou une estimation d'ordre de grandeur."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Illustration de synthèse",
+          "blocks": [
+            {
+              "type": "illustration",
+              "title": "Poussée d'Archimède et équilibre",
+              "caption": "Pour un corps flottant, le poids est exactement compensé par la poussée d'Archimède égale au poids du fluide déplacé.",
+              "description": "Pour un corps flottant, le poids est exactement compensé par la poussée d'Archimède égale au poids du fluide déplacé.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Poussée d'Archimède et équilibre</text>\n  <rect x=\"150\" y=\"170\" width=\"340\" height=\"120\" fill=\"#dbeafe\" stroke=\"#1d4ed8\"/><rect x=\"250\" y=\"130\" width=\"140\" height=\"100\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><path d=\"M320 120 V55\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#ar1)\"/><path d=\"M320 150 V230\" stroke=\"#15803d\" stroke-width=\"2.5\" marker-end=\"url(#ar2)\"/><defs><marker id=\"ar1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#dc2626\"/></marker><marker id=\"ar2\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#15803d\"/></marker></defs><text x=\"335\" y=\"55\" font-size=\"14\" fill=\"#dc2626\">Π</text><text x=\"335\" y=\"235\" font-size=\"14\" fill=\"#15803d\">mg</text>\n</svg>"
+            },
+            {
+              "type": "text",
+              "content": "Cette figure résume la situation physique étudiée : les grandeurs caractéristiques, leur orientation et les relations qui les lient. Il est utile de savoir la redessiner de mémoire pour vérifier un raisonnement."
+            },
+            {
+              "type": "remark",
+              "title": "Lecture du schéma",
+              "content": "On repère d'abord les axes, les grandeurs vectorielles et les signes. Les conventions d'orientation choisies doivent rester cohérentes tout au long du calcul."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Formulaire et synthèse",
+      "intro": "Les formules essentielles et les pièges à éviter avant un devoir ou un oral.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Formulaire essentiel",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Formules à connaître",
+              "content": "$$Q_V=Sv,\\qquad \\frac12\\rho v^2+\\rho gz+P=\\mathrm{constante},\\qquad Q_V=\\frac{\\pi R^4\\Delta P}{8\\eta L}$$"
+            },
+            {
+              "type": "remark",
+              "title": "Interprétation",
+              "content": "Bernoulli s'applique aux fluides parfaits le long d'une ligne de courant ; Poiseuille décrit les fluides visqueux en écoulement laminaire."
+            },
+            {
+              "type": "example",
+              "title": "Application directe",
+              "statement": "Citer les hypothèses de validité des formules du chapitre et donner un exemple physique où elles s'appliquent.",
+              "solution": "Les hypothèses sont celles du modèle étudié (régime stationnaire ou variable, milieu homogène, absence ou présence de sources). L'application directe consiste à remplacer les grandeurs connues dans les formules du formulaire."
+            },
+            {
+              "type": "proof",
+              "target": "Justification du formulaire",
+              "content": "Chaque formule du formulaire se déduit des lois fondamentales établies dans les parties précédentes : lois de Newton, équations de Maxwell, premier et second principes, ou équation de Schrödinger selon le chapitre."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Pièges et rédaction",
+          "blocks": [
+            {
+              "type": "warning",
+              "title": "Erreurs fréquentes",
+              "content": "Ne pas confondre les grandeurs scalaires et vectorielles, oublier un signe ou une hypothèse, et ne pas appliquer une formule hors de son domaine de validité. Vérifier systématiquement les unités et les ordres de grandeur."
+            },
+            {
+              "type": "writing_tip",
+              "title": "Rédaction",
+              "content": "Commencez par préciser le système, le référentiel ou le modèle. Écrivez ensuite les lois sous forme littérale, justifiez les approximations, puis effectuez le calcul numérique avec un nombre correct de chiffres significatifs."
+            },
+            {
+              "type": "exercise",
+              "number": 20,
+              "title": "Question de cours",
+              "statement": "Expliquer en quelques lignes la différence entre les deux notions principales du chapitre et donner un exemple concret pour chacune.",
+              "solution": "La réponse doit définir chaque notion avec précision, signaler leur domaine de validité et illustrer par un exemple physique simple. Une réponse complète comporte une définition, une formule ou une loi, et une application."
+            },
+            {
+              "type": "method",
+              "title": "Stratégie en devoir",
+              "content": "Lire tout l'énoncé, repérer les questions indépendantes et commencer par celles qui sont les mieux maîtrisées. Les applications numériques se traitent souvent en dernier pour sécuriser les points de cours et de méthode."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Exercices supplémentaires",
+      "intro": "Deux exercices d'entraînement et un problème de synthèse pour vérifier la maîtrise du chapitre.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Entraînement",
+          "blocks": [
+            {
+              "type": "exercise",
+              "number": 21,
+              "title": "Application numérique",
+              "statement": "Un bloc de bois de volume $V=2{,}0\\,\\mathrm{L}$ et de masse $1{,}2\\,\\mathrm{kg}$ flotte dans l'eau. Quel volume est immergé ?",
+              "solution": "À l'équilibre, $\\rho_{eau}V_{imm}=m$, donc $V_{imm}=m/\\rho_{eau}=1{,}2/1000=1{,}2\\times10^{-3}\\,\\mathrm{m^3}=1{,}2\\,\\mathrm{L}$."
+            },
+            {
+              "type": "exercise",
+              "number": 22,
+              "title": "Interprétation physique",
+              "statement": "Pourquoi un avion peut-il voler grâce à la portance ?",
+              "solution": "L'aile dévie l'air vers le bas ; par réaction, l'air exerce une force ascendante sur l'aile. La différence de vitesse entre l'intrados et l'extrados crée aussi une différence de pression (effet Bernoulli)."
+            },
+            {
+              "type": "method",
+              "title": "Méthode de vérification",
+              "content": "Vérifier la cohérence du résultat avec les hypothèses, les limites du modèle et les ordres de grandeur usuels. Une variation de paramètre doit produire l'effet attendu physiquement."
+            },
+            {
+              "type": "warning",
+              "title": "Piège classique",
+              "content": "Un résultat numériquement plausible peut être faux si les unités n'ont pas été converties ou si une approximation a été appliquée en dehors de son domaine. Relire la dernière ligne de calcul."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Problème de synthèse",
+          "blocks": [
+            {
+              "type": "exercise",
+              "number": 23,
+              "title": "Synthèse",
+              "statement": "Reprendre le chapitre et construire une fiche d'une page avec les définitions, les lois, les formules encadrées et deux exemples types. Expliquer à l'oral la démarche générale de résolution d'un problème.",
+              "solution": "Une bonne fiche organise les notions en trois blocs : définitions et hypothèses, lois et formules, méthodes et pièges. Elle comporte des schémas légendés et des applications numériques courtes permettant de vérifier la compréhension."
+            },
+            {
+              "type": "proof",
+              "target": "Justification de la démarche",
+              "content": "La démarche générale consiste à modéliser le système, identifier les grandeurs pertinentes, appliquer les lois fondamentales, résoudre les équations et contrôler le résultat. Cette structure se retrouve dans tous les exercices du chapitre."
+            },
+            {
+              "type": "remark",
+              "title": "Pour aller plus loin",
+              "content": "Relier ce chapitre aux chapitres voisins du programme et aux applications technologiques ou naturelles. La compréhension des liens entre notions est souvent ce qui distingue une réponse complète d'une réponse partielle."
+            },
+            {
+              "type": "writing_tip",
+              "title": "Conseil final",
+              "content": "Entraînez-vous à rédiger sans regarder le corrigé, puis comparez la structure de votre raisonnement. La clarté et la justification des étapes comptent autant que le résultat final."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

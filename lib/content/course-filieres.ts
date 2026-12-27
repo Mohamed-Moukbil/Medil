@@ -22,10 +22,10 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
     level: "MPSI",
     tagline: "maths, physique et informatique",
     heroDescription:
-      "Le cours Medil de maths MPSI / MP2I et le programme officiel complet, pour construire des fondations solides dès le premier semestre.",
-    metaTitle: "Cours MPSI : maths, physique et programme officiel",
+      "Le cours Medil de maths MPSI / MP2I, le cours de physique-chimie MPSI et le programme officiel complet, pour construire des fondations solides dès le premier semestre.",
+    metaTitle: "Cours MPSI : maths, physique-chimie et programme officiel",
     metaDescription:
-      "Le cours Medil de maths MPSI / MP2I (20 chapitres) et le programme officiel MPSI : maths, physique-chimie, informatique et sciences de l’ingénieur.",
+      "Le cours Medil de maths MPSI / MP2I (20 chapitres), le cours de physique-chimie MPSI (35 chapitres) et le programme officiel MPSI : maths, physique-chimie, informatique et sciences de l’ingénieur.",
     intro: [
       "La MPSI est la voie historique des prépas scientifiques. On y approfondit les mathématiques, la physique-chimie et l’informatique, avec une option informatique ou sciences de l’ingénieur. Le rythme est dense dès septembre : le programme officiel sert de boussole, mais ce sont les exercices et les preuves qui font la différence.",
       "Cette page rassemble les 20 chapitres du cours Medil de mathématiques MPSI / MP2I et les textes officiels de la filière. Tu peux travailler un chapitre isolé, vérifier le programme avant un DS, ou préparer le passage vers MP, MP* ou PSI.",
@@ -37,7 +37,7 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
       },
       {
         title: "Les cours disponibles",
-        text: "20 chapitres de maths Medil pour le programme commun MPSI / MP2I, à travailler en ligne chapitre par chapitre.",
+        text: "20 chapitres de maths Medil pour le programme commun MPSI / MP2I et 35 chapitres de physique-chimie MPSI, à travailler en ligne chapitre par chapitre.",
       },
       {
         title: "La suite",
@@ -82,13 +82,13 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
     level: "PCSI",
     tagline: "physique, chimie et sciences de l’ingénieur",
     heroDescription:
-      "Le programme officiel PCSI et les ressources disponibles, pour garder une longueur d’avance en physique, chimie et maths.",
+      "Le cours Medil de maths PCSI, le cours de physique-chimie PCSI et le programme officiel, pour garder une longueur d’avance en physique, chimie et maths.",
     metaTitle: "Cours PCSI : maths, physique-chimie et programme officiel",
     metaDescription:
-      "Le programme officiel PCSI et les ressources de cours : maths, physique, chimie, sciences de l’ingénieur et informatique.",
+      "Le cours Medil de maths PCSI (17 chapitres), le cours de physique-chimie PCSI (40 chapitres) et le programme officiel PCSI : maths, physique, chimie, sciences de l’ingénieur et informatique.",
     intro: [
       "La PCSI met la physique et la chimie au premier plan, avec des mathématiques solides mais orientées vers les outils. Les sciences de l’ingénieur et l’informatique complètent la formation. Le programme est large : mieux vaut identifier tôt les chapitres qui reviennent à chaque DS.",
-      "Cette page rassemble les programmes officiels de la filière. Les polycopiés de cours seront ajoutés progressivement ; en attendant, les textes officiels permettent de cadrer le travail et de préparer PC, PC* ou PSI.",
+      "Cette page rassemble les cours Medil de maths PCSI et de physique-chimie PCSI, ainsi que les programmes officiels de la filière, pour cadrer le travail et préparer PC, PC* ou PSI.",
     ],
     focus: [
       {
@@ -97,7 +97,7 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
       },
       {
         title: "Les cours disponibles",
-        text: "Les programmes sont en ligne ; les polycopiés de cours seront ajoutés progressivement. En attendant, utilise les textes officiels pour structurer tes révisions.",
+        text: "17 chapitres de maths PCSI et 40 chapitres de physique-chimie PCSI, accompagnés des textes officiels pour structurer tes révisions.",
       },
       {
         title: "La suite",
@@ -112,18 +112,18 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
     level: "MP",
     tagline: "maths, physique et concours",
     heroDescription:
-      "Le cours Medil de maths MP (20 chapitres), le programme officiel et les annales, pour préparer les concours sans angles morts.",
+      "Le cours Medil de maths MP (20 chapitres), le cours de physique MP (18 chapitres), le programme officiel et les annales, pour préparer les concours sans angles morts.",
     metaTitle: "Cours MP : maths, physique et annales de concours",
     metaDescription:
-      "Le cours Medil de maths MP (20 chapitres), le programme officiel MP et les annales des concours : CCINP, Centrale, Mines-Ponts, X/ENS.",
+      "Le cours Medil de maths MP (20 chapitres), le cours de physique MP (18 chapitres), le programme officiel MP et les annales des concours : CCINP, Centrale, Mines-Ponts, X/ENS.",
     intro: [
       "La MP approfondit les mathématiques et la physique de première année. C’est la filière qui ouvre la plupart des concours les plus sélectifs, de CCINP à X/ENS. La réussite tient moins au volume de cours qu’à la capacité à rédiger une preuve propre et à reconnaître les questions classiques.",
-      "Cette page rassemble les 20 chapitres du cours Medil de mathématiques MP, le programme officiel et les liens vers les annales. Les chapitres de maths de première année restent utiles pour réviser les fondations avant d’attaquer les sujets de concours.",
+      "Cette page rassemble les 20 chapitres du cours Medil de mathématiques MP, les 18 chapitres du cours de physique MP, le programme officiel et les liens vers les annales. Les chapitres de première année restent utiles pour réviser les fondations avant d’attaquer les sujets de concours.",
     ],
     focus: [
       {
-        title: "Le cours de maths MP",
-        text: "20 chapitres Medil couvrant tout le programme de deuxième année : algèbre, réduction, espaces euclidiens, topologie, séries, intégration, probabilités et calcul différentiel.",
+        title: "Les cours de maths et de physique MP",
+        text: "20 chapitres de maths et 18 chapitres de physique Medil couvrant tout le programme de deuxième année : algèbre, réduction, espaces euclidiens, topologie, séries, intégration, probabilités, calcul différentiel, mécanique, électromagnétisme, ondes, thermodynamique et physique quantique.",
       },
       {
         title: "Le programme officiel",
@@ -202,18 +202,18 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
     level: "PSI",
     tagline: "physique, SI et concours",
     heroDescription:
-      "Le programme officiel PSI et les annales, pour préparer physique, SI et maths.",
-    metaTitle: "Cours PSI : physique, SI et annales",
+      "Le cours Medil de maths PSI (19 chapitres), le cours de physique PSI (21 chapitres), le programme officiel et les annales, pour préparer les concours.",
+    metaTitle: "Cours PSI : maths, physique et annales",
     metaDescription:
-      "Le programme officiel PSI : maths, physique-chimie, sciences de l’ingénieur et informatique. Annales des concours PSI.",
+      "Le cours Medil de maths PSI (19 chapitres), le cours de physique PSI (21 chapitres), le programme officiel PSI : maths, physique-chimie, sciences de l’ingénieur et informatique. Annales des concours PSI.",
     intro: [
       "La PSI prolonge la PCSI avec une forte composante de physique et de sciences de l’ingénieur. Les mathématiques y sont des outils au service des autres disciplines. Le programme insiste sur les systèmes, l’automatique et la modélisation.",
-      "Cette page rassemble le programme officiel PSI et les annales. Elle aide à faire le lien entre le cours, les TP et les épreuves de concours.",
+      "Cette page rassemble les cours Medil de maths PSI et de physique PSI, le programme officiel et les annales. Elle aide à faire le lien entre le cours, les TP et les épreuves de concours.",
     ],
     focus: [
       {
-        title: "Le programme officiel",
-        text: "Maths, physique-chimie, sciences de l’ingénieur et informatique : le programme PSI complet.",
+        title: "Les cours disponibles",
+        text: "19 chapitres de maths PSI et 21 chapitres de physique PSI, à travailler en ligne chapitre par chapitre.",
       },
       {
         title: "Les annales",

@@ -3,6 +3,9 @@ import { INFORMATIQUE_MPSI_PCSI_CHAPTERS, INFORMATIQUE_MPSI_PCSI_COURSE } from "
 import { MATHS_LIBRARY_CHAPTERS } from "./maths-commun-library";
 import { MATHS_MP_COURSE_PATH, MATHS_MP_LIBRARY_CHAPTERS } from "./maths-mp-library";
 import { MATHS_PCSI_COURSE_PATH, MATHS_PCSI_LIBRARY_CHAPTERS } from "./maths-pcsi-library";
+import { MATHS_PSI_COURSE_PATH, MATHS_PSI_LIBRARY_CHAPTERS } from "./maths-psi-library";
+import { PHYSIQUE_MP_CHAPTERS } from "./physique-mp";
+import { PHYSIQUE_PSI_CHAPTERS } from "./physique-psi";
 import {
   PHYSIQUE_CHIMIE_MPSI_CHAPTERS,
   PHYSIQUE_CHIMIE_MPSI_COURSE,
@@ -436,6 +439,61 @@ const MEDIL_MATHS_MP_CHAPTERS: CourseChapter[] = MATHS_MP_LIBRARY_CHAPTERS.map((
   ],
 }));
 
+const MEDIL_MATHS_PSI_CHAPTERS: CourseChapter[] = MATHS_PSI_LIBRARY_CHAPTERS.map((chapter, index) => ({
+  id: `maths-psi-${chapter.id}`,
+  number: index + 1,
+  eyebrow: `Semestre ${chapter.semester} · Chapitre ${chapter.number}`,
+  title: chapter.title,
+  subtitle: chapter.subtitle,
+  levels: ["PSI"],
+  subjects: ["Maths"],
+  documents: [
+    {
+      kind: "course",
+      label: "Cours Medil",
+      url: `${MATHS_PSI_COURSE_PATH}/${chapter.id}`,
+    },
+  ],
+}));
+
+const MEDIL_PHYSIQUE_MP_CHAPTERS: CourseChapter[] = PHYSIQUE_MP_CHAPTERS.map(
+  (chapter, index) => ({
+    id: `physique-mp-${chapter.id}`,
+    number: index + 1,
+    eyebrow: `Semestre ${chapter.semester} · Thème ${chapter.theme}`,
+    title: chapter.title,
+    subtitle: `Chapitre ${chapter.number} · ${chapter.themeTitle}`,
+    levels: ["MP"],
+    subjects: ["Physique"],
+    documents: [
+      {
+        kind: "course",
+        label: "Cours Medil",
+        url: `/cours/physique-mp/${chapter.id}`,
+      },
+    ],
+  }),
+);
+
+const MEDIL_PHYSIQUE_PSI_CHAPTERS: CourseChapter[] = PHYSIQUE_PSI_CHAPTERS.map(
+  (chapter, index) => ({
+    id: `physique-psi-${chapter.id}`,
+    number: index + 1,
+    eyebrow: `Semestre ${chapter.semester} · Thème ${chapter.theme}`,
+    title: chapter.title,
+    subtitle: `Chapitre ${chapter.number} · ${chapter.themeTitle}`,
+    levels: ["PSI"],
+    subjects: ["Physique"],
+    documents: [
+      {
+        kind: "course",
+        label: "Cours Medil",
+        url: `/cours/physique-psi/${chapter.id}`,
+      },
+    ],
+  }),
+);
+
 const MEDIL_PHYSIQUE_CHIMIE_CHAPTERS: CourseChapter[] = PHYSIQUE_CHIMIE_MPSI_CHAPTERS.map(
   (chapter, index) => ({
     id: `physique-${chapter.id}`,
@@ -544,7 +602,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
     subjects: COURSE_SUBJECTS,
     levels: COURSE_LEVELS,
     description:
-      "Les cours Medil de maths MPSI / MP2I, PCSI et MP, de physique-chimie MPSI, MP2I et PCSI et d’informatique MPSI / PCSI et MP2I, avec les programmes officiels des filières scientifiques, du sup à la spé.",
+      "Les cours Medil de maths MPSI / MP2I, PCSI, MP et PSI, de physique-chimie MPSI, PCSI et MP2I, de physique MP et PSI et d’informatique MPSI / PCSI et MP2I, avec les programmes officiels des filières scientifiques, du sup à la spé.",
     sourceUrl: PREPAS_PROGRAMMES_URL,
     sourceLabel: "prepas.org",
     attribution: {
@@ -552,7 +610,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
       name: "ministère de l’Enseignement supérieur et de la Recherche",
       url: MINISTRY_PROGRAMMES_URL,
       suffix:
-        ", puis rassemblés par prepas.org. Les cours de maths MPSI / MP2I, PCSI et MP, de physique-chimie MPSI, MP2I et PCSI et d’informatique MPSI / PCSI et MP2I sont des rédactions Medil. Les versions en vigueur des programmes restent celles du ministère.",
+        ", puis rassemblés par prepas.org. Les cours de maths MPSI / MP2I, PCSI, MP et PSI, de physique-chimie MPSI, MP2I et PCSI, de physique MP et PSI et d’informatique MPSI / PCSI et MP2I sont des rédactions Medil. Les versions en vigueur des programmes restent celles du ministère.",
       siteLabel: "education.gouv.fr",
     },
     status: "published",
@@ -586,6 +644,12 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
         chapters: MEDIL_MATHS_MP_CHAPTERS,
       },
       {
+        id: "maths-psi",
+        title: "Maths · programme PSI",
+        href: "/cours/maths-psi",
+        chapters: MEDIL_MATHS_PSI_CHAPTERS,
+      },
+      {
         id: "physique-chimie-mpsi",
         title: "Physique-chimie · programme MPSI",
         href: "/cours/physique-chimie-mpsi",
@@ -602,6 +666,18 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
         title: "Physique-chimie · programme MP2I",
         href: "/cours/physique-chimie-mp2i",
         chapters: MEDIL_PHYSIQUE_CHIMIE_MP2I_CHAPTERS,
+      },
+      {
+        id: "physique-mp",
+        title: "Physique · programme MP",
+        href: "/cours/physique-mp",
+        chapters: MEDIL_PHYSIQUE_MP_CHAPTERS,
+      },
+      {
+        id: "physique-psi",
+        title: "Physique · programme PSI",
+        href: "/cours/physique-psi",
+        chapters: MEDIL_PHYSIQUE_PSI_CHAPTERS,
       },
       {
         id: "informatique-mpsi-pcsi",

@@ -21,6 +21,20 @@ import {
   MATHS_PCSI_LIBRARY_CHAPTERS,
 } from "@/lib/content/maths-pcsi-library";
 import {
+  MATHS_PSI_COURSE_PATH,
+  MATHS_PSI_LIBRARY_CHAPTERS,
+} from "@/lib/content/maths-psi-library";
+import {
+  PHYSIQUE_MP_CHAPTERS,
+  PHYSIQUE_MP_COURSE,
+  physiqueMPChapterPath,
+} from "@/lib/content/physique-mp";
+import {
+  PHYSIQUE_PSI_CHAPTERS,
+  PHYSIQUE_PSI_COURSE,
+  physiquePSIChapterPath,
+} from "@/lib/content/physique-psi";
+import {
   PHYSIQUE_CHIMIE_MPSI_CHAPTERS,
   physiqueChimieChapterPath,
 } from "@/lib/content/physique-chimie-mpsi";
@@ -143,6 +157,42 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...MATHS_MP_LIBRARY_CHAPTERS.map((chapter) =>
       page(`${baseUrl}${MATHS_MP_COURSE_PATH}/${chapter.id}`, {
         lastModified: new Date("2026-12-26"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${MATHS_PSI_COURSE_PATH}`, {
+      lastModified: new Date("2026-12-27"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...MATHS_PSI_LIBRARY_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${MATHS_PSI_COURSE_PATH}/${chapter.id}`, {
+        lastModified: new Date("2026-12-27"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${PHYSIQUE_MP_COURSE.path}`, {
+      lastModified: new Date("2026-12-27"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...PHYSIQUE_MP_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${physiqueMPChapterPath(chapter)}`, {
+        lastModified: new Date("2026-12-27"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${PHYSIQUE_PSI_COURSE.path}`, {
+      lastModified: new Date("2026-12-27"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...PHYSIQUE_PSI_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${physiquePSIChapterPath(chapter)}`, {
+        lastModified: new Date("2026-12-27"),
         changeFrequency: "monthly",
         priority: 0.7,
       }),

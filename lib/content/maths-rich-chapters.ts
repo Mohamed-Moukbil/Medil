@@ -200,7 +200,54 @@ const RICH_CHAPTER_LOADERS: Record<
     content: (await import("./maths-mp-calcul-differentiel-optimisation"))
       .MATHS_MP_CALCUL_DIFFERENTIEL_OPTIMISATION_CONTENT,
   }),
+  // Chapitres du cours de maths PSI.
+  "complements-espaces-vectoriels-matrices": async () => ({
+    content: (await import("./maths-psi-complements-espaces-vectoriels-matrices"))
+      .MATHS_PSI_COMPLEMENTS_ESPACES_VECTORIELS_MATRICES_CONTENT,
+  }),
+  "reduction-endomorphismes-matrices": async () => ({
+    content: (await import("./maths-mp-diagonalisation-trigonalisation"))
+      .MATHS_MP_DIAGONALISATION_TRIGONALISATION_CONTENT,
+  }),
+  "espaces-prehilbertiens-reels-psi": async () => ({
+    content: (await import("./maths-mp-adjoint-matrices-orthogonales"))
+      .MATHS_MP_ADJOINT_MATRICES_ORTHOGONALES_CONTENT,
+  }),
+  "endomorphismes-espace-euclidien": async () => ({
+    content: (await import("./maths-mp-isometries-theoreme-spectral"))
+      .MATHS_MP_ISOMETRIES_THEOREME_SPECTRAL_CONTENT,
+  }),
+  "espaces-vectoriels-normes": async () => ({
+    content: (await import("./maths-mp-topologie-evn")).MATHS_MP_TOPOLOGIE_EVN_CONTENT,
+  }),
+  "compacite-dimension-finie": async () => ({
+    content: (await import("./maths-mp-compacite-connexite")).MATHS_MP_COMPACITE_CONNEXITE_CONTENT,
+  }),
+  "series-numeriques": async () => ({
+    content: (await import("./maths-mp-series-numeriques-vectorielles"))
+      .MATHS_MP_SERIES_NUMERIQUES_VECTORIELLES_CONTENT,
+  }),
+  "integration-intervalle-quelconque": async () => ({
+    content: (await import("./maths-mp-integration-generalisee"))
+      .MATHS_MP_INTEGRATION_GENERALISEE_CONTENT,
+  }),
+  "ensembles-denombrables-familles-sommables": async () => ({
+    content: (await import("./maths-mp-familles-sommables")).MATHS_MP_FAMILLES_SOMMABLES_CONTENT,
+  }),
+  "probabilites-variables-discretes": async () => ({
+    content: (await import("./maths-mp-probabilites-discretes"))
+      .MATHS_MP_PROBABILITES_DISCRETES_CONTENT,
+  }),
+  "derivabilite-fonctions-vectorielles": async () => ({
+    content: (await import("./maths-mp-fonctions-vectorielles"))
+      .MATHS_MP_FONCTIONS_VECTORIELLES_CONTENT,
+  }),
+  "fonctions-plusieurs-variables-psi": async () => ({
+    content: (await import("./maths-mp-calcul-differentiel-optimisation"))
+      .MATHS_MP_CALCUL_DIFFERENTIEL_OPTIMISATION_CONTENT,
+  }),
 };
+
 
 /** Contenu riche du chapitre, ou `null` pour les chapitres au format compact. */
 export async function loadMathsRichChapter(

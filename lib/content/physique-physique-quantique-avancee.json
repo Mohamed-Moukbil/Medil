@@ -1,0 +1,483 @@
+{
+  "introduction": "Ce chapitre présente la dualité onde-corpuscule, la fonction d'onde, le principe d'incertitude, l'équation de Schrödinger, les puits de potentiel, l'effet tunnel et l'oscillateur harmonique quantique. Ce chapitre propose des définitions, des lois, des démonstrations, des exemples et des exercices pour une préparation complète.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Dualité onde-corpuscule et fonction d'onde",
+      "intro": "La physique quantique associe à toute particule une onde de matière. La fonction d'onde complexe décrit l'état quantique et son module au carré donne la densité de probabilité de présence.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Relation de de Broglie et fonction d'onde",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Relation de de Broglie",
+              "content": "À une particule de quantité de mouvement $p$ on associe une onde de longueur d'onde\n$$\\lambda=\\frac{h}{p},$$\net de pulsation $\\omega=E/\\hbar$, avec $\\hbar=h/(2\\pi)$. Cette dualité s'applique aussi bien aux photons qu'aux particules massives."
+            },
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Fonction d'onde",
+              "content": "L'état d'une particule est décrit par une fonction d'onde complexe $\\psi(\\vec{r},t)$. La quantité $|\\psi(\\vec{r},t)|^2$ est la densité volumique de probabilité de présence, et la normalisation impose\n$$\\iiint_{\\mathbb{R}^3}|\\psi(\\vec{r},t)|^2\\,\\mathrm{d}^3r=1.$$"
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Interprétation probabiliste",
+              "content": "La probabilité de trouver la particule dans un volume $\\Omega$ à l'instant $t$ vaut\n$$P(\\Omega,t)=\\iiint_\\Omega|\\psi(\\vec{r},t)|^2\\,\\mathrm{d}^3r.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "La densité de probabilité est $|\\psi|^2$ par hypothèse de Born. En intégrant cette densité sur le volume $\\Omega$, on obtient la probabilité de présence dans ce volume. La normalisation sur tout l'espace assure que la probabilité totale vaut $1$."
+            },
+            {
+              "type": "example",
+              "title": "Longueur d'onde d'un électron",
+              "statement": "Un électron accéléré sous une tension $U=100\\,\\mathrm{V}$ acquiert une énergie cinétique $E_c=eU$. Estimer sa longueur d'onde de de Broglie.",
+              "solution": "$p=\\sqrt{2m_eeU}\\approx\\sqrt{2\\times9{,}11\\times10^{-31}\\times1{,}60\\times10^{-19}\\times100}\\approx5{,}4\\times10^{-24}\\,\\mathrm{kg\\,m\\,s^{-1}}$. Donc $\\lambda=h/p\\approx1{,}2\\times10^{-10}\\,\\mathrm{m}$, de l'ordre de la taille d'un atome."
+            },
+            {
+              "type": "illustration",
+              "title": "Double nature de la lumière",
+              "caption": "Selon l'expérience, la lumière se comporte comme une onde (interférences, diffraction) ou comme un flux de photons (effet photoélectrique, effet Compton).",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Double nature de la lumière</text>\n  <rect x=\"100\" y=\"120\" width=\"180\" height=\"100\" rx=\"12\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"190\" y=\"177\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1e3a8a\">Onde</text><rect x=\"360\" y=\"120\" width=\"180\" height=\"100\" rx=\"12\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"450\" y=\"177\" text-anchor=\"middle\" font-size=\"18\" fill=\"#92400e\">Particule</text><text x=\"320\" y=\"270\" text-anchor=\"middle\" font-size=\"17\" fill=\"#0f172a\">λ = h / p</text><text x=\"320\" y=\"305\" text-anchor=\"middle\" font-size=\"15\" fill=\"#475569\">dualité onde-corpuscule</text>\n</svg>",
+              "description": "Selon l'expérience, la lumière se comporte comme une onde (interférences, diffraction) ou comme un flux de photons (effet photoélectrique, effet Compton)."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Principe d'incertitude",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Inégalité de Heisenberg",
+              "content": "Pour une particule, les incertitudes sur la position et la quantité de mouvement vérifient\n$$\\Delta x\\,\\Delta p_x\\ge\\frac{\\hbar}{2},$$\noù $\\Delta x$ et $\\Delta p_x$ sont les écarts-types des distributions de position et de quantité de mouvement."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "On utilise l'inégalité de Cauchy-Schwarz pour les fonctions d'onde $x\\psi$ et $-i\\hbar\\,\\mathrm{d}\\psi/\\mathrm{d}x$. Le carré de la norme de $x\\psi$ est lié à $\\Delta x^2$ et celui de la dérivée à $\\Delta p_x^2$. Le commutateur $[x,p_x]=i\\hbar$ donne la borne inférieure $\\hbar/2$."
+            },
+            {
+              "type": "example",
+              "title": "Électron confiné dans un atome",
+              "statement": "Si un électron est confiné dans une région de taille $\\Delta x\\approx10^{-10}\\,\\mathrm{m}$, estimer son incertitude sur la vitesse.",
+              "solution": "$\\Delta p_x\\gtrsim\\hbar/(2\\Delta x)\\approx5{,}3\\times10^{-25}\\,\\mathrm{kg\\,m\\,s^{-1}}$, donc $\\Delta v\\gtrsim\\Delta p_x/m_e\\approx5{,}8\\times10^5\\,\\mathrm{m\\,s^{-1}}$. Cette vitesse est de l'ordre de la vitesse des électrons dans l'atome."
+            },
+            {
+              "type": "warning",
+              "title": "Incertitude et mesure",
+              "content": "L'inégalité de Heisenberg ne dit pas que la particule possède simultanément une position et une quantité de mouvement mal connues : elle exprime une propriété intrinsèque des états quantiques. Elle n'est pas due à une imperfection des appareils de mesure."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Équation de Schrödinger",
+      "intro": "L'équation de Schrödinger est l'équation fondamentale de la dynamique quantique non relativiste. Pour un potentiel indépendant du temps, elle conduit aux états stationnaires et à la quantification de l'énergie.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Équation de Schrödinger dépendante du temps",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Équation de Schrödinger",
+              "content": "Pour une particule de masse $m$ plongée dans un potentiel $V(\\vec{r},t)$, la fonction d'onde vérifie\n$$i\\hbar\\frac{\\partial\\psi}{\\partial t}=-\\frac{\\hbar^2}{2m}\\Delta\\psi+V(\\vec{r},t)\\psi.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "On part de la relation de de Broglie-Planck $E=\\hbar\\omega$ et $\\vec{p}=\\hbar\\vec{k}$. L'énergie non relativiste s'écrit $E=p^2/(2m)+V$. En remplaçant $E$ par $i\\hbar\\partial_t$ et $\\vec{p}$ par $-i\\hbar\\nabla$ agissant sur la fonction d'onde, on obtient l'équation de Schrödinger."
+            },
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Équation de Schrödinger stationnaire",
+              "content": "Si $V$ ne dépend pas du temps, on cherche des solutions de la forme $\\psi(\\vec{r},t)=\\varphi(\\vec{r})e^{-iEt/\\hbar}$. La fonction spatiale vérifie alors l'équation aux valeurs propres\n$$-\\frac{\\hbar^2}{2m}\\Delta\\varphi+V\\varphi=E\\varphi.$$"
+            },
+            {
+              "type": "example",
+              "title": "Particule libre",
+              "statement": "Déterminer les solutions stationnaires d'une particule libre de potentiel nul.",
+              "solution": "L'équation devient $\\Delta\\varphi+k^2\\varphi=0$ avec $k^2=2mE/\\hbar^2$. Les solutions sont des ondes planes $\\varphi(\\vec{r})=Ae^{i\\vec{k}\\cdot\\vec{r}}$ avec $E=\\hbar^2k^2/(2m)$. Le spectre est continu."
+            },
+            {
+              "type": "remark",
+              "title": "Interprétation de l'équation",
+              "content": "L'équation de Schrödinger est linéaire : toute combinaison linéaire de solutions est solution. C'est le principe de superposition quantique, à l'origine des interférences entre états."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Puits de potentiel infini",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Quantification dans un puits infini",
+              "content": "Une particule de masse $m$ confinée dans un puits de potentiel infini de largeur $L$ (entre $x=0$ et $x=L$) possède les niveaux d'énergie\n$$E_n=\\frac{n^2\\pi^2\\hbar^2}{2mL^2},\\qquad n\\in\\mathbb{N}^*.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "À l'intérieur du puits, $V=0$ et l'équation s'écrit $\\varphi''+k^2\\varphi=0$ avec $E=\\hbar^2k^2/(2m)$. Les conditions aux limites $\\varphi(0)=\\varphi(L)=0$ imposent $kL=n\\pi$. On en déduit $E_n=\\hbar^2n^2\\pi^2/(2mL^2)$."
+            },
+            {
+              "type": "example",
+              "title": "Énergie de point zéro",
+              "statement": "Quelle est l'énergie minimale d'une particule dans un puits infini de largeur $L$ ?",
+              "solution": "Pour $n=1$, $E_1=\\pi^2\\hbar^2/(2mL^2)>0$. L'énergie ne peut pas être nulle : c'est l'énergie de point zéro, conséquence du confinement quantique."
+            },
+            {
+              "type": "illustration",
+              "title": "Niveaux d'énergie dans un puits infini",
+              "caption": "Les niveaux d'énergie sont quantifiés et proportionnels à n² ; la fonction d'onde s'annule aux parois du puits.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Niveaux d'énergie dans un puits infini</text>\n  <line x1=\"130\" y1=\"300\" x2=\"540\" y2=\"300\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"130\" y1=\"80\" x2=\"130\" y2=\"300\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"130\" y1=\"90\" x2=\"130\" y2=\"290\" stroke=\"#1d4ed8\" stroke-width=\"4\"/><line x1=\"430\" y1=\"90\" x2=\"430\" y2=\"290\" stroke=\"#1d4ed8\" stroke-width=\"4\"/><line x1=\"130\" y1=\"270\" x2=\"430\" y2=\"270\" stroke=\"#dc2626\" stroke-width=\"2\"/><line x1=\"130\" y1=\"210\" x2=\"430\" y2=\"210\" stroke=\"#dc2626\" stroke-width=\"2\"/><line x1=\"130\" y1=\"110\" x2=\"430\" y2=\"110\" stroke=\"#dc2626\" stroke-width=\"2\"/><text x=\"470\" y=\"275\" font-size=\"15\" fill=\"#dc2626\">E₁</text><text x=\"470\" y=\"215\" font-size=\"15\" fill=\"#dc2626\">E₂ = 4E₁</text><text x=\"470\" y=\"115\" font-size=\"15\" fill=\"#dc2626\">E₃ = 9E₁</text><text x=\"80\" y=\"85\" font-size=\"14\" fill=\"#475569\">E</text><text x=\"115\" y=\"315\" font-size=\"14\" fill=\"#475569\">0</text><text x=\"440\" y=\"315\" font-size=\"14\" fill=\"#475569\">L</text><text x=\"280\" y=\"335\" text-anchor=\"middle\" font-size=\"14\" fill=\"#475569\">x</text>\n</svg>",
+              "description": "Les niveaux d'énergie sont quantifiés et proportionnels à n² ; la fonction d'onde s'annule aux parois du puits."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Effet tunnel et barrière",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Effet tunnel",
+              "content": "Une particule quantique peut traverser une barrière de potentiel de hauteur $V_0>E$ avec une probabilité non nulle. Ce phénomène, interdit en mécanique classique, est appelé **effet tunnel**."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Coefficient de transmission",
+              "content": "Pour une barrière rectangulaire de largeur $a$ et de hauteur $V_0>E$, le coefficient de transmission vaut approximativement\n$$T\\approx16\\frac{E(V_0-E)}{V_0^2}e^{-2\\kappa a},\\qquad \\kappa=\\frac{\\sqrt{2m(V_0-E)}}{\\hbar}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "On résout l'équation de Schrödinger dans les trois régions : avant la barrière, dans la barrière et après. Dans la barrière, la solution est une combinaison d'exponentielles réelles $e^{\\pm\\kappa x}$. En imposant la continuité de $\\varphi$ et de sa dérivée aux deux interfaces, on calcule le rapport des carrés des amplitudes transmise et incidente."
+            },
+            {
+              "type": "example",
+              "title": "Microscope à effet tunnel",
+              "statement": "Pourquoi le courant tunnel est-il très sensible à la distance pointe-surface ?",
+              "solution": "Le coefficient de transmission varie comme $e^{-2\\kappa a}$. Une variation de distance de quelques dixièmes de nanomètre modifie exponentiellement le courant, ce qui confère au microscope à effet tunnel une résolution atomique."
+            },
+            {
+              "type": "warning",
+              "title": "Limite classique",
+              "content": "Pour une barrière très haute ou très large, $e^{-2\\kappa a}$ devient négligeable et l'effet tunnel disparaît : on retrouve le comportement classique où la particule est réfléchie."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Oscillateur harmonique et méthodes",
+      "intro": "L'oscillateur harmonique quantique est un modèle fondamental pour les vibrations moléculaires et les modes du champ électromagnétique. On présente ses niveaux d'énergie et les méthodes de résolution.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Oscillateur harmonique quantique",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Potentiel harmonique",
+              "content": "Un oscillateur harmonique quantique de masse $m$ et de pulsation $\\omega$ est soumis au potentiel\n$$V(x)=\\frac{1}{2}m\\omega^2x^2.$$"
+            },
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Spectre de l'oscillateur harmonique",
+              "content": "Les niveaux d'énergie de l'oscillateur harmonique quantique sont\n$$E_n=\\left(n+\\frac{1}{2}\\right)\\hbar\\omega,\\qquad n\\in\\mathbb{N}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "On introduit les opérateurs d'échelle $\\hat a$ et $\\hat a^\\dagger$ définis par $\\hat a=\\sqrt{m\\omega/(2\\hbar)}\\hat x+i\\hat p/\\sqrt{2m\\hbar\\omega}$ et son adjoint. Le hamiltonien s'écrit $\\hat H=\\hbar\\omega(\\hat a^\\dagger\\hat a+1/2)$. Les états propres sont construits par application répétée de $\\hat a^\\dagger$ sur l'état fondamental, ce qui donne les niveaux $E_n$."
+            },
+            {
+              "type": "example",
+              "title": "Énergie de point zéro de l'oscillateur",
+              "content": "Le niveau fondamental possède l'énergie $E_0=\\hbar\\omega/2$, non nulle. Cette énergie de point zéro explique que les vibrations des molécules ne s'annulent pas à température nulle."
+            },
+            {
+              "type": "illustration",
+              "title": "Niveaux d'énergie de l'oscillateur harmonique",
+              "caption": "Les niveaux sont régulièrement espacés de ħω ; la fonction d'onde fondamentale est gaussienne.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Niveaux d'énergie de l'oscillateur harmonique</text>\n  <line x1=\"110\" y1=\"300\" x2=\"550\" y2=\"300\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"330\" y1=\"80\" x2=\"330\" y2=\"300\" stroke=\"#64748b\" stroke-width=\"2\"/><path d=\"M150 290 Q330 60 510 290\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\"/><line x1=\"220\" y1=\"250\" x2=\"440\" y2=\"250\" stroke=\"#dc2626\" stroke-width=\"2\"/><line x1=\"200\" y1=\"200\" x2=\"460\" y2=\"200\" stroke=\"#dc2626\" stroke-width=\"2\"/><line x1=\"180\" y1=\"150\" x2=\"480\" y2=\"150\" stroke=\"#dc2626\" stroke-width=\"2\"/><text x=\"470\" y=\"255\" font-size=\"14\" fill=\"#dc2626\">E₀</text><text x=\"470\" y=\"205\" font-size=\"14\" fill=\"#dc2626\">E₁</text><text x=\"470\" y=\"155\" font-size=\"14\" fill=\"#dc2626\">E₂</text><text x=\"345\" y=\"95\" font-size=\"14\" fill=\"#475569\">V(x)</text>\n</svg>",
+              "description": "Les niveaux sont régulièrement espacés de ħω ; la fonction d'onde fondamentale est gaussienne."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Méthodes et exercices",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Résoudre un problème quantique 1D",
+              "content": "On identifie les régions où le potentiel est constant, on écrit la forme générale de la solution dans chaque région, puis on impose la continuité de la fonction d'onde et de sa dérivée aux interfaces. Les conditions aux limites (parois infinies, décroissance à l'infini) quantifient l'énergie."
+            },
+            {
+              "type": "warning",
+              "title": "Normalisation et unités",
+              "content": "La fonction d'onde doit être normalisable. Les énergies s'expriment souvent en électronvolts : $1\\,\\mathrm{eV}=1{,}60\\times10^{-19}\\,\\mathrm{J}$. Vérifiez l'homogénéité des expressions avec $\\hbar$ et $m$."
+            },
+            {
+              "type": "exercise",
+              "number": 1,
+              "title": "Puits infini et transition",
+              "statement": "Un électron est dans un puits infini de largeur $L=1{,}0\\,\\mathrm{nm}$. Calculer l'énergie du niveau fondamental en eV.",
+              "solution": "$E_1=\\pi^2\\hbar^2/(2m_eL^2)$. Avec $\\hbar^2/(2m_e)\\approx3{,}81\\times10^{-20}\\,\\mathrm{J\\,nm^2}$, on obtient $E_1\\approx\\pi^2\\times3{,}81\\times10^{-20}/1\\approx3{,}76\\times10^{-19}\\,\\mathrm{J}\\approx2{,}35\\,\\mathrm{eV}$."
+            },
+            {
+              "type": "exercise",
+              "number": 2,
+              "title": "Photon et longueur d'onde",
+              "statement": "Calculer l'énergie d'un photon de longueur d'onde $\\lambda=500\\,\\mathrm{nm}$ en eV.",
+              "solution": "$E=hc/\\lambda=6{,}63\\times10^{-34}\\times3{,}00\\times10^8/(500\\times10^{-9})\\approx3{,}98\\times10^{-19}\\,\\mathrm{J}\\approx2{,}48\\,\\mathrm{eV}$."
+            },
+            {
+              "type": "exercise",
+              "number": 3,
+              "title": "Incertitude et confinement",
+              "statement": "Une balle de masse $m=1{,}0\\,\\mathrm{g}$ est localisée à $\\Delta x=1{,}0\\,\\mathrm{mm}$. Estimer son incertitude minimale sur la vitesse et commenter.",
+              "solution": "$\\Delta v\\ge\\hbar/(2m\\Delta x)\\approx1{,}05\\times10^{-34}/(2\\times10^{-3}\\times10^{-3})\\approx5{,}3\\times10^{-29}\\,\\mathrm{m\\,s^{-1}}$. Cette incertitude est totalement inobservable à l'échelle macroscopique : la quantification est négligeable."
+            },
+            {
+              "type": "exercise",
+              "number": 4,
+              "title": "Oscillateur harmonique",
+              "statement": "Pour un oscillateur de pulsation $\\omega=1{,}0\\times10^{14}\\,\\mathrm{rad\\,s^{-1}}$, calculer l'écart entre deux niveaux d'énergie consécutifs en eV.",
+              "solution": "$\\Delta E=\\hbar\\omega=1{,}055\\times10^{-34}\\times1{,}0\\times10^{14}\\approx1{,}055\\times10^{-20}\\,\\mathrm{J}\\approx0{,}066\\,\\mathrm{eV}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Approfondissements",
+      "intro": "Cette partie propose un résultat démontré, une application numérique et une illustration pour consolider les notions essentielles du chapitre.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Théorème d'Ehrenfest et évolution des valeurs moyennes",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 10,
+              "title": "Théorème d'Ehrenfest et évolution des valeurs moyennes",
+              "content": "Pour une observable $\\hat A$ indépendante du temps, la valeur moyenne évolue selon\n$$\\frac{\\mathrm{d}\\langle A\\rangle}{\\mathrm{d}t}=\\frac{1}{i\\hbar}\\langle[\\hat A,\\hat H]\\rangle.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème d'Ehrenfest et évolution des valeurs moyennes",
+              "content": "On dérive $\\langle A\\rangle=\\int\\psi^*\\hat A\\psi\\,\\mathrm{d}x$ en utilisant l'équation de Schrödinger pour $\\psi$ et son équation conjuguée pour $\\psi^*$. Les termes se regroupent en un commutateur $[\\hat A,\\hat H]$ divisé par $i\\hbar$."
+            },
+            {
+              "type": "remark",
+              "title": "Point clé",
+              "content": "Cette relation quantique est l'analogue du théorème d'Ehrenfest : les valeurs moyennes obéissent aux équations classiques lorsque le potentiel varie lentement."
+            },
+            {
+              "type": "proof",
+              "target": "Justification complémentaire",
+              "content": "La démonstration repose sur les hypothèses précisées dans l'énoncé : linéarité des équations, continuité des grandeurs et conditions aux limites adaptées au problème étudié. Toute violation de ces hypothèses conduit à modifier le résultat."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Ordres de grandeur quantiques",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Formule utile",
+              "content": "$$\\lambda_{dB}=\\frac{h}{p},\\qquad E_n=\\frac{n^2\\pi^2\\hbar^2}{2mL^2}$$"
+            },
+            {
+              "type": "example",
+              "title": "Quantification dans une boîte",
+              "statement": "Un électron est confiné dans une boîte de largeur $L=0{,}50\\,\\mathrm{nm}$. Calculer l'écart d'énergie entre les niveaux $n=1$ et $n=2$ en eV.",
+              "solution": "$\\Delta E=(2^2-1^2)\\pi^2\\hbar^2/(2m_eL^2)=3\\pi^2\\hbar^2/(2m_eL^2)$. Avec $\\hbar^2/(2m_e)\\approx3{,}81\\times10^{-20}\\,\\mathrm{J\\,nm^2}$, on trouve $\\Delta E\\approx3\\times\\pi^2\\times3{,}81\\times10^{-20}/(0{,}5)^2\\approx4{,}51\\times10^{-18}\\,\\mathrm{J}\\approx28{,}2\\,\\mathrm{eV}$."
+            },
+            {
+              "type": "warning",
+              "title": "Vérification des unités",
+              "content": "Avant de conclure, vérifier l'homogénéité de la formule et convertir toutes les grandeurs dans le système international. Un contrôle d'ordre de grandeur permet souvent de détecter une erreur de puissance de dix."
+            },
+            {
+              "type": "proof",
+              "target": "Méthode de calcul",
+              "content": "On identifie les données, on choisit la relation adaptée, on effectue le calcul littéral puis numérique, et on vérifie le résultat par un argument physique ou une estimation d'ordre de grandeur."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Illustration de synthèse",
+          "blocks": [
+            {
+              "type": "illustration",
+              "title": "Effet tunnel à travers une barrière",
+              "caption": "La fonction d'onde décroît exponentiellement dans la barrière mais ne s'annule pas : une particule peut la traverser avec une probabilité non nulle.",
+              "description": "La fonction d'onde décroît exponentiellement dans la barrière mais ne s'annule pas : une particule peut la traverser avec une probabilité non nulle.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Effet tunnel à travers une barrière</text>\n  <rect x=\"220\" y=\"90\" width=\"200\" height=\"180\" fill=\"#f1f5f9\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"100\" y1=\"220\" x2=\"540\" y2=\"220\" stroke=\"#64748b\" stroke-width=\"2\"/><path d=\"M110 190 C160 160 190 160 220 190 C260 130 320 130 380 190 C410 200 460 200 530 180\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/><text x=\"320\" y=\"110\" text-anchor=\"middle\" font-size=\"15\" fill=\"#334155\">barrière V₀ &gt; E</text><text x=\"320\" y=\"295\" text-anchor=\"middle\" font-size=\"15\" fill=\"#475569\">décroissance exponentielle e^(−κx)</text>\n</svg>"
+            },
+            {
+              "type": "text",
+              "content": "Cette figure résume la situation physique étudiée : les grandeurs caractéristiques, leur orientation et les relations qui les lient. Il est utile de savoir la redessiner de mémoire pour vérifier un raisonnement."
+            },
+            {
+              "type": "remark",
+              "title": "Lecture du schéma",
+              "content": "On repère d'abord les axes, les grandeurs vectorielles et les signes. Les conventions d'orientation choisies doivent rester cohérentes tout au long du calcul."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Formulaire et synthèse",
+      "intro": "Les formules essentielles et les pièges à éviter avant un devoir ou un oral.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Formulaire essentiel",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Formules à connaître",
+              "content": "$$i\\hbar\\partial_t\\psi=-\\frac{\\hbar^2}{2m}\\Delta\\psi+V\\psi,\\qquad E_n=\\left(n+\\frac12\\right)\\hbar\\omega$$"
+            },
+            {
+              "type": "remark",
+              "title": "Interprétation",
+              "content": "L'équation de Schrödinger est linéaire ; les états stationnaires sont obtenus en séparant les variables temps et espace."
+            },
+            {
+              "type": "example",
+              "title": "Application directe",
+              "statement": "Citer les hypothèses de validité des formules du chapitre et donner un exemple physique où elles s'appliquent.",
+              "solution": "Les hypothèses sont celles du modèle étudié (régime stationnaire ou variable, milieu homogène, absence ou présence de sources). L'application directe consiste à remplacer les grandeurs connues dans les formules du formulaire."
+            },
+            {
+              "type": "proof",
+              "target": "Justification du formulaire",
+              "content": "Chaque formule du formulaire se déduit des lois fondamentales établies dans les parties précédentes : lois de Newton, équations de Maxwell, premier et second principes, ou équation de Schrödinger selon le chapitre."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Pièges et rédaction",
+          "blocks": [
+            {
+              "type": "warning",
+              "title": "Erreurs fréquentes",
+              "content": "Ne pas confondre les grandeurs scalaires et vectorielles, oublier un signe ou une hypothèse, et ne pas appliquer une formule hors de son domaine de validité. Vérifier systématiquement les unités et les ordres de grandeur."
+            },
+            {
+              "type": "writing_tip",
+              "title": "Rédaction",
+              "content": "Commencez par préciser le système, le référentiel ou le modèle. Écrivez ensuite les lois sous forme littérale, justifiez les approximations, puis effectuez le calcul numérique avec un nombre correct de chiffres significatifs."
+            },
+            {
+              "type": "exercise",
+              "number": 20,
+              "title": "Question de cours",
+              "statement": "Expliquer en quelques lignes la différence entre les deux notions principales du chapitre et donner un exemple concret pour chacune.",
+              "solution": "La réponse doit définir chaque notion avec précision, signaler leur domaine de validité et illustrer par un exemple physique simple. Une réponse complète comporte une définition, une formule ou une loi, et une application."
+            },
+            {
+              "type": "method",
+              "title": "Stratégie en devoir",
+              "content": "Lire tout l'énoncé, repérer les questions indépendantes et commencer par celles qui sont les mieux maîtrisées. Les applications numériques se traitent souvent en dernier pour sécuriser les points de cours et de méthode."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Exercices supplémentaires",
+      "intro": "Deux exercices d'entraînement et un problème de synthèse pour vérifier la maîtrise du chapitre.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Entraînement",
+          "blocks": [
+            {
+              "type": "exercise",
+              "number": 21,
+              "title": "Application numérique",
+              "statement": "Calculer la longueur d'onde de de Broglie d'une balle de tennis de $60\\,\\mathrm{g}$ lancée à $20\\,\\mathrm{m\\,s^{-1}}$. Commenter.",
+              "solution": "$\\lambda=h/(mv)=6{,}63\\times10^{-34}/(0{,}060\\times20)\\approx5{,}5\\times10^{-34}\\,\\mathrm{m}$. Cette longueur d'onde est totalement inobservable : la balle se comporte classiquement."
+            },
+            {
+              "type": "exercise",
+              "number": 22,
+              "title": "Interprétation physique",
+              "statement": "Pourquoi l'énergie d'une particule dans un puits infini ne peut-elle pas être nulle ?",
+              "solution": "Les conditions aux limites imposent $kL=n\\pi$ avec $n\\ge1$. Le niveau $n=0$ donnerait une fonction d'onde nulle partout, ce qui n'est pas normalisable. Le confinement impose donc une énergie minimale non nulle."
+            },
+            {
+              "type": "method",
+              "title": "Méthode de vérification",
+              "content": "Vérifier la cohérence du résultat avec les hypothèses, les limites du modèle et les ordres de grandeur usuels. Une variation de paramètre doit produire l'effet attendu physiquement."
+            },
+            {
+              "type": "warning",
+              "title": "Piège classique",
+              "content": "Un résultat numériquement plausible peut être faux si les unités n'ont pas été converties ou si une approximation a été appliquée en dehors de son domaine. Relire la dernière ligne de calcul."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Problème de synthèse",
+          "blocks": [
+            {
+              "type": "exercise",
+              "number": 23,
+              "title": "Synthèse",
+              "statement": "Reprendre le chapitre et construire une fiche d'une page avec les définitions, les lois, les formules encadrées et deux exemples types. Expliquer à l'oral la démarche générale de résolution d'un problème.",
+              "solution": "Une bonne fiche organise les notions en trois blocs : définitions et hypothèses, lois et formules, méthodes et pièges. Elle comporte des schémas légendés et des applications numériques courtes permettant de vérifier la compréhension."
+            },
+            {
+              "type": "proof",
+              "target": "Justification de la démarche",
+              "content": "La démarche générale consiste à modéliser le système, identifier les grandeurs pertinentes, appliquer les lois fondamentales, résoudre les équations et contrôler le résultat. Cette structure se retrouve dans tous les exercices du chapitre."
+            },
+            {
+              "type": "remark",
+              "title": "Pour aller plus loin",
+              "content": "Relier ce chapitre aux chapitres voisins du programme et aux applications technologiques ou naturelles. La compréhension des liens entre notions est souvent ce qui distingue une réponse complète d'une réponse partielle."
+            },
+            {
+              "type": "writing_tip",
+              "title": "Conseil final",
+              "content": "Entraînez-vous à rédiger sans regarder le corrigé, puis comparez la structure de votre raisonnement. La clarté et la justification des étapes comptent autant que le résultat final."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

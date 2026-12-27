@@ -1,0 +1,547 @@
+{
+  "introduction": "Les équations de Maxwell décrivent l'électromagnétisme en régime variable. Ce chapitre rappelle les lois stationnaires, introduit le courant de déplacement, les potentiels et le bilan d'énergie de Poynting, puis établit l'équation de propagation des ondes électromagnétiques dans le vide. Ce chapitre propose des définitions, des lois, des démonstrations, des exemples et des exercices pour une préparation complète.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Électrostatique et magnétostatique",
+      "intro": "Les équations de Maxwell unifient l'électricité et le magnétisme. On rappelle d'abord les lois stationnaires et leurs formes locales, avant de passer au régime variable.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Champ électrique et théorème de Gauss",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Champ électrique",
+              "content": "Une charge ponctuelle $q$ placée en un point $M$ crée en un point $P$ le champ électrique\n$$\\vec{E}(P)=\\frac{q}{4\\pi\\varepsilon_0}\\frac{\\overrightarrow{MP}}{MP^3}.$$\nLe champ créé par une distribution de charges est la somme (ou l'intégrale) des champs élémentaires."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Théorème de Gauss",
+              "content": "Pour toute surface fermée $\\Sigma$ orientée vers l'extérieur,\n$$\\oiint_\\Sigma\\vec{E}\\cdot\\mathrm{d}\\vec{S}=\\frac{Q_{\\mathrm{int}}}{\\varepsilon_0}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "On utilise le théorème de Gauss pour une charge ponctuelle entourée d'une sphère centrée sur elle, puis on étend par superposition aux distributions. Le flux à travers une surface ne dépend que des charges intérieures car le flux d'une charge extérieure à travers une surface fermée est nul."
+            },
+            {
+              "type": "example",
+              "title": "Champ d'un plan infini chargé",
+              "statement": "Déterminer le champ créé par un plan infini uniformément chargé de densité surfacique $\\sigma$.",
+              "solution": "Par symétries, le champ est perpendiculaire au plan et de norme constante de part et d'autre. On prend un cylindre droit traversant le plan. Le flux vaut $2ES$ et la charge intérieure $\\sigma S$, d'où $E=\\sigma/(2\\varepsilon_0)$."
+            },
+            {
+              "type": "illustration",
+              "title": "Surface de Gauss cylindrique",
+              "caption": "Pour un plan chargé, un cylindre de section S traverse le plan : le flux sort par les deux bases et la charge enfermée vaut σS.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Surface de Gauss cylindrique</text>\n  <line x1=\"70\" y1=\"190\" x2=\"570\" y2=\"190\" stroke=\"#334155\" stroke-width=\"4\"/><rect x=\"250\" y=\"80\" width=\"140\" height=\"220\" rx=\"6\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.5\"/><line x1=\"250\" y1=\"80\" x2=\"390\" y2=\"80\" stroke=\"#1d4ed8\" stroke-width=\"4\"/><line x1=\"250\" y1=\"300\" x2=\"390\" y2=\"300\" stroke=\"#1d4ed8\" stroke-width=\"4\"/><path d=\"M320 80 V25\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#e1)\"/><path d=\"M320 300 V355\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#e2)\"/><defs><marker id=\"e1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#dc2626\"/></marker><marker id=\"e2\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#dc2626\"/></marker></defs><text x=\"400\" y=\"80\" font-size=\"15\" fill=\"#1d4ed8\">S</text><text x=\"440\" y=\"185\" font-size=\"15\" fill=\"#334155\">σ</text>\n</svg>",
+              "description": "Pour un plan chargé, un cylindre de section S traverse le plan : le flux sort par les deux bases et la charge enfermée vaut σS."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Magnétostatique et théorème d'Ampère",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Champ magnétique",
+              "content": "Le champ magnétique $\\vec{B}$ est un champ vectoriel à flux conservatif :\n$$\\nabla\\cdot\\vec{B}=0.$$\nIl est créé par des courants électriques et agit sur les charges en mouvement par la force de Lorentz $\\vec{F}=q(\\vec{E}+\\vec{v}\\times\\vec{B})$."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Théorème d'Ampère",
+              "content": "Pour un contour fermé $\\Gamma$ orienté et une surface $\\Sigma$ s'appuyant sur $\\Gamma$,\n$$\\oint_\\Gamma\\vec{B}\\cdot\\mathrm{d}\\vec{\\ell}=\\mu_0 I_{\\mathrm{enlace}}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "On démontre le théorème pour un fil rectiligne infini en utilisant les symétries : le champ est orthoradial et ne dépend que de la distance $r$. Sur un cercle de rayon $r$, la circulation vaut $2\\pi rB$, d'où $B=\\mu_0I/(2\\pi r)$. On étend ensuite par superposition."
+            },
+            {
+              "type": "example",
+              "title": "Champ dans un solénoïde infini",
+              "statement": "Calculer le champ magnétique à l'intérieur d'un solénoïde infini parcouru par un courant $I$ et comportant $n$ spires par unité de longueur.",
+              "solution": "On applique le théorème d'Ampère sur un rectangle dont un côté est à l'intérieur et l'autre à l'extérieur. Seul le côté intérieur contribue et enlace $nLI$ spires, d'où $B=\\mu_0nI$ à l'intérieur, le champ étant nul à l'extérieur."
+            },
+            {
+              "type": "remark",
+              "title": "Potentiel vecteur",
+              "content": "Comme $\\nabla\\cdot\\vec{B}=0$, il existe un potentiel vecteur $\\vec{A}$ tel que $\\vec{B}=\\nabla\\times\\vec{A}$. Cette écriture est particulièrement utile en régime variable et pour les ondes électromagnétiques."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Formes locales des lois stationnaires",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Équations de l'électrostatique",
+              "content": "En régime stationnaire, le champ électrique dérive d'un potentiel scalaire $V$ : $\\vec{E}=-\\nabla V$, et vérifie\n$$\\nabla\\cdot\\vec{E}=\\frac{\\rho}{\\varepsilon_0},\\qquad \\nabla\\times\\vec{E}=\\vec{0}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "La première équation est la forme locale du théorème de Gauss, obtenue en appliquant le théorème de Green-Ostrogradski. La seconde traduit la circulation conservative du champ électrostatique sur tout contour fermé."
+            },
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Équations de la magnétostatique",
+              "content": "En régime stationnaire,\n$$\\nabla\\cdot\\vec{B}=0,\\qquad \\nabla\\times\\vec{B}=\\mu_0\\vec{j}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "La première équation exprime la conservation du flux magnétique. La seconde est la forme locale du théorème d'Ampère, obtenue en appliquant le théorème de Stokes à la circulation de $\\vec{B}$ sur un contour fermé."
+            },
+            {
+              "type": "warning",
+              "title": "Régime stationnaire",
+              "content": "Les équations $\\nabla\\times\\vec{E}=\\vec{0}$ et $\\nabla\\times\\vec{B}=\\mu_0\\vec{j}$ ne sont valables qu'en régime indépendant du temps. En régime variable, un champ électrique peut avoir un rotationnel non nul et un champ magnétique peut être créé sans courant."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Équations de Maxwell",
+      "intro": "Maxwell complète les lois de l'électromagnétisme en ajoutant le courant de déplacement, ce qui rend compatibles les équations avec la conservation de la charge et permet l'existence des ondes.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Les quatre équations de Maxwell",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Équations de Maxwell dans le vide",
+              "content": "Dans le vide, en présence de charges de densité $\\rho$ et de courants de densité $\\vec{j}$,\n$$\\nabla\\cdot\\vec{E}=\\frac{\\rho}{\\varepsilon_0},\\qquad \\nabla\\cdot\\vec{B}=0,$$\n$$\\nabla\\times\\vec{E}=-\\frac{\\partial\\vec{B}}{\\partial t},\\qquad \\nabla\\times\\vec{B}=\\mu_0\\vec{j}+\\mu_0\\varepsilon_0\\frac{\\partial\\vec{E}}{\\partial t}.$$"
+            },
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Courant de déplacement",
+              "content": "Le terme $\\vec{j}_d=\\varepsilon_0\\frac{\\partial\\vec{E}}{\\partial t}$ est appelé **courant de déplacement**. Il s'ajoute au courant de conduction $\\vec{j}$ dans l'équation de Maxwell-Ampère."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "Les équations de Maxwell-Gauss et Maxwell-flux découlent des théorèmes de Gauss et de la conservation du flux. Maxwell-Faraday traduit la loi de Faraday sous forme locale. Enfin, Maxwell-Ampère est obtenu en exigeant la compatibilité de la divergence de $\\vec{j}$ avec l'équation de continuité : $\\nabla\\cdot\\vec{j}+\\partial_t\\rho=0$. L'ajout de $\\varepsilon_0\\partial_t\\vec{E}$ donne $\\nabla\\cdot(\\vec{j}+\\varepsilon_0\\partial_t\\vec{E})=\\nabla\\cdot\\vec{j}+\\partial_t\\rho=0$."
+            },
+            {
+              "type": "example",
+              "title": "Compatibilité avec la conservation de la charge",
+              "statement": "Vérifier que l'équation de Maxwell-Ampère est compatible avec la conservation de la charge.",
+              "solution": "On prend la divergence de Maxwell-Ampère : $\\nabla\\cdot(\\nabla\\times\\vec{B})=0=\\mu_0\\nabla\\cdot\\vec{j}+\\mu_0\\varepsilon_0\\partial_t(\\nabla\\cdot\\vec{E})$. En utilisant Maxwell-Gauss, $\\nabla\\cdot\\vec{E}=\\rho/\\varepsilon_0$, on obtient $\\nabla\\cdot\\vec{j}+\\partial_t\\rho=0$."
+            },
+            {
+              "type": "illustration",
+              "title": "Le courant de déplacement dans un condensateur",
+              "caption": "Entre les armatures d'un condensateur en charge, le courant de déplacement ε₀ ∂E/∂t assure la continuité du courant.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Le courant de déplacement dans un condensateur</text>\n  <line x1=\"100\" y1=\"120\" x2=\"250\" y2=\"120\" stroke=\"#334155\" stroke-width=\"5\"/><line x1=\"100\" y1=\"240\" x2=\"250\" y2=\"240\" stroke=\"#334155\" stroke-width=\"5\"/><line x1=\"250\" y1=\"120\" x2=\"390\" y2=\"120\" stroke=\"#334155\" stroke-width=\"3\"/><line x1=\"250\" y1=\"240\" x2=\"390\" y2=\"240\" stroke=\"#334155\" stroke-width=\"3\"/><line x1=\"390\" y1=\"120\" x2=\"540\" y2=\"120\" stroke=\"#334155\" stroke-width=\"5\"/><line x1=\"390\" y1=\"240\" x2=\"540\" y2=\"240\" stroke=\"#334155\" stroke-width=\"5\"/><path d=\"M320 145 V215\" stroke=\"#1d4ed8\" stroke-width=\"2.5\" marker-end=\"url(#c1)\"/><path d=\"M290 180 H350\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><defs><marker id=\"c1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#1d4ed8\"/></marker></defs><text x=\"320\" y=\"180\" text-anchor=\"middle\" font-size=\"15\" fill=\"#1d4ed8\">E</text><text x=\"320\" y=\"310\" text-anchor=\"middle\" font-size=\"16\" fill=\"#334155\">j_d = ε₀ ∂E/∂t</text>\n</svg>",
+              "description": "Entre les armatures d'un condensateur en charge, le courant de déplacement ε₀ ∂E/∂t assure la continuité du courant."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Potentiels et jauges",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Potentiels scalaire et vecteur",
+              "content": "On introduit le potentiel scalaire $V$ et le potentiel vecteur $\\vec{A}$ tels que\n$$\\vec{E}=-\\nabla V-\\frac{\\partial\\vec{A}}{\\partial t},\\qquad \\vec{B}=\\nabla\\times\\vec{A}.$$"
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Équations des potentiels dans la jauge de Lorenz",
+              "content": "En imposant la jauge de Lorenz $\\nabla\\cdot\\vec{A}+\\frac{1}{c^2}\\frac{\\partial V}{\\partial t}=0$, les potentiels vérifient\n$$\\Delta V-\\frac{1}{c^2}\\frac{\\partial^2V}{\\partial t^2}=-\\frac{\\rho}{\\varepsilon_0},\\qquad \\Delta\\vec{A}-\\frac{1}{c^2}\\frac{\\partial^2\\vec{A}}{\\partial t^2}=-\\mu_0\\vec{j},$$\navec $c=1/\\sqrt{\\mu_0\\varepsilon_0}$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "On part de Maxwell-Gauss et Maxwell-Ampère en substituant $\\vec{E}$ et $\\vec{B}$ en fonction des potentiels. On utilise l'identité $\\nabla\\times(\\nabla\\times\\vec{A})=\\nabla(\\nabla\\cdot\\vec{A})-\\Delta\\vec{A}$. La condition de Lorenz permet de découpler les équations et de faire apparaître l'opérateur d'alembertien."
+            },
+            {
+              "type": "example",
+              "title": "Champ d'une charge en mouvement uniforme",
+              "statement": "Pourquoi le potentiel scalaire d'une charge en mouvement uniforme est-il modifié par rapport au cas statique ?",
+              "solution": "La charge en mouvement crée un potentiel vecteur non nul et le retard de propagation intervient. Les potentiels de Liénard-Wiechert décrivent ce champ, qui se déforme et fait apparaître une composante magnétique proportionnelle à la vitesse."
+            },
+            {
+              "type": "remark",
+              "title": "Liberté de jauge",
+              "content": "Les potentiels ne sont pas uniques : la transformation $V\\to V-\\partial_t\\chi$ et $\\vec{A}\\to\\vec{A}+\\nabla\\chi$ laisse invariants $\\vec{E}$ et $\\vec{B}$. La jauge de Lorenz est un choix pratique qui simplifie les équations."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Énergie et vecteur de Poynting",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Vecteur de Poynting",
+              "content": "Le vecteur de Poynting est défini par\n$$\\vec{\\Pi}=\\frac{1}{\\mu_0}\\vec{E}\\times\\vec{B}.$$\nSon flux à travers une surface représente la puissance électromagnétique traversant cette surface par unité d'aire."
+            },
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Théorème de Poynting",
+              "content": "L'énergie électromagnétique volumique vaut $u_{em}=\\frac{\\varepsilon_0E^2}{2}+\\frac{B^2}{2\\mu_0}$. Le bilan local s'écrit\n$$\\frac{\\partial u_{em}}{\\partial t}+\\nabla\\cdot\\vec{\\Pi}=-\\vec{j}\\cdot\\vec{E}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "On multiplie Maxwell-Ampère par $\\vec{E}/\\mu_0$ et Maxwell-Faraday par $\\vec{B}/\\mu_0$, puis on soustrait. En utilisant $\\nabla\\cdot(\\vec{E}\\times\\vec{B})=\\vec{B}\\cdot(\\nabla\\times\\vec{E})-\\vec{E}\\cdot(\\nabla\\times\\vec{B})$, on fait apparaître la dérivée temporelle de $u_{em}$, la divergence de $\\vec{\\Pi}$ et le terme de puissance $-\\vec{j}\\cdot\\vec{E}$."
+            },
+            {
+              "type": "example",
+              "title": "Pression de radiation",
+              "statement": "Un faisceau lumineux d'intensité $I$ arrive normalement sur un miroir parfaitement réfléchissant. Quelle est la pression de radiation exercée ?",
+              "solution": "La quantité de mouvement transportée par unité de temps et de surface vaut $I/c$ pour une onde absorbée et $2I/c$ pour une onde réfléchie. La pression de radiation sur le miroir est donc $2I/c$."
+            },
+            {
+              "type": "illustration",
+              "title": "Bilan d'énergie électromagnétique",
+              "caption": "Le vecteur de Poynting Π = E×B/μ₀ décrit le transport d'énergie ; le terme -j·E représente la puissance cédée aux charges.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Bilan d'énergie électromagnétique</text>\n  <rect x=\"220\" y=\"110\" width=\"200\" height=\"140\" rx=\"14\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"320\" y=\"185\" text-anchor=\"middle\" font-size=\"19\" fill=\"#1e3a8a\">u_em</text><path d=\"M160 180 H90\" stroke=\"#15803d\" stroke-width=\"3\" marker-end=\"url(#p1)\"/><path d=\"M480 180 H550\" stroke=\"#15803d\" stroke-width=\"3\" marker-end=\"url(#p2)\"/><defs><marker id=\"p1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#15803d\"/></marker><marker id=\"p2\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#15803d\"/></marker></defs><text x=\"95\" y=\"160\" font-size=\"15\" fill=\"#15803d\">Π entrant</text><text x=\"455\" y=\"160\" font-size=\"15\" fill=\"#15803d\">Π sortant</text><text x=\"320\" y=\"310\" text-anchor=\"middle\" font-size=\"16\" fill=\"#475569\">∂u_em/∂t + div Π = −j·E</text>\n</svg>",
+              "description": "Le vecteur de Poynting Π = E×B/μ₀ décrit le transport d'énergie ; le terme -j·E représente la puissance cédée aux charges."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Ondes électromagnétiques et applications",
+      "intro": "En l'absence de charges et de courants, les équations de Maxwell admettent des solutions propagatives : les ondes électromagnétiques, dont la vitesse dans le vide est $c$.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Équation de propagation",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Équation d'onde dans le vide",
+              "content": "Dans le vide sans charges ni courants, les champs $\\vec{E}$ et $\\vec{B}$ vérifient\n$$\\Delta\\vec{E}-\\frac{1}{c^2}\\frac{\\partial^2\\vec{E}}{\\partial t^2}=\\vec{0},\\qquad \\Delta\\vec{B}-\\frac{1}{c^2}\\frac{\\partial^2\\vec{B}}{\\partial t^2}=\\vec{0}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "On prend le rotationnel de Maxwell-Faraday : $\\nabla\\times(\\nabla\\times\\vec{E})=-\\partial_t(\\nabla\\times\\vec{B})$. Avec $\\nabla\\cdot\\vec{E}=0$, le membre de gauche vaut $-\\Delta\\vec{E}$ et Maxwell-Ampère donne $\\nabla\\times\\vec{B}=\\mu_0\\varepsilon_0\\partial_t\\vec{E}$. On obtient $\\Delta\\vec{E}=\\mu_0\\varepsilon_0\\partial_t^2\\vec{E}$, d'où l'équation avec $c=1/\\sqrt{\\mu_0\\varepsilon_0}$. Le même calcul s'applique à $\\vec{B}$."
+            },
+            {
+              "type": "example",
+              "title": "Onde plane progressive harmonique",
+              "statement": "Vérifier qu'une onde $\\vec{E}=E_0\\cos(\\omega t-kz)\\vec{e}_x$ se propage à la vitesse $c$ dans le vide si $\\omega=ck$.",
+              "solution": "En substituant dans l'équation d'onde, on obtient $-k^2E_0+\\omega^2/c^2E_0=0$, donc $\\omega=ck$. La vitesse de phase est $v_\\varphi=\\omega/k=c$."
+            },
+            {
+              "type": "remark",
+              "title": "Structure d'une onde plane",
+              "content": "Pour une onde plane se propageant selon $\\vec{u}$, les champs $\\vec{E}$ et $\\vec{B}$ sont transverses et vérifient $\\vec{B}=\\frac{1}{c}\\vec{u}\\times\\vec{E}$. Ils sont en phase et leur rapport des normes est $E=cB$."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Énergie et quantité de mouvement",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Densité d'énergie d'une onde plane",
+              "content": "Pour une onde plane progressive dans le vide, les densités d'énergie électrique et magnétique sont égales : $u_E=u_B=\\varepsilon_0E^2/2$. L'intensité moyenne vaut\n$$\\langle I\\rangle=\\varepsilon_0c\\langle E^2\\rangle=\\frac{E_0^2}{2\\mu_0c}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "On utilise $B=E/c$ et $\\mu_0\\varepsilon_0=1/c^2$. Alors $u_B=B^2/(2\\mu_0)=E^2/(2\\mu_0c^2)=\\varepsilon_0E^2/2=u_E$. L'intensité est la norme moyenne du vecteur de Poynting : $\\langle E B/\\mu_0\\rangle=\\langle E^2\\rangle/(\\mu_0c)$."
+            },
+            {
+              "type": "example",
+              "title": "Ordre de grandeur du champ solaire",
+              "statement": "L'intensité solaire au niveau de la Terre vaut environ $1{,}36\\,\\mathrm{kW\\,m^{-2}}$. Estimer l'amplitude du champ électrique.",
+              "solution": "On a $E_0=\\sqrt{2\\mu_0c\\langle I\\rangle}$. Numériquement, $2\\mu_0c\\approx 753{,}6\\,\\Omega$, d'où $E_0\\approx\\sqrt{753{,}6\\times1360}\\approx 1{,}01\\times10^3\\,\\mathrm{V\\,m^{-1}}$."
+            },
+            {
+              "type": "illustration",
+              "title": "Onde électromagnétique plane",
+              "caption": "Dans une onde plane dans le vide, E, B et la direction de propagation u forment un trièdre direct ; B = (1/c) u×E.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Onde électromagnétique plane</text>\n  <line x1=\"90\" y1=\"250\" x2=\"550\" y2=\"250\" stroke=\"#64748b\" stroke-width=\"2\" marker-end=\"url(#o1)\"/><text x=\"560\" y=\"255\" font-size=\"15\" fill=\"#64748b\">z</text><line x1=\"200\" y1=\"250\" x2=\"200\" y2=\"70\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#o2)\"/><text x=\"180\" y=\"65\" font-size=\"15\" fill=\"#dc2626\">E</text><line x1=\"200\" y1=\"250\" x2=\"320\" y2=\"310\" stroke=\"#1d4ed8\" stroke-width=\"2\" marker-end=\"url(#o3)\"/><text x=\"325\" y=\"325\" font-size=\"15\" fill=\"#1d4ed8\">B</text><path d=\"M120 250 C160 150 220 150 260 250 C300 350 360 350 400 250 C440 150 500 150 540 250\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2.5\"/><defs><marker id=\"o1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#64748b\"/></marker><marker id=\"o2\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#dc2626\"/></marker><marker id=\"o3\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#1d4ed8\"/></marker></defs>\n</svg>",
+              "description": "Dans une onde plane dans le vide, E, B et la direction de propagation u forment un trièdre direct ; B = (1/c) u×E."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Méthodes et exercices",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Résoudre un problème de Maxwell",
+              "content": "On identifie les symétries et les sources, on choisit le régime (stationnaire ou variable), puis on utilise les équations intégrales (Gauss, Ampère, Faraday) ou locales. Pour les ondes, on cherche des solutions planes ou sphériques et on impose la relation de dispersion."
+            },
+            {
+              "type": "warning",
+              "title": "Unités et constantes",
+              "content": "Dans le vide, $c=3{,}00\\times10^8\\,\\mathrm{m\\,s^{-1}}$, $\\mu_0=4\\pi\\times10^{-7}\\,\\mathrm{H\\,m^{-1}}$ et $\\varepsilon_0=1/(\\mu_0c^2)\\approx8{,}85\\times10^{-12}\\,\\mathrm{F\\,m^{-1}}$. Vérifiez toujours l'homogénéité des formules avant le calcul numérique."
+            },
+            {
+              "type": "exercise",
+              "number": 1,
+              "title": "Champ d'une sphère chargée",
+              "statement": "Une sphère de rayon $R$ porte une charge totale $Q$ uniformément répartie en surface. Déterminer le champ électrique à l'extérieur et à l'intérieur.",
+              "solution": "Par symétrie sphérique, le champ est radial. Pour $r>R$, le théorème de Gauss donne $E(r)=Q/(4\\pi\\varepsilon_0r^2)$. Pour $r<R$, la charge intérieure est nulle, donc $E(r)=0$."
+            },
+            {
+              "type": "exercise",
+              "number": 2,
+              "title": "Onde plane et énergie",
+              "statement": "Montrer que pour une onde plane progressive dans le vide, la densité d'énergie totale vaut $u_{em}=\\varepsilon_0E^2$.",
+              "solution": "On a $u_{em}=u_E+u_B$ avec $u_E=\\varepsilon_0E^2/2$ et $u_B=B^2/(2\\mu_0)$. Comme $B=E/c$ et $1/(\\mu_0c^2)=\\varepsilon_0$, on a $u_B=\\varepsilon_0E^2/2$, d'où $u_{em}=\\varepsilon_0E^2$."
+            },
+            {
+              "type": "exercise",
+              "number": 3,
+              "title": "Condensateur en régime variable",
+              "statement": "Un condensateur plan est chargé par un courant $I(t)$. Montrer que le courant de déplacement entre les armatures vaut $I(t)$.",
+              "solution": "Le courant de conduction qui arrive sur une armature vaut $I=\\mathrm{d}Q/\\mathrm{d}t$. Le champ entre les armatures est $E=\\sigma/\\varepsilon_0=Q/(\\varepsilon_0S)$. Le courant de déplacement à travers la section $S$ vaut $\\varepsilon_0S\\,\\mathrm{d}E/\\mathrm{d}t=\\mathrm{d}Q/\\mathrm{d}t=I$."
+            },
+            {
+              "type": "exercise",
+              "number": 4,
+              "title": "Force de Lorentz et travail",
+              "statement": "Montrer que la force magnétique ne travaille pas sur une particule chargée.",
+              "solution": "La puissance de la force magnétique est $q(\\vec{v}\\times\\vec{B})\\cdot\\vec{v}$. Le vecteur $\\vec{v}\\times\\vec{B}$ est perpendiculaire à $\\vec{v}$, donc le produit scalaire est nul. La force magnétique ne modifie pas l'énergie cinétique de la particule."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Approfondissements",
+      "intro": "Cette partie propose un résultat démontré, une application numérique et une illustration pour consolider les notions essentielles du chapitre.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Théorème de Gauss gravitationnel et analogie",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 10,
+              "title": "Théorème de Gauss gravitationnel et analogie",
+              "content": "Le théorème de Gauss pour le champ électrique se généralise à toute interaction en $1/r^2$ : le flux sortant est proportionnel à la source intérieure. En magnétostatique, le flux de $\\vec{B}$ est toujours nul car il n'existe pas de charge magnétique."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème de Gauss gravitationnel et analogie",
+              "content": "On applique le théorème de Green-Ostrogradski à la divergence du champ. Pour le champ électrique, $\\nabla\\cdot\\vec{E}=\\rho/\\varepsilon_0$ ; pour le champ magnétique, $\\nabla\\cdot\\vec{B}=0$. L'intégration sur le volume intérieur donne le résultat."
+            },
+            {
+              "type": "remark",
+              "title": "Point clé",
+              "content": "L'absence de monopôle magnétique est une propriété fondamentale : les lignes de champ magnétique sont toujours fermées."
+            },
+            {
+              "type": "proof",
+              "target": "Justification complémentaire",
+              "content": "La démonstration repose sur les hypothèses précisées dans l'énoncé : linéarité des équations, continuité des grandeurs et conditions aux limites adaptées au problème étudié. Toute violation de ces hypothèses conduit à modifier le résultat."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Calcul d'un champ par le théorème d'Ampère",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Formule utile",
+              "content": "$$\\oint_\\Gamma\\vec{B}\\cdot\\mathrm{d}\\vec{\\ell}=\\mu_0 I_{\\mathrm{enlace}}$$"
+            },
+            {
+              "type": "example",
+              "title": "Champ d'un fil rectiligne infini",
+              "statement": "Un fil infini parcouru par un courant $I=10\\,\\mathrm{A}$ est entouré d'un contour circulaire de rayon $r=5{,}0\\,\\mathrm{cm}$. Calculer le champ magnétique.",
+              "solution": "$B=\\mu_0I/(2\\pi r)=4\\pi\\times10^{-7}\\times10/(2\\pi\\times0{,}05)=4{,}0\\times10^{-5}\\,\\mathrm{T}=40\\,\\mu\\mathrm{T}$."
+            },
+            {
+              "type": "warning",
+              "title": "Vérification des unités",
+              "content": "Avant de conclure, vérifier l'homogénéité de la formule et convertir toutes les grandeurs dans le système international. Un contrôle d'ordre de grandeur permet souvent de détecter une erreur de puissance de dix."
+            },
+            {
+              "type": "proof",
+              "target": "Méthode de calcul",
+              "content": "On identifie les données, on choisit la relation adaptée, on effectue le calcul littéral puis numérique, et on vérifie le résultat par un argument physique ou une estimation d'ordre de grandeur."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Illustration de synthèse",
+          "blocks": [
+            {
+              "type": "illustration",
+              "title": "Équations de Maxwell : les quatre piliers",
+              "caption": "Les équations de Maxwell relient les champs aux sources et décrivent la propagation des ondes électromagnétiques.",
+              "description": "Les équations de Maxwell relient les champs aux sources et décrivent la propagation des ondes électromagnétiques.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Équations de Maxwell : les quatre piliers</text>\n  <rect x=\"70\" y=\"80\" width=\"220\" height=\"90\" rx=\"10\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"180\" y=\"132\" text-anchor=\"middle\" font-size=\"16\" fill=\"#1e3a8a\">Gauss : div E = ρ/ε₀</text><rect x=\"350\" y=\"80\" width=\"220\" height=\"90\" rx=\"10\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"460\" y=\"132\" text-anchor=\"middle\" font-size=\"16\" fill=\"#14532d\">Flux : div B = 0</text><rect x=\"70\" y=\"200\" width=\"220\" height=\"90\" rx=\"10\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"2\"/><text x=\"180\" y=\"252\" text-anchor=\"middle\" font-size=\"16\" fill=\"#92400e\">Faraday : rot E = −∂B/∂t</text><rect x=\"350\" y=\"200\" width=\"220\" height=\"90\" rx=\"10\" fill=\"#f3e8ff\" stroke=\"#7c3aed\" stroke-width=\"2\"/><text x=\"460\" y=\"252\" text-anchor=\"middle\" font-size=\"16\" fill=\"#4c1d95\">Ampère : rot B = μ₀j + …</text>\n</svg>"
+            },
+            {
+              "type": "text",
+              "content": "Cette figure résume la situation physique étudiée : les grandeurs caractéristiques, leur orientation et les relations qui les lient. Il est utile de savoir la redessiner de mémoire pour vérifier un raisonnement."
+            },
+            {
+              "type": "remark",
+              "title": "Lecture du schéma",
+              "content": "On repère d'abord les axes, les grandeurs vectorielles et les signes. Les conventions d'orientation choisies doivent rester cohérentes tout au long du calcul."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Formulaire et synthèse",
+      "intro": "Les formules essentielles et les pièges à éviter avant un devoir ou un oral.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Formulaire essentiel",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Formules à connaître",
+              "content": "$$\\nabla\\cdot\\vec{E}=\\frac{\\rho}{\\varepsilon_0},\\quad \\nabla\\cdot\\vec{B}=0,\\quad \\nabla\\times\\vec{E}=-\\partial_t\\vec{B},\\quad \\nabla\\times\\vec{B}=\\mu_0\\vec{j}+\\mu_0\\varepsilon_0\\partial_t\\vec{E}$$"
+            },
+            {
+              "type": "remark",
+              "title": "Interprétation",
+              "content": "Les deux premières équations traduisent la structure des champs, les deux dernières leur dynamique et le couplage électromagnétique."
+            },
+            {
+              "type": "example",
+              "title": "Application directe",
+              "statement": "Citer les hypothèses de validité des formules du chapitre et donner un exemple physique où elles s'appliquent.",
+              "solution": "Les hypothèses sont celles du modèle étudié (régime stationnaire ou variable, milieu homogène, absence ou présence de sources). L'application directe consiste à remplacer les grandeurs connues dans les formules du formulaire."
+            },
+            {
+              "type": "proof",
+              "target": "Justification du formulaire",
+              "content": "Chaque formule du formulaire se déduit des lois fondamentales établies dans les parties précédentes : lois de Newton, équations de Maxwell, premier et second principes, ou équation de Schrödinger selon le chapitre."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "Pièges et rédaction",
+          "blocks": [
+            {
+              "type": "warning",
+              "title": "Erreurs fréquentes",
+              "content": "Ne pas confondre les grandeurs scalaires et vectorielles, oublier un signe ou une hypothèse, et ne pas appliquer une formule hors de son domaine de validité. Vérifier systématiquement les unités et les ordres de grandeur."
+            },
+            {
+              "type": "writing_tip",
+              "title": "Rédaction",
+              "content": "Commencez par préciser le système, le référentiel ou le modèle. Écrivez ensuite les lois sous forme littérale, justifiez les approximations, puis effectuez le calcul numérique avec un nombre correct de chiffres significatifs."
+            },
+            {
+              "type": "exercise",
+              "number": 20,
+              "title": "Question de cours",
+              "statement": "Expliquer en quelques lignes la différence entre les deux notions principales du chapitre et donner un exemple concret pour chacune.",
+              "solution": "La réponse doit définir chaque notion avec précision, signaler leur domaine de validité et illustrer par un exemple physique simple. Une réponse complète comporte une définition, une formule ou une loi, et une application."
+            },
+            {
+              "type": "method",
+              "title": "Stratégie en devoir",
+              "content": "Lire tout l'énoncé, repérer les questions indépendantes et commencer par celles qui sont les mieux maîtrisées. Les applications numériques se traitent souvent en dernier pour sécuriser les points de cours et de méthode."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Exercices supplémentaires",
+      "intro": "Deux exercices d'entraînement et un problème de synthèse pour vérifier la maîtrise du chapitre.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Entraînement",
+          "blocks": [
+            {
+              "type": "exercise",
+              "number": 21,
+              "title": "Application numérique",
+              "statement": "Un condensateur plan a des armatures de surface $S=100\\,\\mathrm{cm^2}$ distantes de $d=1{,}0\\,\\mathrm{mm}$. Il porte une charge $Q=10\\,\\mathrm{nC}$. Calculer le champ électrique entre les armatures.",
+              "solution": "$\\sigma=Q/S=10\\times10^{-9}/10^{-2}=1{,}0\\times10^{-6}\\,\\mathrm{C\\,m^{-2}}$. Le champ vaut $E=\\sigma/\\varepsilon_0\\approx1{,}13\\times10^{5}\\,\\mathrm{V\\,m^{-1}}$."
+            },
+            {
+              "type": "exercise",
+              "number": 22,
+              "title": "Interprétation physique",
+              "statement": "Pourquoi le courant de déplacement est-il nécessaire dans l'équation de Maxwell-Ampère ?",
+              "solution": "Sans lui, la divergence de l'équation donnerait $\\nabla\\cdot\\vec{j}=0$, ce qui contredit la conservation de la charge en régime variable. Le courant de déplacement rétablit la compatibilité."
+            },
+            {
+              "type": "method",
+              "title": "Méthode de vérification",
+              "content": "Vérifier la cohérence du résultat avec les hypothèses, les limites du modèle et les ordres de grandeur usuels. Une variation de paramètre doit produire l'effet attendu physiquement."
+            },
+            {
+              "type": "warning",
+              "title": "Piège classique",
+              "content": "Un résultat numériquement plausible peut être faux si les unités n'ont pas été converties ou si une approximation a été appliquée en dehors de son domaine. Relire la dernière ligne de calcul."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Problème de synthèse",
+          "blocks": [
+            {
+              "type": "exercise",
+              "number": 23,
+              "title": "Synthèse",
+              "statement": "Reprendre le chapitre et construire une fiche d'une page avec les définitions, les lois, les formules encadrées et deux exemples types. Expliquer à l'oral la démarche générale de résolution d'un problème.",
+              "solution": "Une bonne fiche organise les notions en trois blocs : définitions et hypothèses, lois et formules, méthodes et pièges. Elle comporte des schémas légendés et des applications numériques courtes permettant de vérifier la compréhension."
+            },
+            {
+              "type": "proof",
+              "target": "Justification de la démarche",
+              "content": "La démarche générale consiste à modéliser le système, identifier les grandeurs pertinentes, appliquer les lois fondamentales, résoudre les équations et contrôler le résultat. Cette structure se retrouve dans tous les exercices du chapitre."
+            },
+            {
+              "type": "remark",
+              "title": "Pour aller plus loin",
+              "content": "Relier ce chapitre aux chapitres voisins du programme et aux applications technologiques ou naturelles. La compréhension des liens entre notions est souvent ce qui distingue une réponse complète d'une réponse partielle."
+            },
+            {
+              "type": "writing_tip",
+              "title": "Conseil final",
+              "content": "Entraînez-vous à rédiger sans regarder le corrigé, puis comparez la structure de votre raisonnement. La clarté et la justification des étapes comptent autant que le résultat final."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

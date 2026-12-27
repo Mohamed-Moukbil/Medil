@@ -1,0 +1,664 @@
+{
+  "introduction": "Ce chapitre ouvre le programme de mathématiques PSI en consolidant l'algèbre linéaire de première année : sommes directes, matrices par blocs, trace, polynômes d'endomorphismes et interpolation de Lagrange. Ces outils préparent la réduction des endomorphismes et les espaces euclidiens étudiés dans les chapitres suivants.",
+  "sections": [
+    {
+      "id": "I",
+      "title": "Produit et somme de sous-espaces vectoriels",
+      "intro": "On rassemble les constructions linéaires élémentaires qui permettent de décomposer un espace vectoriel en sous-espaces plus simples : produit, somme, somme directe et bases adaptées.",
+      "subsections": [
+        {
+          "id": "I.1",
+          "title": "Produit d'espaces vectoriels",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 1,
+              "title": "Produit cartésien d'espaces vectoriels",
+              "content": "Soient $E_1,\\dots,E_p$ des $\\mathbb{K}$-espaces vectoriels. Le produit $E_1\\times\\cdots\\times E_p$ est muni de l'addition et de la multiplication par un scalaire définies composante par composante. C'est un $\\mathbb{K}$-espace vectoriel."
+            },
+            {
+              "type": "proposition",
+              "number": 1,
+              "title": "Dimension d'un produit fini",
+              "content": "Si $E_1,\\dots,E_p$ sont de dimension finie, alors\n$$\\dim(E_1\\times\\cdots\\times E_p)=\\sum_{i=1}^p \\dim E_i.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 1",
+              "content": "Si $\\mathcal{B}_i$ est une base de $E_i$, l'ensemble des $p$-uplets dont toutes les composantes sont nulles sauf éventuellement la $i$-ième, où la composante parcourt $\\mathcal{B}_i$, forme une famille libre et génératrice de $E_1\\times\\cdots\\times E_p$. Son cardinal est la somme des cardinaux des bases."
+            },
+            {
+              "type": "example",
+              "title": "Le plan comme produit de deux droites",
+              "statement": "Écrire $\\mathbb{R}^2$ comme produit de deux espaces de dimension $1$ et vérifier la formule de dimension.",
+              "solution": "On a $\\mathbb{R}^2=\\mathbb{R}\\times\\mathbb{R}$ avec $\\dim(\\mathbb{R}\\times\\mathbb{R})=1+1=2$. La base canonique correspond aux couples $(e_1,0)$ et $(0,e_2)$."
+            },
+            {
+              "type": "remark",
+              "title": "Produit et somme directe externe",
+              "content": "Le produit $E_1\\times E_2$ s'appelle aussi somme directe externe $E_1\\oplus E_2$. Il ne faut pas le confondre avec la somme de sous-espaces d'un même espace."
+            }
+          ]
+        },
+        {
+          "id": "I.2",
+          "title": "Somme et somme directe de sous-espaces",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 2,
+              "title": "Somme d'une famille de sous-espaces",
+              "content": "Soient $F_1,\\dots,F_p$ des sous-espaces vectoriels de $E$. Leur somme est\n$$F_1+\\cdots+F_p=\\{x_1+\\cdots+x_p\\mid x_i\\in F_i\\}.$$\nC'est le plus petit sous-espace de $E$ contenant tous les $F_i$."
+            },
+            {
+              "type": "definition",
+              "number": 3,
+              "title": "Somme directe",
+              "content": "On dit que la somme $F_1+\\cdots+F_p$ est **directe** si tout élément de la somme s'écrit de manière unique comme somme d'éléments des $F_i$. On note alors $F_1\\oplus\\cdots\\oplus F_p$."
+            },
+            {
+              "type": "theorem",
+              "number": 1,
+              "title": "Caractérisation par l'intersection",
+              "content": "Pour deux sous-espaces $F$ et $G$ de $E$, la somme $F+G$ est directe si et seulement si $F\\cap G=\\{0\\}$. Pour une famille de $p\\ge 2$ sous-espaces, la somme est directe si et seulement si pour tout $i$, $F_i\\cap\\bigl(\\sum_{j\\neq i}F_j\\bigr)=\\{0\\}$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 1",
+              "content": "Si la somme est directe et si $x\\in F\\cap G$, alors $x=x+0=0+x$ sont deux décompositions, donc $x=0$. Réciproquement, si $F\\cap G=\\{0\\}$ et si $x_1+y_1=x_2+y_2$ avec $x_i\\in F$, $y_i\\in G$, alors $x_1-x_2=y_2-y_1\\in F\\cap G$, d'où $x_1=x_2$ et $y_1=y_2$. Le cas de $p$ sous-espaces se traite de la même façon en isolant chaque composante."
+            },
+            {
+              "type": "illustration",
+              "title": "Somme directe de deux sous-espaces",
+              "caption": "Deux droites non confondues de R² forment une somme directe égale à R².",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Somme directe de deux sous-espaces</text>\n  <line x1=\"120\" y1=\"280\" x2=\"520\" y2=\"120\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"160\" y1=\"110\" x2=\"480\" y2=\"300\" stroke=\"#64748b\" stroke-width=\"2\"/><circle cx=\"320\" cy=\"205\" r=\"5\" fill=\"#1d4ed8\"/><text x=\"330\" y=\"200\" font-size=\"16\" fill=\"#1f2937\">0</text><text x=\"500\" y=\"115\" font-size=\"16\" fill=\"#1f2937\">F</text><text x=\"480\" y=\"315\" font-size=\"16\" fill=\"#1f2937\">G</text>\n</svg>",
+              "description": "Deux droites non confondues de R² forment une somme directe égale à R²."
+            },
+            {
+              "type": "warning",
+              "title": "Deux à deux ne suffit pas",
+              "content": "Pour trois sous-espaces ou plus, l'égalité $F_i\\cap F_j=\\{0\\}$ pour tous $i\\neq j$ ne suffit pas à garantir que la somme est directe. Il faut tester l'intersection de chaque $F_i$ avec la somme des autres."
+            }
+          ]
+        },
+        {
+          "id": "I.3",
+          "title": "Bases adaptées et décomposition d'une base",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 2,
+              "title": "Dimension d'une somme directe",
+              "content": "Si $F_1,\\dots,F_p$ sont des sous-espaces de dimension finie de $E$ et si leur somme est directe, alors\n$$\\dim(F_1\\oplus\\cdots\\oplus F_p)=\\sum_{i=1}^p\\dim F_i.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 2",
+              "content": "En réunissant des bases $\\mathcal{B}_1,\\dots,\\mathcal{B}_p$ de $F_1,\\dots,F_p$, on obtient une famille libre : si $\\sum_i x_i=0$ avec $x_i\\in F_i$, l'unicité de la décomposition dans la somme directe donne $x_i=0$ pour tout $i$, puis chaque $x_i$ est nul puisque $\\mathcal{B}_i$ est libre. La famille est génératrice par définition de la somme, donc c'est une base de la somme directe."
+            },
+            {
+              "type": "theorem",
+              "number": 2,
+              "title": "Base adaptée à une décomposition",
+              "content": "Si $E=F_1\\oplus\\cdots\\oplus F_p$, la réunion de bases des $F_i$ est une base de $E$, dite **base adaptée** à la décomposition. Réciproquement, si une base de $E$ est la réunion de bases de sous-espaces $F_i$, alors $E=F_1\\oplus\\cdots\\oplus F_p$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 2",
+              "content": "La démonstration est identique à celle de la Proposition 2 : la réunion est libre et génératrice. Pour la réciproque, toute décomposition d'un vecteur selon la base donne l'existence et l'unicité de l'écriture comme somme d'éléments des $F_i$."
+            },
+            {
+              "type": "example",
+              "title": "Décomposition par blocs de R³",
+              "statement": "Décomposer $\\mathbb{R}^3$ en somme directe de $\\operatorname{Vect}((1,0,0))$ et du plan d'équation $x=0$.",
+              "solution": "Tout vecteur $(x,y,z)$ s'écrit de manière unique $(x,0,0)+(0,y,z)$. Les deux sous-espaces sont en somme directe et leurs dimensions vérifient $1+2=3$."
+            },
+            {
+              "type": "method",
+              "title": "Méthode : montrer une somme directe",
+              "content": "Pour montrer $E=F\\oplus G$ en dimension finie, on peut :\n- vérifier que $F\\cap G=\\{0\\}$ et que $\\dim F+\\dim G=\\dim E$ ;\n- ou exhiber une base de $F$ et une base de $G$ dont la réunion est une base de $E$.\nLa seconde méthode fournit directement une base adaptée."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "II",
+      "title": "Matrices par blocs et sous-espaces stables",
+      "intro": "Les matrices par blocs traduisent matriciellement les décompositions en somme directe. Ils permettent de calculer produit, puissances et déterminant tout en respectant la structure des sous-espaces.",
+      "subsections": [
+        {
+          "id": "II.1",
+          "title": "Matrices définies par blocs",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 4,
+              "title": "Matrice par blocs",
+              "content": "Soient $p,q\\ge 1$ et des entiers $n_1,\\dots,n_p$, $m_1,\\dots,m_q$ de somme $n$ et $m$. Une matrice $A\\in\\mathcal{M}_{n,m}(\\mathbb{K})$ est décrite par blocs $A_{ij}\\in\\mathcal{M}_{n_i,m_j}(\\mathbb{K})$ pour $1\\le i\\le p$, $1\\le j\\le q$."
+            },
+            {
+              "type": "proposition",
+              "number": 3,
+              "title": "Opérations par blocs",
+              "content": "Si les découpages sont compatibles, l'addition, la multiplication par un scalaire, la multiplication et la transposition s'effectuent bloc par bloc, comme pour des matrices ordinaires. En particulier, pour $A=(A_{ij})$ et $B=(B_{jk})$,\n$$(AB)_{ik}=\\sum_{j=1}^q A_{ij}B_{jk}.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 3",
+              "content": "Le coefficient $(\\alpha,\\beta)$ du produit $AB$ ne dépend que des coefficients de $A$ situés dans le bloc ligne $i$ et de ceux de $B$ situés dans le bloc colonne $k$. La somme sur l'indice intermédiaire se décompose selon les blocs $j$, ce qui donne exactement la formule annoncée."
+            },
+            {
+              "type": "example",
+              "title": "Puissance d'une matrice triangulaire par blocs",
+              "statement": "Calculer $\\begin{pmatrix}A&B\\\\0&C\\end{pmatrix}^2$.",
+              "solution": "On obtient $\\begin{pmatrix}A^2&AB+BC\\\\0&C^2\\end{pmatrix}$. La formule se généralise par récurrence aux puissances successives."
+            },
+            {
+              "type": "warning",
+              "title": "Respecter la compatibilité des blocs",
+              "content": "On ne peut multiplier deux matrices par blocs que si le nombre de colonnes de chaque bloc de gauche égale le nombre de lignes du bloc correspondant de droite. Un découpage incompatible conduit à des produits de matrices qui n'ont pas de sens."
+            }
+          ]
+        },
+        {
+          "id": "II.2",
+          "title": "Déterminant d'une matrice triangulaire par blocs",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 3,
+              "title": "Déterminant triangulaire par blocs",
+              "content": "Soit $A=\\begin{pmatrix}B&C\\\\0&D\\end{pmatrix}$ une matrice carrée découpée en blocs avec $B\\in\\mathcal{M}_p(\\mathbb{K})$ et $D\\in\\mathcal{M}_q(\\mathbb{K})$. Alors\n$$\\det A=\\det B\\cdot\\det D.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 3",
+              "content": "On développe $\\det A$ par la formule des permutations. Une permutation $\\sigma$ contribue un terme non nul seulement si elle stabilise l'ensemble des $p$ premières positions : en effet, les coefficients du bloc inférieur gauche sont nuls. La permutation se scinde alors en une permutation de $\\{1,\\dots,p\\}$ et une permutation de $\\{p+1,\\dots,p+q\\}$, et le signe du produit est le produit des signes. On reconnaît les deux développements de $\\det B$ et $\\det D$."
+            },
+            {
+              "type": "corollary",
+              "number": 1,
+              "title": "Cas d'une matrice diagonale par blocs",
+              "content": "Si $A=\\operatorname{diag}(A_1,\\dots,A_p)$, alors $\\det A=\\prod_{i=1}^p\\det A_i$."
+            },
+            {
+              "type": "example",
+              "title": "Déterminant d'une matrice triangulaire par blocs",
+              "statement": "Calculer le déterminant de $\\begin{pmatrix}2&3&1\\\\0&4&5\\\\0&0&3\\end{pmatrix}$.",
+              "solution": "La matrice est triangulaire par blocs avec des blocs $2$, $4$ et $3$. Son déterminant vaut $2\\times4\\times3=24$."
+            },
+            {
+              "type": "illustration",
+              "title": "Découpage triangulaire par blocs",
+              "caption": "Dans une matrice triangulaire par blocs, le bloc inférieur gauche est nul : seules les permutations respectant les blocs contribuent au déterminant.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Découpage triangulaire par blocs</text>\n  <rect x=\"170\" y=\"80\" width=\"300\" height=\"200\" fill=\"#e2e8f0\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"270\" y1=\"80\" x2=\"270\" y2=\"280\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"370\" y1=\"80\" x2=\"370\" y2=\"280\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"170\" y1=\"146\" x2=\"470\" y2=\"146\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"170\" y1=\"213\" x2=\"470\" y2=\"213\" stroke=\"#475569\" stroke-width=\"2\"/><rect x=\"170\" y=\"213\" width=\"300\" height=\"67\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"2\"/><text x=\"320\" y=\"250\" text-anchor=\"middle\" font-size=\"20\" fill=\"#64748b\">0</text><text x=\"205\" y=\"120\" font-size=\"18\" fill=\"#1f2937\">B</text><text x=\"405\" y=\"120\" font-size=\"18\" fill=\"#1f2937\">C</text><text x=\"405\" y=\"245\" font-size=\"18\" fill=\"#1f2937\">D</text>\n</svg>",
+              "description": "Dans une matrice triangulaire par blocs, le bloc inférieur gauche est nul : seules les permutations respectant les blocs contribuent au déterminant."
+            }
+          ]
+        },
+        {
+          "id": "II.3",
+          "title": "Sous-espaces stables et endomorphisme induit",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 5,
+              "title": "Sous-espace stable",
+              "content": "Soit $u\\in\\mathcal{L}(E)$. Un sous-espace vectoriel $F$ de $E$ est **stable par $u$** si $u(F)\\subseteq F$. L'application $u_F:F\\to F$, $x\\mapsto u(x)$, est alors un endomorphisme de $F$ appelé **endomorphisme induit** par $u$ sur $F$."
+            },
+            {
+              "type": "proposition",
+              "number": 4,
+              "title": "Traduction matricielle de la stabilité",
+              "content": "Soit $\\mathcal{B}$ une base de $E$ obtenue en complétant une base $\\mathcal{B}_F$ de $F$. La matrice de $u$ dans $\\mathcal{B}$ est triangulaire par blocs si $F$ est stable :\n$$\\operatorname{Mat}_{\\mathcal{B}}(u)=\\begin{pmatrix}A&B\\\\0&D\\end{pmatrix}.$$\nSi de plus $F$ possède un supplémentaire $G$ stable par $u$, la matrice est diagonale par blocs."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 4",
+              "content": "Les vecteurs de $\\mathcal{B}_F$ appartiennent à $F$ et leurs images par $u$ restent dans $F$, donc leurs coordonnées sur les vecteurs de base complétant $\\mathcal{B}_F$ sont nulles. Le bloc inférieur gauche est donc nul. Si un supplémentaire $G$ est stable, les images des vecteurs de base de $G$ restent dans $G$ et le bloc supérieur droit est nul aussi."
+            },
+            {
+              "type": "theorem",
+              "number": 4,
+              "title": "Stabilité du noyau en cas de commutation",
+              "content": "Si $u$ et $v$ sont deux endomorphismes de $E$ tels que $u\\circ v=v\\circ u$, alors $\\ker v$ et $\\operatorname{Im}v$ sont stables par $u$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 4",
+              "content": "Si $x\\in\\ker v$, alors $v(u(x))=u(v(x))=u(0)=0$, donc $u(x)\\in\\ker v$. Si $y=v(x)\\in\\operatorname{Im}v$, alors $u(y)=u(v(x))=v(u(x))\\in\\operatorname{Im}v$."
+            },
+            {
+              "type": "example",
+              "title": "Stabilité d'un noyau",
+              "statement": "Soit $u\\in\\mathcal{L}(E)$ et $P\\in\\mathbb{K}[X]$. Montrer que $\\ker P(u)$ est stable par $u$.",
+              "solution": "Le polynôme $X$ et $P(X)$ commutent dans $\\mathbb{K}[X]$, donc $u$ et $P(u)$ commutent. Le théorème 4 appliqué à $v=P(u)$ donne la stabilité de $\\ker P(u)$ par $u$."
+            },
+            {
+              "type": "warning",
+              "title": "Stable ne signifie pas stable par tout endomorphisme",
+              "content": "Un sous-espace propre est stable par l'endomorphisme qui lui est associé, mais un sous-espace quelconque n'est pas nécessairement stable. Pour vérifier la stabilité, on revient toujours à la définition $u(F)\\subseteq F$ sur une famille génératrice de $F$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "III",
+      "title": "Trace d'une matrice et d'un endomorphisme",
+      "intro": "La trace est une forme linéaire sur les matrices carrées, invariante par changement de base. Elle relie la réduction d'un endomorphisme à la somme de ses valeurs propres et intervient dans de nombreux calculs.",
+      "subsections": [
+        {
+          "id": "III.1",
+          "title": "Trace d'une matrice carrée",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 6,
+              "title": "Trace d'une matrice",
+              "content": "Soit $A=(a_{ij})\\in\\mathcal{M}_n(\\mathbb{K})$. La **trace** de $A$ est la somme de ses coefficients diagonaux :\n$$\\operatorname{tr}(A)=\\sum_{i=1}^n a_{ii}.$$"
+            },
+            {
+              "type": "proposition",
+              "number": 5,
+              "title": "Linéarité et transposition",
+              "content": "La trace est une forme linéaire sur $\\mathcal{M}_n(\\mathbb{K})$ : pour $A,B\\in\\mathcal{M}_n(\\mathbb{K})$ et $\\lambda,\\mu\\in\\mathbb{K}$,\n$$\\operatorname{tr}(\\lambda A+\\mu B)=\\lambda\\operatorname{tr}(A)+\\mu\\operatorname{tr}(B).$$\nDe plus, $\\operatorname{tr}(A^{\\mathsf T})=\\operatorname{tr}(A)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 5",
+              "content": "Chaque coefficient diagonal de $\\lambda A+\\mu B$ est $\\lambda a_{ii}+\\mu b_{ii}$ ; en sommant sur $i$, on obtient la linéarité. La transposée échange les coefficients $a_{ij}$ et $a_{ji}$ mais laisse inchangés les coefficients diagonaux, donc sa trace est égale à celle de $A$."
+            },
+            {
+              "type": "example",
+              "title": "Trace d'une matrice nilpotente",
+              "statement": "Montrer qu'une matrice nilpotente a une trace nulle.",
+              "solution": "Si $A^m=0$, alors $A$ est semblable à une matrice triangulaire supérieure à diagonale nulle (ou on utilise $\\operatorname{tr}(A^m)=0$ et les valeurs propres). Plus directement, les valeurs propres de $A$ sont nulles, donc la trace, qui est leur somme, est nulle."
+            },
+            {
+              "type": "remark",
+              "title": "La trace n'est pas multiplicative",
+              "content": "En général $\\operatorname{tr}(AB)\\neq\\operatorname{tr}(A)\\operatorname{tr}(B)$. La bonne formule est $\\operatorname{tr}(AB)=\\operatorname{tr}(BA)$, qui fait l'objet du théorème suivant."
+            }
+          ]
+        },
+        {
+          "id": "III.2",
+          "title": "Invariance de la trace par similitude",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 5,
+              "title": "Trace d'un produit",
+              "content": "Pour toutes matrices $A\\in\\mathcal{M}_{n,p}(\\mathbb{K})$ et $B\\in\\mathcal{M}_{p,n}(\\mathbb{K})$,\n$$\\operatorname{tr}(AB)=\\operatorname{tr}(BA).$$"
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 5",
+              "content": "On calcule\n$$\\operatorname{tr}(AB)=\\sum_{i=1}^n (AB)_{ii}=\\sum_{i=1}^n\\sum_{j=1}^p a_{ij}b_{ji}=\\sum_{j=1}^p\\sum_{i=1}^n b_{ji}a_{ij}=\\sum_{j=1}^p(BA)_{jj}=\\operatorname{tr}(BA).$$"
+            },
+            {
+              "type": "corollary",
+              "number": 2,
+              "title": "Invariance par similitude",
+              "content": "Si $A$ et $B$ sont semblables, c'est-à-dire $B=P^{-1}AP$ avec $P$ inversible, alors $\\operatorname{tr}(A)=\\operatorname{tr}(B)$. En particulier, la trace est un invariant de similitude."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 2",
+              "content": "On écrit $\\operatorname{tr}(P^{-1}AP)=\\operatorname{tr}((P^{-1}A)P)=\\operatorname{tr}(P(P^{-1}A))=\\operatorname{tr}(A)$ en appliquant deux fois le théorème 5."
+            },
+            {
+              "type": "example",
+              "title": "Trace et somme des valeurs propres",
+              "statement": "Justifier que la trace d'une matrice diagonalisable est la somme de ses valeurs propres, comptées avec multiplicité.",
+              "solution": "Si $A$ est semblable à $\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)$, l'invariance par similitude donne $\\operatorname{tr}(A)=\\sum_i\\lambda_i$."
+            },
+            {
+              "type": "illustration",
+              "title": "Trace et invariants de similitude",
+              "caption": "La trace reste inchangée lorsqu'on change de base : elle ne dépend que de l'endomorphisme, pas de la matrice qui le représente.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Trace et invariants de similitude</text>\n  <rect x=\"90\" y=\"120\" width=\"130\" height=\"110\" rx=\"12\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"155\" y=\"170\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1e3a8a\">A</text><rect x=\"420\" y=\"120\" width=\"130\" height=\"110\" rx=\"12\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"2\"/><text x=\"485\" y=\"170\" text-anchor=\"middle\" font-size=\"18\" fill=\"#14532d\">B = P⁻¹AP</text><path d=\"M230 175 H410\" stroke=\"#475569\" stroke-width=\"2\" marker-end=\"url(#a1)\"/><defs><marker id=\"a1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#475569\"/></marker></defs><text x=\"320\" y=\"160\" text-anchor=\"middle\" font-size=\"15\" fill=\"#334155\">similitude</text><text x=\"320\" y=\"270\" text-anchor=\"middle\" font-size=\"17\" fill=\"#0f172a\">tr(A) = tr(B)</text>\n</svg>",
+              "description": "La trace reste inchangée lorsqu'on change de base : elle ne dépend que de l'endomorphisme, pas de la matrice qui le représente."
+            }
+          ]
+        },
+        {
+          "id": "III.3",
+          "title": "Trace d'un endomorphisme",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 7,
+              "title": "Trace d'un endomorphisme",
+              "content": "Soit $u\\in\\mathcal{L}(E)$ avec $\\dim E=n$. La **trace** de $u$ est la trace de la matrice de $u$ dans n'importe quelle base de $E$ :\n$$\\operatorname{tr}(u)=\\operatorname{tr}\\bigl(\\operatorname{Mat}_{\\mathcal{B}}(u)\\bigr).$$"
+            },
+            {
+              "type": "proposition",
+              "number": 6,
+              "title": "Indépendance du choix de la base",
+              "content": "Si $\\mathcal{B}$ et $\\mathcal{B}'$ sont deux bases de $E$, les matrices de $u$ dans ces bases sont semblables, donc elles ont la même trace. La définition de $\\operatorname{tr}(u)$ est donc bien indépendante de la base."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 6",
+              "content": "Si $P$ est la matrice de passage de $\\mathcal{B}$ à $\\mathcal{B}'$, la formule de changement de base donne $\\operatorname{Mat}_{\\mathcal{B}'}(u)=P^{-1}\\operatorname{Mat}_{\\mathcal{B}}(u)P$. Le corollaire 2 montre que les deux matrices ont la même trace."
+            },
+            {
+              "type": "proposition",
+              "number": 7,
+              "title": "Propriétés de la trace d'un endomorphisme",
+              "content": "La trace est linéaire sur $\\mathcal{L}(E)$ et vérifie $\\operatorname{tr}(u\\circ v)=\\operatorname{tr}(v\\circ u)$ pour tous $u,v\\in\\mathcal{L}(E)$. De plus, $\\operatorname{tr}(\\mathrm{Id}_E)=\\dim E$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 7",
+              "content": "On se place dans une base de $E$ et on applique les propriétés correspondantes de la trace matricielle. La matrice de $\\mathrm{Id}_E$ est $I_n$, de trace $n=\\dim E$."
+            },
+            {
+              "type": "remark",
+              "title": "Trace et projecteurs",
+              "content": "Si $p$ est un projecteur de $E$, alors $p^2=p$, donc la trace de $p$ est égale à son rang, c'est-à-dire la dimension de son image. Plus généralement, $\\operatorname{tr}(p)$ est la somme des valeurs propres de $p$, qui sont $0$ et $1$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IV",
+      "title": "Polynômes d'endomorphismes et de matrices",
+      "intro": "Un polynôme en un endomorphisme permet de construire de nouveaux endomorphismes qui commutent avec lui. Cette algèbre est le point de départ du polynôme minimal et de la réduction.",
+      "subsections": [
+        {
+          "id": "IV.1",
+          "title": "Évaluation polynomiale",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 8,
+              "title": "Polynôme d'un endomorphisme",
+              "content": "Soit $u\\in\\mathcal{L}(E)$ et $P=\\sum_{k=0}^d a_kX^k\\in\\mathbb{K}[X]$. On définit\n$$P(u)=\\sum_{k=0}^d a_k u^k,$$\navec la convention $u^0=\\mathrm{Id}_E$. Pour une matrice carrée $A$, on définit de même $P(A)=\\sum_{k=0}^d a_kA^k$."
+            },
+            {
+              "type": "proposition",
+              "number": 8,
+              "title": "L'algèbre K[u]",
+              "content": "L'application $\\Phi:\\mathbb{K}[X]\\to\\mathcal{L}(E)$, $P\\mapsto P(u)$, est un morphisme d'algèbres. En particulier, pour tous $P,Q\\in\\mathbb{K}[X]$,\n$$(P+Q)(u)=P(u)+Q(u),\\qquad (PQ)(u)=P(u)\\circ Q(u).$$\nL'ensemble $\\mathbb{K}[u]=\\{P(u)\\mid P\\in\\mathbb{K}[X]\\}$ est une sous-algèbre commutative de $\\mathcal{L}(E)$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 8",
+              "content": "La linéarité découle de la définition. Pour le produit, il suffit de vérifier sur les monômes : $(X^aX^b)(u)=u^{a+b}=u^a\\circ u^b$. Par bilinéarité, on en déduit $(PQ)(u)=P(u)\\circ Q(u)$ pour tous polynômes $P,Q$. Les polynômes $P(u)$ et $Q(u)$ commutent puisque $P(u)Q(u)=(PQ)(u)=(QP)(u)=Q(u)P(u)$."
+            },
+            {
+              "type": "example",
+              "title": "Calcul de (I-A)(I+A+A²)",
+              "statement": "Soit $A\\in\\mathcal{M}_n(\\mathbb{K})$ telle que $A^3=0$. Calculer $(I-A)(I+A+A^2)$.",
+              "solution": "En développant, $(I-A)(I+A+A^2)=I+A+A^2-A-A^2-A^3=I-A^3=I$. De même $(I+A+A^2)(I-A)=I$. Donc $I-A$ est inversible d'inverse $I+A+A^2$."
+            },
+            {
+              "type": "warning",
+              "title": "Ordre des facteurs",
+              "content": "Si $P(u)$ et $Q(u)$ commutent toujours, ce n'est pas le cas de deux endomorphismes quelconques. L'écriture $P(u)Q(u)=Q(u)P(u)$ est vraie précisément parce que les deux sont des polynômes du même endomorphisme $u$."
+            }
+          ]
+        },
+        {
+          "id": "IV.2",
+          "title": "Polynômes annulateurs",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 9,
+              "title": "Polynôme annulateur",
+              "content": "Un polynôme $P\\in\\mathbb{K}[X]$ est dit **annulateur** de $u$ si $P(u)=0$. L'ensemble des polynômes annulateurs de $u$ est un idéal de $\\mathbb{K}[X]$, appelé idéal annulateur de $u$."
+            },
+            {
+              "type": "proposition",
+              "number": 9,
+              "title": "Idéal annulateur et polynôme minimal",
+              "content": "L'idéal annulateur de $u$ est engendré par un unique polynôme unitaire $\\pi_u$, appelé **polynôme minimal** de $u$. Pour tout $P\\in\\mathbb{K}[X]$, $P(u)=0$ si et seulement si $\\pi_u\\mid P$."
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 9",
+              "content": "L'ensemble $I_u=\\{P\\in\\mathbb{K}[X]\\mid P(u)=0\\}$ est un idéal de $\\mathbb{K}[X]$ : il est non vide (il contient $0$), stable par addition et par multiplication par un polynôme. Comme $\\mathbb{K}[X]$ est euclidien, tout idéal est principal : $I_u=(\\pi_u)$ pour un polynôme unitaire unique. La divisibilité traduit exactement l'appartenance à l'idéal."
+            },
+            {
+              "type": "method",
+              "title": "Méthode : trouver un polynôme annulateur",
+              "content": "On cherche souvent un polynôme de petit degré tel que $P(A)=0$ en exploitant la structure de $A$ :\n- si $A^2=A$, alors $A$ annule $X(X-1)$ ;\n- si $A^3=0$, alors $X^3$ annule $A$ ;\n- si $A$ est triangulaire avec des valeurs propres connues, on peut tester $\\prod(X-\\lambda_i)$ ou ses puissances.\nUn polynôme annulateur non nul permet d'inverser $I-A$ ou de calculer des puissances."
+            }
+          ]
+        },
+        {
+          "id": "IV.3",
+          "title": "Stabilité et commutation",
+          "blocks": [
+            {
+              "type": "theorem",
+              "number": 6,
+              "title": "Noyau d'un polynôme d'endomorphisme",
+              "content": "Pour tout $u\\in\\mathcal{L}(E)$ et tout $P\\in\\mathbb{K}[X]$, le sous-espace $\\ker P(u)$ est stable par $u$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 6",
+              "content": "Si $x\\in\\ker P(u)$, alors $P(u)(x)=0$. Comme $u$ commute avec $P(u)$, on a $P(u)(u(x))=u(P(u)(x))=u(0)=0$, donc $u(x)\\in\\ker P(u)$."
+            },
+            {
+              "type": "corollary",
+              "number": 3,
+              "title": "Stabilité des sous-espaces propres généralisés",
+              "content": "Pour tout $\\lambda\\in\\mathbb{K}$ et tout $k\\ge 1$, le sous-espace $\\ker(u-\\lambda\\mathrm{Id}_E)^k$ est stable par $u$."
+            },
+            {
+              "type": "proof",
+              "target": "Corollaire 3",
+              "content": "C'est le théorème 6 appliqué au polynôme $P=(X-\\lambda)^k$."
+            },
+            {
+              "type": "example",
+              "title": "Polynôme annulateur et inversibilité",
+              "statement": "Soit $u\\in\\mathcal{L}(E)$ annulant $P=X^2-3X+2I$. Montrer que si $u-\\mathrm{Id}_E$ est inversible, alors $u$ l'est aussi.",
+              "solution": "On a $(u-\\mathrm{Id})(u-2\\mathrm{Id})=0$ d'après $P(u)=0$. Si $u-\\mathrm{Id}$ est inversible, alors $u-2\\mathrm{Id}=0$, donc $u=2\\mathrm{Id}$, qui est inversible. Plus généralement, $u$ est inversible si et seulement si $0$ n'est pas racine du polynôme minimal."
+            },
+            {
+              "type": "illustration",
+              "title": "Algèbre engendrée par un endomorphisme",
+              "caption": "Les polynômes en u forment une algèbre commutative ; les noyaux de ces polynômes sont des sous-espaces stables par u.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Algèbre engendrée par un endomorphisme</text>\n  <circle cx=\"320\" cy=\"180\" r=\"95\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"320\" y=\"180\" text-anchor=\"middle\" font-size=\"22\" fill=\"#1e3a8a\">K[u]</text><circle cx=\"320\" cy=\"180\" r=\"135\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"6 5\"/><text x=\"320\" y=\"335\" text-anchor=\"middle\" font-size=\"16\" fill=\"#475569\">sous-algèbre commutative de L(E)</text>\n</svg>",
+              "description": "Les polynômes en u forment une algèbre commutative ; les noyaux de ces polynômes sont des sous-espaces stables par u."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Interpolation de Lagrange",
+      "intro": "L'interpolation de Lagrange construit, pour des points distincts, une base remarquable de l'espace des polynômes de degré au plus $n$. Elle illustre l'usage des bases adaptées et le lien entre évaluation et coefficients.",
+      "subsections": [
+        {
+          "id": "V.1",
+          "title": "Polynômes interpolateurs de Lagrange",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 10,
+              "title": "Problème d'interpolation",
+              "content": "Soient $n\\ge 1$, $x_0,\\dots,x_n$ des éléments distincts de $\\mathbb{K}$ et $y_0,\\dots,y_n\\in\\mathbb{K}$. Le problème d'interpolation de Lagrange consiste à trouver $P\\in\\mathbb{K}_n[X]$ tel que $P(x_i)=y_i$ pour tout $i\\in\\{0,\\dots,n\\}$."
+            },
+            {
+              "type": "theorem",
+              "number": 7,
+              "title": "Existence et unicité",
+              "content": "Pour des points $x_0,\\dots,x_n$ deux à deux distincts et des valeurs $y_0,\\dots,y_n$ quelconques, il existe un unique polynôme $P\\in\\mathbb{K}_n[X]$ tel que $P(x_i)=y_i$ pour tout $i$."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 7",
+              "content": "L'application $\\Phi:\\mathbb{K}_n[X]\\to\\mathbb{K}^{n+1}$, $P\\mapsto(P(x_0),\\dots,P(x_n))$, est linéaire. Si $P\\in\\ker\\Phi$, alors $P$ possède $n+1$ racines distinctes ; comme $\\deg P\\le n$, on a $P=0$. Ainsi $\\Phi$ est injective. Les deux espaces ont la même dimension $n+1$, donc $\\Phi$ est un isomorphisme, ce qui donne l'existence et l'unicité."
+            },
+            {
+              "type": "example",
+              "title": "Interpolation en deux points",
+              "statement": "Trouver l'unique polynôme $P\\in\\mathbb{R}_1[X]$ tel que $P(1)=2$ et $P(3)=4$.",
+              "solution": "On cherche $P(X)=aX+b$. Les conditions donnent $a+b=2$ et $3a+b=4$, d'où $a=1$ et $b=1$. Ainsi $P(X)=X+1$."
+            },
+            {
+              "type": "remark",
+              "title": "Rôle des points distincts",
+              "content": "Si deux points coïncident, les conditions peuvent être incompatibles ou redondantes. L'hypothèse que les $x_i$ sont deux à deux distincts est donc essentielle."
+            }
+          ]
+        },
+        {
+          "id": "V.2",
+          "title": "La base des interpolateurs de Lagrange",
+          "blocks": [
+            {
+              "type": "definition",
+              "number": 11,
+              "title": "Polynômes interpolateurs de Lagrange",
+              "content": "Pour $i\\in\\{0,\\dots,n\\}$, on pose\n$$L_i(X)=\\prod_{j\\neq i}\\frac{X-x_j}{x_i-x_j}.$$\nLe polynôme $L_i$ est de degré $n$ et vérifie $L_i(x_i)=1$ et $L_i(x_j)=0$ pour $j\\neq i$."
+            },
+            {
+              "type": "proposition",
+              "number": 10,
+              "title": "Base de K_n[X]",
+              "content": "La famille $(L_0,\\dots,L_n)$ est une base de $\\mathbb{K}_n[X]$. Pour tout $P\\in\\mathbb{K}_n[X]$,\n$$P=\\sum_{i=0}^n P(x_i)L_i.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 10",
+              "content": "La famille est libre : si $\\sum_i a_iL_i=0$, on évalue en $x_j$ et on obtient $a_j=0$ pour tout $j$. Elle comporte $n+1$ vecteurs dans un espace de dimension $n+1$, donc c'est une base. Pour un polynôme $P$, la différence $P-\\sum_i P(x_i)L_i$ est de degré au plus $n$ et s'annule en tous les $x_i$ ; elle est donc nulle par unicité."
+            },
+            {
+              "type": "example",
+              "title": "Interpolateurs pour trois points",
+              "statement": "Écrire les polynômes interpolateurs de Lagrange pour $x_0=0$, $x_1=1$, $x_2=2$.",
+              "solution": "On obtient $L_0(X)=\\frac{(X-1)(X-2)}{2}$, $L_1(X)=-X(X-2)$ et $L_2(X)=\\frac{X(X-1)}{2}$. On vérifie aisément que $L_i(x_j)=\\delta_{ij}$."
+            },
+            {
+              "type": "illustration",
+              "title": "Interpolation par la base de Lagrange",
+              "caption": "Chaque polynôme L_i vaut 1 au point x_i et 0 aux autres points d'interpolation.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Interpolation par la base de Lagrange</text>\n  <line x1=\"90\" y1=\"290\" x2=\"570\" y2=\"290\" stroke=\"#475569\" stroke-width=\"2\"/><line x1=\"120\" y1=\"70\" x2=\"120\" y2=\"310\" stroke=\"#475569\" stroke-width=\"2\"/><circle cx=\"190\" cy=\"290\" r=\"5\" fill=\"#1d4ed8\"/><circle cx=\"320\" cy=\"290\" r=\"5\" fill=\"#1d4ed8\"/><circle cx=\"450\" cy=\"290\" r=\"5\" fill=\"#1d4ed8\"/><text x=\"190\" y=\"315\" text-anchor=\"middle\" font-size=\"15\">x₀</text><text x=\"320\" y=\"315\" text-anchor=\"middle\" font-size=\"15\">x₁</text><text x=\"450\" y=\"315\" text-anchor=\"middle\" font-size=\"15\">x₂</text><path d=\"M160 290 Q190 120 220 290\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.5\"/><text x=\"190\" y=\"105\" text-anchor=\"middle\" font-size=\"14\" fill=\"#15803d\">L₀</text><path d=\"M280 290 Q320 100 360 290\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2.5\"/><text x=\"320\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" fill=\"#b45309\">L₁</text><path d=\"M410 290 Q450 120 480 290\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2.5\"/><text x=\"450\" y=\"105\" text-anchor=\"middle\" font-size=\"14\" fill=\"#7c3aed\">L₂</text>\n</svg>",
+              "description": "Chaque polynôme L_i vaut 1 au point x_i et 0 aux autres points d'interpolation."
+            }
+          ]
+        },
+        {
+          "id": "V.3",
+          "title": "Somme des interpolateurs et déterminant de Vandermonde",
+          "blocks": [
+            {
+              "type": "proposition",
+              "number": 11,
+              "title": "Somme des polynômes interpolateurs",
+              "content": "Avec les notations précédentes,\n$$\\sum_{i=0}^n L_i(X)=1.$$"
+            },
+            {
+              "type": "proof",
+              "target": "Proposition 11",
+              "content": "Le polynôme $\\sum_i L_i$ est de degré au plus $n$ et vérifie, pour tout $j$, $\\sum_i L_i(x_j)=1$ puisque $L_i(x_j)=\\delta_{ij}$. Il coïncide donc avec le polynôme constant $1$ en $n+1$ points distincts ; leur différence, de degré au plus $n$, a $n+1$ racines, donc elle est nulle."
+            },
+            {
+              "type": "theorem",
+              "number": 8,
+              "title": "Déterminant de Vandermonde",
+              "content": "Pour $x_0,\\dots,x_n\\in\\mathbb{K}$, le déterminant\n$$V(x_0,\\dots,x_n)=\\begin{vmatrix}1&x_0&\\cdots&x_0^n\\\\1&x_1&\\cdots&x_1^n\\\\\\vdots&\\vdots&&\\vdots\\\\1&x_n&\\cdots&x_n^n\\end{vmatrix}$$\nvaut $\\displaystyle\\prod_{0\\le i<j\\le n}(x_j-x_i)$. En particulier, il est non nul si et seulement si les $x_i$ sont deux à deux distincts."
+            },
+            {
+              "type": "proof",
+              "target": "Théorème 8",
+              "content": "On voit $V$ comme le déterminant de la matrice des évaluations des monômes $1,X,\\dots,X^n$ en $x_0,\\dots,x_n$. En remplaçant les colonnes par des combinaisons adaptées ou en utilisant le fait que le déterminant s'annule lorsque $x_i=x_j$, on factorise $\\prod_{i<j}(x_j-x_i)$. Le quotient est un polynôme de degré total $0$, donc constant ; en évaluant sur un cas simple, ce coefficient vaut $1$."
+            },
+            {
+              "type": "example",
+              "title": "Vandermonde d'ordre 3",
+              "statement": "Calculer $V(0,1,2)$.",
+              "solution": "On applique la formule : $(1-0)(2-0)(2-1)=1\\times2\\times1=2$. Le déterminant vaut donc $2$, ce qui est cohérent avec l'inversibilité de la matrice d'évaluation."
+            },
+            {
+              "type": "illustration",
+              "title": "Matrice d'évaluation et Vandermonde",
+              "caption": "Le déterminant de Vandermonde mesure l'indépendance des évaluations des monômes aux points x_i ; il s'annule lorsque deux points coïncident.",
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 360\" width=\"640\" height=\"360\" font-family=\"Georgia, 'Times New Roman', serif\">\n  <rect width=\"640\" height=\"360\" fill=\"#fbfaf7\"/>\n  <text x=\"320\" y=\"28\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Matrice d'évaluation et Vandermonde</text>\n  <rect x=\"120\" y=\"90\" width=\"400\" height=\"150\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"2\"/><text x=\"320\" y=\"130\" text-anchor=\"middle\" font-size=\"18\" fill=\"#1f2937\">Matrice d'évaluation (1, xᵢ, …, xᵢⁿ)</text><text x=\"320\" y=\"180\" text-anchor=\"middle\" font-size=\"20\" fill=\"#1d4ed8\">det = ∏ (xⱼ − xᵢ)</text><text x=\"320\" y=\"285\" text-anchor=\"middle\" font-size=\"16\" fill=\"#475569\">non nul ⇔ les points sont distincts</text>\n</svg>",
+              "description": "Le déterminant de Vandermonde mesure l'indépendance des évaluations des monômes aux points x_i ; il s'annule lorsque deux points coïncident."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VI",
+      "title": "Méthodes et exercices",
+      "intro": "Cette dernière partie rassemble les réflexes de rédaction et des exercices corrigés pour consolider les notions du chapitre.",
+      "subsections": [
+        {
+          "id": "VI.1",
+          "title": "Méthodes et points de vigilance",
+          "blocks": [
+            {
+              "type": "method",
+              "title": "Montrer qu'une somme est directe",
+              "content": "On vérifie l'intersection $F_i\\cap\\sum_{j\\neq i}F_j=\\{0\\}$ ou, en dimension finie, on compare la somme des dimensions à la dimension de l'espace total. Pour deux sous-espaces, l'égalité $F\\cap G=\\{0\\}$ suffit."
+            },
+            {
+              "type": "method",
+              "title": "Calculer avec des matrices par blocs",
+              "content": "On découpe les matrices de façon compatible avec les sous-espaces stables, puis on applique les règles de multiplication par blocs. Pour le déterminant, on privilégie un découpage triangulaire par blocs."
+            },
+            {
+              "type": "warning",
+              "title": "Erreurs fréquentes",
+              "content": "Ne pas confondre trace et déterminant : la trace est linéaire, le déterminant est multiplicatif. Ne pas écrire $\\operatorname{tr}(AB)=\\operatorname{tr}(A)\\operatorname{tr}(B)$. Ne pas oublier de vérifier que les points d'interpolation sont distincts avant d'invoquer Lagrange."
+            },
+            {
+              "type": "writing_tip",
+              "title": "Rédaction",
+              "content": "Pour une preuve de stabilité, commencez par « Soit $x\\in F$ » puis montrez $u(x)\\in F$. Pour une somme directe, écrivez l'égalité de deux décompositions et déduisez l'unicité composante par composante."
+            }
+          ]
+        },
+        {
+          "id": "VI.2",
+          "title": "Exercices corrigés",
+          "blocks": [
+            {
+              "type": "exercise",
+              "number": 1,
+              "title": "Somme directe de trois sous-espaces",
+              "statement": "Dans $\\mathbb{R}^3$, on pose $F=\\operatorname{Vect}((1,0,0))$, $G=\\operatorname{Vect}((0,1,0))$ et $H=\\operatorname{Vect}((1,1,0))$. La somme $F+G+H$ est-elle directe ?",
+              "solution": "Non. On a $(1,1,0)=(1,0,0)+(0,1,0)$, donc $(1,1,0)\\in F+G$ et $H\\cap(F+G)\\neq\\{0\\}$. La somme n'est pas directe, bien que les intersections deux à deux soient nulles."
+            },
+            {
+              "type": "exercise",
+              "number": 2,
+              "title": "Trace et nilpotence",
+              "statement": "Soit $A\\in\\mathcal{M}_n(\\mathbb{C})$ telle que $A^2=A$. Montrer que $\\operatorname{tr}(A)=\\operatorname{rg}(A)$.",
+              "solution": "Le polynôme $X(X-1)$ annule $A$, donc $A$ est diagonalisable et ses valeurs propres appartiennent à $\\{0,1\\}$. Sa trace est le nombre de valeurs propres égales à $1$, comptées avec multiplicité, ce qui est exactement le rang de $A$ (la dimension du sous-espace propre associé à $1$)."
+            },
+            {
+              "type": "exercise",
+              "number": 3,
+              "title": "Interpolation et base de Lagrange",
+              "statement": "Soient $x_0,\\dots,x_n$ distincts. Montrer que pour tout $k\\in\\{0,\\dots,n\\}$, le polynôme $X^k$ s'écrit $\\sum_{i=0}^n x_i^k L_i(X)$.",
+              "solution": "D'après la formule d'interpolation appliquée à $P=X^k\\in\\mathbb{K}_n[X]$, on a $P=\\sum_i P(x_i)L_i=\\sum_i x_i^kL_i$. C'est une identité polynomiale valable pour tous les points distincts."
+            },
+            {
+              "type": "exercise",
+              "number": 4,
+              "title": "Stabilité et endomorphisme induit",
+              "statement": "Soit $u\\in\\mathcal{L}(E)$ et $F$ un sous-espace stable par $u$. Montrer que $u|_F$ est un endomorphisme de $F$ et que son polynôme minimal divise celui de $u$.",
+              "solution": "La stabilité signifie exactement $u(F)\\subseteq F$, donc la restriction $u|_F:F\\to F$ est bien définie et linéaire. Si $\\pi_u(u)=0$, alors pour tout $x\\in F$, $\\pi_u(u|_F)(x)=\\pi_u(u)(x)=0$, donc $\\pi_u$ annule $u|_F$. Le polynôme minimal de $u|_F$ divise donc $\\pi_u$."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
