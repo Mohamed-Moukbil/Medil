@@ -14,6 +14,7 @@ import {
 } from "./informatique-mpsi-pcsi";
 import { INFORMATIQUE_MP_CHAPTERS } from "./informatique-mp";
 import { INFORMATIQUE_PSI_CHAPTERS } from "./informatique-psi";
+import { INFORMATIQUE_MPI_CHAPTERS } from "./informatique-mpi";
 import { MATHS_LIBRARY_CHAPTERS } from "./maths-commun-library";
 import {
   MATHS_MP_COURSE_PATH,
@@ -27,8 +28,13 @@ import {
   MATHS_PSI_COURSE_PATH,
   MATHS_PSI_LIBRARY_CHAPTERS,
 } from "./maths-psi-library";
+import {
+  MATHS_MPI_COURSE_PATH,
+  MATHS_MPI_LIBRARY_CHAPTERS,
+} from "./maths-mpi-library";
 import { PHYSIQUE_MP_CHAPTERS } from "./physique-mp";
 import { PHYSIQUE_PSI_CHAPTERS } from "./physique-psi";
+import { PHYSIQUE_MPI_CHAPTERS } from "./physique-mpi";
 import {
   PHYSIQUE_CHIMIE_MP2I_CHAPTERS,
   PHYSIQUE_CHIMIE_MP2I_COURSE,
@@ -339,8 +345,21 @@ function collectChapters(entries: RawStaticSearchEntry[]) {
     });
   }
 
+  const mathsMpiSlug = courseIdFromPath(MATHS_MPI_COURSE_PATH);
+  for (const chapter of MATHS_MPI_LIBRARY_CHAPTERS) {
+    addChapterEntry(entries, {
+      courseSlug: mathsMpiSlug,
+      courseLabel: "Maths MPI",
+      chapterId: chapter.id,
+      title: chapter.title,
+      number: chapter.number,
+      body: joinText(chapter.subtitle, `Semestre ${chapter.semester}`),
+    });
+  }
+
   addPhysicsChapters(entries, PHYSIQUE_MP_CHAPTERS, "/cours/physique-mp", "Physique MP");
   addPhysicsChapters(entries, PHYSIQUE_PSI_CHAPTERS, "/cours/physique-psi", "Physique PSI");
+  addPhysicsChapters(entries, PHYSIQUE_MPI_CHAPTERS, "/cours/physique-mpi", "Physique MPI");
 
   addPhysicsChapters(
     entries,
@@ -378,6 +397,12 @@ function collectChapters(entries: RawStaticSearchEntry[]) {
     INFORMATIQUE_PSI_CHAPTERS,
     "/cours/informatique-psi",
     "Informatique PSI",
+  );
+  addInfoChapters(
+    entries,
+    INFORMATIQUE_MPI_CHAPTERS,
+    "/cours/informatique-mpi",
+    "Informatique MPI",
   );
 }
 

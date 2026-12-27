@@ -142,18 +142,18 @@ export const COURSE_FILIERES: readonly CourseFiliere[] = [
     level: "MPI",
     tagline: "maths, physique et informatique",
     heroDescription:
-      "Le cours Medil de maths MP/MPI (20 chapitres), le programme officiel MPI et les ressources, pour relier maths, physique et informatique.",
-    metaTitle: "Cours MPI : maths, physique et informatique",
+      "Les cours Medil de maths MPI (20 chapitres), de physique MPI (18 chapitres) et d’informatique MPI (20 chapitres), le programme officiel MPI et les ressources, pour relier maths, physique et informatique.",
+    metaTitle: "Cours MPI : maths, physique, informatique et programme officiel",
     metaDescription:
-      "Le cours Medil de maths MP/MPI (20 chapitres), le programme officiel MPI : maths, physique et informatique, algorithmique, complexité et annales des concours.",
+      "Les cours Medil de maths MPI (20 chapitres), de physique MPI (18 chapitres) et d’informatique MPI (20 chapitres), le programme officiel MPI : maths, physique et informatique, algorithmique, complexité et annales des concours.",
     intro: [
       "La MPI est la voie maths-physique-informatique de deuxième année. L’informatique y est traitée comme une discipline à part entière : algorithmique, structures de données, complexité, programmation et architecture. Les maths et la physique restent au même niveau d’exigence qu’en MP.",
-      "Cette page rassemble le programme officiel MPI, le cours de mathématiques MP/MPI (20 chapitres) et les ressources disponibles. Elle permet de relier les trois matières et de préparer les épreuves d’informatique des concours.",
+      "Cette page rassemble les cours Medil de maths MPI (20 chapitres), de physique MPI (18 chapitres) et d’informatique MPI (20 chapitres), le programme officiel MPI et les ressources disponibles. Elle permet de relier les trois matières et de préparer les épreuves des concours.",
     ],
     focus: [
       {
-        title: "Le cours de maths MP/MPI",
-        text: "20 chapitres Medil pour le programme commun MP/MPI : algèbre, réduction, espaces euclidiens, topologie, séries, intégration, probabilités et calcul différentiel.",
+        title: "Les cours de maths, physique et informatique MPI",
+        text: "20 chapitres de maths, 18 chapitres de physique et 20 chapitres d’informatique Medil : algèbre, réduction, topologie, séries, intégration, probabilités, calcul différentiel, mécanique, électromagnétisme, ondes, thermodynamique, physique quantique, algorithmique, structures de données, graphes et complexité.",
       },
       {
         title: "Le programme officiel",

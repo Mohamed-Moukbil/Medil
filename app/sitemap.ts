@@ -21,6 +21,11 @@ import {
   INFORMATIQUE_PSI_COURSE,
   informatiquePSIChapterPath,
 } from "@/lib/content/informatique-psi";
+import {
+  INFORMATIQUE_MPI_CHAPTERS,
+  INFORMATIQUE_MPI_COURSE,
+  informatiqueMPIChapterPath,
+} from "@/lib/content/informatique-mpi";
 import { MATHS_LIBRARY_CHAPTERS } from "@/lib/content/maths-commun-library";
 import {
   MATHS_MP_COURSE_PATH,
@@ -35,6 +40,10 @@ import {
   MATHS_PSI_LIBRARY_CHAPTERS,
 } from "@/lib/content/maths-psi-library";
 import {
+  MATHS_MPI_COURSE_PATH,
+  MATHS_MPI_LIBRARY_CHAPTERS,
+} from "@/lib/content/maths-mpi-library";
+import {
   PHYSIQUE_MP_CHAPTERS,
   PHYSIQUE_MP_COURSE,
   physiqueMPChapterPath,
@@ -44,6 +53,11 @@ import {
   PHYSIQUE_PSI_COURSE,
   physiquePSIChapterPath,
 } from "@/lib/content/physique-psi";
+import {
+  PHYSIQUE_MPI_CHAPTERS,
+  PHYSIQUE_MPI_COURSE,
+  physiqueMPIChapterPath,
+} from "@/lib/content/physique-mpi";
 import {
   PHYSIQUE_CHIMIE_MPSI_CHAPTERS,
   physiqueChimieChapterPath,
@@ -202,6 +216,42 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
     ...PHYSIQUE_PSI_CHAPTERS.map((chapter) =>
       page(`${baseUrl}${physiquePSIChapterPath(chapter)}`, {
+        lastModified: new Date("2026-12-27"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${MATHS_MPI_COURSE_PATH}`, {
+      lastModified: new Date("2026-12-27"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...MATHS_MPI_LIBRARY_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${MATHS_MPI_COURSE_PATH}/${chapter.id}`, {
+        lastModified: new Date("2026-12-27"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${PHYSIQUE_MPI_COURSE.path}`, {
+      lastModified: new Date("2026-12-27"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...PHYSIQUE_MPI_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${physiqueMPIChapterPath(chapter)}`, {
+        lastModified: new Date("2026-12-27"),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      }),
+    ),
+    page(`${baseUrl}${INFORMATIQUE_MPI_COURSE.path}`, {
+      lastModified: new Date("2026-12-27"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...INFORMATIQUE_MPI_CHAPTERS.map((chapter) =>
+      page(`${baseUrl}${informatiqueMPIChapterPath(chapter)}`, {
         lastModified: new Date("2026-12-27"),
         changeFrequency: "monthly",
         priority: 0.7,
