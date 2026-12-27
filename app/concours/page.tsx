@@ -6,7 +6,7 @@ import { PaperCard } from "@/components/content/paper-card";
 import { PaperFilterDialog } from "@/components/content/paper-filter-dialog";
 import { PaperQuickFilters } from "@/components/content/paper-quick-filters";
 import { PracticeParcours } from "@/components/content/practice-parcours";
-import { PAPER_SCHOOLS } from "@/lib/content/schools";
+import { PAPER_SCHOOLS, getPaperSchoolMonoLogo } from "@/lib/content/schools";
 import { CONCOURS_PAGES } from "@/lib/content/concours-pages";
 import { PAPER_TRACKS, SUBJECTS } from "@/lib/content/taxonomy";
 import { PAPER_PAGE_SIZE, clampPage, pageCount, paginationRange } from "@/lib/content/pagination";
@@ -22,6 +22,8 @@ import {
 import { buildMetadata } from "@/lib/seo";
 
 type PageSearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+const CONCOURS_HERO_DECO = ["X/ENS", "CCINP", "Mines-Ponts"] as const;
 
 function firstValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -217,9 +219,19 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
               </button>
             </form>
             <div className="page-hero-deco page-hero-deco--exam" aria-hidden="true">
-              <span>X</span>
-              <span>CC</span>
-              <span>MPI</span>
+              {CONCOURS_HERO_DECO.map((school) => {
+                const logo = getPaperSchoolMonoLogo(school);
+                return (
+                  <span key={school}>
+                    {logo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={logo} alt="" decoding="async" />
+                    ) : (
+                      school
+                    )}
+                  </span>
+                );
+              })}
             </div>
           </div>
         </div>

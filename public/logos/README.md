@@ -20,3 +20,8 @@ côté pour les emblèmes carrés, ou à 192 px de large pour les logotypes
 verticaux et le logo CCINP, afin de rester lisibles sur les tuiles claires
 des cartes de sujets. Les logos des lycées sont conservés à une largeur de
 240 à 320 px pour rester nets dans les cartes et les en-têtes de catalogue.
+
+Le dossier `mono/` contient les versions monochromes des cinq logos de
+concours (formes noires sur fond transparent, espaces blancs évidés), utilisées
+dans le bandeau défilant de l’accueil et les cartes décoratives de la page
+concours. Elles sont teintées en blanc par CSS sur les fonds sombres.

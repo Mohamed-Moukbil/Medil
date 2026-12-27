@@ -7,6 +7,7 @@ import { Icon } from "@/components/icons";
 import { Tex } from "@/components/tex";
 import { ThreadRow } from "@/components/content/thread-row";
 import { COURSE_TOTAL_CHAPTERS, getCourseSource } from "@/lib/content/course-library";
+import { PAPER_SCHOOLS, getPaperSchoolMonoLogo } from "@/lib/content/schools";
 import { AvatarStack } from "@/components/content/avatar-stack";
 import { formatRating } from "@/lib/format";
 import { buildMetadata, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
@@ -18,10 +19,17 @@ export const metadata: Metadata = buildMetadata({
   titleAbsolute: true,
 });
 
-const MARQUEE_NAMES = ["X/ENS", "MINES-PONTS", "CENTRALE", "CCINP", "E3A"];
-// One copy is ~475px; 12 copies keep the track wider than the viewport at
-// every frame, so the loop is seamless on wide screens.
+const MARQUEE_NAMES = PAPER_SCHOOLS;
+// 12 copies keep the track wider than the viewport at every frame, so the loop
+// is seamless on wide screens.
 const MARQUEE_COPIES = 12;
+
+function schoolSlug(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 export default async function HomePage() {
   const [courses, exercises, papers, threads, stats, daily] = await Promise.all([
@@ -235,12 +243,27 @@ export default async function HomePage() {
           aria-hidden="true"
         >
           {Array.from({ length: MARQUEE_COPIES }, (_, copy) =>
-            MARQUEE_NAMES.map((name, index) => (
-              <span key={`${copy}-${name}`}>
-                <span className={`marquee-item ${index % 2 ? "marquee-item--serif" : ""}`}>{name}</span>
-                <span className="marquee-star">✦</span>
-              </span>
-            )),
+            MARQUEE_NAMES.map((name, index) => {
+              const logo = getPaperSchoolMonoLogo(name);
+              return (
+                <span key={`${copy}-${name}`}>
+                  {logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      className={`marquee-logo marquee-logo--${schoolSlug(name)}`}
+                      src={logo}
+                      alt=""
+                      decoding="async"
+                    />
+                  ) : (
+                    <span className={`marquee-item ${index % 2 ? "marquee-item--serif" : ""}`}>
+                      {name}
+                    </span>
+                  )}
+                  <span className="marquee-star">✦</span>
+                </span>
+              );
+            }),
           )}
         </div>
       </div>

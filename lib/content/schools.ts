@@ -22,3 +22,22 @@ export const PAPER_SCHOOL_LOGO: Record<PaperSchool, string> = {
 export function getPaperSchoolLogo(school: string): string | null {
   return school in PAPER_SCHOOL_LOGO ? PAPER_SCHOOL_LOGO[school as PaperSchool] : null;
 }
+
+/**
+ * Versions monochromes (formes noires sur fond transparent) des logos
+ * officiels, utilisées pour les bandeaux et décors où les couleurs
+ * concurrenceraient le contenu.
+ */
+export const PAPER_SCHOOL_MONO_LOGO: Record<PaperSchool, string> = {
+  "X/ENS": "/logos/mono/x-ens.png",
+  "Mines-Ponts": "/logos/mono/mines-ponts.png",
+  Centrale: "/logos/mono/centrale.png",
+  CCINP: "/logos/mono/ccinp.png",
+  e3a: "/logos/mono/e3a.png",
+};
+
+export function getPaperSchoolMonoLogo(school: string): string | null {
+  return school in PAPER_SCHOOL_MONO_LOGO
+    ? PAPER_SCHOOL_MONO_LOGO[school as PaperSchool]
+    : null;
+}
