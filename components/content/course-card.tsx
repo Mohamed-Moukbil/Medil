@@ -6,7 +6,13 @@ import { CoverArt } from "@/components/content/cover-art";
 import { formatRating } from "@/lib/format";
 import type { Course } from "@/lib/content/types";
 
-export function CourseCard({ course }: { course: Course }) {
+export function CourseCard({
+  course,
+  initialSaved,
+}: {
+  course: Course;
+  initialSaved?: boolean;
+}) {
   return (
     <article className="course-card reveal" data-course-id={course.id} data-subject={course.subject} data-level={course.level}>
       <div className={`course-cover cover--${course.color ?? "lime"}`}>
@@ -18,6 +24,7 @@ export function CourseCard({ course }: { course: Course }) {
             itemId={course.id}
             title={course.title}
             className="icon-button icon-button--cover"
+            initialSaved={initialSaved}
           />
         </div>
         <div className="cover-equation">

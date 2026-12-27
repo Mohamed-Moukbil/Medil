@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
+import { SaveButton } from "@/components/save-button";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   PracticeAlignedCourse,
@@ -86,6 +87,15 @@ function ProblemDetail({ problem }: { problem: PracticeProblem }) {
                   {problem.bytes ? ` · ${formatProblemSize(problem.bytes)}` : ""}
                 </span>
               ) : null}
+            </div>
+            <div className="practice-detail-actions">
+              <SaveButton
+                itemType="problem"
+                itemId={problem.id}
+                title={problem.title}
+                className="btn btn--ghost"
+                showLabel
+              />
             </div>
           </div>
         </div>

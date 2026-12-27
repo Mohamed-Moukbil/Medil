@@ -22,6 +22,8 @@ export type PracticeSource = {
   shortName: string;
   mark: string;
   tone: PracticeSourceTone;
+  /** Icône locale du site source, quand un favicon exploitable existe. */
+  icon: string | null;
   url: string;
   description: string;
 };
@@ -33,6 +35,7 @@ export const PRACTICE_SOURCES: readonly PracticeSource[] = [
     shortName: "Medil",
     mark: "M",
     tone: "lime",
+    icon: "/brand/medil-bimi.svg",
     url: "/cours",
     description: "Exercices et problèmes rédigés par l’équipe Medil, alignés chapitre par chapitre sur les cours.",
   },
@@ -42,6 +45,7 @@ export const PRACTICE_SOURCES: readonly PracticeSource[] = [
     shortName: "Henri-IV",
     mark: "H",
     tone: "sky",
+    icon: "/resources/icons/christophebertault.fr.png",
     url: "https://christophebertault.fr/cours-et-exercices/",
     description: "Fiches d’exercices de Christophe Bertault, professeur de mathématiques au lycée Henri-IV.",
   },
@@ -51,6 +55,7 @@ export const PRACTICE_SOURCES: readonly PracticeSource[] = [
     shortName: "Bibmath",
     mark: "B",
     tone: "peach",
+    icon: "/resources/icons/bibmath.net.png",
     url: "https://www.bibmath.net/",
     description: "Bibliothèque de mathématiques : exercices et problèmes classiques de CPGE.",
   },
@@ -60,6 +65,7 @@ export const PRACTICE_SOURCES: readonly PracticeSource[] = [
     shortName: "Exo7",
     mark: "E",
     tone: "butter",
+    icon: "/resources/icons/exo7.emath.fr.png",
     url: "https://exo7.emath.fr/",
     description: "Exercices et cours de mathématiques libres pour le supérieur et les classes préparatoires.",
   },
@@ -69,6 +75,7 @@ export const PRACTICE_SOURCES: readonly PracticeSource[] = [
     shortName: "Maths-France",
     mark: "MF",
     tone: "mint",
+    icon: "/resources/icons/maths-france.fr.png",
     url: "https://www.maths-france.fr/",
     description: "Annales de concours et fiches de synthèse en mathématiques pour la spé.",
   },
@@ -78,6 +85,7 @@ export const PRACTICE_SOURCES: readonly PracticeSource[] = [
     shortName: "Troesch",
     mark: "T",
     tone: "lilac",
+    icon: "/resources/icons/alain.troesch.free.fr.png",
     url: "http://alain.troesch.free.fr/problemesMPSI.html",
     description: "Sélection de problèmes de mathématiques MPSI / MP2I d’Alain Troesch, au format PDF.",
   },
@@ -87,6 +95,7 @@ export const PRACTICE_SOURCES: readonly PracticeSource[] = [
     shortName: "Paradise",
     mark: "P",
     tone: "sky",
+    icon: "/resources/icons/cpge-paradise.com.png",
     url: "https://cpge-paradise.com/",
     description: "Cours, DS et exercices de maths et de physique pour les classes préparatoires.",
   },
@@ -96,6 +105,7 @@ export const PRACTICE_SOURCES: readonly PracticeSource[] = [
     shortName: "Dupuy",
     mark: "D",
     tone: "peach",
+    icon: null,
     url: "https://www.cpgedupuydelome.fr/",
     description: "TD, colles et documents de maths, physique et informatique de CPGE.",
   },

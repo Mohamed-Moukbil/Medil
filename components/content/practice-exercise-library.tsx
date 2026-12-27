@@ -37,10 +37,12 @@ export function PracticeExerciseLibrary({
   exercises,
   selectedLevels,
   emptyHref = "/exercices",
+  savedIds,
 }: {
   exercises: readonly PracticeExercise[];
   selectedLevels: readonly CourseLevel[];
   emptyHref?: string;
+  savedIds?: ReadonlySet<string>;
 }) {
   if (exercises.length === 0) {
     return (
@@ -81,7 +83,12 @@ export function PracticeExerciseLibrary({
           </header>
           <div className="practice-grid">
             {items.map((exercise, index) => (
-              <PracticeExerciseCard key={exercise.id} exercise={exercise} index={index} />
+              <PracticeExerciseCard
+                key={exercise.id}
+                exercise={exercise}
+                index={index}
+                initialSaved={savedIds ? savedIds.has(exercise.id) : undefined}
+              />
             ))}
           </div>
         </section>

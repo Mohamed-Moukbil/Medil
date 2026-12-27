@@ -10,6 +10,7 @@ import {
   informatiqueChapterPath,
 } from "@/lib/content/informatique-mpsi-pcsi";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 const PATH = INFORMATIQUE_MPSI_PCSI_COURSE.path;
 
@@ -76,6 +77,7 @@ export default function InformatiqueMpsiPcsiPage() {
               </span>
             </div>
             <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={PATH} />
               <Link className="btn btn--dark" href={informatiqueChapterPath(firstChapter)}>
                 Commencer le programme <Icon name="arrowRight" />
               </Link>

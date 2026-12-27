@@ -72,6 +72,7 @@ export function ExerciseFilterDialog({ items, initialFilters }: ExerciseFilterDi
     value: source.id,
     label: source.name,
     count: facetCounts.bySource.find((entry) => entry.source === source.id)?.count ?? 0,
+    icon: source.icon ?? undefined,
     mark: source.mark,
     tone: source.tone,
   }));

@@ -10,6 +10,7 @@ import {
   physiqueChimiePcsiChapterPath,
 } from "@/lib/content/physique-chimie-pcsi";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 const PATH = PHYSIQUE_CHIMIE_PCSI_COURSE.path;
 
@@ -76,6 +77,7 @@ export default function PhysiqueChimiePcsiPage() {
               </span>
             </div>
             <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={PATH} />
               <Link className="btn btn--dark" href={physiqueChimiePcsiChapterPath(firstChapter)}>
                 Commencer le programme <Icon name="arrowRight" />
               </Link>

@@ -15,6 +15,7 @@ import {
 } from "@/lib/content/physique-mp";
 import { loadPhysiqueRichChapter } from "@/lib/content/physique-rich-chapters";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 type ChapterPageProps = {
   params: Promise<{ chapter: string }>;
@@ -107,6 +108,9 @@ export default async function PhysiqueMPChapterPage({ params }: ChapterPageProps
                 <strong>S{chapter.semester}</strong>
                 <small>semestre</small>
               </span>
+            </div>
+            <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={physiqueMPChapterPath(chapter)} />
             </div>
           </header>
 

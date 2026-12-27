@@ -1,18 +1,35 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { and, count, desc, eq } from "drizzle-orm";
+import { count, desc, eq } from "drizzle-orm";
 
 import { userCompleted, userLikes, userSaves } from "@/db/schema";
 import { signOut } from "@/lib/auth/actions";
 import { getSessionUserResult } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { getCourses } from "@/lib/content/public";
+import { getCourses, getExercise } from "@/lib/content/public";
+import { getLibraryCourse, type LibraryCourse } from "@/lib/content/course-library";
+import { getPracticeExercise } from "@/lib/content/practice-exercises";
+import { getPracticeProblem } from "@/lib/content/practice-problems";
+import type { PracticeExercise, PracticeProblem } from "@/lib/content/practice-types";
+import type { Course, Exercise } from "@/lib/content/types";
 import { CourseCard } from "@/components/content/course-card";
+import { ExerciseCard } from "@/components/content/exercise-card";
+import { LibraryCourseCard } from "@/components/content/library-course-card";
+import { PracticeExerciseCard } from "@/components/content/practice-exercise-card";
+import { PracticeProblemCard } from "@/components/content/practice-problem-card";
 import { Icon } from "@/components/icons";
 import { ProfileSettings } from "@/components/profile/profile-settings";
 import { initials } from "@/lib/format";
 import { buildMetadata } from "@/lib/seo";
+
+type ResolvedCourse =
+  | { kind: "legacy"; course: Course }
+  | { kind: "library"; course: LibraryCourse };
+
+type ResolvedExercise =
+  | { kind: "practice"; exercise: PracticeExercise }
+  | { kind: "legacy"; exercise: Exercise };
 
 // Session-dependent page: must never be prerendered statically (reading
 // `headers()` during a static render turns the login redirect into a 500
@@ -55,15 +72,13 @@ export default async function ProfilePage() {
   let savesCount = 0;
   let completedCount = 0;
   let likesCount = 0;
-  let savedCourseIds: string[] = [];
+  const savedCourseIds: string[] = [];
+  const savedExerciseIds: string[] = [];
+  const savedProblemIds: string[] = [];
 
   if (db) {
     try {
-      const [saves, completed, likes, savedRows] = await Promise.all([
-        db
-          .select({ value: count() })
-          .from(userSaves)
-          .where(eq(userSaves.userId, user.id)),
+      const [completed, likes, savedRows] = await Promise.all([
         db
           .select({ value: count() })
           .from(userCompleted)
@@ -73,16 +88,20 @@ export default async function ProfilePage() {
           .from(userLikes)
           .where(eq(userLikes.userId, user.id)),
         db
-          .select({ itemId: userSaves.itemId })
+          .select({ itemType: userSaves.itemType, itemId: userSaves.itemId })
           .from(userSaves)
-          .where(and(eq(userSaves.userId, user.id), eq(userSaves.itemType, "course")))
+          .where(eq(userSaves.userId, user.id))
           .orderBy(desc(userSaves.createdAt)),
       ]);
 
-      savesCount = saves[0]?.value ?? 0;
       completedCount = completed[0]?.value ?? 0;
       likesCount = likes[0]?.value ?? 0;
-      savedCourseIds = savedRows.map((row) => row.itemId);
+      savesCount = savedRows.length;
+      for (const row of savedRows) {
+        if (row.itemType === "course") savedCourseIds.push(row.itemId);
+        else if (row.itemType === "exercise") savedExerciseIds.push(row.itemId);
+        else if (row.itemType === "problem") savedProblemIds.push(row.itemId);
+      }
     } catch (error) {
       console.error("[profil] stats:", error);
     }
@@ -91,8 +110,29 @@ export default async function ProfilePage() {
   const allCourses = await getCourses();
   const coursesById = new Map(allCourses.map((course) => [course.id, course]));
   const savedCourses = savedCourseIds
-    .map((id) => coursesById.get(id))
-    .filter((course): course is (typeof allCourses)[number] => Boolean(course));
+    .map((id): ResolvedCourse | null => {
+      const legacy = coursesById.get(id);
+      if (legacy) return { kind: "legacy", course: legacy };
+      const library = getLibraryCourse(id);
+      if (library) return { kind: "library", course: library };
+      return null;
+    })
+    .filter((entry): entry is ResolvedCourse => entry !== null);
+
+  const savedExercises = (
+    await Promise.all(
+      savedExerciseIds.map(async (id): Promise<ResolvedExercise | null> => {
+        const practice = getPracticeExercise(id);
+        if (practice) return { kind: "practice", exercise: practice };
+        const legacy = await getExercise(id);
+        return legacy ? { kind: "legacy", exercise: legacy } : null;
+      }),
+    )
+  ).filter((entry): entry is ResolvedExercise => entry !== null);
+
+  const savedProblems = savedProblemIds
+    .map((id) => getPracticeProblem(id))
+    .filter((problem): problem is PracticeProblem => problem !== null);
 
   const name = String(user.name || user.email?.split("@")[0] || "Taupin MEDIL").trim();
   const rawGrade = String(user.grade ?? "").trim();
@@ -118,6 +158,12 @@ export default async function ProfilePage() {
       icon: "target" as const,
       title: "Mes exercices",
       description: "Fiches Henri-IV et entraînement",
+    },
+    {
+      href: "/problemes",
+      icon: "file" as const,
+      title: "Mes problèmes",
+      description: "Problèmes et séries longues",
     },
     {
       href: "/forum",
@@ -154,7 +200,8 @@ export default async function ProfilePage() {
                 <span className="serif-italic">{firstName}.</span>
               </h1>
               <p className="profile-hero-description">
-                Ton espace personnel : progression, cours sauvegardés et réglages du compte.
+                Ton espace personnel : progression, cours, exercices et problèmes sauvegardés,
+                et réglages du compte.
               </p>
               <div className="profile-hero-meta">
                 <span className="hero-meta-pill">
@@ -270,8 +317,127 @@ export default async function ProfilePage() {
                   </div>
                 ) : (
                   <div className="profile-saved-grid">
-                    {savedCourses.map((course) => (
-                      <CourseCard key={course.id} course={course} />
+                    {savedCourses.map((entry) =>
+                      entry.kind === "legacy" ? (
+                        <CourseCard
+                          key={`legacy-${entry.course.id}`}
+                          course={entry.course}
+                          initialSaved
+                        />
+                      ) : (
+                        <LibraryCourseCard
+                          key={entry.course.id}
+                          course={entry.course}
+                          initialSaved
+                        />
+                      ),
+                    )}
+                  </div>
+                )}
+              </section>
+
+              <section
+                className="profile-panel profile-panel--saved"
+                id="exercices-sauvegardes"
+                aria-labelledby="profile-saved-exercises-title"
+              >
+                <div className="profile-panel-head">
+                  <div>
+                    <p className="eyebrow">
+                      <span className="eyebrow-dot" />
+                      Ta bibliothèque
+                    </p>
+                    <h2 id="profile-saved-exercises-title">Exercices sauvegardés</h2>
+                  </div>
+                  <span className="profile-count-pill">
+                    <Icon name="bookmark" /> {savedExercises.length} exercice
+                    {savedExercises.length === 1 ? "" : "s"}
+                  </span>
+                </div>
+
+                {savedExercises.length === 0 ? (
+                  <div className="profile-empty">
+                    <span className="profile-empty-icon">
+                      <Icon name="target" />
+                    </span>
+                    <div className="profile-empty-copy">
+                      <h3>Aucun exercice sauvegardé.</h3>
+                      <p>
+                        Parcours la banque d’exercices et clique sur le marque-page d’un énoncé
+                        pour le retrouver ici.
+                      </p>
+                    </div>
+                    <Link className="btn btn--dark" href="/exercices">
+                      Explorer les exercices <Icon name="arrowUpRight" />
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="profile-saved-grid">
+                    {savedExercises.map((entry, index) =>
+                      entry.kind === "practice" ? (
+                        <PracticeExerciseCard
+                          key={`practice-${entry.exercise.id}`}
+                          exercise={entry.exercise}
+                          index={index}
+                          initialSaved
+                        />
+                      ) : (
+                        <ExerciseCard
+                          key={`legacy-${entry.exercise.id}`}
+                          exercise={entry.exercise}
+                          index={index}
+                          initialSaved
+                        />
+                      ),
+                    )}
+                  </div>
+                )}
+              </section>
+
+              <section
+                className="profile-panel profile-panel--saved"
+                id="problemes-sauvegardes"
+                aria-labelledby="profile-saved-problems-title"
+              >
+                <div className="profile-panel-head">
+                  <div>
+                    <p className="eyebrow">
+                      <span className="eyebrow-dot" />
+                      Ta bibliothèque
+                    </p>
+                    <h2 id="profile-saved-problems-title">Problèmes sauvegardés</h2>
+                  </div>
+                  <span className="profile-count-pill">
+                    <Icon name="bookmark" /> {savedProblems.length} problème
+                    {savedProblems.length === 1 ? "" : "s"}
+                  </span>
+                </div>
+
+                {savedProblems.length === 0 ? (
+                  <div className="profile-empty">
+                    <span className="profile-empty-icon">
+                      <Icon name="book" />
+                    </span>
+                    <div className="profile-empty-copy">
+                      <h3>Aucun problème sauvegardé.</h3>
+                      <p>
+                        Retrouve les problèmes Medil, Troesch, Bibmath, Exo7 et les annales, puis
+                        garde-les sous la main avec le marque-page.
+                      </p>
+                    </div>
+                    <Link className="btn btn--dark" href="/problemes">
+                      Explorer les problèmes <Icon name="arrowUpRight" />
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="profile-saved-grid">
+                    {savedProblems.map((problem, index) => (
+                      <PracticeProblemCard
+                        key={problem.id}
+                        problem={problem}
+                        index={index}
+                        initialSaved
+                      />
                     ))}
                   </div>
                 )}

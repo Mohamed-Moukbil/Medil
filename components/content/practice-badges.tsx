@@ -14,8 +14,18 @@ export function PracticeSourceBadge({ sourceId }: { sourceId: PracticeSourceId }
   const source = getPracticeSource(sourceId);
   return (
     <span className={`practice-source-badge practice-source-badge--${source.tone}`}>
-      <span className="practice-source-mark" aria-hidden="true">
-        {source.mark}
+      <span
+        className={`practice-source-mark${
+          source.icon ? " practice-source-mark--icon" : ` practice-source-mark--${source.tone}`
+        }`}
+        aria-hidden="true"
+      >
+        {source.icon ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={source.icon} alt="" decoding="async" />
+        ) : (
+          source.mark
+        )}
       </span>
       {source.shortName}
     </span>

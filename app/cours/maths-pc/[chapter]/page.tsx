@@ -18,6 +18,7 @@ import {
 import { loadMathsRichChapter } from "@/lib/content/maths-rich-chapters";
 import { renderRichText } from "@/lib/content/rich-text";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 type ChapterPageProps = {
   params: Promise<{ chapter: string }>;
@@ -108,6 +109,9 @@ export default async function MathsPcChapterPage({ params }: ChapterPageProps) {
                 <strong>S{chapter.semester}</strong>
                 <small>semestre</small>
               </span>
+            </div>
+            <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={mathsPcChapterPath(chapter)} />
             </div>
           </header>
 

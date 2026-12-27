@@ -15,6 +15,12 @@ import {
   getCourseFilterItems,
   getCourseSource,
   getCourseSourceCoursePath,
+  getLibraryCourse,
+  getLibraryCourses,
+  isLibraryCourseId,
+  libraryCourseId,
+  libraryCoursePathFromId,
+  normalizeLibraryCoursePath,
   parseCourseFilters,
 } from "./course-library";
 import { MATHS_COMMUN_CHAPTERS } from "./maths-commun-mpsi-mp2i";
@@ -42,7 +48,7 @@ describe("course library", () => {
     expect(COURSE_SOURCES.map((source) => source.id)).toEqual(["medil"]);
     expect(COURSE_PUBLISHED_SOURCES.map((source) => source.id)).toEqual(["medil"]);
     expect(getCourseSource("medil")?.status).toBe("published");
-    expect(getCourseSource("medil")?.logo).toBeNull();
+    expect(getCourseSource("medil")?.logo).toBe("/brand/medil-bimi.svg");
     expect(getCourseSource("medil")?.levelLabel).toBe("Sup → Spé");
   });
 
@@ -708,5 +714,62 @@ describe("course library", () => {
         levels: ["MPSI", "MP"],
       }),
     ).toBe(4);
+  });
+});
+
+describe("sauvegarde des cours statiques", () => {
+  it("génère des identifiants préfixés qui ne collisionnent pas avec les cours en base", () => {
+    expect(libraryCourseId("/cours/maths-mpsi-mp2i")).toBe(
+      "library:/cours/maths-mpsi-mp2i",
+    );
+    expect(libraryCourseId("cours/maths-mpsi-mp2i/")).toBe(
+      "library:/cours/maths-mpsi-mp2i",
+    );
+    expect(libraryCourseId("/cours/maths-mpsi-mp2i/?q=1#bas")).toBe(
+      "library:/cours/maths-mpsi-mp2i",
+    );
+    expect(isLibraryCourseId("library:/cours/maths-mpsi-mp2i")).toBe(true);
+    expect(isLibraryCourseId("course-123")).toBe(false);
+    expect(libraryCoursePathFromId("library:/cours/maths-mpsi-mp2i")).toBe(
+      "/cours/maths-mpsi-mp2i",
+    );
+    expect(libraryCoursePathFromId("library:")).toBeNull();
+    expect(libraryCoursePathFromId("course-123")).toBeNull();
+    expect(normalizeLibraryCoursePath("  /cours/test/  ")).toBe("/cours/test");
+  });
+
+  it("résout les parcours et chapitres statiques depuis leur identifiant ou leur chemin", () => {
+    const courses = getLibraryCourses();
+    const collections = courses.filter((course) => course.kind === "collection");
+    const chapters = courses.filter((course) => course.kind === "chapter");
+
+    expect(collections).toHaveLength(19);
+    expect(chapters).toHaveLength(406);
+    expect(new Set(courses.map((course) => course.id)).size).toBe(courses.length);
+
+    const collection = getLibraryCourse("library:/cours/maths-mpsi-mp2i");
+    expect(collection).toMatchObject({
+      id: "library:/cours/maths-mpsi-mp2i",
+      href: "/cours/maths-mpsi-mp2i",
+      kind: "collection",
+      chaptersCount: 20,
+      logo: "/brand/medil-bimi.svg",
+      subjects: ["Maths"],
+      levels: ["MPSI", "MP2I"],
+    });
+
+    const chapter = getLibraryCourse("/cours/maths-mpsi-mp2i/raisonnement-vocabulaire-ensembliste");
+    expect(chapter).toMatchObject({
+      id: "library:/cours/maths-mpsi-mp2i/raisonnement-vocabulaire-ensembliste",
+      href: "/cours/maths-mpsi-mp2i/raisonnement-vocabulaire-ensembliste",
+      kind: "chapter",
+      title: "Raisonnement et vocabulaire ensembliste",
+      subjects: ["Maths"],
+    });
+
+    expect(getLibraryCourse(" library:/cours/maths-mpsi-mp2i/ ")).toEqual(collection);
+    expect(getLibraryCourse("cours/maths-mpsi-mp2i")).toEqual(collection);
+    expect(getLibraryCourse("/cours/inconnu")).toBeNull();
+    expect(getLibraryCourse("library:")).toBeNull();
   });
 });

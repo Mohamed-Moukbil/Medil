@@ -10,6 +10,7 @@ import {
   informatiqueMp2iChapterPath,
 } from "@/lib/content/informatique-mp2i";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 const PATH = INFORMATIQUE_MP2I_COURSE.path;
 
@@ -76,6 +77,7 @@ export default function InformatiqueMp2iPage() {
               </span>
             </div>
             <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={PATH} />
               <Link className="btn btn--dark" href={informatiqueMp2iChapterPath(firstChapter)}>
                 Commencer le programme <Icon name="arrowRight" />
               </Link>

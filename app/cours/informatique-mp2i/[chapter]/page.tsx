@@ -17,6 +17,7 @@ import { ChapterReferenceExercises } from "@/components/content/chapter-referenc
 import { loadInformatiqueMp2iRichChapter } from "@/lib/content/informatique-mp2i-rich-chapters";
 import { renderRichText } from "@/lib/content/rich-text";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 type ChapterPageProps = {
   params: Promise<{ chapter: string }>;
@@ -112,8 +113,9 @@ export default async function InformatiqueMp2iChapterPage({ params }: ChapterPag
                 <small>semestre</small>
               </span>
             </div>
-            {programmeUrl ? (
-              <div className="maths-course-actions">
+            <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={informatiqueMp2iChapterPath(chapter)} />
+              {programmeUrl ? (
                 <a
                   className="btn btn--outline"
                   href={programmeUrl}
@@ -122,8 +124,8 @@ export default async function InformatiqueMp2iChapterPage({ params }: ChapterPag
                 >
                   Programme officiel <Icon name="arrowUpRight" />
                 </a>
-              </div>
-            ) : null}
+              ) : null}
+            </div>
           </header>
 
           <div className="maths-chapter-objectives">

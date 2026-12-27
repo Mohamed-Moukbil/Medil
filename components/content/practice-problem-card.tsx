@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { SaveButton } from "@/components/save-button";
 import {
   PracticeAlignedCourse,
   PracticeDifficultyBadge,
@@ -12,9 +13,11 @@ import type { PracticeProblem } from "@/lib/content/practice-types";
 export function PracticeProblemCard({
   problem,
   index = 0,
+  initialSaved,
 }: {
   problem: PracticeProblem;
   index?: number;
+  initialSaved?: boolean;
 }) {
   const isPdf = problem.kind === "pdf";
 
@@ -22,7 +25,16 @@ export function PracticeProblemCard({
     <article className="practice-card practice-card--problem reveal" data-problem-id={problem.id}>
       <div className="practice-card-top">
         <PracticeSourceBadge sourceId={problem.source} />
-        <PracticeDifficultyBadge difficulty={problem.difficulty} />
+        <div className="practice-card-top-actions">
+          <PracticeDifficultyBadge difficulty={problem.difficulty} />
+          <SaveButton
+            itemType="problem"
+            itemId={problem.id}
+            title={problem.title}
+            className="icon-button practice-card-save"
+            initialSaved={initialSaved}
+          />
+        </div>
       </div>
 
       <div className="practice-card-heading">

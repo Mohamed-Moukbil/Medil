@@ -7,8 +7,10 @@ import { userSaves } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth/session";
 import { requireDb } from "@/lib/db";
 
+export type SaveItemType = "course" | "exercise" | "problem";
+
 const saveSchema = z.object({
-  itemType: z.enum(["course", "exercise"]),
+  itemType: z.enum(["course", "exercise", "problem"]),
   itemId: z.string().min(1),
   saved: z.boolean(),
 });
@@ -64,7 +66,7 @@ export type SaveStateResult =
 
 /** Server-side read used by the save button to hydrate its state. */
 export async function getSaveState(
-  itemType: "course" | "exercise",
+  itemType: SaveItemType,
   itemId: string,
 ): Promise<SaveStateResult> {
   const user = await getSessionUser();

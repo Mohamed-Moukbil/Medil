@@ -10,6 +10,7 @@ import {
   physiqueChimieMp2iChapterPath,
 } from "@/lib/content/physique-chimie-mp2i";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 const PATH = PHYSIQUE_CHIMIE_MP2I_COURSE.path;
 
@@ -76,6 +77,7 @@ export default function PhysiqueChimieMp2iPage() {
               </span>
             </div>
             <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={PATH} />
               <Link className="btn btn--dark" href={physiqueChimieMp2iChapterPath(firstChapter)}>
                 Commencer le programme <Icon name="arrowRight" />
               </Link>

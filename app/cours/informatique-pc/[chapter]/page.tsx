@@ -15,6 +15,7 @@ import {
 } from "@/lib/content/informatique-pc";
 import { loadInformatiqueMpPsiRichChapter } from "@/lib/content/informatique-mp-psi-rich-chapters";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 type ChapterPageProps = {
   params: Promise<{ chapter: string }>;
@@ -108,6 +109,9 @@ export default async function InformatiquePCChapterPage({ params }: ChapterPageP
                 <strong>S{chapter.semester}</strong>
                 <small>semestre</small>
               </span>
+            </div>
+            <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={informatiquePCChapterPath(chapter)} />
             </div>
           </header>
 

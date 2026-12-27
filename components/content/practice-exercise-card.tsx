@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { SaveButton } from "@/components/save-button";
 import { Tex } from "@/components/tex";
 import {
   PracticeAlignedCourse,
@@ -12,9 +13,11 @@ import type { PracticeExercise } from "@/lib/content/practice-types";
 export function PracticeExerciseCard({
   exercise,
   index = 0,
+  initialSaved,
 }: {
   exercise: PracticeExercise;
   index?: number;
+  initialSaved?: boolean;
 }) {
   const isSheet = exercise.kind === "sheet";
 
@@ -22,7 +25,16 @@ export function PracticeExerciseCard({
     <article className="practice-card practice-card--exercise reveal" data-exercise-id={exercise.id}>
       <div className="practice-card-top">
         <PracticeSourceBadge sourceId={exercise.source} />
-        <PracticeDifficultyBadge difficulty={exercise.difficulty} />
+        <div className="practice-card-top-actions">
+          <PracticeDifficultyBadge difficulty={exercise.difficulty} />
+          <SaveButton
+            itemType="exercise"
+            itemId={exercise.id}
+            title={exercise.title}
+            className="icon-button practice-card-save"
+            initialSaved={initialSaved}
+          />
+        </div>
       </div>
 
       <div className="practice-card-heading">

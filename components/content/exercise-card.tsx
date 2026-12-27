@@ -6,7 +6,15 @@ import { Tex } from "@/components/tex";
 import { StarRow } from "@/components/content/stars";
 import type { Exercise } from "@/lib/content/types";
 
-export function ExerciseCard({ exercise, index = 0 }: { exercise: Exercise; index?: number }) {
+export function ExerciseCard({
+  exercise,
+  index = 0,
+  initialSaved,
+}: {
+  exercise: Exercise;
+  index?: number;
+  initialSaved?: boolean;
+}) {
   return (
     <article
       className="exercise-card reveal"
@@ -27,6 +35,7 @@ export function ExerciseCard({ exercise, index = 0 }: { exercise: Exercise; inde
           itemId={exercise.id}
           title={exercise.title}
           className="icon-button"
+          initialSaved={initialSaved}
         />
       </div>
       <div className="exercise-heading">

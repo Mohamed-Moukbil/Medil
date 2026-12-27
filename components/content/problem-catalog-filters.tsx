@@ -75,6 +75,7 @@ export function ProblemCatalogFiltersBar({
     value: source.id,
     label: source.name,
     count: facetCounts.bySource[source.id] ?? 0,
+    icon: source.icon ?? undefined,
     mark: source.mark,
     tone: source.tone,
   }));

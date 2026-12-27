@@ -18,6 +18,7 @@ import { ChapterReferenceExercises } from "@/components/content/chapter-referenc
 import { loadPhysiqueRichChapter } from "@/lib/content/physique-rich-chapters";
 import { renderRichText } from "@/lib/content/rich-text";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 type ChapterPageProps = {
   params: Promise<{ chapter: string }>;
@@ -126,8 +127,9 @@ export default async function PhysiqueChimieChapterPage({ params }: ChapterPageP
                 <small>semestre</small>
               </span>
             </div>
-            {programmeUrl ? (
-              <div className="maths-course-actions">
+            <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={physiqueChimieChapterPath(chapter)} />
+              {programmeUrl ? (
                 <a
                   className="btn btn--outline"
                   href={programmeUrl}
@@ -136,8 +138,8 @@ export default async function PhysiqueChimieChapterPage({ params }: ChapterPageP
                 >
                   Programme officiel <Icon name="arrowUpRight" />
                 </a>
-              </div>
-            ) : null}
+              ) : null}
+            </div>
           </header>
 
           <div className="maths-chapter-objectives">

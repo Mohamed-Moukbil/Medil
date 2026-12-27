@@ -5,6 +5,7 @@ export type FilterChoice = {
   label: string;
   count: number;
   logo?: string;
+  icon?: string;
   mark?: string;
   tone?: "lime" | "sky" | "peach" | "butter" | "mint" | "lilac";
 };
@@ -77,6 +78,11 @@ export function FilterChoiceGroup({
                 <span className="paper-filter-choice-logo" aria-hidden="true">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={choice.logo} alt="" decoding="async" />
+                </span>
+              ) : choice.icon ? (
+                <span className="paper-filter-choice-icon" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={choice.icon} alt="" decoding="async" />
                 </span>
               ) : choice.mark ? (
                 <span

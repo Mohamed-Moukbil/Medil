@@ -3,15 +3,22 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
-import { getSaveState, toggleSave } from "@/lib/personal/actions";
+import { getSaveState, toggleSave, type SaveItemType } from "@/lib/personal/actions";
 import { useAuthModal } from "@/components/auth/auth-modal-provider";
 
+const ITEM_LABELS: Record<SaveItemType, string> = {
+  course: "le cours",
+  exercise: "l’exercice",
+  problem: "le problème",
+};
+
 type SaveButtonProps = {
-  itemType: "course" | "exercise";
+  itemType: SaveItemType;
   itemId: string;
   title: string;
   className?: string;
   initialSaved?: boolean;
+  showLabel?: boolean;
 };
 
 export function SaveButton({
@@ -20,6 +27,7 @@ export function SaveButton({
   title,
   className = "icon-button",
   initialSaved,
+  showLabel = false,
 }: SaveButtonProps) {
   const router = useRouter();
   const [saved, setSaved] = useState(initialSaved ?? false);
@@ -66,12 +74,13 @@ export function SaveButton({
     <button
       className={`${className}${saved ? " is-saved" : ""}`}
       type="button"
-      aria-label={`${saved ? "Retirer" : "Enregistrer"} ${itemType === "course" ? "le cours" : "l’exercice"} ${title}`}
+      aria-label={`${saved ? "Retirer" : "Enregistrer"} ${ITEM_LABELS[itemType]} ${title}`}
       aria-pressed={saved}
       onClick={onClick}
       disabled={pending || !ready}
     >
       <Icon name="bookmark" />
+      {showLabel ? <span>{saved ? "Sauvegardé" : "Sauvegarder"}</span> : null}
     </button>
   );
 }

@@ -753,7 +753,7 @@ export const COURSE_SOURCES: readonly CourseSource[] = [
     teacher: "Cours Medil & programmes officiels",
     mark: "M",
     tone: "lime",
-    logo: null,
+    logo: "/brand/medil-bimi.svg",
     levelLabel: "Sup → Spé",
     subjects: COURSE_SUBJECTS,
     levels: COURSE_LEVELS,
@@ -1029,4 +1029,159 @@ export function countFilteredChapters(filters: CourseFilters) {
 /** Comptes par source, matière et niveau, calculés sans la facette comptée. */
 export function courseFacetCounts(filters: CourseFilters) {
   return computeCourseFacetCounts(getCourseFilterItems(), filters);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Sauvegarde des pages de cours statiques                                    */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Les pages de cours statiques (`/cours/<parcours>[/<chapitre>]`) ne viennent
+ * pas de la base éditoriale. Leur identifiant de sauvegarde est préfixé pour
+ * ne jamais entrer en collision avec les identifiants des cours stockés.
+ */
+export const LIBRARY_COURSE_ID_PREFIX = "library:";
+
+export function normalizeLibraryCoursePath(path: string) {
+  const trimmed = path.trim();
+  const withoutQuery = trimmed.split(/[?#]/, 1)[0] ?? "";
+  const rooted = withoutQuery.startsWith("/") ? withoutQuery : `/${withoutQuery}`;
+  return rooted.length > 1 ? rooted.replace(/\/+$/, "") : rooted;
+}
+
+export function libraryCourseId(path: string) {
+  return `${LIBRARY_COURSE_ID_PREFIX}${normalizeLibraryCoursePath(path)}`;
+}
+
+export function isLibraryCourseId(value: string) {
+  return value.startsWith(LIBRARY_COURSE_ID_PREFIX);
+}
+
+export function libraryCoursePathFromId(value: string) {
+  if (!isLibraryCourseId(value)) return null;
+  const path = value.slice(LIBRARY_COURSE_ID_PREFIX.length).trim();
+  return path ? normalizeLibraryCoursePath(path) : null;
+}
+
+export type LibraryCourse = {
+  id: string;
+  href: string;
+  kind: "collection" | "chapter";
+  title: string;
+  /** Source ou parcours parent, affiché en contexte sur la carte. */
+  context: string;
+  description: string;
+  sourceId: CourseSourceId;
+  sourceName: string;
+  sourceSchool: string;
+  mark: string;
+  tone: CourseSource["tone"];
+  logo: string | null;
+  subjects: readonly CourseSubject[];
+  levels: readonly CourseLevel[];
+  eyebrow: string | null;
+  chaptersCount: number | null;
+};
+
+function uniqueValues<T>(values: readonly T[]) {
+  return [...new Set(values)];
+}
+
+function libraryCourseFromCollection(
+  source: CourseSource,
+  collection: CourseCollection,
+): LibraryCourse {
+  const href = normalizeLibraryCoursePath(collection.href ?? "");
+  const subjects = uniqueValues(
+    collection.chapters.flatMap((chapter) => chapter.subjects ?? source.subjects),
+  );
+  const levels = uniqueValues(
+    collection.chapters.flatMap((chapter) => chapter.levels ?? source.levels),
+  );
+
+  return {
+    id: libraryCourseId(href),
+    href,
+    kind: "collection",
+    title: collection.title,
+    context: source.name,
+    description: source.description,
+    sourceId: source.id,
+    sourceName: source.name,
+    sourceSchool: source.school,
+    mark: source.mark,
+    tone: source.tone,
+    logo: source.logo,
+    subjects,
+    levels,
+    eyebrow: `${collection.chapters.length} chapitre${collection.chapters.length === 1 ? "" : "s"}`,
+    chaptersCount: collection.chapters.length,
+  };
+}
+
+function libraryCourseFromChapter(
+  source: CourseSource,
+  collection: CourseCollection,
+  chapter: CourseChapter,
+  href: string,
+): LibraryCourse {
+  const subjects = chapter.subjects ?? source.subjects;
+  const levels = chapter.levels ?? source.levels;
+
+  return {
+    id: libraryCourseId(href),
+    href,
+    kind: "chapter",
+    title: chapter.title,
+    context: collection.title,
+    description: chapter.subtitle ?? chapter.eyebrow,
+    sourceId: source.id,
+    sourceName: source.name,
+    sourceSchool: source.school,
+    mark: source.mark,
+    tone: source.tone,
+    logo: source.logo,
+    subjects,
+    levels,
+    eyebrow: chapter.eyebrow,
+    chaptersCount: null,
+  };
+}
+
+const LIBRARY_COURSES_BY_PATH = (() => {
+  const index = new Map<string, LibraryCourse>();
+
+  for (const source of COURSE_SOURCES) {
+    for (const collection of source.collections) {
+      if (collection.href) {
+        const entry = libraryCourseFromCollection(source, collection);
+        index.set(entry.href, entry);
+      }
+
+      for (const chapter of collection.chapters) {
+        const courseDocument = chapter.documents.find((document) => document.kind === "course");
+        if (!courseDocument) continue;
+        const href = normalizeLibraryCoursePath(courseDocument.url);
+        const entry = libraryCourseFromChapter(source, collection, chapter, href);
+        index.set(href, entry);
+      }
+    }
+  }
+
+  return index;
+})();
+
+/** Retrouve un cours ou chapitre statique depuis son identifiant ou son chemin. */
+export function getLibraryCourse(reference: string): LibraryCourse | null {
+  const trimmed = reference.trim();
+  const path = isLibraryCourseId(trimmed)
+    ? libraryCoursePathFromId(trimmed)
+    : normalizeLibraryCoursePath(trimmed);
+  if (!path) return null;
+  return LIBRARY_COURSES_BY_PATH.get(path) ?? null;
+}
+
+/** Toutes les pages de cours statiques sauvegardables (parcours et chapitres). */
+export function getLibraryCourses(): LibraryCourse[] {
+  return [...LIBRARY_COURSES_BY_PATH.values()];
 }

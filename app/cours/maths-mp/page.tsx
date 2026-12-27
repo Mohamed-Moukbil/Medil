@@ -9,6 +9,7 @@ import {
   mathsMpChapterPath,
 } from "@/lib/content/maths-mp";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 const PATH = MATHS_MP_COURSE.path;
 
@@ -75,6 +76,7 @@ export default function MathsMpPage() {
               </span>
             </div>
             <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={PATH} />
               <Link className="btn btn--dark" href={mathsMpChapterPath(firstChapter)}>
                 Commencer le cours <Icon name="arrowRight" />
               </Link>

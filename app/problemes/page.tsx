@@ -24,6 +24,7 @@ import {
   type PracticeSourceId,
 } from "@/lib/content/practice-types";
 import { TROESCH_PROBLEM_COUNT, TROESCH_SOURCE_PAGE_URL } from "@/lib/content/troesch-problems";
+import { getSavedItemIds } from "@/lib/personal/saved-ids";
 import { buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -50,6 +51,7 @@ function QuickChip({
   active,
   mark,
   tone,
+  icon,
 }: {
   href: string;
   label: string;
@@ -57,13 +59,19 @@ function QuickChip({
   active: boolean;
   mark?: string;
   tone?: string;
+  icon?: string | null;
 }) {
   return (
     <Link
       className={`practice-quick-chip ${active ? "is-active" : ""} ${count === 0 && !active ? "is-zero" : ""}`}
       href={href}
     >
-      {mark ? (
+      {icon ? (
+        <span className="practice-quick-mark practice-quick-mark--icon" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={icon} alt="" decoding="async" />
+        </span>
+      ) : mark ? (
         <span className={`practice-quick-mark practice-quick-mark--${tone}`} aria-hidden="true">
           {mark}
         </span>
@@ -88,6 +96,7 @@ export default async function ProblemesPage({
   const items = getPracticeProblemFilterItems();
   const problems = getFilteredPracticeProblems(filters);
   const facetCounts = computeProblemCatalogFacetCounts(items, filters);
+  const savedProblemIds = new Set(await getSavedItemIds("problem"));
 
   const quickSourceHref = (source: PracticeSourceId) =>
     problemCatalogFilterHref({ ...filters, sources: nextSingle(filters.sources, source) });
@@ -178,6 +187,7 @@ export default async function ProblemesPage({
                     active={filters.sources.includes(source.id)}
                     mark={source.mark}
                     tone={source.tone}
+                    icon={source.icon}
                   />
                 ))}
               </div>
@@ -213,8 +223,20 @@ export default async function ProblemesPage({
 
           {filteredSource ? (
             <div className="practice-source-note reveal">
-              <span className={`practice-source-mark practice-source-mark--${filteredSource.tone}`}>
-                {filteredSource.mark}
+              <span
+                className={`practice-source-mark${
+                  filteredSource.icon
+                    ? " practice-source-mark--icon"
+                    : ` practice-source-mark--${filteredSource.tone}`
+                }`}
+                aria-hidden="true"
+              >
+                {filteredSource.icon ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={filteredSource.icon} alt="" decoding="async" />
+                ) : (
+                  filteredSource.mark
+                )}
               </span>
               <p>
                 <strong>{filteredSource.name}.</strong> {filteredSource.description}{" "}
@@ -234,6 +256,7 @@ export default async function ProblemesPage({
           <PracticeProblemLibrary
             problems={problems}
             selectedLevels={filters.levels}
+            savedIds={savedProblemIds}
             emptyHref={problemCatalogFilterHref({
               sources: [],
               subjects: [],

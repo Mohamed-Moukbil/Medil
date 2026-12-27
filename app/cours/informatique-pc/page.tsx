@@ -10,6 +10,7 @@ import {
   informatiquePCChapterPath,
 } from "@/lib/content/informatique-pc";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 const PATH = INFORMATIQUE_PC_COURSE.path;
 
@@ -76,6 +77,7 @@ export default function InformatiquePCPage() {
               </span>
             </div>
             <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={PATH} />
               <Link className="btn btn--dark" href={informatiquePCChapterPath(firstChapter)}>
                 Commencer le cours <Icon name="arrowRight" />
               </Link>

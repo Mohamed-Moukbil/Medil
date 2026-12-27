@@ -15,7 +15,7 @@ export const userSaves = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    itemType: text("item_type", { enum: ["course", "exercise"] }).notNull(),
+    itemType: text("item_type", { enum: ["course", "exercise", "problem"] }).notNull(),
     itemId: text("item_id").notNull(),
     createdAt: createdAtColumn(),
   },
@@ -25,7 +25,7 @@ export const userSaves = sqliteTable(
       name: "user_saves_pk",
     }),
     index("user_saves_user_idx").on(table.userId),
-    check("user_saves_item_type_check", sql`${table.itemType} in ('course', 'exercise')`),
+    check("user_saves_item_type_check", sql`${table.itemType} in ('course', 'exercise', 'problem')`),
   ],
 );
 

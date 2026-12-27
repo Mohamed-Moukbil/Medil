@@ -5,6 +5,7 @@ import {
   getResourceCategory,
   type ResourceCategoryId,
 } from "@/lib/content/resource-filter-state";
+import { getResourceIcon } from "@/lib/content/resource-icons";
 import type { Resource } from "@/lib/content/resource-library";
 
 const CATEGORY_ICONS: Record<ResourceCategoryId, IconName> = {
@@ -29,6 +30,7 @@ export function ResourceCard({ resource }: { resource: Resource }) {
       description: "",
       tone: "lime" as const,
     };
+  const icon = getResourceIcon(resource.domain);
 
   return (
     <article
@@ -39,10 +41,17 @@ export function ResourceCard({ resource }: { resource: Resource }) {
     >
       <div className="resource-card-top">
         <span
-          className={`resource-card-mark resource-card-mark--${category.tone}`}
+          className={`resource-card-mark resource-card-mark--${category.tone}${
+            icon ? " resource-card-mark--icon" : ""
+          }`}
           aria-hidden="true"
         >
-          <Icon name={CATEGORY_ICONS[resource.category]} />
+          {icon ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={icon} alt="" decoding="async" />
+          ) : (
+            <Icon name={CATEGORY_ICONS[resource.category]} />
+          )}
         </span>
         <span className="resource-card-category">{category.label}</span>
         {resource.featured ? (
@@ -74,7 +83,12 @@ export function ResourceCard({ resource }: { resource: Resource }) {
 
       <div className="resource-card-foot">
         <span className="resource-domain">
-          <Icon name="link" />
+          {icon ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="resource-domain-icon" src={icon} alt="" decoding="async" />
+          ) : (
+            <Icon name="link" />
+          )}
           {resource.domain}
         </span>
         <span className="resource-card-meta">

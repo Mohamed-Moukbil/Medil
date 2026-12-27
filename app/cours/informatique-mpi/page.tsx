@@ -10,6 +10,7 @@ import {
   informatiqueMPIChapterPath,
 } from "@/lib/content/informatique-mpi";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 const PATH = INFORMATIQUE_MPI_COURSE.path;
 
@@ -76,6 +77,7 @@ export default function InformatiqueMPIPage() {
               </span>
             </div>
             <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={PATH} />
               <Link className="btn btn--dark" href={informatiqueMPIChapterPath(firstChapter)}>
                 Commencer le cours <Icon name="arrowRight" />
               </Link>

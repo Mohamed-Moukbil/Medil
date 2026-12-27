@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
+import { SaveButton } from "@/components/save-button";
 import { Tex } from "@/components/tex";
 import { StarRow } from "@/components/content/stars";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -97,6 +98,15 @@ function PracticeExerciseDetail({ exercise }: { exercise: PracticeExercise }) {
                   <Icon name="user" /> {exercise.origin}
                 </span>
               ) : null}
+            </div>
+            <div className="practice-detail-actions">
+              <SaveButton
+                itemType="exercise"
+                itemId={exercise.id}
+                title={exercise.title}
+                className="btn btn--ghost"
+                showLabel
+              />
             </div>
           </div>
         </div>
@@ -335,6 +345,15 @@ export default async function ExerciseDetailPage({
               <span className="hero-meta-pill">
                 <Icon name="clock" /> {exercise.minutes ?? "—"} min
               </span>
+            </div>
+            <div className="practice-detail-actions">
+              <SaveButton
+                itemType="exercise"
+                itemId={exercise.id}
+                title={exercise.title}
+                className="btn btn--ghost"
+                showLabel
+              />
             </div>
           </div>
         </div>

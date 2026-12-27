@@ -9,6 +9,7 @@ import {
   mathsPsiChapterPath,
 } from "@/lib/content/maths-psi";
 import { breadcrumbJsonLd, buildMetadata, learningResourceJsonLd, toPlainText } from "@/lib/seo";
+import { CourseLibrarySaveButton } from "@/components/content/course-library-save-button";
 
 const PATH = MATHS_PSI_COURSE.path;
 
@@ -75,6 +76,7 @@ export default function MathsPsiPage() {
               </span>
             </div>
             <div className="maths-course-actions">
+              <CourseLibrarySaveButton path={PATH} />
               <Link className="btn btn--dark" href={mathsPsiChapterPath(firstChapter)}>
                 Commencer le cours <Icon name="arrowRight" />
               </Link>

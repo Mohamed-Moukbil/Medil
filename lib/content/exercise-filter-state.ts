@@ -26,11 +26,24 @@ export type ExerciseSource = {
   name: string;
   mark: string;
   tone: "lime" | "sky" | "peach";
+  icon: string | null;
 };
 
 export const EXERCISE_SOURCES: readonly ExerciseSource[] = [
-  { id: "medil", name: "Medil", mark: "M", tone: "peach" },
-  { id: "henri-iv", name: "Henri-IV", mark: "H", tone: "lime" },
+  {
+    id: "medil",
+    name: "Medil",
+    mark: "M",
+    tone: "peach",
+    icon: "/brand/medil-bimi.svg",
+  },
+  {
+    id: "henri-iv",
+    name: "Henri-IV",
+    mark: "H",
+    tone: "lime",
+    icon: "/resources/icons/christophebertault.fr.png",
+  },
 ];
 
 export function getExerciseSource(id: ExerciseSourceId) {
