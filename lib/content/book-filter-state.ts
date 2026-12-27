@@ -75,25 +75,40 @@ export type BookFilterItem = {
   kind: BookKind;
   subject: BookSubject;
   levels: readonly BookLevel[];
+  search?: string;
 };
 
 export type BookFilters = {
   kinds: BookKind[];
   subjects: BookSubject[];
   levels: BookLevel[];
+  q: string;
 };
 
 export const EMPTY_BOOK_FILTERS: BookFilters = {
   kinds: [],
   subjects: [],
   levels: [],
+  q: "",
 };
+
+export function normalizeBookSearch(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
 
 export function matchesBookFilterItem(item: BookFilterItem, filters: BookFilters) {
   if (filters.kinds.length > 0 && !filters.kinds.includes(item.kind)) return false;
   if (filters.subjects.length > 0 && !filters.subjects.includes(item.subject)) return false;
   if (filters.levels.length > 0 && !filters.levels.some((level) => item.levels.includes(level))) {
     return false;
+  }
+  if (filters.q) {
+    const query = normalizeBookSearch(filters.q);
+    if (query && !(item.search ?? "").includes(query)) return false;
   }
   return true;
 }
@@ -117,11 +132,13 @@ export function parseBookFilters(
   const kinds = paramValues(params.kind);
   const subjects = paramValues(params.subject);
   const levels = paramValues(params.level);
+  const qValue = Array.isArray(params.q) ? params.q[0] : params.q;
 
   return {
     kinds: BOOK_KIND_IDS.filter((kind) => kinds.includes(kind)),
     subjects: BOOK_SUBJECTS.filter((subject) => subjects.includes(subject)),
     levels: BOOK_LEVELS.filter((level) => levels.some((value) => foldLevel(value) === level)),
+    q: qValue?.trim() ?? "",
   };
 }
 
@@ -137,6 +154,7 @@ export function bookFilterHref(filters: BookFilters) {
 
   const levels = BOOK_LEVELS.filter((level) => filters.levels.includes(level));
   if (levels.length > 0) params.set("level", levels.join(","));
+  if (filters.q) params.set("q", filters.q);
 
   const query = params.toString();
   return query ? `/bibliotheque?${query}` : "/bibliotheque";
@@ -146,7 +164,8 @@ export function countActiveBookFilters(filters: BookFilters) {
   return (
     new Set(filters.kinds).size +
     new Set(filters.subjects).size +
-    new Set(filters.levels).size
+    new Set(filters.levels).size +
+    (filters.q ? 1 : 0)
   );
 }
 

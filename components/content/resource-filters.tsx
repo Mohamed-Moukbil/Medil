@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { CatalogToolbarSearch } from "./catalog-toolbar-search";
 import { ResourceFilterDialog } from "./resource-filter-dialog";
 import {
   countActiveResourceFilters,
@@ -24,6 +25,15 @@ type ResourceFiltersBarProps = {
  */
 export function ResourceFiltersBar({ filters, items, resourceCount }: ResourceFiltersBarProps) {
   const chips = [
+    ...(filters.q
+      ? [
+          {
+            key: "search",
+            label: `Recherche : « ${filters.q} »`,
+            href: resourceFilterHref({ ...filters, q: "" }),
+          },
+        ]
+      : []),
     ...filters.categories.map((categoryId) => ({
       key: `category-${categoryId}`,
       label: getResourceCategory(categoryId)?.label ?? categoryId,
@@ -51,12 +61,27 @@ export function ResourceFiltersBar({ filters, items, resourceCount }: ResourceFi
   ];
 
   const hasFilters = countActiveResourceFilters(filters) > 0;
+  const hiddenInputs = [
+    filters.categories.length > 0 ? { name: "category", value: filters.categories.join(",") } : null,
+    filters.subjects.length > 0 ? { name: "subject", value: filters.subjects.join(",") } : null,
+    filters.levels.length > 0 ? { name: "level", value: filters.levels.join(",") } : null,
+  ].filter((input): input is { name: string; value: string } => input !== null);
 
   return (
     <div className="paper-toolbar-wrap sticky-toolbar">
       <div className="paper-toolbar">
         <div className="paper-toolbar-main">
           <ResourceFilterDialog items={items} initialFilters={filters} />
+
+          <CatalogToolbarSearch
+            id="resource-catalog-search"
+            action="/ressources"
+            query={filters.q}
+            placeholder="Rechercher une ressource, un outil…"
+            ariaLabel="Rechercher une ressource"
+            clearHref={resourceFilterHref({ ...filters, q: "" })}
+            hiddenInputs={hiddenInputs}
+          />
 
           <div className="paper-active-filters" role="group" aria-label="Filtres actifs">
             {chips.length === 0 ? (

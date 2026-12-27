@@ -287,6 +287,20 @@ export function toBookFilterItem(book: Book): BookFilterItem {
     kind: book.kind,
     subject: book.subject,
     levels: book.levels,
+    search: [
+      book.title,
+      book.subtitle ?? "",
+      book.author ?? "",
+      book.description ?? "",
+      ...(book.topics ?? []),
+      book.subject,
+      book.kind,
+      book.provider === "local" ? book.filename : "",
+    ]
+      .join(" ")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, ""),
   };
 }
 

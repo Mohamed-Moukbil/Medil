@@ -145,6 +145,7 @@ describe("filtres de ressources", () => {
       categories: ["fiches", "liens"],
       subjects: ["Maths", "Informatique"],
       levels: ["MPSI", "MP", "PSI"],
+      q: "",
     });
     expect(resourceFilterHref(filters)).toBe(
       "/ressources?category=fiches%2Cliens&subject=Maths%2CInformatique&level=MPSI%2CMP%2CPSI",
@@ -164,6 +165,7 @@ describe("filtres de ressources", () => {
       categories: ["fiches"],
       subjects: ["Physique"],
       levels: ["PCSI", "MP"],
+      q: "",
     });
   });
 
@@ -174,6 +176,7 @@ describe("filtres de ressources", () => {
       categories: ["liens"],
       subjects: [],
       levels: [],
+      q: "",
     });
     expect(liens.length).toBeGreaterThan(0);
     expect(liens.every((resource) => resource.category === "liens")).toBe(true);
@@ -182,6 +185,7 @@ describe("filtres de ressources", () => {
       categories: [],
       subjects: ["Maths", "Informatique"],
       levels: [],
+      q: "",
     });
     expect(mathsOrInfo.length).toBeGreaterThan(liens.length);
     expect(
@@ -195,6 +199,7 @@ describe("filtres de ressources", () => {
       categories: ["fiches", "outils"],
       subjects: ["Informatique"],
       levels: ["MPSI"],
+      q: "",
     });
     expect(infoMpsi.length).toBeGreaterThan(0);
     expect(
@@ -211,8 +216,14 @@ describe("filtres de ressources", () => {
         categories: ["liens"],
         subjects: [],
         levels: [],
+        q: "",
       }),
     ).toBe(false);
+
+    const searched = getFilteredResources({ ...EMPTY_RESOURCE_FILTERS, q: "bibmath" });
+    expect(searched.length).toBeGreaterThan(0);
+    expect(searched.length).toBeLessThan(RESOURCE_COUNT);
+    expect(getFilteredResources({ ...EMPTY_RESOURCE_FILTERS, q: "terme-introuvable-xyz" })).toEqual([]);
   });
 
   it("calcule les facettes en retirant la facette comptée", () => {
@@ -221,6 +232,7 @@ describe("filtres de ressources", () => {
       categories: ["liens" as const],
       subjects: ["Maths" as const],
       levels: [],
+      q: "",
     };
     const counts = computeResourceFacetCounts(items, filters);
 
@@ -249,6 +261,7 @@ describe("filtres de ressources", () => {
         categories: ["liens", "liens"],
         subjects: ["Maths"],
         levels: ["MPSI", "MP", "MPSI"],
+        q: "",
       }),
     ).toBe(4);
   });

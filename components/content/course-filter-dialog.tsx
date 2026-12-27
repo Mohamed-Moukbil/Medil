@@ -88,19 +88,28 @@ export function CourseFilterDialog({
     [isControlled, onOpenChange],
   );
 
-  const triggerCount = countActiveCourseFilters(initialFilters);
+  const triggerCount = countActiveCourseFilters({
+    ...initialFilters,
+    q: hideSourceFilter ? "" : initialFilters.q,
+  });
   const draftCount = countActiveCourseFilters(draft);
   // Source verrouillée : « Tout effacer » ne retire que matière et filière.
   const clearableCount = hideSourceFilter
-    ? new Set(draft.subjects).size + new Set(draft.levels).size
+    ? new Set(draft.subjects).size + new Set(draft.levels).size + (draft.q ? 1 : 0)
     : draftCount;
 
   const resultCount = useMemo(
-    () => items.filter((item) => matchesCourseFilterItem(item, draft)).length,
-    [items, draft],
+    () =>
+      items.filter((item) =>
+        matchesCourseFilterItem(item, { ...draft, q: hideSourceFilter ? "" : draft.q }),
+      ).length,
+    [items, draft, hideSourceFilter],
   );
 
-  const facetCounts = useMemo(() => computeCourseFacetCounts(items, draft), [items, draft]);
+  const facetCounts = useMemo(
+    () => computeCourseFacetCounts(items, { ...draft, q: hideSourceFilter ? "" : draft.q }),
+    [items, draft, hideSourceFilter],
+  );
 
   const normalizedQuery = normalizeFilterText(filterQuery);
 
@@ -154,7 +163,7 @@ export function CourseFilterDialog({
     visibleLevels.length === 0;
 
   const openPanel = () => {
-    setDraft(initialFilters);
+    setDraft({ ...initialFilters, q: hideSourceFilter ? "" : initialFilters.q });
     setFilterQuery("");
     setOpen(true);
   };
@@ -162,18 +171,19 @@ export function CourseFilterDialog({
   const closePanel = () => setOpen(false);
 
   const applyFilters = () => {
-    const href = courseFilterHref(draft);
+    const nextFilters = hideSourceFilter ? { ...draft, q: initialFilters.q } : draft;
+    const href = courseFilterHref(nextFilters);
     setOpen(false);
     if (href !== courseFilterHref(initialFilters)) router.push(href);
   };
 
   useEffect(() => {
     if (isOpen && !wasOpen.current) {
-      setDraft(initialFilters);
+      setDraft({ ...initialFilters, q: hideSourceFilter ? "" : initialFilters.q });
       setFilterQuery("");
     }
     wasOpen.current = isOpen;
-  }, [initialFilters, isOpen]);
+  }, [hideSourceFilter, initialFilters, isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;

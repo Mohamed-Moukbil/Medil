@@ -40,19 +40,30 @@ export type CourseFilters = {
   sources: CourseSourceId[];
   subjects: CourseSubject[];
   levels: CourseLevel[];
+  q: string;
 };
 
 export const EMPTY_COURSE_FILTERS: CourseFilters = {
   sources: [],
   subjects: [],
   levels: [],
+  q: "",
 };
+
+export function normalizeCourseSearch(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
 
 /** Chapitre réduit à ce qui compte pour le filtrage et les compteurs. */
 export type CourseFilterItem = {
   source: CourseSourceId;
   subjects: readonly CourseSubject[];
   levels: readonly CourseLevel[];
+  search?: string;
 };
 
 export function matchesCourseFilterItem(item: CourseFilterItem, filters: CourseFilters) {
@@ -65,6 +76,10 @@ export function matchesCourseFilterItem(item: CourseFilterItem, filters: CourseF
   }
   if (filters.levels.length > 0 && !filters.levels.some((level) => item.levels.includes(level))) {
     return false;
+  }
+  if (filters.q) {
+    const query = normalizeCourseSearch(filters.q);
+    if (query && !(item.search ?? "").includes(query)) return false;
   }
   return true;
 }
@@ -95,6 +110,7 @@ export function parseCourseFilters(
   const sources = [...paramValues(params.source), ...paramValues(params.provider)];
   const subjects = paramValues(params.subject);
   const levels = paramValues(params.level);
+  const qValue = Array.isArray(params.q) ? params.q[0] : params.q;
 
   return {
     sources: COURSE_SOURCE_IDS.filter((source) => sources.includes(source)),
@@ -102,6 +118,7 @@ export function parseCourseFilters(
     levels: COURSE_LEVELS.filter((level) =>
       levels.some((value) => foldCourseLevel(value) === level),
     ),
+    q: qValue?.trim() ?? "",
   };
 }
 
@@ -117,6 +134,7 @@ export function courseFilterHref(filters: CourseFilters) {
 
   const levels = COURSE_LEVELS.filter((level) => filters.levels.includes(level));
   if (levels.length > 0) params.set("level", levels.join(","));
+  if (filters.q) params.set("q", filters.q);
 
   const query = params.toString();
   return query ? `/cours?${query}` : "/cours";
@@ -124,7 +142,10 @@ export function courseFilterHref(filters: CourseFilters) {
 
 export function countActiveCourseFilters(filters: CourseFilters) {
   return (
-    new Set(filters.sources).size + new Set(filters.subjects).size + new Set(filters.levels).size
+    new Set(filters.sources).size +
+    new Set(filters.subjects).size +
+    new Set(filters.levels).size +
+    (filters.q ? 1 : 0)
   );
 }
 

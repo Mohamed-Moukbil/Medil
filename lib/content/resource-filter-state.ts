@@ -80,19 +80,30 @@ export type ResourceFilterItem = {
   category: ResourceCategoryId;
   subjects: readonly ResourceSubject[];
   levels: readonly ResourceLevel[];
+  search?: string;
 };
 
 export type ResourceFilters = {
   categories: ResourceCategoryId[];
   subjects: ResourceSubject[];
   levels: ResourceLevel[];
+  q: string;
 };
 
 export const EMPTY_RESOURCE_FILTERS: ResourceFilters = {
   categories: [],
   subjects: [],
   levels: [],
+  q: "",
 };
+
+export function normalizeResourceSearch(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
 
 export function matchesResourceFilterItem(
   item: ResourceFilterItem,
@@ -109,6 +120,10 @@ export function matchesResourceFilterItem(
   }
   if (filters.levels.length > 0 && !filters.levels.some((level) => item.levels.includes(level))) {
     return false;
+  }
+  if (filters.q) {
+    const query = normalizeResourceSearch(filters.q);
+    if (query && !(item.search ?? "").includes(query)) return false;
   }
   return true;
 }
@@ -132,6 +147,7 @@ export function parseResourceFilters(
   const categories = paramValues(params.category);
   const subjects = paramValues(params.subject);
   const levels = paramValues(params.level);
+  const qValue = Array.isArray(params.q) ? params.q[0] : params.q;
 
   return {
     categories: RESOURCE_CATEGORY_IDS.filter((category) => categories.includes(category)),
@@ -139,6 +155,7 @@ export function parseResourceFilters(
     levels: RESOURCE_LEVELS.filter((level) =>
       levels.some((value) => foldLevel(value) === level),
     ),
+    q: qValue?.trim() ?? "",
   };
 }
 
@@ -156,6 +173,7 @@ export function resourceFilterHref(filters: ResourceFilters) {
 
   const levels = RESOURCE_LEVELS.filter((level) => filters.levels.includes(level));
   if (levels.length > 0) params.set("level", levels.join(","));
+  if (filters.q) params.set("q", filters.q);
 
   const query = params.toString();
   return query ? `/ressources?${query}` : "/ressources";
@@ -165,7 +183,8 @@ export function countActiveResourceFilters(filters: ResourceFilters) {
   return (
     new Set(filters.categories).size +
     new Set(filters.subjects).size +
-    new Set(filters.levels).size
+    new Set(filters.levels).size +
+    (filters.q ? 1 : 0)
   );
 }
 

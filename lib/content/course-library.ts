@@ -940,11 +940,28 @@ export function getCourseSourceCoursePath(sourceId: CourseSourceId) {
   return `/cours/${sourceId}`;
 }
 
-function chapterFilterItem(source: CourseSource, chapter: CourseChapter): CourseFilterItem {
+function chapterFilterItem(
+  source: CourseSource,
+  collection: CourseCollection,
+  chapter: CourseChapter,
+): CourseFilterItem {
   return {
     source: source.id,
     subjects: chapter.subjects ?? source.subjects,
     levels: chapter.levels ?? source.levels,
+    search: [
+      source.name,
+      source.school,
+      collection.title,
+      chapter.title,
+      chapter.subtitle ?? "",
+      chapter.eyebrow,
+      ...chapter.documents.map((document) => document.label),
+    ]
+      .join(" ")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, ""),
   };
 }
 
@@ -952,7 +969,7 @@ function chapterFilterItem(source: CourseSource, chapter: CourseChapter): Course
 export function getCourseFilterItems(): CourseFilterItem[] {
   return COURSE_PUBLISHED_SOURCES.flatMap((source) =>
     source.collections.flatMap((collection) =>
-      collection.chapters.map((chapter) => chapterFilterItem(source, chapter)),
+      collection.chapters.map((chapter) => chapterFilterItem(source, collection, chapter)),
     ),
   );
 }
@@ -992,6 +1009,7 @@ export function courseSourceHref(filters: CourseFilters, sourceId: CourseSourceI
     sources: [sourceId],
     subjects: filters.subjects.filter((subject) => source.subjects.includes(subject)),
     levels: filters.levels.filter((level) => source.levels.includes(level)),
+    q: filters.q,
   });
 }
 
@@ -1006,7 +1024,7 @@ export function getCourseCatalogs(filters: CourseFilters): CourseCatalogEntry[] 
       .map((collection) => ({
         ...collection,
         chapters: collection.chapters.filter((chapter) =>
-          matchesCourseFilterItem(chapterFilterItem(source, chapter), filters),
+          matchesCourseFilterItem(chapterFilterItem(source, collection, chapter), filters),
         ),
       }))
       .filter((collection) => collection.chapters.length > 0);

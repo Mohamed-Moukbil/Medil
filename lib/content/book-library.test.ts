@@ -206,6 +206,7 @@ describe("filtres de la bibliothèque", () => {
       kinds: ["cours", "oraux"],
       subjects: ["Maths", "Physique"],
       levels: ["PCSI", "MP"],
+      q: "",
     });
     expect(bookFilterHref(filters)).toBe(
       "/bibliotheque?kind=cours%2Coraux&subject=Maths%2CPhysique&level=PCSI%2CMP",
@@ -221,6 +222,7 @@ describe("filtres de la bibliothèque", () => {
       kinds: ["cours"],
       subjects: ["Maths"],
       levels: [],
+      q: "",
     });
     expect(coursMaths.length).toBeGreaterThan(0);
     expect(
@@ -231,6 +233,7 @@ describe("filtres de la bibliothèque", () => {
       kinds: ["cours", "exercices"],
       subjects: ["Physique"],
       levels: ["MPSI"],
+      q: "",
     });
     expect(mpsiPhysique.length).toBeGreaterThan(0);
     expect(
@@ -246,20 +249,26 @@ describe("filtres de la bibliothèque", () => {
       kinds: [],
       subjects: ["Informatique"],
       levels: [],
+      q: "",
     });
     expect(informatique).toHaveLength(1);
     expect(informatique.every((book) => book.subject === "Informatique")).toBe(true);
 
     expect(
-      getFilteredBooks({ kinds: [], subjects: [], levels: ["MP2I"] }).some(
+      getFilteredBooks({ kinds: [], subjects: [], levels: ["MP2I"], q: "" }).some(
         (book) => book.subject === "Physique",
       ),
     ).toBe(true);
 
     // Une combinaison sans ouvrage retourne honnêtement une liste vide.
     expect(
-      getFilteredBooks({ kinds: ["guides"], subjects: ["Physique"], levels: [] }),
+      getFilteredBooks({ kinds: ["guides"], subjects: ["Physique"], levels: [], q: "" }),
     ).toEqual([]);
+
+    const searched = getFilteredBooks({ ...EMPTY_BOOK_FILTERS, q: "analyse" });
+    expect(searched.length).toBeGreaterThan(0);
+    expect(searched.length).toBeLessThan(96);
+    expect(getFilteredBooks({ ...EMPTY_BOOK_FILTERS, q: "terme-introuvable-xyz" })).toEqual([]);
   });
 
   it("groupe par matière dans l’ordre officiel sans matière vide", () => {
@@ -273,7 +282,7 @@ describe("filtres de la bibliothèque", () => {
     expect(groups.flatMap((group) => group.books)).toHaveLength(BOOK_COUNT);
     expect(
       groupBooksBySubject(
-        getFilteredBooks({ kinds: ["guides"], subjects: ["Physique"], levels: [] }),
+        getFilteredBooks({ kinds: ["guides"], subjects: ["Physique"], levels: [], q: "" }),
       ),
     ).toEqual([]);
   });
@@ -284,6 +293,7 @@ describe("filtres de la bibliothèque", () => {
       kinds: ["oraux" as const],
       subjects: ["Maths" as const],
       levels: [],
+      q: "",
     };
     const counts = computeBookFacetCounts(items, filters);
 
@@ -310,6 +320,7 @@ describe("filtres de la bibliothèque", () => {
         kinds: ["cours", "cours"],
         subjects: ["Maths", "Physique"],
         levels: ["MP"],
+        q: "",
       }),
     ).toBe(4);
   });

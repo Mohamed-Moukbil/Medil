@@ -22,6 +22,7 @@ export function CourseFilierePage({ slug }: { slug: string }) {
     sources: [],
     subjects: [],
     levels: [filiere.level],
+    q: "",
   };
   const catalogs = getCourseCatalogs(filters);
   const chapters = countFilteredChapters(filters);

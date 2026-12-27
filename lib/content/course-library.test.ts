@@ -524,6 +524,7 @@ describe("course library", () => {
       sources: ["medil"],
       subjects: ["Maths", "Physique", "Informatique"],
       levels: ["MPSI", "MP"],
+      q: "",
     });
     expect(parseCourseFilters({ provider: "medil" }).sources).toEqual(["medil"]);
     expect(parseCourseFilters({ provider: "louis-le-grand" }).sources).toEqual([]);
@@ -533,6 +534,7 @@ describe("course library", () => {
       sources: [],
       subjects: [],
       levels: [],
+      q: "",
     });
     expect(parseCourseFilters({ level: "MP*,PSI*,MP" }).levels).toEqual(["MP", "PSI"]);
     expect(parseCourseFilters({ level: ["MPI*", "PC"] }).levels).toEqual(["MPI", "PC"]);
@@ -550,6 +552,7 @@ describe("course library", () => {
         sources: ["medil"],
         subjects: ["Informatique", "Physique", "Maths"],
         levels: ["MP", "MPSI"],
+        q: "",
       }),
     ).toBe(
       "/cours?source=medil&subject=Maths%2CPhysique%2CInformatique&level=MPSI%2CMP",
@@ -561,6 +564,12 @@ describe("course library", () => {
       "medil",
     ]);
     expect(countFilteredChapters(EMPTY_COURSE_FILTERS)).toBe(413);
+
+    const searched = getCourseCatalogs({ ...EMPTY_COURSE_FILTERS, q: "intégrale" });
+    expect(searched.map((entry) => entry.source.id)).toEqual(["medil"]);
+    expect(countFilteredChapters({ ...EMPTY_COURSE_FILTERS, q: "intégrale" })).toBeGreaterThan(0);
+    expect(countFilteredChapters({ ...EMPTY_COURSE_FILTERS, q: "intégrale" })).toBeLessThan(413);
+    expect(getCourseCatalogs({ ...EMPTY_COURSE_FILTERS, q: "terme-introuvable-xyz" })).toEqual([]);
 
     const mpsi = getCourseCatalogs({ ...EMPTY_COURSE_FILTERS, levels: ["MPSI"] });
     expect(mpsi.map((entry) => entry.source.id)).toEqual(["medil"]);
@@ -704,6 +713,9 @@ describe("course library", () => {
     expect(courseSourceHref({ ...filters, sources: ["medil"] }, "medil")).toBe(
       "/cours?subject=Physique&level=MPSI",
     );
+    expect(courseSourceHref({ ...filters, q: "intégrale" }, "medil")).toBe(
+      "/cours?source=medil&subject=Physique&level=MPSI&q=int%C3%A9grale",
+    );
   });
 
   it("counts every active filter value", () => {
@@ -712,6 +724,7 @@ describe("course library", () => {
         sources: ["medil"],
         subjects: ["Maths"],
         levels: ["MPSI", "MP"],
+        q: "",
       }),
     ).toBe(4);
   });

@@ -35,6 +35,7 @@ export function CourseSourceCard({
     sources: [source.id],
     subjects: filters.subjects.filter((subject) => source.subjects.includes(subject)),
     levels: filters.levels.filter((level) => source.levels.includes(level)),
+    q: "",
   };
 
   return (

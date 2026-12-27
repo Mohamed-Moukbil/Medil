@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { CatalogToolbarSearch } from "./catalog-toolbar-search";
 import { CourseFilterDialog, type CourseFilterSource } from "./course-filter-dialog";
 import {
   COURSE_SOURCES,
@@ -33,6 +34,15 @@ export function CourseFiltersBar({ filters, chapterCount }: CourseFiltersProps) 
   }));
 
   const chips = [
+    ...(filters.q
+      ? [
+          {
+            key: "search",
+            label: `Recherche : « ${filters.q} »`,
+            href: courseFilterHref({ ...filters, q: "" }),
+          },
+        ]
+      : []),
     ...filters.sources.map((sourceId) => ({
       key: `source-${sourceId}`,
       label: getCourseSource(sourceId)?.name ?? sourceId,
@@ -60,12 +70,27 @@ export function CourseFiltersBar({ filters, chapterCount }: CourseFiltersProps) 
   ];
 
   const hasFilters = countActiveCourseFilters(filters) > 0;
+  const hiddenInputs = [
+    filters.sources.length > 0 ? { name: "source", value: filters.sources.join(",") } : null,
+    filters.subjects.length > 0 ? { name: "subject", value: filters.subjects.join(",") } : null,
+    filters.levels.length > 0 ? { name: "level", value: filters.levels.join(",") } : null,
+  ].filter((input): input is { name: string; value: string } => input !== null);
 
   return (
     <div className="paper-toolbar-wrap sticky-toolbar">
       <div className="paper-toolbar">
         <div className="paper-toolbar-main">
           <CourseFilterDialog items={items} sources={sources} initialFilters={filters} />
+
+          <CatalogToolbarSearch
+            id="course-catalog-search"
+            action="/cours"
+            query={filters.q}
+            placeholder="Rechercher un chapitre, un thème…"
+            ariaLabel="Rechercher un cours"
+            clearHref={courseFilterHref({ ...filters, q: "" })}
+            hiddenInputs={hiddenInputs}
+          />
 
           <div className="paper-active-filters" role="group" aria-label="Filtres actifs">
             {chips.length === 0 ? (

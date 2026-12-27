@@ -1041,6 +1041,19 @@ export function toResourceFilterItem(resource: Resource): ResourceFilterItem {
     category: resource.category,
     subjects: resource.subjects,
     levels: resource.levels,
+    search: [
+      resource.title,
+      resource.description,
+      resource.domain,
+      resource.url,
+      ...resource.tags,
+      ...resource.subjects,
+      ...resource.levels,
+    ]
+      .join(" ")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, ""),
   };
 }
 

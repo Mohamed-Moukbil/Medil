@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { BookFilterDialog } from "./book-filter-dialog";
+import { CatalogToolbarSearch } from "./catalog-toolbar-search";
 import {
   bookFilterHref,
   countActiveBookFilters,
@@ -23,6 +24,15 @@ type BookFiltersBarProps = {
  */
 export function BookFiltersBar({ filters, items, bookCount }: BookFiltersBarProps) {
   const chips = [
+    ...(filters.q
+      ? [
+          {
+            key: "search",
+            label: `Recherche : « ${filters.q} »`,
+            href: bookFilterHref({ ...filters, q: "" }),
+          },
+        ]
+      : []),
     ...filters.kinds.map((kindId) => ({
       key: `kind-${kindId}`,
       label: getBookKind(kindId)?.shortLabel ?? kindId,
@@ -50,12 +60,27 @@ export function BookFiltersBar({ filters, items, bookCount }: BookFiltersBarProp
   ];
 
   const hasFilters = countActiveBookFilters(filters) > 0;
+  const hiddenInputs = [
+    filters.kinds.length > 0 ? { name: "kind", value: filters.kinds.join(",") } : null,
+    filters.subjects.length > 0 ? { name: "subject", value: filters.subjects.join(",") } : null,
+    filters.levels.length > 0 ? { name: "level", value: filters.levels.join(",") } : null,
+  ].filter((input): input is { name: string; value: string } => input !== null);
 
   return (
     <div className="paper-toolbar-wrap sticky-toolbar">
       <div className="paper-toolbar">
         <div className="paper-toolbar-main">
           <BookFilterDialog items={items} initialFilters={filters} />
+
+          <CatalogToolbarSearch
+            id="book-catalog-search"
+            action="/bibliotheque"
+            query={filters.q}
+            placeholder="Rechercher un livre, un auteur…"
+            ariaLabel="Rechercher un livre"
+            clearHref={bookFilterHref({ ...filters, q: "" })}
+            hiddenInputs={hiddenInputs}
+          />
 
           <div className="paper-active-filters" role="group" aria-label="Filtres actifs">
             {chips.length === 0 ? (

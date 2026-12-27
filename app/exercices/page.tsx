@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
 import { ExerciseCatalogFiltersBar } from "@/components/content/exercise-catalog-filters";
 import { PracticeExerciseLibrary } from "@/components/content/practice-exercise-library";
-import { PracticeParcours } from "@/components/content/practice-parcours";
 import {
   computeExerciseCatalogFacetCounts,
   countActiveExerciseCatalogFilters,
@@ -167,8 +166,6 @@ export default async function ExercisesPage({
 
       <section className="section practice-section">
         <div className="container">
-          <PracticeParcours mode="exercices" />
-
           <div className="practice-quick reveal" aria-label="Accès rapide aux filtres">
             <div className="practice-quick-row">
               <span className="practice-quick-label">Source</span>

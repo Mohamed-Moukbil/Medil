@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
 import { ProblemCatalogFiltersBar } from "@/components/content/problem-catalog-filters";
 import { PracticeProblemLibrary } from "@/components/content/practice-problem-library";
-import { PracticeParcours } from "@/components/content/practice-parcours";
 import {
   computeProblemCatalogFacetCounts,
   countActiveProblemCatalogFilters,
@@ -166,8 +165,6 @@ export default async function ProblemesPage({
 
       <section className="section practice-section" id="problemes">
         <div className="container">
-          <PracticeParcours mode="problemes" />
-
           <div className="practice-quick reveal" aria-label="Accès rapide aux filtres">
             <div className="practice-quick-row">
               <span className="practice-quick-label">Source</span>

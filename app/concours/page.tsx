@@ -5,7 +5,6 @@ import { Icon } from "@/components/icons";
 import { PaperCard } from "@/components/content/paper-card";
 import { PaperFilterDialog } from "@/components/content/paper-filter-dialog";
 import { PaperQuickFilters } from "@/components/content/paper-quick-filters";
-import { PracticeParcours } from "@/components/content/practice-parcours";
 import { PAPER_SCHOOLS, getPaperSchoolMonoLogo } from "@/lib/content/schools";
 import { CONCOURS_PAGES } from "@/lib/content/concours-pages";
 import { PAPER_TRACKS, SUBJECTS } from "@/lib/content/taxonomy";
@@ -87,12 +86,6 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
   const allItems = allPapers.map(toPaperFilterItem);
   const availableYears = [...new Set(allItems.map((item) => item.year))].sort((a, b) => b - a);
   const allCorrectionCount = allItems.filter((item) => item.correction).length;
-  const paperCountsByTrack = allPapers.reduce<Record<string, number>>((counts, paper) => {
-    if (!paper.track) return counts;
-    const track = paper.track.replace(/\*+$/, "");
-    counts[track] = (counts[track] ?? 0) + 1;
-    return counts;
-  }, {});
 
   const filters = parsePaperFilters(params, {
     schools: PAPER_SCHOOLS,
@@ -234,12 +227,6 @@ export default async function PapersPage({ searchParams }: { searchParams: PageS
               })}
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="section practice-section concours-parcours-section">
-        <div className="container">
-          <PracticeParcours mode="concours" paperCounts={paperCountsByTrack} />
         </div>
       </section>
 
