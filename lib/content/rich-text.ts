@@ -29,6 +29,7 @@ const ALLOWED_ATTRIBUTES: sanitizeHtml.IOptions["allowedAttributes"] = {
   a: ["href", "target", "rel", "title"],
   span: ["class", "data-tex"],
   code: ["class"],
+  ol: ["start"],
 };
 
 function decodeEntities(value: string): string {

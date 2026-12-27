@@ -37,6 +37,16 @@ describe("rich text inline maths", () => {
     expect(out).not.toContain("$");
   });
 
+  it("conserve les listes numérotées et l’attribut start des parties", () => {
+    const input = String.raw`<p><strong>Partie A — Échauffement</strong></p><ol><li>Calculer $1+1$.</li><li>En déduire $2$.</li></ol><p><strong>Partie B — Approfondissement</strong></p><ol start="3"><li>Généraliser.</li></ol>`;
+    const out = renderRichText(input);
+
+    expect(out).toContain("<strong>Partie A — Échauffement</strong>");
+    expect(out).toContain('<ol start="3">');
+    expect((out.match(/<li>/g) ?? []).length).toBe(3);
+    expect(out).not.toContain("katex-error");
+  });
+
   it("renders comparisons in notes", () => {
     // Ancienne note compacte « acide-base » (désormais chapitre riche) :
     // les entités &gt; / &lt; dans l’attribut data-tex doivent être

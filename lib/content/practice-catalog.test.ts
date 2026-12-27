@@ -77,6 +77,26 @@ describe("banque d’exercices alignée sur les cours", () => {
     expect(PRACTICE_SOURCES).toHaveLength(PRACTICE_SOURCE_IDS.length);
   });
 
+  it("propose des exercices rédigés complets et multi-questions", () => {
+    const authored = PRACTICE_EXERCISES.filter((exercise) => exercise.kind !== "sheet");
+    expect(authored.length).toBeGreaterThanOrEqual(80);
+    for (const exercise of authored) {
+      expect(exercise.statement.length, exercise.id).toBeGreaterThanOrEqual(400);
+      expect(
+        (exercise.statement.match(/<li>/g) ?? []).length,
+        `${exercise.id} : questions manquantes`,
+      ).toBeGreaterThanOrEqual(4);
+      expect(exercise.hint, `${exercise.id} : indication manquante`).toBeTruthy();
+      expect(exercise.hint ?? "", `${exercise.id} : bloc HTML dans l’indication`).not.toMatch(
+        /<(p|div|ol|ul|li|h[1-6]|blockquote|pre)\b/i,
+      );
+      expect(
+        Object.keys(exercise).filter((key) => /solution|answer|correction|hasCorrection/i.test(key)),
+        exercise.id,
+      ).toEqual([]);
+    }
+  });
+
   it("expose des exercices de référence pour les chapitres clés", () => {
     const expectations: Array<[string, "Maths" | "Physique" | "Informatique", "MPSI" | "PCSI" | "MP" | "PSI"]> = [
       ["nombres-complexes", "Maths", "MPSI"],
@@ -178,6 +198,25 @@ describe("banque de problèmes multi-sources", () => {
     }
     expect(getPracticeProblem("medil-prob-mpsi-somme-binomiale")).not.toBeNull();
     expect(getPracticeProblem("prob030")).toBeNull();
+  });
+
+  it("propose des problèmes structurés en parties et multi-questions", () => {
+    const authored = PRACTICE_PROBLEMS.filter((problem) => problem.kind !== "pdf");
+    expect(authored.length).toBeGreaterThanOrEqual(30);
+    for (const problem of authored) {
+      const statement = problem.statement ?? "";
+      const questions = (statement.match(/<li>/g) ?? []).length;
+      const parts = (statement.match(/<ol\b/g) ?? []).length;
+      expect(statement.length, problem.id).toBeGreaterThanOrEqual(1000);
+      expect(questions, `${problem.id} : questions insuffisantes`).toBeGreaterThanOrEqual(8);
+      expect(parts, `${problem.id} : parties insuffisantes`).toBeGreaterThanOrEqual(3);
+      expect(statement, `${problem.id} : parties titrées manquantes`).toMatch(/<strong>Partie [A-Z]/);
+      expect(problem.hint, `${problem.id} : indication manquante`).toBeTruthy();
+      expect(
+        Object.keys(problem).filter((key) => /solution|answer|correction|hasCorrection/i.test(key)),
+        problem.id,
+      ).toEqual([]);
+    }
   });
 
   it("filtre par source, difficulté, thème et recherche", () => {
